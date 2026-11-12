@@ -60,7 +60,12 @@ final class SentryScreenshotIntegration<Dependencies: ScreenshotIntegrationProvi
 
     // MARK: - SentryClientAttachmentProcessor
 
-    func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment] {
+    func processAttachments(_ attachments: [Any], for event: Event) -> [Any] {
+        // The Objective-C processor bridge cannot name Attachment. Cast once here.
+        guard let attachments = attachments as? [Attachment] else {
+            return attachments
+        }
+
         // We don't take screenshots if there is no exception/error.
         // We don't take screenshots if the event is a metric kit event.
         // Crash-time screenshots are written by the KSCrash attachments monitor.
