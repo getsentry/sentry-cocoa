@@ -61,6 +61,7 @@ prepare_headers() {
     local header
     # Reuse Xcode's umbrella so Foundation and the public submodules have identical exports.
     cp "$SOURCE_HEADERS_DIR"/*.h "$headers_dir/"
+    cp "$SCRIPT_DIR/../Sources/SentryNativeUtils/include/SentryProfilingConditionals.h" "$headers_dir/"
     if [ "${SDK_V10:-0}" = 1 ]; then
         # Match SentryV10.xcconfig's COPY_HEADERS_RUN_UNIFDEF. Consumers must not need build
         # flags, and defining SDK_V10 in the umbrella would export it as a Swift constant.

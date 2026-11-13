@@ -4,7 +4,6 @@
 
 // Load the owning module before categories so Swift retains the base types' module identity.
 @import _SentryPrivate;
-#import "../../Sentry/SentryAsyncSafeLog.h"
 #import "../../Sentry/SentryFileIO.h"
 #import "../../Sentry/SentryJSONStreamWriter.h"
 #import "../../Sentry/include/NSMutableDictionary+Sentry.h"
@@ -16,5 +15,6 @@
 #import "../../Sentry/include/SentryTracer+Private.h"
 #import "../../Sentry/include/SentryTransportFactory.h"
 #import "../../Sentry/include/SentryWeakMap.h"
+#import "../../SentryNativeUtils/include/SentryAsyncSafeLog.h"
 // File-manager tests also need these declarations without the V9 profiler wrapper's guards.
 #import "SentryFileManager+Test.h"

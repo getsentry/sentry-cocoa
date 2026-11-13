@@ -1,4 +1,4 @@
-// Native utilities are implemented in Objective-C++ (.mm), never Swift.
+// Shared native utilities contain no Swift sources.
 // Keep this target independent of Swift targets and the SDK implementation.
 #include "DeploymentTargets.xcconfig"
 
@@ -12,6 +12,7 @@ SUPPORTS_MACCATALYST = YES
 ARCHS = $(ARCHS_STANDARD) arm64e
 ARCHS[sdk=*simulator] = $(ARCHS_STANDARD)
 SKIP_INSTALL = YES
+GCC_C_LANGUAGE_STANDARD = gnu11
 HEADER_SEARCH_PATHS = $(SRCROOT)/Sources/SentryNativeUtils/include $(SRCROOT)/Sources/SentryNativeUtils/include
 MODULEMAP_FILE = $(SRCROOT)/Sources/SentryNativeUtils/include/module.modulemap
 OTHER_LDFLAGS =

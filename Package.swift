@@ -167,10 +167,13 @@ let sentryPrivateDependencies: [Target.Dependency] = [
 ]
 
 targets += [
-    // Shared Objective-C++ utilities only. No Swift sources or Swift target dependencies.
+    // Shared native utilities. No Swift sources or Swift target dependencies.
     .target(
         name: "SentryNativeUtils",
-        publicHeadersPath: "include"
+        publicHeadersPath: "include",
+        cSettings: cSettings,
+        cxxSettings: cxxSettings,
+        linkerSettings: [.linkedLibrary("c++")]
     ),
     .target(
         name: "SentryProfiling",
@@ -180,7 +183,7 @@ targets += [
     // At least one source file is required, therefore we use a dummy class to satisfy the SPM build system
     .target(
         name: "SentryHeaders",
-        dependencies: envSelectsV10 ? ["_SentryV10Configuration"] : [],
+        dependencies: envSelectsV10 ? ["_SentryV10Configuration", "SentryNativeUtils"] : ["SentryNativeUtils"],
         path: "Sources/Sentry",
         sources: ["SentryDummyPublicEmptyClass.m"],
         publicHeadersPath: "Public",
