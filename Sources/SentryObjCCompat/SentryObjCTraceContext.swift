@@ -1,6 +1,5 @@
-internal import _SentryPrivate
 // swiftlint:disable missing_docs
-internal import Sentry
+@_spi(Private) internal import Sentry
 import Foundation
 
 @objc(SentryObjCTraceContext) public final class SentryObjCTraceContext: NSObject {
