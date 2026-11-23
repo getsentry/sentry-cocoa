@@ -121,9 +121,14 @@ if sourceUsesSentryModule {
 } else {
     products.append(.library(name: "SentrySPM", targets: ["SentryObjCInternal"]))
 }
+products += [
+    .library(name: "SentryNativeUtils", type: .static, targets: ["SentryNativeUtils"]),
+    .library(name: "SentryProfiling", type: .static, targets: ["SentryProfiling"])
+]
+
 let sentrySwiftTarget: Target = .target(
     name: sentrySwiftTargetName,
-    dependencies: ["_SentryPrivate", "SentryHeaders"],
+    dependencies: ["_SentryPrivate", "SentryHeaders", "SentryNativeUtils", "SentryProfiling"],
     path: "Sources/Swift",
     cSettings: cSettings,
     swiftSettings: swiftSettings
@@ -148,7 +153,9 @@ let sentryObjCInternalExcludes = [
     "SentryObjCCompat",
     "SentryTestUtils",
     "SentryTestUtilsObjC",
-    "SentryTestUtilsObjCpp"
+    "SentryTestUtilsObjCpp",
+    "SentryNativeUtils",
+    "SentryProfiling"
 ]
 
 let sentryObjCInternalCSettings: [CSetting] = [
@@ -160,6 +167,16 @@ let sentryPrivateDependencies: [Target.Dependency] = [
 ]
 
 targets += [
+    // Shared Objective-C++ utilities only. No Swift sources or Swift target dependencies.
+    .target(
+        name: "SentryNativeUtils",
+        publicHeadersPath: "include"
+    ),
+    .target(
+        name: "SentryProfiling",
+        dependencies: ["SentryNativeUtils"],
+        publicHeadersPath: "include"
+    ),
     // At least one source file is required, therefore we use a dummy class to satisfy the SPM build system
     .target(
         name: "SentryHeaders",
@@ -176,7 +193,7 @@ targets += [
     ),
     .target(
         name: "_SentryPrivate",
-        dependencies: sentryPrivateDependencies,
+        dependencies: sentryPrivateDependencies + ["SentryNativeUtils", "SentryProfiling"],
         path: "Sources/Sentry",
         sources: ["SentryDummyPrivateEmptyClass.m"],
         publicHeadersPath: "include",
@@ -187,7 +204,7 @@ targets += [
 ]
 
 let sentryObjCInternalDependencies: [Target.Dependency] = [
-    .target(name: sentrySwiftTargetName), .product(name: "Recording", package: "KSCrash")
+    .target(name: sentrySwiftTargetName), "SentryNativeUtils", "SentryProfiling", .product(name: "Recording", package: "KSCrash")
 ]
 
 targets += [
@@ -226,6 +243,23 @@ targets += [
     )
 ]
 // END:OBJC_WRAPPER
+
+targets += [
+    .target(
+        name: "SentryNativeUtilsTestSupport",
+        path: "Tests/SentryNativeUtilsTests/Support",
+        publicHeadersPath: "include"
+    ),
+    .testTarget(
+        name: "SentryNativeUtilsTests",
+        dependencies: ["SentryNativeUtils", "SentryNativeUtilsTestSupport"],
+        exclude: ["Support"]
+    ),
+    .testTarget(
+        name: "SentryProfilingTests",
+        dependencies: ["SentryProfiling"]
+    )
+]
 
 targets += [
     .target(
@@ -293,7 +327,7 @@ targets += [
         dependencies: [
             .product(name: "Recording", package: "KSCrash"),
             .product(name: "RecordingCore", package: "KSCrash"),
-            .target(name: sentrySwiftTargetName), "_SentryPrivate", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
+            .target(name: sentrySwiftTargetName), "_SentryPrivate", "SentryNativeUtils", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
             .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .macCatalyst, .tvOS, .visionOS]))
         ],
         path: "Tests/SentryTests",
@@ -349,7 +383,7 @@ if !envSelectsV10 {
     targets += [
         .testTarget(
             name: "SentryProfilerTests",
-            dependencies: [.target(name: sentrySwiftTargetName), "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp"],
+            dependencies: [.target(name: sentrySwiftTargetName), "SentryProfiling", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp"],
             path: "Tests/SentryProfilerTests",
             exclude: ["ObjC"],
             cSettings: cSettings,

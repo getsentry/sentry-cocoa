@@ -20,6 +20,9 @@ IOS_DEVICE_NAME ?= iPhone 16 Pro
 # Build configuration for the iOS source-package test app.
 IOS_SPM_BUILD_CONFIGURATION ?= Debug
 
+# SDK or standalone native-library scheme used by platform build targets.
+XCODE_SCHEME ?= SentryV10
+
 # tvOS Simulator OS version (defaults to 'latest', can be overridden via TVOS_SIMULATOR_OS=18.5)
 TVOS_SIMULATOR_OS ?= latest
 
@@ -173,7 +176,7 @@ build-ios:
 		--os $(IOS_SIMULATOR_OS) \
 		--device "$(IOS_DEVICE_NAME)" \
 		--command build \
-		--scheme SentryV10 \
+		--scheme "$(XCODE_SCHEME)" \
 		--configuration DebugV10
 
 ## Build macOS target with SDK_V10 flag
@@ -186,7 +189,7 @@ build-macos:
 		--platform macOS \
 		--os latest \
 		--command build \
-		--scheme SentryV10 \
+		--scheme "$(XCODE_SCHEME)" \
 		--configuration DebugV10
 
 ## Build Catalyst target with SDK_V10 flag
@@ -199,7 +202,7 @@ build-catalyst:
 		--platform Catalyst \
 		--os latest \
 		--command build \
-		--scheme SentryV10 \
+		--scheme "$(XCODE_SCHEME)" \
 		--configuration DebugV10 \
 		--xcconfig Tests/Configuration/SentryV10Catalyst.xcconfig
 
@@ -214,7 +217,7 @@ build-tvos:
 		--os $(TVOS_SIMULATOR_OS) \
 		--device "$(TVOS_DEVICE_NAME)" \
 		--command build \
-		--scheme SentryV10 \
+		--scheme "$(XCODE_SCHEME)" \
 		--configuration DebugV10
 
 ## Build visionOS target with SDK_V10 flag
@@ -228,7 +231,7 @@ build-visionos:
 		--os $(VISIONOS_SIMULATOR_OS) \
 		--device "$(VISIONOS_DEVICE_NAME)" \
 		--command build \
-		--scheme SentryV10 \
+		--scheme "$(XCODE_SCHEME)" \
 		--configuration DebugV10
 
 ## Build watchOS target with SDK_V10 flag
@@ -239,7 +242,7 @@ build-watchos:
 	@echo "[MAKE] $@: Building V10 for watchOS"
 	set -o pipefail && NSUnbufferedIO=YES xcrun xcodebuild build \
 		-workspace Sentry.xcworkspace \
-		-scheme SentryV10 \
+		-scheme "$(XCODE_SCHEME)" \
 		-destination 'platform=watchOS Simulator,OS=$(WATCHOS_SIMULATOR_OS),name=$(WATCHOS_DEVICE_NAME)' \
 		-configuration DebugV10 \
 		CODE_SIGNING_ALLOWED="NO" 2>&1 | tee raw-build-output.log | xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS)
@@ -419,6 +422,16 @@ build-xcframework-static:
 	./scripts/validate-xcframework.sh --xcframework "SentryV10.xcframework"
 	@echo "[MAKE] $@: Compressing SentryV10.xcframework"
 	./scripts/compress-xcframework.sh --xcframework "SentryV10.xcframework"
+
+## Build the standalone native utility library on all platforms
+.PHONY: build-native-utils
+build-native-utils:
+	@"$(MAKE)" build XCODE_SCHEME=SentryNativeUtils
+
+## Build the standalone profiling library on all platforms
+.PHONY: build-profiling
+build-profiling:
+	@"$(MAKE)" build XCODE_SCHEME=SentryProfiling
 
 # ============================================================================
 # TEST APPS
@@ -1147,6 +1160,16 @@ test-testapp-tvOS-Swift-ui: xcode-ci-tvOS-Swift
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=tvOS Simulator,OS=$(TVOS_SIMULATOR_OS),name=$(TVOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
+
+## Run native utility package tests on all platforms
+.PHONY: test-native-utils
+test-native-utils:
+	@"$(MAKE)" test ONLY_TESTING=SentryNativeUtilsTests
+
+## Run profiling package tests on all platforms
+.PHONY: test-profiling
+test-profiling:
+	@"$(MAKE)" test ONLY_TESTING=SentryProfilingTests
 
 # ============================================================================
 # LINTING & FORMATTING
