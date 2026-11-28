@@ -502,7 +502,7 @@ jobs:
             swift-toolchain: "6.4.0"
             metric-manager: absent
           - name: Xcode 27
-            runs-on: tahoe-27
+            runs-on: ["bitrise_pool_name:tahoe-27"]
             xcode: "27"
             metric-manager: present
     steps:
