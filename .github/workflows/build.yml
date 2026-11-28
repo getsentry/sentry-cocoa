@@ -499,7 +499,7 @@ jobs:
           - name: Swift 6.4 and Xcode 26
             runs-on: macos-26
             xcode: "26"
-            swift-toolchain: "6.4"
+            swift-toolchain: "6.4.0"
             metric-manager: absent
           - name: Xcode 27
             runs-on: tahoe-27

@@ -13,7 +13,7 @@ VERSION=""
 
 usage() {
     log_info "Usage: $0"
-    log_info "  -v, --version <version>    swift.org release version, e.g. 6.4 or 6.4.2 (required)"
+    log_info "  -v, --version <version>    swift.org release version, e.g. 6.4.0 (required)"
     exit 1
 }
 
