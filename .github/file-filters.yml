@@ -503,6 +503,8 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/check-ui-framework-linkage.sh"
   - "scripts/ci-utils.sh"
   - "scripts/prepare-package.sh"
+  - "scripts/install-swift-toolchain.sh"
+  - "scripts/check-metric-manager-compiled.sh"
 
   # Tool configuration
   - "scripts/.xcodegen-version"
