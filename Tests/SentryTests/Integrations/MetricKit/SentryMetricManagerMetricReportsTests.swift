@@ -6,7 +6,7 @@
 import SentryTestUtils
 import XCTest
 
-#if (os(iOS) || os(macOS)) && compiler(>=6.4)
+#if (os(iOS) || os(macOS)) && canImport(SwiftUI, _version: 8.0)
 import MetricKit
 
 final class SentryMetricManagerMetricReportsTests: XCTestCase {
@@ -517,4 +517,4 @@ private final class TestMetricReportSource: SentryMetricManagerSource {
     }
 }
 
-#endif // (os(iOS) || os(macOS)) && compiler(>=6.4)
+#endif // (os(iOS) || os(macOS)) && canImport(SwiftUI, _version: 8.0)

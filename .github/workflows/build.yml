@@ -522,21 +522,6 @@ jobs:
         env:
           SWIFT_TOOLCHAIN: ${{ matrix.swift-toolchain }}
         run: ./scripts/install-swift-toolchain.sh --version "$SWIFT_TOOLCHAIN"
-      # TEMPORARY: prints the MetricKit module version of every installed SDK to pick the
-      # compile-time gate. Removed together with the fix.
-      - name: Print MetricKit module versions
-        continue-on-error: true
-        run: |
-          for xcode in /Applications/Xcode*.app; do
-            for sdk in macosx iphoneos xros; do
-              sdk_path=$(DEVELOPER_DIR="$xcode/Contents/Developer" xcrun --sdk "$sdk" --show-sdk-path 2>/dev/null) || continue
-              for framework in "$sdk_path/System/Library/Frameworks/MetricKit.framework" "$sdk_path/System/iOSSupport/System/Library/Frameworks/MetricKit.framework"; do
-                [ -d "$framework/Modules" ] || continue
-                versions=$(grep -rhoE -- '-user-module-version [0-9.]+' "$framework/Modules" | sort -u | tr '\n' ' ' || true)
-                echo "$xcode | $(basename "$sdk_path") | ${framework#"$sdk_path"} | ${versions:-none}"
-              done
-            done
-          done
 
       # === Build and validation ===
       - run: swift --version

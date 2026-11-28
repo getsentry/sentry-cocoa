@@ -1,6 +1,6 @@
 // MetricManager only exists in the SDKs of Xcode 27 and later, and doesn't report metrics on
 // visionOS.
-#if (os(iOS) || os(macOS)) && compiler(>=6.4)
+#if (os(iOS) || os(macOS)) && canImport(SwiftUI, _version: 8.0)
 import Foundation
 import MetricKit
 
@@ -163,4 +163,4 @@ extension SentryMXMetricRecorder {
     }
 }
 
-#endif // (os(iOS) || os(macOS)) && compiler(>=6.4)
+#endif // (os(iOS) || os(macOS)) && canImport(SwiftUI, _version: 8.0)

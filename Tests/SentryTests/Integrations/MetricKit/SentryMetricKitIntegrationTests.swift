@@ -722,11 +722,11 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
     /// Whether `MetricManager` delivers diagnostics, which it does on xOS 27 when the SDK is built
     /// with Xcode 27.
     private static var metricManagerDeliversDiagnostics: Bool {
-        #if compiler(>=6.4)
+        #if canImport(SwiftUI, _version: 8.0)
         if #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) {
             return true
         }
-        #endif // compiler(>=6.4)
+        #endif // canImport(SwiftUI, _version: 8.0)
         return false
     }
 
