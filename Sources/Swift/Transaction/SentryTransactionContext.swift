@@ -47,9 +47,9 @@ open class TransactionContext: SpanContext {
     /// `SpanContext` provides this initializer. The transaction name stays empty and
     /// the name source is custom.
     ///
-    /// These overrides stay `@nonobjc`. `SpanContext` calls its own initializers on
-    /// `self`, and an Objective-C override would replace that chain and clear `name`.
-    @nonobjc
+    /// The designated initializers call the terminal superclass initializer because
+    /// the other span initializers dispatch through `self` back into these overrides.
+    @objc
     override public convenience init(operation: String) {
         self.init(name: "", operation: operation)
     }
@@ -58,7 +58,7 @@ open class TransactionContext: SpanContext {
     ///
     /// `SpanContext` provides this initializer. The transaction name stays empty and
     /// the name source is custom.
-    @nonobjc
+    @objc
     override public convenience init(operation: String, sampled: SentrySampleDecision) {
         self.init(
             name: "",
@@ -73,7 +73,7 @@ open class TransactionContext: SpanContext {
     ///
     /// `SpanContext` provides this initializer. The transaction name stays empty and
     /// the name source is custom.
-    @nonobjc
+    @objc
     override public convenience init(
         trace: SentryId,
         spanId: SpanId,
@@ -95,7 +95,7 @@ open class TransactionContext: SpanContext {
     ///
     /// `SpanContext` provides this initializer. The transaction name stays empty and
     /// the name source is custom.
-    @nonobjc
+    @objc
     override public convenience init(
         trace: SentryId,
         spanId: SpanId,
@@ -136,8 +136,15 @@ open class TransactionContext: SpanContext {
     ) {
         self.name = name
         self.nameSource = nameSource
-        super.init(operation: operation, sampled: sampled)
-        self.origin = origin
+        super.init(
+            trace: SentryId(),
+            spanId: SpanId(),
+            parentId: nil,
+            operation: operation,
+            spanDescription: nil,
+            origin: origin,
+            sampled: sampled
+        )
         self.sampleRate = sampleRate
         self.sampleRand = sampleRand
         finishInit(name: name)
@@ -168,9 +175,9 @@ open class TransactionContext: SpanContext {
             parentId: parentSpanId,
             operation: operation,
             spanDescription: spanDescription,
+            origin: origin,
             sampled: sampled
         )
-        self.origin = origin
         self.sampleRate = sampleRate
         self.sampleRand = sampleRand
         self.parentSampleRate = parentSampleRate

@@ -64,6 +64,7 @@
 #import "SentrySDKInternal.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySerialization.h"
+#import "SentrySpanContext+Private.h"
 #import "SentrySpanDataKey.h"
 #import "SentrySpanOperation.h"
 #import "SentryStacktraceBuilder.h"
