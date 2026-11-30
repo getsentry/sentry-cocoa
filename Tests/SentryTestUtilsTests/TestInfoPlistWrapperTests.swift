@@ -126,6 +126,7 @@ class TestInfoPlistWrapperTests: XCTestCase {
         sut.mockGetAppValueStringThrowError(forKey: "key1", error: SentryInfoPlistError.keyNotFound(key: "testKey"))
 
         // -- Act --
+        // swiftlint:disable:next no_try_optional_in_tests - Only invocation recording matters when this configured error is thrown.
         _ = try? sut.getAppValueString(for: "key1")
 
         // -- Assert --
@@ -405,6 +406,7 @@ class TestInfoPlistWrapperTests: XCTestCase {
         sut.mockGetAppValueDictionaryThrowError(forKey: "key1", error: SentryInfoPlistError.keyNotFound(key: "testKey"))
 
         // -- Act --
+        // swiftlint:disable:next no_try_optional_in_tests - Only invocation recording matters when this configured error is thrown.
         _ = try? sut.getAppValueDictionary(for: "key1")
 
         // -- Assert --

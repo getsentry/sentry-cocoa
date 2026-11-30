@@ -1,7 +1,7 @@
 #import "SentryDefines.h"
 #import <Foundation/Foundation.h>
 @import _SentryPrivate;
-#import "../../../../Sources/Sentry/include/SentryEnvelopeRateLimit.h"
+#import "../../../Sentry/include/SentryEnvelopeRateLimit.h"
 
 NS_ASSUME_NONNULL_BEGIN
 

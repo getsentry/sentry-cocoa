@@ -123,7 +123,7 @@ class TestNSNotificationCenterWrapperTests: XCTestCase {
         XCTAssertEqual(sut.removeObserverWithNameAndObjectInvocations.count, 0)
     }
 
-    func testPost_whenObserverAdded_shouldPerformSelectorOnObserverObject() {
+    func testPost_whenObserverAdded_shouldPerformSelectorOnObserverObject() throws {
         // -- Arrange --
         class Observer: NSObject {
             let invocations = Invocations<Notification?>()
@@ -144,7 +144,7 @@ class TestNSNotificationCenterWrapperTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(observer.invocations.count, 1)
-        let invocation = try? XCTUnwrap(observer.invocations.invocations.first)
+        let invocation = try XCTUnwrap(observer.invocations.invocations.first)
         XCTAssertEqual(invocation?.name, notificationName)
         XCTAssertIdentical(invocation?.object as? NSObject, object)
     }
@@ -384,7 +384,7 @@ class TestNSNotificationCenterWrapperTests: XCTestCase {
         // -- Arrange --
         var blockCalled = false
         let block: (Notification) -> Void = { _ in blockCalled = true }
-        
+
         _ = sut.addObserver(forName: notificationName, object: nil, queue: nil, using: block)
 
         // -- Act --
@@ -398,7 +398,7 @@ class TestNSNotificationCenterWrapperTests: XCTestCase {
         // -- Arrange --
         var blockCalled = false
         let block: (Notification) -> Void = { _ in blockCalled = true }
-        
+
         _ = sut.addObserver(forName: nil, object: nil, queue: nil, using: block)
 
         // -- Act --
@@ -412,7 +412,7 @@ class TestNSNotificationCenterWrapperTests: XCTestCase {
         // -- Arrange --
         var blockCalled = false
         let block: (Notification) -> Void = { _ in blockCalled = true }
-        
+
         _ = sut.addObserver(forName: notificationName, object: nil, queue: nil, using: block)
 
         // -- Act --
@@ -434,7 +434,7 @@ class TestNSNotificationCenterWrapperTests: XCTestCase {
         let observer1 = Observer()
         let observer2 = Observer()
         let observer3 = Observer()
-        
+
         sut.addObserver(observer1, selector: #selector(observer1.testMethod(_:)), name: notificationName)
         sut.addObserver(observer2, selector: #selector(observer2.testMethod(_:)), name: notificationName)
         sut.addObserver(observer3, selector: #selector(observer3.testMethod(_:)), name: otherNotificationName)
@@ -477,7 +477,7 @@ class TestNSNotificationCenterWrapperTests: XCTestCase {
         sut.addObserver(self, selector: dummySelector, name: notificationName)
         sut.addObserver(self, selector: dummySelector, name: otherNotificationName)
         sut.addObserver(self, forKeyPath: keyPath, options: [], context: nil)
-        
+
         XCTAssertEqual(sut.observerCount, 3)
     }
 
@@ -486,11 +486,11 @@ class TestNSNotificationCenterWrapperTests: XCTestCase {
         sut.addObserver(self, selector: dummySelector, name: notificationName)
         sut.addObserver(self, selector: dummySelector, name: notificationName, object: nil)
         sut.addObserver(self, forKeyPath: keyPath, options: [], context: nil)
-        
+
         // Add some remove invocations too
         let dummyObserver = NSObject()
         sut.removeObserver(dummyObserver)
-        
+
         // Verify we have observers and invocations before clearing
         XCTAssertEqual(sut.observerCount, 3)
         XCTAssertEqual(sut.addObserverWithObjectInvocations.count, 2)
