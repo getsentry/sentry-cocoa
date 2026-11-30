@@ -7,14 +7,16 @@ import Foundation
 /// Provides session replay access for hybrid SDKs.
 public struct SentryInternalReplayApi {
 
-    typealias Dependencies = HubProvider & ReplayIntegrationProviderProvider
+    typealias Dependencies = HubProvider & ReplayIntegrationProviderProvider & DispatchQueueWrapperProvider
 
     private let hub: Hub
     private let replayIntegrationProvider: ReplayIntegrationProvider
+    private let dispatchQueueWrapper: SentryDispatchQueueWrapperProtocol
 
     init(dependencies: Dependencies) {
         self.hub = dependencies.hub
         self.replayIntegrationProvider = dependencies.replayIntegrationProvider
+        self.dispatchQueueWrapper = dependencies.dispatchQueueWrapper
     }
 
     /// Starts a new replay session if Replay is inactive.
@@ -59,15 +61,22 @@ public struct SentryInternalReplayApi {
 
     /// Configures the session replay with a custom breadcrumb converter
     /// and/or screenshot provider.
+    ///
+    /// Safe to call from any thread. Session Replay reads both on the main thread, so they're
+    /// applied there: at once when called on the main thread, otherwise asynchronously on the
+    /// main queue, ahead of any replay command queued after this call.
     @_spi(Private)
     public func configure(
         breadcrumbConverter: SentryReplayBreadcrumbConverter?,
         screenshotProvider: SentryViewScreenshotProvider?
     ) {
-        replayIntegrationProvider.getReplayIntegration()?.configureReplayWith(
-            breadcrumbConverter,
-            screenshotProvider: screenshotProvider
-        )
+        let replayIntegrationProvider = self.replayIntegrationProvider
+        dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread {
+            replayIntegrationProvider.getReplayIntegration()?.configureReplayWith(
+                breadcrumbConverter,
+                screenshotProvider: screenshotProvider
+            )
+        }
     }
 
     /// Captures a replay event. Returns `true` if the replay was captured.

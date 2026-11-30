@@ -9,6 +9,11 @@
 - Fix `flush` returning success before envelopes captured just before it were stored, when a cache drain queued ahead of it, or left over from a flush that timed out, found no envelopes (#9706)
 - Disable app hang tracking and watchdog termination tracking by default in Contact Provider extensions, and detect ExtensionKit extensions, which declare their extension point under `EXAppExtensionAttributes` instead of `NSExtension`. The SDK reported false fully blocking app hangs after the system suspended and resumed the extension (#9768)
 - Fix the build errors `no type named 'MetricReport' in module 'MetricKit'` and `no type named 'DiagnosticReport' in module 'MetricKit'` when building with a swift.org Swift 6.4 toolchain against an Xcode 26 SDK (#9820)
+- Session Replay no longer records an extra segment covering the time away when paused twice or stopped while paused (#9739)
+
+### Internal
+
+- Add a screenshot provider to the `SentryObjC` internal replay API, so hybrid SDKs such as Unity can supply Session Replay frames (#9739)
 
 ## 9.36.0
 
