@@ -6,7 +6,6 @@ import Foundation
 /// Drops or modifies a span before the SDK sends it. Return `nil` to drop the span.
 public typealias SentryBeforeSendSpanCallback = (any Span) -> (any Span)?
 
-#if SDK_V10
 /// A span measuring one unit of work inside a transaction.
 @objc(SentrySpan)
 public protocol Span: NSObjectProtocol {
@@ -114,119 +113,6 @@ public protocol Span: NSObjectProtocol {
     /// Returns the baggage HTTP header.
     func baggageHttpHeader() -> String?
 }
-#else
-/// A span measuring one unit of work inside a transaction.
-@objc(SentrySpan)
-public protocol Span: SentrySerializable {
-    /// Determines which trace the span belongs to.
-    var traceId: SentryId { get set }
-
-    /// Span id.
-    var spanId: SpanId { get set }
-
-    /// The id of the parent span.
-    var parentSpanId: SpanId? { get set }
-
-    /// The sampling decision of the trace.
-    var sampled: SentrySampleDecision { get set }
-
-    /// Short code identifying the type of operation the span is measuring.
-    var operation: String { get set }
-
-    /// The origin of the span indicates what created the span.
-    ///
-    /// Gets set by the SDK. Callers are not expected to set it. The protocol allows this value to
-    /// be optional, and the SDK still always sends it.
-    ///
-    /// See https://develop.sentry.dev/sdk/performance/trace-origin
-    var origin: String { get set }
-
-    /// Longer description of the span's operation, which uniquely identifies the span but is
-    /// consistent across instances of the span.
-    var spanDescription: String? { get set }
-
-    /// Describes the status of the transaction.
-    var status: SentrySpanStatus { get set }
-
-    /// The timestamp at which the span ended.
-    var timestamp: Date? { get set }
-
-    /// The start time of the span.
-    var startTimestamp: Date? { get set }
-
-    /// An arbitrary mapping of additional metadata of the span.
-    var data: [String: Any] { get }
-
-    /// Key-value pairs holding additional data about the span.
-    var tags: [String: String] { get }
-
-    /// Whether the span is finished.
-    var isFinished: Bool { get }
-
-    /// Retrieves a trace context from this tracer.
-    var traceContext: TraceContext? { get }
-
-    /// Starts a child span.
-    /// - Parameter operation: Short code identifying the type of operation the span is measuring.
-    @objc(startChildWithOperation:)
-    func startChild(operation: String) -> any Span
-
-    /// Starts a child span.
-    /// - Parameters:
-    ///   - operation: Defines the child span operation.
-    ///   - description: Defines the child span description.
-    @objc(startChildWithOperation:description:)
-    func startChild(operation: String, description: String?) -> any Span
-
-    /// Sets a value in ``data``.
-    @objc(setDataValue:forKey:)
-    func setData(value: Any?, key: String)
-
-    /// Removes a data value.
-    @objc(removeDataForKey:)
-    func removeData(key: String)
-
-    /// Sets a tag value.
-    @objc(setTagValue:forKey:)
-    func setTag(value: String, key: String)
-
-    /// Removes a tag value.
-    @objc(removeTagForKey:)
-    func removeTag(key: String)
-
-    /// Sets a measurement without a unit.
-    ///
-    /// When setting the measurement without the unit, no formatting is applied to the measurement
-    /// value in the Sentry product, and the value is shown as is. Setting a measurement with the
-    /// same name on the same transaction multiple times only keeps the last value.
-    @objc(setMeasurement:value:)
-    func setMeasurement(name: String, value: NSNumber)
-
-    /// Sets a measurement with a specific unit.
-    ///
-    /// Setting a measurement with the same name on the same transaction multiple times only keeps
-    /// the last value.
-    @objc(setMeasurement:value:unit:)
-    func setMeasurement(name: String, value: NSNumber, unit: MeasurementUnit)
-
-    /// Finishes the span by setting the end time.
-    func finish()
-
-    /// Finishes the span by setting the end time and span status.
-    @objc(finishWithStatus:)
-    func finish(status: SentrySpanStatus)
-
-    /// Returns the trace information that could be sent as a sentry-trace header.
-    func toTraceHeader() -> TraceHeader
-
-    /// Returns the baggage HTTP header.
-    func baggageHttpHeader() -> String?
-
-    /// Serializes the span. Restated so the requirement stays on `Span` as well as
-    /// `SentrySerializable`.
-    func serialize() -> [String: Any]
-}
-#endif
 
 func sentrySpan(from object: Any?) -> Span {
     if let span = object as? Span {
@@ -300,10 +186,6 @@ private final class UnavailableSpan: NSObject {
     }
 
     func baggageHttpHeader() -> String? { nil }
-
-    #if !SDK_V10
-    func serialize() -> [String: Any] { [:] }
-    #endif
 }
 
 extension UnavailableSpan: Span {}
