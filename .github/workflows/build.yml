@@ -240,7 +240,7 @@ jobs:
         background: true
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
-      - name: Test dynamic framework relinking
+      - name: Test framework slice packaging
         if: matrix.sdk == 'macosx'
         run: ./scripts/test-package-framework-slice.sh
       - name: Test static library architectures
