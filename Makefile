@@ -11,8 +11,8 @@
 # CONFIGURATION
 # ============================================================================
 
-# iOS Simulator OS version (defaults to '18.4', can be overridden via IOS_SIMULATOR_OS=latest)
-IOS_SIMULATOR_OS ?= 18.4
+# iOS Simulator OS version (defaults to 'latest', can be overridden via IOS_SIMULATOR_OS=18.4)
+IOS_SIMULATOR_OS ?= latest
 
 # iOS Simulator device name (defaults to 'iPhone 16 Pro', can be overridden via IOS_DEVICE_NAME='iPhone 15 Pro')
 IOS_DEVICE_NAME ?= iPhone 16 Pro
