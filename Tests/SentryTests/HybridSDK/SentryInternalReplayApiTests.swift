@@ -3,6 +3,7 @@
 #else
 @_spi(Private) @testable import Sentry
 #endif
+@_spi(Private) import SentryTestUtils
 import XCTest
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -41,38 +42,43 @@ class SentryInternalReplayApiTests: XCTestCase {
 
     // MARK: - configure
 
-    func testConfigure_onMainThread_shouldApplyImmediately() {
+    func testConfigure_shouldApplyThroughMainQueueDispatch() {
         // -- Arrange --
         let replayIntegrationProvider = RecordingReplayIntegrationProvider()
+        let dispatchQueueWrapper = TestSentryDispatchQueueWrapper()
         let sut = SentryInternalReplayApi(
-            dependencies: Dependencies(replayIntegrationProvider: replayIntegrationProvider)
+            dependencies: Dependencies(
+                replayIntegrationProvider: replayIntegrationProvider,
+                dispatchQueueWrapper: dispatchQueueWrapper
+            )
         )
 
         // -- Act --
         sut.configure(breadcrumbConverter: nil, screenshotProvider: nil)
 
         // -- Assert --
-        XCTAssertEqual(replayIntegrationProvider.lookups, [true])
+        XCTAssertEqual(dispatchQueueWrapper.blockOnMainInvocations.count, 1)
+        XCTAssertEqual(replayIntegrationProvider.lookupCount, 1)
     }
 
-    func testConfigure_fromBackgroundThread_shouldApplyOnMainThread() {
+    func testConfigure_whenMainQueueBlockNotRun_shouldNotConfigureReplay() {
         // -- Arrange --
         let replayIntegrationProvider = RecordingReplayIntegrationProvider()
+        let dispatchQueueWrapper = TestSentryDispatchQueueWrapper()
+        dispatchQueueWrapper.blockBeforeMainBlock = { false }
         let sut = SentryInternalReplayApi(
-            dependencies: Dependencies(replayIntegrationProvider: replayIntegrationProvider)
+            dependencies: Dependencies(
+                replayIntegrationProvider: replayIntegrationProvider,
+                dispatchQueueWrapper: dispatchQueueWrapper
+            )
         )
-        let mainQueueDrained = expectation(description: "Main queue drained")
 
         // -- Act --
-        DispatchQueue.global().async {
-            sut.configure(breadcrumbConverter: nil, screenshotProvider: nil)
-            // The main queue is FIFO, so this runs after the configuration it queued.
-            DispatchQueue.main.async { mainQueueDrained.fulfill() }
-        }
-        wait(for: [mainQueueDrained], timeout: 1)
+        sut.configure(breadcrumbConverter: nil, screenshotProvider: nil)
 
         // -- Assert --
-        XCTAssertEqual(replayIntegrationProvider.lookups, [true])
+        XCTAssertEqual(dispatchQueueWrapper.blockOnMainInvocations.count, 1)
+        XCTAssertEqual(replayIntegrationProvider.lookupCount, 0)
     }
 
     func testCapture_beforeStart_shouldReturnFalse() {
@@ -126,21 +132,19 @@ class SentryInternalReplayApiTests: XCTestCase {
     }
 }
 
-/// Records, for each lookup of the replay integration, whether it ran on the main thread.
+/// Counts the lookups of the replay integration.
 private final class RecordingReplayIntegrationProvider: ReplayIntegrationProvider {
-    private let recorded = SentryMutex<[Bool]>([])
-
-    var lookups: [Bool] { recorded.withLock { $0 } }
+    private(set) var lookupCount = 0
 
     func getReplayIntegration() -> SentrySessionReplayIntegration? {
-        let isMainThread = Thread.isMainThread
-        recorded.withLock { $0.append(isMainThread) }
+        lookupCount += 1
         return nil
     }
 }
 
 private struct Dependencies: SentryInternalReplayApi.Dependencies {
     let replayIntegrationProvider: ReplayIntegrationProvider
+    let dispatchQueueWrapper: SentryDispatchQueueWrapper
 
     var hub: Hub { SentryDependencyContainer.sharedInstance().hub }
 }

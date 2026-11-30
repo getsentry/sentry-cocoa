@@ -7,14 +7,16 @@ import Foundation
 /// Provides session replay access for hybrid SDKs.
 public struct SentryInternalReplayApi {
 
-    typealias Dependencies = HubProvider & ReplayIntegrationProviderProvider
+    typealias Dependencies = HubProvider & ReplayIntegrationProviderProvider & DispatchQueueWrapperProvider
 
     private let hub: Hub
     private let replayIntegrationProvider: ReplayIntegrationProvider
+    private let dispatchQueueWrapper: SentryDispatchQueueWrapperProtocol
 
     init(dependencies: Dependencies) {
         self.hub = dependencies.hub
         self.replayIntegrationProvider = dependencies.replayIntegrationProvider
+        self.dispatchQueueWrapper = dependencies.dispatchQueueWrapper
     }
 
     /// Starts a new replay session if Replay is inactive.
@@ -69,16 +71,11 @@ public struct SentryInternalReplayApi {
         screenshotProvider: SentryViewScreenshotProvider?
     ) {
         let replayIntegrationProvider = self.replayIntegrationProvider
-        let apply: () -> Void = {
+        dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread {
             replayIntegrationProvider.getReplayIntegration()?.configureReplayWith(
                 breadcrumbConverter,
                 screenshotProvider: screenshotProvider
             )
-        }
-        if Thread.isMainThread {
-            apply()
-        } else {
-            DispatchQueue.main.async(execute: apply)
         }
     }
 
