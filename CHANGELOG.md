@@ -101,6 +101,7 @@
 - Restore `import Sentry` for V10 SwiftPM source consumers while preserving default V9 imports (#9459)
 - Fix new breadcrumbs being dropped after copying a scope whose breadcrumb buffer is full (#9756, #9770)
 - Preserve the original throw site for rethrown C++ exceptions with `enableUnhandledCPPExceptionsV2`, while keeping the termination stack on the crashed thread.
+- Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9814)
 
 ## 9.36.0
 
@@ -118,6 +119,7 @@
 
 ### Fixes
 
+- Count app hangs the app recovered from in the current session's error count, as the sessions specification requires for error events captured with `captureEvent`. Sessions with such an app hang are now reported as errored. Fatal app hangs still mark the session as abnormal (#9696)
 - Fix the build error `expected identifier; 'class' is a keyword in Objective-C++` when importing the SDK through SPM into a target with Swift C++ interoperability enabled (#9669)
 - Skip capturing a stack trace for file I/O and Core Data operations on the main thread when the transaction on the scope has already finished and no span can be created (#9697)
 - Preserve JSON null values in event extras, breadcrumb data, and other sanitized dictionaries instead of converting them to the string `"<null>"` (#9729)
