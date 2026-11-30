@@ -482,6 +482,9 @@ run_build_for_prs: &run_build_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/**"
   - "TestApps/**"
+  - "Tests/**"
+  - "SentryTestUtils/**"
+  - "Plans/SentrySPM_Base.xctestplan"
   - ".swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme"
 
   # GH Actions
@@ -503,6 +506,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/check-ui-framework-linkage.sh"
   - "scripts/ci-utils.sh"
   - "scripts/prepare-package.sh"
+  - "scripts/install-swift-toolchain.sh"
 
   # Tool configuration
   - "scripts/.xcodegen-version"

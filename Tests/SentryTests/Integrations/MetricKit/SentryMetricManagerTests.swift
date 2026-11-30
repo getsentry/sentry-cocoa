@@ -7,7 +7,7 @@
 import _SentryPrivate
 import XCTest
 
-#if (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+#if (os(iOS) || os(macOS) || os(visionOS)) && canImport(SwiftUI, _version: 8.0)
 import MetricKit
 
 final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
@@ -604,4 +604,4 @@ private final class TestDiagnosticReportSource: SentryMetricManagerSource {
     #endif // os(iOS) || os(macOS)
 }
 
-#endif // (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+#endif // (os(iOS) || os(macOS) || os(visionOS)) && canImport(SwiftUI, _version: 8.0)
