@@ -492,6 +492,8 @@ jobs:
     runs-on: ${{ matrix.runs-on }}
     permissions:
       contents: read
+    env:
+      ONLY_TESTING: ${{ join(matrix.test-suites, ',') }}
     strategy:
       fail-fast: false
       matrix:
@@ -500,9 +502,21 @@ jobs:
             runs-on: macos-26
             xcode: "26"
             swift-toolchain: "6.4.0"
+            test-suites:
+              - SentryTests/SentryMetricKitIntegrationTests
+              - SentryTests/SentryMetricKitIntegrationInitTests
+              - SentryTests/SentryMXManagerMetricsTests
+              - SentryTests/SentryMXManagerMetadataTests
           - name: Xcode 27
             runs-on: xcode-27
             xcode: "27"
+            test-suites:
+              - SentryTests/SentryMetricKitIntegrationTests
+              - SentryTests/SentryMetricKitIntegrationInitTests
+              - SentryTests/SentryMXManagerMetricsTests
+              - SentryTests/SentryMXManagerMetadataTests
+              - SentryTests/SentryMetricManagerTests
+              - SentryTests/SentryMetricManagerMetricReportsTests
     steps:
       # === Checkout and independent preparation ===
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -525,24 +539,26 @@ jobs:
       - run: swift --version
       - run: make -C TestApps/macOS-CLI build-cli-with-spm
       - name: Install test dependencies
-        if: ${{ matrix.xcode == '27' }}
         run: make init-ci-build
-      - name: Test MetricManager
-        if: ${{ matrix.xcode == '27' }}
-        run: >-
-          make test-macos FOR_AGENTS=true
-          ONLY_TESTING=SentryTests/SentryMetricManagerTests,SentryTests/SentryMetricManagerMetricReportsTests
-          TEST_RESULT_BUNDLE=metric-manager-results.xcresult
-      # The test files use the same SDK gate as production, so a wrong gate could exclude both.
-      - name: Check MetricManager tests ran
-        if: ${{ matrix.xcode == '27' }}
+      - name: Test MetricKit
+        env:
+          SWIFT_TOOLCHAIN: ${{ matrix.swift-toolchain }}
         run: |
-          xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/metric-manager-results.xcresult" --compact > "$RUNNER_TEMP/metric-manager-tests.json"
-          jq -e '
+          # xcodebuild does not select a standalone compiler from PATH.
+          if [ -n "$SWIFT_TOOLCHAIN" ]; then
+            printf 'SWIFT_EXEC = %s\n' "$(command -v swiftc)" > "$RUNNER_TEMP/swift-toolchain.xcconfig"
+            export XCODE_XCCONFIG_FILE="$RUNNER_TEMP/swift-toolchain.xcconfig"
+          fi
+          make test-macos FOR_AGENTS=true TEST_RESULT_BUNDLE=metrickit-results.xcresult
+      # The test files use the same SDK gate as production, so a wrong gate could exclude both.
+      - name: Check MetricKit tests ran
+        run: |
+          xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/metrickit-results.xcresult" --compact > "$RUNNER_TEMP/metrickit-tests.json"
+          jq -e --arg suites "$ONLY_TESTING" '
             [.. | objects | select(.nodeType == "Test Case" and .result == "Passed") | .nodeIdentifier] as $passed
-            | all(["SentryMetricManagerTests", "SentryMetricManagerMetricReportsTests"][];
-                . as $suite | any($passed[]; startswith($suite + "/")))
-          ' "$RUNNER_TEMP/metric-manager-tests.json"
+            | all($suites | split(",")[];
+                split("/")[1] as $suite | any($passed[]; startswith($suite + "/")))
+          ' "$RUNNER_TEMP/metrickit-tests.json"
 
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
