@@ -9,6 +9,7 @@
 - Fix `flush` returning success before envelopes captured just before it were stored, when a cache drain queued ahead of it, or left over from a flush that timed out, found no envelopes (#9706)
 - Disable app hang tracking and watchdog termination tracking by default in Contact Provider extensions, and detect ExtensionKit extensions, which declare their extension point under `EXAppExtensionAttributes` instead of `NSExtension`. The SDK reported false fully blocking app hangs after the system suspended and resumed the extension (#9768)
 - Session Replay no longer records an extra segment covering the time away when paused twice or stopped while paused (#9739)
+- Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9836)
 
 ### Internal
 
