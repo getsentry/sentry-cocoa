@@ -27,6 +27,7 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "Sources/Resources/**"
   - "Sources/Sentry/**"
   - "Sources/SentryCppHelper/**"
+  - "Sources/SentryV10Configuration/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -83,6 +84,7 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
   - "Sources/SentryDistributionTests/**"
   - "Sources/Sentry/**"
   - "Sources/Swift/**"
+  - "Sources/SentryV10Configuration/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/include/**"
@@ -132,6 +134,7 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "Sources/Swift/**"
 
   # Source-backed crash adapter and configuration
+  - "Sources/SentryV10Configuration/**"
 
   # GH Actions
   - ".github/workflows/api-stability.yml"
@@ -249,6 +252,7 @@ run_release_for_prs: &run_release_for_prs
   - "Sources/Resources/**"
   - "Sources/Sentry/**"
   - "Sources/SentryCppHelper/**"
+  - "Sources/SentryV10Configuration/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
