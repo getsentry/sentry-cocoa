@@ -145,7 +145,10 @@ let sentryObjCInternalExcludes = [
     "SentryDistribution",
     "SentryDistributionTests",
     "SentryObjC",
-    "SentryObjCCompat"
+    "SentryObjCCompat",
+    "SentryTestUtils",
+    "SentryTestUtilsObjC",
+    "SentryTestUtilsObjCpp"
 ]
 
 let sentryObjCInternalCSettings: [CSetting] = [
@@ -228,7 +231,6 @@ targets += [
     .target(
         name: "SentryTestUtilsObjC",
         dependencies: ["SentryObjCInternal", .target(name: sentrySwiftTargetName), "_SentryPrivate", "SentryHeaders", "SentryTestUtilsObjCpp"],
-        path: "SentryTestUtils/SourcesObjC",
         // One fixture bundle shared by Swift and Clang tests. Copy preserves nested paths.
         resources: [
             .copy("../../Tests/Fixtures"),
@@ -248,7 +250,6 @@ targets += [
     .target(
         name: "SentryTestUtilsObjCpp",
         dependencies: ["SentryObjCInternal", "_SentryPrivate"],
-        path: "SentryTestUtils/SourcesObjCpp",
         cSettings: cSettings,
         cxxSettings: cxxSettings,
         linkerSettings: [
@@ -265,14 +266,13 @@ targets += [
             "SentryTestUtilsObjC",
             "SentryTestUtilsObjCpp"
         ],
-        path: "SentryTestUtils/Sources",
         cSettings: cSettings,
         swiftSettings: swiftSettings
     ),
     .testTarget(
         name: "SentryTestUtilsTests",
         dependencies: [.target(name: sentrySwiftTargetName), "SentryTestUtils"],
-        path: "SentryTestUtilsTests/Sources",
+        exclude: ["Resources"],
         cSettings: cSettings,
         swiftSettings: swiftSettings
     ),
@@ -372,7 +372,7 @@ if !envSelectsV10 {
 
 let packageDependencies: [Package.Dependency] = [
     // Test-only: keep this local dependency unreachable from all SDK products.
-    .package(path: "SentryTestUtilsDynamic"),
+    .package(path: "Tests/SentryTestUtilsDynamic"),
     .package(url: "https://github.com/getsentry/KSCrash.git", revision: "c00af21aabcd2f84983abdcb2063c9446a524e74")
 ]
 

@@ -10,6 +10,7 @@ import XCTest
 final class TestClientWrapperTests: XCTestCase {
 
     override func tearDown() {
+        // swiftlint:disable:next avoid_clear_test_state - These adapter tests mutate global SDK state.
         clearTestState()
         super.tearDown()
     }

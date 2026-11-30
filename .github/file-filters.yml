@@ -31,10 +31,10 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
+  - "Sources/SentryTestUtils/**"
+  - "Sources/SentryTestUtilsObjC/**"
+  - "Sources/SentryTestUtilsObjCpp/**"
   - "Tests/**"
-  - "SentryTestUtils/**"
-  - "SentryTestUtilsDynamic/**"
-  - "SentryTestUtilsTests/**"
 
   # GH Actions
   - ".github/workflows/test.yml"
@@ -93,12 +93,14 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
   - "Tests/SentryProfilerTests/**"
   - "Tests/SentryTests/**"
   - "Tests/Fixtures/**"
-  - "SentryTestUtilsDynamic/**"
+  - "Tests/SentryTestUtilsDynamic/**"
   - "Plans/SentrySPM_*.xctestplan"
   - ".swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme"
   - "Tests/Configuration/**"
-  - "SentryTestUtils/**"
-  - "SentryTestUtilsTests/**"
+  - "Sources/SentryTestUtils/**"
+  - "Sources/SentryTestUtilsObjC/**"
+  - "Sources/SentryTestUtilsObjCpp/**"
+  - "Tests/SentryTestUtilsTests/**"
 
   # GH Actions
   - ".github/workflows/test.yml"
@@ -498,8 +500,6 @@ run_build_for_prs: &run_build_for_prs
   # SDK build and packaging checks
   - "Plans/**"
   - "Tests/**"
-  - "SentryTestUtils/**"
-  - "SentryTestUtilsTests/**"
   - ".github/actions/resolve-test-destination/**"
   - "scripts/resolve-test-destination.sh"
   - "scripts/build-xcframework-slice.sh"
@@ -739,9 +739,9 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
   # Keep every directory with Swift sources listed here, or the required
   # check skips on PRs and only fails on main.
   - "3rd-party-integrations/**"
-  - "SentryTestUtils/**"
-  - "SentryTestUtilsDynamic/**"
-  - "SentryTestUtilsTests/**"
+  - "Sources/SentryTestUtils/**"
+  - "Sources/SentryTestUtilsObjC/**"
+  - "Sources/SentryTestUtilsObjCpp/**"
   - "Utils/VersionBump/**"
   - "distribution/apple-binaries/**"
   - "test-server/**"

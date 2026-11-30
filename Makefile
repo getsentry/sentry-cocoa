@@ -821,7 +821,7 @@ TEST_INCLUDE_DISTRIBUTION ?= false
 prepare-test-package:
 	@echo "[MAKE] $@: Preparing $(TEST_WORKSPACE)"
 	mkdir -p "$(TEST_WORKSPACE)/.swiftpm/xcode/xcshareddata/xcschemes"
-	rsync -a --delete Package*.swift Sources SentryTestUtils SentryTestUtilsDynamic SentryTestUtilsTests Tests Plans "$(TEST_WORKSPACE)/"
+	rsync -a --delete Package*.swift Sources Tests Plans "$(TEST_WORKSPACE)/"
 	cp .swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme "$(TEST_WORKSPACE)/.swiftpm/xcode/xcshareddata/xcschemes/"
 	@printf 'module SentryHeaders {\n    umbrella "."\n    export *\n}\n' > "$(TEST_WORKSPACE)/Sources/Sentry/Public/module.modulemap"
 	@if [ "$(TEST_INCLUDE_DISTRIBUTION)" != true ]; then \

@@ -10,6 +10,7 @@ import XCTest
 final class ClearTestStateWrapperTests: XCTestCase {
 
     override func tearDown() {
+        // swiftlint:disable:next avoid_clear_test_state - These adapter tests mutate global SDK state.
         clearTestState()
         super.tearDown()
     }
@@ -23,6 +24,7 @@ final class ClearTestStateWrapperTests: XCTestCase {
         XCTAssertNotNil(SentrySDKInternal.currentHub().getClient())
 
         // -- Act --
+        // swiftlint:disable:next avoid_clear_test_state - The cleanup helper is the behavior under test.
         clearTestState()
 
         // -- Assert --

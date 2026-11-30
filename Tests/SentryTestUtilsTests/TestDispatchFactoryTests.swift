@@ -10,12 +10,12 @@ import XCTest
 /// but rather to ensure that the mock behaves correctly in a testing environment.
 class TestDispatchFactoryTests: XCTestCase {
 
-    class Fixture {
+    private class Fixture {
         let actualDispatchFactory = SentryDispatchFactory()
     }
 
-    var sut: TestDispatchFactory!
-    var fixture: Fixture!
+    private var sut: TestDispatchFactory!
+    private var fixture: Fixture!
 
     override func setUp() {
         super.setUp()

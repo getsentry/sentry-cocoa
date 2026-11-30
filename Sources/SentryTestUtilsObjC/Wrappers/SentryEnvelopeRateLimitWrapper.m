@@ -13,6 +13,6 @@
                        withCategory:(NSUInteger)category
 {
     // Intentionally empty: overridden by TestEnvelopeRateLimitDelegate in
-    // SentryTestUtils/Sources/TestEnvelopeRateLimitDelegate.swift to record dropped items.
+    // Sources/SentryTestUtils/TestEnvelopeRateLimitDelegate.swift to record dropped items.
 }
 @end
