@@ -31,12 +31,62 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write # this job only; needed to publish the risk label and the summary comment
+      pull-requests: write # this job only; needed to publish the risk label
     steps:
       # This job must never check out or run code from the pull request.
-      - uses: getsentry/github-workflows/pr-classifiers@edc87d6f133ac6204e22dee5123167a5eff3ed79
+      - name: Classify the pull request
+        id: classify
+        uses: getsentry/github-workflows/pr-classifiers@edc87d6f133ac6204e22dee5123167a5eff3ed79
         with:
           app-client-id: ${{ vars.CLASSIFIERS_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.CLASSIFIERS_APP_KEY }}
           ai-gateway-api-key: ${{ secrets.AI_GATEWAY_API_KEY }}
-          publish-comment: true
+          # The action can only comment as `github-actions[bot]`, so the summary
+          # comment is published by the steps below as the GitHub App instead.
+          publish-comment: false
+
+      # Skip runs that leave the comment as it is: the PR moved on (a newer run
+      # follows), the repository is not classified, or only the text was edited.
+      - name: Generate GitHub App token
+        id: app-token
+        if: ${{ !cancelled() && steps.classify.outputs.status != '' && !contains(fromJSON('["pr_changed", "no_fact_sheet", "edit_ignored"]'), steps.classify.outputs.status) }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.CLASSIFIERS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CLASSIFIERS_APP_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-pull-requests: write
+
+      # A classified result always creates or updates the comment. Any other
+      # result only updates an existing one, so an unclassified PR gets none.
+      - name: Publish the summary comment
+        if: ${{ !cancelled() && steps.app-token.outcome == 'success' }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          STATUS: ${{ steps.classify.outputs.status }}
+          # Holds text derived from the pull request; never inline it in the script.
+          SUMMARY: ${{ steps.classify.outputs.summary }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const marker = '<!-- pr-classifiers:risk -->';
+            const author = `${process.env.APP_SLUG}[bot]`;
+            const body = `${marker}\n${process.env.SUMMARY}`;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find(
+              (comment) => comment.user?.login === author && comment.body?.startsWith(marker)
+            );
+            if (existing) {
+              core.info(`Updating comment ${existing.id}`);
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+            } else if (process.env.STATUS === 'ok') {
+              core.info('Creating comment');
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            } else {
+              core.info(`No comment to update for status ${process.env.STATUS}`);
+            }
