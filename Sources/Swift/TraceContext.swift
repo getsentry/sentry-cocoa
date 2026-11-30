@@ -234,7 +234,7 @@ open class TraceContext: NSObject {
     @discardableResult
     open func toBaggage() -> Baggage {
         Baggage(
-            traceId: traceId,
+            trace: traceId,
             publicKey: publicKey,
             releaseName: releaseName,
             environment: environment,
