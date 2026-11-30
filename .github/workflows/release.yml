@@ -77,57 +77,36 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
     outputs:
-      slices: ${{ steps.setup-matrix-combinations.outputs.slices }}
-      variants: ${{ steps.setup-matrix-combinations.outputs.variants }}
+      pipelines: ${{ steps.setup-matrix-combinations.outputs.pipelines }}
       sdk-list-array: ${{ steps.setup-matrix-combinations.outputs.sdk-list-array }}
       sdk-list-string: ${{ steps.setup-matrix-combinations.outputs.sdk-list-string }}
 
-  build-xcframework-variant-slices:
-    name: Build XCFramework Slices
+  # Each slice ID runs its own slices -> assemble pipeline, so a variant's assembly waits only for
+  # its own slices instead of every slice in the matrix.
+  build-xcframework-variant:
+    name: Build ${{ matrix.pipeline.id }} XCFramework
     # Run the job only for PRs with related changes or non-PR events.
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
     needs: [files-changed, setup-matrix]
-    uses: ./.github/workflows/build-xcframework-variant-slices.yml
+    uses: ./.github/workflows/build-xcframework-variant.yml
     secrets:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
       GIT_SSH_KEY_PASSPHRASE: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-    with:
-      name: ${{matrix.variant.name}}
-      suffix: ${{matrix.variant.suffix}}
-      macho-type: ${{matrix.variant.macho-type}}
-      configuration-suffix: ${{matrix.variant.configuration-suffix}}
-      variant-id: ${{matrix.variant.id}}
-      release-version: ${{ github.event.inputs.version }}
-      sdk-list: ${{ needs.setup-matrix.outputs.sdk-list-array }}
-    strategy:
-      matrix:
-        variant: ${{ fromJson(needs.setup-matrix.outputs.slices) }}
-
-  assemble-xcframework-variant:
-    needs: [files-changed, build-xcframework-variant-slices, setup-matrix]
-    # Run the job only for PRs with related changes or non-PR events.
-    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
-    name: Assemble XCFramework Variant
-    uses: ./.github/workflows/assemble-xcframework-variant.yml
-    secrets:
       FASTLANE_KEYCHAIN_PASSWORD: ${{ secrets.FASTLANE_KEYCHAIN_PASSWORD }}
       MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
       MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
       MATCH_USERNAME: ${{ secrets.MATCH_USERNAME }}
     with:
-      scheme: ${{matrix.variant.scheme}}
-      suffix: ${{matrix.variant.suffix}}
-      configuration-suffix: ${{matrix.variant.configuration-suffix}}
-      variant-id: ${{matrix.variant.id}}
+      slice: ${{ toJson(matrix.pipeline.slice) }}
+      variants: ${{ toJson(matrix.pipeline.variants) }}
+      sdk-list-array: ${{ needs.setup-matrix.outputs.sdk-list-array }}
+      sdk-list-string: ${{ needs.setup-matrix.outputs.sdk-list-string }}
       # Only sign the XCFramework on releases
       signed: ${{ github.event_name != 'pull_request' }}
       release-version: ${{ github.event.inputs.version }}
-      excluded-archs: ${{matrix.variant.excluded-archs}}
-      override-name: ${{matrix.variant.override-name}}
-      sdks: ${{ needs.setup-matrix.outputs.sdk-list-string }}
     strategy:
       matrix:
-        variant: ${{ fromJson(needs.setup-matrix.outputs.variants) }}
+        pipeline: ${{ fromJson(needs.setup-matrix.outputs.pipelines) }}
 
   build-sentryobjc-slices:
     name: Build SentryObjC Slices
@@ -175,13 +154,15 @@ jobs:
       release-version: ${{ github.event.inputs.version }}
       sdks: ${{ needs.setup-matrix.outputs.sdk-list-string }}
 
+  # The V10 Sentry XCFrameworks are built with Xcode 26, the oldest Xcode major V10 supports, and
+  # their Swift interfaces do not import with Xcode 16. All consumer validation uses Xcode 26.
   validate-xcframework:
     name: Validate XCFramework
-    runs-on: macos-15
+    runs-on: macos-26
     needs:
       [
         files-changed,
-        assemble-xcframework-variant,
+        build-xcframework-variant,
         assemble-sentryobjc-static-xcframework,
         assemble-sentryobjc-dynamic-xcframework,
       ]
@@ -207,7 +188,7 @@ jobs:
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
-          version: "16"
+          version: "26"
           resolve-simulators: "false"
 
       - name: Wait for XCFramework downloads
@@ -248,10 +229,10 @@ jobs:
   # See https://github.community/t/github-sha-isnt-the-value-expected/17903/17906.
   validate-spm:
     name: Validate SPM Static
-    runs-on: macos-15
+    runs-on: macos-26
     needs: [
       files-changed,
-      assemble-xcframework-variant,
+      build-xcframework-variant,
       assemble-sentryobjc-static-xcframework,
       assemble-sentryobjc-dynamic-xcframework,
     ]
@@ -291,7 +272,7 @@ jobs:
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
-          version: "16"
+          version: "26"
           resolve-simulators: "false"
 
       - name: Wait for XCFramework downloads
@@ -307,24 +288,12 @@ jobs:
   # Advisory SPM pipeline: runs beside releases, never as their prerequisite.
   # Promote these jobs to release gates only when switching release packaging.
   package-spm-sdk:
-    name: Package SPM SDK ${{ matrix.generation }} (advisory)
+    name: Package SPM SDK (advisory)
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
     needs: files-changed
     continue-on-error: true
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-26
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - generation: v9
-            sdk-v10: "0"
-            runner: macos-15
-            xcode: "16"
-          - generation: v10
-            sdk-v10: "1"
-            runner: macos-26
-            xcode: "26"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Git access
@@ -335,57 +304,43 @@ jobs:
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
-          version: ${{ matrix.xcode }}
+          version: "26"
           resolve-simulators: "false"
       - name: Package and validate SDK
-        env:
-          SDK_V10: ${{ matrix.sdk-v10 }}
         run: make build-xcframework-spm SDKS=macosx FOR_AGENTS=true
       # Only the distributable crosses the job boundary, never headers or build caches.
       # These validation artifacts are intentionally excluded from release-upload patterns.
       - name: Upload SPM framework
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: spm-sdk-${{ github.sha }}-${{ matrix.generation }}
-          path: XCFrameworkBuildPath/SPM/${{ matrix.generation }}/Sentry-Dynamic.xcframework.zip
+          name: spm-sdk-${{ github.sha }}
+          path: XCFrameworkBuildPath/SPM/Sentry-Dynamic.xcframework.zip
           if-no-files-found: error
       - name: Upload archive logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: spm-sdk-logs-${{ matrix.generation }}
-          path: XCFrameworkBuildPath/SPM/${{ matrix.generation }}/archive/**/*.log
+          name: spm-sdk-logs
+          path: XCFrameworkBuildPath/SPM/build/Sentry-Dynamic/archive/**/*.log
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
         if: failure()
       - name: Warn about SPM packaging
         if: failure()
-        env:
-          GENERATION: ${{ matrix.generation }}
         run: |
-          echo "::warning title=Advisory SPM packaging::SPM SDK $GENERATION packaging failed. Xcode-project releases are unaffected."
-          printf '### SPM SDK %s packaging failed (advisory)\n\nXcode-project releases are unaffected. See this job and its archive logs.\n' "$GENERATION" >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning title=Advisory SPM packaging::SPM SDK packaging failed. Xcode-project releases are unaffected."
+          printf '### SPM SDK packaging failed (advisory)\n\nXcode-project releases are unaffected. See this job and its archive logs.\n' >> "$GITHUB_STEP_SUMMARY"
 
   validate-spm-sdk:
-    name: Validate SPM SDK ${{ matrix.generation }} (advisory)
-    # A failed matrix leg must not suppress validation of another leg's artifact.
+    name: Validate SPM SDK (advisory)
+    # Validate even after packaging fails so missing artifacts are reported.
     if: >-
       always() && !cancelled() && needs.files-changed.result == 'success' &&
       (github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true')
-    needs: [files-changed, package-spm-sdk, build-xcframework-variant-slices]
+    needs: [files-changed, package-spm-sdk]
     continue-on-error: true
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-26
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - generation: v9
-            runner: macos-15
-            xcode: "16"
-          - generation: v10
-            runner: macos-26
-            xcode: "26"
     steps:
       # === Checkout and independent preparation ===
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -394,20 +349,12 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         background: true
         with:
-          name: spm-sdk-${{ github.sha }}-${{ matrix.generation }}
+          name: spm-sdk-${{ github.sha }}
           path: ${{ runner.temp }}/spm-sdk
-      - name: Download V9 Xcode slice
-        if: matrix.generation == 'v9'
-        id: download-xcode-slice
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        background: true
-        with:
-          name: xcframework-sentry-dynamic-slice-macosx
-          path: ${{ runner.temp }}/xcode-sdk
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
-          version: ${{ matrix.xcode }}
+          version: "26"
           resolve-simulators: "false"
       - name: Wait for SPM framework
         wait: download-spm-sdk
@@ -426,31 +373,19 @@ jobs:
       - name: Build and run SPM consumers
         env:
           SENTRY_XCFRAMEWORK: ../Sentry-Dynamic.xcframework
-          SENTRY_TEST_V10: ${{ matrix.generation == 'v10' && '1' || '0' }}
         run: |
           status=0
           for consumer in SPM-Dynamic SPM-ObjC-Dynamic; do
             swift run --package-path "$RUNNER_TEMP/spm-sdk/$consumer" --configuration release \
-              -Xcc "-DSENTRY_TEST_V10=$SENTRY_TEST_V10" "$consumer" > "$RUNNER_TEMP/spm-sdk/$consumer.log" 2>&1 || status=$?
+              -Xcc "-DSENTRY_TEST_V10=1" "$consumer" > "$RUNNER_TEMP/spm-sdk/$consumer.log" 2>&1 || status=$?
             tail -40 "$RUNNER_TEMP/spm-sdk/$consumer.log"
           done
           exit "$status"
-      - wait: download-xcode-slice
-      - name: Relink V9 crash SPI consumer
-        if: matrix.generation == 'v9'
-        working-directory: ${{ runner.temp }}
-        run: |
-          ditto -x -k xcode-sdk/Sentry-Dynamic.xcarchive.zip xcode-sdk
-          xcode_slice=xcode-sdk/macosx.xcarchive/Products/Library/Frameworks
-          spm_slice=$(dirname "$PWD"/spm-sdk/Sentry-Dynamic.xcframework/macos-*/Sentry.framework)
-          xcrun --sdk macosx swiftc -F "$xcode_slice" -c "$GITHUB_WORKSPACE/Tests/V9BinarySPIConsumer/main.swift" -o consumer.o
-          xcrun --sdk macosx swiftc -F "$spm_slice" consumer.o -framework Sentry -Xlinker -rpath -Xlinker "$spm_slice" -o consumer
-          ./consumer
       - name: Upload consumer logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: spm-sdk-consumer-logs-${{ matrix.generation }}
+          name: spm-sdk-consumer-logs
           path: ${{ runner.temp }}/spm-sdk/SPM-*.log
           if-no-files-found: ignore
       - name: Run CI Diagnostics
@@ -458,18 +393,16 @@ jobs:
         if: failure()
       - name: Warn about SPM validation
         if: failure()
-        env:
-          GENERATION: ${{ matrix.generation }}
         run: |
-          echo "::warning title=Advisory SPM validation::SPM SDK $GENERATION consumer validation failed or its artifact is unavailable. Xcode-project releases are unaffected."
-          printf '### SPM SDK %s consumer validation failed (advisory)\n\nXcode-project releases are unaffected. See the packaging job if its artifact is unavailable, otherwise see this job and its consumer logs.\n' "$GENERATION" >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning title=Advisory SPM validation::SPM SDK consumer validation failed or its artifact is unavailable. Xcode-project releases are unaffected."
+          printf '### SPM SDK consumer validation failed (advisory)\n\nXcode-project releases are unaffected. See the packaging job if its artifact is unavailable, otherwise see this job and its consumer logs.\n' >> "$GITHUB_STEP_SUMMARY"
 
   validate-spm-dynamic:
     name: Validate SPM Dynamic
-    runs-on: macos-15
+    runs-on: macos-26
     needs: [
       files-changed,
-      assemble-xcframework-variant,
+      build-xcframework-variant,
       assemble-sentryobjc-static-xcframework,
       assemble-sentryobjc-dynamic-xcframework,
     ]
@@ -509,7 +442,7 @@ jobs:
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
-          version: "16"
+          version: "26"
           resolve-simulators: "false"
 
       - name: Wait for XCFramework downloads
@@ -520,7 +453,7 @@ jobs:
         run: swift run --build-system xcode SPM-Dynamic
         working-directory: TestApps/SPM-Dynamic
       - name: Run Objective-C dynamic consumer
-        run: swift run --build-system xcode SPM-ObjC-Dynamic
+        run: swift run --build-system xcode -Xcc -DSENTRY_TEST_V10=1 SPM-ObjC-Dynamic
         working-directory: TestApps/SPM-ObjC-Dynamic
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
@@ -528,10 +461,10 @@ jobs:
 
   validate-spm-visionos:
     name: Validate SPM Static visionOS
-    runs-on: macos-15
+    runs-on: macos-26
     needs: [
       files-changed,
-      assemble-xcframework-variant,
+      build-xcframework-variant,
       assemble-sentryobjc-static-xcframework,
       assemble-sentryobjc-dynamic-xcframework,
     ]
@@ -571,7 +504,7 @@ jobs:
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
-          version: "16"
+          version: "26"
           resolve-simulators: "false"
 
       - name: Wait for XCFramework downloads
@@ -590,15 +523,15 @@ jobs:
     secrets:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
       GIT_SSH_KEY_PASSPHRASE: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-    needs: [files-changed, assemble-xcframework-variant]
+    needs: [files-changed, build-xcframework-variant]
     # Run the job only for PRs with related changes or non-PR events.
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
     with:
       fastlane_command: duplication_test
-      xcode_version: "16"
-      macos_version: sequoia
+      xcode_version: "26"
+      macos_version: tahoe
       needs_xcframework: true
-      platform: macOS
+      platform: iOS
 
   job_release:
     runs-on: ubuntu-latest
@@ -617,7 +550,7 @@ jobs:
     steps:
       - name: Get auth token
         id: token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ vars.SENTRY_RELEASE_BOT_CLIENT_ID }}
           private-key: ${{ secrets.SENTRY_RELEASE_BOT_PRIVATE_KEY }}
@@ -670,7 +603,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
 
       - name: Prepare release
-        uses: getsentry/craft@b2a6fa4904f37b46f34b82330e0f3bf02a40f681 # 3.13.0
+        uses: getsentry/craft@229e7c8d3d42775e21015b494fa070b6f2cad7e0 # 3.14.0
         env:
           GITHUB_TOKEN: ${{ steps.token.outputs.token }}
         with:
@@ -686,8 +619,7 @@ jobs:
     needs:
       [
         files-changed,
-        build-xcframework-variant-slices,
-        assemble-xcframework-variant,
+        build-xcframework-variant,
         build-sentryobjc-slices,
         assemble-sentryobjc-static-xcframework,
         assemble-sentryobjc-dynamic-xcframework,

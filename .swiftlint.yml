@@ -4,9 +4,8 @@ excluded:
   - "**/SourcePackages/**"
   - "**/build/**"
   - DependencyManagerTests
-  - Sources/SentryCrash
   - vendor
-  - SentryTestUtils/Dynamic/**
+  - Sources/SentryTestUtils/Dynamic/**
   - .build/**
   - "**/.build/**"
   - .git/**

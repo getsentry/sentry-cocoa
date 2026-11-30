@@ -226,14 +226,8 @@ final class SentryClientTests: XCTestCase {
 
     func testInit_WhenUsingStandaloneClient_shouldStartBinaryImageCache() throws {
         SentryDependencyContainer.sharedInstance().binaryImageCache.stop()
-#if !SDK_V10
-        sentrycrashbic_useFreshTestCacheState()
-#endif
         defer {
             SentryDependencyContainer.sharedInstance().binaryImageCache.stop()
-#if !SDK_V10
-            sentrycrashbic_useDefaultCacheState()
-#endif
         }
 
         XCTAssertNil(SentryDependencyContainer.sharedInstance().binaryImageCache.cache)
@@ -1510,7 +1504,7 @@ final class SentryClientTests: XCTestCase {
     }
 
 #if !SDK_V10
-    func testCaptureEvent_whenEventIsAppHang_shouldNotIncrementSessionErrors() throws {
+    func testCaptureEvent_whenEventIsAppHang_shouldIncrementSessionErrors() throws {
         // -- Arrange --
         let sut = fixture.getSut()
         var incrementCount = 0
@@ -1526,8 +1520,11 @@ final class SentryClientTests: XCTestCase {
         sut.capture(event: event, scope: Scope())
 
         // -- Assert --
-        XCTAssertEqual(incrementCount, 0)
-        XCTAssertEqual(fixture.transportAdapter.sendEventWithTraceStateInvocations.count, 1)
+        XCTAssertEqual(incrementCount, 1)
+        let args = try XCTUnwrap(fixture.transportAdapter.sentEventsWithSessionTraceState.last)
+        XCTAssertEqual(args.event.eventId, event.eventId)
+        XCTAssertEqual(args.session, fixture.session)
+        XCTAssertEqual(fixture.transportAdapter.sendEventWithTraceStateInvocations.count, 0)
     }
 #endif // !SDK_V10
 
@@ -3475,11 +3472,7 @@ final class SentryClientTests: XCTestCase {
             expectedIntegrations = ["ANRTracking"] + expectedIntegrations
         }
         #endif
-        #if SDK_V10
         expectedIntegrations.append("KSCrash")
-        #else
-        expectedIntegrations.append("Crash")
-        #endif
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SDK_V10
         expectedIntegrations.append("FramesTracking")
 #endif // os(iOS) || os(tvOS)

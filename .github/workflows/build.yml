@@ -47,17 +47,7 @@ jobs:
           token: ${{ github.token }}
           filters: .github/file-filters.yml
 
-  verify-v10-source-contract:
-    name: Verify Source Contract
-    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
-    needs: files-changed
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Verify source contract
-        run: ./scripts/verify-v10-sentrycrash-source-contract.swift
-
-  build-v10:
+  build-sdk:
     name: Build ${{ matrix.platform }}
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
@@ -67,23 +57,17 @@ jobs:
       matrix:
         include:
           - platform: iOS
-            make-target: build-ios-v10
-            objects-configuration: DebugV10-iphonesimulator
+            make-target: build-ios
           - platform: macOS
-            make-target: build-macos-v10
-            objects-configuration: DebugV10
+            make-target: build-macos
           - platform: Catalyst
-            make-target: build-catalyst-v10
-            objects-configuration: DebugV10-maccatalyst
+            make-target: build-catalyst
           - platform: tvOS
-            make-target: build-tvos-v10
-            objects-configuration: DebugV10-appletvsimulator
+            make-target: build-tvos
           - platform: visionOS
-            make-target: build-visionos-v10
-            objects-configuration: DebugV10-xrsimulator
+            make-target: build-visionos
           - platform: watchOS
-            make-target: build-watchos-v10
-            objects-configuration: DebugV10-watchsimulator
+            make-target: build-watchos
 
     steps:
       # === Checkout and independent preparation ===
@@ -124,32 +108,7 @@ jobs:
           VISIONOS_DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
           WATCHOS_SIMULATOR_OS: ${{ steps.setup-xcode.outputs.watchos-simulator-os }}
           WATCHOS_DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
-        run: |
-          # This build-only lane audits implementation-free objects. Coverage inserts
-          # executable LLVM runtime helpers even into empty Swift files. Unit-test
-          # lanes retain their existing coverage settings.
-          printf 'ENABLE_CODE_COVERAGE = NO\n' > "$RUNNER_TEMP/v10-audit.xcconfig"
-          XCODE_XCCONFIG_FILE="$RUNNER_TEMP/v10-audit.xcconfig" make ${{ matrix.make-target }}
-
-      - name: Verify recorder source exclusion
-        run: |
-          objects_path="$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -path '*/Sentry.build/${{ matrix.objects-configuration }}/SentryV10.build/Objects-normal' -print -quit)"
-          if [[ -z "$objects_path" ]]; then
-            echo "::error::Could not find SentryV10 object output"
-            exit 1
-          fi
-          # The log includes package-target outputs as well as SentryV10 objects.
-          ./scripts/verify-v10-sentrycrash-objects.sh --build-path "${objects_path%%/Build/*}" \
-            --build-log raw-build-output.log
-
-      - name: Verify SentryCrash framework contract
-        run: |
-          framework_path="$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -path '*/Build/Products/${{ matrix.objects-configuration }}/Sentry.framework' -print -quit)"
-          if [[ -z "$framework_path" ]]; then
-            echo "::error::Could not find the SentryV10 framework output"
-            exit 1
-          fi
-          ./scripts/verify-v10-sentrycrash-framework.sh --framework-path "$framework_path"
+        run: make ${{ matrix.make-target }}
 
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
@@ -187,7 +146,7 @@ jobs:
           fi
           echo "No binary targets found — OK"
 
-  build-v10-spm:
+  build-spm:
     name: Build SPM ${{ matrix.mode }}
     env:
       SDK_V10: "1"
@@ -214,11 +173,6 @@ jobs:
         with:
           version: "26"
           resolve-simulators: "false"
-      - name: Test build output checks
-        run: |
-          ./scripts/test-v10-compiler-log.sh
-          ./scripts/test-v10-empty-objects.sh --work-dir "$RUNNER_TEMP/v10-empty-audit"
-          ./scripts/test-v10-sentryobjc-slice-inventory.sh --work-dir "$RUNNER_TEMP/v10-slice-audit"
       - name: Build Swift with environment
         if: matrix.mode == 'environment'
         run: swift build -v --target Sentry --scratch-path .build/v10-environment 2>&1 | tee v10-environment.log
@@ -227,8 +181,6 @@ jobs:
         run: |
           swift build -v --target SentryObjCInternal --scratch-path .build/v10-environment 2>&1 | tee -a v10-environment.log
           swift build -v --target SentryTestUtils --scratch-path .build/v10-environment 2>&1 | tee -a v10-environment.log
-          ./scripts/verify-v10-sentrycrash-objects.sh --build-path .build/v10-environment \
-            --build-log v10-environment.log
       - name: Build Swift with base manifest
         if: matrix.mode == 'base-manifest'
         run: |
@@ -239,19 +191,14 @@ jobs:
         run: |
           swift build -v --target SentryObjCInternal --scratch-path .build/v10-base-manifest 2>&1 | tee -a v10-base-manifest.log
           swift build -v --target SentryTestUtils --scratch-path .build/v10-base-manifest 2>&1 | tee -a v10-base-manifest.log
-          ./scripts/verify-v10-sentrycrash-objects.sh --build-path .build/v10-base-manifest \
-            --build-log v10-base-manifest.log
-      - name: Upload build check logs
+      - name: Upload build logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: v10-spm-audit-${{ matrix.mode }}
-          path: |
-            v10-*.log
-            ${{ runner.temp }}/v10-empty-audit
-            ${{ runner.temp }}/v10-slice-audit
+          name: spm-build-${{ matrix.mode }}
+          path: v10-*.log
 
-  package-v10:
+  package-sdk:
     name: Package ${{ matrix.sdk }}
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
@@ -293,9 +240,9 @@ jobs:
         background: true
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
-      - name: Test packaging failure handling
+      - name: Test dynamic framework relinking
         if: matrix.sdk == 'macosx'
-        run: ./scripts/test-v10-archive-audit-path.sh
+        run: ./scripts/test-build-dynamic-framework.sh
       - name: Test static library architectures
         if: matrix.sdk == 'watchos'
         run: ./scripts/test-static-library-archive-architectures.sh --work-dir "$RUNNER_TEMP/static-library-archive-architectures"
@@ -303,19 +250,12 @@ jobs:
       # === Build and validation ===
       - name: Wait for CoreSimulator warmup
         wait: warm-coresimulator
-      - name: Build and audit dynamic V10 XCFramework
-        run: make build-xcframework-v10-dynamic SDKS=${{ matrix.sdk }}
-      - name: Build and audit static V10 XCFramework
-        run: make build-xcframework-v10-static SDKS=${{ matrix.sdk }}
-      - name: Check packaged SDK build output
-        run: |
-          objects_path="XCFrameworkBuildPath/DerivedData/Build/Intermediates.noindex"
-          archive_objects="$objects_path/ArchiveIntermediates/SentryV10/IntermediateBuildFilesPath"
-          if [[ -d "$archive_objects" ]]; then objects_path="$archive_objects"; fi
-          ./scripts/verify-v10-sentrycrash-objects.sh --build-path "$objects_path" \
-            --build-log "XCFrameworkBuildPath/raw-build-output.log"
-      - name: Build and audit V10 SentryObjC XCFrameworks
-        run: make build-xcframework-sentryobjc-v10 SDKS=${{ matrix.sdk }}
+      - name: Build and validate dynamic V10 XCFramework
+        run: make build-xcframework-dynamic SDKS=${{ matrix.sdk }}
+      - name: Build and validate static V10 XCFramework
+        run: make build-xcframework-static SDKS=${{ matrix.sdk }}
+      - name: Build and validate V10 SentryObjC XCFrameworks
+        run: make build-xcframework-sentryobjc SDKS=${{ matrix.sdk }}
 
       # === Artifacts and diagnostics ===
       - name: Upload archive regression logs
@@ -371,7 +311,7 @@ jobs:
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
       - name: Setup Ruby
-        uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
+        uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
         with:
           bundler-cache: true
       - run: make init-ci-build
@@ -549,7 +489,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ failure() || cancelled() }}
         with:
-          name: raw-build-output-v10-${{matrix.scheme}}
+          name: raw-build-output-${{matrix.scheme}}
           path: |
             raw-build-output.log
 
@@ -617,15 +557,14 @@ jobs:
     needs:
       [
         files-changed,
-        build-v10,
-        build-v10-spm,
+        build-sdk,
+        build-spm,
         build-testapp,
         ios-swift-release,
         build-testapp-spm,
-        package-v10,
+        package-sdk,
         check-macOS-CLI-Xcode-no-UI-framework,
         verify-no-binary-targets,
-        verify-v10-source-contract,
         run-full-ci-gate,
       ]
     name: Build
