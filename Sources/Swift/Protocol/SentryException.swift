@@ -24,9 +24,9 @@ open class Exception: NSObject {
     /// Stacktrace containing frames of this exception.
     open var stacktrace: SentryStacktrace?
 
-    // Do not declare `init()`. `SentrySerializable` still requires it, and leaving
-    // it undeclared makes the generated header mark both `-init` and `+new`
-    // unavailable. A `required` `@objc` declaration leaves `NSObject`'s `+new` callable.
+    // Do not declare `init()`. Leaving it undeclared makes the generated header
+    // mark both `-init` and `+new` unavailable. A `required` `@objc` declaration
+    // leaves `NSObject`'s `+new` callable.
     /// Creates an exception with a value and a type.
     ///
     /// At least one of value or type must be non-nil. This is asserted in debug builds.
@@ -40,7 +40,6 @@ open class Exception: NSObject {
         self.type = type
     }
 
-#if SDK_V10
     /// Serializes the exception into the Sentry payload dictionary.
     ///
     /// SPI keeps this out of the public snapshot. The method stays in the
@@ -49,12 +48,6 @@ open class Exception: NSObject {
     @_spi(Private) @objc open func serialize() -> [String: Any] {
         serializeException()
     }
-#else
-    /// Serializes the exception into the Sentry payload dictionary.
-    @objc open func serialize() -> [String: Any] {
-        serializeException()
-    }
-#endif
 
     private func serializeException() -> [String: Any] {
         var serializedData: [String: Any] = [:]
@@ -67,10 +60,6 @@ open class Exception: NSObject {
         return serializedData
     }
 }
-
-#if !SDK_V10
-extension Exception: SentrySerializable {}
-#endif
 
 private func set(_ key: String, _ value: Any?, on data: inout [String: Any]) {
     if let value {
