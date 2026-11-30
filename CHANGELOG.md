@@ -10,6 +10,7 @@
 - Disable app hang tracking and watchdog termination tracking by default in Contact Provider extensions, and detect ExtensionKit extensions, which declare their extension point under `EXAppExtensionAttributes` instead of `NSExtension`. The SDK reported false fully blocking app hangs after the system suspended and resumed the extension (#9768)
 - Fix the build errors `no type named 'MetricReport' in module 'MetricKit'` and `no type named 'DiagnosticReport' in module 'MetricKit'` when building with a swift.org Swift 6.4 toolchain against an Xcode 26 SDK (#9820)
 - Session Replay no longer records an extra segment covering the time away when paused twice or stopped while paused (#9739)
+- Keep the newest breadcrumbs when applying a scope that holds more breadcrumbs than `maxBreadcrumbs` to an event (#9845)
 
 ### Internal
 
