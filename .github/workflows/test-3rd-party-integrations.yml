@@ -55,8 +55,10 @@ jobs:
           filters: .github/file-filters.yml
 
   # SPM tests for all 3rd-party integrations.
-  # The integrations build the SDK from the current source code through the package's "Sentry"
-  # product. The package has no binary targets, so there is no precompiled variant to test.
+  # The integrations build the SDK from the current source code as V10. Package.swift reads SDK_V10
+  # from the environment, exposes the source build as the "Sentry" product, and drops the binary
+  # targets. The integrations' default trait depends on that product, so there is no separate
+  # precompiled variant to test.
   # Intentionally skipped on release branches.
   test-integrations-spm:
     name: SPM Tests | ${{matrix.integration_dir}}
@@ -64,6 +66,8 @@ jobs:
     if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_3rd_party_integrations_tests_for_prs == 'true')
     runs-on: xcode-27
     timeout-minutes: 30
+    env:
+      SDK_V10: "1"
     strategy:
       fail-fast: false
       matrix:
