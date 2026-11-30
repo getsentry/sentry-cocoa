@@ -3143,7 +3143,7 @@
 					"-Wno-error=nullable-to-nonnull-conversion",
 					"-Wno-error=nullability-completeness",
 				);
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/SentryTestUtils/SourcesObjC/include";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/SentryTestUtilsObjC/include";
 			};
 			name = ReleaseV10;
 		};
@@ -3158,7 +3158,7 @@
 					"-Wno-error=nullable-to-nonnull-conversion",
 					"-Wno-error=nullability-completeness",
 				);
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/SentryTestUtils/SourcesObjC/include";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/SentryTestUtilsObjC/include";
 			};
 			name = DebugV10;
 		};
@@ -3276,7 +3276,7 @@
 					"-Wno-error=nullable-to-nonnull-conversion",
 					"-Wno-error=nullability-completeness",
 				);
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/SentryTestUtils/SourcesObjC/include";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/SentryTestUtilsObjC/include";
 			};
 			name = Debug;
 		};
@@ -3291,7 +3291,7 @@
 					"-Wno-error=nullable-to-nonnull-conversion",
 					"-Wno-error=nullability-completeness",
 				);
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/SentryTestUtils/SourcesObjC/include";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/SentryTestUtilsObjC/include";
 			};
 			name = Release;
 		};
@@ -3469,7 +3469,7 @@
 					"-Wno-error=nullable-to-nonnull-conversion",
 					"-Wno-error=nullability-completeness",
 				);
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/SentryTestUtils/SourcesObjC/include";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/SentryTestUtilsObjC/include";
 			};
 			name = DebugWithoutUIKit;
 		};
@@ -3496,7 +3496,7 @@
 					"-Wno-error=nullable-to-nonnull-conversion",
 					"-Wno-error=nullability-completeness",
 				);
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/SentryTestUtils/SourcesObjC/include";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/SentryTestUtilsObjC/include";
 			};
 			name = ReleaseWithoutUIKit;
 		};

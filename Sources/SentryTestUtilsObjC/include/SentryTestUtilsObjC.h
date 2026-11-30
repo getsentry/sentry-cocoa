@@ -1,8 +1,8 @@
 // Module entry point shared by SwiftPM and Xcode. Import headers needed by Swift test consumers
 // here; implementation-only headers stay beside their .m files, outside include/.
 //
-// Implementation-only SDK dependencies use same-named forwarding headers in SourcesObjC/.
-// Keep those out of this entry point. SwiftPM's target-local
+// Implementation-only SDK dependencies use same-named forwarding headers in
+// Sources/SentryTestUtilsObjC/. Keep those out of this entry point. SwiftPM's target-local
 // .headerSearchPath(".") resolves nested imports such as SentryLogC.h -> SentryAsyncSafeLog.h
 // without adding whole SDK source directories to the search path. A private aggregate header
 // cannot replace the forwarding headers because SDK imports reference their exact filenames.
