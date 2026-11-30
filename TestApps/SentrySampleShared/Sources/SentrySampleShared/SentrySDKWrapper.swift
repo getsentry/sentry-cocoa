@@ -164,8 +164,17 @@ public struct SentrySDKWrapper {
         options.attachViewHierarchy = !SentrySDKOverrides.ViewHierarchy.disableAttachment.boolValue
 #endif // !os(macOS) && !os(watchOS)
 
-        // disable during benchmarks because we run CPU for 15 seconds at full throttle which can trigger ANRs
-        options.enableAppHangTracking = !isBenchmarking && !SentrySDKOverrides.AppHangs.disableTracking.boolValue
+        let shouldReportHangEvents = !isBenchmarking && !SentrySDKOverrides.AppHangs.disableTracking.boolValue
+        // Benchmarks run the CPU for 15 seconds at full throttle, which can trigger ANRs.
+        options.enableAppHangTracking = shouldReportHangEvents
+        options.experimental.hangs.enableV3 = shouldReportHangEvents
+        options.experimental.hangs.profilingThreshold = .milliseconds(250)
+        options.experimental.hangs.profilingSampleInterval = .milliseconds(50)
+        options.experimental.hangs.reportingThreshold = .seconds(1)
+        options.experimental.hangs.profilingMaxDuration = .seconds(10)
+        options.experimental.hangs.beforeSendHang = { [shouldReportHangEvents] event, _ in
+            shouldReportHangEvents ? event : nil
+        }
 
         // UI tests generate false OOMs
         options.enableWatchdogTerminationTracking = !isUITest && !isBenchmarking && !SentrySDKOverrides.WatchdogTerminations.disableTracking.boolValue

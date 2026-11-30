@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- Add Swift, Objective-C, and hybrid configuration APIs for upcoming experimental App Hangs V3 (#9841)
+
+  Configure the tracker through `options.experimental.hangs` before starting the SDK:
+
+  ```swift
+  SentrySDK.start { options in
+      let hangs = options.experimental.hangs
+      hangs.enableV3 = true
+      hangs.profilingThreshold = .milliseconds(250) // start all-thread sampling
+      hangs.profilingSampleInterval = .milliseconds(50) // time between snapshots
+      hangs.reportingThreshold = .seconds(1) // minimum reportable hang duration
+      hangs.profilingMaxDuration = .seconds(10) // sampling limit, measured from sampling start
+      hangs.beforeSendHang = { event, hint in
+          // Inspect or edit diagnostic attachments through hint.attachments.
+          if event.environment == "development" {
+              return nil // drop this hang report
+          }
+          return event
+      }
+  }
+  ```
+
+  The timing values above are the defaults and are independent of `appHangTimeoutInterval`.
+
+  In v10, V3 will be the always enabled default and `enableV3` is unavailable. Return `nil` from `beforeSendHang`
+  to drop individual or all hang reports without disabling detection or outcome tracking.
+  Retained reports continue through global `beforeSend` filtering.
+
+  Objective-C consumers configure the same options through `SentryObjCHangOptions` and
+  `SentryObjCDuration`. Hybrid SDKs pass timings as numeric seconds in the nested `hangs`
+  dictionary and expose callbacks through their existing callback mechanism.
+
+  This change adds the configuration API. Tracker integration and event delivery are separate work.
+
 ## 9.37.0
 
 ### Features
