@@ -13,6 +13,13 @@ public typealias SentryBeforeCaptureScreenshotCallback = (Event) -> Bool
 /// Decides whether the SDK captures a view hierarchy for an event.
 public typealias SentryBeforeCaptureViewHierarchyCallback = (Event) -> Bool
 
+#if !SDK_V10
+/// Called when the last program execution terminated with a crash.
+///
+/// SwiftPM does not import the Objective-C typedef because it names ``Event``.
+public typealias SentryOnCrashedLastRunCallback = (Event) -> Void
+#endif
+
 private let sentryEventPlatformName = "cocoa"
 
 /// An event sent to Sentry.
@@ -126,6 +133,16 @@ open class Event: NSObject {
     /// The client does not apply the current scope or the running process's state to such events.
     /// Fatal events are always from a previous process and are identified through ``isFatalEvent``.
     @_spi(Private) @objc public var isFromPreviousProcess = false
+
+    #if !SDK_V10
+    /// Whether this event represents an app hang.
+    @_spi(Private) @objc public var isAppHangEvent: Bool {
+        guard let exceptions, exceptions.count == 1, let type = exceptions[0].type else {
+            return false
+        }
+        return SentryAppHangTypeMapper.isExceptionTypeAppHang(exceptionType: type)
+    }
+    #endif
 
     /// Breadcrumbs already serialized to JSON, reused instead of turning dictionaries back into
     /// breadcrumbs only to serialize them again.
