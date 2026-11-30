@@ -495,8 +495,11 @@ private final class TestMXMetricManager: SentryMXMetricManager {
     func remove(_ subscriber: MXMetricManagerSubscriber) {}
 }
 
+// Keep this a struct rather than a class: XCTest's objc_copyClassList() realizes every class
+// in the test bundle regardless of @available, which crashes on iOS < 27 when completing
+// metadata for stored properties referencing iOS 27-only MetricKit types.
 @available(iOS 27.0, macOS 27.0, *)
-private final class TestMetricReportSource: SentryMetricManagerSource {
+private struct TestMetricReportSource: SentryMetricManagerSource {
     let reports: AsyncStream<MetricKit.MetricReport>
     let continuation: AsyncStream<MetricKit.MetricReport>.Continuation
 
