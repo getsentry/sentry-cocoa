@@ -484,8 +484,8 @@ jobs:
   # A swift.org toolchain can be newer than the Xcode SDK it builds against, so the Swift compiler
   # version does not tell which SDK APIs exist. The Xcode 27 entry checks that SDK-gated code still
   # compiles in when the SDK has the APIs.
-  build-spm-swift-toolchain:
-    name: Build with SPM ${{ matrix.name }}
+  build-macos-cli:
+    name: macOS CLI ${{ matrix.name }}
     # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
     if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
     needs: files-changed
@@ -500,11 +500,9 @@ jobs:
             runs-on: macos-26
             xcode: "26"
             swift-toolchain: "6.4.0"
-            metric-manager: absent
           - name: Xcode 27
-            runs-on: ["bitrise_pool_name:tahoe-27"]
+            runs-on: xcode-27
             xcode: "27"
-            metric-manager: present
     steps:
       # === Checkout and independent preparation ===
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -525,11 +523,26 @@ jobs:
 
       # === Build and validation ===
       - run: swift --version
-      - run: swift build --package-path TestApps/macOS-SPM-SwiftToolchain
-      - name: Check MetricManager compilation
-        env:
-          METRIC_MANAGER: ${{ matrix.metric-manager }}
-        run: ./scripts/check-metric-manager-compiled.sh --build-path TestApps/macOS-SPM-SwiftToolchain/.build --expect "$METRIC_MANAGER"
+      - run: make -C TestApps/macOS-CLI build-cli-with-spm
+      - name: Install test dependencies
+        if: ${{ matrix.xcode == '27' }}
+        run: make init-ci-build
+      - name: Test MetricManager
+        if: ${{ matrix.xcode == '27' }}
+        run: >-
+          make test-macos FOR_AGENTS=true
+          ONLY_TESTING=SentryTests/SentryMetricManagerTests,SentryTests/SentryMetricManagerMetricReportsTests
+          TEST_RESULT_BUNDLE=metric-manager-results.xcresult
+      # The test files use the same SDK gate as production, so a wrong gate could exclude both.
+      - name: Check MetricManager tests ran
+        if: ${{ matrix.xcode == '27' }}
+        run: |
+          xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/metric-manager-results.xcresult" --compact > "$RUNNER_TEMP/metric-manager-tests.json"
+          jq -e '
+            [.. | objects | select(.nodeType == "Test Case" and .result == "Passed") | .nodeIdentifier] as $passed
+            | all(["SentryMetricManagerTests", "SentryMetricManagerMetricReportsTests"][];
+                . as $suite | any($passed[]; startswith($suite + "/")))
+          ' "$RUNNER_TEMP/metric-manager-tests.json"
 
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
@@ -719,7 +732,7 @@ jobs:
         check-macOS-CLI-Xcode-no-UI-framework,
         build-distribution,
         build-spm,
-        build-spm-swift-toolchain,
+        build-macos-cli,
         check-ui-framework-linkage,
         check-compiling-async-safe-logs,
         run-full-ci-gate,
