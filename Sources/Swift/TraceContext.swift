@@ -234,7 +234,7 @@ open class TraceContext: NSObject {
     @discardableResult
     open func toBaggage() -> Baggage {
         Baggage(
-            trace: traceId,
+            traceId: traceId,
             publicKey: publicKey,
             releaseName: releaseName,
             environment: environment,
@@ -247,19 +247,11 @@ open class TraceContext: NSObject {
         )
     }
 
-    #if !SDK_V10
     /// Serializes the trace context to a dictionary.
-    @objc
-    @discardableResult
-    open func serialize() -> [String: Any] {
-        serializedTraceContext()
-    }
-    #else
     @objc
     func serialize() -> [String: Any] {
         serializedTraceContext()
     }
-    #endif
 
     private func serializedTraceContext() -> [String: Any] {
         var result: [String: Any] = [
@@ -297,7 +289,7 @@ open class TraceContext: NSObject {
 // TraceContext does not conform to SentrySerializable in Swift. That protocol inherits NSObject,
 // so a non-final Swift class can only satisfy its initializer requirement with `required init()`.
 // The parameterless initializer stays non-required so external subclasses can call `super.init()`.
-// serialize() stays @objc. An Objective-C category adds the protocol for Objective-C.
+// serialize() stays @objc.
 //
 // A public class cannot conform to SentryInternalSerializable: that protocol is imported
 // internally from _SentryPrivate, and Swift publishes every conformance of a public type.

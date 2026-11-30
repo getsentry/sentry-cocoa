@@ -1,8 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
-import SentrySwift
-#else
 import Sentry
-#endif
 import XCTest
 
 /// External subclass of the public trace context. This file imports the SDK normally, not
