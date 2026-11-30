@@ -154,7 +154,7 @@ class SentrySDKTests: XCTestCase {
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         expectedIntegrations.append("SentrySessionReplayIntegration")
 #endif
-        expectedIntegrations.append("SentryKSCrashIntegration")
+        expectedIntegrations.append("SentryCrashIntegration")
         #if SDK_V10
         expectedIntegrations.append("SentrySwiftAsyncIntegration")
         #endif

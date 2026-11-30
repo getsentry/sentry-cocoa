@@ -3472,7 +3472,7 @@ final class SentryClientTests: XCTestCase {
             expectedIntegrations = ["ANRTracking"] + expectedIntegrations
         }
         #endif
-        expectedIntegrations.append("KSCrash")
+        expectedIntegrations.append("Crash")
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SDK_V10
         expectedIntegrations.append("FramesTracking")
 #endif // os(iOS) || os(tvOS)
