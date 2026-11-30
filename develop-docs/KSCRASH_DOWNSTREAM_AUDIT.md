@@ -1,19 +1,19 @@
 # KSCrash Downstream SDK Audit
 
-Audit of downstream SDK use of private, SPI, and V10-removed `sentry-cocoa` APIs for [#8738](https://github.com/getsentry/sentry-cocoa/issues/8738). Read it with the [SentryCrash V10 Migration Ledger](SENTRYCRASH_V10_MIGRATION_LEDGER.md); `SCV10-*` IDs refer to its rows.
+Audit of downstream SDK use of private, SPI, and V10-removed `sentry-cocoa` APIs for [#8738](https://github.com/getsentry/sentry-cocoa/issues/8738).
 
 > [!NOTE]
 > Static audit from 2026-09-17 against `sentry-cocoa` `main` after 9.29.0 and the default branch of each downstream repository. Only .NET was built and run against a V10 artifact, see [.NET Validation Run](#net-validation-run). Findings marked _inferred_ come from reading code only.
 
 ## Summary
 
-- No downstream SDK other than Kotlin Multiplatform depends on `SentryCrash` types. `SCV10-037` holds for every other SDK.
+- No downstream SDK other than Kotlin Multiplatform depends on `SentryCrash` types.
 - `SentryKSCrashQuery` has no downstream consumers. Downstream SDKs read last-run state through `crashedLastRun` or `lastRunStatus`.
 - The largest breaks are not caused by KSCrash:
   - `PrivateSentrySDKOnly` and `SentryObjCPrivateSDKOnly` no longer exist in 9.29.0 ([#9030](https://github.com/getsentry/sentry-cocoa/pull/9030)).
   - V10 removes `crashedLastRun`, `sendDefaultPii`, `enableLogs`, `enableMetricKit`, `enableAppHangTracking`, and `pauseAppHangTracking` / `resumeAppHangTracking`.
   - V10 `SentrySDK` is a Swift `enum` without Objective-C visibility, see [`SentrySDK.swift`](../Sources/Swift/Helper/SentrySDK.swift).
-- .NET is the only SDK with a KSCrash-specific crash-handling regression. It is tracked by [#8797](https://github.com/getsentry/sentry-cocoa/issues/8797) (`SCV10-007`, `SCV10-033`).
+- .NET is the only SDK with a KSCrash-specific crash-handling regression. It is tracked by [#8797](https://github.com/getsentry/sentry-cocoa/issues/8797).
 - .NET, Unity, Godot, and Unreal consume `SentryObjC`, which `scripts/build-xcframework-sentryobjc.sh --v10` now builds locally for steps 2 and 3 of #8738. A released or CI-built V10 `SentryObjC` artifact is still missing for step 5. See [Cocoa-Side Gaps](#cocoa-side-gaps).
 
 ## Risk Overview
@@ -48,16 +48,16 @@ Audit of downstream SDK use of private, SPI, and V10-removed `sentry-cocoa` APIs
 - Unity disables its C# ANR watchdog when `enableAppHangTracking` is set, so V10 silently removes app-hang coverage on iOS and macOS. Unity skips its app-hang tests for the Cocoa backend, so CI does not catch it.
 - Dictionary-based initialization in React Native and Unity compiles unchanged while `sendDefaultPii` and `enableLogs` stop applying.
 
-### Ledger Gaps With Downstream Impact
+### KSCrash Migration Gaps With Downstream Impact
 
-| Ledger row               | Downstream impact                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `SCV10-007`, `SCV10-033` | .NET; Mono on macOS under Unity is unverified                                                                                         |
-| `SCV10-015`              | Hybrid scope data in native crash reports; Unity crash tests assert user, tags, and environment                                       |
-| `SCV10-029`, `SCV10-030` | Unity `__sentry_cxa_throw` handoff is a pure forward; throw-site stacks need `enableUnhandledCPPExceptionsV2`, which Unity never sets |
-| `SCV10-032`              | React Native, Flutter, and Unity call `close`; KSCrash keeps recording afterwards                                                     |
-| `SCV10-027`, `SCV10-039` | Trace persistence and replay crash recovery for React Native and Flutter                                                              |
-| `SCV10-008`              | Unreal takes crash-time screenshots from its own signal handlers and may duplicate the native capture                                 |
+| Area                    | Downstream impact                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Managed-runtime signals | .NET; Mono on macOS under Unity is unverified                                                                                         |
+| Crash-time scope        | Hybrid scope data in native crash reports; Unity crash tests assert user, tags, and environment                                       |
+| C++ throw-site stacks   | Unity `__sentry_cxa_throw` handoff is a pure forward; throw-site stacks need `enableUnhandledCPPExceptionsV2`, which Unity never sets |
+| Close / reinitialize    | React Native, Flutter, and Unity call `close`; KSCrash keeps recording afterwards                                                     |
+| Trace & replay recovery | Trace persistence and replay crash recovery for React Native and Flutter                                                              |
+| Crash-time screenshots  | Unreal takes crash-time screenshots from its own signal handlers and may duplicate the native capture                                 |
 
 ## Per-SDK Findings
 
@@ -65,9 +65,9 @@ Audit of downstream SDK use of private, SPI, and V10-removed `sentry-cocoa` APIs
 
 - The `codex/sentry-cocoa-v9-migration` branch (checked 2026-09-18, head `9bcd1dc`) moves to 9.28.0 through spm4kmp and adds a Swift shim, `src/swift/sentryCocoa/SentryKMPInternal.swift`, that forwards `setSdkName`, `storeEnvelope`, and debug-image lookup to `SentrySDK.internal`. That removes the `PrivateSentrySDKOnly` and CocoaPods breaks but none of the V10 ones below
 - Both branches vendor private headers under `src/nativeInterop/cinterop/SentryInternal/`, so missing selectors fail at runtime instead of at build time
-- The unhandled Kotlin exception flow in `nsexception/SentryUnhandledExceptions.kt` calls `SentryDependencyContainer.crashReporter.uncaughtExceptionHandler`, which is absent in V10 (`SCV10-037`, `SCV10-040`)
+- The unhandled Kotlin exception flow in `nsexception/SentryUnhandledExceptions.kt` calls `SentryDependencyContainer.crashReporter.uncaughtExceptionHandler`, which is absent in V10
 - Every Kotlin exception, handled or not, builds its stack trace with `sentrycrashsc_initWithBacktrace` and `retrieveStacktraceFromCursor:`. V10 excludes `SentryCrashStackCursor_Backtrace.c`, and `retrieveStacktraceFromCursor:` is inside `#if !SDK_V10` in [`SentryStacktraceBuilder.m`](../Sources/Sentry/SentryStacktraceBuilder.m). The migration branch keeps this path in a vendored `NSExceptionKt_SentryStacktraceFromNSException` helper
-- `SentryApple.kt` disables the C++ exception monitor. `main` sets `crashReporter.monitoring`, which has no setter in 9.x; the migration branch replaces it with the C API `sentrycrash_setMonitoring(sentrycrashcm_getActiveMonitors() & ~CPPException)` from `SentryCrashC.h`, which is compiled out in V10. KSCrash has no equivalent toggle after install (`SCV10-030`)
+- `SentryApple.kt` disables the C++ exception monitor. `main` sets `crashReporter.monitoring`, which has no setter in 9.x; the migration branch replaces it with the C API `sentrycrash_setMonitoring(sentrycrashcm_getActiveMonitors() & ~CPPException)` from `SentryCrashC.h`, which is compiled out in V10. KSCrash has no equivalent toggle after install
 - `main` also uses `SentryClient.prepareEvent`, `getDebugImagesForThreads:`, and `SentrySDKInternal.storeEnvelope`; the migration branch replaces them with `SentrySDK.internal` calls
 - KSCrash has equivalents (`uncaughtExceptionHandler`, `kssc_initWithBacktrace`, `KSCrashConfiguration.monitors`), but importing them directly is not viable: a second KSCrash copy has its own uninstalled `KSCrash.shared`, `monitors` is read once inside `SentryKSCrash.Installer`, and V10 `buildStackTraceFromAddresses:` needs no cursor
 - Needs from Cocoa: an SPI to report a fatal `NSException` through the active crash backend on all platforms, an SPI to build a stack trace from return addresses, and a decision on the C++ monitor toggle. `SentryKMPInternal.swift` on the migration branch is the natural consumer of all three, which would let KMP drop the vendored headers entirely
@@ -93,9 +93,9 @@ Run on 2026-09-18 against the .NET checkout at 9.28.0 with the iOS integration t
 | `NullReferenceException` | 1 `System.NullReferenceException`, no signal | `System.NullReferenceException` plus a fatal `EXC_BAD_ACCESS` native event; the app did not crash | Fails  |
 
 - The build itself works: `SDK_V10=1` produces a linkable dynamic framework with KSCrash embedded, and the C# code compiles once the bindings match the V10 headers
-- The duplicate `SIGABRT` confirms `SCV10-007`. The spurious `EXC_BAD_ACCESS` is the Mach-monitor gap in `SCV10-033`: KSCrash sits above Mono and has no way to exclude `EXC_BAD_ACCESS` and `EXC_ARITHMETIC`
-- The native events carry no tags, and the installer logs `Dropping 'context'` and `Dropping 'traceContext'` at start, which is `SCV10-015`
-- `SentrySDK.close` followed by `exit(0)` on the delivery launch worked; `SCV10-032` was not exercised further
+- The duplicate `SIGABRT` confirms the `ignoreNextSignal` gap. The spurious `EXC_BAD_ACCESS` is the Mach-monitor gap: KSCrash sits above Mono and has no way to exclude `EXC_BAD_ACCESS` and `EXC_ARITHMETIC`
+- The native events carry no tags, and the installer logs `Dropping 'context'` and `Dropping 'traceContext'` at start
+- `SentrySDK.close` followed by `exit(0)` on the delivery launch worked; post-close recording was not exercised further
 - Mac Catalyst and CoreCLR have no runtime crash coverage downstream
 
 ### Flutter
@@ -130,8 +130,8 @@ Run on 2026-09-18 against the .NET checkout at 9.28.0 with the iOS integration t
 
 ### Verified Regressions
 
-1. Managed-runtime crash handling, [#8797](https://github.com/getsentry/sentry-cocoa/issues/8797), `SCV10-007` and `SCV10-033`. The .NET run shows a duplicate `SIGABRT` event per unhandled managed exception and a spurious fatal `EXC_BAD_ACCESS` event per caught `NullReferenceException`. #8797 covers handler ordering, `ignoreNextSignal`, and duplicate reports, but not the Mach-exception exclusion that `SENTRY_CRASH_MANAGED_RUNTIME` provided in V9, which dropped `EXC_BAD_ACCESS` and `EXC_ARITHMETIC` from the Mach monitor
-2. Crash-time scope, `SCV10-015`, #8276 and #8756. V10 native crash events carry no tags, and the installer drops nested `context` and `traceContext` values at start. Hybrid SDKs sync their scope through nested values, so every hybrid crash event is affected. Seen in the .NET run
+1. Managed-runtime crash handling, [#8797](https://github.com/getsentry/sentry-cocoa/issues/8797). The .NET run shows a duplicate `SIGABRT` event per unhandled managed exception and a spurious fatal `EXC_BAD_ACCESS` event per caught `NullReferenceException`. #8797 covers handler ordering, `ignoreNextSignal`, and duplicate reports, but not the Mach-exception exclusion that `SENTRY_CRASH_MANAGED_RUNTIME` provided in V9, which dropped `EXC_BAD_ACCESS` and `EXC_ARITHMETIC` from the Mach monitor
+2. Crash-time scope, #8276 and #8756. V10 native crash events carry no tags, and the installer drops nested `context` and `traceContext` values at start. Hybrid SDKs sync their scope through nested values, so every hybrid crash event is affected. Seen in the .NET run
 
 ### Packaging
 
@@ -142,7 +142,7 @@ Run on 2026-09-18 against the .NET checkout at 9.28.0 with the iOS integration t
 
 ### Missing SPI
 
-7. Kotlin Multiplatform: report a fatal `NSException` through the active crash backend on all platforms, build a `SentryStacktrace` from return addresses, and a start-time option to exclude the C++ exception monitor (`SCV10-030` has no toggle after install)
+7. Kotlin Multiplatform: report a fatal `NSException` through the active crash backend on all platforms, build a `SentryStacktrace` from return addresses, and a start-time option to exclude the C++ exception monitor (KSCrash has no toggle after install)
 8. Flutter: installed integration names, previously read from `options.integrations`
 
 ### Decisions
@@ -150,18 +150,18 @@ Run on 2026-09-18 against the .NET checkout at 9.28.0 with the iOS integration t
 9. Whether the `@_spi(Private) @objc` classes reached from Objective-C by React Native and Flutter (`SentryDependencyContainer`, `SentryFramesTracker`, `SentryBinaryImageCache`, `SentryDebugImageProvider`, `SentrySDKLog`) are a supported V10 contract, or get `SentrySDK.internal` equivalents
 10. `SentrySDK` is a Swift `enum` without Objective-C visibility in V10. This follows the `SentryObjC` design, but React Native's Objective-C bridge depends on it and the change is not called out for hybrid maintainers
 11. No consolidated list of removed options and APIs for hybrid maintainers beyond [`CHANGELOG.md`](../CHANGELOG.md) (previously `CHANGELOG_V10.md`, a legacy file that was deleted): `crashedLastRun`, `sendDefaultPii`, `enableLogs`, `enableMetricKit`, `enableAppHangTracking`, `pauseAppHangTracking` / `resumeAppHangTracking`, `enableSigtermReporting`, and that their dictionary keys are silently ignored
-12. No cross-image test of the `__sentry_cxa_throw` handoff, which is how Unity uses it (`SCV10-029`)
+12. No cross-image test of the `__sentry_cxa_throw` handoff, which is how Unity uses it
 
 ## Recommended Follow-Up Issues
 
 ### sentry-cocoa
 
 - #8797: add the four .NET crash cases from `integration-test/ios.Tests.ps1` as acceptance tests and add Mach `EXC_BAD_ACCESS` and `EXC_ARITHMETIC` exclusion to the scope (gap 1)
-- Prioritize `SCV10-015` before any hybrid SDK ships on V10, and add a hybrid scope-sync case to its acceptance test (gap 2)
+- Prioritize crash-time scope before any hybrid SDK ships on V10, and add a hybrid scope-sync case to its acceptance test (gap 2)
 - The wrapper CI and resolved-header work in gaps 3 and 4 has been implemented. Keep validating shipped artifacts through the existing packaging/consumer jobs; do not restore retired migration verifiers
 - Build and verify a static V10 `Sentry.xcframework` with the slice layout React Native expects (gap 5)
 - Decide the V10 SPM module name (gap 6)
-- Add the Kotlin Multiplatform SPI and a ledger row for the flow (gap 7)
+- Add the Kotlin Multiplatform SPI for the unhandled exception, stack-trace, and C++ monitor flows (gap 7)
 - Add an `internal` API for installed integration names (gap 8)
 - Decide the React Native SPI contract and document the `SentrySDK` Objective-C change (gaps 9 and 10)
 - Publish the removed-API list for hybrid maintainers (gap 11)
@@ -177,7 +177,7 @@ Run on 2026-09-18 against the .NET checkout at 9.28.0 with the iOS integration t
 - React Native: route Objective-C `[SentrySDK …]` calls through Swift or `SentryObjCSDK`, and move off direct `SentryDependencyContainer` access where `SentrySDK.internal` has an equivalent
 - Flutter: move FFI profiling to `SentryObjCSDK.internal.profiling` and make the integration-name assertion backend-agnostic
 - Unity: keep the C# ANR watchdog under V10 and decide on `enableUnhandledCPPExceptionsV2`
-- Unreal: verify or remove the iOS signal-handler screenshot hook in favor of `SCV10-008`
+- Unreal: verify or remove the iOS signal-handler screenshot hook in favor of native crash-time screenshot capture
 - .NET: add a V10 build mode (`SDK_V10=1`, sharpie with `-DSDK_V10=1`, no managed-runtime xcconfig)
 
 ## Downstream Validation Commands
