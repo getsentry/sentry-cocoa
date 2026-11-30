@@ -172,7 +172,9 @@
 
 // --- Configuration ---
 #if !__has_include(<SentryObjC/SentryObjCDefines.h>)
+#    import "SentryObjCDuration.h"
 #    import "SentryObjCExperimentalOptions.h"
+#    import "SentryObjCHangOptions.h"
 #    import "SentryObjCMetricKitOptions.h"
 #    import "SentryObjCMetricOptions.h"
 #    import "SentryObjCOptions.h"
@@ -184,7 +186,9 @@
 #    import "SentryObjCUserFeedbackFormElementOutlineStyle.h"
 #    import "SentryObjCUserFeedbackThemeConfiguration.h"
 #else
+#    import <SentryObjC/SentryObjCDuration.h>
 #    import <SentryObjC/SentryObjCExperimentalOptions.h>
+#    import <SentryObjC/SentryObjCHangOptions.h>
 #    import <SentryObjC/SentryObjCMetricKitOptions.h>
 #    import <SentryObjC/SentryObjCMetricOptions.h>
 #    import <SentryObjC/SentryObjCOptions.h>

@@ -38059,6 +38059,428 @@
             "children": [
               {
                 "kind": "TypeNominal",
+                "name": "Int64",
+                "printedName": "Swift.Int64",
+                "usr": "s:s5Int64V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int64",
+                "printedName": "Swift.Int64",
+                "usr": "s:s5Int64V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declKind": "Constructor",
+            "init_kind": "Designated",
+            "kind": "Constructor",
+            "mangledName": "$s6Sentry0A8DurationV16secondsComponent011attosecondsD0ACs5Int64V_AGtcfc",
+            "moduleName": "Sentry",
+            "name": "init",
+            "printedName": "init(secondsComponent:attosecondsComponent:)",
+            "usr": "s:6Sentry0A8DurationV16secondsComponent011attosecondsD0ACs5Int64V_AGtcfc"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A8DurationV1loiySbAC_ACtFZ",
+            "moduleName": "Sentry",
+            "name": "<",
+            "printedName": "<(_:_:)",
+            "static": true,
+            "usr": "s:6Sentry0A8DurationV1loiySbAC_ACtFZ"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A8DurationV2eeoiySbAC_ACtFZ",
+            "moduleName": "Sentry",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "static": true,
+            "usr": "s:6Sentry0A8DurationV2eeoiySbAC_ACtFZ"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Hasher",
+                "paramValueOwnership": "InOut",
+                "printedName": "Swift.Hasher",
+                "usr": "s:s6HasherV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A8DurationV4hash4intoys6HasherVz_tF",
+            "moduleName": "Sentry",
+            "name": "hash",
+            "printedName": "hash(into:)",
+            "usr": "s:6Sentry0A8DurationV4hash4intoys6HasherVz_tF"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Double",
+                "printedName": "Swift.Double",
+                "usr": "s:Sd"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A8DurationV12millisecondsyACSdFZ",
+            "moduleName": "Sentry",
+            "name": "milliseconds",
+            "printedName": "milliseconds(_:)",
+            "static": true,
+            "usr": "s:6Sentry0A8DurationV12millisecondsyACSdFZ"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "GenericTypeParam",
+                "printedName": "T"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "genericSig": "<T where T : Swift.BinaryInteger>",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A8DurationV12millisecondsyACxSzRzlFZ",
+            "moduleName": "Sentry",
+            "name": "milliseconds",
+            "printedName": "milliseconds(_:)",
+            "static": true,
+            "usr": "s:6Sentry0A8DurationV12millisecondsyACxSzRzlFZ"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Double",
+                "printedName": "Swift.Double",
+                "usr": "s:Sd"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A8DurationV7secondsyACSdFZ",
+            "moduleName": "Sentry",
+            "name": "seconds",
+            "printedName": "seconds(_:)",
+            "static": true,
+            "usr": "s:6Sentry0A8DurationV7secondsyACSdFZ"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "GenericTypeParam",
+                "printedName": "T"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "genericSig": "<T where T : Swift.BinaryInteger>",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A8DurationV7secondsyACxSzRzlFZ",
+            "moduleName": "Sentry",
+            "name": "seconds",
+            "printedName": "seconds(_:)",
+            "static": true,
+            "usr": "s:6Sentry0A8DurationV7secondsyACxSzRzlFZ"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Int64",
+                        "printedName": "Swift.Int64",
+                        "usr": "s:s5Int64V"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Int64",
+                        "printedName": "Swift.Int64",
+                        "usr": "s:s5Int64V"
+                      }
+                    ],
+                    "kind": "TypeNominal",
+                    "name": "Tuple",
+                    "printedName": "(seconds: Swift.Int64, attoseconds: Swift.Int64)"
+                  }
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A8DurationV10componentss5Int64V7seconds_AF11attosecondstvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A8DurationV10componentss5Int64V7seconds_AF11attosecondstvg"
+              }
+            ],
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int64",
+                    "printedName": "Swift.Int64",
+                    "usr": "s:s5Int64V"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int64",
+                    "printedName": "Swift.Int64",
+                    "usr": "s:s5Int64V"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Tuple",
+                "printedName": "(seconds: Swift.Int64, attoseconds: Swift.Int64)"
+              }
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A8DurationV10componentss5Int64V7seconds_AF11attosecondstvp",
+            "moduleName": "Sentry",
+            "name": "components",
+            "printedName": "components",
+            "usr": "s:6Sentry0A8DurationV10componentss5Int64V7seconds_AF11attosecondstvp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A8DurationV9hashValueSivg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A8DurationV9hashValueSivg"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A8DurationV9hashValueSivp",
+            "moduleName": "Sentry",
+            "name": "hashValue",
+            "printedName": "hashValue",
+            "usr": "s:6Sentry0A8DurationV9hashValueSivp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Double",
+                        "printedName": "Swift.Double",
+                        "usr": "s:Sd"
+                      }
+                    ],
+                    "kind": "TypeNameAlias",
+                    "name": "TimeInterval",
+                    "printedName": "Foundation.TimeInterval"
+                  }
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A8DurationV12timeIntervalSdvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A8DurationV12timeIntervalSdvg"
+              }
+            ],
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Double",
+                    "printedName": "Swift.Double",
+                    "usr": "s:Sd"
+                  }
+                ],
+                "kind": "TypeNameAlias",
+                "name": "TimeInterval",
+                "printedName": "Foundation.TimeInterval"
+              }
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A8DurationV12timeIntervalSdvp",
+            "moduleName": "Sentry",
+            "name": "timeInterval",
+            "printedName": "timeInterval",
+            "usr": "s:6Sentry0A8DurationV12timeIntervalSdvp"
+          }
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "mangledName": "$sSL",
+            "name": "Comparable",
+            "printedName": "Comparable",
+            "usr": "s:SL"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss8CopyableP",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$sSQ",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss9EscapableP",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$sSH",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss8SendableP",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP"
+          }
+        ],
+        "declKind": "Struct",
+        "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A8DurationV",
+        "moduleName": "Sentry",
+        "name": "SentryDuration",
+        "printedName": "SentryDuration",
+        "usr": "s:6Sentry0A8DurationV"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
                 "name": "Int",
                 "printedName": "Swift.Int",
                 "usr": "s:Si"
@@ -39362,6 +39784,54 @@
             "name": "enableUIViewControllerInitSwizzling",
             "printedName": "enableUIViewControllerInitSwizzling",
             "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions(py)enableUIViewControllerInitSwizzling"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryHangOptions",
+                    "printedName": "Sentry.SentryHangOptions",
+                    "usr": "s:6Sentry0A11HangOptionsC"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "implicit": true,
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Cvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Cvg"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryHangOptions",
+                "printedName": "Sentry.SentryHangOptions",
+                "usr": "s:6Sentry0A11HangOptionsC"
+              }
+            ],
+            "declAttributes": [
+              "Final",
+              "HasStorage",
+              "NonObjC"
+            ],
+            "declKind": "Var",
+            "hasStorage": true,
+            "isLet": true,
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Cvp",
+            "moduleName": "Sentry",
+            "name": "hangs",
+            "printedName": "hangs",
+            "usr": "s:6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Cvp"
           },
           {
             "accessors": [
@@ -41118,6 +41588,530 @@
         "objc_name": "SentryFlushResult",
         "printedName": "SentryFlushResult",
         "usr": "c:@M@Sentry@E@SentryFlushResult"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryHangOptions",
+                "printedName": "Sentry.SentryHangOptions",
+                "usr": "s:6Sentry0A11HangOptionsC"
+              }
+            ],
+            "declKind": "Constructor",
+            "init_kind": "Designated",
+            "kind": "Constructor",
+            "mangledName": "$s6Sentry0A11HangOptionsCACycfc",
+            "moduleName": "Sentry",
+            "name": "init",
+            "printedName": "init()",
+            "usr": "s:6Sentry0A11HangOptionsCACycfc"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Event",
+                                "printedName": "Sentry.Event",
+                                "usr": "c:objc(cs)SentryEvent"
+                              }
+                            ],
+                            "kind": "TypeNominal",
+                            "name": "Optional",
+                            "printedName": "Sentry.Event?",
+                            "usr": "s:Sq"
+                          },
+                          {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Event",
+                                "printedName": "Sentry.Event",
+                                "usr": "c:objc(cs)SentryEvent"
+                              },
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Hint",
+                                "printedName": "Sentry.Hint",
+                                "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                              }
+                            ],
+                            "kind": "TypeNominal",
+                            "name": "Tuple",
+                            "printedName": "(Sentry.Event, Sentry.Hint)"
+                          }
+                        ],
+                        "kind": "TypeFunc",
+                        "name": "Function",
+                        "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
+                      }
+                    ],
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "((Sentry.Event, Sentry.Hint) -> Sentry.Event?)?",
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "implicit": true,
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC010beforeSendB0So0A5EventCSgAF_AA4HintCtcSgvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A11HangOptionsC010beforeSendB0So0A5EventCSgAF_AA4HintCtcSgvg"
+              },
+              {
+                "accessorKind": "set",
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Event",
+                                "printedName": "Sentry.Event",
+                                "usr": "c:objc(cs)SentryEvent"
+                              }
+                            ],
+                            "kind": "TypeNominal",
+                            "name": "Optional",
+                            "printedName": "Sentry.Event?",
+                            "usr": "s:Sq"
+                          },
+                          {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Event",
+                                "printedName": "Sentry.Event",
+                                "usr": "c:objc(cs)SentryEvent"
+                              },
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Hint",
+                                "printedName": "Sentry.Hint",
+                                "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                              }
+                            ],
+                            "kind": "TypeNominal",
+                            "name": "Tuple",
+                            "printedName": "(Sentry.Event, Sentry.Hint)"
+                          }
+                        ],
+                        "kind": "TypeFunc",
+                        "name": "Function",
+                        "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
+                      }
+                    ],
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "((Sentry.Event, Sentry.Hint) -> Sentry.Event?)?",
+                    "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "implicit": true,
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC010beforeSendB0So0A5EventCSgAF_AA4HintCtcSgvs",
+                "moduleName": "Sentry",
+                "name": "Set",
+                "printedName": "Set()",
+                "usr": "s:6Sentry0A11HangOptionsC010beforeSendB0So0A5EventCSgAF_AA4HintCtcSgvs"
+              }
+            ],
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Event",
+                            "printedName": "Sentry.Event",
+                            "usr": "c:objc(cs)SentryEvent"
+                          }
+                        ],
+                        "kind": "TypeNominal",
+                        "name": "Optional",
+                        "printedName": "Sentry.Event?",
+                        "usr": "s:Sq"
+                      },
+                      {
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Event",
+                            "printedName": "Sentry.Event",
+                            "usr": "c:objc(cs)SentryEvent"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Hint",
+                            "printedName": "Sentry.Hint",
+                            "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                          }
+                        ],
+                        "kind": "TypeNominal",
+                        "name": "Tuple",
+                        "printedName": "(Sentry.Event, Sentry.Hint)"
+                      }
+                    ],
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "((Sentry.Event, Sentry.Hint) -> Sentry.Event?)?",
+                "usr": "s:Sq"
+              }
+            ],
+            "declAttributes": [
+              "Final",
+              "HasInitialValue",
+              "HasStorage"
+            ],
+            "declKind": "Var",
+            "hasStorage": true,
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A11HangOptionsC010beforeSendB0So0A5EventCSgAF_AA4HintCtcSgvp",
+            "moduleName": "Sentry",
+            "name": "beforeSendHang",
+            "printedName": "beforeSendHang",
+            "usr": "s:6Sentry0A11HangOptionsC010beforeSendB0So0A5EventCSgAF_AA4HintCtcSgvp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryDuration",
+                    "printedName": "Sentry.SentryDuration",
+                    "usr": "s:6Sentry0A8DurationV"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvg"
+              },
+              {
+                "accessorKind": "set",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryDuration",
+                    "printedName": "Sentry.SentryDuration",
+                    "usr": "s:6Sentry0A8DurationV"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvs",
+                "moduleName": "Sentry",
+                "name": "Set",
+                "printedName": "Set()",
+                "usr": "s:6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvs"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declAttributes": [
+              "Final"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvp",
+            "moduleName": "Sentry",
+            "name": "profilingMaxDuration",
+            "printedName": "profilingMaxDuration",
+            "usr": "s:6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryDuration",
+                    "printedName": "Sentry.SentryDuration",
+                    "usr": "s:6Sentry0A8DurationV"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvg"
+              },
+              {
+                "accessorKind": "set",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryDuration",
+                    "printedName": "Sentry.SentryDuration",
+                    "usr": "s:6Sentry0A8DurationV"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvs",
+                "moduleName": "Sentry",
+                "name": "Set",
+                "printedName": "Set()",
+                "usr": "s:6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvs"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declAttributes": [
+              "Final"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvp",
+            "moduleName": "Sentry",
+            "name": "profilingSampleInterval",
+            "printedName": "profilingSampleInterval",
+            "usr": "s:6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryDuration",
+                    "printedName": "Sentry.SentryDuration",
+                    "usr": "s:6Sentry0A8DurationV"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvg"
+              },
+              {
+                "accessorKind": "set",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryDuration",
+                    "printedName": "Sentry.SentryDuration",
+                    "usr": "s:6Sentry0A8DurationV"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvs",
+                "moduleName": "Sentry",
+                "name": "Set",
+                "printedName": "Set()",
+                "usr": "s:6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvs"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declAttributes": [
+              "Final"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvp",
+            "moduleName": "Sentry",
+            "name": "profilingThreshold",
+            "printedName": "profilingThreshold",
+            "usr": "s:6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryDuration",
+                    "printedName": "Sentry.SentryDuration",
+                    "usr": "s:6Sentry0A8DurationV"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvg"
+              },
+              {
+                "accessorKind": "set",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryDuration",
+                    "printedName": "Sentry.SentryDuration",
+                    "usr": "s:6Sentry0A8DurationV"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvs",
+                "moduleName": "Sentry",
+                "name": "Set",
+                "printedName": "Set()",
+                "usr": "s:6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvs"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryDuration",
+                "printedName": "Sentry.SentryDuration",
+                "usr": "s:6Sentry0A8DurationV"
+              }
+            ],
+            "declAttributes": [
+              "Final"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvp",
+            "moduleName": "Sentry",
+            "name": "reportingThreshold",
+            "printedName": "reportingThreshold",
+            "usr": "s:6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvp"
+          }
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss8CopyableP",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss9EscapableP",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP"
+          }
+        ],
+        "declAttributes": [
+          "Final"
+        ],
+        "declKind": "Class",
+        "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A11HangOptionsC",
+        "moduleName": "Sentry",
+        "name": "SentryHangOptions",
+        "printedName": "SentryHangOptions",
+        "usr": "s:6Sentry0A11HangOptionsC"
       },
       {
         "children": [

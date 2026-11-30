@@ -340,6 +340,8 @@ extension Options {
             self.failedRequestTargets = failedRequestTargets
         }
 
+        self.experimental.hangs.apply(optionsDictionary: dictionary)
+
         #if canImport(MetricKit) && !os(tvOS)
         #if !SDK_V10
         if let enableMetricKit = boolValue(dictionary["enableMetricKit"]) {
