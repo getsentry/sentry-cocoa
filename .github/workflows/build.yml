@@ -544,9 +544,10 @@ jobs:
         env:
           SWIFT_TOOLCHAIN: ${{ matrix.swift-toolchain }}
         run: |
-          # xcodebuild does not select a standalone compiler from PATH.
+          # xcodebuild does not select a standalone compiler from PATH. Enable cross-import
+          # overlays explicitly for the SwiftUI WebView tests when using the swift.org compiler.
           if [ -n "$SWIFT_TOOLCHAIN" ]; then
-            printf 'SWIFT_EXEC = %s\n' "$(command -v swiftc)" > "$RUNNER_TEMP/swift-toolchain.xcconfig"
+            printf "SWIFT_EXEC = %s\nOTHER_SWIFT_FLAGS = \$(inherited) -Xfrontend -enable-cross-import-overlays\n" "$(command -v swiftc)" > "$RUNNER_TEMP/swift-toolchain.xcconfig"
             export XCODE_XCCONFIG_FILE="$RUNNER_TEMP/swift-toolchain.xcconfig"
           fi
           make test-macos FOR_AGENTS=true TEST_RESULT_BUNDLE=metrickit-results.xcresult
