@@ -2,7 +2,6 @@
 #import "SentryClient+EventCapture.h"
 #import "SentryEvent+Private.h"
 #import "SentryMessage.h"
-#import "SentryScope+Private.h"
 #import "SentrySwift.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -14,8 +13,10 @@ NS_ASSUME_NONNULL_BEGIN
  * Whether a captured event counts as an error of the current session, like errors captured through
  * the event-capture API of the Java and Native SDKs.
  *
- * App hangs and MetricKit diagnostics from a previous process are captured through this path too,
- * but they don't describe an error of the running session, so they don't count.
+ * The sessions specification counts every event of level error or higher, which includes app hangs
+ * the app recovered from. Events from a previous process, such as MetricKit diagnostics or an app
+ * hang of a process that crashed, are captured through this path too, but they don't describe an
+ * error of the running session, so they don't count.
  */
 static BOOL
 shouldIncrementSessionErrors(SentryEvent *event)
@@ -23,11 +24,6 @@ shouldIncrementSessionErrors(SentryEvent *event)
     if (event.isFromPreviousProcess) {
         return NO;
     }
-#if !SDK_V10
-    if (event.isAppHangEvent) {
-        return NO;
-    }
-#endif // !SDK_V10
 
     if (event.level >= kSentryLevelError) {
         return YES;
@@ -43,13 +39,14 @@ shouldIncrementSessionErrors(SentryEvent *event)
     return [self captureMessage:message withScope:[[SentryScope alloc] init]];
 }
 
-- (SentryId *)captureMessage:(NSString *)message withScope:(SentryScope *)scope
+- (SentryId *)captureMessage:(NSString *)message
+                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [self captureMessage:message withScope:scope hint:nil];
 }
 
 - (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SentryScope *)scope
+                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
             attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
     SentryEvent *event = [[SentryEvent alloc] initWithLevel:kSentryLevelInfo];
@@ -64,13 +61,14 @@ shouldIncrementSessionErrors(SentryEvent *event)
     return [self captureException:exception withScope:[[SentryScope alloc] init]];
 }
 
-- (SentryId *)captureException:(NSException *)exception withScope:(SentryScope *)scope
+- (SentryId *)captureException:(NSException *)exception
+                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [self captureException:exception withScope:scope hint:nil];
 }
 
 - (SentryId *)captureException:(NSException *)exception
-                     withScope:(SentryScope *)scope
+                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
               attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
     SentryEvent *event = [self buildExceptionEvent:exception];
@@ -84,13 +82,13 @@ shouldIncrementSessionErrors(SentryEvent *event)
     return [self captureError:error withScope:[[SentryScope alloc] init]];
 }
 
-- (SentryId *)captureError:(NSError *)error withScope:(SentryScope *)scope
+- (SentryId *)captureError:(NSError *)error withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [self captureError:error withScope:scope hint:nil];
 }
 
 - (SentryId *)captureError:(NSError *)error
-                 withScope:(SentryScope *)scope
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
           attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
     SentryEvent *event = [self buildErrorEvent:error];
@@ -104,13 +102,14 @@ shouldIncrementSessionErrors(SentryEvent *event)
     return [self captureEvent:event withScope:[[SentryScope alloc] init]];
 }
 
-- (SentryId *)captureEvent:(SentryEvent *)event withScope:(SentryScope *)scope
+- (SentryId *)captureEvent:(SentryEvent *)event
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [self captureEvent:event withScope:scope hint:nil];
 }
 
 - (SentryId *)captureEvent:(SentryEvent *)event
-                  withScope:(SentryScope *)scope
+                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
 {
     SentryHint *hint = [[SentryHint alloc] init];
@@ -130,7 +129,7 @@ shouldIncrementSessionErrors(SentryEvent *event)
 }
 
 - (SentryId *)captureEvent:(SentryEvent *)event
-                 withScope:(SentryScope *)scope
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                       hint:(SentryHint *_Nullable)hint
 {
     SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
@@ -144,7 +143,7 @@ shouldIncrementSessionErrors(SentryEvent *event)
 }
 
 - (SentryId *)captureError:(NSError *)error
-                 withScope:(SentryScope *)scope
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                       hint:(SentryHint *_Nullable)hint
 {
     SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
@@ -156,7 +155,7 @@ shouldIncrementSessionErrors(SentryEvent *event)
 }
 
 - (SentryId *)captureException:(NSException *)exception
-                     withScope:(SentryScope *)scope
+                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                           hint:(SentryHint *_Nullable)hint
 {
     SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
@@ -168,7 +167,7 @@ shouldIncrementSessionErrors(SentryEvent *event)
 }
 
 - (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SentryScope *)scope
+                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                         hint:(SentryHint *_Nullable)hint
 {
     SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
