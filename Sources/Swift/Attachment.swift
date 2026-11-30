@@ -179,10 +179,4 @@ open class Attachment: NSObject {
         self.attachmentType = attachmentType
         super.init()
     }
-
-    /// Unavailable. Use an initializer that supplies data or a file path.
-    @available(*, unavailable)
-    public override init() {
-        fatalError("init() is unavailable")
-    }
 }
