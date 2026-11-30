@@ -73,10 +73,10 @@ NS_ASSUME_NONNULL_BEGIN
         // Important: This means the order of adding processors matters and relies on the
         // initialization order of the integrations. At this point in time the attachment processors
         // are only adding attachments, therefore we can ignore this restriction for now.
-        processedAttachments = (NSArray<SentryAttachment *> *)
-            [(id<SentryClientAttachmentProcessor>)attachmentProcessor
-                processAttachments:processedAttachments
-                          forEvent:event];
+        processedAttachments = (NSArray<SentryAttachment *> *)[(
+            id<SentryClientAttachmentProcessor>)attachmentProcessor
+            processAttachments:processedAttachments
+                      forEvent:event];
     }
 
     return (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)processedAttachments;
