@@ -1,5 +1,11 @@
-// MetricManager only exists in the SDKs of Xcode 27 and later.
-#if (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+// MetricManager only exists in the SDKs of Xcode 27 and later. The MetricKit files gate on the
+// SwiftUI module version instead of `compiler(>=6.4)`, because a swift.org Swift 6.4 toolchain can
+// build against an Xcode 26 SDK. The Xcode 27 SDKs ship SwiftUI 8 (iOS 27.0: 8.0.84), the Xcode 26
+// SDKs SwiftUI 7 (macOS 26.5: 7.5.3). SwiftUI is a pure Swift module whose version is always
+// readable, while the MetricKit swiftinterface of the macOS 26 SDKs has no user module version.
+// Swift cannot define a compilation condition from source, so this gate is repeated in every
+// MetricManager file and its tests.
+#if (os(iOS) || os(macOS) || os(visionOS)) && canImport(SwiftUI, _version: 8.0)
 internal import _SentryPrivate
 import Foundation
 import MetricKit
@@ -238,4 +244,4 @@ extension SentryMXFrame {
     }
 }
 
-#endif // (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+#endif // (os(iOS) || os(macOS) || os(visionOS)) && canImport(SwiftUI, _version: 8.0)

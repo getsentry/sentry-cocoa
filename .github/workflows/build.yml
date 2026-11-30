@@ -481,6 +481,90 @@ jobs:
         uses: ./.github/actions/ci-diagnostics
         if: ${{ failure() || cancelled() }}
 
+  # A swift.org toolchain can be newer than the Xcode SDK it builds against, so the Swift compiler
+  # version does not tell which SDK APIs exist. The Xcode 27 entry checks that SDK-gated code still
+  # compiles in when the SDK has the APIs.
+  build-macos-cli:
+    name: macOS CLI ${{ matrix.name }}
+    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
+    if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
+    needs: files-changed
+    runs-on: ${{ matrix.runs-on }}
+    permissions:
+      contents: read
+    env:
+      ONLY_TESTING: ${{ join(matrix.test-suites, ',') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Swift 6.4 and Xcode 26
+            runs-on: macos-26
+            xcode: "26"
+            swift-toolchain: "6.4.0"
+            test-suites:
+              - SentryTests/SentryMetricKitIntegrationTests
+              - SentryTests/SentryMetricKitIntegrationInitTests
+              - SentryTests/SentryMXManagerMetricsTests
+              - SentryTests/SentryMXManagerMetadataTests
+          - name: Xcode 27
+            runs-on: xcode-27
+            xcode: "27"
+            test-suites:
+              - SentryTests/SentryMetricKitIntegrationTests
+              - SentryTests/SentryMetricKitIntegrationInitTests
+              - SentryTests/SentryMXManagerMetricsTests
+              - SentryTests/SentryMXManagerMetadataTests
+              - SentryTests/SentryMetricManagerTests
+              - SentryTests/SentryMetricManagerMetricReportsTests
+    steps:
+      # === Checkout and independent preparation ===
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # === Toolchain preparation ===
+      - name: Setup Xcode
+        uses: ./.github/actions/setup-xcode
+        with:
+          version: ${{ matrix.xcode }}
+          resolve-simulators: "false"
+      - name: Install Swift toolchain
+        if: ${{ matrix.swift-toolchain }}
+        env:
+          SWIFT_TOOLCHAIN: ${{ matrix.swift-toolchain }}
+        run: ./scripts/install-swift-toolchain.sh --version "$SWIFT_TOOLCHAIN"
+
+      # === Build and validation ===
+      - run: swift --version
+      - run: make -C TestApps/macOS-CLI build-cli-with-spm
+      - name: Install test dependencies
+        run: make init-ci-build
+      - name: Test MetricKit
+        env:
+          SWIFT_TOOLCHAIN: ${{ matrix.swift-toolchain }}
+        run: |
+          # xcodebuild does not select a standalone compiler from PATH. Enable cross-import
+          # overlays explicitly for the SwiftUI WebView tests when using the swift.org compiler.
+          if [ -n "$SWIFT_TOOLCHAIN" ]; then
+            printf "SWIFT_EXEC = %s\nOTHER_SWIFT_FLAGS = \$(inherited) -Xfrontend -enable-cross-import-overlays\n" "$(command -v swiftc)" > "$RUNNER_TEMP/swift-toolchain.xcconfig"
+            export XCODE_XCCONFIG_FILE="$RUNNER_TEMP/swift-toolchain.xcconfig"
+          fi
+          make test-macos FOR_AGENTS=true TEST_RESULT_BUNDLE=metrickit-results.xcresult
+      # The test files use the same SDK gate as production, so a wrong gate could exclude both.
+      - name: Check MetricKit tests ran
+        run: |
+          xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/metrickit-results.xcresult" --compact > "$RUNNER_TEMP/metrickit-tests.json"
+          jq -e --arg suites "$ONLY_TESTING" '
+            [.. | objects | select(.nodeType == "Test Case" and .result == "Passed") | .nodeIdentifier] as $passed
+            | all($suites | split(",")[];
+                split("/")[1] as $suite | any($passed[]; startswith($suite + "/")))
+          ' "$RUNNER_TEMP/metrickit-tests.json"
+
+      - name: Run CI Diagnostics
+        uses: ./.github/actions/ci-diagnostics
+        if: ${{ failure() || cancelled() }}
+
   check-ui-framework-linkage:
     name: ${{ matrix.name }}
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
@@ -665,6 +749,7 @@ jobs:
         check-macOS-CLI-Xcode-no-UI-framework,
         build-distribution,
         build-spm,
+        build-macos-cli,
         check-ui-framework-linkage,
         check-compiling-async-safe-logs,
         run-full-ci-gate,
