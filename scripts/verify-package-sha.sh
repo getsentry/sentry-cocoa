@@ -132,6 +132,13 @@ fi
 
 # Verify checksums in each Package file
 for package_file in $PACKAGE_FILES; do
+    # The root manifests build the SDK from source. Only manifests that still declare binary
+    # targets carry checksums to verify.
+    if ! grep -q "binaryTarget" "$package_file"; then
+        log_info "Skipping $package_file, it declares no binary targets"
+        continue
+    fi
+
     log_info "Verifying checksums in $package_file"
     
     # Verify static checksum

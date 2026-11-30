@@ -49,7 +49,7 @@ dependencies: [
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
-        .product(name: "SentrySPM", package: "sentry-cocoa"),
+        .product(name: "Sentry", package: "sentry-cocoa"),
     ]),
 ]
 ```
@@ -71,7 +71,7 @@ _Remember to call this as early in your application life cycle as possible_
 Ideally in `applicationDidFinishLaunching` in `AppDelegate`
 
 ```swift
-import SentrySwift // The SentrySPM product. Use `import Sentry` with the pre-built XCFrameworks.
+import Sentry
 
 // ....
 
@@ -81,7 +81,7 @@ SentrySDK.start { options in
 }
 ```
 
-For Objective-C, depend on the `SentryObjC` product instead of `SentrySPM` (or `SentryObjC-Static` / `SentryObjC-Dynamic` for the pre-built frameworks):
+For Objective-C, depend on the `SentryObjC` product instead of `Sentry` (or `SentryObjC-Static` / `SentryObjC-Dynamic` for the pre-built frameworks):
 
 ```objc
 #import <SentryObjC/SentryObjC.h>
