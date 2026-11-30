@@ -13,11 +13,6 @@ public typealias SentryBeforeCaptureScreenshotCallback = (Event) -> Bool
 /// Decides whether the SDK captures a view hierarchy for an event.
 public typealias SentryBeforeCaptureViewHierarchyCallback = (Event) -> Bool
 
-#if !SDK_V10
-/// Called when the previous process terminated with a crash.
-public typealias SentryOnCrashedLastRunCallback = (Event) -> Void
-#endif
-
 private let sentryEventPlatformName = "cocoa"
 
 /// An event sent to Sentry.
@@ -93,38 +88,15 @@ open class Event: NSObject {
     /// User associated with the event.
     open var user: User?
 
-#if SDK_V10
     /// Meta information. Maintained automatically.
     ///
     /// Entries are usually one dictionary per context type. Crash reports also store other JSON
     /// values, so this is a dictionary of arbitrary values rather than nested dictionaries.
     open var context: [String: Any]?
-#else
-    /// This object contains meta information.
-    ///
-    /// This is maintained automatically, and shouldn't normally need to be modified.
-    @nonobjc open var context: [String: [String: Any]]? {
-        get { nestedContext(from: contextDictionary) }
-        set { contextDictionary = newValue as NSDictionary? }
-    }
 
-    /// Objective-C access to ``context``.
-    ///
-    /// Crash reports store non-dictionary JSON values here. A nested Swift dictionary setter
-    /// would reject those values, so Objective-C reads and writes this storage directly.
-    @_spi(Private) @objc(context) public var contextDictionary: NSDictionary?
-#endif
-
-    /// Stores context built as a dictionary of arbitrary values.
-    ///
-    /// v9's public property only accepts nested dictionaries. This writes the raw storage so
-    /// callers can keep values that are not dictionaries, such as crash-report strings.
+    /// Writes context that may contain values other than nested dictionaries.
     func storeContext(_ context: [String: Any]?) {
-        #if SDK_V10
         self.context = context
-        #else
-        contextDictionary = context as NSDictionary?
-        #endif
     }
 
     /// Threads captured for a crash or a user-reported exception.
@@ -162,16 +134,6 @@ open class Event: NSObject {
     /// Per-call override for `attachAllThreads`. When non-nil, overrides the value from options.
     @_spi(Private) @objc public var attachAllThreadsOverride: NSNumber?
 
-#if !SDK_V10
-    /// Whether this event represents an app hang.
-    @_spi(Private) @objc public var isAppHangEvent: Bool {
-        guard exceptions?.count == 1, let exceptionType = exceptions?.first?.type else {
-            return false
-        }
-        return SentryAppHangTypeMapper.isExceptionTypeAppHang(exceptionType: exceptionType)
-    }
-#endif
-
 #if !(os(watchOS) || os(tvOS) || os(visionOS))
     /// System time when the profiled work started.
     @_spi(Private) @objc public var startSystemTime: UInt64 = 0
@@ -204,7 +166,6 @@ open class Event: NSObject {
         self.error = error
     }
 
-#if SDK_V10
     /// Serializes the event into the Sentry payload dictionary.
     ///
     /// SPI keeps this out of the public snapshot. The method stays in the
@@ -213,12 +174,6 @@ open class Event: NSObject {
     @_spi(Private) @objc open func serialize() -> [String: Any] {
         serializeEvent()
     }
-#else
-    /// Serializes the event into the Sentry payload dictionary.
-    @objc open func serialize() -> [String: Any] {
-        serializeEvent()
-    }
-#endif
 
     private func serializeEvent() -> [String: Any] {
         if timestamp == nil {
@@ -274,13 +229,7 @@ open class Event: NSObject {
         set("modules", modules, on: &serializedData)
         set("stacktrace", serializedObject(stacktrace), on: &serializedData)
         addBreadcrumbs(to: &serializedData)
-#if SDK_V10
         set("contexts", sanitized(context), on: &serializedData)
-#else
-        // Read the raw dictionary. The Swift property omits non-dictionary values that crash
-        // reports store, and serialization still sends those values.
-        set("contexts", sanitized(contextDictionary as? [String: Any]), on: &serializedData)
-#endif
         if let message {
             set("message", serializedObject(message), on: &serializedData)
         }
@@ -315,10 +264,6 @@ private func set<Value>(_ key: String, _ value: Value?, on data: inout [String: 
     }
 }
 
-#if !SDK_V10
-extension Event: SentrySerializable {}
-#endif
-
 private func serializedObject(_ object: AnyObject?) -> Any? {
     guard let object else { return nil }
     guard let serializable = object as? SentryInternalSerializable else {
@@ -336,23 +281,9 @@ private func sanitized(_ dictionary: [String: Any]?) -> Any? {
     sentry_sanitize_dictionary(dictionary as NSDictionary?)
 }
 
-/// Reads one context entry for both the v9 and v10 context types.
+/// Reads one context entry as a dictionary.
 ///
-/// On v9 a context subscript is already `[String: Any]?`. On v10 the same subscript is `Any?`.
-/// Call sites use this instead of `as?` so both versions compile.
-func contextEntry<Value>(_ value: Value?) -> [String: Any]? {
+/// ``Event/context`` stores arbitrary JSON values, so a subscript is `Any?`.
+func contextEntry(_ value: Any?) -> [String: Any]? {
     value as? [String: Any]
 }
-
-#if !SDK_V10
-private func nestedContext(from storage: NSDictionary?) -> [String: [String: Any]]? {
-    guard let storage else { return nil }
-    var nested: [String: [String: Any]] = [:]
-    nested.reserveCapacity(storage.count)
-    for (key, value) in storage {
-        guard let key = key as? String, let value = value as? [String: Any] else { continue }
-        nested[key] = value
-    }
-    return nested
-}
-#endif
