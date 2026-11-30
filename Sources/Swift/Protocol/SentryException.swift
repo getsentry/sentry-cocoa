@@ -25,8 +25,8 @@ open class Exception: NSObject {
     open var stacktrace: SentryStacktrace?
 
     // Do not declare `init()`. Leaving it undeclared makes the generated header
-    // mark both `-init` and `+new` unavailable. A `required` `@objc` declaration
-    // leaves `NSObject`'s `+new` callable.
+    // mark both `-init` and `+new` unavailable. A `required` declaration leaves
+    // `NSObject`'s `+new` callable.
     /// Creates an exception with a value and a type.
     ///
     /// At least one of value or type must be non-nil. This is asserted in debug builds.
