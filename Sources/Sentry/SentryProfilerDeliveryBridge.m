@@ -6,7 +6,6 @@
 #    import "SentryDateUtils.h"
 #    import "SentryDevice.h"
 #    import "SentryDeviceContextKeys.h"
-#    import "SentryEvent+Private.h"
 #    import "SentryHub+Private.h"
 #    import "SentryInternalDefines.h"
 #    import "SentryLogC.h"
