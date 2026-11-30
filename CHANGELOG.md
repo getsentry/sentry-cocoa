@@ -102,6 +102,7 @@
 - Fix new breadcrumbs being dropped after copying a scope whose breadcrumb buffer is full (#9756, #9770)
 - Preserve the original throw site for rethrown C++ exceptions with `enableUnhandledCPPExceptionsV2`, while keeping the termination stack on the crashed thread.
 - Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9814)
+- Link system frameworks in `SentryObjC-Dynamic.xcframework` the same way as the Xcode-built `Sentry.framework`, and add the `@loader_path/Frameworks` runpath (#9851)
 
 ## 9.36.0
 
