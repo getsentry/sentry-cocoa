@@ -59,6 +59,7 @@ public protocol Span: NSObjectProtocol {
 
     /// Starts a child span.
     /// - Parameter operation: Short code identifying the type of operation the span is measuring.
+    @discardableResult
     @objc(startChildWithOperation:)
     func startChild(operation: String) -> any Span
 
@@ -66,6 +67,7 @@ public protocol Span: NSObjectProtocol {
     /// - Parameters:
     ///   - operation: Defines the child span operation.
     ///   - description: Defines the child span description.
+    @discardableResult
     @objc(startChildWithOperation:description:)
     func startChild(operation: String, description: String?) -> any Span
 
@@ -108,9 +110,11 @@ public protocol Span: NSObjectProtocol {
     func finish(status: SentrySpanStatus)
 
     /// Returns the trace information that could be sent as a sentry-trace header.
+    @discardableResult
     func toTraceHeader() -> TraceHeader
 
     /// Returns the baggage HTTP header.
+    @discardableResult
     func baggageHttpHeader() -> String?
 }
 
