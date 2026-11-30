@@ -489,6 +489,16 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
+        "name": "Sentry.SentryAttachment",
+        "printedName": "Sentry.SentryAttachment"
+      },
+      {
+        "declAttributes": [
+          "Exported"
+        ],
+        "declKind": "Import",
+        "kind": "Import",
+        "moduleName": "Sentry",
         "name": "Sentry.SentryBaggage",
         "printedName": "Sentry.SentryBaggage"
       },
@@ -2601,7 +2611,7 @@
                 "kind": "TypeNominal",
                 "name": "Attachment",
                 "printedName": "Sentry.Attachment",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                "usr": "c:objc(cs)SentryAttachment"
               },
               {
                 "kind": "TypeNominal",
@@ -2617,17 +2627,17 @@
               }
             ],
             "declAttributes": [
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
-            "init_kind": "Convenience",
+            "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry10AttachmentC4data8filenameAC10Foundation4DataV_SStcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithData:filename:",
             "printedName": "init(data:filename:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)initWithData:filename:"
+            "usr": "c:objc(cs)SentryAttachment(im)initWithData:filename:"
           },
           {
             "children": [
@@ -2635,7 +2645,7 @@
                 "kind": "TypeNominal",
                 "name": "Attachment",
                 "printedName": "Sentry.Attachment",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                "usr": "c:objc(cs)SentryAttachment"
               },
               {
                 "kind": "TypeNominal",
@@ -2665,17 +2675,17 @@
               }
             ],
             "declAttributes": [
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
-            "init_kind": "Convenience",
+            "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry10AttachmentC4data8filename11contentTypeAC10Foundation4DataV_S2SSgtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithData:filename:contentType:",
             "printedName": "init(data:filename:contentType:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)initWithData:filename:contentType:"
+            "usr": "c:objc(cs)SentryAttachment(im)initWithData:filename:contentType:"
           },
           {
             "children": [
@@ -2683,7 +2693,7 @@
                 "kind": "TypeNominal",
                 "name": "Attachment",
                 "printedName": "Sentry.Attachment",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                "usr": "c:objc(cs)SentryAttachment"
               },
               {
                 "kind": "TypeNominal",
@@ -2709,7 +2719,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryAttachmentType",
                 "printedName": "Sentry.SentryAttachmentType",
-                "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                "usr": "c:@E@SentryAttachmentType"
               },
               {
                 "kind": "TypeNominal",
@@ -2719,17 +2729,17 @@
               }
             ],
             "declAttributes": [
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry10AttachmentC4data8filename11contentType010attachmentF0AC10Foundation4DataV_S2SSgAA0abF0Otcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithData:filename:contentType:attachmentType:",
             "printedName": "init(data:filename:contentType:attachmentType:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)initWithData:filename:contentType:attachmentType:"
+            "usr": "c:objc(cs)SentryAttachment(im)initWithData:filename:contentType:attachmentType:"
           },
           {
             "children": [
@@ -2737,7 +2747,7 @@
                 "kind": "TypeNominal",
                 "name": "Attachment",
                 "printedName": "Sentry.Attachment",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                "usr": "c:objc(cs)SentryAttachment"
               },
               {
                 "kind": "TypeNominal",
@@ -2747,17 +2757,17 @@
               }
             ],
             "declAttributes": [
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
-            "init_kind": "Convenience",
+            "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry10AttachmentC4pathACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithPath:",
             "printedName": "init(path:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)initWithPath:"
+            "usr": "c:objc(cs)SentryAttachment(im)initWithPath:"
           },
           {
             "children": [
@@ -2765,7 +2775,7 @@
                 "kind": "TypeNominal",
                 "name": "Attachment",
                 "printedName": "Sentry.Attachment",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                "usr": "c:objc(cs)SentryAttachment"
               },
               {
                 "kind": "TypeNominal",
@@ -2781,17 +2791,17 @@
               }
             ],
             "declAttributes": [
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
-            "init_kind": "Convenience",
+            "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry10AttachmentC4path8filenameACSS_SStcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithPath:filename:",
             "printedName": "init(path:filename:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)initWithPath:filename:"
+            "usr": "c:objc(cs)SentryAttachment(im)initWithPath:filename:"
           },
           {
             "children": [
@@ -2799,7 +2809,7 @@
                 "kind": "TypeNominal",
                 "name": "Attachment",
                 "printedName": "Sentry.Attachment",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                "usr": "c:objc(cs)SentryAttachment"
               },
               {
                 "children": [
@@ -2829,17 +2839,17 @@
               }
             ],
             "declAttributes": [
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
-            "init_kind": "Convenience",
+            "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry10AttachmentC4path8filename11contentTypeACSS_S2SSgtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithPath:filename:contentType:",
             "printedName": "init(path:filename:contentType:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)initWithPath:filename:contentType:"
+            "usr": "c:objc(cs)SentryAttachment(im)initWithPath:filename:contentType:"
           },
           {
             "children": [
@@ -2847,7 +2857,7 @@
                 "kind": "TypeNominal",
                 "name": "Attachment",
                 "printedName": "Sentry.Attachment",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                "usr": "c:objc(cs)SentryAttachment"
               },
               {
                 "children": [
@@ -2867,7 +2877,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryAttachmentType",
                 "printedName": "Sentry.SentryAttachmentType",
-                "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                "usr": "c:@E@SentryAttachmentType"
               },
               {
                 "kind": "TypeNominal",
@@ -2883,17 +2893,17 @@
               }
             ],
             "declAttributes": [
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry10AttachmentC4path8filename11contentType010attachmentF0ACSS_S2SSgAA0abF0Otcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithPath:filename:contentType:attachmentType:",
             "printedName": "init(path:filename:contentType:attachmentType:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)initWithPath:filename:contentType:attachmentType:"
+            "usr": "c:objc(cs)SentryAttachment(im)initWithPath:filename:contentType:attachmentType:"
           },
           {
             "accessors": [
@@ -2904,21 +2914,22 @@
                     "kind": "TypeNominal",
                     "name": "SentryAttachmentType",
                     "printedName": "Sentry.SentryAttachmentType",
-                    "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                    "usr": "c:@E@SentryAttachmentType"
                   }
                 ],
                 "declAttributes": [
-                  "Final",
+                  "DiscardableResult",
+                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "implicit": true,
+                "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry10AttachmentC14attachmentTypeAA0abD0Ovg",
                 "moduleName": "Sentry",
                 "name": "Get",
+                "objc_name": "attachmentType",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)attachmentType"
+                "usr": "c:objc(cs)SentryAttachment(im)attachmentType"
               }
             ],
             "children": [
@@ -2926,23 +2937,21 @@
                 "kind": "TypeNominal",
                 "name": "SentryAttachmentType",
                 "printedName": "Sentry.SentryAttachmentType",
-                "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                "usr": "c:@E@SentryAttachmentType"
               }
             ],
             "declAttributes": [
-              "Final",
-              "HasStorage",
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "hasStorage": true,
-            "isLet": true,
+            "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry10AttachmentC14attachmentTypeAA0abD0Ovp",
             "moduleName": "Sentry",
             "name": "attachmentType",
+            "objc_name": "attachmentType",
             "printedName": "attachmentType",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(py)attachmentType"
+            "usr": "c:objc(cs)SentryAttachment(py)attachmentType"
           },
           {
             "accessors": [
@@ -2965,17 +2974,18 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
+                  "DiscardableResult",
+                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "implicit": true,
+                "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry10AttachmentC11contentTypeSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
+                "objc_name": "contentType",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)contentType"
+                "usr": "c:objc(cs)SentryAttachment(im)contentType"
               }
             ],
             "children": [
@@ -2995,19 +3005,17 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "HasStorage",
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "hasStorage": true,
-            "isLet": true,
+            "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry10AttachmentC11contentTypeSSSgvp",
             "moduleName": "Sentry",
             "name": "contentType",
+            "objc_name": "contentType",
             "printedName": "contentType",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(py)contentType"
+            "usr": "c:objc(cs)SentryAttachment(py)contentType"
           },
           {
             "accessors": [
@@ -3030,17 +3038,18 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
+                  "DiscardableResult",
+                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "implicit": true,
+                "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry10AttachmentC4data10Foundation4DataVSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
+                "objc_name": "data",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)data"
+                "usr": "c:objc(cs)SentryAttachment(im)data"
               }
             ],
             "children": [
@@ -3060,19 +3069,17 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "HasStorage",
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "hasStorage": true,
-            "isLet": true,
+            "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry10AttachmentC4data10Foundation4DataVSgvp",
             "moduleName": "Sentry",
             "name": "data",
+            "objc_name": "data",
             "printedName": "data",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(py)data"
+            "usr": "c:objc(cs)SentryAttachment(py)data"
           },
           {
             "accessors": [
@@ -3087,17 +3094,18 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
+                  "DiscardableResult",
+                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "implicit": true,
+                "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry10AttachmentC8filenameSSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
+                "objc_name": "filename",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)filename"
+                "usr": "c:objc(cs)SentryAttachment(im)filename"
               }
             ],
             "children": [
@@ -3109,19 +3117,17 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "HasStorage",
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "hasStorage": true,
-            "isLet": true,
+            "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry10AttachmentC8filenameSSvp",
             "moduleName": "Sentry",
             "name": "filename",
+            "objc_name": "filename",
             "printedName": "filename",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(py)filename"
+            "usr": "c:objc(cs)SentryAttachment(py)filename"
           },
           {
             "accessors": [
@@ -3144,17 +3150,18 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
+                  "DiscardableResult",
+                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "implicit": true,
+                "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry10AttachmentC4pathSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
+                "objc_name": "path",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment(im)path"
+                "usr": "c:objc(cs)SentryAttachment(im)path"
               }
             ],
             "children": [
@@ -3174,19 +3181,17 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "HasStorage",
+              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "hasStorage": true,
-            "isLet": true,
+            "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry10AttachmentC4pathSSSgvp",
             "moduleName": "Sentry",
             "name": "path",
+            "objc_name": "path",
             "printedName": "path",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttachment(py)path"
+            "usr": "c:objc(cs)SentryAttachment(py)path"
           }
         ],
         "conformances": [
@@ -3247,13 +3252,13 @@
           }
         ],
         "declAttributes": [
+          "Dynamic",
           "ObjC"
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
         "isOpen": true,
         "kind": "TypeDecl",
-        "mangledName": "$s6Sentry10AttachmentC",
         "moduleName": "Sentry",
         "name": "Attachment",
         "objc_name": "SentryAttachment",
@@ -3262,7 +3267,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+        "usr": "c:objc(cs)SentryAttachment"
       },
       {
         "children": [
@@ -15678,7 +15683,7 @@
                         "kind": "TypeNominal",
                         "name": "Attachment",
                         "printedName": "Sentry.Attachment",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                        "usr": "c:objc(cs)SentryAttachment"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -15693,7 +15698,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4HintC11attachmentsSayAA10AttachmentCGvg",
+                "mangledName": "$s6Sentry4HintC11attachmentsSaySo0A10AttachmentCGvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -15708,7 +15713,7 @@
                         "kind": "TypeNominal",
                         "name": "Attachment",
                         "printedName": "Sentry.Attachment",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                        "usr": "c:objc(cs)SentryAttachment"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -15728,7 +15733,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4HintC11attachmentsSayAA10AttachmentCGvs",
+                "mangledName": "$s6Sentry4HintC11attachmentsSaySo0A10AttachmentCGvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "objc_name": "setAttachments:",
@@ -15743,7 +15748,7 @@
                     "kind": "TypeNominal",
                     "name": "Attachment",
                     "printedName": "Sentry.Attachment",
-                    "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                    "usr": "c:objc(cs)SentryAttachment"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -15758,7 +15763,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry4HintC11attachmentsSayAA10AttachmentCGvp",
+            "mangledName": "$s6Sentry4HintC11attachmentsSaySo0A10AttachmentCGvp",
             "moduleName": "Sentry",
             "name": "attachments",
             "printedName": "attachments",
@@ -30038,7 +30043,7 @@
                 "kind": "TypeNominal",
                 "name": "Attachment",
                 "printedName": "Sentry.Attachment",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                "usr": "c:objc(cs)SentryAttachment"
               },
               {
                 "kind": "TypeNominal",
@@ -30053,7 +30058,7 @@
             "funcSelfKind": "NonMutating",
             "isOpen": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry5ScopeC13addAttachmentyyAA0D0CF",
+            "mangledName": "$s6Sentry5ScopeC13addAttachmentyySo0aD0CF",
             "moduleName": "Sentry",
             "name": "addAttachment",
             "objc_name": "addAttachment:",
@@ -32118,7 +32123,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryAttachmentType",
                     "printedName": "Sentry.SentryAttachmentType",
-                    "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                    "usr": "c:@E@SentryAttachmentType"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -32128,13 +32133,14 @@
               }
             ],
             "declKind": "Constructor",
+            "implicit": true,
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry0A14AttachmentTypeO8rawValueACSgSi_tcfc",
+            "mangledName": "$sSo20SentryAttachmentTypeV8rawValueABSgSi_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "printedName": "init(rawValue:)",
-            "usr": "s:6Sentry0A14AttachmentTypeO8rawValueACSgSi_tcfc"
+            "usr": "s:So20SentryAttachmentTypeV8rawValueABSgSi_tcfc"
           },
           {
             "children": [
@@ -32146,12 +32152,13 @@
               }
             ],
             "declKind": "TypeAlias",
+            "implicit": true,
             "kind": "TypeAlias",
-            "mangledName": "$s6Sentry0A14AttachmentTypeO8RawValuea",
+            "mangledName": "$sSo20SentryAttachmentTypeV8RawValuea",
             "moduleName": "Sentry",
             "name": "RawValue",
             "printedName": "RawValue",
-            "usr": "s:6Sentry0A14AttachmentTypeO8RawValuea"
+            "usr": "s:So20SentryAttachmentTypeV8RawValuea"
           },
           {
             "children": [
@@ -32163,7 +32170,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryAttachmentType",
                         "printedName": "Sentry.SentryAttachmentType",
-                        "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                        "usr": "c:@E@SentryAttachmentType"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -32174,7 +32181,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryAttachmentType",
                     "printedName": "Sentry.SentryAttachmentType",
-                    "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                    "usr": "c:@E@SentryAttachmentType"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -32187,12 +32194,10 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
-            "mangledName": "$s6Sentry0A14AttachmentTypeO05eventB0yA2CmF",
             "moduleName": "Sentry",
             "name": "eventAttachment",
-            "objc_name": "kSentryAttachmentTypeEventAttachment",
             "printedName": "eventAttachment",
-            "usr": "c:@M@Sentry@E@SentryAttachmentType@kSentryAttachmentTypeEventAttachment"
+            "usr": "c:@E@SentryAttachmentType@kSentryAttachmentTypeEventAttachment"
           },
           {
             "children": [
@@ -32204,7 +32209,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryAttachmentType",
                         "printedName": "Sentry.SentryAttachmentType",
-                        "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                        "usr": "c:@E@SentryAttachmentType"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -32215,7 +32220,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryAttachmentType",
                     "printedName": "Sentry.SentryAttachmentType",
-                    "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                    "usr": "c:@E@SentryAttachmentType"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -32228,12 +32233,10 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
-            "mangledName": "$s6Sentry0A14AttachmentTypeO10flamegraphyA2CmF",
             "moduleName": "Sentry",
             "name": "flamegraph",
-            "objc_name": "kSentryAttachmentTypeFlamegraph",
             "printedName": "flamegraph",
-            "usr": "c:@M@Sentry@E@SentryAttachmentType@kSentryAttachmentTypeFlamegraph"
+            "usr": "c:@E@SentryAttachmentType@kSentryAttachmentTypeFlamegraph"
           },
           {
             "accessors": [
@@ -32248,12 +32251,13 @@
                   }
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A14AttachmentTypeO8rawValueSivg",
+                "mangledName": "$sSo20SentryAttachmentTypeV8rawValueSivg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A14AttachmentTypeO8rawValueSivg"
+                "usr": "s:So20SentryAttachmentTypeV8rawValueSivg"
               }
             ],
             "children": [
@@ -32265,12 +32269,13 @@
               }
             ],
             "declKind": "Var",
+            "implicit": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A14AttachmentTypeO8rawValueSivp",
+            "mangledName": "$sSo20SentryAttachmentTypeV8rawValueSivp",
             "moduleName": "Sentry",
             "name": "rawValue",
             "printedName": "rawValue",
-            "usr": "s:6Sentry0A14AttachmentTypeO8rawValueSivp"
+            "usr": "s:So20SentryAttachmentTypeV8rawValueSivp"
           },
           {
             "children": [
@@ -32282,7 +32287,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryAttachmentType",
                         "printedName": "Sentry.SentryAttachmentType",
-                        "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                        "usr": "c:@E@SentryAttachmentType"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -32293,7 +32298,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryAttachmentType",
                     "printedName": "Sentry.SentryAttachmentType",
-                    "usr": "c:@M@Sentry@E@SentryAttachmentType"
+                    "usr": "c:@E@SentryAttachmentType"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -32306,12 +32311,10 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
-            "mangledName": "$s6Sentry0A14AttachmentTypeO13viewHierarchyyA2CmF",
             "moduleName": "Sentry",
             "name": "viewHierarchy",
-            "objc_name": "kSentryAttachmentTypeViewHierarchy",
             "printedName": "viewHierarchy",
-            "usr": "c:@M@Sentry@E@SentryAttachmentType@kSentryAttachmentTypeViewHierarchy"
+            "usr": "c:@E@SentryAttachmentType@kSentryAttachmentTypeViewHierarchy"
           }
         ],
         "conformances": [
@@ -32381,17 +32384,20 @@
           }
         ],
         "declAttributes": [
-          "ObjC"
+          "Dynamic",
+          "ObjC",
+          "Sendable",
+          "SynthesizedProtocol",
+          "SynthesizedProtocol"
         ],
         "declKind": "Enum",
         "enumRawTypeName": "Int",
         "kind": "TypeDecl",
-        "mangledName": "$s6Sentry0A14AttachmentTypeO",
         "moduleName": "Sentry",
         "name": "SentryAttachmentType",
         "objc_name": "SentryAttachmentType",
         "printedName": "SentryAttachmentType",
-        "usr": "c:@M@Sentry@E@SentryAttachmentType"
+        "usr": "c:@E@SentryAttachmentType"
       },
       {
         "children": [
@@ -39705,7 +39711,7 @@
                         "kind": "TypeNominal",
                         "name": "Attachment",
                         "printedName": "Sentry.Attachment",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttachment"
+                        "usr": "c:objc(cs)SentryAttachment"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -39746,7 +39752,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOSo0aI0CSgSayAA10AttachmentCGSgtcfc",
+            "mangledName": "$s6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOSo0aI0CSgSaySo0A10AttachmentCGSgtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithMessage:name:email:source:associatedEventId:attachments:",
