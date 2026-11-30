@@ -9,6 +9,11 @@
 #else
 #    import <SentryObjC/SentryObjCMetricKitOptions.h>
 #endif
+#if !__has_include(<SentryObjC/SentryObjCHangOptions.h>)
+#    import "SentryObjCHangOptions.h"
+#else
+#    import <SentryObjC/SentryObjCHangOptions.h>
+#endif
 NS_ASSUME_NONNULL_BEGIN
 
 /// Options for experimental features that are subject to change or may be removed in future
@@ -17,6 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Experimental MetricKit diagnostic reporting options.
 @property (nonatomic, readonly, strong) SentryObjCMetricKitOptions *metrickit;
+
+/// Options for run-loop-based App Hangs V3 tracking, including timing and report filtering.
+@property (nonatomic, readonly, strong) SentryObjCHangOptions *hangs;
 
 /**
  * Captures C++ exception stack traces at the throw site by hooking @c __cxa_throw.
