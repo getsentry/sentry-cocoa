@@ -10,7 +10,7 @@ This document covers the build system and configuration details for the Sentry C
 
 `SentryNativeUtils` contains Objective-C++ utilities only, with no Swift sources or Swift target dependencies. Its C, Objective-C, and C++ headers allow native and Swift consumers to call the utilities without requiring Swift in the library itself.
 
-`SentryNativeUtils` and `SentryProfiling` have shared Xcode build schemes and target settings in `Sources/Configuration/`. Use `make build-native-utils` or `make build-profiling` to build all supported platforms. To build one platform, select the scheme with an existing build command, for example `make build-macos XCODE_SCHEME=SentryNativeUtils`.
+`SentryNativeUtils` and `SentryProfiling` have shared Xcode build schemes and target settings in `Sources/Configuration/`. SDK builds and package tests build both libraries as dependencies. For standalone builds, use the `--scheme` option of `scripts/sentry-xcodebuild.sh` to select either library.
 
 Tests run through SwiftPM, not Xcode test targets. `make test-native-utils` and `make test-profiling` select their suites across the platform matrix. A focused run uses the existing selectors, for example `make test-macos ONLY_TESTING=SentryNativeUtilsTests`. SwiftPM builds each test target's library dependencies automatically.
 
