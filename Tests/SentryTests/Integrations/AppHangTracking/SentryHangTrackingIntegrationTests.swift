@@ -317,15 +317,18 @@ class SentryHangTrackingIntegrationTests: SentrySDKIntegrationTestsBase {
         assertNoEventCaptured()
     }
 
-    func testCallPauseResumeOnMultipleThreads_DoesNotCrash() {
+    func testCallPauseResumeOnMultipleThreads_DoesNotCrash() throws {
+        // Exercise the reporting gate concurrently without suspending and unwinding the test workers.
+        setUpThreadInspector(addThreads: false)
         givenInitializedTracker()
-        
-        testConcurrentModifications(asyncWorkItems: 100, writeLoopCount: 10, writeWork: {_ in
-            self.sut?.pauseAppHangTracking()
-            Dynamic(self.sut).anrDetectedWithType(SentryANRType.unknown)
+        let integration = try XCTUnwrap(sut)
+
+        testConcurrentModifications(asyncWorkItems: 100, writeLoopCount: 10, writeWork: { _ in
+            integration.pauseAppHangTracking()
+            integration.anrDetected(type: .unknown)
         }, readWork: {
-            self.sut?.resumeAppHangTracking()
-            Dynamic(self.sut).anrDetectedWithType(SentryANRType.unknown)
+            integration.resumeAppHangTracking()
+            integration.anrDetected(type: .unknown)
         })
     }
     
@@ -697,6 +700,10 @@ class SentryHangTrackingIntegrationTests: SentrySDKIntegrationTestsBase {
             
             XCTAssertEqual(ex.type, "App Hang Fully Blocked")
             XCTAssertEqual(ex.value, "App hanging for at least 4500 ms.")
+
+            // The hang happened in the process that crashed, so it must not count as an error
+            // of the running process's session.
+            XCTAssertEqual(event?.isFromPreviousProcess, true)
             
             // Ensure we capture the event with an empty scope
             XCTAssertEqual(scope?.tags.count, 0)
