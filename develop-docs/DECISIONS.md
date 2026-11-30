@@ -781,7 +781,7 @@ Pros:
 ### V10 recorder compile-out contract
 
 - Ownership boundary: `Sources/SentryCrash/**` is the legacy implementation; SDK-owned code outside that tree remains SDK-owned regardless of historical names.
-- Preserve each SDK use case before excluding its current implementation; use the [migration ledger](SENTRYCRASH_V10_MIGRATION_LEDGER.md) as the source-level responsibility inventory.
+- Preserve each SDK use case before excluding its current implementation; use the [migration ledger](https://github.com/getsentry/sentry-cocoa/blob/fec546cd2068ee68b0c67d62fd6a86fb45cdb1f6/develop-docs/SENTRYCRASH_V10_MIGRATION_LEDGER.md) (removed after [#9611](https://github.com/getsentry/sentry-cocoa/pull/9611)) as the source-level responsibility inventory.
 - `SDK_V10` selects permanent V9/V10 backend implementations.
 - `SENTRY_DISABLE_SENTRYCRASH_V10` marks only unresolved V10 migration behavior.
   - Every production marker has an explicit V10 path, `KSCRASH_TODO`, durable issue, ledger acceptance ID, and positive removal test.
@@ -932,7 +932,7 @@ Related links:
 
 - [V10 backend isolation PR](https://github.com/getsentry/sentry-cocoa/pull/9182)
 - [Remove SentryCrash from V10](https://github.com/getsentry/sentry-cocoa/issues/8319)
-- [Files to remove or replace for V10](SENTRYCRASH_V10_MIGRATION_LEDGER.md)
+- [Files to remove or replace for V10](https://github.com/getsentry/sentry-cocoa/blob/fec546cd2068ee68b0c67d62fd6a86fb45cdb1f6/develop-docs/SENTRYCRASH_V10_MIGRATION_LEDGER.md) (removed after [#9611](https://github.com/getsentry/sentry-cocoa/pull/9611))
 - [V10 build checks](BUILD.md#temporary-v10-development-verification)
 
 ## 41. Select SwiftPM V10 through the environment only
