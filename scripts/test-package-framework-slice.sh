@@ -58,6 +58,28 @@ for mergeable in false true; do
     fi
 done
 
+# The relinker must set both rpaths, never force a weak link, and never link a UI
+# framework the archive does not use: that would break no-UI variants.
+build_fixture --product-type dynamic --archs arm64
+binary="$work/framework/Fixture/macosx/Fixture.framework/Fixture"
+commands="$(xcrun otool -l "$binary")"
+for rpath in @executable_path/Frameworks @loader_path/Frameworks; do
+    if ! grep -q "path $rpath " <<< "$commands"; then
+        log_error "Missing rpath $rpath"
+        exit 1
+    fi
+done
+if grep -q 'cmd LC_LOAD_WEAK_DYLIB' <<< "$commands"; then
+    log_error "Relinking weak-linked a dependency: $(xcrun otool -L "$binary")"
+    exit 1
+fi
+for framework in AppKit SwiftUI WebKit; do
+    if grep -q "/$framework.framework/" <<< "$commands"; then
+        log_error "Linked $framework although the archive does not use it"
+        exit 1
+    fi
+done
+
 # Private headers are optional and land in the versioned macOS layout.
 mkdir "$work/private-headers"
 echo 'int fixture_private(void);' > "$work/private-headers/Fixture+Private.h"

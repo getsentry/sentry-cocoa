@@ -10,11 +10,6 @@ let package = Package(
             targets: ["SentrySwiftLog"]
         )
     ],
-    traits: [
-        .default(enabledTraits: ["SentryFromBinary"]),
-        .init(name: "SentryFromBinary", description: "Use precompiled Sentry binary xcframeworks."),
-        .init(name: "SentryFromSource", description: "Build Sentry from source instead of using precompiled binaries.")
-    ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-log", from: "1.5.0"),
         .package(url: "https://github.com/getsentry/sentry-cocoa", from: "9.36.0")
@@ -24,12 +19,7 @@ let package = Package(
             name: "SentrySwiftLog",
             dependencies: [
                 .product(name: "Logging", package: "swift-log"),
-                .product(name: "Sentry", package: "sentry-cocoa", condition: .when(traits: ["SentryFromBinary"])),
-                .product(name: "SentrySPM", package: "sentry-cocoa", condition: .when(traits: ["SentryFromSource"]))
-            ],
-            swiftSettings: [
-                .define("SENTRY_FROM_BINARY", .when(traits: ["SentryFromBinary"])),
-                .define("SENTRY_FROM_SOURCE", .when(traits: ["SentryFromSource"]))
+                .product(name: "Sentry", package: "sentry-cocoa")
             ]
         ),
         .testTarget(
@@ -37,12 +27,7 @@ let package = Package(
             dependencies: [
                 "SentrySwiftLog",
                 .product(name: "Logging", package: "swift-log"),
-                .product(name: "Sentry", package: "sentry-cocoa", condition: .when(traits: ["SentryFromBinary"])),
-                .product(name: "SentrySPM", package: "sentry-cocoa", condition: .when(traits: ["SentryFromSource"]))
-            ],
-            swiftSettings: [
-                .define("SENTRY_FROM_BINARY", .when(traits: ["SentryFromBinary"])),
-                .define("SENTRY_FROM_SOURCE", .when(traits: ["SentryFromSource"]))
+                .product(name: "Sentry", package: "sentry-cocoa")
             ]
         )
     ]
