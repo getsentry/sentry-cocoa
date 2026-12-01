@@ -796,6 +796,15 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
   - "Makefile"
   - "Brewfile*"
 
+# Runs the Bazel unit tests for the custom SwiftLint rules in the
+# `Check ObjC Extensions` job. Pushes to main always run them.
+run_swiftlint_custom_rules_tests_for_prs: &run_swiftlint_custom_rules_tests_for_prs
+  - ".github/workflows/run-full-ci-workflow.yml"
+  - ".github/workflows/lint-swiftlint-formatting.yml"
+  - ".github/file-filters.yml"
+  - "linters/SwiftLintCustomRules/**"
+  - "Makefile"
+
 run_size_analysis_for_prs: &run_size_analysis_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"

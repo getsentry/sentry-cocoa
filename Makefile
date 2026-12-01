@@ -1213,6 +1213,7 @@ check-objc-banned-patterns:
 #
 # Builds SwiftLint with extra rules via Bazel (linters/SwiftLintCustomRules).
 # Requires bazelisk; the first run compiles SwiftLint and is slow.
+# Set SWIFTLINT_CUSTOM_RULES_BINARY to a prebuilt binary to skip Bazel.
 .PHONY: check-objc-standalone-extensions
 check-objc-standalone-extensions:
 	@echo "[MAKE] $@: Checking standalone Objective-C extensions with custom SwiftLint rules"

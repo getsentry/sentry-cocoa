@@ -40,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run_lint_swiftlint_for_prs: ${{ steps.changes.outputs.run_lint_swiftlint_for_prs }}
+      run_swiftlint_custom_rules_tests_for_prs: ${{ steps.changes.outputs.run_swiftlint_custom_rules_tests_for_prs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Get changed files
@@ -71,18 +72,54 @@ jobs:
     needs: files-changed
     runs-on: macos-26
     timeout-minutes: 45
+    env:
+      # Rule tests compile SwiftSyntax and SwiftLint through Bazel. Run them on
+      # pushes and only on pull requests that change the rules or this workflow.
+      RUN_RULE_TESTS: ${{ github.event_name != 'pull_request' || needs.files-changed.outputs.run_swiftlint_custom_rules_tests_for_prs == 'true' }}
     steps:
+      # === PREPARATION ===
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Bazel action keys depend on the Xcode toolchain, so every cache below is
+      # keyed on the runner's default Xcode. Otherwise an image update keeps
+      # restoring an immutable cache that no longer produces any hits.
+      - name: Resolve SwiftLint cache inputs
+        id: xcode
+        run: |
+          version="$(xcodebuild -version | awk 'NR == 1 { v = $2 } NR == 2 { b = $3 } END { print v "-" b }')"
+          echo "Using Xcode $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # run.sh lints with this binary instead of building SwiftLint with Bazel.
+          echo "SWIFTLINT_CUSTOM_RULES_BINARY=$HOME/.cache/swiftlint-custom-rules/swiftlint" >> "$GITHUB_ENV"
+      - name: Restore SwiftLint extra-rules binary
+        id: swiftlint-binary
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SWIFTLINT_CUSTOM_RULES_BINARY }}
+          key: swiftlint-custom-rules-${{ runner.os }}-${{ runner.arch }}-xcode-${{ steps.xcode.outputs.version }}-${{ hashFiles('linters/SwiftLintCustomRules/**') }}
       - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # v0.19.2
+        if: env.RUN_RULE_TESTS == 'true' || steps.swiftlint-binary.outputs.cache-hit != 'true'
         with:
           module-root: linters/SwiftLintCustomRules
           bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}
+          disk-cache: swiftlint-custom-rules-xcode-${{ steps.xcode.outputs.version }}
           repository-cache: linters/SwiftLintCustomRules/MODULE.bazel.lock
           external-cache: true
+          # Pull requests only restore caches, so they cannot poison main.
           cache-save: ${{ github.event_name != 'pull_request' }}
+
+      # === BUILD AND TEST ===
       - name: Test SwiftLint extra rules
+        if: env.RUN_RULE_TESTS == 'true'
         run: make test-swiftlint-custom-rules
+      - name: Build SwiftLint extra-rules binary
+        if: steps.swiftlint-binary.outputs.cache-hit != 'true'
+        run: ./linters/SwiftLintCustomRules/build.sh --output "$SWIFTLINT_CUSTOM_RULES_BINARY"
+      - name: Save SwiftLint extra-rules binary
+        if: github.event_name != 'pull_request' && steps.swiftlint-binary.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SWIFTLINT_CUSTOM_RULES_BINARY }}
+          key: ${{ steps.swiftlint-binary.outputs.cache-primary-key }}
       - name: Check standalone @objc extensions
         run: make check-objc-standalone-extensions
       - name: Run CI Diagnostics
