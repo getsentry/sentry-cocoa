@@ -38,6 +38,8 @@
 
   This change adds the configuration API. Tracker integration and event delivery are separate work.
 
+- Use the shared run-loop tracker for experimental App Hangs V3 while keeping watchdog termination tracking independent of V3 hang thresholds (#9863)
+
 ### Fixes
 
 - Fix new breadcrumbs being dropped after copying a scope whose breadcrumb buffer is full (#9756)

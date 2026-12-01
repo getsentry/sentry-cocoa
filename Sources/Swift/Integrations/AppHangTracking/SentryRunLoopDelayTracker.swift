@@ -64,6 +64,11 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
         fileprivate var loopStartTime: TimeInterval?
     }
 
+    private struct Observers {
+        var pollingID: SentryRunLoopDelayTrackerObserverToken?
+        var handlers: [SentryRunLoopDelayTrackerObserverToken: SentryRunLoopDelayTrackerHandler] = [:]
+    }
+
     // MARK: - State
 
     private let queue: DispatchQueue
@@ -74,7 +79,7 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
     private let addObserver: AddObserverFunc<T>
     private let removeObserver: RemoveObserverFunc<T>
 
-    private let observers = SentryMutex<[SentryRunLoopDelayTrackerObserverToken: SentryRunLoopDelayTrackerHandler]>([:])
+    private let observers = SentryMutex(Observers())
     private var mainQueueState: MainQueueState
 
     // MARK: - Implementation
@@ -123,10 +128,16 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
     /// - Precondition: Must be called on main queue
     func addObserver(handler: @escaping SentryRunLoopDelayTrackerHandler) -> SentryRunLoopDelayTrackerObserverToken {
         let token = SentryRunLoopDelayTrackerObserverToken()
+        let startsPolling = mainQueueState.observer == nil
         observers.withLock {
-            $0[token] = handler
+            $0.handlers[token] = handler
+            if startsPolling {
+                $0.pollingID = token
+            }
         }
-        startIfNecessary()
+        if startsPolling {
+            start(pollingID: token)
+        }
         return token
     }
 
@@ -137,7 +148,12 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
         // Prevent the removed handler from being deallocated inside `withLock`. Its deinit chain could re-enter the lock and deadlock.
         // Returning the reference to the removed handler from `withLock` ensures that it is deallocated outside the critical section.
         let (_, isEmpty) = observers.withLock {
-            ($0.removeValue(forKey: token), $0.isEmpty)
+            let removed = $0.handlers.removeValue(forKey: token)
+            let isEmpty = $0.handlers.isEmpty
+            if isEmpty {
+                $0.pollingID = nil
+            }
+            return (removed, isEmpty)
         }
 
         if isEmpty {
@@ -146,11 +162,7 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
     }
 
     /// - Precondition: Must be called on main queue
-    private func startIfNecessary() {
-        guard mainQueueState.observer == nil else {
-            return
-        }
-
+    private func start(pollingID: SentryRunLoopDelayTrackerObserverToken) {
         let observer = createObserver(nil, CFRunLoopActivity.beforeWaiting.rawValue | CFRunLoopActivity.afterWaiting.rawValue, true, CFIndex(INT_MAX)) { [weak self] _, activity in
             guard let self else { return }
 
@@ -166,7 +178,7 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
                 let localSemaphore = DispatchSemaphore(value: 0)
                 mainQueueState.semaphore = localSemaphore
                 queue.async { [weak self] in
-                    self?.waitForDelay(semaphore: localSemaphore, started: started)
+                    self?.waitForDelay(semaphore: localSemaphore, started: started, pollingID: pollingID)
                 }
             default:
                 assertionFailure("Unexpected run loop activity \(activity)")
@@ -192,8 +204,16 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
 
     // MARK: Background queue
 
+    private func snapshotHandlers(pollingID: SentryRunLoopDelayTrackerObserverToken) -> [SentryRunLoopDelayTrackerHandler]? {
+        observers.withLock {
+            // Old polling work can reach this snapshot after the run-loop observer has restarted.
+            guard $0.pollingID == pollingID else { return nil }
+            return Array($0.handlers.values)
+        }
+    }
+
     /// - Precondition: Must be called on background queue
-    private func waitForDelay(semaphore: DispatchSemaphore, started: TimeInterval) {
+    private func waitForDelay(semaphore: DispatchSemaphore, started: TimeInterval, pollingID: SentryRunLoopDelayTrackerObserverToken) {
         var hasTimedOut = false
         var semaphoreSuccess = false
         while !semaphoreSuccess {
@@ -202,14 +222,13 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
             let duration = dateProvider.systemUptime() - started
             switch result {
             case .timedOut:
-                // Snapshot handlers outside the critical section to avoid deadlocks if a handler calls addObserver/removeObserver.
-                let handlers = observers.withLock { Array($0.values) }
+                // Invoke the snapshot outside the lock so handlers can add or remove observers.
+                guard let handlers = snapshotHandlers(pollingID: pollingID) else { return }
                 handlers.forEach { $0(.init(duration: duration, isOngoing: true)) }
                 hasTimedOut = true
             case .success:
                 semaphoreSuccess = true
-                if hasTimedOut {
-                    let handlers = observers.withLock { Array($0.values) }
+                if hasTimedOut, let handlers = snapshotHandlers(pollingID: pollingID) {
                     handlers.forEach { $0(.init(duration: duration, isOngoing: false)) }
                 }
             }

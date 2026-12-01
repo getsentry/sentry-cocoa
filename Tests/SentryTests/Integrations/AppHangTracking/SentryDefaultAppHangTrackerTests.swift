@@ -8,11 +8,40 @@ import XCTest
 
 final class SentryDefaultAppHangTrackerTests: XCTestCase {
 
-    func testAddObserver_whenRestartingEpisodeTracking_shouldIgnoreRecoveryFromPreviousSubscription() {
+    func testRemoveObserver_whenRemovingEpisodeObserver_shouldLogWhetherItInterruptedAnEpisode() {
+        // -- Arrange --
+        let oldDebug = SentrySDKLog.isDebug
+        let oldLevel = SentrySDKLog.diagnosticLevel
+        let oldOutput = SentrySDKLog.getLogOutput()
+        defer {
+            SentrySDKLog._configure(oldDebug, diagnosticLevel: oldLevel)
+            SentrySDKLog.setOutput(oldOutput)
+        }
+        let logOutput = TestLogOutput(logsToConsole: false, thread: Thread.current)
+        SentrySDKLog.setLogOutput(logOutput)
+        SentrySDKLog._configure(true, diagnosticLevel: .debug)
+        let delayTracker = MockSentryRunLoopDelayTracker()
+        let sut = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
+        let eligible = sut.addObserver(profilingThreshold: 0.25, reportingThreshold: 1) { _ in }
+        let belowThreshold = sut.addObserver(profilingThreshold: 1, reportingThreshold: 2) { _ in }
+        delayTracker.simulateDelay(duration: 0.5, ongoing: true)
+
+        // -- Act --
+        sut.removeObserver(token: eligible)
+        sut.removeObserver(token: belowThreshold)
+
+        // -- Assert --
+        let messages = logOutput.loggedMessages
+        XCTAssertEqual(messages.filter { $0.contains("interrupted an ongoing 0.5s episode") }.count, 1)
+        XCTAssertEqual(messages.filter { $0.contains("no eligible episode to interrupt") }.count, 1)
+    }
+
+    func testAddObserver_whenOldCallbackRunsAfterRestart_shouldIgnoreItsDelay() throws {
         // -- Arrange --
         let delayTracker = MockSentryRunLoopDelayTracker()
         let sut = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
         let first = sut.addObserver(profilingThreshold: 0.25, reportingThreshold: 1) { _ in }
+        let oldHandler = try XCTUnwrap(delayTracker.snapshotHandlers().first)
         delayTracker.simulateDelay(duration: 0.5, ongoing: true)
         sut.removeObserver(token: first)
         let callbacks = Invocations<SentryAppHangEpisode>()
@@ -20,7 +49,8 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         defer { sut.removeObserver(token: second) }
 
         // -- Act --
-        delayTracker.simulateDelay(duration: 2, ongoing: false)
+        oldHandler(.init(duration: 2, isOngoing: true))
+        oldHandler(.init(duration: 3, isOngoing: false))
         delayTracker.simulateDelay(duration: 0.5, ongoing: true)
         delayTracker.simulateDelay(duration: 0.6, ongoing: false)
 
@@ -700,9 +730,12 @@ private class MockSentryRunLoopDelayTracker: SentryRunLoopDelayTracker {
         observers.withLock { _ = $0.removeValue(forKey: token) }
     }
 
+    func snapshotHandlers() -> [SentryRunLoopDelayTrackerHandler] {
+        observers.withLock { Array($0.values) }
+    }
+
     func simulateDelay(duration: TimeInterval, ongoing: Bool) {
-        let snapshot = observers.withLock { Array($0.values) }
-        for observer in snapshot {
+        for observer in snapshotHandlers() {
             observer(.init(duration: duration, isOngoing: ongoing))
         }
     }
