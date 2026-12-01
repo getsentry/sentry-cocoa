@@ -266,9 +266,7 @@ run_build() {
     # Workspace arm64e support also affects SwiftPM dependencies. Simulator
     # compiler runtimes may not have arm64e slices. Override package targets
     # too, without changing device architectures or inherited linker flags.
-    # Standalone package tests need no override. A symbolic ARCHS on the command line
-    # makes build-for-testing export no CodeCoverageBuildableInfos, so simulator
-    # reports would be empty.
+    # Skip package tests: a symbolic ARCHS makes build-for-testing export no coverage targets.
     if [[ "$DESTINATION" == *Simulator* && ( "$TEST_SCHEME" != SentrySPM || "$RUN_BUILD_FOR_TESTING" != true ) ]]; then
         architecture_args=("ARCHS=\$(ARCHS_STANDARD)")
     fi
@@ -316,19 +314,12 @@ if [ $RUN_BUILD == true ]; then
     run_build raw-build-output.log "${BUILD_ARGS[@]}" build
 fi
 
-# Package tests run exported metadata whose coverage filters include module headers.
-# Export all scheme plans when building so a later test-without-building can
-# select Flaky/TestServer without rebuilding.
+# Package tests run exported metadata with header coverage filters. Building without
+# -testPlan exports all scheme plans, so Flaky/TestServer runs need no rebuild.
 PACKAGE_TESTS=false
-if [[ "$TEST_SCHEME" == SentrySPM && "$COMMAND" != build ]]; then
+if [[ "$TEST_SCHEME" == SentrySPM && -n "$DERIVED_DATA_PATH" ]]; then
     PACKAGE_TESTS=true
-    if [[ -z "$DERIVED_DATA_PATH" || -z "$PLATFORM" || -z "$CONFIGURATION" ]]; then
-        log_error "SentrySPM tests require --derived-data, --platform, and a test configuration"
-        exit 1
-    fi
-    if [ -z "$TEST_PLAN" ]; then
-        TEST_PLAN=SentrySPM_Base_v10
-    fi
+    TEST_PLAN="${TEST_PLAN:-SentrySPM_Base_v10}"
 fi
 
 TEST_PLAN_ARGS=()
@@ -387,17 +378,9 @@ if [ $RUN_TEST_WITHOUT_BUILDING == true ]; then
     fi
 
     if [ "$PACKAGE_TESTS" = true ]; then
-        # Xcode's exported coverage filters omit package headers. Add them to the test
-        # bundles that report their modules in a sibling copy, preserving the original
-        # metadata and __TESTROOT__.
-        PACKAGE_XCTESTRUN=$(python3 "$SCRIPT_DIR/prepare-package-coverage-xctestrun.py" \
-            --derived-data "$DERIVED_DATA_PATH" \
-            --configuration "$CONFIGURATION" \
-            --platform "$PLATFORM" \
-            --test-plan "$TEST_PLAN" \
-            --workspace "$WORKSPACE")
-        # -xctestrun is an alternative to workspace/scheme/testPlan, not an addition.
-        TWB_ARGS=(-xctestrun "$PACKAGE_XCTESTRUN")
+        # -xctestrun replaces workspace/scheme/testPlan and runs the edited copy.
+        TWB_ARGS=(-xctestrun "$(python3 "$SCRIPT_DIR/prepare-package-coverage-xctestrun.py" \
+            "$DERIVED_DATA_PATH/Build/Products" "$TEST_PLAN" "$PLATFORM" "$WORKSPACE")")
     else
         TWB_ARGS=(-workspace "$WORKSPACE" -scheme "$TEST_SCHEME")
         TWB_ARGS+=("${TEST_PLAN_ARGS[@]+${TEST_PLAN_ARGS[@]}}")
@@ -407,7 +390,6 @@ if [ $RUN_TEST_WITHOUT_BUILDING == true ]; then
     TWB_ARGS+=("${ONLY_TESTING_ARGS[@]+${ONLY_TESTING_ARGS[@]}}")
     TWB_ARGS+=(-destination "$DESTINATION")
     TWB_ARGS+=(-resultBundlePath "$RESULT_BUNDLE_PATH")
-    # Also binds __DERIVEDDATA__ in the exported metadata (notably ProfileData).
     [[ -n "$DERIVED_DATA_PATH" ]] && TWB_ARGS+=(-derivedDataPath "$DERIVED_DATA_PATH")
     TWB_ARGS+=("${XCODEBUILD_ARGS[@]+${XCODEBUILD_ARGS[@]}}")
 
