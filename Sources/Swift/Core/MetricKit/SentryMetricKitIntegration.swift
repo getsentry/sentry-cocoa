@@ -15,7 +15,7 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
     let mxManager: SentryMXManager?
 
     init?(with options: Options, dependencies: Dependencies) {
-        let enabledDiagnostics = Self.enabledDiagnostics(for: options)
+        let enabledDiagnostics = options.experimental.metrickit.enabledDiagnosticReports
         let enabledMetricReports = options.experimental.metrickit.enabledMetricReports
         guard !enabledDiagnostics.isEmpty || !enabledMetricReports.isEmpty else {
             return nil
@@ -132,21 +132,6 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
         }
         #endif // compiler(>=6.4)
         return nil
-    }
-
-    /// Whether the integration reports how runs ended with these options, which a crash
-    /// diagnostic does with the termination reason and a memory exception diagnostic with the
-    /// memory limit.
-    ///
-    /// ``SentryEventSourceOrchestrator`` asks this to tell whether a report that waits for MetricKit
-    /// can get an answer.
-    static func reportsRunEnds(with options: Options) -> Bool {
-        !enabledDiagnostics(for: options).isDisjoint(with: [.crash, .memoryException])
-    }
-
-    private static func enabledDiagnostics(for options: Options) -> Set<SentryMXManager.Diagnostic> {
-        let enabledDiagnosticReports = options.experimental.metrickit.enabledDiagnosticReports
-        return enabledDiagnosticReports
     }
 }
 

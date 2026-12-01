@@ -14,16 +14,18 @@ import UIKit
 /// - A MetricKit crash diagnostic of a run the crash handler already reported is dropped, because
 ///   the crash handler's event already describes that crash. Other diagnostics always pass, as
 ///   the crash handler doesn't report hangs, CPU, disk write, launch or memory diagnostics.
-/// - A fatal report of a source that a ``SentryEventSourceOrchestrator`` holds is stored to disk
-///   instead of being sent, together with the crashed session of its run, which it is sent with
-///   later. A diagnostic of the orchestrator's awaited source that says how the same run ended is
-///   merged into it by the orchestrator, and the report is sent. When the deadline passes, the app
+/// - A fatal report of a source that a rule of the ``SentryEventSourceOrchestrator`` holds is
+///   stored to disk instead of being sent, together with the crashed session of its run, which it
+///   is sent with later. A diagnostic of the rule's awaited source that says how the same run
+///   ended is merged into it by the rule, and the report is sent. When the deadline passes, the app
 ///   moves to the background or the app is launched again first, the report is sent as it is.
 ///
 /// A diagnostic that arrives after the held report was sent is forwarded as its own event, so
 /// the reason MetricKit reports is never lost, even if it duplicates the event sent before.
 final class SentryEventSourceCoordinator: SentryEventSourceSink {
     private let downstream: SentryEventSourceSink
+    /// Says which reports are held, for how long and what completes them.
+    private let orchestrator: SentryEventSourceOrchestrator
     /// Records the runs that ended fatally, or `nil` when the SDK has nowhere to keep them, in
     /// which case every report passes.
     private let fatalRunRecordStore: SentryFatalRunRecordStore?
@@ -33,7 +35,6 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
     private let dateProvider: SentryCurrentDateProvider
     private let dispatchQueueWrapper: SentryDispatchQueueWrapper
     private let notificationCenter: SentryNSNotificationCenterWrapper
-    private let orchestrators = SentryMutex<[SentryEventSourceOrchestrator]>([])
     /// Serializes everything that reads, writes or sends the held report, so a diagnostic, the
     /// deadline and the background notification can't send it twice.
     private let heldReportLock = SentryLock()
@@ -45,6 +46,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
     /// - Parameter downstream: The sink that takes the reports the coordinator lets through.
     init(
         downstream: SentryEventSourceSink,
+        orchestrator: SentryEventSourceOrchestrator,
         fatalRunRecordStore: SentryFatalRunRecordStore?,
         heldFatalReportStore: SentryHeldFatalReportStore?,
         dateProvider: SentryCurrentDateProvider,
@@ -52,6 +54,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
         notificationCenter: SentryNSNotificationCenterWrapper
     ) {
         self.downstream = downstream
+        self.orchestrator = orchestrator
         self.fatalRunRecordStore = fatalRunRecordStore
         self.heldFatalReportStore = heldFatalReportStore
         self.dateProvider = dateProvider
@@ -103,23 +106,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
         return result
     }
 
-    // MARK: - Orchestrators
-
-    /// Applies the orchestrators from now on, in place of the ones applied before. A report that is
-    /// held at this point stays held until its deadline.
-    ///
-    /// The SDK calls this before it installs the integrations, so the orchestrators are known before
-    /// the first source reports.
-    func use(_ orchestrators: [SentryEventSourceOrchestrator]) {
-        guard heldFatalReportStore != nil || orchestrators.isEmpty else {
-            SentrySDKLog.warning("Fatal reports of \(orchestrators.map { $0.heldSource.rawValue }.joined(separator: ", ")) can't be held without a place to keep them.")
-            return
-        }
-        self.orchestrators.withLock { $0 = orchestrators }
-        if !orchestrators.isEmpty {
-            observeBackground()
-        }
-    }
+    // MARK: - Held report
 
     /// Whether a fatal report is held, which this launch sends: either a previous launch left it
     /// behind, or it is waiting for its deadline. Doesn't read the report.
@@ -157,12 +144,16 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
         case notStored
     }
 
-    /// Holds the report when an orchestrator holds its source, and returns the result for the source.
+    /// Holds the report when a rule of the orchestrator holds its source, and returns the result
+    /// for the source.
     private func hold(_ report: SentryEventSourceReport, beforeAccepting: () -> Bool) -> SentryEventSourceSubmissionResult? {
         guard case .fatal = report.kind,
               let runId = report.runId,
-              let duration = orchestrators.withLock({ $0.first { $0.heldSource == report.source }?.holdDuration }),
-              let store = heldFatalReportStore else {
+              let duration = orchestrator.rule(holding: report.source)?.holdDuration else {
+            return nil
+        }
+        guard let store = heldFatalReportStore else {
+            SentrySDKLog.warning("The \(report.source.rawValue) report for run \(runId) can't be held without a place to keep it.")
             return nil
         }
         guard beforeAccepting() else {
@@ -197,6 +188,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
             return forward(report) { true }
         }
         SentrySDKLog.debug("Holding the \(report.source.rawValue) report for run \(runId) for \(duration) seconds")
+        observeBackground()
         dispatchQueueWrapper.dispatch(after: duration) { [weak self] in
             self?.heldReportLock.withLock {
                 _ = self?.sendHeldReportLocked(ofRun: runId, because: "its deadline passed")
@@ -207,7 +199,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
 
     /// Merges a diagnostic of the same run into the held report and sends it, and returns the
     /// result for the diagnostic's source, or `nil` when the diagnostic doesn't describe the end
-    /// of the held run or no orchestrator awaits its source for the held report.
+    /// of the held run or no rule of the orchestrator awaits its source for the held report.
     private func enrichHeldReport(with report: SentryEventSourceReport, beforeAccepting: () -> Bool) -> SentryEventSourceSubmissionResult? {
         guard case let .diagnostic(_, runEnd?) = report.kind,
               let runId = report.runId,
@@ -216,13 +208,13 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
         }
         return heldReportLock.withLock { () -> SentryEventSourceSubmissionResult? in
             guard let held = store.read(), held.runId == runId,
-                  let orchestrator = orchestrators.withLock({ $0.first { $0.heldSource == held.source && $0.awaitedSource == report.source } }) else {
+                  let rule = orchestrator.rule(holding: held.source, awaiting: report.source) else {
                 return nil
             }
             guard beforeAccepting() else {
                 return .withdrawn
             }
-            let event = orchestrator.merge(held, report, runEnd)
+            let event = rule.merge(held, report, runEnd)
             // The enriched report is stored before it is sent, so it isn't lost when the SDK
             // can't take it right now.
             store.store(SentryHeldFatalReport(runId: held.runId, source: held.source, event: event, session: held.session))
@@ -255,6 +247,8 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
         return true
     }
 
+    /// Observes the app moving to the background, once, from the first report that is held. A
+    /// report a previous launch left behind doesn't need it, because the SDK sends it at the start.
     private func observeBackground() {
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         backgroundObserver.withLock { observer in

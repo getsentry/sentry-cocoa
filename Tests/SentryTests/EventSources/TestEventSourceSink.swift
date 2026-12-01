@@ -27,6 +27,7 @@ enum TestEventSources {
         let dependencies = SentryDependencyContainer.sharedInstance()
         return SentryEventSourceCoordinator(
             downstream: SentryHubEventSourceSink(dependencies: SentrySDKCurrentHubProvider()),
+            orchestrator: dependencies.eventSourceOrchestrator,
             fatalRunRecordStore: dependencies.fileManager.map {
                 SentryFatalRunRecordStore(fileManager: $0, dateProvider: dependencies.dateProvider)
             },

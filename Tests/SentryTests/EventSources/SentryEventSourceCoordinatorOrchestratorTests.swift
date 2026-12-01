@@ -6,12 +6,14 @@
 #endif
 import XCTest
 
-/// How the coordinator applies the orchestrators it is given. `SentryEventSourceCoordinatorTests`
-/// covers holding and sending with the orchestrator of watchdog terminations and MetricKit.
+/// How the coordinator applies the rules of its orchestrator. `SentryEventSourceCoordinatorTests`
+/// covers holding and sending with the rule of watchdog terminations and MetricKit.
 final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
     private var fileManager: SentryFileManager!
     private var heldReportStore: SentryHeldFatalReportStore!
     private var downstream: TestEventSourceSink!
+    private var orchestrator: SentryEventSourceOrchestrator!
+    private var notificationCenter: TestNSNotificationCenterWrapper!
     private var dispatchQueueWrapper: TestSentryDispatchQueueWrapper!
 
     override func setUpWithError() throws {
@@ -21,6 +23,8 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
         fileManager = try XCTUnwrap(SentryFileManager(options: options, dateProvider: TestCurrentDateProvider(), dispatchQueueWrapper: TestSentryDispatchQueueWrapper()))
         heldReportStore = SentryHeldFatalReportStore(fileManager: fileManager)
         downstream = TestEventSourceSink()
+        orchestrator = SentryEventSourceOrchestrator()
+        notificationCenter = TestNSNotificationCenterWrapper()
         dispatchQueueWrapper = TestSentryDispatchQueueWrapper()
         dispatchQueueWrapper.dispatchAfterExecutesBlock = false
     }
@@ -30,10 +34,10 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
         super.tearDown()
     }
 
-    func testSubmit_whenNoOrchestratorAwaitsTheDiagnosticsSource_shouldForwardItAndKeepHolding() throws {
+    func testSubmit_whenNoRuleAwaitsTheDiagnosticsSource_shouldForwardItAndKeepHolding() throws {
         // -- Arrange --
         let sut = givenSut(heldFatalReportStore: heldReportStore)
-        sut.use([SentryEventSourceOrchestrator(heldSource: .watchdogTermination, awaitedSource: .crashHandler, holdDuration: 30) { held, _, _ in held.event }])
+        orchestrator.use([SentryEventSourceOrchestrator.Rule(heldSource: .watchdogTermination, awaitedSource: .crashHandler, holdDuration: 30) { held, _, _ in held.event }])
         sut.submit(givenWatchdogTerminationReport())
 
         // -- Act --
@@ -45,10 +49,10 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(heldReportStore.read()).runId, SentryCurrentRun.ID(rawValue: "run-1"))
     }
 
-    func testSubmit_whenDiagnosticDescribesHeldRun_shouldSendTheEventTheOrchestratorMerges() throws {
+    func testSubmit_whenDiagnosticDescribesHeldRun_shouldSendTheEventTheRuleMerges() throws {
         // -- Arrange --
         let sut = givenSut(heldFatalReportStore: heldReportStore)
-        sut.use([SentryEventSourceOrchestrator(heldSource: .watchdogTermination, awaitedSource: .metricKit, holdDuration: 30) { held, awaited, runEnd in
+        orchestrator.use([SentryEventSourceOrchestrator.Rule(heldSource: .watchdogTermination, awaitedSource: .metricKit, holdDuration: 30) { held, awaited, runEnd in
             held.event.tags = ["awaited": awaited.source.rawValue, "watchdog": "\(runEnd.isWatchdogTermination)"]
             return held.event
         }])
@@ -63,16 +67,43 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(downstream.submittedReports.first).event.tags, ["awaited": "metricKit", "watchdog": "true"])
     }
 
-    func testSubmit_whenSourceIsHeld_shouldScheduleTheDeadlineOfItsOrchestrator() throws {
+    func testSubmit_whenSourceIsHeld_shouldScheduleTheDeadlineOfItsRule() throws {
         // -- Arrange --
         let sut = givenSut(heldFatalReportStore: heldReportStore)
-        sut.use([SentryEventSourceOrchestrator(heldSource: .watchdogTermination, awaitedSource: .metricKit, holdDuration: 5) { held, _, _ in held.event }])
+        orchestrator.use([SentryEventSourceOrchestrator.Rule(heldSource: .watchdogTermination, awaitedSource: .metricKit, holdDuration: 5) { held, _, _ in held.event }])
 
         // -- Act --
         sut.submit(givenWatchdogTerminationReport())
 
         // -- Assert --
         XCTAssertEqual(try XCTUnwrap(dispatchQueueWrapper.dispatchAfterInvocations.first).interval, 5)
+    }
+
+    func testSubmit_whenNoRuleHoldsTheSource_shouldForwardItAndNotObserveBackground() {
+        // -- Arrange --
+        let sut = givenSut(heldFatalReportStore: heldReportStore)
+
+        // -- Act --
+        let result = sut.submit(givenWatchdogTerminationReport())
+
+        // -- Assert --
+        XCTAssertEqual(result, .accepted)
+        XCTAssertEqual(downstream.submittedReports.count, 1)
+        XCTAssertNil(heldReportStore.read())
+        XCTAssertEqual(notificationCenter.addObserverWithBlockInvocations.count, 0)
+    }
+
+    func testSubmit_whenThereIsNoHeldReportStore_shouldForwardTheReportOfAHeldSource() {
+        // -- Arrange --
+        let sut = givenSut(heldFatalReportStore: nil)
+        orchestrator.use([.watchdogTerminationAwaitingMetricKit])
+
+        // -- Act --
+        let result = sut.submit(givenWatchdogTerminationReport())
+
+        // -- Assert --
+        XCTAssertEqual(result, .accepted)
+        XCTAssertEqual(downstream.submittedReports.count, 1)
     }
 
     func testHasHeldReport_whenAReportIsHeld_shouldReturnTrue() {
@@ -95,11 +126,12 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
     private func givenSut(heldFatalReportStore: SentryHeldFatalReportStore?) -> SentryEventSourceCoordinator {
         SentryEventSourceCoordinator(
             downstream: downstream,
+            orchestrator: orchestrator,
             fatalRunRecordStore: nil,
             heldFatalReportStore: heldFatalReportStore,
             dateProvider: TestCurrentDateProvider(),
             dispatchQueueWrapper: dispatchQueueWrapper,
-            notificationCenter: TestNSNotificationCenterWrapper()
+            notificationCenter: notificationCenter
         )
     }
 

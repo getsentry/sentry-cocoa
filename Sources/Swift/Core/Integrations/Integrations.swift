@@ -44,10 +44,10 @@ private struct AnyIntegration {
     @objc public class func install(with options: Options) {
         let dependencies = SentryDependencyContainer.sharedInstance()
 
-        // Before any integration is installed, so the coordinator knows which reports to hold
+        // Before any integration is installed, so the orchestrator knows which reports to hold
         // before the first source reports, in whichever order the integrations install.
+        dependencies.eventSourceOrchestrator.start(with: options)
         let eventSourceCoordinator = dependencies.eventSourceCoordinator
-        eventSourceCoordinator.use(SentryEventSourceOrchestrator.enabled(for: options))
         // A report that is still held is a fatal event this launch sends, like a crash or a
         // watchdog termination an integration detects. Without this, the SDK reports that the
         // last run didn't crash and then sends a fatal event without the callbacks for it. Only
