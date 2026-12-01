@@ -181,9 +181,9 @@ public class SentrySessionReplayIntegration: NSObject, SwiftIntegration, SentryS
     private func registerEventProcessor(dependencies: SessionReplayIntegrationScope) {
         dependencies.globalEventProcessor.add { [weak self] event in
             guard let self = self else { return event }
-            // Feedback capture resolves its replay before processing, including the form's
-            // opening-time association. Do not replace it with the current session's ID.
-            if event.type == SentryEnvelopeItemTypes.feedback {
+            // Feedback resolves its replay at form open. A V3 hang carries its original
+            // replay context and can be retried after more than one restart.
+            if event.type == SentryEnvelopeItemTypes.feedback || event.isAppHangV3 {
                 return event
             }
             if event.isFatalEvent {
