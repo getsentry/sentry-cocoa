@@ -1,7 +1,11 @@
-#import <Foundation/Foundation.h>
+#pragma once
+
+#ifdef __OBJC__
+
+#    import <Foundation/Foundation.h>
 
 // 2 for the 0x prefix, plus 16 for the hex value, plus 1 for the null terminator
-#define SENTRY_HEX_ADDRESS_LENGTH 19
+#    define SENTRY_HEX_ADDRESS_LENGTH 19
 
 static inline NSString *
 sentry_snprintfHexAddress(uint64_t value)
@@ -41,3 +45,5 @@ sentry_formatHexAddressUInt64(uint64_t value)
 {
     return sentry_snprintfHexAddress(value);
 }
+
+#endif // __OBJC__
