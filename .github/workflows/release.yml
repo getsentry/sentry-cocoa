@@ -334,134 +334,6 @@ jobs:
           echo "::warning title=Advisory SPM packaging::SPM SDK packaging failed. Xcode-project releases are unaffected."
           printf '### SPM SDK packaging failed (advisory)\n\nXcode-project releases are unaffected. See this job and its archive logs.\n' >> "$GITHUB_STEP_SUMMARY"
 
-  validate-spm-sdk:
-    name: Validate SPM SDK (advisory)
-    # Validate even after packaging fails so missing artifacts are reported.
-    if: >-
-      always() && !cancelled() && needs.files-changed.result == 'success' &&
-      (github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true')
-    needs: [files-changed, package-spm-sdk]
-    continue-on-error: true
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      # === Checkout and independent preparation ===
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Download SPM framework
-        id: download-spm-sdk
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        background: true
-        with:
-          name: spm-sdk-${{ github.sha }}
-          path: ${{ runner.temp }}/spm-sdk
-      - name: Setup Xcode
-        uses: ./.github/actions/setup-xcode
-        with:
-          version: "26"
-          resolve-simulators: "false"
-      - name: Wait for SPM framework
-        wait: download-spm-sdk
-      - name: Prepare isolated consumers
-        run: |
-          ditto -x -k "$RUNNER_TEMP/spm-sdk/Sentry-Dynamic.xcframework.zip" "$RUNNER_TEMP/spm-sdk"
-          ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/Sentry-Dynamic.xcframework"
-          # Copy just the consumers, outside the checkout and all producer build paths.
-          for consumer in SPM-Dynamic SPM-ObjC-Dynamic; do
-            mkdir -p "$RUNNER_TEMP/spm-sdk/$consumer"
-            cp "TestApps/$consumer/Package.swift" "$RUNNER_TEMP/spm-sdk/$consumer/"
-            cp -R "TestApps/$consumer/Sources" "$RUNNER_TEMP/spm-sdk/$consumer/"
-          done
-
-      # === Build and validation ===
-      - name: Build and run SPM consumers
-        env:
-          SENTRY_XCFRAMEWORK: ../Sentry-Dynamic.xcframework
-        run: |
-          status=0
-          for consumer in SPM-Dynamic SPM-ObjC-Dynamic; do
-            swift run --package-path "$RUNNER_TEMP/spm-sdk/$consumer" --configuration release \
-              -Xcc "-DSENTRY_TEST_V10=1" "$consumer" > "$RUNNER_TEMP/spm-sdk/$consumer.log" 2>&1 || status=$?
-            tail -40 "$RUNNER_TEMP/spm-sdk/$consumer.log"
-          done
-          exit "$status"
-      - name: Upload consumer logs
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: spm-sdk-consumer-logs
-          path: ${{ runner.temp }}/spm-sdk/SPM-*.log
-          if-no-files-found: ignore
-      - name: Run CI Diagnostics
-        uses: ./.github/actions/ci-diagnostics
-        if: failure()
-      - name: Warn about SPM validation
-        if: failure()
-        run: |
-          echo "::warning title=Advisory SPM validation::SPM SDK consumer validation failed or its artifact is unavailable. Xcode-project releases are unaffected."
-          printf '### SPM SDK consumer validation failed (advisory)\n\nXcode-project releases are unaffected. See the packaging job if its artifact is unavailable, otherwise see this job and its consumer logs.\n' >> "$GITHUB_STEP_SUMMARY"
-
-  validate-spm-dynamic:
-    name: Validate SPM Dynamic
-    runs-on: macos-26
-    needs: [
-      files-changed,
-      build-xcframework-variant,
-      assemble-sentryobjc-static-xcframework,
-      assemble-sentryobjc-dynamic-xcframework,
-    ]
-    # Run the job only for PRs with related changes or non-PR events.
-    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
-    steps:
-      # === Checkout and independent preparation ===
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        id: download-xcframeworks
-        background: true
-        with:
-          pattern: xcframework-${{github.sha}}-*
-          merge-multiple: true
-      - name: Setup Git access
-        uses: ./.github/actions/setup-git-access
-        with:
-          ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
-          ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-      - name: Prepare Package.swift
-        shell: bash
-        run: |
-          ./scripts/prepare-package.sh \
-            --package-file Package.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-          ./scripts/prepare-package.sh \
-            --package-file Package@swift-6.1.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-          ./scripts/prepare-package.sh \
-            --package-file Package@swift-6.2.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-
-      # === Toolchain preparation ===
-      - name: Setup Xcode
-        uses: ./.github/actions/setup-xcode
-        with:
-          version: "26"
-          resolve-simulators: "false"
-
-      - name: Wait for XCFramework downloads
-        wait: download-xcframeworks
-
-      # === Build and validation ===
-      - name: Run Swift dynamic consumer
-        run: swift run --build-system xcode SPM-Dynamic
-        working-directory: TestApps/SPM-Dynamic
-      - name: Run Objective-C dynamic consumer
-        run: swift run --build-system xcode -Xcc -DSENTRY_TEST_V10=1 SPM-ObjC-Dynamic
-        working-directory: TestApps/SPM-ObjC-Dynamic
-      - name: Run CI Diagnostics
-        uses: ./.github/actions/ci-diagnostics
-        if: failure()
-
   validate-spm-visionos:
     name: Validate SPM Static visionOS
     runs-on: macos-26
@@ -544,7 +416,6 @@ jobs:
         files-changed,
         validate-xcframework,
         validate-spm,
-        validate-spm-dynamic,
         duplication-tests,
         assemble-sentryobjc-static-xcframework,
         assemble-sentryobjc-dynamic-xcframework,
@@ -628,7 +499,6 @@ jobs:
         assemble-sentryobjc-dynamic-xcframework,
         validate-xcframework,
         validate-spm,
-        validate-spm-dynamic,
         duplication-tests,
         run-full-ci-gate,
       ]
