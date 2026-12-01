@@ -1,8 +1,6 @@
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
-#if SDK_V10
 internal import KSCrashRecording
-#endif
 import Foundation
 
 /// APIs intended for Sentry hybrid SDKs (React Native, Flutter, .NET, Unity).
@@ -101,11 +99,7 @@ public struct SentryInternalApi {
 
     /// Tells the crash reporter to ignore the next occurrence of the given signal on the calling thread.
     public func ignoreNextSignal(_ signum: Int32) {
-#if SDK_V10
         sentrykscrash_ignoreNextSignal(signum)
-#else
-        sentrycrash_ignore_next_signal(signum)
-#endif
     }
 
     /// Returns the current SDK options, or a default instance if the SDK has not been started.

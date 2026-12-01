@@ -1,6 +1,5 @@
 #import "SentryBreadcrumb.h"
 #import "SentryDebugMeta.h"
-#import "SentryEvent.h"
 #import "SentryException.h"
 #import "SentryFrame.h"
 #import "SentryGeo.h"
@@ -9,7 +8,6 @@
 #import "SentryMessage.h"
 #import "SentryNSError.h"
 #import "SentryRequest.h"
-#import "SentryScope.h"
 #import "SentrySpanContext.h"
 #import "SentryStacktrace.h"
 #import "SentryThread.h"
@@ -42,9 +40,6 @@ SENTRY_NO_INIT
 @interface SentryException () <SentryInternalSerializable>
 @end
 
-@interface SentryEvent () <SentryInternalSerializable>
-@end
-
 @interface SentryRequest () <SentryInternalSerializable>
 @end
 
@@ -58,9 +53,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryMechanism () <SentryInternalSerializable>
-@end
-
-@interface SentryScope () <SentryInternalSerializable>
 @end
 
 @interface SentrySpanContext () <SentryInternalSerializable>

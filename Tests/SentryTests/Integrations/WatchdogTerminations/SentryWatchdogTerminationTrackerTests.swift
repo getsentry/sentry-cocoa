@@ -1,9 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import _SentryPrivate
 import XCTest
 
@@ -326,12 +322,8 @@ class SentryWatchdogTerminationTrackerTests: NotificationCenterTestCase {
         sut.start()
 
         // -- Assert --
-        #if SDK_V10
         try assertOOMEventSent()
         XCTAssertTrue(SentrySDKInternal.fatalDetected)
-        #else
-        assertNoOOMSent()
-        #endif
     }
 
     func testAppOOM_WithBreadcrumbs() throws {
@@ -501,7 +493,7 @@ class SentryWatchdogTerminationTrackerTests: NotificationCenterTestCase {
         XCTAssertEqual(false, exception?.mechanism?.handled)
         XCTAssertEqual("watchdog_termination", exception?.mechanism?.type)
         
-        let appContext = try XCTUnwrap(fatalEvent.context?["app"] as? [String: Any])
+        let appContext = try XCTUnwrap(contextEntry(fatalEvent.context?["app"]))
         XCTAssertEqual(true, appContext["in_foreground"] as? Bool)
     }
 

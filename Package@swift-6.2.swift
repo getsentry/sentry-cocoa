@@ -28,6 +28,11 @@ let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE"), .define("SDK_V10"
 let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1"), .define("SDK_V10", to: "1")] + frameworkCSettings
 let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1"), .define("SDK_V10", to: "1")] + frameworkCxxSettings
 
+let kscrashDependencies: [Target.Dependency] = [.product(name: "Recording", package: "KSCrash")]
+let kscrashSwiftDependencies: [Target.Dependency] = kscrashDependencies + [
+    .product(name: "RecordingCore", package: "KSCrash")
+]
+
 // Match the wrapper targets' compiler settings in Sentry.xcodeproj.
 let objcCompatSwiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("MemberImportVisibility"),
@@ -49,18 +54,24 @@ var targets: [Target] = buildXCFramework ? [] : [
 
 products.append(.library(name: "Sentry", targets: ["SentryObjCInternal"]))
 
-// Sources is one directory tree, so every sibling that SentryObjCInternal must not compile is
-// listed here. The crash-recorder entries can go once those sources are deleted.
+products += [
+    .library(name: "SentryNativeUtils", type: .static, targets: ["SentryNativeUtils"]),
+    .library(name: "SentryProfiling", type: .static, targets: ["SentryProfiling"])
+]
+
+let sentrySwiftTarget: Target = .target(
+    name: "Sentry",
+    dependencies: ["_SentryPrivate", "SentryHeaders", "SentryNativeUtils", "SentryProfiling"] + kscrashSwiftDependencies,
+    path: "Sources/Swift",
+    cSettings: cSettings,
+    swiftSettings: [
+        .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
+    ] + swiftSettings
+)
+
 let sentryObjCInternalExcludes = [
     "Sentry/SentryDummyPublicEmptyClass.m",
     "Sentry/SentryDummyPrivateEmptyClass.m",
-    "Sentry/SentryCrashDefaultMachineContextWrapper.m",
-    "Sentry/SentryCrashReportSink.m",
-    "Sentry/SentryCrashScopeObserver.m",
-    "SentryCrash",
-    "SentryCrashV9Headers",
-    "SentryCrashV9Module",
-    "SentryCrashV9Swift",
     "SentryV10Configuration",
     "Swift",
     "Resources",
@@ -69,7 +80,12 @@ let sentryObjCInternalExcludes = [
     "SentryDistribution",
     "SentryDistributionTests",
     "SentryObjC",
-    "SentryObjCCompat"
+    "SentryObjCCompat",
+    "SentryTestUtils",
+    "SentryTestUtilsObjC",
+    "SentryTestUtilsObjCpp",
+    "SentryNativeUtils",
+    "SentryProfiling"
 ]
 
 let sentryObjCInternalCSettings: [CSetting] = [
@@ -78,11 +94,23 @@ let sentryObjCInternalCSettings: [CSetting] = [
     .define("SENTRY_UI_TEST_SUPPORT", to: "1", .when(traits: ["_SentryInternalUITestSupport"]))
 ] + cSettings
 
+let sentryPrivateDependencies: [Target.Dependency] = ["SentryHeaders"] + kscrashDependencies
+
 targets += [
+    // Shared Objective-C++ utilities only. No Swift sources or Swift target dependencies.
+    .target(
+        name: "SentryNativeUtils",
+        publicHeadersPath: "include"
+    ),
+    .target(
+        name: "SentryProfiling",
+        dependencies: ["SentryNativeUtils"],
+        publicHeadersPath: "include"
+    ),
     // At least one source file is required, therefore we use a dummy class to satisfy the SPM build system
     .target(
         name: "SentryHeaders",
-        dependencies: ["_SentryV10Configuration"],
+        dependencies: [.target(name: "_SentryV10Configuration")],
         path: "Sources/Sentry",
         sources: ["SentryDummyPublicEmptyClass.m"],
         publicHeadersPath: "Public",
@@ -95,32 +123,23 @@ targets += [
     ),
     .target(
         name: "_SentryPrivate",
-        dependencies: ["SentryHeaders", .product(name: "Recording", package: "KSCrash")],
+        dependencies: sentryPrivateDependencies + ["SentryNativeUtils", "SentryProfiling"],
         path: "Sources/Sentry",
         sources: ["SentryDummyPrivateEmptyClass.m"],
         publicHeadersPath: "include",
         cSettings: cSettings
-    )
+    ),
+
+    sentrySwiftTarget
 ]
 
+let sentryObjCInternalDependencies: [Target.Dependency] = [.target(name: "Sentry"), "SentryNativeUtils", "SentryProfiling"] + kscrashDependencies
+
 targets += [
-    .target(
-        name: "Sentry",
-        dependencies: [
-            "_SentryPrivate",
-            "SentryHeaders",
-            .product(name: "Recording", package: "KSCrash"),
-            .product(name: "RecordingCore", package: "KSCrash")
-        ],
-        path: "Sources/Swift",
-        cSettings: cSettings,
-        swiftSettings: [
-            .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-        ] + swiftSettings
-    ),
+    // The SDK's ObjC/C sources use KSCrash in every source-build configuration.
     .target(
         name: "SentryObjCInternal",
-        dependencies: [.target(name: "Sentry"), .product(name: "Recording", package: "KSCrash")],
+        dependencies: sentryObjCInternalDependencies,
         path: "Sources",
         exclude: sentryObjCInternalExcludes,
         cSettings: sentryObjCInternalCSettings)
@@ -159,9 +178,25 @@ targets += [
 // Swift 6.1 needs smaller expressions to type-check the test targets.
 targets += [
     .target(
+        name: "SentryNativeUtilsTestSupport",
+        path: "Tests/SentryNativeUtilsTests/Support",
+        publicHeadersPath: "include"
+    ),
+    .testTarget(
+        name: "SentryNativeUtilsTests",
+        dependencies: ["SentryNativeUtils", "SentryNativeUtilsTestSupport"],
+        exclude: ["Support"]
+    ),
+    .testTarget(
+        name: "SentryProfilingTests",
+        dependencies: ["SentryProfiling"]
+    )
+]
+
+targets += [
+    .target(
         name: "SentryTestUtilsObjC",
         dependencies: ["SentryObjCInternal", .target(name: "Sentry"), "_SentryPrivate", "SentryHeaders", "SentryTestUtilsObjCpp"],
-        path: "SentryTestUtils/SourcesObjC",
         // One fixture bundle shared by Swift and Clang tests. Copy preserves nested paths.
         resources: [
             .copy("../../Tests/Fixtures"),
@@ -182,7 +217,6 @@ targets += [
     .target(
         name: "SentryTestUtilsObjCpp",
         dependencies: ["SentryObjCInternal", "_SentryPrivate"],
-        path: "SentryTestUtils/SourcesObjCpp",
         cSettings: [
             .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
         ] + cSettings,
@@ -205,7 +239,6 @@ targets += [
             "SentryTestUtilsObjC",
             "SentryTestUtilsObjCpp"
         ],
-        path: "SentryTestUtils/Sources",
         cSettings: cSettings,
         swiftSettings: [
             .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
@@ -214,7 +247,7 @@ targets += [
     .testTarget(
         name: "SentryTestUtilsTests",
         dependencies: [.target(name: "Sentry"), "SentryTestUtils"],
-        path: "SentryTestUtilsTests/Sources",
+        exclude: ["Resources"],
         cSettings: cSettings,
         swiftSettings: [
             .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
@@ -237,9 +270,10 @@ targets += [
     .testTarget(
         name: "SentryTests",
         dependencies: [
-            .target(name: "Sentry"), "_SentryPrivate", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
-            .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .macCatalyst, .tvOS, .visionOS])),
-            .product(name: "RecordingCore", package: "KSCrash")
+            .product(name: "Recording", package: "KSCrash"),
+            .product(name: "RecordingCore", package: "KSCrash"),
+            .target(name: "Sentry"), "_SentryPrivate", "SentryNativeUtils", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
+            .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .macCatalyst, .tvOS, .visionOS]))
         ],
         path: "Tests/SentryTests",
         exclude: [
@@ -303,10 +337,13 @@ targets += [
 let packageDependencies: [Package.Dependency] = [
     // Test-only: keep this local dependency unreachable from all SDK products.
     .package(
-        path: "SentryTestUtilsDynamic",
+        path: "Tests/SentryTestUtilsDynamic",
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     ),
-    .package(url: "https://github.com/getsentry/KSCrash.git", revision: "c00af21aabcd2f84983abdcb2063c9446a524e74")
+    .package(
+        url: "https://github.com/getsentry/KSCrash.git", revision: "c00af21aabcd2f84983abdcb2063c9446a524e74",
+        traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
+    )
 ]
 
 let package = Package(

@@ -6,21 +6,15 @@
 #import "SentryInternalDefines.h"
 #import "SentryLogC.h"
 #import "SentryProfilingConditionals.h"
-#import "SentryReplayApi.h"
-#import "SentryScope+Private.h"
-#import "SentryScope.h"
 #import "SentrySerialization.h"
 #import "SentrySpanInternal.h"
 #import "SentrySwift.h"
-#import "SentryTransactionContext.h"
 
 @class SentryAppStartMeasurement;
 
-#if SDK_V10
 // Keep the dlsym-only Unity C++ ABI compatibility symbols in static links.
 extern const void *_Nonnull sentry_cxa_throw_compatibility_linker_anchor(void)
     __attribute__((visibility("hidden")));
-#endif
 
 #if TARGET_OS_OSX
 #    import "SentryCrashExceptionApplication.h"
@@ -121,16 +115,6 @@ static BOOL sdkStarted;
     return SentryDependencyContainer.sharedInstance.startOptions;
 }
 
-#if SENTRY_TARGET_REPLAY_SUPPORTED
-+ (SentryReplayApi *)replay
-{
-    static SentryReplayApi *replay;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{ replay = [[SentryReplayApi alloc] init]; });
-    return replay;
-}
-#endif
-
 /** Internal, only needed for testing. */
 + (void)setCurrentHub:(nullable SentryHubInternal *)hub
 {
@@ -152,7 +136,7 @@ static BOOL sdkStarted;
     @synchronized(currentHubLock) {
         localCurrentHub = currentHub;
     }
-    return localCurrentHub.scope.span;
+    return ((SentryScope *)localCurrentHub.scope).span;
 }
 
 + (BOOL)isEnabled
@@ -301,9 +285,7 @@ static BOOL sdkStarted;
 
 + (void)startWithOptions:(SentryOptions *)options
 {
-#if SDK_V10
     (void)sentry_cxa_throw_compatibility_linker_anchor();
-#endif
 
     BOOL alreadyStarted = NO;
     @synchronized(currentHubLock) {
@@ -340,6 +322,9 @@ static BOOL sdkStarted;
     [PlaceholderNotificationCenterClass class];
     [PlaceholderOptionsDictionaryClass class];
     [PlaceholderReplayNetworkDetailsClass class];
+    [PlaceholderScopeEventClass class];
+    [PlaceholderScopeObserversClass class];
+    [PlaceholderScopeStateClass class];
 
     startInvocations++;
     startTimestamp = [SentryDependencyContainer.sharedInstance.dateProvider date];
@@ -401,39 +386,39 @@ static BOOL sdkStarted;
     SENTRY_LOG_DEBUG(@"SDK initialized! Version: %@", SentryMeta.versionString);
 }
 
-+ (void)captureFatalEvent:(SentryEvent *)event
++ (void)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
 {
+    SentryEvent *event = untypedEvent;
     [SentrySDKInternal.currentHub captureFatalEvent:event];
 }
 
-+ (void)captureFatalEvent:(SentryEvent *)event withScope:(SentryScope *)scope
++ (void)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
+    SentryEvent *event = untypedEvent;
     [SentrySDKInternal.currentHub captureFatalEvent:event withScope:scope];
 }
 
-#if SENTRY_HAS_UIKIT && !SDK_V10
-
-+ (void)captureFatalAppHangEvent:(SentryEvent *)event
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
 {
-    [SentrySDKInternal.currentHub captureFatalAppHangEvent:event];
-}
-
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
-
-+ (SentryId *)captureEvent:(SentryEvent *)event
-{
+    SentryEvent *event = untypedEvent;
     return [SentrySDKInternal captureEvent:event withScope:SentrySDKInternal.currentHub.scope];
 }
 
-+ (SentryId *)captureEvent:(SentryEvent *)event withScopeBlock:(void (^)(SentryScope *))block
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+            withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
 {
-    SentryScope *scope = [[SentryScope alloc] initWithScope:SentrySDKInternal.currentHub.scope];
+    SentryEvent *event = untypedEvent;
+    SentryScope *scope =
+        [[SentryScope alloc] initWithScope:(SentryScope *)SentrySDKInternal.currentHub.scope];
     block(scope);
     return [SentrySDKInternal captureEvent:event withScope:scope];
 }
 
-+ (SentryId *)captureEvent:(SentryEvent *)event withScope:(SentryScope *)scope
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
+    SentryEvent *event = untypedEvent;
     return [SentrySDKInternal.currentHub captureEvent:event withScope:scope];
 }
 
@@ -451,19 +436,22 @@ static BOOL sdkStarted;
                                                       bindToScope:bindToScope];
 }
 
-+ (id<SentrySpan>)startTransactionWithContext:(SentryTransactionContext *)transactionContext
++ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
+                                                  SentryTransactionContext))transactionContext
 {
     return [SentrySDKInternal.currentHub startTransactionWithContext:transactionContext];
 }
 
-+ (id<SentrySpan>)startTransactionWithContext:(SentryTransactionContext *)transactionContext
++ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
+                                                  SentryTransactionContext))transactionContext
                                   bindToScope:(BOOL)bindToScope
 {
     return [SentrySDKInternal.currentHub startTransactionWithContext:transactionContext
                                                          bindToScope:bindToScope];
 }
 
-+ (id<SentrySpan>)startTransactionWithContext:(SentryTransactionContext *)transactionContext
++ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
+                                                  SentryTransactionContext))transactionContext
                                   bindToScope:(BOOL)bindToScope
                         customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
 {
@@ -472,7 +460,8 @@ static BOOL sdkStarted;
                                                customSamplingContext:customSamplingContext];
 }
 
-+ (id<SentrySpan>)startTransactionWithContext:(SentryTransactionContext *)transactionContext
++ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
+                                                  SentryTransactionContext))transactionContext
                         customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
 {
     return [SentrySDKInternal.currentHub startTransactionWithContext:transactionContext
@@ -484,14 +473,16 @@ static BOOL sdkStarted;
     return [SentrySDKInternal captureError:error withScope:SentrySDKInternal.currentHub.scope];
 }
 
-+ (SentryId *)captureError:(NSError *)error withScopeBlock:(void (^)(SentryScope *_Nonnull))block
++ (SentryId *)captureError:(NSError *)error
+            withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
 {
-    SentryScope *scope = [[SentryScope alloc] initWithScope:SentrySDKInternal.currentHub.scope];
+    SentryScope *scope =
+        [[SentryScope alloc] initWithScope:(SentryScope *)SentrySDKInternal.currentHub.scope];
     block(scope);
     return [SentrySDKInternal captureError:error withScope:scope];
 }
 
-+ (SentryId *)captureError:(NSError *)error withScope:(SentryScope *)scope
++ (SentryId *)captureError:(NSError *)error withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [SentrySDKInternal.currentHub captureError:error withScope:scope];
 }
@@ -503,14 +494,16 @@ static BOOL sdkStarted;
 }
 
 + (SentryId *)captureException:(NSException *)exception
-                withScopeBlock:(void (^)(SentryScope *))block
+                withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
 {
-    SentryScope *scope = [[SentryScope alloc] initWithScope:SentrySDKInternal.currentHub.scope];
+    SentryScope *scope =
+        [[SentryScope alloc] initWithScope:(SentryScope *)SentrySDKInternal.currentHub.scope];
     block(scope);
     return [SentrySDKInternal captureException:exception withScope:scope];
 }
 
-+ (SentryId *)captureException:(NSException *)exception withScope:(SentryScope *)scope
++ (SentryId *)captureException:(NSException *)exception
+                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [SentrySDKInternal.currentHub captureException:exception withScope:scope];
 }
@@ -520,34 +513,46 @@ static BOOL sdkStarted;
     return [SentrySDKInternal captureMessage:message withScope:SentrySDKInternal.currentHub.scope];
 }
 
-+ (SentryId *)captureMessage:(NSString *)message withScopeBlock:(void (^)(SentryScope *))block
++ (SentryId *)captureMessage:(NSString *)message
+              withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
 {
-    SentryScope *scope = [[SentryScope alloc] initWithScope:SentrySDKInternal.currentHub.scope];
+    SentryScope *scope =
+        [[SentryScope alloc] initWithScope:(SentryScope *)SentrySDKInternal.currentHub.scope];
     block(scope);
     return [SentrySDKInternal captureMessage:message withScope:scope];
 }
 
-+ (SentryId *)captureMessage:(NSString *)message withScope:(SentryScope *)scope
++ (SentryId *)captureMessage:(NSString *)message
+                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [SentrySDKInternal.currentHub captureMessage:message withScope:scope];
 }
 
-+ (SentryId *)captureEvent:(SentryEvent *)event withScope:(SentryScope *)scope hint:(id)hint
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                      hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
+    SentryEvent *event = untypedEvent;
     return [SentrySDKInternal.currentHub captureEvent:event withScope:scope hint:hint];
 }
 
-+ (SentryId *)captureError:(NSError *)error withScope:(SentryScope *)scope hint:(id)hint
++ (SentryId *)captureError:(NSError *)error
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                      hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
     return [SentrySDKInternal.currentHub captureError:error withScope:scope hint:hint];
 }
 
-+ (SentryId *)captureException:(NSException *)exception withScope:(SentryScope *)scope hint:(id)hint
++ (SentryId *)captureException:(NSException *)exception
+                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                          hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
     return [SentrySDKInternal.currentHub captureException:exception withScope:scope hint:hint];
 }
 
-+ (SentryId *)captureMessage:(NSString *)message withScope:(SentryScope *)scope hint:(id)hint
++ (SentryId *)captureMessage:(NSString *)message
+                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                        hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
     return [SentrySDKInternal.currentHub captureMessage:message withScope:scope hint:hint];
 }
@@ -610,7 +615,7 @@ static BOOL sdkStarted;
     [SentrySDKInternal.currentHub addBreadcrumb:crumb withHint:hint];
 }
 
-+ (void)configureScope:(void (^)(SentryScope *scope))callback
++ (void)configureScope:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))callback
 {
     [SentrySDKInternal.currentHub configureScope:callback];
 }
@@ -685,26 +690,6 @@ static BOOL sdkStarted;
 {
     [SentrySDKInternal.currentHub reportFullyDisplayed];
 }
-
-#if !SDK_V10
-+ (void)pauseAppHangTracking
-{
-    SentryHangTrackerIntegrationObjC *anrTrackingIntegration
-        = (SentryHangTrackerIntegrationObjC *)[SentrySDKInternal.currentHub
-            getInstalledIntegration:[SentryHangTrackerIntegrationObjC class]];
-
-    [anrTrackingIntegration pauseAppHangTracking];
-}
-
-+ (void)resumeAppHangTracking
-{
-    SentryHangTrackerIntegrationObjC *anrTrackingIntegration
-        = (SentryHangTrackerIntegrationObjC *)[SentrySDKInternal.currentHub
-            getInstalledIntegration:[SentryHangTrackerIntegrationObjC class]];
-
-    [anrTrackingIntegration resumeAppHangTracking];
-}
-#endif
 
 + (void)flush:(NSTimeInterval)timeout
 {

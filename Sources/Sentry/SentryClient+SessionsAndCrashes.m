@@ -1,9 +1,7 @@
 #import "SentryClient+SessionsAndCrashes.h"
-#import "SentryEvent+Private.h"
 #import "SentryLogC.h"
 #import "SentrySwift.h"
 #import "SentryTraceContext.h"
-#import "SentryTransaction+Private.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -13,9 +11,10 @@ extern NSString *const DropSessionLogMessage;
 
 - (SentryTransportAdapter *)transportAdapter;
 
-- (nullable SentryTraceContext *)getTraceStateWithEvent:(SentryEvent *)event
-                                              withScope:(SentryScope *)scope
-                                           currentScope:(nullable SentryScope *)currentScope;
+- (nullable SentryTraceContext *)
+    getTraceStateWithEvent:(SentryEvent *)event
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+              currentScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))currentScope;
 
 @end
 
@@ -24,8 +23,10 @@ extern NSString *const DropSessionLogMessage;
 
 @implementation SentryClientInternal (SessionsAndCrashes)
 
-- (SentryId *)captureFatalEvent:(SentryEvent *)event withScope:(SentryScope *)scope
+- (SentryId *)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
+    SentryEvent *event = untypedEvent;
     SentryHint *hint = [[SentryHint alloc] init];
     return [self sendEvent:event
                      withScope:scope
@@ -34,10 +35,11 @@ extern NSString *const DropSessionLogMessage;
                           hint:hint];
 }
 
-- (SentryId *)captureFatalEvent:(SentryEvent *)event
+- (SentryId *)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                     withSession:(SentrySession *)session
-                      withScope:(SentryScope *)scope
+                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
+    SentryEvent *event = untypedEvent;
     SentryHint *hint = [[SentryHint alloc] init];
     [self populateHintAttachments:hint scope:scope isFromPreviousProcess:YES];
     hint.attachments = [self processAttachmentsForEvent:event attachments:hint.attachments];
@@ -49,13 +51,15 @@ extern NSString *const DropSessionLogMessage;
     return [self sendEvent:preparedEvent withSession:session withScope:scope hint:hint];
 }
 
-- (void)saveCrashTransaction:(SentryTransaction *)transaction withScope:(SentryScope *)scope
+- (void)saveCrashTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction
+                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
+    SentryTransaction *typedTransaction = (SentryTransaction *)transaction;
     // Populate the hint so beforeSendTransaction sees the same attachments as for regular
     // transactions. Attachments are only informational here because storeEvent doesn't send them.
     SentryHint *hint = [[SentryHint alloc] init];
     [self populateHintAttachments:hint scope:scope isFromPreviousProcess:NO];
-    SentryEvent *preparedEvent = [self prepareEvent:transaction
+    SentryEvent *preparedEvent = [self prepareEvent:typedTransaction
                                           withScope:scope
                              alwaysAttachStacktrace:NO
                                        isFatalEvent:NO
@@ -65,35 +69,41 @@ extern NSString *const DropSessionLogMessage;
         return;
     }
 
-    SentryTraceContext *traceContext = [self getTraceStateWithEvent:transaction
+    SentryTraceContext *traceContext = [self getTraceStateWithEvent:typedTransaction
                                                           withScope:scope
                                                        currentScope:nil];
 
     [self.transportAdapter storeEvent:preparedEvent traceContext:traceContext];
 }
 
-- (SentryId *)captureEventIncrementingSessionErrorCount:(SentryEvent *)event
-                                              withScope:(SentryScope *)scope
+- (SentryId *)
+    captureEventIncrementingSessionErrorCount:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
+    SentryEvent *event = untypedEvent;
     SentryHint *hint = [[SentryHint alloc] init];
     return [self captureEventIncrementingSessionErrorCount:event withScope:scope hint:hint];
 }
 
-- (SentryId *)captureEventIncrementingSessionErrorCount:(SentryEvent *)event
-                                              withScope:(SentryScope *)scope
-                                                   hint:(SentryHint *)hint
+- (SentryId *)
+    captureEventIncrementingSessionErrorCount:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                         hint:(SentryHint *)hint
 {
+    SentryEvent *event = untypedEvent;
     return [self captureEventIncrementingSessionErrorCount:event
                                                  withScope:scope
                                     alwaysAttachStacktrace:YES
                                                       hint:hint];
 }
 
-- (SentryId *)captureEventIncrementingSessionErrorCount:(SentryEvent *)event
-                                              withScope:(SentryScope *)scope
-                                 alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
-                                                   hint:(SentryHint *)hint
+- (SentryId *)
+    captureEventIncrementingSessionErrorCount:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                       alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+                                         hint:(SentryHint *)hint
 {
+    SentryEvent *event = untypedEvent;
     [self populateHintAttachments:hint
                             scope:scope
             isFromPreviousProcess:event.isFromPreviousProcess];

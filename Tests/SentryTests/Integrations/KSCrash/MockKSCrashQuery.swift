@@ -1,9 +1,4 @@
-#if SDK_V10
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 
 enum MockKSCrashQuery {
     static func create(
@@ -17,4 +12,3 @@ enum MockKSCrashQuery {
         return SentryKSCrash.Query(installer: mockInstaller)
     }
 }
-#endif

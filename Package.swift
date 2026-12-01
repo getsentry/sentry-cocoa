@@ -48,19 +48,27 @@ var targets: [Target] = buildXCFramework ? [] : [
 ]
 
 products.append(.library(name: "Sentry", targets: ["SentryObjCInternal"]))
+products += [
+    .library(name: "SentryNativeUtils", type: .static, targets: ["SentryNativeUtils"]),
+    .library(name: "SentryProfiling", type: .static, targets: ["SentryProfiling"])
+]
 
-// Sources is one directory tree, so every sibling that SentryObjCInternal must not compile is
-// listed here. The crash-recorder entries can go once those sources are deleted.
+let sentrySwiftTarget: Target = .target(
+    name: "Sentry",
+    dependencies: ["_SentryPrivate", "SentryHeaders", "SentryNativeUtils", "SentryProfiling"],
+    path: "Sources/Swift",
+    cSettings: cSettings,
+    swiftSettings: swiftSettings
+)
+
+sentrySwiftTarget.dependencies += [
+    .product(name: "Recording", package: "KSCrash"),
+    .product(name: "RecordingCore", package: "KSCrash")
+]
+
 let sentryObjCInternalExcludes = [
     "Sentry/SentryDummyPublicEmptyClass.m",
     "Sentry/SentryDummyPrivateEmptyClass.m",
-    "Sentry/SentryCrashDefaultMachineContextWrapper.m",
-    "Sentry/SentryCrashReportSink.m",
-    "Sentry/SentryCrashScopeObserver.m",
-    "SentryCrash",
-    "SentryCrashV9Headers",
-    "SentryCrashV9Module",
-    "SentryCrashV9Swift",
     "SentryV10Configuration",
     "Swift",
     "Resources",
@@ -69,14 +77,33 @@ let sentryObjCInternalExcludes = [
     "SentryDistribution",
     "SentryDistributionTests",
     "SentryObjC",
-    "SentryObjCCompat"
+    "SentryObjCCompat",
+    "SentryTestUtils",
+    "SentryTestUtilsObjC",
+    "SentryTestUtilsObjCpp",
+    "SentryNativeUtils",
+    "SentryProfiling"
 ]
 
 let sentryObjCInternalCSettings: [CSetting] = [
     .headerSearchPath("Sentry")
 ] + cSettings
 
+let sentryPrivateDependencies: [Target.Dependency] = [
+    "SentryHeaders", .product(name: "Recording", package: "KSCrash")
+]
+
 targets += [
+    // Shared Objective-C++ utilities only. No Swift sources or Swift target dependencies.
+    .target(
+        name: "SentryNativeUtils",
+        publicHeadersPath: "include"
+    ),
+    .target(
+        name: "SentryProfiling",
+        dependencies: ["SentryNativeUtils"],
+        publicHeadersPath: "include"
+    ),
     // At least one source file is required, therefore we use a dummy class to satisfy the SPM build system
     .target(
         name: "SentryHeaders",
@@ -93,30 +120,25 @@ targets += [
     ),
     .target(
         name: "_SentryPrivate",
-        dependencies: ["SentryHeaders", .product(name: "Recording", package: "KSCrash")],
+        dependencies: sentryPrivateDependencies + ["SentryNativeUtils", "SentryProfiling"],
         path: "Sources/Sentry",
         sources: ["SentryDummyPrivateEmptyClass.m"],
         publicHeadersPath: "include",
         cSettings: cSettings
-    )
+    ),
+
+    sentrySwiftTarget
+]
+
+let sentryObjCInternalDependencies: [Target.Dependency] = [
+    .target(name: "Sentry"), "SentryNativeUtils", "SentryProfiling", .product(name: "Recording", package: "KSCrash")
 ]
 
 targets += [
-    .target(
-        name: "Sentry",
-        dependencies: [
-            "_SentryPrivate",
-            "SentryHeaders",
-            .product(name: "Recording", package: "KSCrash"),
-            .product(name: "RecordingCore", package: "KSCrash")
-        ],
-        path: "Sources/Swift",
-        cSettings: cSettings,
-        swiftSettings: swiftSettings
-    ),
+    // The SDK's ObjC/C sources use KSCrash in every source-build configuration.
     .target(
         name: "SentryObjCInternal",
-        dependencies: [.target(name: "Sentry"), .product(name: "Recording", package: "KSCrash")],
+        dependencies: sentryObjCInternalDependencies,
         path: "Sources",
         exclude: sentryObjCInternalExcludes,
         cSettings: sentryObjCInternalCSettings)
@@ -151,9 +173,25 @@ targets += [
 
 targets += [
     .target(
+        name: "SentryNativeUtilsTestSupport",
+        path: "Tests/SentryNativeUtilsTests/Support",
+        publicHeadersPath: "include"
+    ),
+    .testTarget(
+        name: "SentryNativeUtilsTests",
+        dependencies: ["SentryNativeUtils", "SentryNativeUtilsTestSupport"],
+        exclude: ["Support"]
+    ),
+    .testTarget(
+        name: "SentryProfilingTests",
+        dependencies: ["SentryProfiling"]
+    )
+]
+
+targets += [
+    .target(
         name: "SentryTestUtilsObjC",
         dependencies: ["SentryObjCInternal", .target(name: "Sentry"), "_SentryPrivate", "SentryHeaders", "SentryTestUtilsObjCpp"],
-        path: "SentryTestUtils/SourcesObjC",
         // One fixture bundle shared by Swift and Clang tests. Copy preserves nested paths.
         resources: [
             .copy("../../Tests/Fixtures"),
@@ -173,7 +211,6 @@ targets += [
     .target(
         name: "SentryTestUtilsObjCpp",
         dependencies: ["SentryObjCInternal", "_SentryPrivate"],
-        path: "SentryTestUtils/SourcesObjCpp",
         cSettings: cSettings,
         cxxSettings: cxxSettings,
         linkerSettings: [
@@ -190,14 +227,13 @@ targets += [
             "SentryTestUtilsObjC",
             "SentryTestUtilsObjCpp"
         ],
-        path: "SentryTestUtils/Sources",
         cSettings: cSettings,
         swiftSettings: swiftSettings
     ),
     .testTarget(
         name: "SentryTestUtilsTests",
         dependencies: [.target(name: "Sentry"), "SentryTestUtils"],
-        path: "SentryTestUtilsTests/Sources",
+        exclude: ["Resources"],
         cSettings: cSettings,
         swiftSettings: swiftSettings
     ),
@@ -216,9 +252,10 @@ targets += [
     .testTarget(
         name: "SentryTests",
         dependencies: [
-            .target(name: "Sentry"), "_SentryPrivate", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
-            .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .macCatalyst, .tvOS, .visionOS])),
-            .product(name: "RecordingCore", package: "KSCrash")
+            .product(name: "Recording", package: "KSCrash"),
+            .product(name: "RecordingCore", package: "KSCrash"),
+            .target(name: "Sentry"), "_SentryPrivate", "SentryNativeUtils", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
+            .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .macCatalyst, .tvOS, .visionOS]))
         ],
         path: "Tests/SentryTests",
         exclude: [
@@ -270,7 +307,7 @@ targets += [
 
 let packageDependencies: [Package.Dependency] = [
     // Test-only: keep this local dependency unreachable from all SDK products.
-    .package(path: "SentryTestUtilsDynamic"),
+    .package(path: "Tests/SentryTestUtilsDynamic"),
     .package(url: "https://github.com/getsentry/KSCrash.git", revision: "c00af21aabcd2f84983abdcb2063c9446a524e74")
 ]
 

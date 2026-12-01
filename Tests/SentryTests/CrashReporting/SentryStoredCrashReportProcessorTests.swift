@@ -1,8 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 @_spi(Private) @testable import SentryTestUtils
 import _SentryPrivate
 import Foundation
@@ -12,14 +8,14 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     private final class ClientClearedDuringCapture: TestClient {
         var captureFatalEventInvocationCount = 0
 
-        public override func captureFatalEvent(_ event: Event, with scope: Scope) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
             clearClientWithoutCapturing()
         }
 
         public override func wrapper_captureFatalEvent(
-            _ event: Event,
+            _ event: Any,
             session: Any,
-            scope: Scope
+            scope: Any
         ) -> SentryId {
             clearClientWithoutCapturing()
         }
@@ -32,14 +28,14 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     }
 
     private final class ClientClosedDuringCapture: TestClient {
-        public override func captureFatalEvent(_ event: Event, with scope: Scope) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
             closeWithoutCapturing()
         }
 
         public override func wrapper_captureFatalEvent(
-            _ event: Event,
+            _ event: Any,
             session: Any,
-            scope: Scope
+            scope: Any
         ) -> SentryId {
             closeWithoutCapturing()
         }
@@ -51,14 +47,14 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     }
 
     private final class EmptyCaptureClient: TestClient {
-        public override func captureFatalEvent(_ event: Event, with scope: Scope) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
             SentryId.empty
         }
 
         public override func wrapper_captureFatalEvent(
-            _ event: Event,
+            _ event: Any,
             session: Any,
-            scope: Scope
+            scope: Any
         ) -> SentryId {
             SentryId.empty
         }

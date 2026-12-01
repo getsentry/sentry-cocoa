@@ -18,18 +18,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Experimental MetricKit diagnostic reporting options.
 @property (nonatomic, readonly, strong) SentryObjCMetricKitOptions *metrickit;
 
-#if !SDK_V10
-/**
- * Captures C++ exception stack traces at the throw site by hooking @c __cxa_throw.
- * Hooking @c __cxa_throw has unresolved safety and symbolication concerns. When @c NO, unhandled
- * C++ exceptions are still captured through @c std::terminate when crash handling is enabled, but
- * stacks may not identify the throw site.
- * @warning Disabled by default. Use and monitor this experimental implementation with care.
- * @see https://github.com/getsentry/sentry-cocoa/issues/5309
- */
-@property (nonatomic) BOOL enableUnhandledCPPExceptionsV2;
-#endif // !SDK_V10
-
 /**
  * Enables swizzling for automatic network instrumentation of the new URLSession HTTP loader.
  * Requires @c enableSwizzling and an enabled network tracking feature.
@@ -40,18 +28,6 @@ NS_ASSUME_NONNULL_BEGIN
  * lifetime, but bypass new-loader instrumentation if the SDK restarts with this option disabled.
  */
 @property (nonatomic) BOOL enableNewURLLoaderSwizzling;
-
-#if !SDK_V10
-/**
- * When enabled, the SDK uses a more efficient mechanism for detecting watchdog terminations.
- * @deprecated This option will be removed in v10, where the improved watchdog termination tracking
- * mechanism is enabled by default.
- */
-@property (nonatomic) BOOL enableWatchdogTerminationsV2
-    __attribute__((deprecated("enableWatchdogTerminationsV2 is deprecated and will be removed in "
-                              "v10, where the improved watchdog termination tracking mechanism is "
-                              "enabled by default.")));
-#endif
 
 /**
  * Reduces SDK start overhead by swizzling each @c UIViewController subclass lazily, the first time

@@ -2,6 +2,13 @@
 
 > Scope: `Sources/**`. Also follow [root instructions](../AGENTS.md).
 
+## Native Utilities
+
+- `Sources/SentryNativeUtils` is a shared Objective-C++ utility library
+- Implement utilities in `.mm` files with C, Objective-C, or C++ headers as needed
+- Do not add Swift sources or dependencies on Swift targets
+- Keep it independent of SDK implementation code and crash backends
+
 ## Objective-C
 
 - Prefer Swift for new code when target boundaries allow it
@@ -16,7 +23,7 @@
 - Default to `internal` and expose only intentional SDK API as `public`
 - Prefer `private` over `fileprivate`
 - Mark classes `final` unless designed for subclassing
-- When converting Objective-C types to Swift, check `SentryTestUtils/Sources/Wrappers` and `SentryTestUtils/SourcesObjC` for adapters that become obsolete. Flag cleanup opportunities to maintainers so they can decide what to remove; preserve Xcode and SwiftPM test compatibility.
+- When converting Objective-C types to Swift, check `Sources/SentryTestUtils/Wrappers` and `Sources/SentryTestUtilsObjC` for adapters that become obsolete. Flag cleanup opportunities to maintainers so they can decide what to remove; preserve Xcode and SwiftPM test compatibility.
 - Do not put an `@objc` extension in a file by itself; static linkers strip those object files. Add a dummy `@objc` `NSObject` subclass in the same file and reference it from `SentrySDKInternal` (see `PlaceholderProcessInfoClass`). Enforced by `standalone_objc_extension` in `linters/SwiftLintCustomRules`
 
 ### Error Handling and Closures
@@ -81,7 +88,8 @@
 - Group related protected values in a private `State` struct
 - Do not use `NSLock`, `NSRecursiveLock`, or legacy `synchronized` helpers for new Swift code
 - Refactor reentrant locking before adopting non-recursive `SentryMutex`
-- Use `@synchronized(self)` for Objective-C mutable state in scope, hub, and client code
+- Scope uses `SentryMutex` for metadata (dist, environment, level), the observer list, and both attachment arrays. Those critical sections do not re-enter the lock. The other per-field locks stay `synchronized` (`objc_sync_enter`) because they are reentrant. Do not replace those with `SentryMutex` until the re-entry is gone
+- Use `@synchronized(self)` for Objective-C mutable state in hub and client code
 - Prefer `SentryDispatchQueueWrapper` over raw queues for testability
 - Never do synchronous work on the main thread in production paths
 

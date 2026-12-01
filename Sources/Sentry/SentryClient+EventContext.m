@@ -1,12 +1,9 @@
 #import "SentryClient+EventContext.h"
 #import "SentryDeviceContextKeys.h"
-#import "SentryEvent+Private.h"
 #import "SentryException.h"
 #import "SentryInternalDefines.h"
 #import "SentryMechanism.h"
-#import "SentryScope+Private.h"
 #import "SentrySwift.h"
-#import "SentryTransaction+Private.h"
 #import "SentryUser.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -27,22 +24,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)setUserIdIfNoUserSet:(SentryEvent *)event
 {
-#if SDK_V10
     if (!self.options.dataCollectionObjC.userInfo) {
         return;
     }
-#endif // SDK_V10
     if (event.user == nil) {
         SentryUser *user = [[SentryUser alloc] init];
         user.userId = [SentryInstallation idWithCacheDirectoryPath:self.options.cacheDirectoryPath];
         event.user = user;
-#if SDK_V10
     } else if (event.user.userId.length == 0) {
         // Keep the installation ID fallback when only other user fields are provided, as on
         // Android.
         event.user.userId =
             [SentryInstallation idWithCacheDirectoryPath:self.options.cacheDirectoryPath];
-#endif // SDK_V10
     }
 }
 
@@ -103,8 +96,10 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 #if SENTRY_HAS_UIKIT
-- (void)applyCurrentViewNamesToEventContext:(SentryEvent *)event withScope:(SentryScope *)scope
+- (void)applyCurrentViewNamesToEventContext:(SentryEvent *)event
+                                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
+    SentryScope *typedScope = scope;
     [self modifyContext:event
                     key:@"app"
                   block:^(NSMutableDictionary *app) {
@@ -114,9 +109,9 @@ NS_ASSUME_NONNULL_BEGIN
                               app[@"view_names"] = transaction.viewNames;
                           }
                       } else {
-                          if (scope.currentScreen != nil) {
+                          if (typedScope.currentScreen != nil) {
                               app[@"view_names"] =
-                                  @[ SENTRY_UNWRAP_NULLABLE(NSString, scope.currentScreen) ];
+                                  @[ SENTRY_UNWRAP_NULLABLE(NSString, typedScope.currentScreen) ];
                           } else {
                               app[@"view_names"] = [SentryDependencyContainer.sharedInstance
                                       .application relevantViewControllersNames];

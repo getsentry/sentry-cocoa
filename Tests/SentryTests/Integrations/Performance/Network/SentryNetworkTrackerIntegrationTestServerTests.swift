@@ -1,9 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import _SentryPrivate
 import XCTest
 
@@ -427,7 +423,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         XCTAssertNotNil(sentryEvent)
         XCTAssertNotNil(sentryEvent?.request)
 
-        let sentryResponse = try XCTUnwrap(sentryEvent?.context?["response"], "Expected context.response, but was nil")
+        let sentryResponse = try XCTUnwrap(contextEntry(sentryEvent?.context?["response"]), "Expected context.response, but was nil")
         let statusCode = try XCTUnwrap(sentryResponse["status_code"] as? NSNumber, "Expected context.response.status_code, but was nil")
 
         XCTAssertEqual(statusCode, 400)

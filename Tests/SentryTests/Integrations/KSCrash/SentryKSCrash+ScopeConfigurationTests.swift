@@ -1,10 +1,5 @@
-#if SDK_V10
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import _SentryPrivate
 import XCTest
 
@@ -189,4 +184,3 @@ final class SentryKSCrashScopeConfigurationTests: XCTestCase {
         return String(cString: charPointer)
     }
 }
-#endif

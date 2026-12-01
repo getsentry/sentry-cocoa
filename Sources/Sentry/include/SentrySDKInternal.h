@@ -11,13 +11,9 @@
 @protocol SentrySpan;
 
 @class SentryBreadcrumb;
-@class SentryEvent;
 @class SentryFeedback;
 @class SentryFeedbackAPI;
 @class SentryId;
-@class SentryReplayApi;
-@class SentryScope;
-@class SentryTransactionContext;
 @class SentryUser;
 @class SentryAttachment;
 @class SentryLogger;
@@ -42,13 +38,6 @@ SENTRY_NO_INIT
  */
 @property (class, nonatomic, readonly) BOOL isEnabled;
 
-#if SENTRY_TARGET_REPLAY_SUPPORTED
-/**
- * API to control session replay
- */
-@property (class, nonatomic, readonly) SentryReplayApi *replay;
-#endif
-
 /**
  * Inits and configures Sentry (SentryHub, SentryClient) and sets up all integrations. Make sure to
  * set a valid DSN.
@@ -67,7 +56,8 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  *
  */
-+ (SentryId *)captureEvent:(SentryEvent *)event NS_SWIFT_NAME(capture(event:));
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+    NS_SWIFT_NAME(capture(event:));
 
 /**
  * Captures a manually created event and sends it to Sentry. Only the data in this scope object will
@@ -77,8 +67,9 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  *
  */
-+ (SentryId *)captureEvent:(SentryEvent *)event
-                 withScope:(SentryScope *)scope NS_SWIFT_NAME(capture(event:scope:));
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+    NS_SWIFT_NAME(capture(event:scope:));
 
 /**
  * Captures a manually created event and sends it to Sentry. Maintains the global scope but mutates
@@ -88,8 +79,9 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  *
  */
-+ (SentryId *)captureEvent:(SentryEvent *)event
-            withScopeBlock:(void (^)(SentryScope *scope))block NS_SWIFT_NAME(capture(event:block:));
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+            withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
+    NS_SWIFT_NAME(capture(event:scopeBlockObject:));
 
 /**
  * Creates a transaction, binds it to the hub and returns the instance.
@@ -118,7 +110,8 @@ SENTRY_NO_INIT
  * @param transactionContext The transaction context.
  * @return The created transaction.
  */
-+ (id<SentrySpan>)startTransactionWithContext:(SentryTransactionContext *)transactionContext
++ (id<SentrySpan>)startTransactionWithContext:
+    (SENTRY_SWIFT_MIGRATION_ID(SentryTransactionContext))transactionContext
     NS_SWIFT_NAME(startTransaction(transactionContext:));
 
 /**
@@ -127,7 +120,8 @@ SENTRY_NO_INIT
  * @param bindToScope Indicates whether the SDK should bind the new transaction to the scope.
  * @return The created transaction.
  */
-+ (id<SentrySpan>)startTransactionWithContext:(SentryTransactionContext *)transactionContext
++ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
+                                                  SentryTransactionContext))transactionContext
                                   bindToScope:(BOOL)bindToScope
     NS_SWIFT_NAME(startTransaction(transactionContext:bindToScope:));
 
@@ -138,7 +132,8 @@ SENTRY_NO_INIT
  * @param customSamplingContext Additional information about the sampling context.
  * @return The created transaction.
  */
-+ (id<SentrySpan>)startTransactionWithContext:(SentryTransactionContext *)transactionContext
++ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
+                                                  SentryTransactionContext))transactionContext
                                   bindToScope:(BOOL)bindToScope
                         customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
     NS_SWIFT_NAME(startTransaction(transactionContext:bindToScope:customSamplingContext:));
@@ -149,7 +144,8 @@ SENTRY_NO_INIT
  * @param customSamplingContext Additional information about the sampling context.
  * @return The created transaction.
  */
-+ (id<SentrySpan>)startTransactionWithContext:(SentryTransactionContext *)transactionContext
++ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
+                                                  SentryTransactionContext))transactionContext
                         customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
     NS_SWIFT_NAME(startTransaction(transactionContext:customSamplingContext:));
 
@@ -170,7 +166,8 @@ SENTRY_NO_INIT
  *
  */
 + (SentryId *)captureError:(NSError *)error
-                 withScope:(SentryScope *)scope NS_SWIFT_NAME(capture(error:scope:));
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+    NS_SWIFT_NAME(capture(error:scope:));
 
 /**
  * Captures an error event and sends it to Sentry. Maintains the global scope but mutates scope data
@@ -181,7 +178,8 @@ SENTRY_NO_INIT
  *
  */
 + (SentryId *)captureError:(NSError *)error
-            withScopeBlock:(void (^)(SentryScope *scope))block NS_SWIFT_NAME(capture(error:block:));
+            withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
+    NS_SWIFT_NAME(capture(error:scopeBlockObject:));
 
 /**
  * Captures an exception event and sends it to Sentry.
@@ -200,7 +198,8 @@ SENTRY_NO_INIT
  *
  */
 + (SentryId *)captureException:(NSException *)exception
-                     withScope:(SentryScope *)scope NS_SWIFT_NAME(capture(exception:scope:));
+                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+    NS_SWIFT_NAME(capture(exception:scope:));
 
 /**
  * Captures an exception event and sends it to Sentry. Maintains the global scope but mutates scope
@@ -211,8 +210,8 @@ SENTRY_NO_INIT
  *
  */
 + (SentryId *)captureException:(NSException *)exception
-                withScopeBlock:(void (^)(SentryScope *scope))block
-    NS_SWIFT_NAME(capture(exception:block:));
+                withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
+    NS_SWIFT_NAME(capture(exception:scopeBlockObject:));
 
 /**
  * Captures a message event and sends it to Sentry.
@@ -231,7 +230,8 @@ SENTRY_NO_INIT
  *
  */
 + (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SentryScope *)scope NS_SWIFT_NAME(capture(message:scope:));
+                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+    NS_SWIFT_NAME(capture(message:scope:));
 
 /**
  * Captures a message event and sends it to Sentry. Maintains the global scope but mutates scope
@@ -242,8 +242,8 @@ SENTRY_NO_INIT
  *
  */
 + (SentryId *)captureMessage:(NSString *)message
-              withScopeBlock:(void (^)(SentryScope *scope))block
-    NS_SWIFT_NAME(capture(message:block:));
+              withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
+    NS_SWIFT_NAME(capture(message:scopeBlockObject:));
 
 /**
  * Captures a manually created event and sends it to Sentry with a user-provided hint.
@@ -252,8 +252,8 @@ SENTRY_NO_INIT
  * @param hint The hint providing additional context for callbacks.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-+ (SentryId *)captureEvent:(SentryEvent *)event
-                 withScope:(SentryScope *)scope
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                       hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(event:scope:hint:));
 
@@ -265,7 +265,7 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
 + (SentryId *)captureError:(NSError *)error
-                 withScope:(SentryScope *)scope
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                       hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(error:scope:hint:));
 
@@ -277,7 +277,7 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
 + (SentryId *)captureException:(NSException *)exception
-                     withScope:(SentryScope *)scope
+                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                           hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(exception:scope:hint:));
 
@@ -289,7 +289,7 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
 + (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SentryScope *)scope
+                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                         hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(message:scope:hint:));
 
@@ -318,18 +318,8 @@ SENTRY_NO_INIT
  * contextual data to events.
  * @param callback The callback for configuring the current Scope of the current Hub.
  */
-+ (void)configureScope:(void (^)(SentryScope *scope))callback;
-
-#if !SDK_V10
-/**
- * Checks if the last program execution terminated with a crash.
- *
- * @deprecated Use @c lastRunStatus instead, which distinguishes between "did not crash" and
- * "unknown".
- */
-@property (nonatomic, class, readonly) BOOL crashedLastRun
-    __attribute__((deprecated("Use lastRunStatus instead.")));
-#endif
++ (void)configureScope:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))callback
+    NS_SWIFT_NAME(configureScopeObject(_:));
 
 /**
  * Returns the crash status of the last program execution.
@@ -391,21 +381,6 @@ SENTRY_NO_INIT
  * https://docs.sentry.io/platforms/cocoa/performance/instrumentation/automatic-instrumentation/#time-to-full-display
  */
 + (void)reportFullyDisplayed;
-
-#if !SDK_V10
-/**
- * Pauses sending detected app hangs to Sentry.
- *
- * @discussion This method doesn't close the detection of app hangs. Instead, the app hang detection
- * will ignore detected app hangs until you call @c resumeAppHangTracking.
- */
-+ (void)pauseAppHangTracking;
-
-/**
- * Resumes sending detected app hangs to Sentry.
- */
-+ (void)resumeAppHangTracking;
-#endif
 
 /**
  * Waits synchronously for the SDK to flush out all queued and cached items for up to the specified

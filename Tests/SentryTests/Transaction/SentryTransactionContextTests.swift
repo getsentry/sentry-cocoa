@@ -1,11 +1,7 @@
 #if SWIFT_PACKAGE
-#if !SDK_V10
-@_spi(Private) @testable import SentrySwift
+@_spi(Private) @testable import Sentry
 #else
 @_spi(Private) @testable import Sentry
-#endif
-#else
-@testable import Sentry
 #endif
 @_spi(Private) import SentryTestUtils
 import _SentryPrivate

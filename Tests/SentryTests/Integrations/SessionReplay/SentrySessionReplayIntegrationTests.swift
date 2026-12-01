@@ -2,11 +2,7 @@
 #if canImport(UIKit)
 import UIKit
 #endif
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import _SentryPrivate
 // swiftlint:disable file_length
 import Foundation
@@ -237,8 +233,8 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertTrue(replay.isFullSession)
-        XCTAssertEqual(capturedEvent?.context?["feedback"]?["replay_id"] as? String, replayId)
-        XCTAssertEqual(capturedEvent?.context?["replay"]?["replay_id"] as? String, replayId)
+        XCTAssertEqual((contextEntry(capturedEvent?.context?["feedback"]))?["replay_id"] as? String, replayId)
+        XCTAssertEqual((contextEntry(capturedEvent?.context?["replay"]))?["replay_id"] as? String, replayId)
     }
 
     func testCaptureFeedback_whenCalledOnClient_shouldNotCaptureGlobalReplay() throws {
@@ -261,7 +257,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         // -- Assert --
         XCTAssertNotNil(capturedEvent)
         XCTAssertFalse(replay.isFullSession)
-        XCTAssertNil(capturedEvent?.context?["feedback"]?["replay_id"])
+        XCTAssertNil((contextEntry(capturedEvent?.context?["feedback"]))?["replay_id"])
     }
 
     func testCaptureFeedback_whenHubHasNoReplayIntegration_shouldNotCaptureOtherHubsReplay() throws {
@@ -284,7 +280,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         // -- Assert --
         XCTAssertNotNil(capturedEvent)
         XCTAssertFalse(replay.isFullSession)
-        XCTAssertNil(capturedEvent?.context?["feedback"]?["replay_id"])
+        XCTAssertNil((contextEntry(capturedEvent?.context?["feedback"]))?["replay_id"])
     }
 
     func testCaptureFeedback_whenReplayDisabled_shouldNotAssociateReplay() {
@@ -302,7 +298,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNotNil(capturedEvent)
-        XCTAssertNil(capturedEvent?.context?["feedback"]?["replay_id"])
+        XCTAssertNil((contextEntry(capturedEvent?.context?["feedback"]))?["replay_id"])
         XCTAssertNil(capturedEvent?.context?["replay"])
     }
 
@@ -323,7 +319,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         // -- Assert --
         XCTAssertFalse(try XCTUnwrap(getSut().sessionReplay).isFullSession)
         XCTAssertNotNil(capturedEvent)
-        XCTAssertNil(capturedEvent?.context?["feedback"]?["replay_id"])
+        XCTAssertNil((contextEntry(capturedEvent?.context?["feedback"]))?["replay_id"])
         XCTAssertNil(capturedEvent?.context?["replay"])
     }
 
@@ -379,8 +375,8 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         form.submitFeedback()
 
         // -- Assert --
-        XCTAssertEqual(capturedEvent?.context?["feedback"]?["replay_id"] as? String, replayId)
-        XCTAssertEqual(capturedEvent?.context?["replay"]?["replay_id"] as? String, replayId)
+        XCTAssertEqual((contextEntry(capturedEvent?.context?["feedback"]))?["replay_id"] as? String, replayId)
+        XCTAssertEqual((contextEntry(capturedEvent?.context?["replay"]))?["replay_id"] as? String, replayId)
         XCTAssertFalse(try XCTUnwrap(getSut().sessionReplay).isFullSession)
     }
     func testFeedbackForm_whenOpeningSampleRejected_shouldKeepBufferIdWithoutResampling() throws {
@@ -408,8 +404,8 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertFalse(try XCTUnwrap(getSut().sessionReplay).isFullSession)
-        XCTAssertEqual(capturedEvent?.context?["feedback"]?["replay_id"] as? String, replayId)
-        XCTAssertEqual(capturedEvent?.context?["replay"]?["replay_id"] as? String, replayId)
+        XCTAssertEqual((contextEntry(capturedEvent?.context?["feedback"]))?["replay_id"] as? String, replayId)
+        XCTAssertEqual((contextEntry(capturedEvent?.context?["replay"]))?["replay_id"] as? String, replayId)
     }
 
     func testFeedbackForm_whenReopenedAfterRejection_shouldSampleAgain() throws {
@@ -1007,7 +1003,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         XCTAssertEqual(replay.replay.replayType, .session)
         XCTAssertEqual(replay.recording.segmentId, 0)
         XCTAssertEqual(
-            (result.crash.context?["replay"] as? [String: Any])?["replay_id"] as? String,
+            (contextEntry(result.crash.context?["replay"]))?["replay_id"] as? String,
             replay.replay.eventId.sentryIdString
         )
     }
@@ -1248,11 +1244,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         class AnotherLabel: UILabel {}
 
         startSDK(sessionSampleRate: 1, errorSampleRate: 1) { options in
-            #if SDK_V10
             options.privacy.maskedViewClasses = [AnotherLabel.self]
-            #else
-            options.sessionReplay.maskedViewClasses = [AnotherLabel.self]
-            #endif // SDK_V10
         }
 
         // -- Act --
@@ -1267,11 +1259,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         class AnotherLabel: UILabel {}
 
         startSDK(sessionSampleRate: 1, errorSampleRate: 1) { options in
-            #if SDK_V10
             options.privacy.unmaskedViewClasses = [AnotherLabel.self]
-            #else
-            options.sessionReplay.unmaskedViewClasses = [AnotherLabel.self]
-            #endif // SDK_V10
         }
 
         // -- Act --
@@ -2031,11 +2019,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
     /// V9 persists the checkpoint from `SentryCrashC.onCrash`; V10 goes through KSCrash
     /// `didWriteReport` instead of calling `writeInfo` directly.
     private func writeReplayCheckpointFromCrashCallback() {
-#if SDK_V10
         sentrykscrash_test_invokeDidWriteReport(true, false, false, 1)
-#else
-        sentrySessionReplaySync_writeInfo()
-#endif
     }
 }
 

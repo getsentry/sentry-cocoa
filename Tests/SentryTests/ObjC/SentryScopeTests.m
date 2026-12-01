@@ -1,7 +1,5 @@
 #import "SentryBreadcrumb.h"
 #import "SentryInternalSerializable.h"
-#import "SentryScope+Private.h"
-#import "SentryScope.h"
 #import "SentryUser.h"
 #import <XCTest/XCTest.h>
 #if SWIFT_PACKAGE
@@ -9,6 +7,11 @@
 #else
 @import Sentry;
 #endif
+
+// V10 keeps serialize off the public interface. The method is still @objc, so tests can call it.
+@interface SentryScope (V10InternalSerialize)
+- (NSDictionary<NSString *, id> *)serialize;
+@end
 
 @interface SentryScopeTests : XCTestCase
 

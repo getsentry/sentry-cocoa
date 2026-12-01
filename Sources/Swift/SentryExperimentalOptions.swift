@@ -6,18 +6,6 @@ public final class SentryExperimentalOptions: NSObject {
     /// Options for the MetricKit integration, such as which diagnostic reports the SDK captures.
     @nonobjc public let metrickit = SentryMetricKitOptions()
 
-    #if !SDK_V10
-    /// Captures C++ exception stack traces at the throw site by hooking `__cxa_throw`.
-    ///
-    /// Hooking `__cxa_throw` has unresolved safety and symbolication concerns. When `false`,
-    /// unhandled C++ exceptions are still captured through `std::terminate` when crash handling
-    /// is enabled, but stacks may not identify the throw site.
-    ///
-    /// - Experiment: Disabled by default. Use and monitor this implementation with care.
-    ///   See https://github.com/getsentry/sentry-cocoa/issues/5309.
-    public var enableUnhandledCPPExceptionsV2 = false
-    #endif // !SDK_V10
-
     /// Enables swizzling for automatic network instrumentation of the new URLSession HTTP loader.
     /// Requires `Options.enableSwizzling` and an enabled network tracking feature.
     /// Classic-loader instrumentation is unaffected by this option.
@@ -26,23 +14,6 @@ public final class SentryExperimentalOptions: NSObject {
     /// Configure this option before starting the SDK. Installed swizzles remain for the process
     /// lifetime, but bypass new-loader instrumentation if the SDK restarts with this option disabled.
     public var enableNewURLLoaderSwizzling = false
-
-    #if !SDK_V10
-    @nonobjc var enableWatchdogTerminationsV2Value = false
-
-    /// When enabled, the SDK uses a more efficient mechanism for detecting watchdog terminations.
-    /// - Deprecated: This option will be removed in v10, where the improved watchdog termination
-    ///   tracking mechanism is enabled by default.
-    public var enableWatchdogTerminationsV2: Bool {
-        get {
-            enableWatchdogTerminationsV2Value
-        }
-        @available(*, deprecated, message: "enableWatchdogTerminationsV2 is deprecated and will be removed in v10, where the improved watchdog termination tracking mechanism is enabled by default.")
-        set {
-            enableWatchdogTerminationsV2Value = newValue
-        }
-    }
-    #endif
 
     /**
      * Reduces SDK start overhead by swizzling each `UIViewController` subclass lazily, the first

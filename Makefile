@@ -11,8 +11,8 @@
 # CONFIGURATION
 # ============================================================================
 
-# iOS Simulator OS version (defaults to '18.4', can be overridden via IOS_SIMULATOR_OS=latest)
-IOS_SIMULATOR_OS ?= 18.4
+# iOS Simulator OS version (defaults to 'latest', can be overridden via IOS_SIMULATOR_OS=18.4)
+IOS_SIMULATOR_OS ?= latest
 
 # iOS Simulator device name (defaults to 'iPhone 16 Pro', can be overridden via IOS_DEVICE_NAME='iPhone 15 Pro')
 IOS_DEVICE_NAME ?= iPhone 16 Pro
@@ -119,15 +119,6 @@ update-versions:
 check-versions:
 	@echo "[MAKE] $@: Checking tooling versions..."
 	./scripts/check-tooling-versions.sh
-
-## Check SentryCrash imports
-#
-# CI ratchet that ensures the number of direct SentryCrash header imports
-# from SDK source files does not increase beyond the established baseline.
-.PHONY: check-sentrycrash-imports
-check-sentrycrash-imports:
-	@echo "[MAKE] $@: Checking SentryCrash imports"
-	@./scripts/check-sentrycrash-imports.sh
 
 ## Check changelog files for duplicate section headings
 #
@@ -352,17 +343,18 @@ build-xcframework-testapp:
 
 ## Package the SPM SDK as a dynamic XCFramework
 #
-# Both generations build the Sentry module. CI validates these artifacts
+# Builds the Sentry module. CI validates these artifacts
 # separately from the existing Xcode-project release products.
-SPM_XCFRAMEWORK_BUILD_PATH ?= $(CURDIR)/XCFrameworkBuildPath/SPM/$(if $(filter 1,$(SDK_V10)),v10,v9)
+SPM_XCFRAMEWORK_VARIANT ?= Sentry-Dynamic
+SPM_XCFRAMEWORK_BUILD_PATH ?= $(CURDIR)/XCFrameworkBuildPath/SPM
 .PHONY: build-xcframework-spm
 build-xcframework-spm:
 	@echo "[MAKE] $@: Creating SPM SDK xcframework (SDKs: $(SDKS))"
-	./scripts/build-xcframework-variant-spm.sh --sdks "$(SDKS)" --output-dir "$(SPM_XCFRAMEWORK_BUILD_PATH)"
-	@echo "[MAKE] $@: Validating Sentry-Dynamic.xcframework"
-	./scripts/validate-xcframework.sh --xcframework "$(SPM_XCFRAMEWORK_BUILD_PATH)/Sentry-Dynamic.xcframework"
-	@echo "[MAKE] $@: Compressing Sentry-Dynamic.xcframework"
-	./scripts/compress-xcframework.sh --xcframework "$(SPM_XCFRAMEWORK_BUILD_PATH)/Sentry-Dynamic.xcframework"
+	./scripts/build-xcframework-variant-spm.sh --variant "$(SPM_XCFRAMEWORK_VARIANT)" --sdks "$(SDKS)" --output-dir "$(SPM_XCFRAMEWORK_BUILD_PATH)"
+	@echo "[MAKE] $@: Validating $(SPM_XCFRAMEWORK_VARIANT).xcframework"
+	./scripts/validate-xcframework.sh --xcframework "$(SPM_XCFRAMEWORK_BUILD_PATH)/$(SPM_XCFRAMEWORK_VARIANT).xcframework"
+	@echo "[MAKE] $@: Compressing $(SPM_XCFRAMEWORK_VARIANT).xcframework"
+	./scripts/compress-xcframework.sh --xcframework "$(SPM_XCFRAMEWORK_BUILD_PATH)/$(SPM_XCFRAMEWORK_VARIANT).xcframework"
 
 ## Build V10 SentryObjC XCFrameworks locally for debugging downstream SDKs
 #
@@ -388,12 +380,6 @@ build-xcframework-sentryobjc:
 	./scripts/validate-xcframework-sentryobjc-static.sh --xcframework "SentryObjC-Static.xcframework"
 	@echo "[MAKE] $@: Validating SentryObjC-Dynamic.xcframework"
 	./scripts/validate-xcframework.sh --xcframework "SentryObjC-Dynamic.xcframework"
-	@echo "[MAKE] $@: Verifying V10 SentryCrash symbols in SentryObjC-Static.xcframework"
-	./scripts/verify-v10-sentrycrash-sentryobjc.sh \
-		--xcframework-path "SentryObjC-Static.xcframework"
-	@echo "[MAKE] $@: Verifying V10 SentryCrash symbols in SentryObjC-Dynamic.xcframework"
-	./scripts/verify-v10-sentrycrash-sentryobjc.sh \
-		--xcframework-path "SentryObjC-Dynamic.xcframework"
 
 ## Build V10 Dynamic XCFramework
 #
@@ -412,16 +398,6 @@ build-xcframework-dynamic:
 	./scripts/build-xcframework-v10.sh --suffix "-Dynamic" --sdks "$(SDKS)"
 	@echo "[MAKE] $@: Validating SentryV10-Dynamic.xcframework"
 	./scripts/validate-xcframework.sh --xcframework "SentryV10-Dynamic.xcframework"
-	@echo "[MAKE] $@: Finding V10 frameworks for SentryCrash symbol verification"
-	framework_paths="$$(find "SentryV10-Dynamic.xcframework" -type d -name Sentry.framework -print)"; \
-	if [ -z "$$framework_paths" ]; then \
-		echo "No Sentry.framework found in SentryV10-Dynamic.xcframework"; \
-		exit 1; \
-	fi; \
-	printf '%s\n' "$$framework_paths" | while IFS= read -r framework_path; do \
-		echo "[MAKE] $@: Verifying V10 SentryCrash symbols in $$framework_path"; \
-		./scripts/verify-v10-sentrycrash-framework.sh --framework-path "$$framework_path" || exit 1; \
-	done
 	@echo "[MAKE] $@: Compressing SentryV10-Dynamic.xcframework"
 	./scripts/compress-xcframework.sh --xcframework "SentryV10-Dynamic.xcframework"
 
@@ -442,16 +418,6 @@ build-xcframework-static:
 	./scripts/build-xcframework-v10.sh --mach-o-type "staticlib" --sdks "$(SDKS)"
 	@echo "[MAKE] $@: Validating SentryV10.xcframework"
 	./scripts/validate-xcframework.sh --xcframework "SentryV10.xcframework"
-	@echo "[MAKE] $@: Finding V10 frameworks for SentryCrash symbol verification"
-	framework_paths="$$(find "SentryV10.xcframework" -type d -name Sentry.framework -print)"; \
-	if [ -z "$$framework_paths" ]; then \
-		echo "No Sentry.framework found in SentryV10.xcframework"; \
-		exit 1; \
-	fi; \
-	printf '%s\n' "$$framework_paths" | while IFS= read -r framework_path; do \
-		echo "[MAKE] $@: Verifying V10 SentryCrash symbols in $$framework_path"; \
-		./scripts/verify-v10-sentrycrash-framework.sh --framework-path "$$framework_path" || exit 1; \
-	done
 	@echo "[MAKE] $@: Compressing SentryV10.xcframework"
 	./scripts/compress-xcframework.sh --xcframework "SentryV10.xcframework"
 
@@ -855,7 +821,7 @@ TEST_INCLUDE_DISTRIBUTION ?= false
 prepare-test-package:
 	@echo "[MAKE] $@: Preparing $(TEST_WORKSPACE)"
 	mkdir -p "$(TEST_WORKSPACE)/.swiftpm/xcode/xcshareddata/xcschemes"
-	rsync -a --delete Package*.swift Sources SentryTestUtils SentryTestUtilsDynamic SentryTestUtilsTests Tests Plans "$(TEST_WORKSPACE)/"
+	rsync -a --delete Package*.swift Sources Tests Plans "$(TEST_WORKSPACE)/"
 	cp .swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme "$(TEST_WORKSPACE)/.swiftpm/xcode/xcshareddata/xcschemes/"
 	@printf 'module SentryHeaders {\n    umbrella "."\n    export *\n}\n' > "$(TEST_WORKSPACE)/Sources/Sentry/Public/module.modulemap"
 	@if [ "$(TEST_INCLUDE_DISTRIBUTION)" != true ]; then \
@@ -1183,6 +1149,16 @@ test-testapp-tvOS-Swift-ui: xcode-ci-tvOS-Swift
 		-destination 'platform=tvOS Simulator,OS=$(TVOS_SIMULATOR_OS),name=$(TVOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
+## Run native utility package tests on all platforms
+.PHONY: test-native-utils
+test-native-utils:
+	@"$(MAKE)" test ONLY_TESTING=SentryNativeUtilsTests
+
+## Run profiling package tests on all platforms
+.PHONY: test-profiling
+test-profiling:
+	@"$(MAKE)" test ONLY_TESTING=SentryProfilingTests
+
 # ============================================================================
 # LINTING & FORMATTING
 # ============================================================================
@@ -1328,11 +1304,19 @@ format:
 # batches until all are processed - nothing is dropped; without -n, all files go
 # to a single process and -P has nothing to parallelize.
 # getconf _NPROCESSORS_ONLN is the CPU core count (macOS + Linux); 8 is a fallback.
+# Files come from git, so ignored build output (DerivedData, XCFrameworkBuildPath, ...) is skipped.
+# --others --exclude-standard keeps new, not yet staged files; the -f check drops deleted files.
+# Symlinks are skipped: clang-format -i would replace them with regular files, and their targets
+# are formatted through their own paths.
+# The exclude pathspecs also skip dependency and build output folders that .gitignore misses.
+CLANG_FORMAT_EXCLUDES := ':(exclude,glob)**/libs/**' ':(exclude,glob)**/Pods/**' \
+	':(exclude,glob)**/*.xcarchive/**' ':(exclude,glob)**/*.build/**' ':(exclude,glob)**/*Build/**'
 format-clang:
 	@echo "[MAKE] $@: Formatting Objective-C, C, and C++ files with clang-format"
-	@find . -type f \( -name "*.h" -or -name "*.hpp" -or -name "*.c" -or -name "*.cpp" -or -name "*.m" -or -name "*.mm" \) -and \
-		! \( -path "**.build/*" -or -path "**Build/*"  -or -path "**/libs/**" -or -path "**/Pods/**" -or -path "**/*.xcarchive/*" \) \
-		-print0 | xargs -0 -P $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8) -n 32 clang-format -i -style=file
+	@git ls-files -z --cached --others --exclude-standard -- '*.h' '*.hpp' '*.c' '*.cpp' '*.m' '*.mm' \
+		$(CLANG_FORMAT_EXCLUDES) \
+		| while IFS= read -r -d '' file; do [ -f "$$file" ] && [ ! -L "$$file" ] && printf '%s\0' "$$file"; done \
+		| xargs -0 -P $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8) -n 32 clang-format -i -style=file
 
 ## Format staged Objective-C, C, and C++ files
 #
@@ -1438,10 +1422,13 @@ analyze:
 	@echo "[MAKE] $@: Removing previous analyzer reports"
 	rm -rf analyzer
 	@echo "[MAKE] $@: Running Xcode static analyzer"
+	# Keep SDK and SwiftPM dependency slices aligned for universal macOS analysis.
 	set -o pipefail && NSUnbufferedIO=YES xcodebuild analyze \
 		-workspace Sentry.xcworkspace \
 		-scheme SentryV10 \
 		-configuration ReleaseV10 \
+		-destination 'generic/platform=macOS' \
+		ARCHS="arm64 x86_64 arm64e" \
 		CLANG_ANALYZER_OUTPUT=html \
 		CLANG_ANALYZER_OUTPUT_DIR=analyzer \
 		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified

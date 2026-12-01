@@ -119,9 +119,7 @@
 @class SentryAttribute;
 @class SentryBreadcrumb;
 @class SentryEvent;
-#if SDK_V10
 @class SentryTransaction;
-#endif // SDK_V10
 @class SentrySamplingContext;
 @class SentryUserFeedbackConfiguration;
 @class SentryLog;
@@ -157,14 +155,16 @@ typedef SentryBreadcrumb *_Nullable (^SentryBeforeBreadcrumbCallback)(
  */
 typedef SentryEvent *_Nullable (^SentryBeforeSendEventCallback)(SentryEvent *_Nonnull event);
 
-#if SDK_V10
 /**
  * Block can be used to mutate a transaction before it's sent.
  * To avoid sending the transaction altogether, return nil instead.
+ *
+ * The transaction is type-erased because SentryTransaction is a Swift class. Naming that class in
+ * this header hides the callback from Swift.
  */
-typedef SentryTransaction *_Nullable (^SentryBeforeSendTransactionCallback)(
-    SentryTransaction *_Nonnull transaction);
-#endif // SDK_V10
+typedef SENTRY_SWIFT_MIGRATION_ID(SentryTransaction) _Nullable (
+    ^SentryBeforeSendTransactionCallback)(
+    SENTRY_SWIFT_MIGRATION_ID(SentryTransaction) _Nonnull transaction);
 
 /**
  * Use this block to drop or modify a span before the SDK sends it to Sentry. Return @c nil to drop
@@ -184,13 +184,6 @@ typedef BOOL (^SentryBeforeCaptureScreenshotCallback)(SentryEvent *_Nonnull even
  * crashes.
  */
 typedef BOOL (^SentryBeforeCaptureViewHierarchyCallback)(SentryEvent *_Nonnull event);
-
-#if !SDK_V10
-/**
- * A callback to be notified when the last program execution terminated with a crash.
- */
-typedef void (^SentryOnCrashedLastRunCallback)(SentryEvent *_Nonnull event);
-#endif
 
 /**
  * Block can be used to determine if an event should be queued and stored

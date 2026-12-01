@@ -15,7 +15,6 @@
 #import "SentryDefaultTelemetryProcessorTransport.h"
 #import "SentryDefaultThreadInspector.h"
 #import "SentryDeviceContextKeys.h"
-#import "SentryEvent+Private.h"
 #import "SentryException.h"
 #import "SentryInternalDefines.h"
 #import "SentryInternalSerializable.h"
@@ -27,15 +26,12 @@
 #import "SentryNSError.h"
 #import "SentrySDK+Private.h"
 #import "SentrySanitizerUtils.h"
-#import "SentryScope+Private.h"
-#import "SentryScope+PrivateSwift.h"
 #import "SentrySerialization.h"
 #import "SentryStacktraceBuilder.h"
 #import "SentrySwift.h"
 #import "SentryTraceContext+Private.h"
 #import "SentryTraceContext.h"
 #import "SentryTracer.h"
-#import "SentryTransaction+Private.h"
 #import "SentryTransportFactory.h"
 #import "SentryUser.h"
 
@@ -177,11 +173,7 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
                                           initWithTransportAdapter:transportAdapter]
                          dependencies:SentryDependencyContainer.sharedInstance];
 
-#if SDK_V10
         BOOL shouldAddDefaultUserId = options.dataCollectionObjC.userInfo;
-#else
-        BOOL shouldAddDefaultUserId = options.sendDefaultPii;
-#endif // SDK_V10
         self.logScopeApplier =
             [[SentryDefaultLogScopeApplier alloc] initWithEnvironment:options.environment
                                                           releaseName:options.releaseName
@@ -209,30 +201,33 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     return self.options;
 }
 
-- (nullable SentryTraceContext *)getTraceStateWithEvent:(SentryEvent *)event
-                                              withScope:(SentryScope *)scope
-                                           currentScope:(nullable SentryScope *)currentScope
+- (nullable SentryTraceContext *)
+    getTraceStateWithEvent:(SentryEvent *)event
+                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+              currentScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))currentScope
 {
-    id<SentrySpan> currentScopeSpan = currentScope.span;
+    SentryScope *typedScope = scope;
+    SentryScope *typedCurrentScope = currentScope;
+    id<SentrySpan> currentScopeSpan = typedCurrentScope.span;
     id<SentrySpan> span;
     if ([event isKindOfClass:[SentryTransaction class]]) {
         span = [(SentryTransaction *)event trace];
     } else {
         // Even envelopes without transactions can contain the trace state, allowing Sentry to
         // eventually sample attachments belonging to a transaction.
-        span = currentScopeSpan ?: scope.span;
+        span = currentScopeSpan ?: typedScope.span;
     }
 
     SentryTracer *tracer = [SentryTracer getTracer:span];
     if (tracer != nil) {
-        return [[SentryTraceContext alloc] initWithTracer:tracer scope:scope options:_options];
+        return [[SentryTraceContext alloc] initWithTracer:tracer scope:typedScope options:_options];
     }
 
     if (event.error || event.exceptions.count > 0) {
-        SentryId *traceId = currentScopeSpan.traceId ?: scope.propagationContext.traceId;
+        SentryId *traceId = currentScopeSpan.traceId ?: typedScope.propagationContext.traceId;
         return [[SentryTraceContext alloc] initWithTraceId:traceId
                                                    options:self.options
-                                                  replayId:scope.replayId];
+                                                  replayId:typedScope.replayId];
     }
 
     return nil;
@@ -248,7 +243,8 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     [self.transportAdapter sendEnvelope:envelope];
 }
 
-- (void)captureFeedback:(SentryFeedback *)feedback withScope:(SentryScope *)scope
+- (void)captureFeedback:(SentryFeedback *)feedback
+              withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     SentryScope *cs = [self.currentScopeStorage scope];
     [self captureSerializedFeedback:[feedback serialize]
@@ -299,10 +295,10 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 }
 
 - (SentryEvent *_Nullable)prepareEvent:(SentryEvent *_Nullable)event
-                             withScope:(SentryScope *)scope
+                             withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                 alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
                           isFatalEvent:(BOOL)isFatalEvent
-                          currentScope:(SentryScope *_Nullable)currentScope
+                          currentScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope)_Nullable)currentScope
                                   hint:(SentryHint *)hint
 {
     NSParameterAssert(event);
@@ -472,7 +468,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         }
     }
 
-#if SDK_V10
     if (eventIsATransactionClass && event != nil) {
         if (self.options.beforeSendTransaction != nil) {
             event = self.options.beforeSendTransaction((SentryTransaction *)event, hint);
@@ -499,31 +494,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
             [self recordLost:YES reason:SentryDiscardReasonBeforeSend];
         }
     }
-#else
-    if (eventIsNotUserFeedback && event != nil) {
-        if (self.options.beforeSendWithHint != nil) {
-            event
-                = self.options.beforeSendWithHint(SENTRY_UNWRAP_NULLABLE(SentryEvent, event), hint);
-        } else if (self.options.beforeSend != nil) {
-            event = self.options.beforeSend(SENTRY_UNWRAP_NULLABLE(SentryEvent, event));
-        }
-        if (event == nil) {
-            [self recordLost:eventIsNotATransaction reason:SentryDiscardReasonBeforeSend];
-            if (eventIsATransaction) {
-                // We dropped the whole transaction, the dropped count includes all child spans + 1
-                // root span
-                [self recordLostSpanWithReason:SentryDiscardReasonBeforeSend
-                                      quantity:currentSpanCount + 1];
-            }
-        } else {
-            if ([event isKindOfClass:[SentryTransaction class]]) {
-                [self recordPartiallyDroppedSpans:(SentryTransaction *)event
-                                       withReason:SentryDiscardReasonBeforeSend
-                             withCurrentSpanCount:&currentSpanCount];
-            }
-        }
-    }
-#endif // SDK_V10
 
     if (event != nil) {
         // if the event is dropped by beforeSend we should not execute event processors as they
@@ -551,15 +521,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         // about to be sent.
         SentrySDKInternal.lastRunStatusCalled = YES;
 
-#if !SDK_V10
-#    pragma clang diagnostic push
-#    pragma clang diagnostic ignored "-Wdeprecated-declarations"
-        if (nil != self.options.onCrashedLastRun) {
-            self.options.onCrashedLastRun(SENTRY_UNWRAP_NULLABLE(SentryEvent, event));
-        }
-#    pragma clang diagnostic pop
-#endif
-
         if (nil != self.options.onLastRunStatusDetermined) {
             self.options.onLastRunStatusDetermined(
                 SentryLastRunStatusDidCrash, SENTRY_UNWRAP_NULLABLE(SentryEvent, event));
@@ -585,15 +546,25 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         NSMutableDictionary *context;
         if (event.context == nil) {
             context = [[NSMutableDictionary alloc] init];
-            event.context = context;
         } else {
             context = [event.context mutableCopy];
         }
 
+        // Event.context is a Swift dictionary, so mutating the local copy is not visible
+        // until it is assigned back onto the property.
         [context setValue:sentry_sanitize_dictionary(userInfo) forKey:@"user info"];
+        event.context = context;
     }
 }
 
+@end
+
+// Event is a Swift class. The internal serializable conformance stays in Objective-C so the
+// public Swift interface does not expose the private protocol.
+@interface SentryEvent (SentryInternalSerializableConformance) <SentryInternalSerializable>
+@end
+
+@implementation SentryEvent (SentryInternalSerializableConformance)
 @end
 
 NS_ASSUME_NONNULL_END

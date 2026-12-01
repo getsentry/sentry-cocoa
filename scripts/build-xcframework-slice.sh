@@ -7,6 +7,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./ci-utils.sh disable=SC1091
 source "$SCRIPT_DIR/ci-utils.sh"
+# shellcheck source=./tools.sh disable=SC1091
+source "$SCRIPT_DIR/tools.sh"
 
 sdk=""
 scheme=""
@@ -61,6 +63,10 @@ if [[ -z "$build_path" || "$build_path" == / ]]; then
     exit 1
 fi
 product_name="${product_name:-$scheme$configuration_suffix}"
+if [[ "$configuration_suffix" == WithoutUIKit ]]; then
+    # SDK target xcconfigs do not configure SwiftPM's KSCrash targets.
+    extra_build_settings+=("OTHER_CFLAGS=\$(inherited) -DKSCRASH_DISABLE_UIKIT=1")
+fi
 
 log_info "Building XCFramework slice:"
 log_info "  SDK:                  $sdk"
@@ -74,11 +80,16 @@ if [[ ${#extra_build_settings[@]} -gt 0 ]]; then
 fi
 
 resolved_configuration="Release$configuration_suffix"
+# Lets consumers check the SDK version with `#if canImport(Sentry, _version: ...)`.
+# See https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/
+SWIFT_USER_MODULE_VERSION="$(read_swift_user_module_version \
+    --file "$SCRIPT_DIR/../Sources/Configuration/Versioning.xcconfig")"
 resolved_product_name="$product_name.framework"
-OTHER_LDFLAGS=""
+OTHER_LDFLAGS="\$(inherited)"
 
 log_info "  Configuration:        $resolved_configuration"
 log_info "  Resolved product:     $resolved_product_name"
+log_info "  Swift module version: $SWIFT_USER_MODULE_VERSION"
 
 GCC_GENERATE_DEBUGGING_SYMBOLS="YES"
 if [ "$MACH_O_TYPE" = "staticlib" ]; then
@@ -86,12 +97,29 @@ if [ "$MACH_O_TYPE" = "staticlib" ]; then
     GCC_GENERATE_DEBUGGING_SYMBOLS="NO"
 fi
 
-# When MACH_O_TYPE is 'inherit', the target's xcconfig controls the product type
-# and we must NOT pass MACH_O_TYPE on the command line, as that would propagate
-# to every sub-target in the build (including SPM package targets) and break their link.
+# Override dynamic linkage only for the SDK, keeping native libraries and SwiftPM
+# KSCrash object aggregates static.
+# Static packaging intentionally uses libtool for the SDK and its package aggregates.
 mach_o_type_override=()
-if [ "$MACH_O_TYPE" != "inherit" ]; then
-    mach_o_type_override=( MACH_O_TYPE="$MACH_O_TYPE" )
+case "$MACH_O_TYPE" in
+    staticlib) mach_o_type_override=( MACH_O_TYPE=staticlib ) ;;
+    mh_dylib) mach_o_type_override=( SENTRY_SDK_MACH_O_TYPE=mh_dylib ) ;;
+    inherit) ;;
+    *) log_error "Unsupported Mach-O type: $MACH_O_TYPE"; exit 1 ;;
+esac
+
+# Target xcconfig ARCHS does not propagate to SwiftPM dependencies. Set the full
+# slice architecture list on the command line, preserving explicit caller overrides.
+has_archs_override=false
+for setting in "${extra_build_settings[@]+${extra_build_settings[@]}}"; do
+    if [[ "$setting" == ARCHS=* ]]; then has_archs_override=true; fi
+done
+if [[ "$has_archs_override" == false ]]; then
+    case "$sdk" in
+        iphoneos|macosx|maccatalyst|appletvos|watchos|xros)
+            extra_build_settings+=( "ARCHS=\$(ARCHS_STANDARD) arm64e" ) ;;
+        *) extra_build_settings+=( "ARCHS=\$(ARCHS_STANDARD)" ) ;;
+    esac
 fi
 
 # Each slice uses the same derived-data directory, so clear it before building.
@@ -122,6 +150,7 @@ if [ "$sdk" = "maccatalyst" ]; then
         ENABLE_CODE_COVERAGE=NO
         GCC_GENERATE_DEBUGGING_SYMBOLS="$GCC_GENERATE_DEBUGGING_SYMBOLS"
         OTHER_LDFLAGS="$OTHER_LDFLAGS"
+        SWIFT_USER_MODULE_VERSION="$SWIFT_USER_MODULE_VERSION"
         "${extra_build_settings[@]+${extra_build_settings[@]}}"
     )
     set -o pipefail && NSUnbufferedIO=YES xcodebuild "${maccatalyst_args[@]}" 2>&1 | tee "${slice_id}.maccatalyst.log" "$raw_build_log" | xcbeautify --preserve-unbeautified
@@ -165,6 +194,7 @@ else
         ENABLE_CODE_COVERAGE=NO
         GCC_GENERATE_DEBUGGING_SYMBOLS="$GCC_GENERATE_DEBUGGING_SYMBOLS"
         OTHER_LDFLAGS="$OTHER_LDFLAGS"
+        SWIFT_USER_MODULE_VERSION="$SWIFT_USER_MODULE_VERSION"
         "${extra_build_settings[@]+${extra_build_settings[@]}}"
     )
 

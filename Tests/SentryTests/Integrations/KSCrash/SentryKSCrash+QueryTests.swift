@@ -1,9 +1,4 @@
-#if SDK_V10
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import XCTest
 
 class SentryKSCrashQueryTests: XCTestCase {
@@ -88,4 +83,3 @@ class SentryKSCrashQueryTests: XCTestCase {
         XCTAssertTrue(sut.crashedLastLaunch)
     }
 }
-#endif

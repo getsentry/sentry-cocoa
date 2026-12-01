@@ -3,7 +3,6 @@
 #if SENTRY_PROFILER_TESTS_SUPPORTED
 
 #    import "SentryContinuousProfiler+Test.h"
-#    import "SentryEvent+Private.h"
 #    import "SentryHub.h"
 #    import "SentryProfileTimeseries.h"
 #    import "SentryProfiler+Private.h"
@@ -15,8 +14,6 @@
 #    import "SentryProfilingSample.h"
 #    import "SentrySwift.h"
 #    import "SentryThread.h"
-#    import "SentryTransaction.h"
-#    import "SentryTransactionContext+Private.h"
 
 using namespace sentry::profiling;
 

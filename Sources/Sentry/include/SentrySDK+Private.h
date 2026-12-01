@@ -21,13 +21,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SentrySDKInternal ()
 
-+ (void)captureFatalEvent:(SentryEvent *)event;
++ (void)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event;
 
-+ (void)captureFatalEvent:(SentryEvent *)event withScope:(SentryScope *)scope;
-
-#if SENTRY_HAS_UIKIT && !SDK_V10
-+ (void)captureFatalAppHangEvent:(SentryEvent *)event;
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
++ (void)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope;
 
 /**
  * SDK private field to store the state if onLastRunStatusDetermined (or the deprecated

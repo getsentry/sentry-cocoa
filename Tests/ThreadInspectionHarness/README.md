@@ -1,6 +1,6 @@
 # Thread Inspection Harness
 
-This macOS Swift package tests the C capture path used by the V10 `SentryDefaultThreadInspector`. It compiles the production sources through relative symlinks into `Sources/Sentry`; it does not contain a copy of the implementation and is not part of an SDK release target.
+This macOS Swift package tests the C capture path used by the V10 `SentryDefaultThreadInspector`. It compiles the snapshot sources through relative symlinks into `Sources/Sentry` and links the local `SentryNativeUtils` SwiftPM product for suspension admission.
 
 This is a nonfatal inspection path. Fatal reports use KSCrash's own thread capture pipeline.
 
@@ -8,20 +8,20 @@ The SDK and harness pin the getsentry KSCrash fork at revision
 `c00af21aabcd2f84983abdcb2063c9446a524e74`: upstream `2.6.1` plus the
 [C++ terminate deadlock fix](https://github.com/kstenerud/KSCrash/pull/979)
 and bounded, owned runtime binary-image extraction, live C++ throw-stack capture,
-C++ module import fixes, crash reporting without UIKit, and link anchors that keep
+C++ module import fixes, opt-in UIKit-free crash reporting, and link anchors that keep
 the `KSCrash` categories in static builds without `-ObjC`.
 This retains the release's reserved-thread lookup (#913).
 KSCrash `develop` has report APIs that are incompatible with the SDK's 2.6 integration.
 
 ## Run the Tests
 
-From the sentry-cocoa worktree root:
+From the sentry-cocoa worktree root, use `SDK_V10=1` to avoid resolving unrelated release binaries from the SDK package:
 
 ```sh
-swift test --package-path Tests/ThreadInspectionHarness
-swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-asan --sanitize address
-swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-ubsan --sanitize undefined
-swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-tsan --sanitize thread --filter 'ReservedThreadContractTests|SentryThreadSnapshotTests|SentryThreadInspectionLifecycleTests'
+SDK_V10=1 swift test --package-path Tests/ThreadInspectionHarness
+SDK_V10=1 swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-asan --sanitize address
+SDK_V10=1 swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-ubsan --sanitize undefined
+SDK_V10=1 swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-tsan --sanitize thread --filter 'ReservedThreadContractTests|SentryThreadSnapshotTests|SentryThreadInspectionLifecycleTests'
 ```
 
 Run each command in a fresh process. KSCrash reserved-thread registration and successful SDK installation readiness last for the life of the process.
@@ -31,7 +31,7 @@ The TSan selection excludes tests that suspend real threads. TSan runtime synchr
 To use another SDK-compatible KSCrash checkout, set `KSCRASH_PATH` to its absolute path. The checkout must contain `ksmc_isReservedThread` and remain compatible with the 2.6 report APIs:
 
 ```sh
-KSCRASH_PATH=/absolute/path/to/KSCrash \
+SDK_V10=1 KSCRASH_PATH=/absolute/path/to/KSCrash \
   swift test --package-path Tests/ThreadInspectionHarness
 ```
 
@@ -42,7 +42,7 @@ Unset `KSCRASH_PATH` for final validation of the pinned dependency. SDK SwiftPM 
 `ThreadSnapshotBenchmark` measures the production driver and KSCrash adapter while real pthread workers wait at configured recursive stack depths. It writes CSV output and environment details; it does not enforce a hardware-dependent test threshold.
 
 ```sh
-env -u KSCRASH_PATH swift run -c release \
+SDK_V10=1 env -u KSCRASH_PATH swift run -c release \
   --package-path Tests/ThreadInspectionHarness ThreadSnapshotBenchmark \
   | tee /tmp/thread-snapshot-benchmark.csv
 ```
@@ -92,7 +92,8 @@ Depth 512 reaches the 512-frame capacity and reports truncation. Serial unwindin
 The implementation is split into four layers:
 
 - `SentryThreadSnapshot.h` defines backend-neutral records and callback contracts.
-- `SentryThreadSnapshot.c` owns allocation, process-wide admission, and capture phases.
+- `SentryThreadSnapshot.c` owns allocation and capture phases.
+- `SentryThreadSuspension.mm` owns process-wide suspension admission.
 - `SentryThreadSnapshotKSCrash.c` provides task enumeration, Mach suspension, KSCrash unwind, names, and right cleanup.
 - `SentryDefaultThreadInspector+V10.swift` maps completed records to event models after all resume attempts.
 
