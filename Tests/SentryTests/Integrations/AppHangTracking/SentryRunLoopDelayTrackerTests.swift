@@ -190,6 +190,39 @@ final class SentryRunLoopDelayTrackerTests: XCTestCase {
         wait(for: [expectation])
     }
 
+    func testWaitForDelay_whenPollTimesOutBeforeTrackingRestarts_shouldNotNotifyNewObserver() throws {
+        // -- Arrange --
+        let pollTimedOut = expectation(description: "Old poll timed out before snapshotting observers")
+        let resumePoll = DispatchSemaphore(value: 0)
+        defer { resumePoll.signal() }
+        let dateProvider = FirstPollDateProvider {
+            pollTimedOut.fulfill()
+            _ = resumePoll.wait(timeout: .now() + 5)
+        }
+        let sut = SentryDefaultRunLoopDelayTracker(
+            dependencies: MockDependencies(dateProvider: dateProvider),
+            createObserver: createObserver,
+            addObserver: addObserver,
+            removeObserver: removeObserver,
+            queue: queue)
+        let oldToken = sut.addObserver { _ in }
+        try XCTUnwrap(observationBlock)(testObserver, .afterWaiting)
+        wait(for: [pollTimedOut], timeout: 2)
+
+        // -- Act --
+        sut.removeObserver(token: oldToken)
+        let received = Invocations<SentryRunLoopDelay>()
+        let newToken = sut.addObserver { received.record($0) }
+        defer { sut.removeObserver(token: newToken) }
+        resumePoll.signal()
+        let drained = expectation(description: "Old poll finished")
+        queue.async { drained.fulfill() }
+        wait(for: [drained], timeout: 2)
+
+        // -- Assert --
+        XCTAssertTrue(received.isEmpty)
+    }
+
     func testHangTrackerDeallocates() {
         let mockDependencies = MockDependencies()
         mockDependencies.mockDateProvider.setSystemUptime(0)
@@ -788,12 +821,34 @@ private class RunLoopDeinitSentinel {
 
 private class MockDependencies: SentryRunLoopDelayTrackerDependencies {
     let mockDateProvider = TestCurrentDateProvider()
+    let dateProvider: any SentryCurrentDateProvider
 
-    var dateProvider: any SentryCurrentDateProvider {
-        mockDateProvider
+    init(dateProvider: (any SentryCurrentDateProvider)? = nil) {
+        self.dateProvider = dateProvider ?? mockDateProvider
     }
 
     func application() -> (any SentryApplication)? { nil }
+}
+
+/// Pauses the first polling queue uptime read, after the semaphore wait returns.
+private final class FirstPollDateProvider: NSObject, SentryCurrentDateProvider {
+    private let onFirstPoll: SentryOnce<Void>
+    private let base = TestCurrentDateProvider()
+
+    init(onFirstPoll: @escaping () -> Void) {
+        self.onFirstPoll = SentryOnce(onFirstPoll)
+    }
+
+    func date() -> Date { base.date() }
+    func timezoneOffset() -> Int { base.timezoneOffset() }
+    func systemTime() -> UInt64 { base.systemTime() }
+    func getAbsoluteTime() -> UInt64 { base.getAbsoluteTime() }
+
+    func systemUptime() -> TimeInterval {
+        if Thread.isMainThread { return 0 }
+        onFirstPoll()
+        return 1
+    }
 }
 
 private struct TestRunLoopObserver: SentryRunLoopObserver { }
