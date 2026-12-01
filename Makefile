@@ -1308,6 +1308,7 @@ format:
 # --others --exclude-standard keeps new, not yet staged files; the -f check drops deleted files.
 # Symlinks are skipped: clang-format -i would replace them with regular files, and their targets
 # are formatted through their own paths.
+# The file filter is POSIX sh, not bash, because make runs recipes with /bin/sh, which is dash on Linux.
 # The exclude pathspecs also skip dependency and build output folders that .gitignore misses.
 CLANG_FORMAT_EXCLUDES := ':(exclude,glob)**/libs/**' ':(exclude,glob)**/Pods/**' \
 	':(exclude,glob)**/*.xcarchive/**' ':(exclude,glob)**/*.build/**' ':(exclude,glob)**/*Build/**'
@@ -1315,7 +1316,7 @@ format-clang:
 	@echo "[MAKE] $@: Formatting Objective-C, C, and C++ files with clang-format"
 	@git ls-files -z --cached --others --exclude-standard -- '*.h' '*.hpp' '*.c' '*.cpp' '*.m' '*.mm' \
 		$(CLANG_FORMAT_EXCLUDES) \
-		| while IFS= read -r -d '' file; do [ -f "$$file" ] && [ ! -L "$$file" ] && printf '%s\0' "$$file"; done \
+		| xargs -0 sh -c 'for file do if [ -f "$$file" ] && [ ! -L "$$file" ]; then printf "%s\000" "$$file"; fi; done' sh \
 		| xargs -0 -P $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8) -n 32 clang-format -i -style=file
 
 ## Format staged Objective-C, C, and C++ files
