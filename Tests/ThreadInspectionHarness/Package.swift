@@ -16,15 +16,18 @@ if let kscrashPath = ProcessInfo.processInfo.environment["KSCRASH_PATH"] {
 
 let package = Package(
     name: "ThreadInspectionHarness",
-    platforms: [.macOS(.v10_15)],
+    platforms: [.macOS(.v12)],
     products: [
         .executable(name: "ThreadSnapshotBenchmark", targets: ["ThreadSnapshotBenchmark"])
     ],
-    dependencies: [kscrashDependency],
+    dependencies: [kscrashDependency, .package(name: "sentry-cocoa", path: "../..")],
     targets: [
         .target(
             name: "ThreadSnapshot",
-            dependencies: [.product(name: "RecordingCore", package: "KSCrash")]
+            dependencies: [
+                .product(name: "RecordingCore", package: "KSCrash"),
+                .product(name: "SentryNativeUtils", package: "sentry-cocoa")
+            ]
         ),
         .executableTarget(
             name: "ThreadSnapshotBenchmark",
@@ -32,7 +35,11 @@ let package = Package(
         ),
         .testTarget(
             name: "ThreadSnapshotTests",
-            dependencies: ["ThreadSnapshot", .product(name: "RecordingCore", package: "KSCrash")]
+            dependencies: [
+                "ThreadSnapshot",
+                .product(name: "RecordingCore", package: "KSCrash"),
+                .product(name: "SentryNativeUtils", package: "sentry-cocoa")
+            ]
         )
     ]
 )

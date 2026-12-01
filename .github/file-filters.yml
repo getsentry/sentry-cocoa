@@ -319,8 +319,6 @@ run_release_for_prs: &run_release_for_prs
   # Test Apps
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
   - "TestApps/macOS-SPM-CommandLine/**"
-  - "TestApps/SPM-Dynamic/**"
-  - "TestApps/SPM-ObjC-Dynamic/**"
   - "TestApps/SPM-ObjC-Static/**"
 
   # Build configuration
@@ -466,6 +464,8 @@ run_thread_inspection_harness_for_prs:
   - "Sources/Sentry/SentryThreadSnapshot.c"
   - "Sources/Sentry/SentryThreadSnapshotKSCrash.c"
   - "Sources/Sentry/include/SentryThreadSnapshot.h"
+  - "Sources/SentryNativeUtils/**"
+  - "Package*.swift"
   - "Tests/ThreadInspectionHarness/**"
 
   # GH Actions

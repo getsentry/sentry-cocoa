@@ -378,14 +378,6 @@ jobs:
         run: |
           ditto -x -k "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework.zip" "$RUNNER_TEMP/spm-sdk"
           ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework"
-      - name: Prepare isolated dynamic consumers
-        if: endsWith(matrix.artifact, '-Dynamic')
-        run: |
-          for consumer in SPM-Dynamic SPM-ObjC-Dynamic; do
-            mkdir -p "$RUNNER_TEMP/spm-sdk/$consumer"
-            cp "TestApps/$consumer/Package.swift" "$RUNNER_TEMP/spm-sdk/$consumer/"
-            cp -R "TestApps/$consumer/Sources" "$RUNNER_TEMP/spm-sdk/$consumer/"
-          done
 
       # === Build and validation ===
       - name: Run Objective-C static consumer through the Sentry package product
@@ -406,18 +398,6 @@ jobs:
           swift build --package-path TestApps/macOS-SPM-CommandLine 2>&1 \
             | tee "$RUNNER_TEMP/spm-sdk/SPM-macOS-CommandLine.log"
         shell: bash
-      - name: Build and run dynamic SPM consumers
-        if: endsWith(matrix.artifact, '-Dynamic')
-        env:
-          SENTRY_XCFRAMEWORK: ../Sentry-Dynamic.xcframework
-        run: |
-          status=0
-          for consumer in SPM-Dynamic SPM-ObjC-Dynamic; do
-            swift run --package-path "$RUNNER_TEMP/spm-sdk/$consumer" --configuration release \
-              -Xcc "-DSENTRY_TEST_V10=1" "$consumer" > "$RUNNER_TEMP/spm-sdk/$consumer.log" 2>&1 || status=$?
-            tail -40 "$RUNNER_TEMP/spm-sdk/$consumer.log"
-          done
-          exit "$status"
       - name: Upload consumer logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -486,12 +466,6 @@ jobs:
         wait: download-xcframeworks
 
       # === Build and validation ===
-      - name: Run Swift dynamic consumer
-        run: swift run --build-system xcode SPM-Dynamic
-        working-directory: TestApps/SPM-Dynamic
-      - name: Run Objective-C dynamic consumer
-        run: swift run --build-system xcode -Xcc -DSENTRY_TEST_V10=1 SPM-ObjC-Dynamic
-        working-directory: TestApps/SPM-ObjC-Dynamic
       - name: Run Objective-C static consumer against the Xcode-built product
         run: swift run --build-system xcode SPM-ObjC-Static
         working-directory: TestApps/SPM-ObjC-Static

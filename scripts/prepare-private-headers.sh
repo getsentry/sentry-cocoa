@@ -16,7 +16,6 @@ PRIVATE_HEADERS=(
     SentryBreadcrumb+Private.h
     SentryCrashReportConverter.h
     SentryDateUtils.h
-    SentryFormatter.h
     SentryInternalSerializable.h
     SentryLogC.h
     SentryNSDataUtils.h

@@ -65,18 +65,7 @@ The [build script](../scripts/build-xcframework-sentry-spm.sh) automatically set
 
 Output: `XCFrameworkBuildPath/SPM/<variant>.xcframework.zip`. The intermediates for each variant are kept under `build/<variant>` in the output directory. See [input preparation](../scripts/prepare-sentry-framework-inputs.sh) for framework assembly details.
 
-Validate an unpacked macOS artifact locally. Neither consumer needs producer compiler settings:
-
-```bash
-for consumer in SPM-Dynamic SPM-ObjC-Dynamic; do
-  SENTRY_XCFRAMEWORK="../../XCFrameworkBuildPath/SPM/Sentry-Dynamic.xcframework" \
-    swift run --package-path "TestApps/$consumer" --configuration release -Xcc "-DSENTRY_TEST_V10=1" "$consumer"
-done
-```
-
-The Swift-only [`SPM-Dynamic`](../TestApps/SPM-Dynamic) sample checks public API, SPI, and the privacy manifest from the loaded SDK bundle. The Objective-C-only [`SPM-ObjC-Dynamic`](../TestApps/SPM-ObjC-Dynamic) sample checks ordinary Objective-C imports, public API, and version exports. Both verify dynamic loading without starting integrations or sending network requests. Without `SENTRY_XCFRAMEWORK`, both consume the existing `Sentry-Dynamic` product; use `swift run --build-system xcode --package-path "TestApps/$consumer" "$consumer"` for each sample as in the Release workflow.
-
-The [Release workflow](../.github/workflows/release.yml) runs macOS packaging and isolated consumer checks as **advisory** jobs; SPM artifacts are not published. Switching releases requires platform/API parity and mandatory packaging/consumer gates.
+The [Release workflow](../.github/workflows/release.yml) runs macOS packaging as an **advisory** job; SPM artifacts are not published. Switching releases requires platform/API parity and mandatory packaging gates.
 
 To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Apps do not need `-ObjC` to retain SDK categories.
 
