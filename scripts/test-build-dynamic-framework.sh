@@ -111,3 +111,24 @@ if [[ "$ios_metadata" != '[[1,2],["arm64"]]' || "$macos_metadata" != '[null,null
     log_error "Device metadata is $ios_metadata on iphoneos and $macos_metadata on macosx"
     exit 1
 fi
+
+xcode_build="$(xcodebuild -version | awk '/^Build version / {print $3}')"
+for sdk in iphoneos macosx; do
+    plist="$work/framework/Fixture/$sdk/Fixture.framework/Info.plist"
+    if [[ "$sdk" == macosx ]]; then plist="$framework/Resources/Info.plist"; fi
+    sdk_version="$(xcrun --sdk "$sdk" --show-sdk-version)"
+    sdk_build="$(xcrun --sdk "$sdk" --show-sdk-build-version)"
+    platform_version="$(xcrun --sdk "$sdk" --show-sdk-platform-version)"
+    if ! plutil -convert json -o - "$plist" | jq -e \
+        --arg sdk "$sdk" --arg sdk_name "$sdk$sdk_version" --arg sdk_build "$sdk_build" \
+        --arg platform_version "$platform_version" --arg xcode_build "$xcode_build" '
+        .DTPlatformName == $sdk and .DTPlatformVersion == $platform_version and
+        (.DTPlatformBuild | type == "string" and length > 0) and
+        .DTSDKName == $sdk_name and .DTSDKBuild == $sdk_build and
+        (.DTXcode | test("^[0-9]+$")) and .DTXcodeBuild == $xcode_build and
+        .DTCompiler == "com.apple.compilers.llvm.clang.1_0" and
+        (has("BuildMachineOSBuild") | not)' > /dev/null; then
+        log_error "Incorrect toolchain metadata in $plist"
+        exit 1
+    fi
+done
