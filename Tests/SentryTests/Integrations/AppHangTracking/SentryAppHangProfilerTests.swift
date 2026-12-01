@@ -353,6 +353,13 @@ final class SentryAppHangProfilerTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(fixture.results.first).get().nodes.map(\.sampleCount), [2])
         XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: existingDirectory.path).isEmpty)
         XCTAssertThrowsError(try store.readCollection(id: id))
+        let pending = try XCTUnwrap(store.pendingReports().first)
+        XCTAssertEqual(pending.id, episode.id)
+        XCTAssertNotNil(store.readDiagnostic(for: pending))
+        let relaunched = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id)
+        XCTAssertTrue(relaunched.pendingReports().isEmpty)
+        store.complete(pending)
+        XCTAssertTrue(store.pendingReports().isEmpty)
     }
 
     func testObserve_whenInitialRecordWriteFails_shouldRetryWithOriginalStartTime() throws {
@@ -394,8 +401,8 @@ final class SentryAppHangProfilerTests: XCTestCase {
         let onHandoff = Invocations<SentryAppHangRecord.State>()
         let profiler = SentryAppHangProfiler(interval: 0.25, maxDuration: 10, dependencies: fixture, queue: fixture.queue, persistence: persistence) { _, _ in
             do {
-                let data = try files.readData(fromPath: store.recordPath)
-                let record = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: data)
+                let record = try XCTUnwrap(store.pendingReports().first)
+                XCTAssertNotNil(store.readDiagnostic(for: record))
                 onHandoff.record(record.state)
             } catch {
                 XCTFail("Expected a persisted episode before handoff: \(error)")

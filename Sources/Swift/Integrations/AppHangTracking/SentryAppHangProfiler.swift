@@ -240,12 +240,25 @@ final class SentryAppHangProfiler {
                 onFinished(episode, .failure(.persistence(error)))
                 return
             }
+            if let persistence { Self.stageRecovery(episode, samples: samples, payload: payload, store: persistence.store) }
             onFinished(episode, payload.map { .success($0) } ?? .failure(.missingMainThread))
         }
         if let persistence {
             persistence.queue.dispatchAsync(complete)
         } else {
             complete()
+        }
+    }
+
+    private static func stageRecovery(_ episode: SentryAppHangEpisode, samples: RecordedSamples?, payload: SentryAppHangFlameGraph.Payload?, store: SentryAppHangStore) {
+        guard episode.outcome == .recovered else { return }
+        switch samples {
+        case .mapped:
+            store.stageRecovery(episodeID: episode.id)
+        case .memory:
+            if let payload { store.stageRecovery(episodeID: episode.id, memoryDiagnostic: payload) }
+        case nil:
+            break
         }
     }
 }
