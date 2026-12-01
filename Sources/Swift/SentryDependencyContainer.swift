@@ -198,12 +198,19 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     @objc public lazy var threadInspector: SentryThreadInspector = getLazyVar(\._threadInspector) {
         SentryThreadInspector(options: self.startOptions)
     }
+    /// Created with the container and not from the start options, because the SDK starts it with
+    /// the options of every start, and the coordinator can be created before the first one.
+    let eventSourceOrchestrator = SentryEventSourceOrchestrator()
     private var _eventSourceCoordinator: SentryEventSourceCoordinator?
     lazy var eventSourceCoordinator: SentryEventSourceCoordinator = getLazyVar(\._eventSourceCoordinator) {
         SentryEventSourceCoordinator(
             downstream: SentryHubEventSourceSink(dependencies: SentrySDKCurrentHubProvider()),
+            orchestrator: eventSourceOrchestrator,
             fatalRunRecordStore: fileManager.map { SentryFatalRunRecordStore(fileManager: $0, dateProvider: dateProvider) },
-            dateProvider: dateProvider
+            heldFatalReportStore: fileManager.map { SentryHeldFatalReportStore(fileManager: $0) },
+            dateProvider: dateProvider,
+            dispatchQueueWrapper: dispatchQueueWrapper,
+            notificationCenter: notificationCenterWrapper
         )
     }
     private var _crashHandlerEventSource: SentryCrashHandlerEventSource?

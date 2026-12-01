@@ -87,3 +87,26 @@ public final class SentryMetricKitOptions {
     }
     #endif // canImport(MetricKit) && !os(tvOS)
 }
+
+#if os(iOS) || os(macOS) || os(visionOS)
+extension Options {
+    /// The MetricKit diagnostics the SDK captures with these options.
+    ///
+    /// The one place that resolves them, so the MetricKit integration and whoever else depends
+    /// on what MetricKit reports, such as ``SentryEventSourceOrchestrator``, agree without asking
+    /// each other.
+    var enabledMetricKitDiagnostics: Set<SentryMetricKit.DiagnosticReport> {
+        let enabledDiagnosticReports = experimental.metrickit.enabledDiagnosticReports
+        #if SDK_V10
+        return enabledDiagnosticReports
+        #else
+        // Before v10 the integration is opt-in, and enableMetricKit keeps capturing the
+        // diagnostics it always captured unless the app chooses its own set.
+        guard enabledDiagnosticReports.isEmpty else {
+            return enabledDiagnosticReports
+        }
+        return enableMetricKit ? [.cpuException, .diskWriteException, .hang] : []
+        #endif // SDK_V10
+    }
+}
+#endif // os(iOS) || os(macOS) || os(visionOS)
