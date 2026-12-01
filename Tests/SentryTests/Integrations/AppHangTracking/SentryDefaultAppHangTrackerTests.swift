@@ -711,19 +711,47 @@ final class SentryAppHangObservationTests: XCTestCase {
 
 #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
 final class SentryHangTrackingV3IntegrationTests: XCTestCase {
-    private struct Dependencies: SentryHangTrackingV3IntegrationDependencies {
+    private struct Dependencies: SentryHangTrackingV3IntegrationDependencies, SentryAppHangProfilerDependencies {
         let delayTracker = MockSentryRunLoopDelayTracker()
         let appHangTracker: SentryAppHangTracker
         let notificationCenter = NotificationCenter()
         var notificationCenterWrapper: SentryNSNotificationCenterWrapper { notificationCenter }
         let dispatchQueueWrapper = SentryDispatchQueueWrapper()
         let extensionDetector = SentryExtensionDetector(infoPlistWrapper: SentryInfoPlistWrapper())
+        let threadInspector: SentryThreadInspector = TestThreadInspector(options: nil)
+        let debugImageProvider = SentryDebugImageProvider()
+        let dateProvider: SentryCurrentDateProvider = TestCurrentDateProvider()
+        let profilerQueue = TestSentryDispatchQueueWrapper()
 
         init() {
             appHangTracker = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
         }
 
         func application() -> SentryApplication? { nil }
+
+        func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
+            SentryAppHangProfiler(interval: interval, maxDuration: maxDuration, dependencies: self, queue: profilerQueue, onFinished: onFinished)
+        }
+    }
+
+    func testObserve_whenProfilingThresholdReached_shouldStartSamplingAtConfiguredInterval() throws {
+        // -- Arrange --
+        let dependencies = Dependencies()
+        let options = Options()
+        #if !SDK_V10
+        options.experimental.hangs.enableV3 = true
+        #endif
+        options.experimental.hangs.profilingThreshold = .milliseconds(500)
+        options.experimental.hangs.profilingSampleInterval = .milliseconds(125)
+        let integration = try XCTUnwrap(SentryHangTrackingV3Integration(with: options, dependencies: dependencies))
+        defer { integration.uninstall() }
+        dependencies.notificationCenter.post(name: Application.didBecomeActiveNotification, object: nil)
+
+        // -- Act and assert --
+        dependencies.delayTracker.simulateDelay(duration: 0.25, ongoing: true)
+        XCTAssertTrue(dependencies.profilerQueue.dispatchAfterWorkItemInvocations.isEmpty)
+        dependencies.delayTracker.simulateDelay(duration: 0.5, ongoing: true)
+        XCTAssertEqual(dependencies.profilerQueue.dispatchAfterWorkItemInvocations.first?.interval, 0.125)
     }
 
     func testTracking_whenDelayIsBelowExactReportingThreshold_shouldNotBecomeReportable() throws {
