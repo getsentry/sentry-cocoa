@@ -1,0 +1,17 @@
+@_spi(Private) import Sentry
+import _SentryPrivate
+import SentryTestUtilsObjC
+
+extension SentryClientInternal {
+    #if SWIFT_PACKAGE
+    public var options: Options {
+        get { requireTestBridgeValue(getOptions()) }
+        set { setOptions(newValue) }
+    }
+
+    @_spi(Private) public var fileManager: SentryFileManager {
+        get { requireTestBridgeValue(test_fileManager()) }
+        set { test_setFileManager(newValue) }
+    }
+    #endif
+}

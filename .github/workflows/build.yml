@@ -240,6 +240,9 @@ jobs:
         background: true
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
+      - name: Test dynamic framework relinking
+        if: matrix.sdk == 'macosx'
+        run: ./scripts/test-build-dynamic-framework.sh
       - name: Test static library architectures
         if: matrix.sdk == 'watchos'
         run: ./scripts/test-static-library-archive-architectures.sh --work-dir "$RUNNER_TEMP/static-library-archive-architectures"

@@ -26,8 +26,8 @@ kind = "build-release"
 
 [[kind]]
 paths = [
-  "Tests/**", "SentryTestUtils*/**", "test-server/**", "Sources/SentryDistributionTests/**",
-  "3rd-party-integrations/*/Tests/**", "Plans/**", "SentryTests-Info.plist",
+  "Tests/**", "Sources/SentryTestUtils*/**", "test-server/**", "Sources/SentryDistributionTests/**",
+  "3rd-party-integrations/*/Tests/**", "Plans/**",
 ]
 kind = "tests"
 
