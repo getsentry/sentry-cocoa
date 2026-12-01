@@ -119,6 +119,7 @@ Plain `swift test` uses SwiftPM's debug and ABI defaults. The opt-in [SwiftPM te
 - **Test compilation:** Local Xcode and Make/CI tests use `Debug`, which supplies `DEBUG`, testability, and unoptimized compilation while preserving manifest definitions.
 - **Target settings:** `SentryObjCCompat` and `SentryObjCCompatTests` use whole-module compilation. The SDK Swift target (`Sentry` with `SDK_V10=1`, otherwise `SentrySwift`) and `SentryObjCCompat` use library evolution and verify their textual interfaces.
 - **Diagnostics:** Sentry-owned targets use warnings-as-errors; dependencies retain their own settings. Avoid global `-Xswiftc -warnings-as-errors` or `-Xcc -Werror` overrides.
+- **Coverage counters:** Test-only atomic Clang/C++ and Swift profiling avoids lost increments during concurrent SDK work. External dependencies retain their own settings.
 
 Wrapper language features live in the manifests: `MemberImportVisibility` and approachable concurrency are enabled unconditionally, as both are available in the oldest supported Xcode (26, Swift 6.2). They apply to ordinary builds and tests, while the xcconfig remains test-only. See its comments for setting-specific rationale.
 
