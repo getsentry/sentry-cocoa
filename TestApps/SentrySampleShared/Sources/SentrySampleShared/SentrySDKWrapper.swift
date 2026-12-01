@@ -63,8 +63,13 @@ public struct SentrySDKWrapper {
             options.sampleRate = NSNumber(value: sampleRate)
         }
         options.attachAllThreads = SentrySDKOverrides.Events.attachAllThreads.boolValue
+        let shouldReportHangEvents = !isBenchmarking && !SentrySDKOverrides.AppHangs.disableTracking.boolValue
+        let dropHangEvents = !shouldReportHangEvents || args.contains("--io.sentry.app-hangs.drop-events")
         options.beforeSendWithHint = { event, hint in
             guard !SentrySDKOverrides.Events.rejectAll.boolValue else { return nil }
+            if dropHangEvents, event.exceptions?.contains(where: { $0.mechanism?.type == "AppHangV3" }) == true {
+                return nil
+            }
             Self.logHint(hint, callback: "beforeSendWithHint")
             return event
         }
@@ -164,7 +169,6 @@ public struct SentrySDKWrapper {
         options.attachViewHierarchy = !SentrySDKOverrides.ViewHierarchy.disableAttachment.boolValue
 #endif // !os(macOS) && !os(watchOS)
 
-        let shouldReportHangEvents = !isBenchmarking && !SentrySDKOverrides.AppHangs.disableTracking.boolValue
         // Benchmarks run the CPU for 15 seconds at full throttle, which can trigger ANRs.
         options.enableAppHangTracking = shouldReportHangEvents
         options.experimental.hangs.enableV3 = shouldReportHangEvents

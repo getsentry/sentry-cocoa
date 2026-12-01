@@ -46,12 +46,12 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(fatal.runId, oldRun.id)
-        XCTAssertEqual(fatal.state, .unresolved)
+        XCTAssertEqual(fatal.state, .fatal)
         XCTAssertEqual(fatal.startedAt, time.addingTimeInterval(-2))
         XCTAssertEqual(fatal.updatedAt, time)
         XCTAssertEqual(fatal.context.release, "example@1")
         XCTAssertEqual(fatal.context.scope, Data("{\"tags\":{\"origin\":\"old\"}}".utf8))
-        let data = try XCTUnwrap(relaunched.readPreviousDiagnostic(for: fatal))
+        let data = try XCTUnwrap(relaunched.readDiagnostic(for: fatal))
         let graph = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         let frames = try XCTUnwrap(graph["frames"] as? [[String: Any]])
         let nodes = try XCTUnwrap(graph["nodes"] as? [[String: Any]])
@@ -134,6 +134,31 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertNil(nextLaunch)
     }
 
+    func testPendingReports_whenAppExitsBeforeHandoff_shouldRetainTheClassifiedEpisodeUntilAccepted() throws {
+        // -- Arrange --
+        let original = makeStore(run: oldRun)
+        XCTAssertNotNil(record(.ongoing, in: original))
+        try writeCollection(in: original, id: episodeId, address: 0x1000)
+        fileManager.store(appState(run: oldRun))
+        fileManager.moveAppStateToPreviousAppState()
+        let fatal = try XCTUnwrap(makeStore(run: newRun).classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
+        let thirdRun = SentryCurrentRun()
+        let reopened = makeStore(run: thirdRun)
+        XCTAssertNil(reopened.classifyPreviousRun(currentAppState: appState(run: thirdRun), crashedLastLaunch: false))
+        let sink = TestEventSourceSink()
+        let reporter = SentryAppHangReporter(sink: sink, beforeSend: nil)
+
+        // -- Act and assert --
+        sink.isAvailable = false
+        reporter.capturePending(from: reopened) { true }
+        XCTAssertEqual(reopened.pendingReports().map(\.id), [fatal.id])
+        sink.isAvailable = true
+        reporter.capturePending(from: reopened) { true }
+        XCTAssertEqual(sink.submittedReports.first?.event.eventId, SentryId(uuid: fatal.id))
+        XCTAssertTrue(makeStore(run: SentryCurrentRun()).pendingReports().isEmpty)
+        XCTAssertTrue(reopened.collections.listCollectionIDs().isEmpty)
+    }
+
     func testFinalizeIfNeeded_whenHangIsFatal_shouldEndSessionAsAbnormalUnlessCrashWasRecorded() {
         for crashed in [false, true] {
             // -- Arrange --
@@ -148,7 +173,9 @@ final class SentryAppHangStoreTests: XCTestCase {
             let finalizer = PreviousRunSessionFinalizer(
                 crashedLastLaunch: crashed,
                 activeDurationSinceLastCrash: 0,
-                hangEvidence: .v3(fatalAt: fatal?.updatedAt),
+                hangEvidence: .v3(fatal: fatal.map { record in
+                    (timestamp: record.updatedAt, storeSession: { store.writeSession($0, for: record) })
+                }),
                 fileManager: fileManager,
                 dateProvider: TestCurrentDateProvider()
             )
@@ -162,12 +189,12 @@ final class SentryAppHangStoreTests: XCTestCase {
                 XCTAssertEqual(fileManager.readCrashedSession()?.status, .crashed)
             } else {
                 XCTAssertNil(fileManager.readCrashedSession())
-                XCTAssertEqual(fileManager.readAbnormalSession()?.status, .abnormal)
+                XCTAssertEqual(fatal.flatMap { store.readSession(for: $0) }?.status, .abnormal)
             }
         }
     }
 
-    func testReadPreviousDiagnostic_whenMappedTreeIsInvalid_shouldDropTheDiagnosticNotTheOutcome() throws {
+    func testReadDiagnostic_whenMappedTreeIsInvalid_shouldDropTheDiagnosticNotTheOutcome() throws {
         // -- Arrange --
         let store = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: store))
@@ -178,7 +205,7 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Act and assert --
         let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
-        XCTAssertNil(relaunched.readPreviousDiagnostic(for: fatal))
+        XCTAssertNil(relaunched.readDiagnostic(for: fatal))
     }
 
     func testUpdateObservation_whenSamplingAdvances_shouldPersistElapsedHangDuration() throws {
