@@ -7,6 +7,8 @@ extension SentryRelayWireFormat.Attachments {
     struct FlameGraph: Encodable {
         typealias FrameIndex = TypedIndex<SentryRelayWireFormat.Profiling.V2.Frame, Int>
 
+        static let maximumAttachmentBytes = 10 * 1_024 * 1_024
+
         /// Wire-format version used by consumers to interpret the payload.
         let version = "1"
         /// Default Sentry platform for the captured native Apple frames.

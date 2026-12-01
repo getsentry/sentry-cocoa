@@ -37,7 +37,8 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
         func getSut(
             customCurrentAppState: SentryAppState? = nil,
             activeCrashReporterState: SentryCrashReporterState? = nil,
-            isSimulatorBuild: Bool = false
+            isSimulatorBuild: Bool = false,
+            appHangStore: SentryAppHangStore? = nil
         ) -> SentryWatchdogTerminationLogic {
             let dependencies = SentryDependencyContainer.sharedInstance()
             dependencies.fileManager = fileManager
@@ -62,7 +63,8 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
                 options: options,
                 activeCrashReporterState: activeCrashReporterState ?? crashReporterState,
                 isSimulatorBuild: isSimulatorBuild,
-                appStateManager: appStateManager
+                appStateManager: appStateManager,
+                appHangStore: appHangStore
             )
         }
         
@@ -111,6 +113,56 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
         clearTestState()
     }
     
+    func testIsWatchdogTermination_whenHangEvidenceIsNotClassified_shouldNotConsumeIt() {
+        // -- Arrange --
+        let oldRun = SentryCurrentRun()
+        let newRun = SentryCurrentRun()
+        let previous = fixture.createAppState(runId: oldRun.id)
+        let current = fixture.createAppState(runId: newRun.id)
+        fixture.options.experimental.hangs.enableV3 = true
+        fixture.storePreviousAppState(previous)
+        let recording = SentryAppHangStore(fileManager: fixture.fileManager, runId: oldRun.id)
+        XCTAssertNotNil(recording.record(.init(duration: .seconds(1), isSamplingEligible: true, isReportingEligible: true, outcome: .ongoing),
+                                         observedAt: previous.systemBootTimestamp.addingTimeInterval(10)) {
+            .init(release: previous.releaseName, environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
+        })
+        let receiving = SentryAppHangStore(fileManager: fixture.fileManager, runId: newRun.id)
+        let sut = fixture.getSut(customCurrentAppState: current, appHangStore: receiving)
+
+        // -- Act and assert --
+        XCTAssertTrue(sut.isWatchdogTermination())
+        XCTAssertNotNil(receiving.classifyPreviousRun(currentAppState: current, crashedLastLaunch: false))
+        XCTAssertFalse(sut.isWatchdogTermination())
+    }
+
+    func testIsWatchdogTermination_whenV3EvidenceExists_shouldOnlySuppressTheSameFatalHang() {
+        let oldRun = SentryCurrentRun()
+        let newRun = SentryCurrentRun()
+        let previous = fixture.createAppState(runId: oldRun.id)
+        let current = fixture.createAppState(runId: newRun.id)
+        fixture.options.experimental.hangs.enableV3 = true
+        previous.isANROngoing = true
+        fixture.storePreviousAppState(previous)
+
+        for (outcome, matchingRun, crashed, expected) in [(SentryAppHangEpisode.Outcome.ongoing, true, false, false),
+                                                          (.ongoing, false, false, true), (.recovered, true, false, true),
+                                                          (.interrupted, true, false, true), (.ongoing, true, true, false)] {
+            // -- Arrange --
+            let recording = SentryAppHangStore(fileManager: fixture.fileManager, runId: matchingRun ? oldRun.id : SentryCurrentRun().id)
+            XCTAssertNotNil(recording.record(.init(duration: .seconds(1), isSamplingEligible: true, isReportingEligible: true, outcome: outcome),
+                                             observedAt: previous.systemBootTimestamp.addingTimeInterval(10)) {
+                .init(release: previous.releaseName, environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
+            })
+            fixture.crashReporterState.internalCrashedLastLaunch = crashed
+            let receiving = SentryAppHangStore(fileManager: fixture.fileManager, runId: newRun.id)
+            receiving.classifyPreviousRun(currentAppState: current, crashedLastLaunch: crashed)
+            let sut = fixture.getSut(customCurrentAppState: current, appHangStore: receiving)
+
+            // -- Act and assert --
+            XCTAssertEqual(sut.isWatchdogTermination(), expected, "\(outcome), matching run: \(matchingRun), crashed: \(crashed)")
+        }
+    }
+
     // MARK: - Watchdog Termination Tracking Disabled
     
     func testIsWatchdogTermination_whenTrackingDisabled_shouldReturnFalse() {

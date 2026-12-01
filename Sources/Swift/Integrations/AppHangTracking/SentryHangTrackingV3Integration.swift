@@ -1,13 +1,14 @@
 internal import _SentryPrivate
 import Foundation
 
-typealias SentryHangTrackingV3IntegrationDependencies = AppHangTrackerProvider & ApplicationProvider & ExtensionDetectorProvider & NotificationCenterProvider & DispatchQueueWrapperProvider & AppHangProfilerBuilder
+typealias SentryHangTrackingV3IntegrationDependencies = AppHangTrackerProvider & ApplicationProvider & ExtensionDetectorProvider & NotificationCenterProvider & DispatchQueueWrapperProvider & AppHangProfilerBuilder & AppStateManagerProvider
 
 /// Observes main run-loop delays while the app is active. The SDK installs and uninstalls this integration on the main thread.
 final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3IntegrationDependencies>: NSObject, SwiftIntegration {
     static var name: String { "SentryHangTrackingV3Integration" }
 
     private let appHangTracker: SentryAppHangTracker
+    private let appStateManager: SentryAppStateManager
     private let notificationCenter: SentryNSNotificationCenterWrapper
     private let dispatchQueueWrapper: SentryDispatchQueueWrapper
     private let profilingThreshold: SentryDuration
@@ -26,6 +27,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         }
 
         appHangTracker = dependencies.appHangTracker
+        appStateManager = dependencies.appStateManager
         notificationCenter = dependencies.notificationCenterWrapper
         dispatchQueueWrapper = dependencies.dispatchQueueWrapper
         profilingThreshold = options.experimental.hangs.profilingThreshold
@@ -39,9 +41,9 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         notificationCenter.addObserver(self, selector: #selector(didBecomeActive), name: Application.didBecomeActiveNotification, object: nil)
         notificationCenter.addObserver(self, selector: #selector(willResignActive), name: Application.willResignActiveNotification, object: nil)
         notificationCenter.addObserver(self, selector: #selector(willResignActive), name: Application.willTerminateNotification, object: nil)
-        if dependencies.application()?.mainThread_isActive == true {
-            startObserving()
-        }
+        let isActive = dependencies.application()?.mainThread_isActive == true
+        appStateManager.start(isActive: isActive)
+        if isActive { startObserving() }
         #endif
     }
 
@@ -50,6 +52,11 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         isInstalled = false
         notificationCenter.removeObserver(self, name: nil, object: nil)
         stopObserving()
+        #if os(macOS) && !SENTRY_NO_UI_FRAMEWORK
+        appStateManager.stop(withForce: true)
+        #elseif (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        appStateManager.stop()
+        #endif
     }
 
     deinit {

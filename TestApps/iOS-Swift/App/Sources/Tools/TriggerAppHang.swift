@@ -23,7 +23,14 @@ func triggerNonFullyBlockingAppHang() {
 /// Blocks the main thread for the selected V3 sample scenario.
 func triggerFullyBlockingAppHangThreadSleeping() {
     let arguments = ProcessInfo.processInfo.arguments
-    if arguments.contains("--io.sentry.app-hangs.sample-only") {
+    if arguments.contains("--io.sentry.app-hangs.terminate") {
+        // Terminate while active without creating an independent crash report. The next launch
+        // can then exercise inference rather than the ordinary crash-reporting path.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 3) {
+            kill(getpid(), SIGKILL)
+        }
+        Thread.sleep(forTimeInterval: 12)
+    } else if arguments.contains("--io.sentry.app-hangs.sample-only") {
         Thread.sleep(forTimeInterval: 0.5)
     } else if arguments.contains("--io.sentry.app-hangs.sampling-limit") {
         Thread.sleep(forTimeInterval: 12)
