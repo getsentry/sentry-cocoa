@@ -64,8 +64,6 @@ The [build script](../scripts/build-xcframework-variant-spm.sh) automatically se
 
 Output: `XCFrameworkBuildPath/SPM/<variant>.xcframework.zip`. The intermediates for each variant are kept under `build/<variant>` in the output directory. See [input preparation](../scripts/prepare-sentry-framework-inputs.sh) for framework assembly details.
 
-The [relinker](../scripts/build-dynamic-framework.sh) follows the link inputs of the Xcode project, so each slice has the same dylib and rpath load commands as the Xcode-built framework. It names only `CoreData` and, on iOS, Mac Catalyst, macOS and tvOS, `SystemConfiguration`, as Xcode does, plus `Foundation` first so that `NSURL*` symbols do not add a direct `CFNetwork` load command. Autolinking adds the other system frameworks, and the relinker never forces them weak. Do not add UI frameworks to that list: it would link them into no-UI variants.
-
 Validate an unpacked macOS artifact locally. Neither consumer needs producer compiler settings:
 
 ```bash
