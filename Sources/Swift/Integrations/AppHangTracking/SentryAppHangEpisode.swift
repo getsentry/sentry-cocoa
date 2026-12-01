@@ -12,6 +12,8 @@ struct SentryAppHangEpisode {
         case interrupted
     }
 
+    let id: UUID
+
     /// The observed elapsed time of the delay. On interruption, this is the last
     /// measured duration, not an estimate of how long the hang ultimately lasted.
     let duration: SentryDuration
@@ -27,4 +29,12 @@ struct SentryAppHangEpisode {
     let isReportingEligible: Bool
 
     let outcome: Outcome
+
+    init(id: UUID = UUID(), duration: SentryDuration, isSamplingEligible: Bool, isReportingEligible: Bool, outcome: Outcome) {
+        self.id = id
+        self.duration = duration
+        self.isSamplingEligible = isSamplingEligible
+        self.isReportingEligible = isReportingEligible
+        self.outcome = outcome
+    }
 }

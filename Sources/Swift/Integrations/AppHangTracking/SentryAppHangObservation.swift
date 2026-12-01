@@ -36,18 +36,20 @@ struct SentryAppHangObservation {
         let duration = SentryDuration.seconds(delay.duration)
         let isSamplingEligible = previous?.isSamplingEligible == true || (delay.isOngoing && duration >= profilingThreshold)
         let isReportingEligible = previous?.isReportingEligible == true || duration >= reportingThreshold
+        let isEligible = isSamplingEligible || isReportingEligible
+        guard previous != nil || isEligible else {
+            // Remember below-threshold delays because recovery may be the first time they qualify for reporting.
+            state = delay.isOngoing ? .ongoing(nil) : .idle
+            return nil
+        }
         let episode = SentryAppHangEpisode(
+            id: previous?.id ?? UUID(),
             duration: duration,
             isSamplingEligible: isSamplingEligible,
             isReportingEligible: isReportingEligible,
             outcome: delay.isOngoing ? .ongoing : .recovered
         )
-        let isEligible = isSamplingEligible || isReportingEligible
-        let ongoingEpisode = isEligible ? episode : nil
-        // Remember below-threshold delays because recovery may be the first time they qualify for reporting.
-        state = delay.isOngoing ? .ongoing(ongoingEpisode) : .idle
-
-        guard previous != nil || isEligible else { return nil }
+        state = delay.isOngoing ? .ongoing(episode) : .idle
 
         // Skip redundant polls, but deliver recovery so observers can finish an episode even if eligibility is unchanged.
         let samplingEligibilityChanged = previous?.isSamplingEligible != isSamplingEligible
@@ -61,6 +63,7 @@ struct SentryAppHangObservation {
         defer { state = .interrupted }
         guard case .ongoing(let previous?) = state else { return nil }
         return SentryAppHangEpisode(
+            id: previous.id,
             duration: previous.duration,
             isSamplingEligible: previous.isSamplingEligible,
             isReportingEligible: previous.isReportingEligible,
