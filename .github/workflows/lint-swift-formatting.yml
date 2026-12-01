@@ -59,9 +59,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install SwiftLint
-        # Installs the version in scripts/.swiftlint-version with SourceKit from the runner's Swift toolchain.
-        run: ./scripts/ci-install-swiftlint-linux.sh --install-dir "$RUNNER_TEMP/swiftlint"
+      - name: Set up SwiftLint
+        uses: ./.github/actions/setup-swiftlint-linux
 
       - name: Run SwiftLint
         run: make format-swift-all
