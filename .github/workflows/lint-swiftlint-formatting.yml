@@ -53,12 +53,13 @@ jobs:
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_lint_swiftlint_for_prs == 'true'
     needs: files-changed
     name: Lint
-    runs-on: macos-26
+    # SwiftLint doesn't need Xcode, so this runs on Linux and leaves macOS runners to builds and tests.
+    # The SwiftLint Linux release links libxml2.so.2, which Ubuntu 26.04 (ubuntu-latest) no longer ships.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install tooling
-        run: make init-ci-format
-      - run: swiftlint --version
+      - name: Set up SwiftLint
+        uses: ./.github/actions/setup-swiftlint-linux
       - name: Run SwiftLint
         run: swiftlint --strict
       - name: Run CI Diagnostics
