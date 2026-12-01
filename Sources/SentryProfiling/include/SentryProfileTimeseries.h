@@ -1,25 +1,8 @@
-#import "SentryProfilingConditionals.h"
-
-#if SENTRY_TARGET_PROFILING_SUPPORTED
-
-#    import "SentryDefines.h"
-#    import <Foundation/Foundation.h>
-
-#    if SENTRY_HAS_UIKIT
-#        import "SentryProfilerDefines.h"
-#    endif // SENTRY_HAS_UIKIT
-
-@class SentryTransaction;
+#import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-#    if defined(__cplusplus)
-extern "C" {
-#    endif
-
 typedef NSArray<NSDictionary<NSString *, NSNumber *> *> SentryFrameInfoTimeSeries;
-
-#    if SENTRY_HAS_UIKIT
 
 /**
  * Convert the data structure that records timestamps for GPU frame render info from
@@ -32,20 +15,8 @@ typedef NSArray<NSDictionary<NSString *, NSNumber *> *> SentryFrameInfoTimeSerie
  * recorded again unless the system changes it. In these cases, use the most recently recorded data
  * for it.
  */
-SENTRY_EXTERN NSArray<SentrySerializedMetricEntry *> *sentry_sliceTraceProfileGPUData(
+FOUNDATION_EXPORT NSArray<NSDictionary<NSString *, id> *> *sentry_sliceTraceProfileGPUData(
     SentryFrameInfoTimeSeries *frameInfo, uint64_t startSystemTime, uint64_t endSystemTime,
     BOOL useMostRecentRecording);
 
-SENTRY_EXTERN NSArray<NSDictionary<NSString *, NSNumber *> *> *sentry_sliceContinuousProfileGPUData(
-    SentryFrameInfoTimeSeries *frameInfo, NSTimeInterval start, NSTimeInterval end,
-    BOOL useMostRecentFrameRate);
-
-#    endif // SENTRY_HAS_UIKIT
-
-#    if defined(__cplusplus)
-}
-#    endif
-
 NS_ASSUME_NONNULL_END
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED
