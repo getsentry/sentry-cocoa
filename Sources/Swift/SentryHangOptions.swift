@@ -26,9 +26,9 @@ import Foundation
 ///     ]
 /// ]
 /// ```
-/// The nested dictionary also accepts `enableV3` in v9 only. Callbacks are configured through each
-/// hybrid SDK's callback mechanism, not serialized in this dictionary. Non-finite timing values
-/// in the dictionary emit a warning and are ignored, preserving the configured values or defaults.
+/// The nested dictionary also accepts `enableV3` in v9 only. A hybrid bridge can inject a native
+/// `beforeSendHang` block at the top level, outside the nested `hangs` dictionary. Non-finite
+/// timing values emit a warning and are ignored, preserving the configured values or defaults.
 public final class SentryHangOptions {
     /// Selects V3 exclusively instead of V1/V2, regardless of `enableAppHangTracking`.
     ///
@@ -88,8 +88,8 @@ public final class SentryHangOptions {
     /// the global `beforeSend` pipeline, or `nil` to drop the report without disabling detection or
     /// outcome tracking. Defaults to `nil`, retaining reports for global filtering.
     ///
-    /// Hybrid SDKs expose this callback through their existing callback mechanism, not the options
-    /// dictionary. Objective-C consumers use the equivalent block on `SentryObjCHangOptions`.
+    /// Hybrid bridges can supply a native `beforeSendHang` block in the top-level options dictionary.
+    /// Objective-C consumers use the equivalent block on `SentryObjCHangOptions`.
     public var beforeSendHang: ((Event, Hint) -> Event?)?
 
     /// Creates hang tracking options with default values.
