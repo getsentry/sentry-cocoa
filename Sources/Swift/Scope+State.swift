@@ -190,10 +190,6 @@ extension Scope {
         deleteBreadcrumbs()
         synchronized(tagDictionary) { tagDictionary.removeAllObjects() }
         synchronized(extraDictionary) { extraDictionary.removeAllObjects() }
-        synchronized(contextDictionary) {
-            contextDictionary.removeAllObjects()
-            featureFlagBuffer.removeAll()
-        }
         synchronized(fingerprintArray) { fingerprintArray.removeAllObjects() }
         deleteAttachments()
         synchronized(spanLock) { spanStorage = nil }
@@ -208,6 +204,11 @@ extension Scope {
         environmentString = nil
         levelEnum = .none
 
+        synchronized(contextDictionary) {
+            contextDictionary.removeAllObjects()
+            featureFlagBuffer.removeAll()
+        }
+        // A context update can race with this notification, but observers may perform synchronous file I/O.
         notifyObservers { $0.clear() }
     }
 

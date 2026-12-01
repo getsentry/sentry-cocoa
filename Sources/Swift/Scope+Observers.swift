@@ -32,7 +32,7 @@ extension Scope {
         }
         synchronized(contextDictionary) {
             featureFlagBuffer.add(name: name, result: result)
-            updateFeatureFlagsContextLocked()
+            updateFeatureFlagsContextLocked(onlyIfChanged: true)
         }
         activeSpan?.addFeatureFlagInternal(name: name, result: result)
     }
