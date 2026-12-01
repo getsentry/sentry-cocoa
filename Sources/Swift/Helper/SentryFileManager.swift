@@ -115,7 +115,6 @@ internal import _SentryPrivate
         helper.deleteCrashedSession()
     }
 
-    #if !SDK_V10
     @objc public func storeAbnormalSession(_ session: SentrySession) {
         helper.storeAbnormalSessionData(SentrySerializationSwift.data(withJSONObject: session.serializeForPersistence()))
     }
@@ -127,7 +126,6 @@ internal import _SentryPrivate
     @objc public func deleteAbnormalSession() {
         helper.deleteAbnormalSession()
     }
-    #endif // !SDK_V10
     
     @objc public func storeTimestampLast(inForeground timestamp: Date) {
         helper.storeTimestampLast(inForeground: timestamp)

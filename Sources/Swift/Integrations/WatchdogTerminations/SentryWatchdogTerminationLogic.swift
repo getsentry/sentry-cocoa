@@ -10,6 +10,7 @@ public final class SentryWatchdogTerminationLogic: NSObject {
     private let activeCrashReporterState: SentryCrashReporterState
     private let isSimulatorBuild: Bool
     private let appStateManager: SentryAppStateManager
+    private let appHangStore: SentryAppHangStore?
 
 #if !SDK_V10
     @objc public convenience init(
@@ -30,12 +31,14 @@ public final class SentryWatchdogTerminationLogic: NSObject {
         options: Options,
         activeCrashReporterState: SentryCrashReporterState,
         isSimulatorBuild: Bool,
-        appStateManager: SentryAppStateManager
+        appStateManager: SentryAppStateManager,
+        appHangStore: SentryAppHangStore? = nil
     ) {
         self.options = options
         self.activeCrashReporterState = activeCrashReporterState
         self.isSimulatorBuild = isSimulatorBuild
         self.appStateManager = appStateManager
+        self.appHangStore = appHangStore
         super.init()
     }
 
@@ -48,20 +51,11 @@ public final class SentryWatchdogTerminationLogic: NSObject {
     /// run ID of this app state, so the ID is the one the decision was based on.
     // swiftlint:disable:next cyclomatic_complexity
     func terminatedRunAppState() -> SentryAppState? {
-        guard options.enableWatchdogTerminationTracking else {
+        guard options.enableWatchdogTerminationTracking, !isSimulatorBuild,
+              let previousAppState = appStateManager.loadPreviousAppState() else {
             return nil
         }
-
-        guard let previousAppState = appStateManager.loadPreviousAppState() else {
-            // If there is no previous app state, we can't do anything.
-            return nil
-        }
-
         let currentAppState = appStateManager.buildCurrentAppState()
-
-        if isSimulatorBuild {
-            return nil
-        }
 
         // If the release name is different we assume it's an upgrade
         if let currentRelease = currentAppState.releaseName,
@@ -128,6 +122,10 @@ public final class SentryWatchdogTerminationLogic: NSObject {
         // When calling SentrySDK.start twice we would wrongly report a Watchdog Termination. We can
         // only report a Watchdog Termination when the SDK is started the first time.
         if SentrySDKInternal.startInvocations != 1 {
+            return nil
+        }
+
+        if let fatalHang = appHangStore?.previousFatalHang, fatalHang.runId == previousAppState.runId {
             return nil
         }
 

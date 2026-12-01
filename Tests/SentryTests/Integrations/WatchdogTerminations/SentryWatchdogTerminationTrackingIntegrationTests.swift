@@ -668,7 +668,7 @@ private class MockRunLoopDelayTracker: SentryRunLoopDelayTracker {
 
 /// Mock dependencies that use a controllable MockRunLoopDelayTracker wrapped in a real
 /// SentryDefaultAppHangTracker, so per-observer threshold logic is exercised.
-typealias ControllableDelayTrackerMockDependenciesProtocol = SentryHangTrackingV3IntegrationDependencies & AppStateManagerProvider & ANRTrackerBuilder & ProcessInfoProvider & WatchdogTerminationTrackerBuilder & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
+typealias ControllableDelayTrackerMockDependenciesProtocol = SentryHangTrackingV3IntegrationDependencies & ANRTrackerBuilder & ProcessInfoProvider & WatchdogTerminationTrackerBuilder & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
 private class MockDependenciesWithControllableDelayTracker: ControllableDelayTrackerMockDependenciesProtocol {
 
     let notificationCenterWrapper: SentryNSNotificationCenterWrapper = NotificationCenter()

@@ -74,11 +74,9 @@ SENTRY_NO_INIT
 - (NSData *_Nullable)readCrashedSession;
 - (void)deleteCrashedSession;
 
-#if !SDK_V10
 - (void)storeAbnormalSessionData:(nullable NSData *)data;
 - (NSData *_Nullable)readAbnormalSession;
 - (void)deleteAbnormalSession;
-#endif // !SDK_V10
 
 #pragma mark - LastInForeground
 - (void)storeTimestampLastInForeground:(NSDate *)timestamp;
