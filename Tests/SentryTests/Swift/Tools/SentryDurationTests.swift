@@ -1,7 +1,7 @@
 #if SWIFT_PACKAGE && !SDK_V10
-@testable import SentrySwift
+@_spi(Private) @testable import SentrySwift
 #else
-@testable import Sentry
+@_spi(Private) @testable import Sentry
 #endif
 import XCTest
 
@@ -149,6 +149,88 @@ final class SentryDurationTests: XCTestCase {
             XCTAssertEqual(duration.components.seconds, seconds)
             XCTAssertEqual(duration.components.attoseconds, 0)
         }
+    }
+
+    func testFactories_whenFloatingPointStraddlesStorageLimit_shouldRejectOnlyOverflow() {
+        // -- Arrange --
+        // For both scales the division rounds up to the first Double outside the storage range.
+        let cases: [(firstOverflow: Double, make: (Double) -> SentryDuration)] = [
+            (0x1p127 / 1e18, SentryDuration.seconds),
+            (0x1p127 / 1e15, SentryDuration.milliseconds)
+        ]
+        let zero = SentryDuration.seconds(0)
+
+        for (firstOverflow, make) in cases {
+            // -- Act and Assert --
+            XCTAssertGreaterThan(make(firstOverflow.nextDown), zero)
+            XCTAssertLessThan(make(-firstOverflow.nextDown), zero)
+            XCTAssertEqual(make(firstOverflow), zero)
+            XCTAssertEqual(make(-firstOverflow), zero)
+        }
+    }
+
+    #if compiler(>=6.0)
+    func testFactories_whenWideIntegersStraddleStorageLimit_shouldPreserveRepresentableValues() throws {
+        guard #available(iOS 18, macOS 15, tvOS 18, watchOS 11, visionOS 2, *) else {
+            throw XCTSkip("128-bit integers are unavailable")
+        }
+        // -- Arrange --
+        let cases: [(lastWholeUnit: Int128, make: (Int128) -> SentryDuration)] = [
+            (Int128.max / 1_000_000_000_000_000_000, SentryDuration.seconds),
+            (Int128.max / 1_000_000_000_000_000, SentryDuration.milliseconds)
+        ]
+        let zero = SentryDuration.seconds(0)
+
+        for (lastWholeUnit, make) in cases {
+            // -- Act and Assert --
+            XCTAssertGreaterThan(make(lastWholeUnit), make(lastWholeUnit - 1))
+            XCTAssertLessThan(make(-lastWholeUnit), make(-(lastWholeUnit - 1)))
+            XCTAssertEqual(make(lastWholeUnit + 1), zero)
+            XCTAssertEqual(make(-lastWholeUnit - 1), zero)
+        }
+    }
+
+    func testFactories_whenWideIntegerScalingOverflows_shouldReturnZeroWithoutTrapping() throws {
+        guard #available(iOS 18, macOS 15, tvOS 18, watchOS 11, visionOS 2, *) else {
+            throw XCTSkip("128-bit integers are unavailable")
+        }
+        // -- Arrange --
+        let zero = SentryDuration.seconds(0)
+
+        // -- Act and Assert --
+        XCTAssertEqual(SentryDuration.seconds(UInt128.max), zero)
+        XCTAssertEqual(SentryDuration.milliseconds(UInt128.max), zero)
+        XCTAssertEqual(SentryDuration.seconds(Int128.min), zero)
+        XCTAssertEqual(SentryDuration.milliseconds(Int128.min), zero)
+    }
+    #endif
+
+    func testConversions_whenReturningZeroForInvalidValues_shouldEmitWarnings() {
+        // -- Arrange --
+        let oldDebug = SentrySDKLog.isDebug
+        let oldLevel = SentrySDKLog.diagnosticLevel
+        let oldOutput = SentrySDKLog.getLogOutput()
+        defer {
+            SentrySDKLog._configure(oldDebug, diagnosticLevel: oldLevel)
+            SentrySDKLog.setOutput(oldOutput)
+        }
+        let logOutput = TestLogOutput(logsToConsole: false, thread: Thread.current)
+        SentrySDKLog.setLogOutput(logOutput)
+        SentrySDKLog._configure(true, diagnosticLevel: .warning)
+
+        // -- Act --
+        let invalid = SentryDuration.seconds(.infinity)
+        let overflow = SentryDuration.seconds(1e24)
+        let components = [SentryDuration.seconds(UInt64.max).components, SentryDuration.seconds(-1e20).components]
+
+        // -- Assert --
+        XCTAssertEqual(invalid, .seconds(0))
+        XCTAssertEqual(overflow, .seconds(0))
+        XCTAssertEqual(components.map(\.seconds), [0, 0])
+        XCTAssertEqual(components.map(\.attoseconds), [0, 0])
+        let warnings = logOutput.loggedMessages.filter { $0.contains("[warning]") }
+        XCTAssertEqual(warnings.filter { $0.contains("exceeds the signed 128-bit attosecond range") }.count, 2)
+        XCTAssertEqual(warnings.filter { $0.contains("components exceed the Int64 seconds range") }.count, 2)
     }
 
     func testFactories_whenNonFiniteOrOverflowing_shouldReturnZeroWithoutTrapping() {
