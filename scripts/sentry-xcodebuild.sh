@@ -1,9 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # Disable SC1091 because it won't work with pre-commit
 # shellcheck source=./scripts/ci-utils.sh disable=SC1091
-source "$(cd "$(dirname "$0")" && pwd)/ci-utils.sh"
+source "$SCRIPT_DIR/ci-utils.sh"
 
 # This is a helper script for GitHub Actions Matrix.
 # If we would specify the destinations in the GitHub Actions
@@ -265,7 +266,9 @@ run_build() {
     # Workspace arm64e support also affects SwiftPM dependencies. Simulator
     # compiler runtimes may not have arm64e slices. Override package targets
     # too, without changing device architectures or inherited linker flags.
-    # Standalone package tests need no override; symbolic ARCHS drops their coverage metadata.
+    # Standalone package tests need no override. A symbolic ARCHS on the command line
+    # makes build-for-testing export no CodeCoverageBuildableInfos, so simulator
+    # reports would be empty.
     if [[ "$DESTINATION" == *Simulator* && ( "$TEST_SCHEME" != SentrySPM || "$RUN_BUILD_FOR_TESTING" != true ) ]]; then
         architecture_args=("ARCHS=\$(ARCHS_STANDARD)")
     fi
@@ -313,9 +316,9 @@ if [ $RUN_BUILD == true ]; then
     run_build raw-build-output.log "${BUILD_ARGS[@]}" build
 fi
 
-# Package tests need explicit metadata so Xcode's native reports include transitive
-# SDK sources and executable headers. Export all scheme plans when building so a
-# later test-without-building can select Flaky/TestServer without rebuilding.
+# Package tests run exported metadata whose coverage filters include module headers.
+# Export all scheme plans when building so a later test-without-building can
+# select Flaky/TestServer without rebuilding.
 PACKAGE_TESTS=false
 if [[ "$TEST_SCHEME" == SentrySPM && "$COMMAND" != build ]]; then
     PACKAGE_TESTS=true
@@ -384,33 +387,15 @@ if [ $RUN_TEST_WITHOUT_BUILDING == true ]; then
     fi
 
     if [ "$PACKAGE_TESTS" = true ]; then
-        # Drop the incomplete source filter so Xcode uses the binaries' coverage maps.
-        # Keep a sibling copy to preserve the original and __TESTROOT__.
-        PACKAGE_XCTESTRUN=$(python3 - "$DERIVED_DATA_PATH" "$CONFIGURATION" "$PLATFORM" "$TEST_PLAN" <<'PY'
-from pathlib import Path
-import plistlib
-import sys
-
-derived, configuration, platform, plan = sys.argv[1:]
-sdk = {"macOS": "macosx", "Catalyst": "macosx", "iOS": "iphonesimulator",
-       "tvOS": "appletvsimulator", "watchOS": "watchsimulator", "visionOS": "xrsimulator"}[platform]
-suffix = "" if platform == "macOS" else "-maccatalyst" if platform == "Catalyst" else f"-{sdk}"
-paths = [p for p in Path(derived).glob(f"Build/Products/SentrySPM_{plan}_{sdk}*.xctestrun")
-         if not p.name.endswith(".coverage.xctestrun")]
-if len(paths) != 1:
-    sys.exit(f"Expected exactly one .xctestrun for {plan}/{sdk}; build-for-testing first")
-original = paths[0]
-metadata = plistlib.loads(original.read_bytes())
-if not metadata["TestConfigurations"][0]["TestTargets"][0]["TestBundlePath"].startswith(f"__TESTROOT__/{configuration}{suffix}/"):
-    sys.exit("Build configuration mismatch; build-for-testing with the same configuration and destination first")
-for info in metadata.get("CodeCoverageBuildableInfos", []):
-    if any(".xctest/" in path for path in info.get("ProductPaths", [])):
-        info.pop("SourceFiles", None)
-output = original.with_suffix(".coverage.xctestrun")
-output.write_bytes(plistlib.dumps(metadata))
-print(output)
-PY
-        )
+        # Xcode's exported coverage filters omit package headers. Add them to the test
+        # bundles that report their modules in a sibling copy, preserving the original
+        # metadata and __TESTROOT__.
+        PACKAGE_XCTESTRUN=$(python3 "$SCRIPT_DIR/prepare-package-coverage-xctestrun.py" \
+            --derived-data "$DERIVED_DATA_PATH" \
+            --configuration "$CONFIGURATION" \
+            --platform "$PLATFORM" \
+            --test-plan "$TEST_PLAN" \
+            --workspace "$WORKSPACE")
         # -xctestrun is an alternative to workspace/scheme/testPlan, not an addition.
         TWB_ARGS=(-xctestrun "$PACKAGE_XCTESTRUN")
     else

@@ -113,7 +113,7 @@ grep -E 'Executed|error:|TEST SUCCEEDED|TEST FAILED' "$package_dir/package-tests
 - Use `SentrySPM_TestServer_v10` for network tests. Start the server with `make -C test-server start-debug` before that run and stop it with `make -C test-server stop` afterward, including on failure. Do not run unrelated plans while the server is active.
 
 > [!NOTE]
-> Use Make for native coverage comparisons. Its [test wrapper](../scripts/sentry-xcodebuild.sh) removes Xcode's incomplete package source filter immediately before execution so `xccov` uses the binaries' coverage mappings, including transitive SDK code and headers. Reports also include linked test helpers/dependencies: compare SDK paths under the prepared package's `Sources/`, excluding `SentryTestUtils*` and `SentryDistributionTests`, and merge duplicate file/line sets across targets rather than comparing whole-report percentages.
+> Use Make for native coverage comparisons. Xcode limits each package test bundle's coverage to the compiled sources it exports, which drops inline code in headers. The [test wrapper](../scripts/sentry-xcodebuild.sh) runs [a metadata script](../scripts/prepare-package-coverage-xctestrun.py) before execution that adds each `Sources/<Module>` header to the bundles reporting most of that module's sources. Several bundles link the same SDK sources, so compare per-file results under the prepared package's `Sources/` rather than whole-report totals.
 
 #### Compiler settings and project parity
 
