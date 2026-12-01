@@ -204,22 +204,14 @@ jobs:
     needs: files-changed
     runs-on: macos-26
     timeout-minutes: 120
+    # The Release workflow builds and validates the device SDKs and iphonesimulator on every
+    # pull request that changes the SDK, and all SDKs on main. This job only covers what Release
+    # skips on pull requests: the remaining simulator SDKs and the make targets and scripts that
+    # Release doesn't call.
     strategy:
       fail-fast: false
       matrix:
-        sdk:
-          [
-            iphoneos,
-            iphonesimulator,
-            macosx,
-            maccatalyst,
-            appletvos,
-            appletvsimulator,
-            watchos,
-            watchsimulator,
-            xros,
-            xrsimulator,
-          ]
+        sdk: [appletvsimulator, watchsimulator, xrsimulator]
     steps:
       # === Checkout and independent preparation ===
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -241,10 +233,10 @@ jobs:
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
       - name: Test framework slice packaging
-        if: matrix.sdk == 'macosx'
+        if: matrix.sdk == 'appletvsimulator'
         run: ./scripts/test-package-framework-slice.sh
       - name: Test static library architectures
-        if: matrix.sdk == 'watchos'
+        if: matrix.sdk == 'watchsimulator'
         run: ./scripts/test-static-library-archive-architectures.sh --work-dir "$RUNNER_TEMP/static-library-archive-architectures"
 
       # === Build and validation ===
@@ -259,7 +251,7 @@ jobs:
 
       # === Artifacts and diagnostics ===
       - name: Upload archive regression logs
-        if: failure() && matrix.sdk == 'watchos'
+        if: failure() && matrix.sdk == 'watchsimulator'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: static-library-archive-architectures
