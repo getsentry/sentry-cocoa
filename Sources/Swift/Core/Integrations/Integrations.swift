@@ -106,6 +106,7 @@ struct AnyIntegration {
         ])
 
         integrations.append(.init(SentryHangTrackerIntegrationObjC.self))
+        integrations.append(.init(SentryHangTrackingV3Integration<SentryDependencyContainer>.self))
 
         integrations.append(contentsOf: [
             .init(SentryAutoBreadcrumbTrackingIntegration.self),
