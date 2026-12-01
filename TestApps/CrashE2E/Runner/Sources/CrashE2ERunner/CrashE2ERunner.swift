@@ -17,6 +17,15 @@ final class CrashE2ERunner {
     func run() throws {
         try validateInputs()
 
+        if config.buildOnly {
+            if shouldRunIOS {
+                try iOSRunner.resolveSimulator()
+            }
+            try buildProject()
+            log("✅ Crash E2E build completed.")
+            return
+        }
+
         let appleCrashReporterDialogSuppressor = AppleCrashReporterDialogSuppressor(processRunner: processRunner)
         try appleCrashReporterDialogSuppressor.suppress()
         defer { appleCrashReporterDialogSuppressor.restore() }

@@ -2,7 +2,6 @@
 #import "SentryDateUtils.h"
 #import "SentryDeprecated+Private.h"
 #import "SentryError.h"
-#import "SentryEvent.h"
 #import "SentryInternalDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryLogC.h"

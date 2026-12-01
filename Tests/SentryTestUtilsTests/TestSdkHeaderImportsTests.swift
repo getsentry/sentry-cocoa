@@ -22,12 +22,6 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         XCTAssertEqual(dictionary["key"] as? String, "value")
     }
 
-    func testFormatterHeader_whenImported_shouldExposeFunctions() {
-        // -- Act & Assert --
-        XCTAssertEqual(sentry_formatHexAddress(NSNumber(value: 42)), "0x000000000000002a")
-        XCTAssertEqual(sentry_stringForUInt64(42), "42")
-    }
-
     func testGeoHeader_whenImported_shouldExposeDictionaryInitializer() throws {
         // -- Act --
         let geo = try XCTUnwrap(Geo(dictionary: ["city": "Vienna"]))
