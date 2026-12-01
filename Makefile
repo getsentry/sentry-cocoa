@@ -11,8 +11,8 @@
 # CONFIGURATION
 # ============================================================================
 
-# iOS Simulator OS version (defaults to '18.4', can be overridden via IOS_SIMULATOR_OS=latest)
-IOS_SIMULATOR_OS ?= 18.4
+# iOS Simulator OS version (defaults to 'latest', can be overridden via IOS_SIMULATOR_OS=18.4)
+IOS_SIMULATOR_OS ?= latest
 
 # iOS Simulator device name (defaults to 'iPhone 16 Pro', can be overridden via IOS_DEVICE_NAME='iPhone 15 Pro')
 IOS_DEVICE_NAME ?= iPhone 16 Pro
@@ -1148,6 +1148,16 @@ test-testapp-tvOS-Swift-ui: xcode-ci-tvOS-Swift
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=tvOS Simulator,OS=$(TVOS_SIMULATOR_OS),name=$(TVOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
+
+## Run native utility package tests on all platforms
+.PHONY: test-native-utils
+test-native-utils:
+	@"$(MAKE)" test ONLY_TESTING=SentryNativeUtilsTests
+
+## Run profiling package tests on all platforms
+.PHONY: test-profiling
+test-profiling:
+	@"$(MAKE)" test ONLY_TESTING=SentryProfilingTests
 
 # ============================================================================
 # LINTING & FORMATTING
