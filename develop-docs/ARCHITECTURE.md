@@ -65,14 +65,6 @@ The SDK packages most feature areas in "integrations" that implement the `SwiftI
 - **SentryUserFeedbackIntegration**: User feedback UI (iOS 13+)
 - **SentryMetricKitIntegration**: Apple MetricKit integration (iOS 15+, macOS 12+)
 
-### App Hangs V3
-
-`options.experimental.hangs.enableV3` selects V3 instead of V1/V2 in v9, independently of `enableAppHangTracking`. V10 uses V3 without an enablement switch. Its timing options are independent of `appHangTimeoutInterval`. To suppress V3 reports without changing tracking, return `nil` from `beforeSendHang`.
-
-[The V3 integration](../Sources/Swift/Integrations/AppHangTracking/SentryHangTrackingV3Integration.swift) uses the shared main run-loop observer. iOS, tvOS, visionOS, and macOS start a new observation when the app becomes active. Losing activity, terminating normally, or closing the SDK interrupts observation rather than implying recovery. Targets without these lifecycle signals do not start observation.
-
-Sampling and reporting eligibility use separate thresholds. V3 observes both in memory without changing watchdog inference. Suppressing a watchdog report for the same termination belongs to next-launch fatal-hang classification, not to crossing the reporting threshold.
-
 ### Event Sources
 
 The crash handler, the watchdog termination integration and MetricKit each learn how a run of the app went or ended. They are event sources: instead of capturing events on the hub themselves, they hand a `SentryEventSourceReport` to a `SentryEventSourceSink`.
