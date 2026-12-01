@@ -191,6 +191,9 @@ final class SentryRunLoopDelayTrackerTests: XCTestCase {
     }
 
     func testWaitForDelay_whenPollTimesOutBeforeTrackingRestarts_shouldNotNotifyNewObserver() throws {
+        // An app can become inactive and active again while a timeout from its previous
+        // active period is still pending. The new observer must not see that old delay.
+
         // -- Arrange --
         let pollTimedOut = expectation(description: "Old poll timed out before snapshotting observers")
         let resumePoll = DispatchSemaphore(value: 0)
