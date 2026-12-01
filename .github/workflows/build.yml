@@ -232,9 +232,9 @@ jobs:
         background: true
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
-      - name: Test dynamic framework relinking
+      - name: Test framework slice packaging
         if: matrix.sdk == 'appletvsimulator'
-        run: ./scripts/test-build-dynamic-framework.sh
+        run: ./scripts/test-package-framework-slice.sh
       - name: Test static library architectures
         if: matrix.sdk == 'watchsimulator'
         run: ./scripts/test-static-library-archive-architectures.sh --work-dir "$RUNNER_TEMP/static-library-archive-architectures"
