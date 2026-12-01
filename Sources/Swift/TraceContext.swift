@@ -3,43 +3,41 @@ import Foundation
 
 /// Trace state propagated with an event or envelope, and to downstream services as baggage.
 @objc(SentryTraceContext)
-open class TraceContext: NSObject {
+public final class TraceContext: NSObject {
     /// UUID V4 encoded as a hexadecimal sequence with no dashes (e.g. 771a43a4192642f0b136d5159a501700)
     /// that is a sequence of 32 hexadecimal digits.
-    @objc open private(set) var traceId: SentryId
+    @objc public private(set) var traceId: SentryId
 
     /// Public key from the DSN used by the SDK.
-    @objc open private(set) var publicKey: String
+    @objc public private(set) var publicKey: String
 
     /// The release name as specified in client options, usually: package@x.y.z+build.
-    @objc open private(set) var releaseName: String?
+    @objc public private(set) var releaseName: String?
 
     /// The environment name as specified in client options, for example staging.
-    @objc open private(set) var environment: String?
+    @objc public private(set) var environment: String?
 
     /// The transaction name set on the scope.
-    @objc open private(set) var transaction: String?
+    @objc public private(set) var transaction: String?
 
     /// Serialized sample rate used for this trace.
-    @objc open private(set) var sampleRate: String?
+    @objc public private(set) var sampleRate: String?
 
     /// Serialized random value used to determine if the trace is sampled.
-    @objc open private(set) var sampleRand: String?
+    @objc public private(set) var sampleRand: String?
 
     /// Value indicating whether the trace was sampled.
-    @objc open private(set) var sampled: String?
+    @objc public private(set) var sampled: String?
 
     /// Id of the current session replay.
-    @objc open private(set) var replayId: String?
+    @objc public private(set) var replayId: String?
 
     /// The organization ID extracted from the DSN or configured explicitly.
-    @objc open private(set) var orgId: String?
+    @objc public private(set) var orgId: String?
 
     /// Creates an empty trace context.
     ///
     /// Callers that have a trace id and public key should use an initializer that takes them.
-    /// This stays a non-required designated initializer, matching the previous Objective-C
-    /// `NSObject` `init`, so external subclasses can call `super.init()`.
     public override init() {
         traceId = SentryId.empty
         publicKey = ""
@@ -232,7 +230,7 @@ open class TraceContext: NSObject {
     /// Creates a baggage value from this trace context.
     @objc
     @discardableResult
-    open func toBaggage() -> Baggage {
+    public func toBaggage() -> Baggage {
         Baggage(
             trace: traceId,
             publicKey: publicKey,
@@ -286,10 +284,6 @@ open class TraceContext: NSObject {
     }
 }
 
-// TraceContext does not conform to SentrySerializable in Swift. That protocol inherits NSObject,
-// so a non-final Swift class can only satisfy its initializer requirement with `required init()`.
-// The parameterless initializer stays non-required so external subclasses can call `super.init()`.
-// serialize() stays @objc.
-//
-// A public class cannot conform to SentryInternalSerializable: that protocol is imported
-// internally from _SentryPrivate, and Swift publishes every conformance of a public type.
+// serialize() stays @objc. TraceContext does not conform to SentryInternalSerializable.
+// That protocol is imported internally from _SentryPrivate, and Swift publishes every
+// conformance of a public type, including one written in a private extension.
