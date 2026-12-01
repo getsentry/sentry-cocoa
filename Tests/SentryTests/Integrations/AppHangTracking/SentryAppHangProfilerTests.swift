@@ -124,13 +124,10 @@ final class SentryAppHangProfilerTests: XCTestCase {
         }
         let onHandoff = Invocations<SentryAppHangRecord.State>()
         let profiler = SentryAppHangProfiler(interval: 0.25, maxDuration: 10, dependencies: fixture, queue: fixture.queue, persistence: persistence) { _, _ in
-            do {
-                let data = try files.readData(fromPath: store.recordPath)
-                let record = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: data)
-                onHandoff.record(record.state)
-            } catch {
-                XCTFail("Expected a persisted episode before handoff: \(error)")
+            guard let record = store.pendingReports().first else {
+                return XCTFail("Expected a persisted episode before handoff")
             }
+            onHandoff.record(record.state)
         }
         let id = UUID()
 

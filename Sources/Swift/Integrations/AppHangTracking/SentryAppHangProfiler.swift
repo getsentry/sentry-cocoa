@@ -138,14 +138,19 @@ final class SentryAppHangProfiler {
         if let persistence {
             guard persistence.store.record(episode, observedAt: dateProvider.date(), context: persistence.context) != nil else { return }
         }
-        guard let payload = graph?.makePayload() else {
-            onFinished(episode, .failure(.missingMainThread))
-            return
+        let diagnostic: Diagnostic
+        if let payload = graph?.makePayload() {
+            if let persistence, case .failure(let failure) = persistence.store.writeDiagnostic(payload, episodeID: episode.id) {
+                diagnostic = .failure(.persistence(failure))
+            } else {
+                diagnostic = .success(payload)
+            }
+        } else {
+            diagnostic = .failure(.missingMainThread)
         }
-        if let persistence, case .failure(let failure) = persistence.store.writeDiagnostic(payload, episodeID: episode.id) {
-            onFinished(episode, .failure(.persistence(failure)))
-            return
+        if episode.outcome == .recovered {
+            persistence?.store.stageRecovery(episodeID: episode.id)
         }
-        onFinished(episode, .success(payload))
+        onFinished(episode, diagnostic)
     }
 }
