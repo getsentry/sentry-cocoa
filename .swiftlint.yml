@@ -5,7 +5,7 @@ excluded:
   - "**/build/**"
   - DependencyManagerTests
   - vendor
-  - SentryTestUtils/Dynamic/**
+  - Sources/SentryTestUtils/Dynamic/**
   - .build/**
   - "**/.build/**"
   - .git/**

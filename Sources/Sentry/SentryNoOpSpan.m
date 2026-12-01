@@ -5,6 +5,7 @@
 #import "SentrySpanInternal+Private.h"
 #import "SentrySwift.h"
 #import "SentryTraceHeader.h"
+#import "SentryTraceOrigin.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -23,6 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
     if (self = [super init]) {
         self.parentSpanId = nil;
         self.operation = @"";
+        self.origin = SentryTraceOriginManual;
         self.traceId = SentryId.empty;
         self.sampled = kSentrySampleDecisionUndecided;
         self.spanId = SentrySpanId.empty;
@@ -49,9 +51,9 @@ NS_ASSUME_NONNULL_BEGIN
 {
 }
 
-- (nullable NSDictionary<NSString *, id> *)data
+- (NSDictionary<NSString *, id> *)data
 {
-    return nil;
+    return @{ };
 }
 
 - (void)setTagValue:(NSString *)value forKey:(NSString *)key

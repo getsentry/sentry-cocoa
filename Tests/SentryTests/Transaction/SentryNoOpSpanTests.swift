@@ -1,9 +1,5 @@
 #if SWIFT_PACKAGE
-#if !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 #else
 @_spi(Private) @testable import Sentry
 #endif
@@ -32,12 +28,12 @@ class SentryNoOpSpanTests: XCTestCase {
         XCTAssertTrue(sut === childWithDescription)
     }
 
-    func testData_StaysNil() {
+    func testData_StaysEmpty() {
         let sut = SentryNoOpSpan.shared()
-        XCTAssertNil(sut.data)
+        XCTAssertTrue(sut.data.isEmpty)
         sut.setData(value: "tet", key: "key")
         sut.removeData(key: "any")
-        XCTAssertNil(sut.data)
+        XCTAssertTrue(sut.data.isEmpty)
     }
     
     func testTagsStayEmpty_ReturnsEmptyDict() {
@@ -75,6 +71,14 @@ class SentryNoOpSpanTests: XCTestCase {
         XCTAssertEqual(SentryId.empty, actual.traceId)
         XCTAssertEqual(SpanId.empty, actual.spanId)
         XCTAssertEqual(SentrySampleDecision.undecided, actual.sampled)
+        XCTAssertEqual(SentryTraceOriginManual, actual.origin)
+    }
+
+    func testSpanProtocol_OriginAndDataDoNotTrap() {
+        let span: Span = sentrySpan(from: SentryNoOpSpan.shared())
+
+        XCTAssertEqual(SentryTraceOriginManual, span.origin)
+        XCTAssertTrue(span.data.isEmpty)
     }
 
 }

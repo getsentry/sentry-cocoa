@@ -26,8 +26,7 @@ public protocol Span: NSObjectProtocol {
 
     /// The origin of the span indicates what created the span.
     ///
-    /// Gets set by the SDK. Callers are not expected to set it. The protocol allows this value to
-    /// be optional, and the SDK still always sends it.
+    /// Gets set by the SDK. Callers are not expected to set it. The SDK always sends this value.
     ///
     /// See https://develop.sentry.dev/sdk/performance/trace-origin
     var origin: String { get set }
