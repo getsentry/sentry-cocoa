@@ -614,6 +614,10 @@ run_version_bump_util_for_prs: &run_version_bump_util_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
   - ".github/workflows/version-bump-util.yml"
   - ".github/file-filters.yml"
+  - "scripts/bump.sh"
+  - "scripts/update-package-sha.sh"
+  - "scripts/verify-package-sha.sh"
+  - "distribution/apple-binaries/Package.swift"
 
   # Version bump utilities
   - "Utils/VersionBump/**"

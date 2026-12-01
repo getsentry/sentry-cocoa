@@ -470,7 +470,7 @@ jobs:
             ${{github.workspace}}/XCFrameworkBuildPath/*.zip
             ${{github.workspace}}/XCFrameworkBuildPath/*.tgz
 
-      # update-package-sha.sh uses this env variable to update Package.swift.
+      # update-package-sha.sh writes this env variable to .github/last-release-runid.
       # During release Craft calls bump.sh that uses update-package-sha.sh.
       - run: export GITHUB_RUN_ID="$GITHUB_RUN_ID"
         env:
