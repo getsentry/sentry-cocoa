@@ -319,7 +319,7 @@ fi
 PACKAGE_TESTS=false
 if [[ "$TEST_SCHEME" == SentrySPM && -n "$DERIVED_DATA_PATH" ]]; then
     PACKAGE_TESTS=true
-    TEST_PLAN="${TEST_PLAN:-SentrySPM_Base_v10}"
+    TEST_PLAN="${TEST_PLAN:-SentrySPM_Base}"
 fi
 
 TEST_PLAN_ARGS=()

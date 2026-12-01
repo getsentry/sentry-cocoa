@@ -232,7 +232,7 @@ jobs:
         run: |
           make "$MAKE_TARGET" \
             TEST_COMMAND=build-for-testing \
-            TEST_PLAN=SentrySPM_TestServer_v10
+            TEST_PLAN=SentrySPM_TestServer
 
       # A wait control step would wait for server exit, not HTTP readiness.
       - name: Wait for Test Server readiness
@@ -253,7 +253,7 @@ jobs:
         run: |
           make "$MAKE_TARGET" \
             TEST_COMMAND=test-without-building \
-            TEST_PLAN=SentrySPM_TestServer_v10
+            TEST_PLAN=SentrySPM_TestServer
 
       # Control steps run even after a failure, so the server cannot hold up cleanup.
       - name: Stop Test Server

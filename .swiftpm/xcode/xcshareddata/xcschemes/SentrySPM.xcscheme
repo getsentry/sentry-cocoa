@@ -29,14 +29,14 @@
       shouldUseLaunchSchemeArgsEnv = "YES">
       <TestPlans>
          <TestPlanReference
-            reference = "container:Plans/SentrySPM_Base_v10.xctestplan"
+            reference = "container:Plans/SentrySPM_Base.xctestplan"
             default = "YES">
          </TestPlanReference>
          <TestPlanReference
-            reference = "container:Plans/SentrySPM_Flaky_v10.xctestplan">
+            reference = "container:Plans/SentrySPM_Flaky.xctestplan">
          </TestPlanReference>
          <TestPlanReference
-            reference = "container:Plans/SentrySPM_TestServer_v10.xctestplan">
+            reference = "container:Plans/SentrySPM_TestServer.xctestplan">
          </TestPlanReference>
       </TestPlans>
    </TestAction>

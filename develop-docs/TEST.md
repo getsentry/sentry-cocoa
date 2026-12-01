@@ -68,7 +68,7 @@ Use `xcodebuild`, not `swift test`, to include Objective-C/Objective-C++ package
 
 #### Package tests with xcodebuild
 
-For project-equivalent compilation or simulator/device tests, use `xcodebuild` with the shared [SentrySPM scheme](../.swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme). Select `SentrySPM_Base_v10`. It runs the KSCrash-backed SDK tests. `swift test` does not apply Xcode test plans.
+For project-equivalent compilation or simulator/device tests, use `xcodebuild` with the shared [SentrySPM scheme](../.swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme). Select `SentrySPM_Base`. It runs the KSCrash-backed SDK tests. `swift test` does not apply Xcode test plans.
 
 For CI-equivalent ABI and diagnostic checks, apply the package test xcconfig to a Debug build. Prepare and test a temporary source-only package to avoid duplicate binary outputs:
 
@@ -84,7 +84,7 @@ for manifest in "$package_dir"/Package*.swift; do
   ./scripts/prepare-package.sh --package-file "$manifest" --remove-binary-targets true
 done
 
-test_plan=SentrySPM_Base_v10
+test_plan=SentrySPM_Base
 
 status=0
 xcodebuild test -workspace "$package_dir" -scheme SentrySPM \
@@ -104,8 +104,8 @@ grep -E 'Executed|error:|TEST SUCCEEDED|TEST FAILED' "$package_dir/package-tests
 - CI invokes the explicit platform targets, which use Debug. The shared unit-test workflow derives the Make target from its `platform` input. Simulator targets use their platform-specific variables, such as `IOS_SIMULATOR_OS` and `IOS_DEVICE_NAME`. These targets select the SDK generation and Base plan, pass the package test xcconfig, and disable signing. `TEST_PLAN` selects a package Flaky or TestServer plan. `TEST_RESULT_BUNDLE` and `TEST_DERIVED_DATA` override the result bundle name and DerivedData path. Defaults for DerivedData and result bundles are under `RUNNER_TEMP` in CI and the temporary directory locally.
 - Set `TEST_COMMAND=build-for-testing` to prepare the package and compile tests. This exports metadata for all scheme test plans, so subsequent Base, Flaky, or TestServer runs need no rebuild. The corresponding `TEST_COMMAND=test-without-building` invocation reuses that package without preparation. Both phases must use the same `TEST_WORKSPACE`, configuration, platform, and destination. Regular, fast-PR, nightly, and distribution jobs use these Make entry points.
 - Base-plan exclusions use the owning Swift, Objective-C, or Objective-C++ package test target.
-- Use `SentrySPM_Flaky_v10` for flaky tests.
-- Use `SentrySPM_TestServer_v10` for network tests. Start the server with `make -C test-server start-debug` before that run and stop it with `make -C test-server stop` afterward, including on failure. Do not run unrelated plans while the server is active.
+- Use `SentrySPM_Flaky` for flaky tests.
+- Use `SentrySPM_TestServer` for network tests. Start the server with `make -C test-server start-debug` before that run and stop it with `make -C test-server stop` afterward, including on failure. Do not run unrelated plans while the server is active.
 
 > [!NOTE]
 > Package test bundles only report the compiled sources `xcodebuild` exports, which omits inline header code. The [test wrapper](../scripts/sentry-xcodebuild.sh) adds each `Sources/<Module>` header to the bundles reporting most of that module's sources.
@@ -245,7 +245,7 @@ Once daily and for every PR via [Github action](../.github/workflows/benchmarkin
 
 ### Flaky tests
 
-If you see a test being flaky, you should ideally fix it immediately. If that's not feasible, add it to `selectedTests` in the SentrySPM_Flaky_v10 test plan and to `skippedTests` in the SentrySPM_Base_v10 test plan. The SentrySPM_Flaky_v10 test plan has a retry mechanism of 3 times until a test officially fails.
+If you see a test being flaky, you should ideally fix it immediately. If that's not feasible, add it to `selectedTests` in the SentrySPM_Flaky test plan and to `skippedTests` in the SentrySPM_Base test plan. The SentrySPM_Flaky test plan has a retry mechanism of 3 times until a test officially fails.
 
 Or you disable the test in the test scheme by unchecking it in the associated test plan:
 
