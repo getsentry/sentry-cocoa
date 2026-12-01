@@ -85,7 +85,7 @@ final class SentryViewHierarchyIntegration<Dependencies: SentryViewHierarchyInte
     func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment] {
         // We don't attach the view hierarchy if there is no exception/error.
         // We don't attach the view hierarchy if the event is a crash or metric kit event.
-        if (event.exceptions == nil && event.error == nil) || event.isFatalEvent {
+        if (event.exceptions == nil && event.error == nil) || event.isFatalEvent || event.isAppHangV3 {
             return attachments
         }
 

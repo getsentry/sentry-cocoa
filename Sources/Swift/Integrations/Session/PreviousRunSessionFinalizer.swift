@@ -17,7 +17,7 @@ final class PreviousRunSessionFinalizer {
 
     enum HangEvidence {
         case legacy
-        case v3(fatalAt: Date?)
+        case v3(fatal: (timestamp: Date, storeSession: (SentrySession) -> Bool)?)
     }
 
     private let crashedLastLaunch: Bool
@@ -49,8 +49,10 @@ final class PreviousRunSessionFinalizer {
             return
         }
 
-        if !crashedLastLaunch, case .v3(let fatalAt?) = hangEvidence {
-            endAbnormal(session, at: max(session.started, fatalAt))
+        if !crashedLastLaunch, case .v3(let fatal?) = hangEvidence {
+            session.endAbnormal(withTimestamp: max(session.started, fatal.timestamp))
+            session.abnormalMechanism = "anr_foreground"
+            if fatal.storeSession(session) { fileManager.deleteCurrentSession() }
             return
         }
 
@@ -75,13 +77,9 @@ final class PreviousRunSessionFinalizer {
             return
         }
 
-        endAbnormal(session, at: appHangEvent.timestamp ?? Date())
-#endif
-    }
-
-    private func endAbnormal(_ session: SentrySession, at timestamp: Date) {
-        session.endAbnormal(withTimestamp: timestamp)
+        session.endAbnormal(withTimestamp: appHangEvent.timestamp ?? Date())
         fileManager.storeAbnormalSession(session)
         fileManager.deleteCurrentSession()
+#endif
     }
 }

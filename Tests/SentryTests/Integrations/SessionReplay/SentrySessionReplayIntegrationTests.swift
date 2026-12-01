@@ -201,6 +201,24 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         XCTAssertTrue(replay.getCollectedTraceIdsTestOnly().isEmpty)
     }
 
+    func testGlobalEventProcessor_whenFatalV3HangIsRetried_shouldPreserveOriginalReplayId() throws {
+        // -- Arrange --
+        try createLastSessionReplay(writeSessionInfo: false)
+        startSDK(sessionSampleRate: 1, errorSampleRate: 1)
+        let event = Event(level: .fatal)
+        let originalReplayId = SentryId().sentryIdString
+        event.context = ["replay": ["replay_id": originalReplayId]]
+        event.isAppHangV3 = true
+        event.isFatalEvent = true
+        event.isFromPreviousProcess = true
+
+        // -- Act --
+        globalEventProcessor.reportAll(event)
+
+        // -- Assert --
+        XCTAssertEqual(event.context?["replay"]?["replay_id"] as? String, originalReplayId)
+    }
+
     func testGlobalEventProcessor_whenEventFromPreviousProcess_shouldNotAssociateCurrentReplay() throws {
         // -- Arrange --
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)

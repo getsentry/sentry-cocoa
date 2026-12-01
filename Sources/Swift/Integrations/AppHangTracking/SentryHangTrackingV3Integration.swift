@@ -45,6 +45,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         notificationCenter.addObserver(self, selector: #selector(willResignActive), name: Application.willTerminateNotification, object: nil)
         let isActive = dependencies.application()?.mainThread_isActive == true
         appStateManager.start(isActive: isActive)
+        profilerBuilder.capturePendingAppHangs()
         if isActive { startObserving() }
         #endif
     }

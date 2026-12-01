@@ -40,16 +40,16 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Act --
         let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: current, crashedLastLaunch: false))
-        XCTAssertNotNil(record(.ongoing, in: relaunched, diagnostic: Data("new graph".utf8)))
+        XCTAssertNotNil(record(.ongoing, in: relaunched, id: UUID(), diagnostic: Data("new graph".utf8)))
 
         // -- Assert --
         XCTAssertEqual(fatal.runId, oldRun.id)
-        XCTAssertEqual(fatal.state, .unresolved)
+        XCTAssertEqual(fatal.state, .fatal)
         XCTAssertEqual(fatal.startedAt, time.addingTimeInterval(-2))
         XCTAssertEqual(fatal.updatedAt, time)
         XCTAssertEqual(fatal.context.release, "example@1")
         XCTAssertEqual(fatal.context.scope, Data("{\"tags\":{\"origin\":\"old\"}}".utf8))
-        XCTAssertEqual(relaunched.readPreviousDiagnostic(for: fatal), diagnostic)
+        XCTAssertEqual(relaunched.readDiagnostic(for: fatal), diagnostic)
     }
 
     func testClassifyPreviousRun_whenInterruptedOrRecovered_shouldNotInferFatality() {
@@ -126,6 +126,40 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertNil(nextLaunch)
     }
 
+    func testPendingReports_whenAppExitsBeforeHandoff_shouldRetainTheClassifiedEpisodeUntilAccepted() throws {
+        // -- Arrange --
+        let graph = try makeFlamegraph()
+        XCTAssertNotNil(record(.ongoing, in: makeStore(run: oldRun), diagnostic: graph))
+        fileManager.store(appState(run: oldRun))
+        fileManager.moveAppStateToPreviousAppState()
+        let fatal = try XCTUnwrap(makeStore(run: newRun).classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
+        let thirdRun = SentryCurrentRun()
+        let reopened = makeStore(run: thirdRun)
+        XCTAssertNil(reopened.classifyPreviousRun(currentAppState: appState(run: thirdRun), crashedLastLaunch: false))
+        let sink = TestEventSourceSink()
+        let reporter = SentryAppHangReporter(sink: sink, beforeSend: nil)
+
+        // -- Act and assert --
+        sink.isAvailable = false
+        reporter.capturePending(from: reopened) { true }
+        XCTAssertEqual(reopened.pendingReports().map(\.id), [fatal.id])
+        sink.isAvailable = true
+        reporter.capturePending(from: reopened) { true }
+        XCTAssertEqual(sink.submittedReports.first?.event.eventId, SentryId(uuid: fatal.id))
+        XCTAssertTrue(makeStore(run: SentryCurrentRun()).pendingReports().isEmpty)
+    }
+
+    private func makeFlamegraph() throws -> Data {
+        let thread = SentryThread(threadId: 0)
+        let frame = Frame()
+        frame.instructionAddress = "0x1000"
+        thread.isMain = true
+        thread.stacktrace = SentryStacktrace(frames: [frame], registers: [:])
+        var graph = SentryAppHangFlameGraph()
+        XCTAssertTrue(graph.append(threads: [thread], images: []))
+        return try graph.encode()
+    }
+
     func testFinalizeIfNeeded_whenHangIsFatal_shouldEndSessionAsAbnormalUnlessCrashWasRecorded() {
         for crashed in [false, true] {
             // -- Arrange --
@@ -140,7 +174,9 @@ final class SentryAppHangStoreTests: XCTestCase {
             let finalizer = PreviousRunSessionFinalizer(
                 crashedLastLaunch: crashed,
                 activeDurationSinceLastCrash: 0,
-                hangEvidence: .v3(fatalAt: fatal?.updatedAt),
+                hangEvidence: .v3(fatal: fatal.map { record in
+                    (timestamp: record.updatedAt, storeSession: { store.writeSession($0, for: record) })
+                }),
                 fileManager: fileManager,
                 dateProvider: TestCurrentDateProvider()
             )
@@ -154,7 +190,7 @@ final class SentryAppHangStoreTests: XCTestCase {
                 XCTAssertEqual(fileManager.readCrashedSession()?.status, .crashed)
             } else {
                 XCTAssertNil(fileManager.readCrashedSession())
-                XCTAssertEqual(fileManager.readAbnormalSession()?.status, .abnormal)
+                XCTAssertEqual(fatal.flatMap { store.readSession(for: $0) }?.status, .abnormal)
             }
         }
     }
@@ -189,8 +225,8 @@ final class SentryAppHangStoreTests: XCTestCase {
         SentryAppHangStore(fileManager: fileManager, runId: run.id)
     }
 
-    private func record(_ outcome: SentryAppHangEpisode.Outcome, in store: SentryAppHangStore, diagnostic: Data? = nil) -> SentryAppHangRecord? {
-        let record = store.record(.init(id: episodeId, duration: .seconds(2), samplingEligible: true, reportingEligible: true, outcome: outcome), observedAt: time) {
+    private func record(_ outcome: SentryAppHangEpisode.Outcome, in store: SentryAppHangStore, id: UUID? = nil, diagnostic: Data? = nil) -> SentryAppHangRecord? {
+        let record = store.record(.init(id: id ?? episodeId, duration: .seconds(2), samplingEligible: true, reportingEligible: true, outcome: outcome), observedAt: time) {
             .init(release: "example@1", environment: "production", dist: nil, scope: Data("{\"tags\":{\"origin\":\"old\"}}".utf8), crashHandlerEnabled: true)
         }
         if let record, let diagnostic { store.writeDiagnostic(diagnostic, episodeID: record.id) }
