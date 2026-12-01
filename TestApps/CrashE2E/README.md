@@ -12,7 +12,7 @@ Use `--help` for device selection, build reuse, artifact paths, and other option
 
 ## CI layout
 
-CI runs the iOS default scenarios as `--shard 1` and `--shard 2` jobs. `ScenarioShard` in `Config.swift` defines the split: the second shard holds every managed-runtime scenario plus a fixed list of default-build scenarios, and the first shard holds the rest. A newly added default scenario therefore lands in the first shard unless it's listed for the second. `ScenarioShardTests` checks that the shards cover every default scenario exactly once and that the first shard doesn't need the managed-runtime build. macOS runs the full default set in one job.
+CI runs the iOS default scenarios as `--shard 1` and `--shard 2` jobs. `ScenarioShard` in `ScenarioShard.swift` defines the split: the second shard holds every managed-runtime scenario plus a fixed list of default-build scenarios, and the first shard holds the rest. A newly added default scenario therefore lands in the first shard unless it's listed for the second. `ScenarioShardTests` checks that the shards cover every default scenario exactly once and that the first shard doesn't need the managed-runtime build. macOS runs the full default set in one job.
 
 Each job builds with `--build-only` while the simulator boots in a background step, then runs its scenarios with `--skip-build` on the booted device:
 
