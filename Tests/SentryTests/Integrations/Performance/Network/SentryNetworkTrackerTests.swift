@@ -284,6 +284,24 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(spans?.count, 0)
     }
 
+    func testUrlSessionTaskResume_whenTracerFinished_shouldNotChangeNoOpSpanOrigin() {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let task = createDataTask()
+        let tracer = SentryTracer(transactionContext: TransactionContext(name: SentryNetworkTrackerTests.transactionName,
+                                                                         operation: SentryNetworkTrackerTests.transactionOperation),
+                                  hub: nil,
+                                  configuration: SentryTracerConfiguration(block: { $0.waitForChildren = true }))
+        tracer.finish()
+        fixture.scope.span = tracer
+
+        // -- Act --
+        sut.urlSessionTaskResume(task)
+
+        // -- Assert --
+        XCTAssertEqual(SentryTraceOriginManual, SentryNoOpSpan.shared().origin)
+    }
+
     func testCaptureRequestDuration() throws {
         let sut = fixture.getSut()
         let task = createDataTask()
