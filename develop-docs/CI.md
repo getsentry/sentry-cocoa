@@ -76,6 +76,15 @@ Validate workflow changes with actionlint and the configured pre-commit workflow
 
 For CI performance changes, use traces from `sentry/sentry-github-action-ci-data` to identify serial waits and record a baseline. Verify behavior in a draft PR with `run-full-ci`, then compare equivalent jobs before claiming a speedup. Keep measured improvements distinct from expected overlap.
 
+## Linux Lint Jobs
+
+macOS runners are the scarcest CI resource, so jobs that don't need Xcode run on `ubuntu-latest`. The formatting and lint jobs for SwiftLint and clang-format run there:
+
+- `scripts/ci-install-swiftlint-linux.sh` installs the SwiftLint release from `scripts/.swiftlint-version`. Its dynamically linked binary uses SourceKit from the runner's Swift toolchain. Without SourceKit, SwiftLint skips rules such as `custom_rules` with only a warning, so the script fails unless a SourceKit rule reports a violation.
+- `scripts/ci-install-clang-format-linux.sh` installs clang-format from Homebrew on Linux, the same formula developers install with `make init`. It warns when the version differs from `scripts/.clang-format-version`.
+
+`Check ObjC Extensions` and `Lint Xcode` stay on macOS because they need Xcode.
+
 ## Cirrus Labs Runners
 
 We use [Cirrus Labs](https://cirrus-runners.app/) macOS runners for most of our CI jobs instead of the default GitHub-hosted macOS runners. The runner image is specified as a container reference (e.g., `ghcr.io/cirruslabs/macos-runner:sequoia`), paired with a `runner_group_id` label.

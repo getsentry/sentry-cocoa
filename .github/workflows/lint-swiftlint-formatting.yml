@@ -53,12 +53,13 @@ jobs:
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_lint_swiftlint_for_prs == 'true'
     needs: files-changed
     name: Lint
-    runs-on: macos-26
+    # SwiftLint doesn't need Xcode, so this runs on Linux and leaves macOS runners to builds and tests.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install tooling
-        run: make init-ci-format
-      - run: swiftlint --version
+      - name: Install SwiftLint
+        # Installs the version in scripts/.swiftlint-version with SourceKit from the runner's Swift toolchain.
+        run: ./scripts/ci-install-swiftlint-linux.sh --install-dir "$RUNNER_TEMP/swiftlint"
       - name: Run SwiftLint
         run: swiftlint --strict
       - name: Run CI Diagnostics

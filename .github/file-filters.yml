@@ -202,6 +202,7 @@ run_lint_clang_formatting_for_prs: &run_lint_clang_formatting_for_prs
   # Scripts
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
+  - "scripts/ci-install-clang-format-linux.sh"
   - "scripts/check-objc-id-usage.rb"
   - "scripts/check-objc-banned-pattern.sh"
 
@@ -341,6 +342,7 @@ run_lint_swift_formatting_for_prs: &run_lint_swift_formatting_for_prs
   # Scripts
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
+  - "scripts/ci-install-swiftlint-linux.sh"
 
   # Build configuration
   - "Makefile"
@@ -786,6 +788,7 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
   - ".github/actions/setup-git-access/**"
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
+  - "scripts/ci-install-swiftlint-linux.sh"
 
   # Custom SwiftLint extra rules (Bazel)
   - "linters/SwiftLintCustomRules/**"
