@@ -99,8 +99,9 @@ prepare_modules() {
 }
 
 copy_resources() {
+    # KSCrash is linked into the framework, so the SDK's manifest is the only one. SwiftPM's
+    # per-target KSCrash bundles hold just their own manifests and are never loaded.
     cp "$SCRIPT_DIR/../Sources/Resources/PrivacyInfo.xcprivacy" "$resources_dir/"
-    cp -R "$SWIFT_ARCHIVE/Products/Resources"/. "$resources_dir/"
 }
 
 validate_output_location

@@ -68,3 +68,24 @@ if [[ -e "$framework/PrivateHeaders" ]]; then
     log_error "PrivateHeaders exists without --private-headers"
     exit 1
 fi
+
+# Device metadata is part of the framework's Info.plist on iOS, and absent on macOS.
+device_metadata() {
+    plutil -convert json -o - "$1" | jq -c '[.UIDeviceFamily, .UIRequiredDeviceCapabilities]'
+}
+xcrun --sdk iphoneos clang -target arm64-apple-ios15.0 -g -c "$work/fixture.c" -o "$work/fixture-ios.o"
+xcrun libtool -static -o "$work/libFixture-ios.a" "$work/fixture-ios.o"
+"$SCRIPT_DIR/build-dynamic-framework.sh" \
+    --sdk iphoneos \
+    --framework-name Fixture \
+    --version 1.0.0 \
+    --static-lib "$work/libFixture-ios.a" \
+    --headers "$work/headers" \
+    --output-dir "$work" \
+    --archs arm64
+ios_metadata="$(device_metadata "$work/framework/Fixture/iphoneos/Fixture.framework/Info.plist")"
+macos_metadata="$(device_metadata "$framework/Resources/Info.plist")"
+if [[ "$ios_metadata" != '[[1,2],["arm64"]]' || "$macos_metadata" != '[null,null]' ]]; then
+    log_error "Device metadata is $ios_metadata on iphoneos and $macos_metadata on macosx"
+    exit 1
+fi

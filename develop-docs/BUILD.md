@@ -75,6 +75,10 @@ done
 
 The Swift-only [`SPM-Dynamic`](../TestApps/SPM-Dynamic) sample checks public API, SPI, and the privacy manifest from the loaded SDK bundle. The Objective-C-only [`SPM-ObjC-Dynamic`](../TestApps/SPM-ObjC-Dynamic) sample checks ordinary Objective-C imports, public API, and version exports. Both verify dynamic loading without starting integrations or sending network requests. Without `SENTRY_XCFRAMEWORK`, both consume the existing `Sentry-Dynamic` product; use `swift run --build-system xcode --package-path "TestApps/$consumer" "$consumer"` for each sample as in the Release workflow.
 
+The framework ships one privacy manifest, the SDK's [`PrivacyInfo.xcprivacy`](../Sources/Resources/PrivacyInfo.xcprivacy). SwiftPM also emits a resource bundle for each KSCrash target, holding only that target's manifest; these are not packaged. When updating KSCrash, compare its manifests with the SDK's. They declare `NSPrivacyCollectedDataTypeDeviceID`, which the SDK's manifest has never declared.
+
+[`build-dynamic-framework.sh`](../scripts/build-dynamic-framework.sh) writes the framework's `Info.plist`, including `UIDeviceFamily` and, for iOS devices, `UIRequiredDeviceCapabilities`. It leaves out the `DT*` and `BuildMachineOSBuild` keys that Xcode adds to frameworks it builds, which only describe the build machine.
+
 The [Release workflow](../.github/workflows/release.yml) runs macOS packaging and isolated consumer checks as **advisory** jobs; SPM artifacts are not published. Switching releases requires platform/API parity and mandatory packaging/consumer gates.
 
 ## Public API Generation

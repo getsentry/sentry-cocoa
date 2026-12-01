@@ -198,6 +198,40 @@ supported_platforms_for_sdk() {
     esac
 }
 
+# Device families the framework supports on each platform; macOS has none.
+device_family_for_sdk() {
+    case "$1" in
+        iphoneos|iphonesimulator)    echo "1 2" ;;
+        maccatalyst)                 echo "2" ;;
+        appletvos|appletvsimulator)  echo "3" ;;
+        watchos|watchsimulator)      echo "4" ;;
+        xros|xrsimulator)            echo "7" ;;
+        macosx)                      ;;
+        *)                           log_error "Unknown SDK: $1"; exit 1 ;;
+    esac
+}
+
+# Print the Info.plist entries describing the platform's devices.
+device_plist_entries_for_sdk() {
+    local family families
+    read -r -a families <<< "$(device_family_for_sdk "$1")"
+    if [ "${#families[@]}" -gt 0 ]; then
+        echo "  <key>UIDeviceFamily</key>"
+        echo "  <array>"
+        for family in "${families[@]}"; do
+            echo "    <integer>$family</integer>"
+        done
+        echo "  </array>"
+    fi
+    # Only iOS device slices declare a capability, also when they include arm64e.
+    if [ "$1" = "iphoneos" ]; then
+        echo "  <key>UIRequiredDeviceCapabilities</key>"
+        echo "  <array>"
+        echo "    <string>arm64</string>"
+        echo "  </array>"
+    fi
+}
+
 # ld can ignore an incompatible archive and still link the empty Swift file successfully.
 for arch in "${archs[@]}"; do
     if ! xcrun lipo "$STATIC_LIB" -verify_arch "$arch"; then
@@ -265,6 +299,7 @@ fi
 MIN_OS_VERSION="$(minimum_os_version_for_sdk "$SDK")"
 SUPPORTED_PLATFORM="$(supported_platforms_for_sdk "$SDK")"
 OS_VERSION_KEY="$(os_version_key_for_sdk "$SDK")"
+DEVICE_PLIST_ENTRIES="$(device_plist_entries_for_sdk "$SDK")"
 
 cat > "$resources_dir/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -293,7 +328,8 @@ cat > "$resources_dir/Info.plist" <<EOF
   <key>CFBundleVersion</key>
   <string>$BUNDLE_VERSION</string>
   <key>$OS_VERSION_KEY</key>
-  <string>$MIN_OS_VERSION</string>
+  <string>$MIN_OS_VERSION</string>${DEVICE_PLIST_ENTRIES:+
+$DEVICE_PLIST_ENTRIES}
 </dict>
 </plist>
 EOF
