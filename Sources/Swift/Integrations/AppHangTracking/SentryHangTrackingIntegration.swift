@@ -24,7 +24,7 @@ final class SentryHangTrackingIntegration<Dependencies: HangTrackingIntegrationS
     let sentryANRMechanismDataAppHangDuration = "app_hang_duration"
 
     init?(with options: Options, dependencies: Dependencies) {
-        guard options.enableAppHangTracking && options.appHangTimeoutInterval > 0 else {
+        guard !options.experimental.hangs.enableV3, options.enableAppHangTracking, options.appHangTimeoutInterval > 0 else {
             return nil
         }
         guard !dependencies.debuggerStatusProvider.isBeingTraced else {

@@ -143,7 +143,9 @@ class SentrySDKTests: XCTestCase {
             "SentryMetricsIntegration",
             "SentryNetworkTrackingIntegration"
         ]
-#if !SDK_V10
+#if SDK_V10
+        expectedIntegrations.append("SentryHangTrackingV3Integration")
+#else
         if !SentryDependencyContainer.sharedInstance().debuggerStatusProvider.isBeingTraced {
             expectedIntegrations.append("SentryANRTrackingIntegration")
         }
@@ -474,12 +476,14 @@ class SentrySDKTests: XCTestCase {
         }
 
         // Metrics always installs so the manual metrics API keeps working.
-        // Replay is only installed if session replay is supported.
+        var expectedIntegrations = ["SentryMetricsIntegration"]
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        assertIntegrationsInstalled(integrations: ["SentryMetricsIntegration", "SentrySessionReplayIntegration"])
-#else
-        assertIntegrationsInstalled(integrations: ["SentryMetricsIntegration"])
+        expectedIntegrations.append("SentrySessionReplayIntegration")
 #endif
+#if SDK_V10
+        expectedIntegrations.append("SentryHangTrackingV3Integration")
+#endif
+        assertIntegrationsInstalled(integrations: expectedIntegrations)
     }
 
     func testGlobalOptions() {

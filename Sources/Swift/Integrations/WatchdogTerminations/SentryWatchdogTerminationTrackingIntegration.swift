@@ -53,7 +53,7 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
 
         tracker = terminationTracker
         #if !SDK_V10
-        if options.experimental.enableWatchdogTerminationsV2 {
+        if options.experimental.enableWatchdogTerminationsV2 || options.experimental.hangs.enableV3 {
             appHangTracker = dependencies.appHangTracker
             anrTracker = nil
         } else {

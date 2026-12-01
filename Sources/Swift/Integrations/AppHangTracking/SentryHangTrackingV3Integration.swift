@@ -1,0 +1,90 @@
+internal import _SentryPrivate
+import Foundation
+
+typealias SentryHangTrackingV3IntegrationDependencies = AppHangTrackerProvider & ApplicationProvider & ExtensionDetectorProvider & NotificationCenterProvider & DispatchQueueWrapperProvider
+
+/// Observes main run-loop delays while the app is active. The SDK installs and uninstalls this integration on the main thread.
+final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3IntegrationDependencies>: NSObject, SwiftIntegration {
+    static var name: String { "SentryHangTrackingV3Integration" }
+
+    private let appHangTracker: SentryAppHangTracker
+    private let notificationCenter: SentryNSNotificationCenterWrapper
+    private let dispatchQueueWrapper: SentryDispatchQueueWrapper
+    private let profilingThreshold: TimeInterval
+    private let reportingThreshold: TimeInterval
+    private var subscription: SentryAppHangTrackerObserverToken?
+    private var isInstalled = true
+
+    init?(with options: Options, dependencies: Dependencies) {
+        #if !SDK_V10
+        guard options.experimental.hangs.enableV3 else { return nil }
+        #endif
+        if let identifier = dependencies.extensionDetector.getExtensionPointIdentifier(), identifier.isDisabledExtensionPointIdentifier {
+            SentrySDKLog.debug("Not enabling V3 app hang tracking for extension: \(identifier)")
+            return nil
+        }
+
+        appHangTracker = dependencies.appHangTracker
+        notificationCenter = dependencies.notificationCenterWrapper
+        dispatchQueueWrapper = dependencies.dispatchQueueWrapper
+        profilingThreshold = options.experimental.hangs.profilingThreshold.timeInterval
+        reportingThreshold = options.experimental.hangs.reportingThreshold.timeInterval
+        super.init()
+
+        #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
+        notificationCenter.addObserver(self, selector: #selector(didBecomeActive), name: Application.didBecomeActiveNotification, object: nil)
+        notificationCenter.addObserver(self, selector: #selector(willResignActive), name: Application.willResignActiveNotification, object: nil)
+        notificationCenter.addObserver(self, selector: #selector(willResignActive), name: Application.willTerminateNotification, object: nil)
+        if dependencies.application()?.mainThread_isActive == true {
+            startObserving()
+        }
+        #endif
+    }
+
+    func uninstall() {
+        isInstalled = false
+        notificationCenter.removeObserver(self, name: nil, object: nil)
+        stopObserving()
+    }
+
+    deinit {
+        notificationCenter.removeObserver(self, name: nil, object: nil)
+        if let subscription {
+            dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [appHangTracker] in
+                appHangTracker.removeObserver(token: subscription)
+            }
+        }
+    }
+
+    @objc private func didBecomeActive() {
+        dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [weak self] in
+            self?.startObserving()
+        }
+    }
+
+    @objc private func willResignActive() {
+        dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [weak self] in
+            self?.stopObserving()
+        }
+    }
+
+    private func startObserving() {
+        guard isInstalled, subscription == nil else { return }
+        subscription = appHangTracker.addObserver(
+            profilingThreshold: profilingThreshold,
+            reportingThreshold: reportingThreshold
+        ) { episode in
+            Self.log(episode)
+        }
+    }
+
+    private func stopObserving() {
+        guard let token = subscription else { return }
+        subscription = nil
+        appHangTracker.removeObserver(token: token)
+    }
+
+    private static func log(_ episode: SentryAppHangEpisode) {
+        SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration)s, sampling eligible: \(episode.samplingEligible), reporting eligible: \(episode.reportingEligible)")
+    }
+}

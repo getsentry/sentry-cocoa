@@ -8,6 +8,51 @@ import XCTest
 
 final class SentryDefaultAppHangTrackerTests: XCTestCase {
 
+    func testAddObserver_whenRestartingEpisodeTracking_shouldIgnoreRecoveryFromPreviousSubscription() {
+        // -- Arrange --
+        let delayTracker = MockSentryRunLoopDelayTracker()
+        let sut = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
+        let first = sut.addObserver(profilingThreshold: 0.25, reportingThreshold: 1) { _ in }
+        delayTracker.simulateDelay(duration: 0.5, ongoing: true)
+        sut.removeObserver(token: first)
+        let callbacks = Invocations<SentryAppHangEpisode>()
+        let second = sut.addObserver(profilingThreshold: 0.25, reportingThreshold: 1) { callbacks.record($0) }
+        defer { sut.removeObserver(token: second) }
+
+        // -- Act --
+        delayTracker.simulateDelay(duration: 2, ongoing: false)
+        delayTracker.simulateDelay(duration: 0.5, ongoing: true)
+        delayTracker.simulateDelay(duration: 0.6, ongoing: false)
+
+        // -- Assert --
+        XCTAssertEqual(callbacks.invocations.map(\.duration), [0.5, 0.6])
+        XCTAssertEqual(callbacks.invocations.map(\.outcome), [.ongoing, .recovered])
+    }
+
+    func testAddObserver_whenDelayCrossesBothThresholds_shouldNotifyOnlyOnTransitions() {
+        // -- Arrange --
+        let delayTracker = MockSentryRunLoopDelayTracker()
+        let sut = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
+        let callbacks = Invocations<SentryAppHangEpisode>()
+        let token = sut.addObserver(profilingThreshold: 0.25, reportingThreshold: 1) { callbacks.record($0) }
+
+        // -- Act --
+        delayTracker.simulateDelay(duration: 0.2, ongoing: true)
+        delayTracker.simulateDelay(duration: 0.25, ongoing: true)
+        delayTracker.simulateDelay(duration: 0.5, ongoing: true)
+        delayTracker.simulateDelay(duration: 1, ongoing: true)
+        delayTracker.simulateDelay(duration: 1.1, ongoing: true)
+        sut.removeObserver(token: token)
+        delayTracker.simulateDelay(duration: 1.2, ongoing: false)
+
+        // -- Assert --
+        let episodes = callbacks.invocations
+        XCTAssertEqual(episodes.map(\.duration), [0.25, 1, 1.1])
+        XCTAssertEqual(episodes.map(\.outcome), [.ongoing, .ongoing, .interrupted])
+        XCTAssertEqual(episodes.map(\.samplingEligible), [true, true, true])
+        XCTAssertEqual(episodes.map(\.reportingEligible), [false, true, true])
+    }
+
     func testAddObserver_whenDelayExceedsThreshold_shouldNotifyObserver() throws {
         // -- Arrange --
         let delayTracker = MockSentryRunLoopDelayTracker()
@@ -505,8 +550,145 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
     }
 }
 
+final class SentryAppHangObservationTests: XCTestCase {
+    func testObserve_whenNoOngoingDelayWasObserved_shouldIgnoreRecovery() {
+        // -- Arrange --
+        var observation = SentryAppHangObservation(profilingThreshold: 0.25, reportingThreshold: 1)
+
+        // -- Act --
+        let recovered = observation.observe(.init(duration: 2, isOngoing: false))
+
+        // -- Assert --
+        XCTAssertNil(recovered)
+    }
+
+    func testObserve_whenProfilingThresholdReached_shouldNotMakeDelayReportable() throws {
+        // -- Arrange --
+        var observation = SentryAppHangObservation(profilingThreshold: 0.25, reportingThreshold: 1)
+
+        // -- Act --
+        let belowThreshold = observation.observe(.init(duration: 0.24, isOngoing: true))
+        let sampling = try XCTUnwrap(observation.observe(.init(duration: 0.25, isOngoing: true)))
+        let recovered = try XCTUnwrap(observation.observe(.init(duration: 0.9, isOngoing: false)))
+
+        // -- Assert --
+        XCTAssertNil(belowThreshold)
+        XCTAssertTrue(sampling.samplingEligible)
+        XCTAssertFalse(sampling.reportingEligible)
+        XCTAssertEqual(sampling.outcome, .ongoing)
+        XCTAssertEqual(recovered.outcome, .recovered)
+        XCTAssertFalse(recovered.reportingEligible)
+    }
+
+    func testObserve_whenReportingThresholdReached_shouldUpdateEligibilityAndTrackRecovery() throws {
+        // -- Arrange --
+        var observation = SentryAppHangObservation(profilingThreshold: 0.25, reportingThreshold: 1)
+        _ = observation.observe(.init(duration: 0.25, isOngoing: true))
+
+        // -- Act --
+        let reportable = try XCTUnwrap(observation.observe(.init(duration: 1, isOngoing: true)))
+        let steady = observation.observe(.init(duration: 1.1, isOngoing: true))
+        let recovered = try XCTUnwrap(observation.observe(.init(duration: 1.2, isOngoing: false)))
+
+        // -- Assert --
+        XCTAssertTrue(reportable.samplingEligible)
+        XCTAssertTrue(reportable.reportingEligible)
+        XCTAssertEqual(reportable.outcome, .ongoing)
+        XCTAssertNil(steady)
+        XCTAssertEqual(recovered.outcome, .recovered)
+        XCTAssertEqual(recovered.duration, 1.2)
+        XCTAssertTrue(recovered.reportingEligible)
+        XCTAssertNil(observation.interrupt())
+    }
+
+    func testObserve_whenRecoveryReachesReportingThreshold_shouldNotStartSamplingRetroactively() throws {
+        // -- Arrange --
+        var observation = SentryAppHangObservation(profilingThreshold: 1, reportingThreshold: 0.25)
+        _ = observation.observe(.init(duration: 0.2, isOngoing: true))
+
+        // -- Act --
+        let recovered = try XCTUnwrap(observation.observe(.init(duration: 0.25, isOngoing: false)))
+
+        // -- Assert --
+        XCTAssertTrue(recovered.reportingEligible)
+        XCTAssertFalse(recovered.samplingEligible)
+        XCTAssertEqual(recovered.outcome, .recovered)
+    }
+
+    func testInterrupt_whenDelayOngoing_shouldRetainLastActiveDurationWithoutInferringRecovery() throws {
+        // -- Arrange --
+        var observation = SentryAppHangObservation(profilingThreshold: 0.25, reportingThreshold: 1)
+        _ = observation.observe(.init(duration: 1.1, isOngoing: true))
+        _ = observation.observe(.init(duration: 1.2, isOngoing: true))
+
+        // -- Act --
+        let interrupted = try XCTUnwrap(observation.interrupt())
+        let staleRecovery = observation.observe(.init(duration: 30, isOngoing: false))
+
+        // -- Assert --
+        XCTAssertEqual(interrupted.outcome, .interrupted)
+        XCTAssertEqual(interrupted.duration, 1.2)
+        XCTAssertTrue(interrupted.reportingEligible)
+        XCTAssertNil(staleRecovery)
+        XCTAssertNil(observation.interrupt())
+    }
+}
+
+#if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
+final class SentryHangTrackingV3IntegrationTests: XCTestCase {
+    private struct Dependencies: SentryHangTrackingV3IntegrationDependencies {
+        let delayTracker = MockSentryRunLoopDelayTracker()
+        let appHangTracker: SentryAppHangTracker
+        let notificationCenter = NotificationCenter()
+        var notificationCenterWrapper: SentryNSNotificationCenterWrapper { notificationCenter }
+        let dispatchQueueWrapper = SentryDispatchQueueWrapper()
+        let extensionDetector = SentryExtensionDetector(infoPlistWrapper: SentryInfoPlistWrapper())
+
+        init() {
+            appHangTracker = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
+        }
+
+        func application() -> SentryApplication? { nil }
+    }
+
+    func testLifecycle_whenAppReactivatesOrSDKRestarts_shouldObserveExactlyOnce() throws {
+        // -- Arrange --
+        let dependencies = Dependencies()
+        let options = Options()
+        #if !SDK_V10
+        options.experimental.hangs.enableV3 = true
+        #endif
+        let integration = try XCTUnwrap(SentryHangTrackingV3Integration(with: options, dependencies: dependencies))
+        let center = dependencies.notificationCenter
+        XCTAssertEqual(dependencies.delayTracker.observerCount, 0)
+
+        // -- Act and assert --
+        center.post(name: Application.didBecomeActiveNotification, object: nil)
+        center.post(name: Application.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(dependencies.delayTracker.observerCount, 1)
+
+        center.post(name: Application.willResignActiveNotification, object: nil)
+        XCTAssertEqual(dependencies.delayTracker.observerCount, 0)
+        center.post(name: Application.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(dependencies.delayTracker.observerCount, 1)
+
+        integration.uninstall()
+        center.post(name: Application.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(dependencies.delayTracker.observerCount, 0)
+
+        let restarted = try XCTUnwrap(SentryHangTrackingV3Integration(with: options, dependencies: dependencies))
+        defer { restarted.uninstall() }
+        center.post(name: Application.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(dependencies.delayTracker.observerCount, 1)
+        center.post(name: Application.willTerminateNotification, object: nil)
+        XCTAssertEqual(dependencies.delayTracker.observerCount, 0)
+    }
+}
+#endif
+
 private class MockSentryRunLoopDelayTracker: SentryRunLoopDelayTracker {
     private let observers = SentryMutex<[SentryRunLoopDelayTrackerObserverToken: SentryRunLoopDelayTrackerHandler]>([:])
+    var observerCount: Int { observers.withLock { $0.count } }
 
     func addObserver(handler: @escaping SentryRunLoopDelayTrackerHandler) -> SentryRunLoopDelayTrackerObserverToken {
         let token = SentryRunLoopDelayTrackerObserverToken()
