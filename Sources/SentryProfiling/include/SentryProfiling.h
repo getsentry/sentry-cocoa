@@ -1,5 +1,6 @@
 #import "SentryProfileSampleSlicing.h"
 #import "SentryProfileTimeseries.h"
+#import "SentryProfilerDefines.h"
 #import "SentryProfilingCancellation.h"
 #import "SentryProfilingConfiguration.h"
 #import "SentryProfilingFrameMeasurements.h"
@@ -9,4 +10,3 @@
 #import "SentryProfilingSystemMetrics.h"
 #import "SentryProfilingTimestamp.h"
 #import "SentryProfilingTraceDecision.h"
-#import "SentrySerializedMetricEntry.h"
