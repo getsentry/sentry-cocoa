@@ -10,6 +10,19 @@ Run KSCrash scenarios and verify the reports delivered on the following launch. 
 
 Use `--help` for device selection, build reuse, artifact paths, and other options. Project generation goes through `make xcode-ci-CrashE2E`.
 
+## CI layout
+
+CI runs the iOS default scenarios as `--shard 1` and `--shard 2` jobs. `ScenarioShard` in `ScenarioShard.swift` defines the split: the second shard holds every managed-runtime scenario plus a fixed list of default-build scenarios, and the first shard holds the rest. A newly added default scenario therefore lands in the first shard unless it's listed for the second. `ScenarioShardTests` checks that the shards cover every default scenario exactly once and that the first shard doesn't need the managed-runtime build. macOS runs the full default set in one job.
+
+Each job builds with `--build-only` while the simulator boots in a background step, then runs its scenarios with `--skip-build` on the booted device:
+
+```sh
+./TestApps/CrashE2E/run-crash-e2e.sh --platform ios --shard 2 --build-only
+./TestApps/CrashE2E/run-crash-e2e.sh --platform ios --shard 2 --skip-build --keep-going
+```
+
+`--build-only` selects the simulator for the build destination but doesn't boot it.
+
 ## Runner regression tests
 
 These standalone macOS tests do not build the SDK or require a simulator:
@@ -18,7 +31,7 @@ These standalone macOS tests do not build the SDK or require a simulator:
 swift test --package-path TestApps/CrashE2E/Runner
 ```
 
-They cover stale `launchd` entries, launch failures, malformed PIDs, live processes, exits before/after observation, unreaped processes, cleanup, and timeout diagnostics. Orchestration tests use a Swift command-execution fake to configure results/errors and inspect calls, without shell helpers or fake executables on `PATH`. Process-exit observation is still tested against real host processes; a few small subprocess integration tests check the production command adapter separately. The Crash E2E workflow runs them before the scenarios.
+They cover stale `launchd` entries, launch failures, malformed PIDs, live processes, exits before/after observation, unreaped processes, cleanup, and timeout diagnostics. Orchestration tests use a Swift command-execution fake to configure results/errors and inspect calls, without shell helpers or fake executables on `PATH`. Process-exit observation is still tested against real host processes; a few small subprocess integration tests check the production command adapter separately. The Crash E2E workflow runs them in its macOS job, before the scenarios.
 
 ## Live timeout-path test
 
@@ -44,7 +57,7 @@ env -u SDKROOT \
 
 Use a fresh artifact directory under the workspace, not `/tmp`: simulator runtimes can remap `/tmp` redirects into their own filesystem, leaving the host artifact directory without app logs. Artifacts are retained on success and failure; the test refuses an existing directory. `runner-output.log` is outside the runner's own artifact directory so its reset cannot erase the transcript. Optional `CRASH_E2E_TEST_IOS_DEVICE_ID` and `CRASH_E2E_TEST_IOS_DESTINATION` select the simulator.
 
-CI runs this test on iOS **after** the ordinary E2E step, reusing its build products and keeping its result unchanged. Separate `crash-e2e-harness-timeout-KSCrash` artifacts are uploaded even on success. The CI step/job provides the outer time bound; the test does not interrupt the collector with a second short timeout. This verifies diagnostics and recovery, not a fix for unexpected SDK/app hangs.
+CI runs this test in the first iOS shard **after** the ordinary E2E step, reusing its build products and keeping its result unchanged. Separate `crash-e2e-harness-timeout-KSCrash` artifacts are uploaded even on success. The CI step/job provides the outer time bound; the test does not interrupt the collector with a second short timeout. This verifies diagnostics and recovery, not a fix for unexpected SDK/app hangs.
 
 ## iOS termination and diagnostics
 
