@@ -147,7 +147,8 @@ platform :ios do
       include_symbols: true,
       export_method: "app-store",
       archive_path: "iOS-Swift",
-      skip_package_dependencies_resolution: true, # See SKIP_SPM_RESOLUTION_NOTE
+      # Resolve packages before the timed build-settings lookup can interrupt a fetch.
+      skip_package_dependencies_resolution: false,
       xcargs: skip_codesigning ? "CODE_SIGNING_ALLOWED=NO" : nil,
       skip_package_ipa: skip_codesigning
     )
@@ -403,7 +404,7 @@ lane :build_ios_for_size_analysis do |options|
 end
 
 # SKIP_SPM_RESOLUTION_NOTE:
-# We skip Swift Package resolution in these lanes because the test apps embed the locally built
+# build_ios_swift_for_tests skips Swift Package resolution because the test app embeds the locally built
 # Sentry.framework. When `Package.swift` points to upcoming release artefacts the resolver would
 # fail before the build starts. Skipping resolution keeps CI green while release assets are still
 # being published.
