@@ -1,4 +1,5 @@
 #import <SentryThreadSnapshot.h>
+#import <SentryThreadSuspension.h>
 #import <XCTest/XCTest.h>
 #include <pthread.h>
 #include <stdatomic.h>
