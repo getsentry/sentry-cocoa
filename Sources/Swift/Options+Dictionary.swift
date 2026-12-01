@@ -29,6 +29,13 @@ extension Options {
         }
     }
 
+    // Hybrid SDKs inject native blocks alongside dictionary options. Keep the public Swift
+    // callback on the hangs options, while giving the existing block decoder a KVC setter.
+    @objc private var hybridBeforeSendHang: ((Event, Hint) -> Event?)? {
+        get { experimental.hangs.beforeSendHang }
+        set { experimental.hangs.beforeSendHang = newValue }
+    }
+
     // swiftlint:disable:next cyclomatic_complexity function_body_length
     private func apply(dictionary: [String: Any]) throws {
         if let debug = boolValue(dictionary["debug"]) {
@@ -114,6 +121,7 @@ extension Options {
         }
 
         setBlock(dictionary["beforeSend"], forKey: "beforeSend")
+        setBlock(dictionary["beforeSendHang"], forKey: "hybridBeforeSendHang")
         setBlock(dictionary["beforeSendLog"], forKey: "beforeSendLog")
         setBlock(dictionary["beforeSendSpan"], forKey: "beforeSendSpan")
         setBlock(dictionary["beforeBreadcrumb"], forKey: "beforeBreadcrumb")

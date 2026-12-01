@@ -181,6 +181,24 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         XCTAssertTrue(options.enableMemoryIntrospection)
     }
 
+    func testInitWithDictionary_whenBeforeSendHangIsNativeBlock_shouldSetCallback() throws {
+        // -- Arrange --
+        let event = Event(level: .error)
+        let hint = Hint()
+        let callback: @convention(block) (Event, Hint) -> Event? = { passedEvent, passedHint in
+            XCTAssertIdentical(passedEvent, event)
+            XCTAssertIdentical(passedHint, hint)
+            return nil
+        }
+
+        // -- Act --
+        let options = try Options(dictionary: ["dsn": "https://test@example.invalid/1", "beforeSendHang": callback])
+
+        // -- Assert --
+        let configured = try XCTUnwrap(options.experimental.hangs.beforeSendHang)
+        XCTAssertNil(configured(event, hint))
+    }
+
 #if canImport(WebKit) && (os(iOS) || os(macOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     func testInitWithDictionary_whenWebViewTracingHasAllowedHosts_shouldSetOption() throws {
         // -- Act --
