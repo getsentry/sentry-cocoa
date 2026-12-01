@@ -6,7 +6,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class SentryAppState;
 @class SentryDispatchQueueWrapper;
-@class SentryEvent;
 @class SentryEnvelope;
 @class SentryEnvelopeItem;
 @class SentryOptions;

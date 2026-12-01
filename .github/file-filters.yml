@@ -159,11 +159,11 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "scripts/xcframework-utils.sh"
   - "scripts/update-api.sh"
   - "scripts/build-xcframework-v10.sh"
-  - "scripts/build-xcframework-variant-spm.sh"
+  - "scripts/build-xcframework-sentry-spm.sh"
   - "scripts/build-static-library.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
   - "scripts/prepare-private-headers.sh"
-  - "scripts/build-dynamic-framework.sh"
+  - "scripts/package-framework-slice.sh"
   - "scripts/tools.sh"
   - "scripts/ci-utils.sh"
   - "scripts/extract-swift-api.sh"
@@ -291,7 +291,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/ci-utils.sh"
   - "scripts/build-xcframework-slice.sh"
   - "scripts/build-xcframework-variant.sh"
-  - "scripts/build-xcframework-variant-spm.sh"
+  - "scripts/build-xcframework-sentry-spm.sh"
   - "scripts/validate-xcframework*.sh"
   - "scripts/xcframework-utils.sh"
   - "scripts/assemble-xcframework.sh"
@@ -299,7 +299,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/tools.sh"
   - "scripts/build-xcframework-sentryobjc.sh"
   - "scripts/build-static-library.sh"
-  - "scripts/build-dynamic-framework.sh"
+  - "scripts/package-framework-slice.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
   - "scripts/prepare-private-headers.sh"
   - "scripts/assemble-xcframework-sentryobjc.sh"
@@ -319,8 +319,7 @@ run_release_for_prs: &run_release_for_prs
   # Test Apps
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
   - "TestApps/macOS-SPM-CommandLine/**"
-  - "TestApps/SPM-Dynamic/**"
-  - "TestApps/SPM-ObjC-Dynamic/**"
+  - "TestApps/SPM-ObjC-Static/**"
 
   # Build configuration
   - ".ruby-version"
@@ -451,6 +450,7 @@ run_crash_e2e_for_prs:
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
+  - "scripts/ci-boot-simulator.sh"
 
   # Project files
   - "Sentry.xcodeproj/**"
@@ -521,7 +521,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/build-xcframework-v10.sh"
   - "scripts/build-xcframework-sentryobjc.sh"
   - "scripts/build-static-library.sh"
-  - "scripts/build-dynamic-framework.sh"
+  - "scripts/package-framework-slice.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
   - "scripts/prepare-private-headers.sh"
   - "scripts/assemble-xcframework.sh"
@@ -530,7 +530,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/assemble-xcframework-sentryobjc.sh"
   - "scripts/validate-xcframework*.sh"
   - "scripts/xcframework-utils.sh"
-  - "scripts/test-build-dynamic-framework.sh"
+  - "scripts/test-package-framework-slice.sh"
   - "scripts/test-static-library-archive-architectures.sh"
   - "scripts/set-xcodegen-package-traits.sh"
 

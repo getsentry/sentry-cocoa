@@ -69,6 +69,7 @@ OPTIONS:
     -d, --device <device_name>   Device name, e.g. 'iPhone 16 Pro'
     -o, --os-version <version>   Simulator OS version, e.g. '18.2'
     -p, --platform <platform>    Target platform (default: iOS)
+    -H, --headless               Boot without opening the Simulator or Device Hub UI
 
 EXAMPLES:
     $(basename "$0") -d "iPhone 16 Pro" -o 18.2 -p iOS
@@ -83,6 +84,7 @@ XCODE_VERSION="16.2" # Default value
 DEVICE_NAME=""
 OS_VERSION=""
 PLATFORM="iOS"
+HEADLESS=false
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -101,6 +103,10 @@ while [[ $# -gt 0 ]]; do
         -p|--platform)
             PLATFORM="$2"
             shift 2
+            ;;
+        -H|--headless)
+            HEADLESS=true
+            shift
             ;;
         *)
             log_error "Unknown argument: $1"
@@ -222,7 +228,7 @@ for attempt in $(seq 1 $MAX_BOOT_ATTEMPTS); do
     fi
     
     # Open the selected simulator UI on the first attempt so CI screenshots show relevant device state.
-    if [ "$attempt" -eq 1 ]; then
+    if [ "$attempt" -eq 1 ] && [ "$HEADLESS" = false ]; then
         DEVELOPER_DIR="$(xcode-select -p)"
         SIMULATOR_APP_PATH="$DEVELOPER_DIR/Applications/Simulator.app"
         DEVICE_HUB_APP_PATH="$(dirname "$DEVELOPER_DIR")/Applications/DeviceHub.app"
