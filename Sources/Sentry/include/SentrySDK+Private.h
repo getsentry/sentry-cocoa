@@ -21,9 +21,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SentrySDKInternal ()
 
-+ (void)captureFatalEvent:(SentryEvent *)event;
++ (void)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event;
 
-+ (void)captureFatalEvent:(SentryEvent *)event
++ (void)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope;
 
 /**
