@@ -357,6 +357,20 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
         // -- Assert --
         XCTAssertFalse(result)
     }
+    func testIsWatchdogTermination_whenV3SelectedAndLegacyANROngoing_shouldReturnTrue() {
+        // -- Arrange --
+        fixture.options.experimental.hangs.enableV3 = true
+        let previousAppState = fixture.createAppState()
+        previousAppState.isANROngoing = true
+        fixture.storePreviousAppState(previousAppState)
+        let sut = fixture.getSut(customCurrentAppState: fixture.createAppState())
+
+        // -- Act --
+        let result = sut.isWatchdogTermination()
+
+        // -- Assert --
+        XCTAssertTrue(result)
+    }
     #endif // !SDK_V10
     
     // MARK: - SDK Started Multiple Times

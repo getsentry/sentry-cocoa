@@ -119,8 +119,8 @@ public final class SentryWatchdogTerminationLogic: NSObject {
         }
 
         #if !SDK_V10
-        // V9 reports a stored fatal app hang instead. V10 has no separate fatal app-hang path.
-        if previousAppState.isANROngoing {
+        // The legacy marker does not establish a V3 hang outcome.
+        if !options.experimental.hangs.enableV3 && previousAppState.isANROngoing {
             return nil
         }
         #endif // !SDK_V10
