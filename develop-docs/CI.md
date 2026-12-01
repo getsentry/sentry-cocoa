@@ -78,12 +78,7 @@ For CI performance changes, use traces from `sentry/sentry-github-action-ci-data
 
 ## Linux Lint Jobs
 
-macOS runners are the scarcest CI resource, so jobs that don't need Xcode run on Linux. The formatting and lint jobs for SwiftLint and clang-format run there:
-
-- The `setup-swiftlint-linux` action installs the SwiftLint release from `scripts/.swiftlint-version`. Its dynamically linked binary uses SourceKit from the runner's Swift toolchain. The SwiftLint jobs use `ubuntu-24.04`, because the release binary links `libxml2.so.2`, which Ubuntu 26.04 no longer ships. Without SourceKit, SwiftLint skips rules such as `custom_rules` with only a warning, so the action fails unless a SourceKit rule reports a violation.
-- The `setup-clang-format-linux` action installs clang-format from Homebrew on Linux, the same formula developers install with `make init`. The Linux formula is keg-only, so the action adds its `bin` directory to `PATH`. It warns when the version differs from `scripts/.clang-format-version`.
-
-`Check ObjC Extensions` and `Lint Xcode` stay on macOS because they need Xcode.
+macOS runners are the scarcest CI resource, so jobs that don't need Xcode run on Linux. The SwiftLint and clang-format lint jobs install their tools with the `setup-swiftlint-linux` and `setup-clang-format-linux` actions, which document their runner requirements. `Check ObjC Extensions` and `Lint Xcode` stay on macOS because they need Xcode.
 
 ## Cirrus Labs Runners
 

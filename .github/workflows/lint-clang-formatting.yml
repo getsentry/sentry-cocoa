@@ -50,8 +50,6 @@ jobs:
           filters: .github/file-filters.yml
 
   lint:
-    # Ubuntu's clang-format is older than the one we format with, so this installs the Homebrew formula
-    # that developers also install locally. clang-format doesn't need Xcode, so this runs on Linux.
     name: Lint
     # Run the job only for PRs with related changes or non-PR events.
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_lint_clang_formatting_for_prs == 'true'
