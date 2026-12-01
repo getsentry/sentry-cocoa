@@ -1,9 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import _SentryPrivate
 import XCTest
 
@@ -356,7 +352,6 @@ class SentryViewHierarchyProviderTests: XCTestCase {
         XCTAssertFalse(self.fixture.sut.saveViewHierarchy(""))
     }
 
-#if SDK_V10
     func testSaveViewHierarchy_whenOnlyGetWindowsHookIsSet_shouldNotUseIt() throws {
         // -- Arrange --
         let window = makeWindow(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
@@ -375,6 +370,9 @@ class SentryViewHierarchyProviderTests: XCTestCase {
         )
     }
 
+    // The background read below trips the Main Thread Checker. Xcode 16 aborts the test process
+    // on that report, while Xcode 26 and later only log it.
+#if compiler(>=6.2)
     func testSaveViewHierarchy_whenMainThreadBlocked_shouldWriteHierarchyFromCurrentThread() throws {
         // -- Arrange --
         XCTAssertTrue(Thread.isMainThread)
@@ -438,7 +436,7 @@ class SentryViewHierarchyProviderTests: XCTestCase {
         XCTAssertEqual(windows.count, 1)
         XCTAssertEqual(windows.first?["identifier"] as? String, "WindowId")
     }
-#endif // SDK_V10
+#endif // compiler(>=6.2)
 
     func test_invalidSerializationReturnsNil() {
         let window = makeWindow(frame: CGRect(x: 0, y: 0, width: 10, height: 10))

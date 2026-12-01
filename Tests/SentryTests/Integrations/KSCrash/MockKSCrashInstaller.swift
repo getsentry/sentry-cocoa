@@ -1,12 +1,7 @@
-import _SentryPrivate
-#if SDK_V10
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 internal import KSCrashRecording
+import _SentryPrivate
 
 final class MockKSCrashDependencies: SentryKSCrash.DependencyProvider {
     typealias Installing = MockKSCrashInstaller
@@ -151,4 +146,3 @@ final class MockKSCrashInstaller: SentryKSCrash.Installing {
         onSendAllReports?()
     }
 }
-#endif

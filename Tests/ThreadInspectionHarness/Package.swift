@@ -10,7 +10,7 @@ if let kscrashPath = ProcessInfo.processInfo.environment["KSCRASH_PATH"] {
 } else {
     kscrashDependency = .package(
         url: "https://github.com/getsentry/KSCrash.git",
-        revision: "e41302af9fbcf4d9cc6cc95933cb989a90941d37"
+        revision: "c00af21aabcd2f84983abdcb2063c9446a524e74"
     )
 }
 
@@ -24,8 +24,7 @@ let package = Package(
     targets: [
         .target(
             name: "ThreadSnapshot",
-            dependencies: [.product(name: "RecordingCore", package: "KSCrash")],
-            cSettings: [.define("SDK_V10", to: "1")]
+            dependencies: [.product(name: "RecordingCore", package: "KSCrash")]
         ),
         .executableTarget(
             name: "ThreadSnapshotBenchmark",

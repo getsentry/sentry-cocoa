@@ -12,11 +12,9 @@
 
 @class SentryAppStartMeasurement;
 
-#if SDK_V10
 // Keep the dlsym-only Unity C++ ABI compatibility symbols in static links.
 extern const void *_Nonnull sentry_cxa_throw_compatibility_linker_anchor(void)
     __attribute__((visibility("hidden")));
-#endif
 
 #if TARGET_OS_OSX
 #    import "SentryCrashExceptionApplication.h"
@@ -24,6 +22,7 @@ extern const void *_Nonnull sentry_cxa_throw_compatibility_linker_anchor(void)
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 #    import "SentryContinuousProfiler.h"
+#    import "SentryFileManagerHelper.h"
 #    import "SentryProfileConfiguration.h"
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerConfigurationBridge.h"
@@ -61,6 +60,34 @@ static BOOL _detectedStartUpCrash;
 static NSUInteger startInvocations;
 static NSDate *_Nullable startTimestamp = nil;
 static BOOL sdkStarted;
+
+#if SENTRY_TARGET_PROFILING_SUPPORTED
+// Keep the early hook in the SDK entry-point object so static links retain it.
++ (void)load
+{
+#    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT) // Test support.
+    // XCTest's launch configuration distinguishes unit tests from ordinary Debug consumers.
+    // The UI-test marker still allows launch profiling in test apps.
+    NSDictionary<NSString *, NSString *> *environment = NSProcessInfo.processInfo.environment;
+    if (environment[@"XCTestConfigurationFilePath"] != nil
+        && environment[@"--io.sentry.ui-test.test-name"] == nil) {
+        return;
+    }
+
+    // the samples apps may want to wipe the data like before UI test case runs, or manually during
+    // development, to remove any launch config files that might be present before launching the app
+    // initially, however we need to make sure to remove stale versions of the file before it gets
+    // used to potentially start a launch profile that shouldn't have started, so we check here for
+    // this. This is runtime-gated and safe to compile in unconditionally.
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--io.sentry.special.wipe-data"]) {
+        removeSentryStaticBasePath();
+    }
+#    endif // defined(DEBUG)
+
+    [SentryLaunchProfiling startLaunchProfile];
+}
+
+#endif // SENTRY_TARGET_PROFILING_SUPPORTED
 
 + (void)initialize
 {
@@ -258,9 +285,7 @@ static BOOL sdkStarted;
 
 + (void)startWithOptions:(SentryOptions *)options
 {
-#if SDK_V10
     (void)sentry_cxa_throw_compatibility_linker_anchor();
-#endif
 
     BOOL alreadyStarted = NO;
     @synchronized(currentHubLock) {
@@ -371,15 +396,6 @@ static BOOL sdkStarted;
 {
     [SentrySDKInternal.currentHub captureFatalEvent:event withScope:scope];
 }
-
-#if SENTRY_HAS_UIKIT && !SDK_V10
-
-+ (void)captureFatalAppHangEvent:(SentryEvent *)event
-{
-    [SentrySDKInternal.currentHub captureFatalAppHangEvent:event];
-}
-
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
 
 + (SentryId *)captureEvent:(SentryEvent *)event
 {
@@ -668,26 +684,6 @@ static BOOL sdkStarted;
 {
     [SentrySDKInternal.currentHub reportFullyDisplayed];
 }
-
-#if !SDK_V10
-+ (void)pauseAppHangTracking
-{
-    SentryHangTrackerIntegrationObjC *anrTrackingIntegration
-        = (SentryHangTrackerIntegrationObjC *)[SentrySDKInternal.currentHub
-            getInstalledIntegration:[SentryHangTrackerIntegrationObjC class]];
-
-    [anrTrackingIntegration pauseAppHangTracking];
-}
-
-+ (void)resumeAppHangTracking
-{
-    SentryHangTrackerIntegrationObjC *anrTrackingIntegration
-        = (SentryHangTrackerIntegrationObjC *)[SentrySDKInternal.currentHub
-            getInstalledIntegration:[SentryHangTrackerIntegrationObjC class]];
-
-    [anrTrackingIntegration resumeAppHangTracking];
-}
-#endif
 
 + (void)flush:(NSTimeInterval)timeout
 {

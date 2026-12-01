@@ -114,7 +114,7 @@ targets:
           - "**/.gitkeep"
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
       - package: SentrySampleShared
         product: SentrySampleShared
     configFiles:

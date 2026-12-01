@@ -1,10 +1,6 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentryCrashV9Swift
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
+import _SentryPrivate
 import XCTest
 
 class SentrySDKLogTests: XCTestCase {
@@ -34,6 +30,67 @@ class SentrySDKLogTests: XCTestCase {
         SentrySDKLog.setCurrentDateProvider(SentryDefaultCurrentDateProvider())
     }
     
+#if os(iOS) || os(macOS)
+    func testProfilingLogger_whenSDKConfiguresOutput_shouldPreserveLevelsAndSourceLocation() throws {
+        // -- Arrange --
+        let previousLogger = SentryProfilingLog.logger
+        let previousBackend = SentryProfilerSDKAdapter.shared.target
+        defer {
+            if let previousBackend { SentryProfilerSDKAdapter.shared.setTarget(previousBackend) }
+            SentryProfilingLog.logger = previousLogger
+        }
+        SentryProfilingLog.logger = nil
+        let logOutput = TestLogOutput(thread: Thread.current)
+        SentrySDKLog.setLogOutput(logOutput)
+        SentrySDKLogSupport.configure(true, diagnosticLevel: .debug)
+        let backend = SentryDefaultProfilerSDKBackend()
+
+        // -- Act --
+        backend.activate()
+        try withExtendedLifetime(backend) {
+            let logger = try XCTUnwrap(SentryProfilingLog.logger)
+            logger.log(.debug, message: "sample", file: "/tmp/Profile.m", line: 42)
+            logger.log(.warning, message: "sample", file: "/tmp/Profile.m", line: 42)
+            logger.log(.error, message: "sample", file: "/tmp/Profile.m", line: 42)
+        }
+
+        // -- Assert --
+        XCTAssertEqual(logOutput.loggedMessages, [
+            "[Sentry] [debug] [\(timeIntervalSince1970)] [Profile:42] sample",
+            "[Sentry] [warning] [\(timeIntervalSince1970)] [Profile:42] sample",
+            "[Sentry] [error] [\(timeIntervalSince1970)] [Profile:42] sample"
+        ])
+    }
+
+    func testProfilingLogger_whenSDKChangesConfiguration_shouldUseCurrentDiagnosticLevel() throws {
+        // -- Arrange --
+        let previousLogger = SentryProfilingLog.logger
+        let previousBackend = SentryProfilerSDKAdapter.shared.target
+        defer {
+            if let previousBackend { SentryProfilerSDKAdapter.shared.setTarget(previousBackend) }
+            SentryProfilingLog.logger = previousLogger
+        }
+        let backend = SentryDefaultProfilerSDKBackend()
+        backend.activate()
+        try withExtendedLifetime(backend) {
+            let logger = try XCTUnwrap(SentryProfilingLog.logger)
+
+            // -- Act --
+            SentrySDKLogSupport.configure(true, diagnosticLevel: .warning)
+
+            // -- Assert --
+            XCTAssertFalse(logger.shouldLog(.debug))
+            XCTAssertTrue(logger.shouldLog(.warning))
+            XCTAssertTrue(logger.shouldLog(.error))
+
+            SentrySDKLogSupport.configure(false, diagnosticLevel: .debug)
+            XCTAssertFalse(logger.shouldLog(.debug))
+            XCTAssertFalse(logger.shouldLog(.warning))
+            XCTAssertFalse(logger.shouldLog(.error))
+        }
+    }
+#endif
+
     func testDefault_PrintsFatalAndError() {
         let logOutput = TestLogOutput(thread: Thread.current)
         SentrySDKLog.setLogOutput(logOutput)
@@ -190,38 +247,6 @@ class SentrySDKLogTests: XCTestCase {
             "[Sentry] [error] [\(timeIntervalSince1970)] [SentrySDKLogTests:\(line + 3)] Log 4"
         ], logOutput.loggedMessages)
     }
-
-    #if !SDK_V10
-    func testV9ConvenienceLogs_whenMessagesAreFiltered_shouldOnlyEvaluateEnabledMessages() {
-        let cases: [(Bool, SentryLevel, [SentryLevel])] = [
-            (false, .debug, []),
-            (true, .fatal, []),
-            (true, .error, [.error]),
-            (true, .debug, [.debug, .error])
-        ]
-        for (debug, diagnosticLevel, expectedLevels) in cases {
-            // -- Arrange --
-            let logOutput = TestLogOutput(thread: Thread.current)
-            SentrySDKLog.setLogOutput(logOutput)
-            SentrySDKLogSupport.configure(debug, diagnosticLevel: diagnosticLevel)
-            var evaluations = 0
-            func message() -> String {
-                evaluations += 1
-                return "Log Message"
-            }
-
-            // -- Act --
-            SentryCrashV9Log.debug(message(), file: "/Sources/Crash.swift", line: 42)
-            SentryCrashV9Log.error(message(), file: "/Sources/Crash.swift", line: 42)
-
-            // -- Assert --
-            XCTAssertEqual(evaluations, expectedLevels.count, "Debug: \(debug), level: \(diagnosticLevel)")
-            XCTAssertEqual(expectedLevels.map {
-                "[Sentry] [\($0)] [\(timeIntervalSince1970)] [Crash:42] Log Message"
-            }, logOutput.loggedMessages)
-        }
-    }
-    #endif
 
     func testFatal_whenDebuggingIsDisabled_shouldStillEvaluateAndLogMessage() {
         // -- Arrange --

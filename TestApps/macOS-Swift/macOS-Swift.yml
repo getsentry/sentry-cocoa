@@ -55,7 +55,7 @@ targets:
         buildPhase: none
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
       - package: SentrySampleShared
         product: SentrySampleShared
     configFiles:
@@ -129,10 +129,10 @@ targets:
     info:
       path: App/Configurations/macOS-Swift-UITests-Info.plist
       properties: {}
-  # The remaining app targets (macOS-Swift-Other, macOS-Swift-Sandboxed, macOS-Swift-Sandboxed-Other)
-  # were created primarily to help reproduce https://github.com/getsentry/sentry-cocoa/issues/5142
-  # in macOS-Swift-UITests, where two unsandboxed mac apps would write a launch profile config
-  # file to a common caches location.
+    # The remaining app targets (macOS-Swift-Other, macOS-Swift-Sandboxed, macOS-Swift-Sandboxed-Other)
+    # were created primarily to help reproduce https://github.com/getsentry/sentry-cocoa/issues/5142
+    # in macOS-Swift-UITests, where two unsandboxed mac apps would write a launch profile config
+    # file to a common caches location.
   macOS-Swift-Other:
     type: application
     platform: auto
@@ -165,7 +165,7 @@ targets:
         buildPhase: none
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
       - package: SentrySampleShared
         product: SentrySampleShared
     configFiles:
@@ -242,7 +242,7 @@ targets:
         buildPhase: none
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
       - package: SentrySampleShared
         product: SentrySampleShared
     configFiles:
@@ -320,7 +320,7 @@ targets:
         buildPhase: none
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
       - package: SentrySampleShared
         product: SentrySampleShared
     configFiles:

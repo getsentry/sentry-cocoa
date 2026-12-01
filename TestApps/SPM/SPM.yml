@@ -42,7 +42,7 @@ targets:
     dependencies:
       - package: Sentry
         products:
-          - SentrySPM
+          - Sentry
     configFiles:
       Debug: App/Configurations/SPM.xcconfig
       Release: App/Configurations/SPM.xcconfig

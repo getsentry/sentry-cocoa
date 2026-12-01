@@ -6,11 +6,11 @@
 # the final xcframework. For CI, each slice runs as a separate parallel job;
 # this script is the local equivalent that runs them in sequence.
 #
-# With --v10 the package is built with SDK_V10=1, which swaps SentryCrash for
-# KSCrash and embeds the KSCrash objects into the library. The packaged headers
+# Both development configurations embed KSCrash. With --v10 the package uses
+# SDK_V10=1 for the remaining V10 development settings. The packaged headers
 # are copies with every SDK_V10 gate resolved, so consumers see the V10 API
-# without defining SDK_V10 themselves. V10 output is meant for local debugging
-# of downstream SDKs and is not a release artifact.
+# without defining SDK_V10 themselves. The Release workflow builds the same V10
+# slices in parallel jobs.
 
 set -euo pipefail
 
@@ -19,6 +19,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/ci-utils.sh"
 # shellcheck source=./tools.sh disable=SC1091
 source "$SCRIPT_DIR/tools.sh"
+# shellcheck source=./xcframework-utils.sh disable=SC1091
+source "$SCRIPT_DIR/xcframework-utils.sh"
 
 OUTPUT_DIR="XCFrameworkBuildPath"
 SDKS="iphoneos,iphonesimulator,macosx,maccatalyst,appletvos,appletvsimulator,watchos,watchsimulator,xros,xrsimulator"
@@ -34,7 +36,7 @@ usage() {
     log_info "  --sdks <list>             Comma-separated SDKs (default: all Apple SDKs)"
     log_info "  --package-path <path>     Swift Package root (default: repo root)"
     log_info "  --variant <type>          static, dynamic, or both (default: static)"
-    log_info "  --v10                     Build the V10 (KSCrash) SDK for local debugging"
+    log_info "  --v10                     Build with V10 development settings for local debugging"
     exit 1
 }
 
@@ -75,15 +77,9 @@ if [ "$V10" = "true" ]; then
     # Package.swift reads SDK_V10 from the environment of every xcodebuild invocation below.
     export SDK_V10=1
 
-    # The public headers gate V10-only and V9-only API with SDK_V10. Resolve the gates so the
-    # packaged headers match the binary; consumers such as bindings generators do not define it.
+    # Resolve the SDK_V10 gates so the packaged headers match the binary.
     V10_HEADERS_DIR="$OUTPUT_DIR/headers/SentryObjC-V10"
-    rm -rf "$V10_HEADERS_DIR"
-    mkdir -p "$V10_HEADERS_DIR"
-    for header in "$HEADERS_DIR"/*.h; do
-        # unifdef exits with 1 when it changed the file and with 2 on errors.
-        unifdef -DSDK_V10=1 -o "$V10_HEADERS_DIR/$(basename "$header")" "$header" || [ $? -eq 1 ]
-    done
+    "$SCRIPT_DIR/resolve-sentryobjc-v10-headers.sh" --headers "$HEADERS_DIR" --output-dir "$V10_HEADERS_DIR"
     HEADERS_DIR="$V10_HEADERS_DIR"
     log_info "Building V10 with resolved headers at $HEADERS_DIR"
 fi
@@ -105,12 +101,6 @@ trap 'for f in "${PACKAGE_FILES[@]}"; do mv "$f.bak" "$f"; done' EXIT
 IFS=',' read -r -a sdk_list <<< "$SDKS"
 
 for sdk in "${sdk_list[@]}"; do
-    objects_path="$OUTPUT_DIR/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SentryObjC/IntermediateBuildFilesPath"
-    if [ "$V10" = "true" ]; then
-        # Each audit needs fresh compiler evidence, not another slice's cached objects.
-        rm -rf "$objects_path"
-    fi
-
     "$SCRIPT_DIR/build-static-library.sh" \
         --scheme SentryObjC \
         --architecture-target SentryObjCCompat \
@@ -118,14 +108,6 @@ for sdk in "${sdk_list[@]}"; do
         --output-dir "$OUTPUT_DIR" \
         --package-path "$PACKAGE_PATH" \
         --configuration "$CONFIGURATION"
-
-    if [ "$V10" = "true" ]; then
-        "$SCRIPT_DIR/verify-v10-sentrycrash-objects.sh" \
-            --build-path "$objects_path" \
-            --build-log "$OUTPUT_DIR/archive/SentryObjC/$sdk.log" \
-            --archive-path "$OUTPUT_DIR/archive/SentryObjC/$sdk.xcarchive" \
-            --source-root "$PACKAGE_PATH"
-    fi
 done
 
 if [ "$VARIANT" = "static" ] || [ "$VARIANT" = "both" ]; then
@@ -140,10 +122,12 @@ fi
 if [ "$VARIANT" = "dynamic" ] || [ "$VARIANT" = "both" ]; then
     version="$(read_xcconfig_value_or_exit --key MARKETING_VERSION --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
     for sdk in "${sdk_list[@]}"; do
+        archs="$(sdk_base_architectures "$sdk")"
         "$SCRIPT_DIR/build-dynamic-framework.sh" \
             --framework-name SentryObjC \
             --version "$version" \
             --sdk "$sdk" \
+            --archs "$archs" \
             --static-lib "$OUTPUT_DIR/lib/SentryObjC/$sdk/libSentryObjC-Debug.a" \
             --headers "$HEADERS_DIR" \
             --output-dir "$OUTPUT_DIR"

@@ -1,8 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import _SentryPrivate
 import Foundation
 import SentryTestUtils
@@ -19,12 +15,8 @@ class TestDefaultThreadInspector: SentryDefaultThreadInspector {
         let inAppLogic = SentryInAppLogic(inAppIncludes: [])
         let crashStackEntryMapper = SentryCrashStackEntryMapper(inAppLogic: inAppLogic)
         let stacktraceBuilder = SentryStacktraceBuilder(crashStackEntryMapper: crashStackEntryMapper)
-        #if SDK_V10
         return TestDefaultThreadInspector(stacktraceBuilder: stacktraceBuilder,
             snapshotProvider: SentrySystemThreadSnapshotProvider(requiresCrashHandler: false))
-        #else
-        return TestDefaultThreadInspector(stacktraceBuilder: stacktraceBuilder, andMachineContextWrapper: SentryCrashDefaultMachineContextWrapper())
-        #endif
     }
 
     override func stacktraceForCurrentThreadAsyncUnsafe() -> SentryStacktrace? {

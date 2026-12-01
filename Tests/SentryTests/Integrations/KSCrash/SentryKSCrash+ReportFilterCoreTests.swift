@@ -1,9 +1,4 @@
-#if SDK_V10
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 @_spi(Private) @testable import SentryTestUtils
 import _SentryPrivate
 import Foundation
@@ -564,4 +559,3 @@ final class SentryKSCrashReportFilterCoreTests: SentrySDKIntegrationTestsBase {
         try XCTUnwrap(SentrySDKInternal.currentHub().getClient() as? TestClient)
     }
 }
-#endif

@@ -11,21 +11,6 @@ public final class SentryWatchdogTerminationLogic: NSObject {
     private let isSimulatorBuild: Bool
     private let appStateManager: SentryAppStateManager
 
-#if !SDK_V10
-    @objc public convenience init(
-        options: Options,
-        crashAdapter: SentryCrashReporter,
-        appStateManager: SentryAppStateManager
-    ) {
-        self.init(
-            options: options,
-            activeCrashReporterState: crashAdapter,
-            isSimulatorBuild: crashAdapter.isSimulatorBuild,
-            appStateManager: appStateManager
-        )
-    }
-#endif // !SDK_V10
-
     init(
         options: Options,
         activeCrashReporterState: SentryCrashReporterState,
@@ -117,13 +102,6 @@ public final class SentryWatchdogTerminationLogic: NSObject {
         if !previousAppState.isActive {
             return nil
         }
-
-        #if !SDK_V10
-        // V9 reports a stored fatal app hang instead. V10 has no separate fatal app-hang path.
-        if previousAppState.isANROngoing {
-            return nil
-        }
-        #endif // !SDK_V10
 
         // When calling SentrySDK.start twice we would wrongly report a Watchdog Termination. We can
         // only report a Watchdog Termination when the SDK is started the first time.

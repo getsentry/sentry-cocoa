@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../schema/xcodegen.schema.json
 #
-# This test app demonstrates using the SentrySPM product (compile-from-source via SPM)
+# This test app demonstrates using the Sentry product (compile-from-source via SPM)
 # instead of the pre-built xcframework binary. It uses a local package reference to the
 # sentry-cocoa repo so changes to the SDK source are immediately reflected.
 
@@ -27,7 +27,7 @@ targets:
       - Sources
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.sentry.iOS-SwiftUI-SPM
@@ -93,7 +93,7 @@ targets:
       - Sources-watchOS
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.sentry.watchOS-SwiftUI-SPM

@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../schema/xcodegen.schema.json
 #
-# Minimal macOS test app using the SentrySPM compile-from-source product.
+# Minimal macOS test app using the Sentry compile-from-source product.
 
 name: macOS-SwiftUI-SPM
 createIntermediateGroups: true
@@ -24,7 +24,7 @@ targets:
       - Sources
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.sentry.macOS-SwiftUI-SPM

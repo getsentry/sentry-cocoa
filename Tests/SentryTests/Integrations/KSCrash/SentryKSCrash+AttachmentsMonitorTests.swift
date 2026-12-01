@@ -1,9 +1,4 @@
-#if SDK_V10
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 internal import KSCrashRecordingCore
 import _SentryPrivate
 import Foundation
@@ -436,4 +431,3 @@ final class SentryKSCrashAttachmentsMonitorTests: XCTestCase {
             .appendingPathComponent(String(format: "%016llx.ksscr", UInt64(bitPattern: reportID)))
     }
 }
-#endif

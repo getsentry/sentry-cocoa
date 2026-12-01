@@ -55,7 +55,7 @@ targets:
         buildPhase: none
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
       - package: SentrySampleShared
         product: SentrySampleShared
       - target: iOS-SwiftUI-Widgets-WidgetExtension
@@ -138,7 +138,7 @@ targets:
           - "**/.gitkeep"
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
       - package: SentrySampleShared
         product: SentrySampleShared
     configFiles:
@@ -185,7 +185,7 @@ targets:
           - "**/.gitkeep"
     dependencies:
       - package: Sentry
-        product: SentrySPM
+        product: Sentry
       - package: SentrySampleShared
         product: SentrySampleShared
     configFiles:

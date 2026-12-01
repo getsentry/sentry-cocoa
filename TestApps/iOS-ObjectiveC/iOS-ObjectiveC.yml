@@ -57,7 +57,7 @@ targets:
     dependencies:
       - package: Sentry
         products:
-          - SentrySPM
+          - Sentry
           - SentryObjC
       - package: SentrySampleShared
         product: SentrySampleShared

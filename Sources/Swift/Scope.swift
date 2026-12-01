@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 internal import _SentryPrivate
 import Foundation
 
@@ -176,7 +177,10 @@ open class Scope: NSObject {
         }
         let crumbs = scope.breadcrumbs()
         breadcrumbArray = NSMutableArray(capacity: Int(scope.maxBreadcrumbs))
-        currentBreadcrumbIndex = crumbs.count
+        // crumbs are oldest-first. A full ring has count == max, so the next write must
+        // wrap to 0 and overwrite the oldest crumb. A partial ring keeps count as the
+        // append slot. Skip the modulo when max is 0 to avoid division by zero.
+        currentBreadcrumbIndex = scope.maxBreadcrumbs > 0 ? crumbs.count % Int(scope.maxBreadcrumbs) : 0
         breadcrumbArray.addObjects(from: crumbs)
         fingerprintArray.addObjects(from: scope.fingerprints())
         // Read the source attachments before taking this scope's mutex. Holding both mutexes
@@ -210,6 +214,8 @@ open class Scope: NSObject {
         }
         span = scope.span
         replayId = scope.replayId
+        // The new scope has no observers yet, so set the storage directly.
+        currentScreenStorage = scope.currentScreen
     }
 
     /// Sets the user sent with every event.
@@ -347,21 +353,9 @@ open class Scope: NSObject {
         resetScope()
     }
 
-    #if !SDK_V10
-    /// Serializes the scope to JSON.
-    @objc
-    @discardableResult
-    open func serialize() -> [String: Any] {
-        serializedScope()
-    }
-    #endif
 }
 
 private let defaultScopeMaxBreadcrumbs: UInt = 100
-
-#if !SDK_V10
-extension Scope: SentrySerializable {}
-#endif
 
 private extension Scope {
     func replaceSpan(_ span: Span?) {
@@ -395,3 +389,4 @@ private extension Scope {
         }
     }
 }
+// swiftlint:enable file_length
