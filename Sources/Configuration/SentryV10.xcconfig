@@ -1,13 +1,6 @@
 #include "Sentry.xcconfig"
 
-// This target enables unrelated V10 development behavior on the KSCrash-only SDK.
-GCC_PREPROCESSOR_DEFINITIONS = $(GCC_PREPROCESSOR_DEFINITIONS_$(CONFIGURATION)) SDK_V10=1
-SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(SWIFT_ACTIVE_COMPILATION_CONDITIONS_$(CONFIGURATION)) SDK_V10
 IMPLICIT_DEPENDENCY_DOMAIN = SentryV10
-
-// Deliver V10-only headers without requiring consumer-side compiler definitions.
-COPY_HEADERS_RUN_UNIFDEF = YES
-COPY_HEADERS_UNIFDEF_FLAGS = $(inherited) -DSDK_V10=1
 
 // The KSCrash variant must still build Sentry.framework because Clang framework
 // module lookup and the public umbrella header both expect the Sentry bundle name.
@@ -17,10 +10,8 @@ PRODUCT_NAME = $(PRODUCT_MODULE_NAME)
 // can find SentryProfilingConditionals.h (a public header not under include/).
 HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/Sources/Sentry/Public
 
-// Dynamic framework — keeps SentryV10 consistent with the rest of the SDK xcframework
-// builds. Declared here rather than as a global xcodebuild command-line override so it does
-// NOT propagate to KSCrash SPM package sub-targets (which have their own product types).
-MACH_O_TYPE = mh_dylib
+// Change only the SDK product type, not its static-library dependencies.
+MACH_O_TYPE = $(SENTRY_SDK_MACH_O_TYPE)
 
 // There is a 'bug' in Xcode that doesn't build arm64e slices for SPM depedendencies
 // regardless of the Xcode settings. This can somewhat be worked around

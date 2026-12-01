@@ -11,8 +11,8 @@
 # CONFIGURATION
 # ============================================================================
 
-# iOS Simulator OS version (defaults to '18.4', can be overridden via IOS_SIMULATOR_OS=latest)
-IOS_SIMULATOR_OS ?= 18.4
+# iOS Simulator OS version (defaults to 'latest', can be overridden via IOS_SIMULATOR_OS=18.4)
+IOS_SIMULATOR_OS ?= latest
 
 # iOS Simulator device name (defaults to 'iPhone 16 Pro', can be overridden via IOS_DEVICE_NAME='iPhone 15 Pro')
 IOS_DEVICE_NAME ?= iPhone 16 Pro
@@ -1149,6 +1149,16 @@ test-testapp-tvOS-Swift-ui: xcode-ci-tvOS-Swift
 		-destination 'platform=tvOS Simulator,OS=$(TVOS_SIMULATOR_OS),name=$(TVOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
+## Run native utility package tests on all platforms
+.PHONY: test-native-utils
+test-native-utils:
+	@"$(MAKE)" test ONLY_TESTING=SentryNativeUtilsTests
+
+## Run profiling package tests on all platforms
+.PHONY: test-profiling
+test-profiling:
+	@"$(MAKE)" test ONLY_TESTING=SentryProfilingTests
+
 # ============================================================================
 # LINTING & FORMATTING
 # ============================================================================
@@ -1294,11 +1304,19 @@ format:
 # batches until all are processed - nothing is dropped; without -n, all files go
 # to a single process and -P has nothing to parallelize.
 # getconf _NPROCESSORS_ONLN is the CPU core count (macOS + Linux); 8 is a fallback.
+# Files come from git, so ignored build output (DerivedData, XCFrameworkBuildPath, ...) is skipped.
+# --others --exclude-standard keeps new, not yet staged files; the -f check drops deleted files.
+# Symlinks are skipped: clang-format -i would replace them with regular files, and their targets
+# are formatted through their own paths.
+# The exclude pathspecs also skip dependency and build output folders that .gitignore misses.
+CLANG_FORMAT_EXCLUDES := ':(exclude,glob)**/libs/**' ':(exclude,glob)**/Pods/**' \
+	':(exclude,glob)**/*.xcarchive/**' ':(exclude,glob)**/*.build/**' ':(exclude,glob)**/*Build/**'
 format-clang:
 	@echo "[MAKE] $@: Formatting Objective-C, C, and C++ files with clang-format"
-	@find . -type f \( -name "*.h" -or -name "*.hpp" -or -name "*.c" -or -name "*.cpp" -or -name "*.m" -or -name "*.mm" \) -and \
-		! \( -path "**.build/*" -or -path "**Build/*"  -or -path "**/libs/**" -or -path "**/Pods/**" -or -path "**/*.xcarchive/*" \) \
-		-print0 | xargs -0 -P $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8) -n 32 clang-format -i -style=file
+	@git ls-files -z --cached --others --exclude-standard -- '*.h' '*.hpp' '*.c' '*.cpp' '*.m' '*.mm' \
+		$(CLANG_FORMAT_EXCLUDES) \
+		| while IFS= read -r -d '' file; do [ -f "$$file" ] && [ ! -L "$$file" ] && printf '%s\0' "$$file"; done \
+		| xargs -0 -P $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8) -n 32 clang-format -i -style=file
 
 ## Format staged Objective-C, C, and C++ files
 #
