@@ -1,3 +1,4 @@
+#import "SentryProfileSampleSlicing.h"
 #import "SentryProfilingCancellation.h"
 #import "SentryProfilingConfiguration.h"
 #import "SentryProfilingFrameMeasurements.h"
