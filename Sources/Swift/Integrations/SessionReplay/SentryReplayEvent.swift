@@ -53,15 +53,9 @@ import Foundation
         fatalError("init(level:) is unavailable")
     }
     
-    #if SDK_V10
     @_spi(Private) @objc public override func serialize() -> [String: Any] {
         serializeReplayEvent()
     }
-    #else
-    @_spi(Private) public override func serialize() -> [String: Any] {
-        serializeReplayEvent()
-    }
-    #endif
 
     private func serializeReplayEvent() -> [String: Any] {
         var result = super.serialize()

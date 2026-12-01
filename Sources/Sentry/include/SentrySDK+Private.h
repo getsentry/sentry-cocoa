@@ -26,11 +26,6 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope;
 
-#if SENTRY_HAS_UIKIT && !SDK_V10
-+ (void)captureFatalAppHangEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-    NS_SWIFT_NAME(captureFatalAppHang(_:));
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
-
 /**
  * SDK private field to store the state if onLastRunStatusDetermined (or the deprecated
  * onCrashedLastRun) callback was already called for the current SDK lifecycle.
