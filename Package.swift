@@ -22,11 +22,10 @@ let buildXCFramework = envFlag("SENTRY_BUILD_XCFRAMEWORK")
 let frameworkSwiftSettings: [SwiftSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK")] : []
 let frameworkCSettings: [CSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK", to: "1")] : []
 let frameworkCxxSettings: [CXXSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK", to: "1")] : []
-// Sources still carry SDK_V10 guards, so the package always defines it.
-let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE"), .define("SDK_V10")] + frameworkSwiftSettings
+let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE")] + frameworkSwiftSettings
 // SwiftPM's defaults do not reach Swift's Clang importer.
-let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1"), .define("SDK_V10", to: "1")] + frameworkCSettings
-let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1"), .define("SDK_V10", to: "1")] + frameworkCxxSettings
+let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCSettings
+let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCxxSettings
 
 // Match the wrapper targets' compiler settings in Sentry.xcodeproj.
 let objcCompatSwiftSettings: [SwiftSetting] = [
@@ -69,7 +68,6 @@ sentrySwiftTarget.dependencies += [
 let sentryObjCInternalExcludes = [
     "Sentry/SentryDummyPublicEmptyClass.m",
     "Sentry/SentryDummyPrivateEmptyClass.m",
-    "SentryV10Configuration",
     "Swift",
     "Resources",
     "Configuration",
@@ -107,16 +105,10 @@ targets += [
     // At least one source file is required, therefore we use a dummy class to satisfy the SPM build system
     .target(
         name: "SentryHeaders",
-        dependencies: ["_SentryV10Configuration"],
         path: "Sources/Sentry",
         sources: ["SentryDummyPublicEmptyClass.m"],
         publicHeadersPath: "Public",
         cSettings: cSettings
-    ),
-    .target(
-        name: "_SentryV10Configuration",
-        path: "Sources/SentryV10Configuration",
-        publicHeadersPath: "include"
     ),
     .target(
         name: "_SentryPrivate",
@@ -247,7 +239,7 @@ targets += [
 ]
 
 // SwiftPM cannot mix Swift and Clang test sources in one target.
-// Keep the main suite's existing language directories and V9/V10 source guards.
+// Keep the main suite's existing language directories.
 targets += [
     .testTarget(
         name: "SentryTests",

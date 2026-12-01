@@ -16,7 +16,7 @@ Tests run through SwiftPM, not Xcode test targets. `make test-native-utils` and 
 
 ## SDK Test Configurations
 
-SDK tests use `Debug`, or `DebugV10` for V10 Xcode project builds. SwiftPM tests also use `Debug`; the package always defines `SDK_V10`. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
+SDK tests use `Debug`, or `DebugV10` for V10 Xcode project builds. SwiftPM tests also use `Debug`. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
 
 ## SwiftPM Test Targets
 
@@ -101,9 +101,9 @@ The source SDK uses KSCrash with or without `SDK_V10`. The previously bundled Se
 
 ### SwiftPM package
 
-The package manifests are V10-only. They always define `SDK_V10` and expose the `Sentry` source product, whose Swift module is also `Sentry`. They do not read the `SDK_V10` environment variable. KSCrash dependencies are unconditional. There is no backend-version trait. Decision [41](DECISIONS.md#41-select-swiftpm-v10-through-the-environment-only) records the earlier environment-based selection.
+The package manifests are V10-only. They expose the `Sentry` source product, whose Swift module is also `Sentry`. They do not read the `SDK_V10` environment variable or define `SDK_V10`, because no source checks it. KSCrash dependencies are unconditional. There is no backend-version trait. Decision [41](DECISIONS.md#41-select-swiftpm-v10-through-the-environment-only) records the earlier environment-based selection.
 
-Some shared SDK and test code still imports `SentrySwift` under `#if SWIFT_PACKAGE && !SDK_V10`. Those branches no longer compile and can be removed with the remaining `SDK_V10` guards. Do not use `canImport` to select a module name: cached modules can survive mode switches.
+Do not use `canImport` to select a module name: cached modules can survive mode switches.
 
 Source-based test apps use V10 product references and app compiler definitions in their checked-in XcodeGen specs. Use `make xcode` to generate projects and open Xcode with the package graph. Binary-distribution validation and CrashE2E retain their separate generation coverage.
 
