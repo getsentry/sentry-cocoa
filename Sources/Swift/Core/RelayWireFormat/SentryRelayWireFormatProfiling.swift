@@ -11,7 +11,7 @@ extension SentryRelayWireFormat {
             /// Captured instruction addresses must be retained even when frames are symbolicated.
             ///
             /// @SeeAlso https://develop.sentry.dev/sdk/telemetry/profiles/#profile-data
-            struct Frame: Encodable {
+            struct Frame: Encodable, Hashable {
                 /// Field names defined by the shared profiling frame schema.
                 ///
                 /// @SeeAlso https://develop.sentry.dev/sdk/telemetry/profiles/#profile-data
