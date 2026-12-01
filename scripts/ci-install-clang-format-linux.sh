@@ -42,7 +42,15 @@ export HOMEBREW_NO_ENV_HINTS=1
 export HOMEBREW_NO_INSTALL_CLEANUP=1
 "$BREW_PREFIX/bin/brew" install --quiet clang-format
 
-CLANG_FORMAT="$BREW_PREFIX/bin/clang-format"
+# The Linux formula is keg-only because it conflicts with llvm, so Homebrew doesn't link it into
+# $BREW_PREFIX/bin. Use the formula's own bin directory instead.
+CLANG_FORMAT_BIN_DIR="$("$BREW_PREFIX/bin/brew" --prefix clang-format)/bin"
+CLANG_FORMAT="$CLANG_FORMAT_BIN_DIR/clang-format"
+if [ ! -x "$CLANG_FORMAT" ]; then
+    log_error "clang-format not found at $CLANG_FORMAT"
+    exit 1
+fi
+
 # Homebrew prints "Homebrew clang-format version X"; other builds print "clang-format version X".
 case "$("$CLANG_FORMAT" --version)" in
     Homebrew\ *) INSTALLED_VERSION="$("$CLANG_FORMAT" --version | awk '{print $4}')" ;;
@@ -57,7 +65,7 @@ if [ "$INSTALLED_VERSION" != "$EXPECTED_VERSION" ]; then
 fi
 
 if [ -n "${GITHUB_PATH:-}" ]; then
-    echo "$BREW_PREFIX/bin" >> "$GITHUB_PATH"
+    echo "$CLANG_FORMAT_BIN_DIR" >> "$GITHUB_PATH"
 fi
 
 log_info "Installed clang-format $INSTALLED_VERSION"
