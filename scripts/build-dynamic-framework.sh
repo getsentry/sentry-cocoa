@@ -140,8 +140,16 @@ DT_WATCHOS="$(read_xcconfig_value_or_exit --key WATCHOS_DEPLOYMENT_TARGET --file
 DT_XROS="$(read_xcconfig_value_or_exit --key XROS_DEPLOYMENT_TARGET --file "$deployment_targets_xcconfig")"
 
 SYSTEM_LIBS=( z c++ )
-REQUIRED_FRAMEWORKS=( Foundation CoreData CoreGraphics QuartzCore )
-CANDIDATE_WEAK_FRAMEWORKS=( SystemConfiguration AVFoundation CoreMedia CoreVideo MetricKit PDFKit SwiftUI UIKit WebKit AppKit )
+# Match the Xcode project's link inputs, so the load commands are the same as in the
+# Xcode-built framework. Autolinking adds every other framework the archive uses, as a
+# strong dependency. Do not list UI frameworks here: that links them into no-UI variants.
+# Foundation comes first so NSURL* symbols bind to it instead of adding a CFNetwork load.
+REQUIRED_FRAMEWORKS=( Foundation CoreData )
+# The Xcode project links SystemConfiguration on iOS, Mac Catalyst, macOS and tvOS only.
+case "$SDK" in
+    watchos|watchsimulator|xros|xrsimulator) ;;
+    *) REQUIRED_FRAMEWORKS+=( SystemConfiguration ) ;;
+esac
 
 target_suffix_for_sdk() {
     case "$1" in
@@ -305,29 +313,25 @@ else
     sysroot="$(xcrun --sdk "$SDK" --show-sdk-path)"
 fi
 
-fw_search_path="$sysroot/System/Library/Frameworks"
 catalyst_fw_path=""
 if [ "$SDK" = "maccatalyst" ]; then
     catalyst_fw_path="$sysroot/System/iOSSupport/System/Library/Frameworks"
 fi
 
-weak_frameworks=()
-for fw in "${CANDIDATE_WEAK_FRAMEWORKS[@]}"; do
-    if [ -d "$fw_search_path/$fw.framework" ]; then
-        weak_frameworks+=( "$fw" )
-    elif [ "$SDK" = "maccatalyst" ] && [ -n "$catalyst_fw_path" ] && [ -d "$catalyst_fw_path/$fw.framework" ]; then
-        weak_frameworks+=( "$fw" )
-    fi
-done
-
 log_info "  SDK:             $SDK"
 log_info "  Static lib:      $STATIC_LIB"
-log_info "  Weak frameworks: ${weak_frameworks[*]}"
+log_info "  Frameworks:      ${REQUIRED_FRAMEWORKS[*]}"
 
 # --- Build linker flags ---
 linker_flags=()
 linker_flags+=( -Xlinker -install_name -Xlinker "@rpath/$FRAMEWORK_NAME.framework/$FRAMEWORK_NAME" )
 linker_flags+=( -Xlinker -rpath -Xlinker "@executable_path/Frameworks" )
+# Lets a framework that embeds this one find it next to itself.
+linker_flags+=( -Xlinker -rpath -Xlinker "@loader_path/Frameworks" )
+# Xcode dead-strips every slice except macOS and Mac Catalyst.
+if ! is_macos_layout "$SDK"; then
+    linker_flags+=( -Xlinker -dead_strip )
+fi
 linker_flags+=( -Xlinker -force_load -Xlinker "$STATIC_LIB" )
 linker_flags+=( -Xlinker -compatibility_version -Xlinker 1 )
 linker_flags+=( -Xlinker -current_version -Xlinker 1 )
@@ -339,9 +343,6 @@ if [[ "$MERGEABLE" == true ]]; then
 fi
 for fw in "${REQUIRED_FRAMEWORKS[@]}"; do
     linker_flags+=( -framework "$fw" )
-done
-for fw in "${weak_frameworks[@]}"; do
-    linker_flags+=( -Xlinker -weak_framework -Xlinker "$fw" )
 done
 for lib in "${SYSTEM_LIBS[@]}"; do
     linker_flags+=( -l"$lib" )
@@ -360,7 +361,8 @@ for arch in "${archs[@]}"; do
     log_info "  Linking arch: $arch ($target)"
 
     arch_output="$link_dir/$arch"
-    xcrun swiftc \
+    # Without SDKROOT the clang linker driver assumes the macOS SDK and warns for other platforms.
+    SDKROOT="$sysroot" xcrun swiftc \
         "$dummy_swift" \
         -emit-library \
         -target "$target" \
