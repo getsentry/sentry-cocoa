@@ -5,7 +5,8 @@
 #else
 #    import <SentryDefines.h>
 #endif
-#import SENTRY_HEADER(SentrySpanContext)
+#import SENTRY_HEADER(SentrySampleDecision)
+#import SENTRY_HEADER(SentrySpanStatus)
 
 NS_ASSUME_NONNULL_BEGIN
 

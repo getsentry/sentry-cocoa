@@ -8,8 +8,6 @@
 #import "SentryProfilingConditionals.h"
 #import "SentrySDK+Private.h"
 #import "SentrySanitizerUtils.h"
-#import "SentrySpanContext+Private.h"
-#import "SentrySpanContext.h"
 #import "SentrySpanDataKey.h"
 #import "SentrySpanId.h"
 #import "SentrySpanInternal.h"

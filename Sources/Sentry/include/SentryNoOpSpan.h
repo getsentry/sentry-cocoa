@@ -1,5 +1,4 @@
 #import "SentryDefines.h"
-#import "SentrySpanContext.h"
 #import "SentrySpanInternal.h"
 #import "SentrySpanProtocol.h"
 
@@ -10,7 +9,7 @@ SENTRY_NO_INIT
 
 + (instancetype)shared;
 
-@property (nonatomic, readonly) SentrySpanContext *context;
+@property (nonatomic, readonly) SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext) context;
 @property (readonly) BOOL isFinished;
 @property (nullable, readonly) NSDictionary<NSString *, id> *data;
 @property (readonly) NSDictionary<NSString *, NSString *> *tags;

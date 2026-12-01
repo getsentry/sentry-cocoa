@@ -7,7 +7,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class SentryFrame;
 @class SentryId;
-@class SentrySpanContext;
 @class SentrySpanId;
 @class SentryTracer;
 
@@ -104,7 +103,7 @@ SENTRY_NO_INIT
  * @param context This span context information.
  */
 - (instancetype)initWithTracer:(SentryTracer *)transaction
-                       context:(SentrySpanContext *)context
+                       context:(SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext))context
 #if SENTRY_HAS_UIKIT
                  framesTracker:
                      (nullable SENTRY_SWIFT_MIGRATION_ID(SentryFramesTracker))framesTracker;
@@ -115,7 +114,7 @@ SENTRY_NO_INIT
  * Init a @c SentrySpan with given context.
  * @param context This span context information.
  */
-- (instancetype)initWithContext:(SentrySpanContext *)context
+- (instancetype)initWithContext:(SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext))context
 #if SENTRY_HAS_UIKIT
                   framesTracker:(nullable SentryFramesTracker *)framesTracker;
 #endif // SENTRY_HAS_UIKIT
