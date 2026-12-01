@@ -840,6 +840,7 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
   - "3rd-party-integrations/**"
+  - "Package*.swift"
 
   # GH Actions
   - ".github/workflows/test-3rd-party-integrations.yml"
