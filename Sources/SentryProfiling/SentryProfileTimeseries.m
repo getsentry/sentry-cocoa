@@ -4,12 +4,12 @@
 #import "SentryProfilingLog.h"
 #import "SentryTime.h"
 
-NSArray<NSDictionary<NSString *, id> *> *
+NSArray<SentrySerializedMetricEntry *> *
 sentry_sliceTraceProfileGPUData(SentryFrameInfoTimeSeries *frameInfo, uint64_t startSystemTime,
     uint64_t endSystemTime, BOOL useMostRecentRecording)
 {
-    NSMutableArray<NSDictionary<NSString *, id> *> *slicedGPUEntries =
-        [NSMutableArray<NSDictionary<NSString *, id> *> array];
+    NSMutableArray<SentrySerializedMetricEntry *> *slicedGPUEntries =
+        [NSMutableArray<SentrySerializedMetricEntry *> array];
     __block NSNumber *_Nullable nearestPredecessorValue;
     [frameInfo enumerateObjectsUsingBlock:^(
         NSDictionary<NSString *, NSNumber *> *_Nonnull obj, NSUInteger idx, BOOL *_Nonnull stop) {

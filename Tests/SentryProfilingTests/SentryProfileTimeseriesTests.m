@@ -38,7 +38,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, NO);
 
     // -- Assert --
@@ -69,7 +69,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, NO);
 
     // -- Assert --
@@ -99,7 +99,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, NO);
 
     // -- Assert --
@@ -120,7 +120,7 @@
     SentryFrameInfoTimeSeries *frameInfo = @[];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, NO);
 
     // -- Assert --
@@ -146,7 +146,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, NO);
 
     // -- Assert --
@@ -171,7 +171,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, YES);
 
     // -- Assert --
@@ -196,7 +196,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, YES);
 
     // -- Assert --
@@ -221,7 +221,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, YES);
 
     // -- Assert --
@@ -243,7 +243,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, YES);
 
     // -- Assert --
@@ -266,7 +266,7 @@
     ];
 
     // -- Act --
-    NSArray<NSDictionary<NSString *, id> *> *result
+    NSArray<SentrySerializedMetricEntry *> *result
         = sentry_sliceTraceProfileGPUData(frameInfo, startSystemTime, endSystemTime, NO);
 
     // -- Assert --

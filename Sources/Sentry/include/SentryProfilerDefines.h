@@ -28,10 +28,6 @@ SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationUnitBytes;
 SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationUnitPercentage;
 SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationUnitNanoJoules;
 
-// The next two types are technically the same as far as the type system is concerned, but they
-// actually contain different mixes of value types, so define them separately. If they ever change,
-// the usage sites already specify which type each should be.
-
 /**
  * A structure to hold a single metric reading and the time it was taken, as a dictionary with keyed
  * values either of type @c NSNumber for the reading value, or @c NSString for the timestamp (we
@@ -41,14 +37,6 @@ SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationUnitNanoJoules;
  * NSString .
  */
 typedef NSDictionary<NSString *, id /* <NSNumber, NSString> */> SentrySerializedMetricReading;
-
-/**
- * A structure containing the timeseries of values for a particular metric type, as a dictionary
- * with keyed values either of type @c NSString, for unit names, or an array of metrics entries
- * containing the values and timestamps in the above typedef.
- */
-typedef NSDictionary<NSString *, id /* <NSString, NSArray<SentrySerializedMetricEntry *>> */>
-    SentrySerializedMetricEntry;
 
 NS_ASSUME_NONNULL_END
 

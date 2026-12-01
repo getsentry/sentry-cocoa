@@ -4,6 +4,7 @@
 
 #    import "SentryDefines.h"
 #    import "SentryProfilerDefines.h"
+#    import "SentrySerializedMetricEntry.h"
 
 @class SentryTransaction;
 

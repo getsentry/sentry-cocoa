@@ -9,3 +9,4 @@
 #import "SentryProfilingSystemMetrics.h"
 #import "SentryProfilingTimestamp.h"
 #import "SentryProfilingTraceDecision.h"
+#import "SentrySerializedMetricEntry.h"
