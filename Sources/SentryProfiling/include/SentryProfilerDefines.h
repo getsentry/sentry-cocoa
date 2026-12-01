@@ -1,7 +1,5 @@
 #import <Foundation/Foundation.h>
 
-NS_ASSUME_NONNULL_BEGIN
-
 typedef NS_ENUM(NSUInteger, SentryProfilerMode) {
     SentryProfilerModeTrace,
     SentryProfilerModeContinuous,
@@ -15,6 +13,8 @@ typedef NS_ENUM(NSUInteger, SentryProfilerTruncationReason) {
 
 FOUNDATION_EXPORT NSTimeInterval kSentryProfilerChunkExpirationInterval;
 FOUNDATION_EXPORT NSTimeInterval kSentryProfilerTimeoutInterval;
+
+NS_ASSUME_NONNULL_BEGIN
 
 FOUNDATION_EXPORT NSString *const kSentryMetricProfilerSerializationKeyMemoryFootprint;
 FOUNDATION_EXPORT NSString *const kSentryMetricProfilerSerializationKeyCPUUsage;
@@ -41,9 +41,9 @@ typedef NSDictionary<NSString *, id /* <NSNumber, NSString> */> SentrySerialized
 /**
  * A structure containing the timeseries of values for a particular metric type, as a dictionary
  * with keyed values either of type @c NSString, for unit names, or an array of metrics entries
- * containing the values and timestamps in the above typedef. Frame slicing also uses this type
- * for individual serialized frame readings.
+ * containing the values and timestamps in the above typedef.
  */
-typedef NSDictionary<NSString *, id> SentrySerializedMetricEntry;
+typedef NSDictionary<NSString *, id /* <NSString, NSArray<SentrySerializedMetricEntry *>> */>
+    SentrySerializedMetricEntry;
 
 NS_ASSUME_NONNULL_END
