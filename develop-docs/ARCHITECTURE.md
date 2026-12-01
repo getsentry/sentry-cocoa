@@ -61,7 +61,7 @@ The SDK packages most feature areas in "integrations" that implement the `SwiftI
 **Core Integrations** (all platforms):
 
 - **SentrySessionReplayIntegration**: Session recording and replay (iOS 16+)
-- **SentryKSCrashIntegration**: Crash detection and reporting
+- **SentryCrashIntegration**: Crash detection and reporting
 - **SentryANRTrackingIntegration**: Application Not Responding detection
 - **SentryAutoBreadcrumbTrackingIntegration**: Automatic breadcrumb collection
 - **SentryAutoSessionTrackingIntegration**: Session tracking and release health

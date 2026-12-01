@@ -142,7 +142,7 @@ class SentrySDKTests: XCTestCase {
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         expectedIntegrations.append("SentrySessionReplayIntegration")
 #endif
-        expectedIntegrations.append("SentryKSCrashIntegration")
+        expectedIntegrations.append("SentryCrashIntegration")
         expectedIntegrations.append("SentrySwiftAsyncIntegration")
 #if canImport(MetricKit) && !os(tvOS)
         expectedIntegrations.append("SentryMetricKitIntegration")
