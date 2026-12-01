@@ -278,7 +278,7 @@ targets += [
         dependencies: [
             .product(name: "Recording", package: "KSCrash"),
             .product(name: "RecordingCore", package: "KSCrash"),
-            .target(name: "Sentry"), "_SentryPrivate", "SentryNativeUtils", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
+            .target(name: "Sentry"), "_SentryPrivate", "SentryNativeUtils", "SentryProfiling", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
             .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .macCatalyst, .tvOS, .visionOS]))
         ],
         path: "Tests/SentryTests",

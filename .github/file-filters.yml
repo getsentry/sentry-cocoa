@@ -449,6 +449,7 @@ run_crash_e2e_for_prs:
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
+  - "scripts/ci-boot-simulator.sh"
 
   # Project files
   - "Sentry.xcodeproj/**"
