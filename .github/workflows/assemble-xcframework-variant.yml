@@ -165,9 +165,13 @@ jobs:
       - name: Validate XCFramework structure
         run: |
           ./scripts/validate-xcframework.sh --xcframework "${{env.XCFRAMEWORK_NAME}}.xcframework"
+          if [[ "$CONFIGURATION_SUFFIX" == "WithoutUIKit" ]]; then
+            ./scripts/validate-xcframework-no-ui-linkage.sh --xcframework "${{env.XCFRAMEWORK_NAME}}.xcframework"
+          fi
         shell: bash
         env:
           XCFRAMEWORK_NAME: ${{ env.XCFRAMEWORK_NAME }}
+          CONFIGURATION_SUFFIX: ${{ inputs.configuration-suffix }}
 
       - name: Zip XCFramework
         env:
