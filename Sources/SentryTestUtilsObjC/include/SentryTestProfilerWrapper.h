@@ -7,7 +7,6 @@
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 #    import "SentryContinuousProfiler+Test.h"
 #    import "SentryMetricProfiler.h"
-#    import "SentryProfilerSerialization+Private.h"
 #    import "SentryProfilerState.h"
 #    import "SentryProfilerTestHelpers.h"
 #    import "SentryTraceProfiler+Test.h"

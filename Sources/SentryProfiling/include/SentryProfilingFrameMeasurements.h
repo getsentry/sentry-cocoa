@@ -1,8 +1,4 @@
-#import "SentryDefines.h"
-#import "SentryProfilingConditionals.h"
 #import <Foundation/Foundation.h>
-
-#if SENTRY_TARGET_PROFILING_SUPPORTED && SENTRY_HAS_UIKIT
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -21,10 +17,9 @@ NS_ASSUME_NONNULL_BEGIN
                           (NSArray<NSDictionary<NSString *, NSNumber *> *> *)frozenFrameTimestamps
                         frameRateTimestamps:
                             (NSArray<NSDictionary<NSString *, NSNumber *> *> *)frameRateTimestamps;
-SENTRY_NO_INIT
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
 
 @end
 
 NS_ASSUME_NONNULL_END
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED && SENTRY_HAS_UIKIT

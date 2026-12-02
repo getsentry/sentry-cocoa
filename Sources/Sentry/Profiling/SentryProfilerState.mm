@@ -6,7 +6,6 @@
 #    import "SentryFormatter.h"
 #    import "SentryInternalDefines.h"
 #    import "SentryProfileDebugLoggerHelper.h"
-#    import "SentryProfileTimeseries.h"
 #    import "SentryProfilerSDKAdapter.h"
 #    import "SentryProfilerSampleCreation.h"
 
