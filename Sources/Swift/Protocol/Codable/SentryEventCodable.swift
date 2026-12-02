@@ -99,7 +99,7 @@ extension SentryEventDecodable {
         }
             
         if let rawExceptions = try container.decodeIfPresent([String: [ExceptionDecodable]].self, forKey: .exception) {
-            self.exceptions = rawExceptions["values"]
+            self.exceptions = rawExceptions["values"]?.map { $0 as Exception }
         }
         
         self.stacktrace = try container.decodeIfPresent(SentryStacktraceDecodable.self, forKey: .stacktrace)
