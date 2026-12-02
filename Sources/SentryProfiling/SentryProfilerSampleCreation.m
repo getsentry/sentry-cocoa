@@ -1,6 +1,4 @@
 #import "SentryProfilerSampleCreation.h"
-#if SENTRY_TARGET_PROFILING_SUPPORTED
-#    import "SentryInternalDefines.h"
 
 SentryProfilingSample *
 sentry_profilerSampleWithStack(NSArray<NSNumber *> *stack, uint64_t absoluteTimestamp,
@@ -14,7 +12,7 @@ sentry_profilerSampleWithStack(NSArray<NSNumber *> *stack, uint64_t absoluteTime
     NSString *stackKey = [stack componentsJoinedByString:@"|"];
     NSNumber *_Nullable stackIndex = state.stackIndexLookup[stackKey];
     if (stackIndex) {
-        sample.stackIndex = SENTRY_UNWRAP_NULLABLE(NSNumber, stackIndex);
+        sample.stackIndex = (NSNumber *_Nonnull)stackIndex;
     } else {
         NSNumber *nextStackIndex = @(state.stacks.count);
         sample.stackIndex = nextStackIndex;
@@ -24,5 +22,3 @@ sentry_profilerSampleWithStack(NSArray<NSNumber *> *stack, uint64_t absoluteTime
 
     return sample;
 }
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED
