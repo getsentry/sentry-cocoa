@@ -41,7 +41,7 @@ Same scripts, but the per-SDK builds run as **parallel GitHub Actions jobs**. Th
 ```
 build-sentryobjc-slices (parallel per SDK)
   ├─ iphoneos:        build-static-library.sh → upload libSentryObjC.a
-  │                   build-dynamic-framework.sh → upload SentryObjC.framework + dSYM
+  │                   package-framework-slice.sh → upload SentryObjC.framework + dSYM
   ├─ iphonesimulator: (same)
   ├─ macosx:          (same)
   ├─ maccatalyst:     (same)
@@ -62,12 +62,12 @@ assemble-sentryobjc-dynamic-xcframework (single job, depends on all slices)
 
 ## Scripts
 
-| Script                               | Purpose                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `build-static-library.sh`            | Build one SDK slice: SPM archive → collect `.o` → `libtool -static` → `libSentryObjC.a`    |
-| `build-dynamic-framework.sh`         | Build one SDK slice: `.a` → `swiftc -emit-library` → `.framework` bundle                   |
-| `assemble-xcframework-sentryobjc.sh` | Forward SentryObjC slice paths and headers to the shared `assemble-xcframework.sh` command |
-| `build-xcframework-sentryobjc.sh`    | Local orchestrator: loops over SDKs, calls the above scripts sequentially                  |
+| Script                               | Purpose                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `build-static-library.sh`            | Build one SDK slice: SPM archive → collect `.o` → `libtool -static` → `libSentryObjC.a`             |
+| `package-framework-slice.sh`         | Build one SDK slice: `.a` → `swiftc -emit-library` (`--product-type dynamic`) → `.framework` bundle |
+| `assemble-xcframework-sentryobjc.sh` | Forward SentryObjC slice paths and headers to the shared `assemble-xcframework.sh` command          |
+| `build-xcframework-sentryobjc.sh`    | Local orchestrator: loops over SDKs, calls the above scripts sequentially                           |
 
 ## Workflows
 
@@ -108,7 +108,7 @@ assemble-sentryobjc-dynamic-xcframework (single job, depends on all slices)
 
 ## Relationship to the generic pipeline
 
-The generic release matrix (`generate_release_matrix.sh` → `build-xcframework-variant-slices.yml` → `assemble-xcframework-variant.yml`) handles Sentry and Sentry-WithoutUIKitOrAppKit. SentryObjC is **not** in that matrix because its slices need the SwiftPM build and re-link steps. Its parallel jobs use the same assembly command through `assemble-xcframework-sentryobjc.sh`.
+The generic release matrix (`generate_release_matrix.sh` → `build-xcframework-variant.yml`, which runs `build-xcframework-variant-slices.yml` → `assemble-xcframework-variant.yml` once per slice ID) handles Sentry and Sentry-WithoutUIKitOrAppKit. SentryObjC is **not** in that matrix because its slices need the SwiftPM build and re-link steps. Its parallel jobs use the same assembly command through `assemble-xcframework-sentryobjc.sh`.
 
 `validate-xcframework.sh` checks the shared XCFramework structure, architectures, symbols, and framework plists. SentryObjC static libraries additionally require `validate-xcframework-sentryobjc-static.sh` for debug-map and wrapper-symbol checks. The SentryObjC static build target and CI jobs invoke this explicitly, including release artifact validation and local V10 builds.
 

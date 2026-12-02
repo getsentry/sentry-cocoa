@@ -22,6 +22,8 @@
 - Write session replay recovery checkpoints from KSCrash in `SentryV10` (#9038)
 - Add a `Hint` parameter to `beforeSendTransaction` to inspect and edit the attachments sent with a transaction (#9099)
 - Persist the active transaction when crashing in `SentryV10` (#8735)
+- Record the SDK version in the XCFramework Swift module interfaces, so apps can check it with `#if canImport(Sentry, _version: ...)` (#9808)
+  - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
 
 ### Breaking Changes
 
@@ -64,6 +66,8 @@
 - Remove the `SentryTransaction.h` public header. `Transaction` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9805)
 - Remove the `SentryTransactionContext.h` public header. `TransactionContext` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9806)
 - Remove the `SentryScope.h` public header. `Scope` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9807)
+- Remove the `SentryEvent.h` public header. `Event` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9574)
+- Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
 
 ### Improvements
 
@@ -100,6 +104,9 @@
 - Fix new breadcrumbs being dropped after copying a scope whose breadcrumb buffer is full (#9756, #9770)
 - Preserve the original throw site for rethrown C++ exceptions with `enableUnhandledCPPExceptionsV2`, while keeping the termination stack on the crashed thread.
 - Fix JSON serialization of Objective-C transactions created with an operation and no name (#9822)
+- Keep the newest breadcrumbs when applying a scope that holds more breadcrumbs than `maxBreadcrumbs` to an event (#9813)
+- Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9814)
+- The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9891)
 
 ## 9.36.0
 
@@ -117,6 +124,7 @@
 
 ### Fixes
 
+- Count app hangs the app recovered from in the current session's error count, as the sessions specification requires for error events captured with `captureEvent`. Sessions with such an app hang are now reported as errored. Fatal app hangs still mark the session as abnormal (#9696)
 - Fix the build error `expected identifier; 'class' is a keyword in Objective-C++` when importing the SDK through SPM into a target with Swift C++ interoperability enabled (#9669)
 - Skip capturing a stack trace for file I/O and Core Data operations on the main thread when the transaction on the scope has already finished and no span can be created (#9697)
 - Preserve JSON null values in event extras, breadcrumb data, and other sanitized dictionaries instead of converting them to the string `"<null>"` (#9729)

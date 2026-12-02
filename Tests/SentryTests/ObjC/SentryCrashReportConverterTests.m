@@ -5,8 +5,6 @@
 #import "SentryCrashReportConverter.h"
 #import "SentryDateUtils.h"
 #import "SentryDebugMeta.h"
-#import "SentryEvent.h"
-#import "SentryException.h"
 #import "SentryFrame.h"
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
@@ -98,10 +96,10 @@
             [self convertReportWithSavedBacktrace:saved == NSNull.null ? nil : saved
                                       markedCppV2:YES
                                              type:@"cpp_exception"];
-        XCTAssertEqualObjects(
-            event.exceptions.firstObject.stacktrace.frames.lastObject.instructionAddress,
+        SentryException *exception = event.exceptions.firstObject;
+        XCTAssertEqualObjects(exception.stacktrace.frames.lastObject.instructionAddress,
             @"0x0000000000001010", @"saved backtrace: %@", saved);
-        XCTAssertEqualObjects(event.exceptions.firstObject.threadId, @7);
+        XCTAssertEqualObjects(exception.threadId, @7);
     }
 }
 
@@ -112,9 +110,9 @@
              [self convertReportWithSavedBacktrace:saved markedCppV2:NO type:@"cpp_exception"],
              [self convertReportWithSavedBacktrace:saved markedCppV2:YES type:@"signal"],
          ]) {
+        SentryException *exception = event.exceptions.firstObject;
         XCTAssertEqualObjects(
-            event.exceptions.firstObject.stacktrace.frames.lastObject.instructionAddress,
-            @"0x0000000000001010");
+            exception.stacktrace.frames.lastObject.instructionAddress, @"0x0000000000001010");
         XCTAssertEqualObjects([event.debugMeta valueForKey:@"codeFile"], (@[ @"/thread" ]));
     }
 }
@@ -471,8 +469,9 @@
         [[SentryCrashReportConverter alloc] initWithReport:rawCrash inAppLogic:self.inAppLogic];
     SentryEvent *event = [reportConverter convertReportToEvent];
     //    Error: SentryClient: Test throw error
-    XCTAssertEqualObjects(event.exceptions.firstObject.type, @"Error");
-    XCTAssertEqualObjects(event.exceptions.firstObject.value, @"SentryClient: Test throw error");
+    SentryException *exception = event.exceptions.firstObject;
+    XCTAssertEqualObjects(exception.type, @"Error");
+    XCTAssertEqualObjects(exception.value, @"SentryClient: Test throw error");
     [self isValidReport:@"Fixtures/ReactNative"];
 }
 
@@ -515,8 +514,8 @@
     SentryCrashReportConverter *reportConverter =
         [[SentryCrashReportConverter alloc] initWithReport:rawCrash inAppLogic:self.inAppLogic];
     SentryEvent *event = [reportConverter convertReportToEvent];
-    XCTAssertEqualObjects(
-        event.exceptions.firstObject.value, @"crash: > fatal error > hello my crash is here");
+    SentryException *exception = event.exceptions.firstObject;
+    XCTAssertEqualObjects(exception.value, @"crash: > fatal error > hello my crash is here");
 }
 
 - (void)testFatalErrorBinaryiPhone
@@ -550,7 +549,8 @@
     SentryCrashReportConverter *reportConverter =
         [[SentryCrashReportConverter alloc] initWithReport:rawCrash inAppLogic:self.inAppLogic];
     SentryEvent *event = [reportConverter convertReportToEvent];
-    XCTAssertEqualObjects(event.exceptions.firstObject.value, expectedValue);
+    SentryException *exception = event.exceptions.firstObject;
+    XCTAssertEqualObjects(exception.value, expectedValue);
 }
 
 - (void)testUserInfo

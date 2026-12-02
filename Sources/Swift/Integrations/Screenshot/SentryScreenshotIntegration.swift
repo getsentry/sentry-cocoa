@@ -60,7 +60,10 @@ final class SentryScreenshotIntegration<Dependencies: ScreenshotIntegrationProvi
 
     // MARK: - SentryClientAttachmentProcessor
 
-    func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment] {
+    func processAttachments(_ attachments: [Attachment], for event: Any) -> [Attachment] {
+        guard let event = event as? Event else {
+            return attachments
+        }
         // We don't take screenshots if there is no exception/error.
         // We don't take screenshots if the event is a metric kit event.
         // Crash-time screenshots are written by the KSCrash attachments monitor.
@@ -73,14 +76,6 @@ final class SentryScreenshotIntegration<Dependencies: ScreenshotIntegrationProvi
             return attachments
         }
 #endif
-
-        #if !SDK_V10
-        // If the event is an App hanging event, we can't take the
-        // screenshot because the main thread is blocked.
-        if event.isAppHangEvent {
-            return attachments
-        }
-        #endif // !SDK_V10
 
         if let beforeCaptureScreenshot = options.beforeCaptureScreenshot,
            !beforeCaptureScreenshot(event) {

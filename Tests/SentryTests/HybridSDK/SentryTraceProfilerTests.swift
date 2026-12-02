@@ -1,10 +1,7 @@
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 @_spi(Private) @testable import SentryTestUtils
 import _SentryPrivate
+import SentryProfiling
 import SentryTestUtilsObjCpp
 import XCTest
 
@@ -54,37 +51,6 @@ final class SentryTraceProfilerTests: XCTestCase {
         // swiftlint:disable:next avoid_clear_test_state
         clearTestState()
         super.tearDown()
-    }
-
-    func testProfilingId_whenCreatedFromUUID_shouldUseCanonicalWireFormat() throws {
-        // -- Arrange --
-        let uuid = try XCTUnwrap(UUID(uuidString: "01234567-89AB-CDEF-0123-456789ABCDEF"))
-
-        // -- Act --
-        let identifier = SentryProfilingId(uuid: uuid)
-
-        // -- Assert --
-        XCTAssertEqual(identifier.stringValue, "0123456789abcdef0123456789abcdef")
-        XCTAssertEqual(identifier.description, identifier.stringValue)
-        XCTAssertNotEqual(SentryProfilingId(), SentryProfilingId())
-    }
-
-    func testProfilingId_whenUUIDsMatch_shouldHaveValueEqualityAndSupportDictionaryKeys() throws {
-        // -- Arrange --
-        let uuid = UUID()
-        let first = SentryProfilingId(uuid: uuid)
-        let second = SentryProfilingId(uuid: uuid)
-
-        // -- Act --
-        let values = NSDictionary(object: "profile", forKey: first)
-
-        // -- Assert --
-        XCTAssertFalse(first === second)
-        XCTAssertEqual(first, second)
-        XCTAssertEqual(first.hash, second.hash)
-        XCTAssertEqual(values[second] as? String, "profile")
-        XCTAssertTrue(first.copy() as AnyObject === first)
-        XCTAssertFalse(first.isEqual(first.stringValue))
     }
 
     func testStart_whenTraceIdentifiersHaveEqualValues_shouldShareProfilerUntilLastTraceFinishes() throws {
@@ -380,11 +346,7 @@ final class SentryTraceProfilerTests: XCTestCase {
         XCTAssertEqual(device["manufacturer"] as? String, "Apple")
         XCTAssertNotNil(device["architecture"])
         XCTAssertNotNil(device["is_emulator"])
-#if SDK_V10
         XCTAssertNil(device["locale"])
-#else
-        XCTAssertEqual(device["locale"] as? String, Locale.current.identifier)
-#endif
         XCTAssertTrue(fixture.client.recordLostEvents.isEmpty)
     }
 

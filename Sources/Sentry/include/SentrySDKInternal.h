@@ -11,7 +11,6 @@
 @protocol SentrySpan;
 
 @class SentryBreadcrumb;
-@class SentryEvent;
 @class SentryFeedback;
 @class SentryFeedbackAPI;
 @class SentryId;
@@ -57,7 +56,8 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  *
  */
-+ (SentryId *)captureEvent:(SentryEvent *)event NS_SWIFT_NAME(capture(event:));
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+    NS_SWIFT_NAME(capture(event:));
 
 /**
  * Captures a manually created event and sends it to Sentry. Only the data in this scope object will
@@ -67,7 +67,7 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  *
  */
-+ (SentryId *)captureEvent:(SentryEvent *)event
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     NS_SWIFT_NAME(capture(event:scope:));
 
@@ -79,7 +79,7 @@ SENTRY_NO_INIT
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  *
  */
-+ (SentryId *)captureEvent:(SentryEvent *)event
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
             withScopeBlock:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))block
     NS_SWIFT_NAME(capture(event:scopeBlockObject:));
 
@@ -252,7 +252,7 @@ SENTRY_NO_INIT
  * @param hint The hint providing additional context for callbacks.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-+ (SentryId *)captureEvent:(SentryEvent *)event
++ (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                       hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(event:scope:hint:));
@@ -321,17 +321,6 @@ SENTRY_NO_INIT
 + (void)configureScope:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))callback
     NS_SWIFT_NAME(configureScopeObject(_:));
 
-#if !SDK_V10
-/**
- * Checks if the last program execution terminated with a crash.
- *
- * @deprecated Use @c lastRunStatus instead, which distinguishes between "did not crash" and
- * "unknown".
- */
-@property (nonatomic, class, readonly) BOOL crashedLastRun
-    __attribute__((deprecated("Use lastRunStatus instead.")));
-#endif
-
 /**
  * Returns the crash status of the last program execution.
  *
@@ -392,21 +381,6 @@ SENTRY_NO_INIT
  * https://docs.sentry.io/platforms/cocoa/performance/instrumentation/automatic-instrumentation/#time-to-full-display
  */
 + (void)reportFullyDisplayed;
-
-#if !SDK_V10
-/**
- * Pauses sending detected app hangs to Sentry.
- *
- * @discussion This method doesn't close the detection of app hangs. Instead, the app hang detection
- * will ignore detected app hangs until you call @c resumeAppHangTracking.
- */
-+ (void)pauseAppHangTracking;
-
-/**
- * Resumes sending detected app hangs to Sentry.
- */
-+ (void)resumeAppHangTracking;
-#endif
 
 /**
  * Waits synchronously for the SDK to flush out all queued and cached items for up to the specified

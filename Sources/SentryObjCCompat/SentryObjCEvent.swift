@@ -1,9 +1,5 @@
 // swiftlint:disable missing_docs
-#if SWIFT_PACKAGE && !SDK_V10
-internal import SentrySwift
-#else
 internal import Sentry
-#endif
 import Foundation
 
 @objc(SentryObjCEvent) public class SentryObjCEvent: NSObject {
@@ -131,7 +127,7 @@ import Foundation
         set { wrapped.user = newValue?.wrapped }
     }
 
-    @objc public var context: [String: [String: Any]]? {
+    @objc public var context: [String: Any]? {
         get { wrapped.context }
         set { wrapped.context = newValue }
     }

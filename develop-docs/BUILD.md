@@ -6,6 +6,14 @@ This document covers the build system and configuration details for the Sentry C
 
 - XCConfig files in `Sources/Configuration/` for SDK settings; settings should not be modified in pbxproj files
 
+## Native Library Targets
+
+`SentryNativeUtils` contains Objective-C++ utilities only, with no Swift sources or Swift target dependencies. Its C, Objective-C, and C++ headers allow native and Swift consumers to call the utilities without requiring Swift in the library itself.
+
+`SentryNativeUtils` and `SentryProfiling` have shared Xcode build schemes and target settings in `Sources/Configuration/`. SDK builds and package tests build both libraries as dependencies. For standalone builds, use the `--scheme` option of `scripts/sentry-xcodebuild.sh` to select either library.
+
+Tests run through SwiftPM, not Xcode test targets. `make test-native-utils` and `make test-profiling` select their suites across the platform matrix. A focused run uses the existing selectors, for example `make test-macos ONLY_TESTING=SentryNativeUtilsTests`. SwiftPM builds each test target's library dependencies automatically.
+
 ## SDK Test Configurations
 
 SDK tests use `Debug`, or `DebugV10` for V10 Xcode project builds. SwiftPM V10 tests also use `Debug`, with `SDK_V10=1` selecting the SDK implementation. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
@@ -40,33 +48,34 @@ The [Release workflow](../.github/workflows/release.yml) builds `Sentry`, `Sentr
 
 ### SPM-built SDK frameworks
 
-Build a self-contained `Sentry-Dynamic.xcframework` from SwiftPM sources for either V9 or V10, matching the Xcode-project dynamic artifact name. The inner framework remains `Sentry.framework`. Swift binary consumers always use `import Sentry`; Objective-C binary consumers use `@import Sentry;`.
+Build a self-contained XCFramework from SwiftPM sources, with the same names and CPU architectures as the Xcode-project release artifacts. The inner framework remains `Sentry.framework`. Swift binary consumers use `import Sentry`; Objective-C binary consumers use `@import Sentry;`.
+
+| XCFramework                 | Linkage | arm64e slices        |
+| --------------------------- | ------- | -------------------- |
+| `Sentry`                    | Static  | Non-simulator builds |
+| `Sentry-Dynamic`            | Dynamic | None                 |
+| `Sentry-Dynamic-WithARM64e` | Dynamic | Non-simulator builds |
 
 ```bash
-SDK_V10=0 make build-xcframework-spm SDKS=macosx FOR_AGENTS=true
-SDK_V10=1 make build-xcframework-spm SDKS=macosx FOR_AGENTS=true
+make build-xcframework-spm SDKS=macosx FOR_AGENTS=true
+SPM_XCFRAMEWORK_VARIANT=Sentry-Dynamic-WithARM64e make build-xcframework-spm SDKS=macosx FOR_AGENTS=true
 ```
 
-The [build script](../scripts/build-xcframework-variant-spm.sh) automatically sets the producer-only `SENTRY_BUILD_XCFRAMEWORK=1`. The manifests omit downloaded binary targets and compile the main SDK as module/product `Sentry`, without changing the crash backend (KSCrash in both configurations). Wrapper and test targets are excluded from this packaging graph; ordinary source builds remain unchanged. This setting is not required by consumers or defined in distributed public headers.
+The [build script](../scripts/build-xcframework-sentry-spm.sh) automatically sets `SDK_V10=1` and the producer-only `SENTRY_BUILD_XCFRAMEWORK=1`. The manifests omit downloaded binary targets and compile the main SDK as module/product `Sentry` with the KSCrash backend. Wrapper and test targets are excluded from this packaging graph; ordinary source builds remain unchanged. This setting is not required by consumers or defined in distributed public headers.
 
-Output: `XCFrameworkBuildPath/SPM/v9/Sentry-Dynamic.xcframework.zip` or `XCFrameworkBuildPath/SPM/v10/Sentry-Dynamic.xcframework.zip`. The generation-specific directories keep intermediates and identically named artifacts separate. When overriding `SPM_XCFRAMEWORK_BUILD_PATH` (or the script’s `--output-dir`), use separate paths for each generation. See [input preparation](../scripts/prepare-sentry-framework-inputs.sh) for framework assembly details.
+Output: `XCFrameworkBuildPath/SPM/<variant>.xcframework.zip`. The intermediates for each variant are kept under `build/<variant>` in the output directory. See [input preparation](../scripts/prepare-sentry-framework-inputs.sh) for framework assembly details.
 
-Both V9 binary producers compile the legacy Swift crash adapter into `Sentry` so existing `@_spi(Private) import Sentry` consumers retain their Swift symbol identities. The Release workflow on `main` no longer builds a V9 Xcode framework to check this against the SwiftPM framework.
+The [Release workflow](../.github/workflows/release.yml) runs macOS packaging as an **advisory** job; SPM artifacts are not published. Switching releases requires platform/API parity and mandatory packaging gates.
 
-Validate an unpacked macOS artifact locally. Neither consumer needs producer compiler settings:
+To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Apps do not need `-ObjC` to retain SDK categories.
+
+The [Objective-C static consumer](../TestApps/SPM-ObjC-Static) uses the `Sentry` package product. CI swaps the Xcode-built and SwiftPM-built release zips under that product and checks that Sentry is linked into the executable and its `NSData` category is available.
 
 ```bash
-for generation in v9 v10; do
-  for consumer in SPM-Dynamic SPM-ObjC-Dynamic; do
-    SENTRY_XCFRAMEWORK="../../XCFrameworkBuildPath/SPM/$generation/Sentry-Dynamic.xcframework" \
-      swift run --package-path "TestApps/$consumer" --configuration release "$consumer"
-  done
-done
+swift run --build-system xcode --package-path TestApps/SPM-ObjC-Static SPM-ObjC-Static
 ```
 
-The Swift-only [`SPM-Dynamic`](../TestApps/SPM-Dynamic) sample checks public API, SPI, and the privacy manifest from the loaded SDK bundle. The Objective-C-only [`SPM-ObjC-Dynamic`](../TestApps/SPM-ObjC-Dynamic) sample checks ordinary Objective-C imports, public API, and version exports. Both verify dynamic loading without starting integrations or sending network requests. Without `SENTRY_XCFRAMEWORK`, both consume the existing `Sentry-Dynamic` product; use `swift run --build-system xcode --package-path "TestApps/$consumer" "$consumer"` for each sample as in the Release workflow.
-
-The [Release workflow](../.github/workflows/release.yml) runs macOS V9/V10 packaging and isolated consumer checks as **advisory** jobs; SPM artifacts are not published. Switching releases requires platform/API parity and mandatory packaging/consumer gates.
+For the separate `SentryObjC-Static` product in a pure Objective-C app, use the [documented app linker flags](https://docs.sentry.io/platforms/apple/install/swift-package-manager/#sentryobjc-static), as the [iOS Objective-C static sample](../TestApps/iOS-ObjectiveC-Static/App/Configurations/iOS-ObjectiveC-Static.xcconfig) does.
 
 ## Public API Generation
 

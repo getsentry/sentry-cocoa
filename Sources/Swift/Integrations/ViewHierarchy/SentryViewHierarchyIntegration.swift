@@ -67,7 +67,10 @@ final class SentryViewHierarchyIntegration<Dependencies: SentryViewHierarchyInte
 
     // MARK: - SentryClientAttachmentProcessor
 
-    func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment] {
+    func processAttachments(_ attachments: [Attachment], for event: Any) -> [Attachment] {
+        guard let event = event as? Event else {
+            return attachments
+        }
         // We don't attach the view hierarchy if there is no exception/error.
         // We don't attach the view hierarchy if the event is a crash or metric kit event.
         if (event.exceptions == nil && event.error == nil) || event.isFatalEvent {
@@ -79,14 +82,6 @@ final class SentryViewHierarchyIntegration<Dependencies: SentryViewHierarchyInte
             return attachments
         }
 #endif
-
-        #if !SDK_V10
-        // If the event is an App hanging event, we can't take the
-        // view hierarchy because the main thread is blocked.
-        if event.isAppHangEvent {
-            return attachments
-        }
-        #endif // !SDK_V10
 
         if let beforeCaptureViewHierarchy = options.beforeCaptureViewHierarchy,
            !beforeCaptureViewHierarchy(event) {

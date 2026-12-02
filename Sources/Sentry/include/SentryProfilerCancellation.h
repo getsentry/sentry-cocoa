@@ -1,7 +1,9 @@
 #import "SentryDefines.h"
-#import "SentryProfilingCancellation.h"
+#import "SentryProfilingConditionals.h"
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
+
+#    import "SentryProfilingCancellation.h"
 
 NS_ASSUME_NONNULL_BEGIN
 

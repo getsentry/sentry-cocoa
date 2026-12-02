@@ -7,6 +7,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./ci-utils.sh disable=SC1091
 source "$SCRIPT_DIR/ci-utils.sh"
+# shellcheck source=./tools.sh disable=SC1091
+source "$SCRIPT_DIR/tools.sh"
 
 sdk=""
 scheme=""
@@ -78,11 +80,16 @@ if [[ ${#extra_build_settings[@]} -gt 0 ]]; then
 fi
 
 resolved_configuration="Release$configuration_suffix"
+# Lets consumers check the SDK version with `#if canImport(Sentry, _version: ...)`.
+# See https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/
+SWIFT_USER_MODULE_VERSION="$(read_swift_user_module_version \
+    --file "$SCRIPT_DIR/../Sources/Configuration/Versioning.xcconfig")"
 resolved_product_name="$product_name.framework"
-OTHER_LDFLAGS=""
+OTHER_LDFLAGS="\$(inherited)"
 
 log_info "  Configuration:        $resolved_configuration"
 log_info "  Resolved product:     $resolved_product_name"
+log_info "  Swift module version: $SWIFT_USER_MODULE_VERSION"
 
 GCC_GENERATE_DEBUGGING_SYMBOLS="YES"
 if [ "$MACH_O_TYPE" = "staticlib" ]; then
@@ -90,13 +97,14 @@ if [ "$MACH_O_TYPE" = "staticlib" ]; then
     GCC_GENERATE_DEBUGGING_SYMBOLS="NO"
 fi
 
-# SDK targets default to dynamic frameworks in their xcconfigs. Do not force mh_dylib
-# on the command line: SwiftPM's KSCrash object aggregates would become dylibs too.
+# Override dynamic linkage only for the SDK, keeping native libraries and SwiftPM
+# KSCrash object aggregates static.
 # Static packaging intentionally uses libtool for the SDK and its package aggregates.
 mach_o_type_override=()
 case "$MACH_O_TYPE" in
     staticlib) mach_o_type_override=( MACH_O_TYPE=staticlib ) ;;
-    mh_dylib|inherit) ;;
+    mh_dylib) mach_o_type_override=( SENTRY_SDK_MACH_O_TYPE=mh_dylib ) ;;
+    inherit) ;;
     *) log_error "Unsupported Mach-O type: $MACH_O_TYPE"; exit 1 ;;
 esac
 
@@ -142,6 +150,7 @@ if [ "$sdk" = "maccatalyst" ]; then
         ENABLE_CODE_COVERAGE=NO
         GCC_GENERATE_DEBUGGING_SYMBOLS="$GCC_GENERATE_DEBUGGING_SYMBOLS"
         OTHER_LDFLAGS="$OTHER_LDFLAGS"
+        SWIFT_USER_MODULE_VERSION="$SWIFT_USER_MODULE_VERSION"
         "${extra_build_settings[@]+${extra_build_settings[@]}}"
     )
     set -o pipefail && NSUnbufferedIO=YES xcodebuild "${maccatalyst_args[@]}" 2>&1 | tee "${slice_id}.maccatalyst.log" "$raw_build_log" | xcbeautify --preserve-unbeautified
@@ -185,6 +194,7 @@ else
         ENABLE_CODE_COVERAGE=NO
         GCC_GENERATE_DEBUGGING_SYMBOLS="$GCC_GENERATE_DEBUGGING_SYMBOLS"
         OTHER_LDFLAGS="$OTHER_LDFLAGS"
+        SWIFT_USER_MODULE_VERSION="$SWIFT_USER_MODULE_VERSION"
         "${extra_build_settings[@]+${extra_build_settings[@]}}"
     )
 
@@ -201,9 +211,6 @@ else
 fi
 
 if [ "$MACH_O_TYPE" = "staticlib" ]; then
-    if [[ "$product_name" == Sentry || "$product_name" == SentryWithoutUIKit ]]; then
-        "$SCRIPT_DIR/package-kscrash-user-info.sh" --archive "$sentry_xcarchive_path/Products/Library/Frameworks/$resolved_product_name/$product_name"
-    fi
     begin_group "Patch Info.plist for static framework (${slice_id})"
     if [ "$sdk" = "macosx" ] || [ "$sdk" = "maccatalyst" ]; then
         infoPlistPath="Resources/Info.plist"

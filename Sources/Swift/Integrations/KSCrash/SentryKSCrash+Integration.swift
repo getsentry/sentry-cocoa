@@ -123,7 +123,7 @@ extension SentryKSCrash {
 
         // MARK: - SwiftIntegration
         static var name: String {
-            "SentryKSCrashIntegration"
+            "SentryCrashIntegration"
         }
 
         func uninstall() {

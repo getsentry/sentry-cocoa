@@ -209,6 +209,30 @@ final class IOSPlatformRunnerRecoveryTests: XCTestCase {
         ])
     }
 
+    func testResolveSimulator_whenShutdown_shouldSelectDestinationWithoutBooting() throws {
+        // -- Arrange --
+        let fixture = try IOSRunnerFixture(pid: 0)
+        defer { fixture.remove() }
+
+        fixture.commands.handler = { call in
+            XCTAssertEqual(call.arguments, ["simctl", "list", "devices", "available", "-j"])
+            return call.result(stdout: """
+            {"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-26-5": [
+                {"name": "iPhone 17 Pro", "udid": "test-device", "state": "Shutdown", "isAvailable": true}
+            ]}}
+            """)
+        }
+
+        // -- Act --
+        let selection = try fixture.runner.resolveSimulator()
+
+        // -- Assert --
+        XCTAssertEqual(selection.device.state, "Shutdown")
+        XCTAssertEqual(fixture.runner.deviceID, "test-device")
+        XCTAssertEqual(fixture.runner.xcodebuildDestination, "id=test-device")
+        XCTAssertEqual(fixture.commands.calls.count, 1)
+    }
+
     private func exitedPID() throws -> Int32 {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/true")

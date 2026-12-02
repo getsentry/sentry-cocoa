@@ -11,6 +11,21 @@ At the highest level, the SDK is composed of a few key components:
 - **SentryScope**: holds metadata that is sent with every event, to assist in querying later
 - **SentryHub** and **SentryClient**: tie together configuration, features and scopes along with lower level machinery needed to store and transmit data
 
+### Native Library Boundaries
+
+The SDK links the native-only static libraries `SentryNativeUtils` and `SentryProfiling` in both Xcode and SwiftPM. `SentryNativeUtils` owns low-level utilities shared by the SDK and the profiling library. Its implementations belong in Objective-C++ (`.mm`) files, and the target does not depend on Swift targets. `SentryProfiling` owns native profiling code that is independent of the SDK and can use `SentryNativeUtils`. Neither library depends on SDK implementation code or KSCrash. The SDK owns the integration of profiling with its lifecycle and event pipeline.
+
+```mermaid
+flowchart TD
+    SDK["Sentry SDK"] --> Profiling["SentryProfiling"]
+    SDK --> NativeUtils["SentryNativeUtils"]
+    Profiling --> NativeUtils
+    ProfilingTests["SentryProfilingTests"] --> Profiling
+    NativeUtilsTests["SentryNativeUtilsTests"] --> NativeUtils
+```
+
+Each library compiles its own sources once. Xcode expresses the profiling-to-utilities relationship as a build dependency, with both archives linked by the SDK rather than embedding one archive inside the other. Their tests are SwiftPM targets, included in the V9 and V10 Base plans.
+
 ### Event Flow
 
 ```mermaid
@@ -46,7 +61,7 @@ The SDK packages most feature areas in "integrations" that implement the `SwiftI
 **Core Integrations** (all platforms):
 
 - **SentrySessionReplayIntegration**: Session recording and replay (iOS 16+)
-- **SentryKSCrashIntegration**: Crash detection and reporting
+- **SentryCrashIntegration**: Crash detection and reporting
 - **SentryANRTrackingIntegration**: Application Not Responding detection
 - **SentryAutoBreadcrumbTrackingIntegration**: Automatic breadcrumb collection
 - **SentryAutoSessionTrackingIntegration**: Session tracking and release health

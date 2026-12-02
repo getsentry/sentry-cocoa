@@ -1,9 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import _SentryPrivate
 import XCTest
 
@@ -172,20 +168,20 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
         try assertEventWithScopeCaptured { event, _, _ in
             // The client doesn't apply the scope to the event, so the contexts live on the event,
             // reduced to what is known for the diagnostic.
-            XCTAssertEqual(event?.context?["app"] as NSDictionary?, [
+            XCTAssertEqual(event?.context?["app"] as? NSDictionary, [
                 "app_identifier": "io.sentry.app",
                 "app_version": "1.2.3",
                 "app_build": "45"
             ])
-            XCTAssertEqual(event?.context?["os"] as NSDictionary?, [
+            XCTAssertEqual(event?.context?["os"] as? NSDictionary, [
                 "name": "iOS",
                 "version": "18.6.2",
                 "build": "22G100"
             ])
         }
         let hubScope = SentrySDKInternal.currentHub().scope
-        XCTAssertEqual(hubScope.getContextForKey("app") as NSDictionary?, Self.runningAppContext as NSDictionary)
-        XCTAssertEqual(hubScope.getContextForKey("os") as NSDictionary?, Self.runningOSContext as NSDictionary)
+        XCTAssertEqual(hubScope.getContextForKey("app") as? NSDictionary, Self.runningAppContext as NSDictionary)
+        XCTAssertEqual(hubScope.getContextForKey("os") as? NSDictionary, Self.runningOSContext as NSDictionary)
     }
 
     func testDidReceive_whenDiagnosticHasOnlyAppVersion_shouldSetAppContextWithoutBuild() throws {
@@ -199,7 +195,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["app"] as NSDictionary?, [
+            XCTAssertEqual(event?.context?["app"] as? NSDictionary, [
                 "app_identifier": "io.sentry.app",
                 "app_version": "1.2.3"
             ])
@@ -218,7 +214,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["app"] as NSDictionary?, ["app_version": "1.2.3", "app_build": "45"])
+            XCTAssertEqual(event?.context?["app"] as? NSDictionary, ["app_version": "1.2.3", "app_build": "45"])
         }
     }
 
@@ -233,7 +229,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["os"] as NSDictionary?, ["name": "iOS", "version": "14.1"])
+            XCTAssertEqual(event?.context?["os"] as? NSDictionary, ["name": "iOS", "version": "14.1"])
         }
     }
 
@@ -249,7 +245,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["os"] as NSDictionary?, ["version": "18.6.2", "build": "22G100"])
+            XCTAssertEqual(event?.context?["os"] as? NSDictionary, ["version": "18.6.2", "build": "22G100"])
         }
     }
 
@@ -265,7 +261,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
         // -- Assert --
         // The running OS version isn't known to apply to the diagnostic, so it stays out.
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["os"] as NSDictionary?, ["name": "iOS"])
+            XCTAssertEqual(event?.context?["os"] as? NSDictionary, ["name": "iOS"])
         }
     }
 
@@ -288,8 +284,8 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
             XCTAssertNil(event?.releaseName)
             XCTAssertNil(event?.dist)
             // Only the attributes that don't depend on the app version or the OS remain.
-            XCTAssertEqual(event?.context?["app"] as NSDictionary?, ["app_identifier": "io.sentry.app"])
-            XCTAssertEqual(event?.context?["os"] as NSDictionary?, ["name": "iOS"])
+            XCTAssertEqual(event?.context?["app"] as? NSDictionary, ["app_identifier": "io.sentry.app"])
+            XCTAssertEqual(event?.context?["os"] as? NSDictionary, ["name": "iOS"])
         }
     }
 
@@ -343,7 +339,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
             expectedDeviceContext["low_power_mode"] = false
         }
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["device"] as NSDictionary?, expectedDeviceContext as NSDictionary)
+            XCTAssertEqual(event?.context?["device"] as? NSDictionary, expectedDeviceContext as NSDictionary)
         }
     }
 
@@ -360,7 +356,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["device"] as NSDictionary?, ["model": "iPhone17,1", "low_power_mode": true])
+            XCTAssertEqual(event?.context?["device"] as? NSDictionary, ["model": "iPhone17,1", "low_power_mode": true])
         }
     }
 
@@ -377,7 +373,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["device"] as NSDictionary?, ["low_power_mode": true])
+            XCTAssertEqual(event?.context?["device"] as? NSDictionary, ["low_power_mode": true])
         }
     }
 
@@ -393,7 +389,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["app"] as NSDictionary?, [
+            XCTAssertEqual(event?.context?["app"] as? NSDictionary, [
                 "app_identifier": "io.sentry.app",
                 "app_version": "1.2.3",
                 "app_build": "45",
@@ -417,7 +413,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         try assertEventWithScopeCaptured { event, _, _ in
-            XCTAssertEqual(event?.context?["app"]?["app_identifier"] as? String, "io.sentry.app.extension")
+            XCTAssertEqual((contextEntry(event?.context?["app"]))?["app_identifier"] as? String, "io.sentry.app.extension")
         }
     }
     #endif // compiler(>=6.2)
@@ -496,10 +492,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
         let deviceContext = try XCTUnwrap(SentryMXDiagnosticCapturer.diagnosticDeviceContext(runningDevice: runningDevice))
 
         // -- Assert --
-        var mutableKeys: Set<String> = ["free_memory", "usable_memory"]
-#if !SDK_V10
-        mutableKeys.insert("locale")
-#endif
+        let mutableKeys: Set<String> = ["free_memory", "usable_memory"]
         XCTAssertEqual(
             Set(runningDevice.keys).subtracting(deviceContext.keys),
             mutableKeys,

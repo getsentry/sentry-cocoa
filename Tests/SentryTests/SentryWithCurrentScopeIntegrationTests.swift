@@ -1,9 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
 @_spi(Private) @testable import Sentry
-#endif
 import _SentryPrivate
 import XCTest
 
@@ -139,7 +135,7 @@ final class SentryWithCurrentScopeIntegrationTests: XCTestCase {
             SentrySDK.capture(event: Event())
         }
 
-        let custom = lastSentEvent()?.context?["custom"]
+        let custom = contextEntry(lastSentEvent()?.context?["custom"])
         XCTAssertEqual(custom?["a"] as? String, "1")
         XCTAssertEqual(custom?["b"] as? String, "2")
     }
@@ -191,9 +187,6 @@ final class SentryWithCurrentScopeIntegrationTests: XCTestCase {
 
     func testWithCurrentScope_captureLog_appliesCurrentScope() {
         var capturedLog: SentryLog?
-        #if !SDK_V10
-        fixture.options.enableLogs = true
-        #endif // !SDK_V10
         fixture.options.beforeSendLog = { log in
             capturedLog = log
             return log
@@ -245,7 +238,7 @@ final class SentryWithCurrentScopeIntegrationTests: XCTestCase {
         // -- Assert --
         let captured = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.last)
         XCTAssertEqual(captured.event.tags?["scope"], "current")
-        let trace = try XCTUnwrap(captured.event.context?["trace"])
+        let trace = try XCTUnwrap(contextEntry(captured.event.context?["trace"]))
         XCTAssertEqual(trace["trace_id"] as? String, child.traceId.sentryIdString)
         XCTAssertEqual(trace["span_id"] as? String, child.spanId.sentrySpanIdString)
         let envelopeTrace = try XCTUnwrap(captured.traceContext)
@@ -275,7 +268,7 @@ final class SentryWithCurrentScopeIntegrationTests: XCTestCase {
 
         // -- Assert --
         let captured = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.last)
-        let trace = try XCTUnwrap(captured.event.context?["trace"])
+        let trace = try XCTUnwrap(contextEntry(captured.event.context?["trace"]))
         XCTAssertEqual(trace["trace_id"] as? String, span.traceId.sentryIdString)
         XCTAssertEqual(trace["span_id"] as? String, span.spanId.sentrySpanIdString)
         let envelopeTrace = try XCTUnwrap(captured.traceContext)
@@ -308,7 +301,7 @@ final class SentryWithCurrentScopeIntegrationTests: XCTestCase {
 
         // -- Assert --
         let captured = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.last)
-        let trace = try XCTUnwrap(captured.event.context?["trace"])
+        let trace = try XCTUnwrap(contextEntry(captured.event.context?["trace"]))
         XCTAssertEqual(trace["trace_id"] as? String, span.traceId.sentryIdString)
         XCTAssertEqual(trace["span_id"] as? String, span.spanId.sentrySpanIdString)
         XCTAssertNil(captured.event.transaction)
@@ -317,9 +310,6 @@ final class SentryWithCurrentScopeIntegrationTests: XCTestCase {
     func testWithCurrentScope_whenChildSpanIsBound_shouldCorrelateLog() throws {
         // -- Arrange --
         var capturedLog: SentryLog?
-        #if !SDK_V10
-        fixture.options.enableLogs = true
-        #endif // !SDK_V10
         fixture.options.beforeSendLog = { log in
             capturedLog = log
             return log

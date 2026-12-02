@@ -1,10 +1,6 @@
-// swiftlint:disable file_length
-#if SWIFT_PACKAGE && !SDK_V10
-@_spi(Private) @testable import SentrySwift
-#else
-@_spi(Private) @testable import Sentry
-#endif
 @_spi(Private) import SentryTestUtils
+// swiftlint:disable file_length
+@_spi(Private) @testable import Sentry
 import _SentryPrivate
 import XCTest
 
@@ -95,7 +91,7 @@ class SentryScopeSwiftTests: XCTestCase {
 
     private func serializeFeatureFlags(from scope: Scope) -> [String: Any]? {
         let context = scope.serialize()["context"] as? [String: Any]
-        return context?["flags"] as? [String: Any]
+        return contextEntry(context?["flags"])
     }
 
     private func serializeFeatureFlagValues(from scope: Scope) throws -> [[String: Any]] {
@@ -104,7 +100,7 @@ class SentryScopeSwiftTests: XCTestCase {
     }
 
     private func featureFlagValues(from event: Event) throws -> [[String: Any]] {
-        let flags = try XCTUnwrap(event.context?["flags"])
+        let flags = try XCTUnwrap(contextEntry(event.context?["flags"]))
         return try XCTUnwrap(flags["values"] as? [[String: Any]])
     }
     
@@ -161,10 +157,7 @@ class SentryScopeSwiftTests: XCTestCase {
         event2.eventId = event1.eventId
         scope.applyTo(event: event1, maxBreadcrumbs: 10)
         cloned.applyTo(event: event2, maxBreadcrumbs: 10)
-        XCTAssertEqual(
-            try XCTUnwrap(event1.serialize() as? [String: AnyHashable]),
-            try XCTUnwrap(event2.serialize() as? [String: AnyHashable])
-        )
+        XCTAssertEqual(event1.serialize() as NSDictionary, event2.serialize() as NSDictionary)
 
         cloned.setExtras(["aa": "b"])
         cloned.setTags(["ab": "c"])
@@ -176,6 +169,21 @@ class SentryScopeSwiftTests: XCTestCase {
 
         XCTAssertEqual(try XCTUnwrap(scope.serialize() as? [String: AnyHashable]), snapshot)
         XCTAssertNotEqual(try XCTUnwrap(scope.serialize() as? [String: AnyHashable]), try XCTUnwrap(cloned.serialize() as? [String: AnyHashable]))
+    }
+
+    func testInitWithScope_shouldCopyCurrentScreen() {
+        // -- Arrange --
+        let scope = Scope()
+        scope.currentScreen = "HomeScreen"
+
+        // -- Act --
+        let cloned = Scope(scope: scope)
+        cloned.currentScreen = "SettingsScreen"
+
+        // -- Assert --
+        XCTAssertEqual(Scope(scope: scope).currentScreen, "HomeScreen")
+        XCTAssertEqual(scope.currentScreen, "HomeScreen")
+        XCTAssertEqual(cloned.currentScreen, "SettingsScreen")
     }
 
     func testInitWithScope_whenBreadcrumbRingIsFull_shouldEvictOldestAndKeepNewBreadcrumb() {
@@ -695,7 +703,7 @@ class SentryScopeSwiftTests: XCTestCase {
         scope.span = fixture.transaction
         
         let actual = scope.applyTo(event: fixture.event, maxBreadcrumbs: 10)
-        let trace = try XCTUnwrap(fixture.event.context?["trace"])
+        let trace = try XCTUnwrap(contextEntry(fixture.event.context?["trace"]))
 
         XCTAssertEqual(actual?.transaction, fixture.transactionName)
         XCTAssertEqual(trace["op"] as? String, fixture.transactionOperation)
@@ -778,7 +786,7 @@ class SentryScopeSwiftTests: XCTestCase {
         let context = NSMutableDictionary(dictionary: ["my": ["extra": "context"],
                                                        "trace": fixture.scope.propagationContext.traceContextForEvent() ])
         let event = fixture.event
-        event.context = context as? [String: [String: String]]
+        event.storeContext(context as? [String: Any])
         
         let actual = fixture.scope.applyTo(event: event, maxBreadcrumbs: 10)
         
@@ -796,16 +804,13 @@ class SentryScopeSwiftTests: XCTestCase {
 
         let actual = scope.applyTo(event: event, maxBreadcrumbs: 10)
 
-        XCTAssertEqual(actual?.context?["os"]?["name"] as? String, "iOS")
-        XCTAssertEqual(actual?.context?["os"]?["version"] as? String, "17")
-        XCTAssertEqual(actual?.context?["app"]?["app_id"] as? String, "abc")
+        XCTAssertEqual(contextEntry(actual?.context?["os"])?["name"] as? String, "iOS")
+        XCTAssertEqual(contextEntry(actual?.context?["os"])?["version"] as? String, "17")
+        XCTAssertEqual(contextEntry(actual?.context?["app"])?["app_id"] as? String, "abc")
         XCTAssertNil(actual?.context?["legacy"])
     }
 
     func testApplyToEvent_whenTransactionTracerIsUnbound_shouldPopulateTransactionTrace() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
         // -- Arrange --
         let scope = Scope()
         let tracer = SentryTracer(transactionContext: TransactionContext(name: "Tap", operation: "ui.action.click"), hub: nil)
@@ -819,19 +824,15 @@ class SentryScopeSwiftTests: XCTestCase {
         let actual = scope.applyTo(event: transaction, maxBreadcrumbs: 10)
 
         // -- Assert --
-        let trace = try XCTUnwrap(actual?.context?["trace"])
+        let trace = try XCTUnwrap(contextEntry(actual?.context?["trace"]))
         XCTAssertEqual(trace["op"] as? String, "ui.action.click")
         XCTAssertEqual(trace["trace_id"] as? String, tracer.traceId.sentryIdString)
         XCTAssertEqual(trace["span_id"] as? String, tracer.spanId.sentrySpanIdString)
         XCTAssertEqual(trace["status"] as? String, "cancelled")
-        XCTAssertEqual(actual?.context?["custom"]?["key"] as? String, "value")
-#endif // !SDK_V10
+        XCTAssertEqual((contextEntry(actual?.context?["custom"]))?["key"] as? String, "value")
     }
 
     func testApplyToEvent_whenAnotherSpanIsBound_shouldUseTransactionTrace() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
         // -- Arrange --
         let scope = Scope()
         let tracer = SentryTracer(transactionContext: TransactionContext(name: "Tap", operation: "ui.action.click"), hub: nil)
@@ -842,11 +843,10 @@ class SentryScopeSwiftTests: XCTestCase {
         let actual = scope.applyTo(event: transaction, maxBreadcrumbs: 10)
 
         // -- Assert --
-        let trace = try XCTUnwrap(actual?.context?["trace"])
+        let trace = try XCTUnwrap(contextEntry(actual?.context?["trace"]))
         XCTAssertEqual(trace["op"] as? String, "ui.action.click")
         XCTAssertEqual(trace["trace_id"] as? String, tracer.traceId.sentryIdString)
         XCTAssertEqual(trace["span_id"] as? String, tracer.spanId.sentrySpanIdString)
-#endif // !SDK_V10
     }
 
     func testApplyToEvent_EventWithError_contextHasTrace() {
@@ -862,7 +862,7 @@ class SentryScopeSwiftTests: XCTestCase {
         let context = NSMutableDictionary(dictionary: [
             "first": ["a": "b", "c": "d"], "trace": fixture.scope.propagationContext.traceContextForEvent()])
         let event = fixture.event
-        event.context = context as? [String: [String: String]]
+        event.storeContext(context as? [String: Any])
         
         let expectedAppContext = [
             "first": [ "a": "b", "c": "d", "e": "f"],
@@ -1084,7 +1084,6 @@ class SentryScopeSwiftTests: XCTestCase {
     }
 
     // swiftlint:disable no_breadcrumb_data_setter
-#if SDK_V10
     func testAddBreadcrumb_storesDefensiveCopy() {
         let scope = Scope(maxBreadcrumbs: 5)
         let crumb = Breadcrumb(level: .info, category: "ui")
@@ -1105,33 +1104,9 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(stored?.data?["key"] as? String, "before",
             "Stored breadcrumb data should not reflect mutations to the original")
     }
-#else
-    @available(*, deprecated, message: "Testing deprecated Breadcrumb.data setter")
-    func testAddBreadcrumb_storesDefensiveCopy() {
-        let scope = Scope(maxBreadcrumbs: 5)
-        let crumb = Breadcrumb(level: .info, category: "ui")
-        crumb.message = "before"
-        crumb.data = ["key": "before"]
-
-        scope.addBreadcrumb(crumb)
-
-        crumb.message = "after"
-        crumb.data = ["key": "after"]
-
-        let stored = scope.breadcrumbs().first
-        XCTAssertNotNil(stored)
-        XCTAssertFalse(stored === crumb,
-            "Scope should store a copy, not the original object")
-        XCTAssertEqual(stored?.message, "before",
-            "Stored breadcrumb should not reflect mutations to the original")
-        XCTAssertEqual(stored?.data?["key"] as? String, "before",
-            "Stored breadcrumb data should not reflect mutations to the original")
-    }
-#endif
     // swiftlint:enable no_breadcrumb_data_setter
 
     // swiftlint:disable no_breadcrumb_data_setter
-#if SDK_V10
     func testAddBreadcrumb_evictionDoesNotCrash_whenReadConcurrently() {
         // Regression test for https://github.com/getsentry/sentry-cocoa/issues/8013
         // The ring buffer evicts old breadcrumbs when full. Without a defensive copy,
@@ -1177,54 +1152,6 @@ class SentryScopeSwiftTests: XCTestCase {
 
         wait(for: [expectation], timeout: 30)
     }
-#else
-    @available(*, deprecated, message: "Testing deprecated Breadcrumb.data setter")
-    func testAddBreadcrumb_evictionDoesNotCrash_whenReadConcurrently() {
-        // Regression test for https://github.com/getsentry/sentry-cocoa/issues/8013
-        // The ring buffer evicts old breadcrumbs when full. Without a defensive copy,
-        // the evicted breadcrumb's dealloc can race with a concurrent reader calling
-        // serialize on the same object, causing EXC_BAD_ACCESS.
-        let maxCrumbs = 5
-        let scope = Scope(maxBreadcrumbs: maxCrumbs)
-
-        let queue = DispatchQueue(label: "test.breadcrumb.race", attributes: .concurrent)
-        let expectation = expectation(description: "concurrent breadcrumb race")
-        expectation.expectedFulfillmentCount = 3
-
-        // Writer: continuously add breadcrumbs, forcing evictions
-        queue.async {
-            for i in 0..<2_000 {
-                let crumb = Breadcrumb(level: .info, category: "cat-\(i)")
-                crumb.message = "message-\(i)"
-                crumb.data = ["iteration": i, "padding": String(repeating: "x", count: 100)]
-                scope.addBreadcrumb(crumb)
-            }
-            expectation.fulfill()
-        }
-
-        // Reader 1: continuously read and serialize breadcrumbs
-        queue.async {
-            for _ in 0..<2_000 {
-                let crumbs = scope.breadcrumbs()
-                for crumb in crumbs {
-                    _ = crumb.serialize()
-                }
-            }
-            expectation.fulfill()
-        }
-
-        // Reader 2: continuously apply scope to events
-        queue.async {
-            for _ in 0..<1_000 {
-                let event = Event()
-                scope.applyTo(event: event, maxBreadcrumbs: UInt(maxCrumbs))
-            }
-            expectation.fulfill()
-        }
-
-        wait(for: [expectation], timeout: 30)
-    }
-#endif
     // swiftlint:enable no_breadcrumb_data_setter
 
     func testScopeObserver_passesDistinctCopyToObservers() {
@@ -1341,7 +1268,7 @@ class SentryScopeSwiftTests: XCTestCase {
 
         sut.addFeatureFlag(name: "checkout", result: true)
 
-        let flags = try XCTUnwrap(observer.context?["flags"])
+        let flags = try XCTUnwrap(contextEntry(observer.context?["flags"]))
         let values = try XCTUnwrap(flags["values"] as? [[String: Any]])
         XCTAssertEqual(values.count, 1)
         XCTAssertEqual(values.element(at: 0)?["flag"] as? String, "checkout")
@@ -1732,7 +1659,6 @@ class SentryScopeSwiftTests: XCTestCase {
     }
 #endif // os(macOS)
 
-    #if SDK_V10
     func testSerialize_whenSpanIsCustom_shouldUsePropagationContext() throws {
         // -- Arrange --
         let scope = Scope()
@@ -1778,7 +1704,6 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(spans.count, 1)
         XCTAssertEqual(spans.first?["span_id"] as? String, sdkSpan.spanId.sentrySpanIdString)
     }
-    #endif
 
     func testGetCasedInternalSpan_SpanIsOfDifferentType() {
         // -- Arrange --
@@ -2106,6 +2031,23 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(messages, ["g2", "current"], "Should drop oldest (g1) and keep most recent")
     }
 
+    func testApplyToEvent_whenScopeHasMoreBreadcrumbsThanMax_shouldKeepNewest() {
+        // -- Arrange --
+        let scope = Scope(maxBreadcrumbs: 5)
+        for i in 0..<5 {
+            let crumb = Breadcrumb()
+            crumb.message = "\(i)"
+            scope.addBreadcrumb(crumb)
+        }
+        let event = Event()
+
+        // -- Act --
+        scope.applyTo(event: event, maxBreadcrumbs: 2)
+
+        // -- Assert --
+        XCTAssertEqual(event.breadcrumbs?.compactMap(\.message), ["3", "4"])
+    }
+
     func testOverlay_clonedScope_breadcrumbsDeduplicatedByIdentity() {
         let event = Event()
         let globalScope = Scope()
@@ -2188,7 +2130,7 @@ class SentryScopeSwiftTests: XCTestCase {
         currentScope.setContext(value: ["a": "overridden", "c": "3"], key: "shared")
         currentScope.overlay(on: event, maxBreadcrumb: 100)
 
-        let shared = event.context?["shared"] as? [String: Any]
+        let shared = contextEntry(event.context?["shared"])
         XCTAssertEqual(shared?["a"] as? String, "overridden")
         XCTAssertEqual(shared?["b"] as? String, "2")
         XCTAssertEqual(shared?["c"] as? String, "3")
@@ -2259,10 +2201,6 @@ private final class NotOfTypeSpan: NSObject, Span {
     func toTraceHeader() -> TraceHeader { return TraceHeader(trace: traceId, spanId: spanId, sampled: sampled) }
     func baggageHttpHeader() -> String? { return nil }
 
-    #if !SDK_V10
-    // MARK: - SentrySerializable (no-op payload)
-    func serialize() -> [String: Any] { return [:] }
-    #endif
 }
 
 private final class SubClassOfSentrySpanInternal: SentrySpanInternal {}

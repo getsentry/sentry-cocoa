@@ -3,9 +3,8 @@
 #if SENTRY_PROFILER_TESTS_SUPPORTED
 
 #    import "SentryContinuousProfiler+Test.h"
-#    import "SentryEvent+Private.h"
 #    import "SentryHub.h"
-#    import "SentryProfileTimeseries.h"
+#    import "SentryProfileSampleSlicing.h"
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerMocks.h"
 #    import "SentryProfilerSDKAdapter.h"
@@ -26,19 +25,6 @@ using namespace sentry::profiling;
 @end
 
 @implementation SentryProfilerTests
-
-- (void)testProfilingSample_whenInitialized_shouldPreserveSampleDefaults
-{
-    // -- Act --
-    SentryProfilingSample *sample = [[SentryProfilingSample alloc] init];
-
-    // -- Assert --
-    XCTAssertEqual(sample.absoluteTimestamp, 0U);
-    XCTAssertEqual(sample.absoluteNSDateInterval, 0);
-    XCTAssertEqual(sample.threadID, 0U);
-    XCTAssertEqualObjects(sample.stackIndex, @0);
-    XCTAssertNil(sample.queueAddress);
-}
 
 - (void)testSampleCreation_whenStacksRepeat_shouldDeduplicateStacksAndPreserveMetadata
 {
