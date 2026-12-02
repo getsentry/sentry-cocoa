@@ -90,16 +90,16 @@ extension SentryEventDecodable {
         self.fingerprint = try container.decodeIfPresent([String].self, forKey: .fingerprint)
         self.user = try container.decodeIfPresent(UserDecodable.self, forKey: .user)
         
-        self.context = decodeArbitraryData {
-            try container.decodeIfPresent([String: [String: ArbitraryData]].self, forKey: .context)
-        }
+        self.storeContext(decodeArbitraryData {
+            try container.decodeIfPresent([String: ArbitraryData].self, forKey: .context)
+        })
 
         if let rawThreads = try container.decodeIfPresent([String: [SentryThreadDecodable]].self, forKey: .threads) {
             self.threads = rawThreads["values"]
         }
             
         if let rawExceptions = try container.decodeIfPresent([String: [ExceptionDecodable]].self, forKey: .exception) {
-            self.exceptions = rawExceptions["values"]
+            self.exceptions = rawExceptions["values"]?.map { $0 as Exception }
         }
         
         self.stacktrace = try container.decodeIfPresent(SentryStacktraceDecodable.self, forKey: .stacktrace)

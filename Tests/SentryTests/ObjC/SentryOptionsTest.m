@@ -3,6 +3,7 @@
 #import "SentrySDKInternal.h"
 #import "SentrySpanInternal+Private.h"
 #import "SentrySpanInternal.h"
+#import "SentrySwift.h"
 #if SWIFT_PACKAGE
 @import SentryTestUtils;
 #else

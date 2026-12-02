@@ -5,12 +5,14 @@ Native SwiftLint extra rules compiled into SwiftLint via Bazel.
 ```text
 Sources/   Rule implementations (globbed into extra_rules)
 Tests/     Swift Testing (bazel test //:StandaloneObjCExtensionRuleTests)
+build.sh   Builds the extra-rules binary with Bazel and copies it to --output
 run.sh     Lints the Cocoa SDK Sources/ with the extra-rules binary
 ```
 
 Homebrew SwiftLint cannot load extra rules. `make check-objc-standalone-extensions`
 builds `@SwiftLint//:swiftlint` and runs only `standalone_objc_extension` against
-the SDK (default: repo `Sources/`).
+the SDK (default: repo `Sources/`). Set `SWIFTLINT_CUSTOM_RULES_BINARY` to a
+binary produced by `build.sh` to lint without invoking Bazel.
 
 ## Commands
 

@@ -19,8 +19,6 @@
 NSString *const kSentryNotificationContinuousProfileStarted
     = @"io.sentry.notification.continuous-profile-started";
 
-NSTimeInterval kSentryProfilerChunkExpirationInterval = 60;
-
 namespace {
 /** @warning: Must be used from a synchronized context. */
 std::mutex _threadUnsafe_gContinuousProfilerLock;

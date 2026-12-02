@@ -284,6 +284,24 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(spans?.count, 0)
     }
 
+    func testUrlSessionTaskResume_whenTracerFinished_shouldNotChangeNoOpSpanOrigin() {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let task = createDataTask()
+        let tracer = SentryTracer(transactionContext: TransactionContext(name: SentryNetworkTrackerTests.transactionName,
+                                                                         operation: SentryNetworkTrackerTests.transactionOperation),
+                                  hub: nil,
+                                  configuration: SentryTracerConfiguration(block: { $0.waitForChildren = true }))
+        tracer.finish()
+        fixture.scope.span = tracer
+
+        // -- Act --
+        sut.urlSessionTaskResume(task)
+
+        // -- Assert --
+        XCTAssertEqual(SentryTraceOriginManual, SentryNoOpSpan.shared().origin)
+    }
+
     func testCaptureRequestDuration() throws {
         let sut = fixture.getSut()
         let task = createDataTask()
@@ -2274,7 +2292,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         let capturedErrorEvent = try XCTUnwrap(fixture.hub.capturedErrorEvents.first)
 
         let graphQLContext = try XCTUnwrap(
-            capturedErrorEvent.context?["graphql"],
+            contextEntry(capturedErrorEvent.context?["graphql"]),
             "Expected 'graphql' object in context"
         )
 
@@ -2359,7 +2377,7 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         let capturedErrorEvent = try XCTUnwrap(self.fixture.hub.capturedErrorEvents.first)
 
-        let sentryResponse = try XCTUnwrap(capturedErrorEvent.context?["response"])
+        let sentryResponse = try XCTUnwrap(contextEntry(capturedErrorEvent.context?["response"]))
 
         XCTAssertEqual(sentryResponse["status_code"] as? NSNumber, 500)
         XCTAssertEqual(sentryResponse["headers"] as? [String: String], ["test": "test"])
@@ -2376,7 +2394,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         fixture.getSut().urlSessionTask(task, setState: .completed)
 
         // -- Assert --
-        let response = try XCTUnwrap(fixture.hub.capturedErrorEvents.first?.context?["response"])
+        let response = try XCTUnwrap(contextEntry(fixture.hub.capturedErrorEvents.first?.context?["response"]))
         XCTAssertEqual(response["headers"] as? [String: String], [:])
     }
 
@@ -2401,7 +2419,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         let event = try XCTUnwrap(fixture.hub.capturedErrorEvents.first)
         XCTAssertEqual(event.request?.headers, [:])
         XCTAssertEqual(event.request?.cookies, ["theme": "dark"])
-        let response = try XCTUnwrap(event.context?["response"])
+        let response = try XCTUnwrap(contextEntry(event.context?["response"]))
         XCTAssertEqual(response["headers"] as? [String: String], [:])
         XCTAssertEqual(response["cookies"] as? [String: String], ["locale": "en"])
     }
@@ -2422,7 +2440,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(self.fixture.hub.capturedErrorEvents.count, 1, "Expected only one error event to be captured")
         let capturedErrorEvent = try XCTUnwrap(self.fixture.hub.capturedErrorEvents.first)
 
-        let sentryResponse = try XCTUnwrap(capturedErrorEvent.context?["response"])
+        let sentryResponse = try XCTUnwrap(contextEntry(capturedErrorEvent.context?["response"]))
 
         XCTAssertEqual(sentryResponse["headers"] as? [String: String], [
             "Authorization": "[Filtered]",
@@ -2483,7 +2501,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         fixture.getSut().urlSessionTask(task, setState: .completed)
 
         // -- Assert --
-        let response = try XCTUnwrap(fixture.hub.capturedErrorEvents.first?.context?["response"])
+        let response = try XCTUnwrap(contextEntry(fixture.hub.capturedErrorEvents.first?.context?["response"]))
         XCTAssertNil(response["headers"])
         XCTAssertEqual(response["cookies"] as? [String: String], ["theme": "dark"])
     }
@@ -2509,7 +2527,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         // -- Assert --
         let event = try XCTUnwrap(fixture.hub.capturedErrorEvents.first)
         let request = try XCTUnwrap(event.request)
-        let response = try XCTUnwrap(event.context?["response"])
+        let response = try XCTUnwrap(contextEntry(event.context?["response"]))
         XCTAssertEqual(request.headers, ["X-Forwarded-For": "[Filtered]"])
         XCTAssertEqual(response["headers"] as? [String: String], ["X-Forwarded-For": "192.0.2.2"])
     }
@@ -2538,7 +2556,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         // -- Assert --
         let event = try XCTUnwrap(fixture.hub.capturedErrorEvents.first)
         let request = try XCTUnwrap(event.request)
-        let response = try XCTUnwrap(event.context?["response"])
+        let response = try XCTUnwrap(contextEntry(event.context?["response"]))
         XCTAssertEqual(request.headers, ["X-Request-Id": "request-id"])
         XCTAssertEqual(response["headers"] as? [String: String], [
             "Content-Type": "application/json",
