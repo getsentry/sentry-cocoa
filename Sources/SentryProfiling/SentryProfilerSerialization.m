@@ -1,25 +1,21 @@
-#import "SentryProfilerSerialization+Private.h"
+#import "SentryProfilerSerialization.h"
 
-#if SENTRY_TARGET_PROFILING_SUPPORTED
-
-#    import "SentryFormatter.h"
-#    import "SentryInternalDefines.h"
-#    import "SentryProfileTimeseries.h"
-#    import "SentryProfilingLog.h"
-#    import "SentryProfilingSample.h"
-#    import "SentryTime.h"
+#import "SentryFormatter.h"
+#import "SentryProfileSampleSlicing.h"
+#import "SentryProfileTimeseries.h"
+#import "SentryProfilingLog.h"
+#import "SentryProfilingSample.h"
+#import "SentryTime.h"
 
 NSString *const kSentryProfilerSerializationKeySlowFrameRenders = @"slow_frame_renders";
 NSString *const kSentryProfilerSerializationKeyFrozenFrameRenders = @"frozen_frame_renders";
 NSString *const kSentryProfilerSerializationKeyFrameRates = @"screen_frame_rates";
 
-#    pragma mark - Private
-
 /**
  * Given an array of samples with absolute timestamps, return the serialized JSON mapping with
  * their data, with timestamps normalized relative to the provided transaction's start time.
  * */
-NSArray<NSDictionary *> *
+static NSArray<NSDictionary *> *
 _sentry_serializedTraceProfileSamplesWithRelativeTimestamps(
     NSArray<SentryProfilingSample *> *samples, uint64_t startSystemTime)
 {
@@ -53,7 +49,7 @@ _sentry_serializedTraceProfileSamplesWithRelativeTimestamps(
  * Given an array of continuous profile samples with absolute NSDate timestamps, return the
  * serialized JSON mapping with their data.
  * */
-NSArray<NSDictionary *> *
+static NSArray<NSDictionary *> *
 _sentry_serializedContinuousProfileSamples(NSArray<SentryProfilingSample *> *samples)
 {
     NSMutableArray<NSDictionary *> *result = [NSMutableArray<NSDictionary *> array];
@@ -71,8 +67,6 @@ _sentry_serializedContinuousProfileSamples(NSArray<SentryProfilingSample *> *sam
     return result;
 }
 
-#    pragma mark - Exported for tests
-
 NSString *
 sentry_profilerTruncationReasonName(SentryProfilerTruncationReason reason)
 {
@@ -89,12 +83,8 @@ sentry_profilerTruncationReasonName(SentryProfilerTruncationReason reason)
 NSMutableDictionary<NSString *, id> *_Nullable sentry_serializedTraceProfileData(
     NSDictionary<NSString *, id> *profileData, uint64_t startSystemTime, uint64_t endSystemTime,
     NSString *truncationReason, NSDictionary<NSString *, id> *serializedMetrics,
-    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages
-#    if SENTRY_HAS_UIKIT
-    ,
-    SentryProfilingFrameMeasurements *_Nullable gpuData
-#    endif // SENTRY_HAS_UIKIT
-)
+    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages,
+    SentryProfilingFrameMeasurements *_Nullable gpuData)
 {
     NSMutableArray<SentryProfilingSample *> *const samples = profileData[@"profile"][@"samples"];
     // We need at least two samples to be able to draw a stack frame for any given function: one
@@ -120,7 +110,7 @@ NSMutableDictionary<NSString *, id> *_Nullable sentry_serializedTraceProfileData
 
     payload[@"version"] = @"1";
     if (debugImages.count > 0) {
-        payload[@"debug_meta"] = @ { @"images" : SENTRY_UNWRAP_NULLABLE(NSArray, debugImages) };
+        payload[@"debug_meta"] = @ { @"images" : (NSArray *_Nonnull)debugImages };
     }
 
     payload[@"truncation_reason"] = truncationReason;
@@ -128,10 +118,9 @@ NSMutableDictionary<NSString *, id> *_Nullable sentry_serializedTraceProfileData
     // add the gathered metrics
     NSDictionary<NSString *, id> *metrics = serializedMetrics;
 
-#    if SENTRY_HAS_UIKIT
     if (gpuData != nil) {
         SentryProfilingFrameMeasurements *_Nonnull frames
-            = SENTRY_UNWRAP_NULLABLE(SentryProfilingFrameMeasurements, gpuData);
+            = (SentryProfilingFrameMeasurements *_Nonnull)gpuData;
         NSMutableDictionary<NSString *, id> *mutableMetrics =
             [NSMutableDictionary<NSString *, id> dictionaryWithDictionary:metrics];
         NSArray<SentrySerializedMetricEntry *> *slowFrames
@@ -161,7 +150,6 @@ NSMutableDictionary<NSString *, id> *_Nullable sentry_serializedTraceProfileData
         }
         metrics = mutableMetrics;
     }
-#    endif // SENTRY_HAS_UIKIT
 
     if (metrics.count > 0) {
         payload[@"measurements"] = metrics;
@@ -171,14 +159,10 @@ NSMutableDictionary<NSString *, id> *_Nullable sentry_serializedTraceProfileData
 }
 
 NSMutableDictionary<NSString *, id> *
-sentry_serializedContinuousProfileChunk(
-    NSDictionary<NSString *, id> *profileData, NSDictionary<NSString *, id> *serializedMetrics,
-    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages
-#    if SENTRY_HAS_UIKIT
-    ,
-    SentryProfilingFrameMeasurements *_Nullable gpuData
-#    endif // SENTRY_HAS_UIKIT
-)
+sentry_serializedContinuousProfileChunk(NSDictionary<NSString *, id> *profileData,
+    NSDictionary<NSString *, id> *serializedMetrics,
+    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages,
+    SentryProfilingFrameMeasurements *_Nullable gpuData)
 {
     NSMutableArray<SentryProfilingSample *> *const samples = profileData[@"profile"][@"samples"];
     // !!!: assumption: in trace profiling, we would avoid sending a payload with less than 2
@@ -196,16 +180,15 @@ sentry_serializedContinuousProfileChunk(
 
     payload[@"version"] = @"2";
     if (debugImages.count > 0) {
-        payload[@"debug_meta"] = @ { @"images" : SENTRY_UNWRAP_NULLABLE(NSArray, debugImages) };
+        payload[@"debug_meta"] = @ { @"images" : (NSArray *_Nonnull)debugImages };
     }
 
     // add the gathered metrics
     NSDictionary<NSString *, id> *metrics = serializedMetrics;
 
-#    if SENTRY_HAS_UIKIT
     if (gpuData != nil) {
         SentryProfilingFrameMeasurements *_Nonnull frames
-            = SENTRY_UNWRAP_NULLABLE(SentryProfilingFrameMeasurements, gpuData);
+            = (SentryProfilingFrameMeasurements *_Nonnull)gpuData;
         NSMutableDictionary<NSString *, id> *mutableMetrics =
             [NSMutableDictionary<NSString *, id> dictionaryWithDictionary:metrics];
         if (frames.slowFrameTimestamps.count > 0) {
@@ -232,7 +215,6 @@ sentry_serializedContinuousProfileChunk(
         }
         metrics = mutableMetrics;
     }
-#    endif // SENTRY_HAS_UIKIT
 
     if (metrics.count > 0) {
         payload[@"measurements"] = metrics;
@@ -240,5 +222,3 @@ sentry_serializedContinuousProfileChunk(
 
     return payload;
 }
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED
