@@ -15,7 +15,6 @@
 #import "SentryDefaultTelemetryProcessorTransport.h"
 #import "SentryDefaultThreadInspector.h"
 #import "SentryDeviceContextKeys.h"
-#import "SentryException.h"
 #import "SentryInternalDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryLogC.h"
@@ -559,12 +558,18 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
 @end
 
-// Event is a Swift class. The internal serializable conformance stays in Objective-C so the
-// public Swift interface does not expose the private protocol.
+// Event and Exception are Swift classes. The internal serializable conformance stays in
+// Objective-C so the public Swift interfaces do not expose the private protocol.
 @interface SentryEvent (SentryInternalSerializableConformance) <SentryInternalSerializable>
 @end
 
 @implementation SentryEvent (SentryInternalSerializableConformance)
+@end
+
+@interface SentryException (SentryInternalSerializableConformance) <SentryInternalSerializable>
+@end
+
+@implementation SentryException (SentryInternalSerializableConformance)
 @end
 
 NS_ASSUME_NONNULL_END
