@@ -54,7 +54,8 @@ NSArray<SentryProfilingSample *> *_Nullable sentry_slicedProfileSamples(
         _sentry_logSlicingFailureWithArray(samples, startSystemTime, endSystemTime, /*start*/ YES);
         return nil;
     } else {
-        SENTRY_PROFILING_LOG_DEBUG(@"Found first slice sample at index %lu", firstIndex);
+        SENTRY_PROFILING_LOG_DEBUG(
+            @"Found first slice sample at index %lu", (unsigned long)firstIndex);
     }
 
     NSUInteger lastIndex =
@@ -69,7 +70,8 @@ NSArray<SentryProfilingSample *> *_Nullable sentry_slicedProfileSamples(
         _sentry_logSlicingFailureWithArray(samples, startSystemTime, endSystemTime, /*start*/ NO);
         return nil;
     } else {
-        SENTRY_PROFILING_LOG_DEBUG(@"Found last slice sample at index %lu", lastIndex);
+        SENTRY_PROFILING_LOG_DEBUG(
+            @"Found last slice sample at index %lu", (unsigned long)lastIndex);
     }
 
     NSRange range = NSMakeRange(firstIndex, (lastIndex - firstIndex) + 1);
