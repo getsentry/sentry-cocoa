@@ -1,7 +1,5 @@
 #import "SentryProfilingLog.h"
 
-#if SENTRY_TARGET_PROFILING_SUPPORTED
-
 @implementation SentryProfilingLog
 
 static __weak id<SentryProfilingLogger> _logger;
@@ -21,5 +19,3 @@ static __weak id<SentryProfilingLogger> _logger;
 }
 
 @end
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED

@@ -24,6 +24,17 @@ final class IOSPlatformRunner {
     }
 
     func prepareSimulator() throws {
+        let selection = try resolveSimulator()
+        if selection.device.state != "Booted" {
+            try bootSimulator(selection.device.udid)
+            try waitForSimulatorToBoot(selection.device.udid)
+        }
+    }
+
+    /// Selects the simulator and its build destination without booting it, so builds can overlap
+    /// a boot that runs elsewhere.
+    @discardableResult
+    func resolveSimulator() throws -> IOSSimulatorSelection {
         let selection = try IOSSimulatorResolver(processRunner: processRunner).resolve(
             deviceID: config.iosDeviceID,
             destination: config.iosDestination
@@ -37,11 +48,7 @@ final class IOSPlatformRunner {
         xcodebuildDestination = selection.xcodebuildDestination
 
         log("Using iOS simulator: \(selection.device.name) / \(selection.device.runtimeDescription) (\(selection.device.udid))")
-
-        if selection.device.state != "Booted" {
-            try bootSimulator(selection.device.udid)
-            try waitForSimulatorToBoot(selection.device.udid)
-        }
+        return selection
     }
 
     private func reinstallApp(derivedDataPath: URL) throws {

@@ -13,7 +13,7 @@ At the highest level, the SDK is composed of a few key components:
 
 ### Native Library Boundaries
 
-The SDK links the native-only static libraries `SentryNativeUtils` and `SentryProfiling` in both Xcode and SwiftPM. `SentryNativeUtils` is an Objective-C++ utility library: implementations belong in `.mm` files, and the target must contain no Swift sources or depend on Swift targets. It owns shared time and formatting helpers and the nonblocking thread-suspension gate used by SDK thread inspection and profiling. `SentryProfiling` owns the system-metrics value object and depends on native utilities. Both libraries are independent of SDK implementation code and KSCrash. Sampling and profiling orchestration remain SDK-owned.
+The SDK links the native-only static libraries `SentryNativeUtils` and `SentryProfiling` in both Xcode and SwiftPM. `SentryNativeUtils` owns low-level utilities shared by the SDK and the profiling library. Its implementations belong in Objective-C++ (`.mm`) files, and the target does not depend on Swift targets. `SentryProfiling` owns native profiling code that is independent of the SDK and can use `SentryNativeUtils`. Neither library depends on SDK implementation code or KSCrash. The SDK owns the integration of profiling with its lifecycle and event pipeline.
 
 ```mermaid
 flowchart TD
