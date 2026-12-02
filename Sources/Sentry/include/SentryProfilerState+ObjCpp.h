@@ -2,8 +2,8 @@
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 
-#    import "SentryBacktrace.hpp"
 #    import "SentryProfilerState.h"
+#    import "SentryProfilingBacktrace.hpp"
 
 /*
  * This extension defines C++ interface on SentryProfilerState that is not able to be imported into
