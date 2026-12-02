@@ -210,7 +210,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         }
 
         guard featureState.isNetworkTrackingEnabled else {
-            addTraceWithoutTransaction(to: sessionTask)
+            addTraceWithoutTransaction(to: sessionTask, request: currentRequest)
             return
         }
 
@@ -260,7 +260,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         // otherwise we have nothing else to do here.
         guard let networkSpan, !(networkSpan is SentryNoOpSpan) else {
             SentrySDKLog.debug("No transaction bound to scope. Won't track network operation.")
-            addTraceWithoutTransaction(to: sessionTask)
+            addTraceWithoutTransaction(to: sessionTask, request: currentRequest)
             sessionTask.withNetworkTrackerState { state in
                 switch state.spanState {
                 case .creating:
@@ -280,7 +280,8 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
             traceHeader: networkSpan.toTraceHeader(),
             propagateTraceparent: options.enablePropagateTraceparent,
             tracePropagationTargets: options.tracePropagationTargets,
-            toRequest: sessionTask
+            forRequest: currentRequest,
+            on: sessionTask
         )
 
         SentrySDKLog.debug("SentryNetworkTracker automatically started HTTP span for sessionTask: \(networkSpan.description)")
@@ -890,7 +891,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         return urlHost == apiHost && url.path.contains(apiURL.path)
     }
 
-    private func addTraceWithoutTransaction(to task: URLSessionTask) {
+    private func addTraceWithoutTransaction(to task: URLSessionTask, request: SentryURLRequestWrapper) {
         guard let options = hub.currentOptions else {
             return
         }
@@ -901,7 +902,8 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
             traceHeader: trace.traceHeader,
             propagateTraceparent: options.enablePropagateTraceparent,
             tracePropagationTargets: options.tracePropagationTargets,
-            toRequest: task
+            forRequest: request,
+            on: task
         )
     }
 }

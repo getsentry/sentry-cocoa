@@ -5,6 +5,7 @@
 #import <SentrySwift.h>
 #import <SentryTraceHeader.h>
 #import <SentryTracePropagation.h>
+#import <SentryURLRequestWrapper.h>
 
 static NSString *const SENTRY_TRACEPARENT = @"traceparent";
 
@@ -14,14 +15,13 @@ static NSString *const SENTRY_TRACEPARENT = @"traceparent";
                 traceHeader:(SentryTraceHeader *)traceHeader
        propagateTraceparent:(BOOL)propagateTraceparent
     tracePropagationTargets:(NSArray *_Nullable)tracePropagationTargets
-                  toRequest:(NSURLSessionTask *)sessionTask
+                 forRequest:(SentryURLRequestWrapper *)requestWrapper
+                     onTask:(NSURLSessionTask *)sessionTask
 {
-    // Snapshot currentRequest once — the property is volatile and can become a zombie
-    // between repeated accesses if the task completes on another thread.
-    NSURLRequest *request = sessionTask.currentRequest;
-    if (request == nil) {
-        return;
-    }
+    // Use the caller's snapshot instead of reading sessionTask.currentRequest again — the
+    // property is volatile and can become a zombie between repeated accesses if the task
+    // completes on another thread.
+    NSURLRequest *request = requestWrapper.request;
 
     if (![SentryTracePropagation isTargetMatch:SENTRY_UNWRAP_NULLABLE(NSURL, request.URL)
                                    withTargets:tracePropagationTargets ?: @[]]) {
