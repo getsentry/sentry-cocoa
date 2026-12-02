@@ -499,13 +499,6 @@ public class SentryFramesTracker: NSObject {
         // Therefore we subtract one, because otherwise almost all frames would be slow.
         return 1.0 / CFTimeInterval(actualFramesPerSecond - 1)
     }
-    
-    // MARK: - Test Utils
-    #if DEBUG // Test support.
-    func manualReportNewFrame() {
-        reportNewFrame()
-    }
-    #endif
 }
 
 // MARK: - SentryFrameSourceDelegate
