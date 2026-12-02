@@ -12,6 +12,7 @@
 - Session Replay no longer records an extra segment covering the time away when paused twice or stopped while paused (#9739)
 - Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9843)
 - Keep the newest breadcrumbs when applying a scope that holds more breadcrumbs than `maxBreadcrumbs` to an event (#9845)
+- The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9889)
 - Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9893)
 
 ### Internal
