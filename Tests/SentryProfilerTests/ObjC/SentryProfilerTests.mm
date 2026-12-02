@@ -4,7 +4,7 @@
 
 #    import "SentryContinuousProfiler+Test.h"
 #    import "SentryHub.h"
-#    import "SentryProfileTimeseries.h"
+#    import "SentryProfileSampleSlicing.h"
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerMocks.h"
 #    import "SentryProfilerSDKAdapter.h"

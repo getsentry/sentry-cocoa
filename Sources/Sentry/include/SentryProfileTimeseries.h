@@ -9,7 +9,6 @@
 #        import "SentryProfilerDefines.h"
 #    endif // SENTRY_HAS_UIKIT
 
-#    import "SentryProfilingSample.h"
 @class SentryTransaction;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -19,9 +18,6 @@ extern "C" {
 #    endif
 
 typedef NSArray<NSDictionary<NSString *, NSNumber *> *> SentryFrameInfoTimeSeries;
-
-NSArray<SentryProfilingSample *> *_Nullable sentry_slicedProfileSamples(
-    NSArray<SentryProfilingSample *> *samples, uint64_t startSystemTime, uint64_t endSystemTime);
 
 #    if SENTRY_HAS_UIKIT
 

@@ -4,6 +4,7 @@
 
 #    import "SentryFormatter.h"
 #    import "SentryInternalDefines.h"
+#    import "SentryProfileSampleSlicing.h"
 #    import "SentryProfileTimeseries.h"
 #    import "SentryProfilingLog.h"
 #    import "SentryProfilingSample.h"
