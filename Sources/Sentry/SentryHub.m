@@ -326,11 +326,12 @@ NS_ASSUME_NONNULL_BEGIN
     return [client captureFatalEvent:event withScope:scope];
 }
 
-- (SentryId *)captureFatalEventWithResult:(SentryEvent *)event
+- (SentryId *)captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                            crashedSession:
                                (SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
 {
+    SentryEvent *event = untypedEvent;
     event.isFatalEvent = YES;
 
     SentryClientInternal *client = self.client;

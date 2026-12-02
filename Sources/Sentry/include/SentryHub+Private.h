@@ -57,7 +57,7 @@ NS_ASSUME_NONNULL_BEGIN
  * when there is none, and returns its ID, or @c SentryId.empty when no event was accepted. The
  * crashed session stored for the previous run stays where it is, for the fatal event of that run.
  */
-- (SentryId *)captureFatalEventWithResult:(SentryEvent *)event
+- (SentryId *)captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                            crashedSession:
                                (SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
