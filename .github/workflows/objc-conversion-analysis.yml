@@ -54,7 +54,6 @@ jobs:
     # Run the job only for PRs with related changes or non-PR events.
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_objc_conversion_analysis_for_prs == 'true'
     needs: files-changed
-    # The analysis only runs Ruby scripts and Graphviz, so it doesn't need a macOS runner.
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
