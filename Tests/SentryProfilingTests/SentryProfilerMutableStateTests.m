@@ -6,6 +6,32 @@
 
 @implementation SentryProfilerMutableStateTests
 
+- (void)testFrameIndex_whenAddressRepeats_shouldReuseIndexWithoutResolvingSymbolAgain
+{
+    // -- Arrange --
+    SentryProfilerMutableState *state = [[SentryProfilerMutableState alloc] init];
+    NSNumber *first = [state frameIndexForInstructionAddress:@"0x1"
+                                         resolveFunctionName:^{ return @"firstFunction"; }];
+    NSNumber *second = [state frameIndexForInstructionAddress:@"0x2" resolveFunctionName:nil];
+
+    // -- Act --
+    NSNumber *repeated =
+        [state frameIndexForInstructionAddress:@"0x1"
+                           resolveFunctionName:^{
+                               XCTFail(@"An indexed frame should not resolve its symbol again");
+                               return @"anotherFunction";
+                           }];
+
+    // -- Assert --
+    XCTAssertEqualObjects(first, @0);
+    XCTAssertEqualObjects(second, @1);
+    XCTAssertEqualObjects(repeated, first);
+    XCTAssertEqualObjects(state.frames, (@[
+        @{ @"instruction_addr" : @"0x1", @"function" : @"firstFunction" },
+        @{ @"instruction_addr" : @"0x2" },
+    ]));
+}
+
 - (void)testCopyProfilingData_whenLiveCollectionsGrow_shouldPreserveOriginalCollections
 {
     // -- Arrange --
