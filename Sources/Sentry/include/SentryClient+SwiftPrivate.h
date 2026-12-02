@@ -12,8 +12,9 @@ NS_ASSUME_NONNULL_BEGIN
 // NSMutableArray<id<SentryClientAttachmentProcessor>>.
 @protocol SentryClientAttachmentProcessor <NSObject>
 
-- (NSArray *)processAttachments:(NSArray *)attachments
-                       forEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+- (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
+    processAttachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)attachments
+              forEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
     NS_SWIFT_NAME(processAttachments(_:for:));
 
 @end
