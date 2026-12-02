@@ -56,9 +56,10 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 - (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
-    processAttachmentsForEvent:(SentryEvent *)event
+    processAttachmentsForEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                    attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)attachments
 {
+    SentryEvent *event = untypedEvent;
     NSArray<SentryAttachment *> *typedAttachments = (NSArray<SentryAttachment *> *)attachments;
     if (self.attachmentProcessors.count == 0) {
         return (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)typedAttachments;

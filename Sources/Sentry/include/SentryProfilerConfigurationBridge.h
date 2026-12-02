@@ -1,9 +1,11 @@
 #import "SentryCompiler.h"
 #import "SentryDefines.h"
-#import "SentryProfilingConfiguration.h"
-#import "SentryProfilingTraceDecision.h"
+#import "SentryProfilingConditionals.h"
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
+
+#    import "SentryProfilingConfiguration.h"
+#    import "SentryProfilingTraceDecision.h"
 
 @class SentryClientInternal;
 @class SentryHubInternal;

@@ -60,9 +60,10 @@ final class SentryScreenshotIntegration<Dependencies: ScreenshotIntegrationProvi
 
     // MARK: - SentryClientAttachmentProcessor
 
-    func processAttachments(_ attachments: [Any], for event: Event) -> [Any] {
-        // The Objective-C processor bridge cannot name Attachment. Cast once here.
-        guard let attachments = attachments as? [Attachment] else {
+    func processAttachments(_ attachments: [Any], for event: Any) -> [Any] {
+        // The Objective-C processor bridge cannot name Attachment or Event. Cast once here.
+        guard let attachments = attachments as? [Attachment],
+              let event = event as? Event else {
             return attachments
         }
 

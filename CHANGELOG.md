@@ -66,6 +66,7 @@
 - Remove the `SentryTransaction.h` public header. `Transaction` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9805)
 - Remove the `SentryTransactionContext.h` public header. `TransactionContext` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9806)
 - Remove the `SentryScope.h` public header. `Scope` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9807)
+- Remove the `SentryEvent.h` public header. `Event` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9574)
 
 ### Improvements
 
@@ -101,6 +102,7 @@
 - Restore `import Sentry` for V10 SwiftPM source consumers while preserving default V9 imports (#9459)
 - Fix new breadcrumbs being dropped after copying a scope whose breadcrumb buffer is full (#9756, #9770)
 - Preserve the original throw site for rethrown C++ exceptions with `enableUnhandledCPPExceptionsV2`, while keeping the termination stack on the crashed thread.
+- Keep the newest breadcrumbs when applying a scope that holds more breadcrumbs than `maxBreadcrumbs` to an event (#9813)
 - Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9814)
 
 ## 9.36.0

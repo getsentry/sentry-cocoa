@@ -1,18 +1,20 @@
 #import "SentryClient.h"
 
-@class SentryEvent;
 @class SentryHint;
 @class SentryReplayEvent;
 @class SentryReplayRecording;
 
 NS_ASSUME_NONNULL_BEGIN
 
-// The processor stays an Objective-C protocol. Its attachment arrays are untyped so this header
-// can be imported by Swift without naming the Swift Attachment class. Call sites cast with as?.
-// The storage property stays NSMutableArray<id<SentryClientAttachmentProcessor>>.
+// The processor stays an Objective-C protocol. Its attachment arrays and event are untyped so
+// this header can be imported by Swift without naming the Swift Attachment or Event classes.
+// Call sites cast with as?. The storage property stays
+// NSMutableArray<id<SentryClientAttachmentProcessor>>.
 @protocol SentryClientAttachmentProcessor <NSObject>
 
-- (NSArray *)processAttachments:(NSArray *)attachments forEvent:(SentryEvent *)event;
+- (NSArray *)processAttachments:(NSArray *)attachments
+                       forEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+    NS_SWIFT_NAME(processAttachments(_:for:));
 
 @end
 
@@ -26,7 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
           isFromPreviousProcess:(BOOL)isFromPreviousProcess;
 
 - (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
-    processAttachmentsForEvent:(SentryEvent *)event
+    processAttachmentsForEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                    attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)attachments;
 
 - (void)addAttachmentProcessor:(SENTRY_SWIFT_MIGRATION_ID(
