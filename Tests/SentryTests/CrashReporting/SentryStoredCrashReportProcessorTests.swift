@@ -8,12 +8,12 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     private final class ClientClearedDuringCapture: TestClient {
         var captureFatalEventInvocationCount = 0
 
-        public override func captureFatalEvent(_ event: Event, with scope: Any) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
             clearClientWithoutCapturing()
         }
 
         public override func wrapper_captureFatalEvent(
-            _ event: Event,
+            _ event: Any,
             session: Any,
             scope: Any
         ) -> SentryId {
@@ -28,12 +28,12 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     }
 
     private final class ClientClosedDuringCapture: TestClient {
-        public override func captureFatalEvent(_ event: Event, with scope: Any) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
             closeWithoutCapturing()
         }
 
         public override func wrapper_captureFatalEvent(
-            _ event: Event,
+            _ event: Any,
             session: Any,
             scope: Any
         ) -> SentryId {
@@ -47,12 +47,12 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     }
 
     private final class EmptyCaptureClient: TestClient {
-        public override func captureFatalEvent(_ event: Event, with scope: Any) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
             SentryId.empty
         }
 
         public override func wrapper_captureFatalEvent(
-            _ event: Event,
+            _ event: Any,
             session: Any,
             scope: Any
         ) -> SentryId {

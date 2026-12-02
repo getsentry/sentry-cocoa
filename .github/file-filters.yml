@@ -55,6 +55,7 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "scripts/ci-utils.sh"
   - "scripts/sentry-xcodebuild.sh"
   - "scripts/build-package-test-fixture.sh"
+  - "scripts/prepare-package-coverage-xctestrun.py"
   - "test-server/Makefile"
   - "scripts/ci-boot-simulator.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
@@ -159,11 +160,11 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "scripts/xcframework-utils.sh"
   - "scripts/update-api.sh"
   - "scripts/build-xcframework-v10.sh"
-  - "scripts/build-xcframework-variant-spm.sh"
+  - "scripts/build-xcframework-sentry-spm.sh"
   - "scripts/build-static-library.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
   - "scripts/prepare-private-headers.sh"
-  - "scripts/build-dynamic-framework.sh"
+  - "scripts/package-framework-slice.sh"
   - "scripts/tools.sh"
   - "scripts/ci-utils.sh"
   - "scripts/extract-swift-api.sh"
@@ -202,6 +203,7 @@ run_lint_clang_formatting_for_prs: &run_lint_clang_formatting_for_prs
   # Scripts
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
+  - ".github/actions/setup-clang-format-linux/**"
   - "scripts/check-objc-id-usage.rb"
   - "scripts/check-objc-banned-pattern.sh"
 
@@ -291,7 +293,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/ci-utils.sh"
   - "scripts/build-xcframework-slice.sh"
   - "scripts/build-xcframework-variant.sh"
-  - "scripts/build-xcframework-variant-spm.sh"
+  - "scripts/build-xcframework-sentry-spm.sh"
   - "scripts/validate-xcframework*.sh"
   - "scripts/xcframework-utils.sh"
   - "scripts/assemble-xcframework.sh"
@@ -299,7 +301,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/tools.sh"
   - "scripts/build-xcframework-sentryobjc.sh"
   - "scripts/build-static-library.sh"
-  - "scripts/build-dynamic-framework.sh"
+  - "scripts/package-framework-slice.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
   - "scripts/prepare-private-headers.sh"
   - "scripts/assemble-xcframework-sentryobjc.sh"
@@ -319,8 +321,7 @@ run_release_for_prs: &run_release_for_prs
   # Test Apps
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
   - "TestApps/macOS-SPM-CommandLine/**"
-  - "TestApps/SPM-Dynamic/**"
-  - "TestApps/SPM-ObjC-Dynamic/**"
+  - "TestApps/SPM-ObjC-Static/**"
 
   # Build configuration
   - ".ruby-version"
@@ -343,6 +344,7 @@ run_lint_swift_formatting_for_prs: &run_lint_swift_formatting_for_prs
   # Scripts
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
+  - ".github/actions/setup-swiftlint-linux/**"
 
   # Build configuration
   - "Makefile"
@@ -451,6 +453,7 @@ run_crash_e2e_for_prs:
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
+  - "scripts/ci-boot-simulator.sh"
 
   # Project files
   - "Sentry.xcodeproj/**"
@@ -465,6 +468,8 @@ run_thread_inspection_harness_for_prs:
   - "Sources/Sentry/SentryThreadSnapshot.c"
   - "Sources/Sentry/SentryThreadSnapshotKSCrash.c"
   - "Sources/Sentry/include/SentryThreadSnapshot.h"
+  - "Sources/SentryNativeUtils/**"
+  - "Package*.swift"
   - "Tests/ThreadInspectionHarness/**"
 
   # GH Actions
@@ -496,6 +501,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/ci-diagnostics.sh"
   - "scripts/sentry-xcodebuild.sh"
   - "scripts/build-package-test-fixture.sh"
+  - "scripts/prepare-package-coverage-xctestrun.py"
   - "scripts/check-ui-framework-linkage.sh"
   - "scripts/ci-utils.sh"
   - "scripts/prepare-package.sh"
@@ -519,7 +525,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/build-xcframework-v10.sh"
   - "scripts/build-xcframework-sentryobjc.sh"
   - "scripts/build-static-library.sh"
-  - "scripts/build-dynamic-framework.sh"
+  - "scripts/package-framework-slice.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
   - "scripts/prepare-private-headers.sh"
   - "scripts/assemble-xcframework.sh"
@@ -528,7 +534,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/assemble-xcframework-sentryobjc.sh"
   - "scripts/validate-xcframework*.sh"
   - "scripts/xcframework-utils.sh"
-  - "scripts/test-build-dynamic-framework.sh"
+  - "scripts/test-package-framework-slice.sh"
   - "scripts/test-static-library-archive-architectures.sh"
   - "scripts/set-xcodegen-package-traits.sh"
 
@@ -785,6 +791,7 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
   - ".github/actions/setup-git-access/**"
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
+  - ".github/actions/setup-swiftlint-linux/**"
 
   # Custom SwiftLint extra rules (Bazel)
   - "linters/SwiftLintCustomRules/**"
@@ -795,6 +802,15 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
   # Build configuration
   - "Makefile"
   - "Brewfile*"
+
+# Runs the Bazel unit tests for the custom SwiftLint rules in the
+# `Check ObjC Extensions` job. Pushes to main always run them.
+run_swiftlint_custom_rules_tests_for_prs: &run_swiftlint_custom_rules_tests_for_prs
+  - ".github/workflows/run-full-ci-workflow.yml"
+  - ".github/workflows/lint-swiftlint-formatting.yml"
+  - ".github/file-filters.yml"
+  - "linters/SwiftLintCustomRules/**"
+  - "Makefile"
 
 run_size_analysis_for_prs: &run_size_analysis_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
@@ -840,6 +856,7 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
   - "3rd-party-integrations/**"
+  - "Package*.swift"
 
   # GH Actions
   - ".github/workflows/test-3rd-party-integrations.yml"

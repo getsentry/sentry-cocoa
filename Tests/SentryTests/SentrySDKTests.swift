@@ -142,7 +142,7 @@ class SentrySDKTests: XCTestCase {
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         expectedIntegrations.append("SentrySessionReplayIntegration")
 #endif
-        expectedIntegrations.append("SentryKSCrashIntegration")
+        expectedIntegrations.append("SentryCrashIntegration")
         expectedIntegrations.append("SentrySwiftAsyncIntegration")
 #if canImport(MetricKit) && !os(tvOS)
         expectedIntegrations.append("SentryMetricKitIntegration")
@@ -776,7 +776,7 @@ extension SentrySDKTests {
 
     private func featureFlagValues(from scope: Scope) throws -> [[String: Any]] {
         let context = try XCTUnwrap(scope.serialize()["context"] as? [String: Any])
-        let flags = try XCTUnwrap(context["flags"] as? [String: Any])
+        let flags = try XCTUnwrap(contextEntry(context["flags"]))
         return try XCTUnwrap(flags["values"] as? [[String: Any]])
     }
     

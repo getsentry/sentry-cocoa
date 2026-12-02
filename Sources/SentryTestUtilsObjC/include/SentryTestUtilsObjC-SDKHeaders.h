@@ -9,7 +9,6 @@
 #import "../../Sentry/SentryJSONStreamWriter.h"
 #import "../../Sentry/include/NSMutableDictionary+Sentry.h"
 #import "../../Sentry/include/SentryCrashStackEntryMapper.h"
-#import "../../Sentry/include/SentryFormatter.h"
 #import "../../Sentry/include/SentryGeo+Private.h"
 #import "../../Sentry/include/SentryInternalNotificationNames.h"
 #import "../../Sentry/include/SentrySampleDecision+Private.h"

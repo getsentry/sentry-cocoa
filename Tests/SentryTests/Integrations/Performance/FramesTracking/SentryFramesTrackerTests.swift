@@ -2,6 +2,7 @@
 @_spi(Private) @testable import Sentry
 @testable import _SentryPrivate
 import SentryNativeUtils
+import SentryProfiling
 import XCTest
 
 // swiftlint:disable file_length

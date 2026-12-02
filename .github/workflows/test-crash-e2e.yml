@@ -17,7 +17,7 @@ on:
 
 # Concurrency configuration:
 # - For pull requests, we cancel in-progress runs when new commits are pushed, since only the
-#   latest commit matters and each run occupies two macOS runners.
+#   latest commit matters and each run occupies three macOS runners.
 # - For main branch pushes, we never cancel so every merged commit gets a complete crash
 #   reporting signal.
 concurrency:
@@ -46,7 +46,7 @@ jobs:
           filters: .github/file-filters.yml
 
   crash-e2e:
-    name: Run KSCrash ${{ matrix.platform }}
+    name: Run KSCrash ${{ matrix.label }}
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_crash_e2e_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
@@ -54,8 +54,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # KSCrash is the only SDK recorder. Preserve its full default scenario set.
-        platform: [iOS, macOS]
+        # KSCrash is the only SDK recorder. Preserve its full default scenario set: iOS runs it
+        # as the `ScenarioShard` splits in TestApps/CrashE2E/Runner, whose tests guarantee that
+        # every default scenario runs in exactly one shard. Each shard builds only the app variants
+        # its scenarios need. Shards are separate jobs, not parallel simulators on one runner,
+        # because iOS scenario stability tracks runner load. macOS runs the full set in one job.
+        include:
+          - platform: iOS
+            shard: "1"
+            label: iOS shard 1
+            artifact-id: iOS-shard-1
+            # The live timeout test reuses the default app build, which only this shard needs.
+            timeout-recovery: true
+          - platform: iOS
+            shard: "2"
+            label: iOS shard 2
+            artifact-id: iOS-shard-2
+          - platform: macOS
+            label: macOS
+            artifact-id: macOS
 
     steps:
       - name: Warm CoreSimulator
@@ -94,22 +111,64 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: ./scripts/ci-ensure-runtime-loaded.sh --os-version "$OS_VERSION" --platform "$PLATFORM"
 
+      # === Start simulator boot ===
+      # Boot alongside project generation and the app builds, then join before the first scenario.
+      # Stay headless like the runner's own boot, so scenarios run without the Simulator UI.
+      - name: Boot simulator
+        id: boot-simulator
+        background: true
+        if: ${{ matrix.platform == 'iOS' }}
+        env:
+          DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
+          OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
+        run: ./scripts/ci-boot-simulator.sh --headless --device "$DEVICE_NAME" --os-version "$OS_VERSION" --platform iOS
+
+      # === Build ===
       - run: make init-ci-build
 
+      # These host-only tests don't depend on the scenario platform, so only the macOS job, which
+      # finishes before the iOS shards, runs them.
       - name: Test Crash E2E runner
+        if: ${{ matrix.platform == 'macOS' }}
         run: swift test --package-path TestApps/CrashE2E/Runner
+
+      - name: Build Crash E2E apps
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          SHARD: ${{ matrix.shard }}
+          IOS_SIMULATOR_OS: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
+          IOS_DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
+        run: |
+          set -o pipefail
+          ARGS=(--build-only --quiet-build)
+          if [[ -n "$SHARD" ]]; then
+            ARGS+=(--shard "$SHARD")
+          fi
+          if [[ "$PLATFORM" == "iOS" ]]; then
+            ARGS+=(--platform ios --ios-destination "platform=iOS Simulator,name=${IOS_DEVICE_NAME},OS=${IOS_SIMULATOR_OS}")
+          else
+            ARGS+=(--platform macos)
+          fi
+          ./TestApps/CrashE2E/run-crash-e2e.sh "${ARGS[@]}" 2>&1 | tee raw-crash-e2e-build-output.log
+
+      # === Run scenarios ===
+      - name: Wait for simulator readiness
+        wait: boot-simulator
 
       - name: Run Crash E2E scenarios
         id: crash-scenarios
         env:
           PLATFORM: ${{ matrix.platform }}
-          IOS_SIMULATOR_OS: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
-          IOS_DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
+          SHARD: ${{ matrix.shard }}
+          IOS_DEVICE_ID: ${{ steps.boot-simulator.outputs.device-udid }}
         run: |
           set -o pipefail
-          ARGS=(--quiet-build --keep-going --keep-artifacts)
+          ARGS=(--skip-build --keep-going --keep-artifacts)
+          if [[ -n "$SHARD" ]]; then
+            ARGS+=(--shard "$SHARD")
+          fi
           if [[ "$PLATFORM" == "iOS" ]]; then
-            ARGS+=(--platform ios --ios-destination "platform=iOS Simulator,name=${IOS_DEVICE_NAME},OS=${IOS_SIMULATOR_OS}")
+            ARGS+=(--platform ios --ios-device-id "$IOS_DEVICE_ID")
           else
             ARGS+=(--platform macos)
           fi
@@ -119,7 +178,7 @@ jobs:
       # expected-failure test, not a retry of any SDK scenario or a replacement for its result.
       - name: Test timeout recovery
         id: timeout-recovery
-        if: ${{ !cancelled() && matrix.platform == 'iOS' && steps.crash-scenarios.outcome != 'skipped' }}
+        if: ${{ !cancelled() && matrix.timeout-recovery && steps.crash-scenarios.outcome != 'skipped' }}
         timeout-minutes: 10
         env:
           CRASH_E2E_HARNESS_TIMEOUT_TEST: "1"
@@ -131,7 +190,7 @@ jobs:
       - name: Archive timeout recovery
         id: upload-timeout-recovery
         background: true
-        if: ${{ always() && matrix.platform == 'iOS' && steps.timeout-recovery.outcome != 'skipped' }}
+        if: ${{ always() && matrix.timeout-recovery && steps.timeout-recovery.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: crash-e2e-harness-timeout-KSCrash
@@ -143,8 +202,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ failure() || cancelled() }}
         with:
-          name: crash-e2e-KSCrash-${{ matrix.platform }}
+          name: crash-e2e-KSCrash-${{ matrix.artifact-id }}
           path: |
+            raw-crash-e2e-build-output.log
             raw-crash-e2e-output.log
             TestApps/CrashE2E/artifacts/**
 
@@ -152,7 +212,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ failure() || cancelled() }}
         with:
-          name: crash-logs-crash-e2e-KSCrash-${{ matrix.platform }}
+          name: crash-logs-crash-e2e-KSCrash-${{ matrix.artifact-id }}
           path: |
             ~/Library/Logs/DiagnosticReports/**
 

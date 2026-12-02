@@ -22,12 +22,6 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         XCTAssertEqual(dictionary["key"] as? String, "value")
     }
 
-    func testFormatterHeader_whenImported_shouldExposeFunctions() {
-        // -- Act & Assert --
-        XCTAssertEqual(sentry_formatHexAddress(NSNumber(value: 42)), "0x000000000000002a")
-        XCTAssertEqual(sentry_stringForUInt64(42), "42")
-    }
-
     func testGeoHeader_whenImported_shouldExposeDictionaryInitializer() throws {
         // -- Act --
         let geo = try XCTUnwrap(Geo(dictionary: ["city": "Vienna"]))
@@ -93,13 +87,6 @@ final class TestSdkHeaderImportsTests: XCTestCase {
             XCTAssertEqual(mutableState.frames.count, 0)
             XCTAssertEqual(mutableState.stacks.count, 0)
         }
-    }
-
-    func testProfilerSerializationHeader_whenImported_shouldExposeFrameKeys() {
-        // -- Act & Assert --
-        XCTAssertEqual(kSentryProfilerSerializationKeySlowFrameRenders, "slow_frame_renders")
-        XCTAssertEqual(kSentryProfilerSerializationKeyFrozenFrameRenders, "frozen_frame_renders")
-        XCTAssertEqual(kSentryProfilerSerializationKeyFrameRates, "screen_frame_rates")
     }
 
     func testMetricProfilerHeader_whenImported_shouldSerializeEmptyMetrics() {
