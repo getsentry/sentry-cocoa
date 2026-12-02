@@ -1,7 +1,5 @@
 #import "SentryProfilingFrameMeasurements.h"
 
-#if SENTRY_TARGET_PROFILING_SUPPORTED && SENTRY_HAS_UIKIT
-
 @implementation SentryProfilingFrameMeasurements
 
 - (instancetype)initWithSlowFrameTimestamps:
@@ -20,5 +18,3 @@
 }
 
 @end
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED && SENTRY_HAS_UIKIT

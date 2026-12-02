@@ -1,6 +1,7 @@
 @_spi(Private) import SentryTestUtils
 @_spi(Private) @testable import Sentry
 import _SentryPrivate
+import SentryProfiling
 import XCTest
 
 #if !os(tvOS) && !os(watchOS) && !os(visionOS)

@@ -169,8 +169,6 @@
 		639889BD1EDED18400EA7442 /* SentrySwizzle.m in Sources */ = {isa = PBXBuildFile; fileRef = 639889BA1EDED18400EA7442 /* SentrySwizzle.m */; };
 		639FCF9C1EBC7F9500778193 /* SentryThread.h in Headers */ = {isa = PBXBuildFile; fileRef = 639FCF9A1EBC7F9500778193 /* SentryThread.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		639FCF9D1EBC7F9500778193 /* SentryThread.mm in Sources */ = {isa = PBXBuildFile; fileRef = 639FCF9B1EBC7F9500778193 /* SentryThread.mm */; };
-		639FCFA01EBC804600778193 /* SentryException.h in Headers */ = {isa = PBXBuildFile; fileRef = 639FCF9E1EBC804600778193 /* SentryException.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		639FCFA11EBC804600778193 /* SentryException.m in Sources */ = {isa = PBXBuildFile; fileRef = 639FCF9F1EBC804600778193 /* SentryException.m */; };
 		639FCFA41EBC809A00778193 /* SentryStacktrace.h in Headers */ = {isa = PBXBuildFile; fileRef = 639FCFA21EBC809A00778193 /* SentryStacktrace.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		639FCFA51EBC809A00778193 /* SentryStacktrace.m in Sources */ = {isa = PBXBuildFile; fileRef = 639FCFA31EBC809A00778193 /* SentryStacktrace.m */; };
 		639FCFA81EBC80CC00778193 /* SentryFrame.h in Headers */ = {isa = PBXBuildFile; fileRef = 639FCFA61EBC80CC00778193 /* SentryFrame.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -208,7 +206,6 @@
 		74CE90FEA418FCA3FDE9557F /* SentryStacktraceBuilder.m in Sources */ = {isa = PBXBuildFile; fileRef = 7B7D872D2486482600D2ECFF /* SentryStacktraceBuilder.m */; };
 		76B2995E1D2144CD99CD65B4 /* SentryStoredCrashReportProcessor.h in Headers */ = {isa = PBXBuildFile; fileRef = F4612D3E53544BB783CAA1EA /* SentryStoredCrashReportProcessor.h */; settings = {ATTRIBUTES = (Private, ); }; };
 		76FCA8873486D6E3657F6D35 /* SentryNSDataSwizzlingHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = F4F33D4A2F1F35BA00753FE2 /* SentryNSDataSwizzlingHelper.m */; };
-		79A3DF4011DB3EC86BA376C2 /* SentryException.h in Headers */ = {isa = PBXBuildFile; fileRef = 639FCF9E1EBC804600778193 /* SentryException.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		7A60FA3854B1F1E1911D7D44 /* SentryCrashReportConverter.h in Headers */ = {isa = PBXBuildFile; fileRef = 6344DDB71EC3115C00D9160D /* SentryCrashReportConverter.h */; settings = {ATTRIBUTES = (Private, ); }; };
 		7B0DC72F288698F70039995F /* NSMutableDictionary+Sentry.h in Headers */ = {isa = PBXBuildFile; fileRef = 7B0DC72D288698F70039995F /* NSMutableDictionary+Sentry.h */; };
 		7B0DC730288698F70039995F /* NSMutableDictionary+Sentry.m in Sources */ = {isa = PBXBuildFile; fileRef = 7B0DC72E288698F70039995F /* NSMutableDictionary+Sentry.m */; };
@@ -492,7 +489,6 @@
 		E12A00000000000000000004 /* SentryProfilerSDKAdapter.h in Headers */ = {isa = PBXBuildFile; fileRef = E12A00000000000000000001 /* SentryProfilerSDKAdapter.h */; };
 		E12A00000000000000000005 /* SentryProfilerSDKAdapter.mm in Sources */ = {isa = PBXBuildFile; fileRef = E12A00000000000000000002 /* SentryProfilerSDKAdapter.mm */; };
 		E12A00000000000000000006 /* SentryProfilerSDKAdapter.mm in Sources */ = {isa = PBXBuildFile; fileRef = E12A00000000000000000002 /* SentryProfilerSDKAdapter.mm */; };
-		E194A3E3745AE5D57FE16E5B /* SentryException.m in Sources */ = {isa = PBXBuildFile; fileRef = 639FCF9F1EBC804600778193 /* SentryException.m */; };
 		E4748F4E457C89417D9274E4 /* SentryAsynchronousOperation.h in Headers */ = {isa = PBXBuildFile; fileRef = 635B3F361EBC6E2500A6176D /* SentryAsynchronousOperation.h */; settings = {ATTRIBUTES = (Private, ); }; };
 		E652211D08DFB5FD2D8F19A8 /* SentrySpanDataKey.m in Sources */ = {isa = PBXBuildFile; fileRef = D43B26D92D70A60E007747FD /* SentrySpanDataKey.m */; };
 		E6C8D0A8A0DE911C2F35E45A /* SentryFrame.h in Headers */ = {isa = PBXBuildFile; fileRef = 639FCFA61EBC80CC00778193 /* SentryFrame.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -551,14 +547,6 @@
 		FAE2DAB82E1F317900262307 /* SentryProfilingSwiftHelpers.m in Sources */ = {isa = PBXBuildFile; fileRef = FAE2DAB72E1F317900262307 /* SentryProfilingSwiftHelpers.m */; };
 		FAE2DABA2E1F318900262307 /* SentryProfilingSwiftHelpers.h in Headers */ = {isa = PBXBuildFile; fileRef = FAE2DAB92E1F318900262307 /* SentryProfilingSwiftHelpers.h */; };
 		FB857163E0B84508B6FF3FBD /* Sentry.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0787B53CA34AC1B3CF256F35 /* Sentry.framework */; settings = {ATTRIBUTES = (Required, ); }; };
-		FBB100000000000000000064 /* SentryProfilingTimestamp.h in Headers */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000001 /* SentryProfilingTimestamp.h */; };
-		FBB100000000000000000065 /* SentryProfilingTimestamp.h in Headers */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000001 /* SentryProfilingTimestamp.h */; };
-		FBB100000000000000000066 /* SentryProfilingCancellation.h in Headers */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000002 /* SentryProfilingCancellation.h */; };
-		FBB100000000000000000067 /* SentryProfilingCancellation.h in Headers */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000002 /* SentryProfilingCancellation.h */; };
-		FBB100000000000000000068 /* SentryProfilingFrameMeasurements.h in Headers */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000003 /* SentryProfilingFrameMeasurements.h */; };
-		FBB100000000000000000069 /* SentryProfilingFrameMeasurements.h in Headers */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000003 /* SentryProfilingFrameMeasurements.h */; };
-		FBB10000000000000000006A /* SentryProfilingFrameMeasurements.m in Sources */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000004 /* SentryProfilingFrameMeasurements.m */; };
-		FBB10000000000000000006B /* SentryProfilingFrameMeasurements.m in Sources */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000004 /* SentryProfilingFrameMeasurements.m */; };
 		FBB10000000000000000006C /* SentryProfilerCancellation.h in Headers */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000005 /* SentryProfilerCancellation.h */; };
 		FBB10000000000000000006D /* SentryProfilerCancellation.h in Headers */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000005 /* SentryProfilerCancellation.h */; };
 		FBB10000000000000000006E /* SentryProfilerCancellation.m in Sources */ = {isa = PBXBuildFile; fileRef = FBB100000000000000000006 /* SentryProfilerCancellation.m */; };
@@ -569,24 +557,8 @@
 		FBE100000000000000000067 /* SentryDefaultProfilerSDKBackend.m in Sources */ = {isa = PBXBuildFile; fileRef = FBE100000000000000000002 /* SentryDefaultProfilerSDKBackend.m */; };
 		FBE100000000000000000068 /* SentryProfilingDispatch.h in Headers */ = {isa = PBXBuildFile; fileRef = FBE100000000000000000003 /* SentryProfilingDispatch.h */; };
 		FBE100000000000000000069 /* SentryProfilingDispatch.h in Headers */ = {isa = PBXBuildFile; fileRef = FBE100000000000000000003 /* SentryProfilingDispatch.h */; };
-		FBE950000000000000000003 /* SentryProfilingId.h in Headers */ = {isa = PBXBuildFile; fileRef = FBE950000000000000000001 /* SentryProfilingId.h */; };
-		FBE950000000000000000004 /* SentryProfilingId.h in Headers */ = {isa = PBXBuildFile; fileRef = FBE950000000000000000001 /* SentryProfilingId.h */; };
-		FBE950000000000000000005 /* SentryProfilingId.m in Sources */ = {isa = PBXBuildFile; fileRef = FBE950000000000000000002 /* SentryProfilingId.m */; };
-		FBE950000000000000000006 /* SentryProfilingId.m in Sources */ = {isa = PBXBuildFile; fileRef = FBE950000000000000000002 /* SentryProfilingId.m */; };
-		FBE951000000000000000003 /* SentryProfilingSample.h in Headers */ = {isa = PBXBuildFile; fileRef = FBE951000000000000000001 /* SentryProfilingSample.h */; };
-		FBE951000000000000000004 /* SentryProfilingSample.h in Headers */ = {isa = PBXBuildFile; fileRef = FBE951000000000000000001 /* SentryProfilingSample.h */; };
-		FBE951000000000000000005 /* SentryProfilingSample.m in Sources */ = {isa = PBXBuildFile; fileRef = FBE951000000000000000002 /* SentryProfilingSample.m */; };
-		FBE951000000000000000006 /* SentryProfilingSample.m in Sources */ = {isa = PBXBuildFile; fileRef = FBE951000000000000000002 /* SentryProfilingSample.m */; };
-		FBE952000000000000000003 /* SentryProfilingLog.h in Headers */ = {isa = PBXBuildFile; fileRef = FBE952000000000000000001 /* SentryProfilingLog.h */; };
-		FBE952000000000000000004 /* SentryProfilingLog.h in Headers */ = {isa = PBXBuildFile; fileRef = FBE952000000000000000001 /* SentryProfilingLog.h */; };
-		FBE952000000000000000005 /* SentryProfilingLog.m in Sources */ = {isa = PBXBuildFile; fileRef = FBE952000000000000000002 /* SentryProfilingLog.m */; };
-		FBE952000000000000000006 /* SentryProfilingLog.m in Sources */ = {isa = PBXBuildFile; fileRef = FBE952000000000000000002 /* SentryProfilingLog.m */; };
 		FBE960000000000000000101 /* libSentryProfiling.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D437F0E830B4A30000E15BFA /* libSentryProfiling.a */; };
 		FBE960000000000000000102 /* libSentryProfiling.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D437F0E830B4A30000E15BFA /* libSentryProfiling.a */; };
-		FC1100000000000000000064 /* SentryProfilingConfiguration.h in Headers */ = {isa = PBXBuildFile; fileRef = FC1100000000000000000001 /* SentryProfilingConfiguration.h */; };
-		FC1100000000000000000065 /* SentryProfilingConfiguration.h in Headers */ = {isa = PBXBuildFile; fileRef = FC1100000000000000000001 /* SentryProfilingConfiguration.h */; };
-		FC1100000000000000000066 /* SentryProfilingTraceDecision.h in Headers */ = {isa = PBXBuildFile; fileRef = FC1100000000000000000002 /* SentryProfilingTraceDecision.h */; };
-		FC1100000000000000000067 /* SentryProfilingTraceDecision.h in Headers */ = {isa = PBXBuildFile; fileRef = FC1100000000000000000002 /* SentryProfilingTraceDecision.h */; };
 		FC1100000000000000000068 /* SentryProfilerConfigurationBridge.h in Headers */ = {isa = PBXBuildFile; fileRef = FC1100000000000000000003 /* SentryProfilerConfigurationBridge.h */; };
 		FC1100000000000000000069 /* SentryProfilerConfigurationBridge.h in Headers */ = {isa = PBXBuildFile; fileRef = FC1100000000000000000003 /* SentryProfilerConfigurationBridge.h */; };
 		FC110000000000000000006A /* SentryProfilerConfigurationBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = FC1100000000000000000004 /* SentryProfilerConfigurationBridge.m */; };
@@ -808,8 +780,6 @@
 		639889BA1EDED18400EA7442 /* SentrySwizzle.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SentrySwizzle.m; sourceTree = "<group>"; };
 		639FCF9A1EBC7F9500778193 /* SentryThread.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SentryThread.h; path = Public/SentryThread.h; sourceTree = "<group>"; };
 		639FCF9B1EBC7F9500778193 /* SentryThread.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = SentryThread.mm; sourceTree = "<group>"; };
-		639FCF9E1EBC804600778193 /* SentryException.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SentryException.h; path = Public/SentryException.h; sourceTree = "<group>"; };
-		639FCF9F1EBC804600778193 /* SentryException.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SentryException.m; sourceTree = "<group>"; };
 		639FCFA21EBC809A00778193 /* SentryStacktrace.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SentryStacktrace.h; path = Public/SentryStacktrace.h; sourceTree = "<group>"; };
 		639FCFA31EBC809A00778193 /* SentryStacktrace.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SentryStacktrace.m; sourceTree = "<group>"; };
 		639FCFA61EBC80CC00778193 /* SentryFrame.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SentryFrame.h; path = Public/SentryFrame.h; sourceTree = "<group>"; };
@@ -1084,25 +1054,13 @@
 		FAAB95DD2EA1EB470030A2DB /* SentryDeviceContextKeys.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryDeviceContextKeys.h; path = include/SentryDeviceContextKeys.h; sourceTree = "<group>"; };
 		FAE2DAB72E1F317900262307 /* SentryProfilingSwiftHelpers.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryProfilingSwiftHelpers.m; sourceTree = "<group>"; };
 		FAE2DAB92E1F318900262307 /* SentryProfilingSwiftHelpers.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingSwiftHelpers.h; path = Sources/Sentry/include/SentryProfilingSwiftHelpers.h; sourceTree = SOURCE_ROOT; };
-		FBB100000000000000000001 /* SentryProfilingTimestamp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingTimestamp.h; path = ../include/SentryProfilingTimestamp.h; sourceTree = "<group>"; };
-		FBB100000000000000000002 /* SentryProfilingCancellation.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingCancellation.h; path = ../include/SentryProfilingCancellation.h; sourceTree = "<group>"; };
-		FBB100000000000000000003 /* SentryProfilingFrameMeasurements.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingFrameMeasurements.h; path = ../include/SentryProfilingFrameMeasurements.h; sourceTree = "<group>"; };
-		FBB100000000000000000004 /* SentryProfilingFrameMeasurements.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryProfilingFrameMeasurements.m; sourceTree = "<group>"; };
 		FBB100000000000000000005 /* SentryProfilerCancellation.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilerCancellation.h; path = ../include/SentryProfilerCancellation.h; sourceTree = "<group>"; };
 		FBB100000000000000000006 /* SentryProfilerCancellation.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryProfilerCancellation.m; sourceTree = "<group>"; };
 		FBE100000000000000000001 /* SentryDefaultProfilerSDKBackend.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryDefaultProfilerSDKBackend.h; path = include/SentryDefaultProfilerSDKBackend.h; sourceTree = "<group>"; };
 		FBE100000000000000000002 /* SentryDefaultProfilerSDKBackend.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryDefaultProfilerSDKBackend.m; sourceTree = "<group>"; };
 		FBE100000000000000000003 /* SentryProfilingDispatch.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingDispatch.h; path = ../include/SentryProfilingDispatch.h; sourceTree = "<group>"; };
-		FBE950000000000000000001 /* SentryProfilingId.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingId.h; path = ../include/SentryProfilingId.h; sourceTree = "<group>"; };
-		FBE950000000000000000002 /* SentryProfilingId.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryProfilingId.m; sourceTree = "<group>"; };
-		FBE951000000000000000001 /* SentryProfilingSample.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingSample.h; path = ../include/SentryProfilingSample.h; sourceTree = "<group>"; };
-		FBE951000000000000000002 /* SentryProfilingSample.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryProfilingSample.m; sourceTree = "<group>"; };
-		FBE952000000000000000001 /* SentryProfilingLog.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingLog.h; path = ../include/SentryProfilingLog.h; sourceTree = "<group>"; };
-		FBE952000000000000000002 /* SentryProfilingLog.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryProfilingLog.m; sourceTree = "<group>"; };
 		FBE960000000000000000001 /* SentryNativeUtils.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = SentryNativeUtils.xcconfig; path = Sources/Configuration/SentryNativeUtils.xcconfig; sourceTree = SOURCE_ROOT; };
 		FBE960000000000000000002 /* SentryProfiling.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = SentryProfiling.xcconfig; path = Sources/Configuration/SentryProfiling.xcconfig; sourceTree = SOURCE_ROOT; };
-		FC1100000000000000000001 /* SentryProfilingConfiguration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingConfiguration.h; path = ../include/SentryProfilingConfiguration.h; sourceTree = "<group>"; };
-		FC1100000000000000000002 /* SentryProfilingTraceDecision.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilingTraceDecision.h; path = ../include/SentryProfilingTraceDecision.h; sourceTree = "<group>"; };
 		FC1100000000000000000003 /* SentryProfilerConfigurationBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilerConfigurationBridge.h; path = include/SentryProfilerConfigurationBridge.h; sourceTree = "<group>"; };
 		FC1100000000000000000004 /* SentryProfilerConfigurationBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryProfilerConfigurationBridge.m; sourceTree = "<group>"; };
 		FC2100000000000000000001 /* SentryProfilerDeliveryBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryProfilerDeliveryBridge.h; path = include/SentryProfilerDeliveryBridge.h; sourceTree = "<group>"; };
@@ -1444,8 +1402,6 @@
 				FA27EBDD2EB639D700F2ECF7 /* SentryId.m */,
 				6304360F1EC0600A00C4D3FA /* SentrySerializable.h */,
 				6271ADF22BA06D9B0098D2E9 /* SentryInternalSerializable.h */,
-				639FCF9E1EBC804600778193 /* SentryException.h */,
-				639FCF9F1EBC804600778193 /* SentryException.m */,
 				6334313F20AD9AE40077E581 /* SentryMechanism.h */,
 				6334314020AD9AE40077E581 /* SentryMechanism.m */,
 				7BECF42126145C5D00D9826E /* SentryMechanismContext.h */,
@@ -1879,21 +1835,9 @@
 				03F84D2B27DD4191008FE43F /* SentryProfiler.mm */,
 				84A305552BC9EF8C00D84283 /* SentryTraceProfiler.h */,
 				E12A00000000000000000001 /* SentryProfilerSDKAdapter.h */,
-				FC1100000000000000000001 /* SentryProfilingConfiguration.h */,
-				FC1100000000000000000002 /* SentryProfilingTraceDecision.h */,
 				FBE100000000000000000003 /* SentryProfilingDispatch.h */,
-				FBB100000000000000000001 /* SentryProfilingTimestamp.h */,
-				FBB100000000000000000002 /* SentryProfilingCancellation.h */,
-				FBB100000000000000000003 /* SentryProfilingFrameMeasurements.h */,
-				FBB100000000000000000004 /* SentryProfilingFrameMeasurements.m */,
 				FBB100000000000000000005 /* SentryProfilerCancellation.h */,
-				FBE950000000000000000001 /* SentryProfilingId.h */,
-				FBE951000000000000000001 /* SentryProfilingSample.h */,
-				FBE952000000000000000001 /* SentryProfilingLog.h */,
 				FBB100000000000000000006 /* SentryProfilerCancellation.m */,
-				FBE950000000000000000002 /* SentryProfilingId.m */,
-				FBE951000000000000000002 /* SentryProfilingSample.m */,
-				FBE952000000000000000002 /* SentryProfilingLog.m */,
 				84A305562BC9EF8C00D84283 /* SentryTraceProfiler.mm */,
 				E12A00000000000000000002 /* SentryProfilerSDKAdapter.mm */,
 				848A451B2BBF9504006AAAEC /* SentryProfilerTestHelpers.h */,
@@ -2149,7 +2093,6 @@
 				03F84D2627DD414C008FE43F /* SentryThreadMetadataCache.hpp in Headers */,
 				FA3734842E0F086C0091EF24 /* SentryDependencyContainerSwiftHelper.h in Headers */,
 				7BC9A20228F41350001E7C4C /* SentryMeasurementUnit.h in Headers */,
-				639FCFA01EBC804600778193 /* SentryException.h in Headers */,
 				7BA235632600B61200E12865 /* SentryInternalNotificationNames.h in Headers */,
 				845C16D52A622A5B00EC9519 /* SentryTracer+Private.h in Headers */,
 				6383953623ABA42C000C1594 /* SentryHttpTransport.h in Headers */,
@@ -2163,18 +2106,10 @@
 				84A305572BC9EF8C00D84283 /* SentryTraceProfiler.h in Headers */,
 				E12A00000000000000000003 /* SentryProfilerSDKAdapter.h in Headers */,
 				FC2100000000000000000064 /* SentryProfilerDeliveryBridge.h in Headers */,
-				FC1100000000000000000064 /* SentryProfilingConfiguration.h in Headers */,
-				FC1100000000000000000066 /* SentryProfilingTraceDecision.h in Headers */,
 				FC1100000000000000000068 /* SentryProfilerConfigurationBridge.h in Headers */,
 				FBE100000000000000000064 /* SentryDefaultProfilerSDKBackend.h in Headers */,
 				FBE100000000000000000068 /* SentryProfilingDispatch.h in Headers */,
-				FBB100000000000000000064 /* SentryProfilingTimestamp.h in Headers */,
-				FBB100000000000000000066 /* SentryProfilingCancellation.h in Headers */,
-				FBB100000000000000000068 /* SentryProfilingFrameMeasurements.h in Headers */,
 				FBB10000000000000000006C /* SentryProfilerCancellation.h in Headers */,
-				FBE950000000000000000003 /* SentryProfilingId.h in Headers */,
-				FBE951000000000000000003 /* SentryProfilingSample.h in Headers */,
-				FBE952000000000000000003 /* SentryProfilingLog.h in Headers */,
 				62E59A532E8FB70000DB7A7B /* SentryTracePropagation.h in Headers */,
 				04EF504E4D2707F39AE66D71 /* SentryURLRequestWrapper.h in Headers */,
 				FAA414542ED7616800B269CD /* SentrySessionReplayHybridSDK.h in Headers */,
@@ -2338,7 +2273,6 @@
 				84AF223B85A907A089B125A1 /* SentryThreadMetadataCache.hpp in Headers */,
 				30F63048F38B8D35ADB0D46E /* SentryDependencyContainerSwiftHelper.h in Headers */,
 				190064A8BC52043472A09EB6 /* SentryMeasurementUnit.h in Headers */,
-				79A3DF4011DB3EC86BA376C2 /* SentryException.h in Headers */,
 				A0B069A83D44BB4C96A0C6CD /* SentryInternalNotificationNames.h in Headers */,
 				ED71637BF92F2A4A4F0E41E7 /* SentryTracer+Private.h in Headers */,
 				453702C8E3EF51C4CD414891 /* SentryHttpTransport.h in Headers */,
@@ -2352,18 +2286,10 @@
 				B46A2CB892B3F7767E1B812D /* SentryTraceProfiler.h in Headers */,
 				E12A00000000000000000004 /* SentryProfilerSDKAdapter.h in Headers */,
 				FC2100000000000000000065 /* SentryProfilerDeliveryBridge.h in Headers */,
-				FC1100000000000000000065 /* SentryProfilingConfiguration.h in Headers */,
-				FC1100000000000000000067 /* SentryProfilingTraceDecision.h in Headers */,
 				FC1100000000000000000069 /* SentryProfilerConfigurationBridge.h in Headers */,
 				FBE100000000000000000065 /* SentryDefaultProfilerSDKBackend.h in Headers */,
 				FBE100000000000000000069 /* SentryProfilingDispatch.h in Headers */,
-				FBB100000000000000000065 /* SentryProfilingTimestamp.h in Headers */,
-				FBB100000000000000000067 /* SentryProfilingCancellation.h in Headers */,
-				FBB100000000000000000069 /* SentryProfilingFrameMeasurements.h in Headers */,
 				FBB10000000000000000006D /* SentryProfilerCancellation.h in Headers */,
-				FBE950000000000000000004 /* SentryProfilingId.h in Headers */,
-				FBE951000000000000000004 /* SentryProfilingSample.h in Headers */,
-				FBE952000000000000000004 /* SentryProfilingLog.h in Headers */,
 				70AC34E4A05B026560C07440 /* SentryTracePropagation.h in Headers */,
 				0D6923E1F9784138F7C7609D /* SentryURLRequestWrapper.h in Headers */,
 				A158CB14D141F4D5DEBED6EC /* SentrySessionReplayHybridSDK.h in Headers */,
@@ -2809,7 +2735,6 @@
 				63AA769E1EB9C57A00D153DE /* SentryError.mm in Sources */,
 				639FCFA91EBC80CC00778193 /* SentryFrame.m in Sources */,
 				D8370B6A273DF1E900F66E2D /* SentryNSURLSessionTaskSearch.m in Sources */,
-				639FCFA11EBC804600778193 /* SentryException.m in Sources */,
 				84354E1229BF944900CDBB8B /* SentryProfileTimeseries.m in Sources */,
 				7D5C441C237C2E1F00DAB0A3 /* SentryHub.m in Sources */,
 				7BE912AD272162D900E49E62 /* SentryNoOpSpan.m in Sources */,
@@ -2818,11 +2743,7 @@
 				FC2100000000000000000066 /* SentryProfilerDeliveryBridge.m in Sources */,
 				FC110000000000000000006A /* SentryProfilerConfigurationBridge.m in Sources */,
 				FBE100000000000000000066 /* SentryDefaultProfilerSDKBackend.m in Sources */,
-				FBB10000000000000000006A /* SentryProfilingFrameMeasurements.m in Sources */,
 				FBB10000000000000000006E /* SentryProfilerCancellation.m in Sources */,
-				FBE950000000000000000005 /* SentryProfilingId.m in Sources */,
-				FBE951000000000000000005 /* SentryProfilingSample.m in Sources */,
-				FBE952000000000000000005 /* SentryProfilingLog.m in Sources */,
 				F40C5EC42F3BC7DE00CAEC02 /* SentryProfileDebugLoggerHelper.m in Sources */,
 				7B96572226830D2400C66E25 /* SentryScopeSyncC.c in Sources */,
 				8E4E7C8225DAB2A5006AB9E2 /* SentryTracer.m in Sources */,
@@ -2949,7 +2870,6 @@
 				95EA2B4E2F9F32C8FC0B2201 /* SentryError.mm in Sources */,
 				AC051638E51DDF11FAC17E21 /* SentryFrame.m in Sources */,
 				EE63F6BC8C736D5C634E94D4 /* SentryNSURLSessionTaskSearch.m in Sources */,
-				E194A3E3745AE5D57FE16E5B /* SentryException.m in Sources */,
 				5BB1AD5E9F342AD6E1903A97 /* SentryProfileTimeseries.m in Sources */,
 				5704887C677227595577FB60 /* SentryHub.m in Sources */,
 				1C136A9834A8ED79A27D65CD /* SentryNoOpSpan.m in Sources */,
@@ -2958,11 +2878,7 @@
 				FC2100000000000000000067 /* SentryProfilerDeliveryBridge.m in Sources */,
 				FC110000000000000000006B /* SentryProfilerConfigurationBridge.m in Sources */,
 				FBE100000000000000000067 /* SentryDefaultProfilerSDKBackend.m in Sources */,
-				FBB10000000000000000006B /* SentryProfilingFrameMeasurements.m in Sources */,
 				FBB10000000000000000006F /* SentryProfilerCancellation.m in Sources */,
-				FBE950000000000000000006 /* SentryProfilingId.m in Sources */,
-				FBE951000000000000000006 /* SentryProfilingSample.m in Sources */,
-				FBE952000000000000000006 /* SentryProfilingLog.m in Sources */,
 				A144564591C80E9166947DC8 /* SentryProfileDebugLoggerHelper.m in Sources */,
 				F25183BF3053504D46EBF367 /* SentryScopeSyncC.c in Sources */,
 				96202BB0106F0BD614D3BE26 /* SentryTracer.m in Sources */,
