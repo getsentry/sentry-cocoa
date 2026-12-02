@@ -1,10 +1,13 @@
 #import "SentryProfiler+Private.h"
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
+#    import "SentryAsyncSafeLog.h"
 #    import "SentryContinuousProfiler.h"
 #    import "SentryInternalDefines.h"
 #    import "SentryMetricProfiler.h"
+#    import "SentryProfileDebugLoggerHelper.h"
 #    import "SentryProfilerSDKAdapter.h"
+#    import "SentryProfilerState+Backtrace.h"
 #    import "SentryProfilerState+ObjCpp.h"
 #    import "SentryProfilerTestHelpers.h"
 #    import "SentryProfilingLog.h"
@@ -22,6 +25,32 @@ namespace {
 static const int kSentryProfilerFrequencyHz = 101;
 
 } // namespace
+
+void
+sentry_appendSDKProfilerBacktrace(SentryProfilerState *state, const Backtrace &backtrace)
+{
+#    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
+    constexpr BOOL symbolicate = YES;
+#    else
+    constexpr BOOL symbolicate = NO;
+#    endif
+    SentryProfilingBacktraceDebugLog _Nullable debugLog = nullptr;
+#    if defined(DEBUG) && SENTRY_ASYNC_SAFE_LOG_PRINTS_AT_LEVEL(SENTRY_ASYNC_SAFE_LOG_LEVEL_DEBUG)
+    debugLog = [](NSString *threadID, SentryProfilingSample *sample,
+                   NSArray<NSString *> *functionNames) {
+        SENTRY_ASYNC_SAFE_LOG_DEBUG("Recorded backtrace for thread %s at %llu: %s",
+            threadID.UTF8String,
+            [SentryProfileDebugLoggerHelper getAbsoluteTimeStampFromSample:sample],
+            functionNames.description.UTF8String);
+    };
+#    endif
+    [state appendBacktrace:backtrace
+              dateProvider:[]() -> NSTimeInterval {
+                  return SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
+              }
+               symbolicate:symbolicate
+                  debugLog:debugLog];
+}
 
 #    pragma mark - Public
 
@@ -126,13 +155,15 @@ sentry_isLaunchProfileCorrelatedToTraces(void)
     SENTRY_PROFILING_LOG_DEBUG(@"Starting profiler.");
 
     SentryProfilerState *const state = [[SentryProfilerState alloc] init];
+    [SentryProfilerSDKAdapter.shared
+        dispatchAsyncOnMainIfNotMainThread:^{ [state cacheMainThreadID]; }];
     self.state = state;
     _samplingProfiler = std::make_unique<SamplingProfiler>(
         [state](auto &backtrace) {
             Backtrace backtraceCopy = backtrace;
             @autoreleasepool {
                 backtraceCopy.absoluteTimestamp = SentryProfilerSDKAdapter.shared.systemTime;
-                [state appendBacktrace:backtraceCopy];
+                sentry_appendSDKProfilerBacktrace(state, backtraceCopy);
             }
         },
         kSentryProfilerFrequencyHz);

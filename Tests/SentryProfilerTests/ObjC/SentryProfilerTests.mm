@@ -120,14 +120,14 @@ using namespace sentry::profiling;
     auto backtrace = mockBacktrace(1, 2, "main", std::vector<std::uintptr_t>({ 0x1, 0x2, 0x3 }));
     for (uint64_t timestamp : { 10, 20, 30, 40, 50 }) {
         backtrace.absoluteTimestamp = timestamp;
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
     }
     const auto snapshot = [state copyProfilingData];
     NSArray<SentryProfilingSample *> *snapshotSamples = snapshot[@"profile"][@"samples"];
 
     // -- Act --
     backtrace.absoluteTimestamp = 60;
-    [state appendBacktrace:backtrace];
+    sentry_appendSDKProfilerBacktrace(state, backtrace);
     [state clear];
     const auto slice = sentry_slicedProfileSamples(snapshotSamples, 20, 60);
 
@@ -171,10 +171,10 @@ using namespace sentry::profiling;
             = mockBacktrace(1, 2, nullptr, std::vector<std::uintptr_t>({ 0x4, 0x5, 0x6 }));
 
         backtrace.absoluteTimestamp = 1;
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
 
         backtrace.absoluteTimestamp = 2;
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
     }
 
     // serialize the data as if it were captured in a transaction envelope
@@ -195,7 +195,7 @@ using namespace sentry::profiling;
     {
         const auto backtrace = mockBacktrace(
             12345568910, 666, "newThread-2", std::vector<std::uintptr_t>({ 0x777, 0x888, 0x999 }));
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
     }
 
     // cause the data structures to be modified again: overwrite previous thread metadata
@@ -204,7 +204,7 @@ using namespace sentry::profiling;
         auto backtrace
             = mockBacktrace(1, 2, "testThread-1", std::vector<std::uintptr_t>({ 0x4, 0x5, 0x6 }));
         backtrace.absoluteTimestamp = 6;
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
     }
 
     // ensure the serialization's copied data structures don't contain the new addresses
@@ -268,7 +268,7 @@ using namespace sentry::profiling;
                                            auto backtrace = backtraces[thread * stackVariants
                                                + sample % stackVariants];
                                            backtrace.absoluteTimestamp = sample;
-                                           [state appendBacktrace:backtrace];
+                                           sentry_appendSDKProfilerBacktrace(state, backtrace);
                                        }
                                    }
                                }
@@ -298,15 +298,15 @@ using namespace sentry::profiling;
     // record an initial backtrace
     const auto backtrace1 = mockBacktrace(
         12345568910, 666, "testThread", std::vector<std::uintptr_t>({ 0x123, 0x456, 0x789 }));
-    [state appendBacktrace:backtrace1];
+    sentry_appendSDKProfilerBacktrace(state, backtrace1);
 
     // record a second backtrace with some common addresses to test frame deduplication
     const auto backtrace2 = mockBacktrace(
         12345568910, 666, "testThread", std::vector<std::uintptr_t>({ 0x777, 0x888, 0x789 }));
-    [state appendBacktrace:backtrace2];
+    sentry_appendSDKProfilerBacktrace(state, backtrace2);
 
     // record a third backtrace that's identical to the second to test stack/frame deduplication
-    [state appendBacktrace:backtrace2];
+    sentry_appendSDKProfilerBacktrace(state, backtrace2);
 
     [state mutate:^(SentryProfilerMutableState *mutableState) {
         XCTAssertEqual(mutableState.frames.count, 5UL);

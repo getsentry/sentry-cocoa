@@ -6,6 +6,7 @@
 #import "SentryProfilerMutableState.h"
 #import "SentryProfilerSampleCreation.h"
 #import "SentryProfilerSerialization.h"
+#import "SentryProfilerState.h"
 #import "SentryProfilingCancellation.h"
 #import "SentryProfilingConfiguration.h"
 #import "SentryProfilingFrameMeasurements.h"
