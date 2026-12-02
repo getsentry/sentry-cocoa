@@ -1,3 +1,5 @@
+#import "SentryMetricReading.h"
+#import "SentryMetricSerialization.h"
 #import "SentryProfileSampleSlicing.h"
 #import "SentryProfileTimeseries.h"
 #import "SentryProfilerDefines.h"
