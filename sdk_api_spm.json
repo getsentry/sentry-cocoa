@@ -489,16 +489,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryAttachment",
-        "printedName": "Sentry.SentryAttachment"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryBaggage",
         "printedName": "Sentry.SentryBaggage"
       },
