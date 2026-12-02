@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 9.36.1
 
 ### Fixes
 
