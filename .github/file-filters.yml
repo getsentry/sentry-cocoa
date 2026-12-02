@@ -317,11 +317,13 @@ run_release_for_prs: &run_release_for_prs
   - "Sentry.xcworkspace/**"
   - "Sentry.xcodeproj/**"
   - "Package*.swift"
+  - "distribution/apple-binaries/**"
 
   # Test Apps
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
   - "TestApps/macOS-SPM-CommandLine/**"
   - "TestApps/SPM-ObjC-Static/**"
+  - "TestApps/visionOS-SPM/**"
 
   # Build configuration
   - ".ruby-version"
