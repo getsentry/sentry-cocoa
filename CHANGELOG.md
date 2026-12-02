@@ -105,6 +105,7 @@
 - Preserve the original throw site for rethrown C++ exceptions with `enableUnhandledCPPExceptionsV2`, while keeping the termination stack on the crashed thread.
 - Keep the newest breadcrumbs when applying a scope that holds more breadcrumbs than `maxBreadcrumbs` to an event (#9813)
 - Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9814)
+- Keep no-op span `origin` and `data` populated so reading them through `Span` cannot crash (#9694)
 - The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9891)
 
 ## 9.36.0
