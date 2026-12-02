@@ -1,8 +1,5 @@
-#import "SentryProfileTimeseries.h"
-#import "SentryProfilerTestConditionals.h"
+@import SentryProfiling;
 #import <XCTest/XCTest.h>
-
-#if SENTRY_HAS_UIKIT && SENTRY_PROFILER_TESTS_SUPPORTED
 
 @interface SentryProfileTimeseriesTests : XCTestCase
 
@@ -20,7 +17,7 @@
     endSystemTime = 3000000000; // 3 seconds in nanoseconds
 }
 
-#    pragma mark - sentry_sliceTraceProfileGPUData Tests
+#pragma mark - sentry_sliceTraceProfileGPUData Tests
 
 - (void)testSliceTraceProfileGPUData_WithValueKey_ReturnsCorrectEntries
 {
@@ -63,7 +60,7 @@
     SentryFrameInfoTimeSeries *frameInfo = @[
         @{
             @"timestamp" : @(startSystemTime + 500000000), // 1.5s
-            @"value" : [NSNull null] // NSNull represents nil in collections
+            @"value" : (id)[NSNull null] // NSNull represents nil in collections
         },
         @{
             @"timestamp" : @(startSystemTime + 1000000000), // 2s
@@ -215,7 +212,7 @@
     SentryFrameInfoTimeSeries *frameInfo = @[
         @{
             @"timestamp" : @(startSystemTime - 500000000), // Before start
-            @"value" : [NSNull null] // NSNull value
+            @"value" : (id)[NSNull null] // NSNull value
         },
         @{
             @"timestamp" : @(endSystemTime + 500000000), // After end
@@ -284,5 +281,3 @@
 }
 
 @end
-
-#endif // SENTRY_HAS_UIKIT && SENTRY_PROFILER_TESTS_SUPPORTED

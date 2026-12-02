@@ -89,13 +89,6 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         }
     }
 
-    func testProfilerSerializationHeader_whenImported_shouldExposeFrameKeys() {
-        // -- Act & Assert --
-        XCTAssertEqual(kSentryProfilerSerializationKeySlowFrameRenders, "slow_frame_renders")
-        XCTAssertEqual(kSentryProfilerSerializationKeyFrozenFrameRenders, "frozen_frame_renders")
-        XCTAssertEqual(kSentryProfilerSerializationKeyFrameRates, "screen_frame_rates")
-    }
-
     func testMetricProfilerHeader_whenImported_shouldSerializeEmptyMetrics() {
         // -- Act & Assert --
         XCTAssertTrue(serializeContinuousProfileMetrics([:]).isEmpty)
