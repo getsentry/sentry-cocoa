@@ -340,24 +340,6 @@ class SentryUIViewControllerSwizzling: NSObject, SentryUIViewControllerInitSwizz
 
         return inAppLogic.isClassInApp(targetClass)
     }
-    
-#if DEBUG // Test support.
-        // Exposes shouldSwizzle for testing
-    func testShouldSwizzleViewController(_ targetClass: AnyClass) -> Bool {
-        shouldSwizzleViewController(targetClass)
-    }
-
-    // Exposes the first-instantiation funnel entry point for testing without having to trigger the
-    // base-init swizzle from a real UIViewController allocation.
-    func testSwizzleViewControllerSubClassOnce(_ targetClass: AnyClass) {
-        swizzleViewControllerSubClassOnce(targetClass)
-    }
-
-    // Exposes whether a class has already been considered for swizzling, for testing.
-    func testWasConsideredForSwizzling(_ targetClass: AnyClass) -> Bool {
-        consideredForSwizzlingUIViewControllerSubClasses.contains(targetClass)
-    }
-    #endif
 }
 
 #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
