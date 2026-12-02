@@ -283,6 +283,41 @@ final class SentryHeldFatalReportStoreTests: XCTestCase {
         XCTAssertNil(fileManager.readCrashedSession())
     }
 
+    func testRunHeldSinceLaunch_whenNothingWasHeld_shouldReturnNil() {
+        // -- Act & Assert --
+        XCTAssertNil(sut.runHeldSinceLaunch)
+    }
+
+    func testRunHeldSinceLaunch_whenAReportWasHeld_shouldReturnItsRun() {
+        // -- Act --
+        sut.storeTakingCrashedSession(SentryHeldFatalReport(runId: SentryCurrentRun.ID(rawValue: "run-1"), source: .watchdogTermination, event: Event(level: .fatal)))
+
+        // -- Assert --
+        XCTAssertEqual(sut.runHeldSinceLaunch, SentryCurrentRun.ID(rawValue: "run-1"))
+    }
+
+    func testRunHeldSinceLaunch_whenAPreviousLaunchLeftAReport_shouldReturnNil() {
+        // -- Arrange --
+        // A report on disk that this instance didn't hold, as after a relaunch.
+        SentryHeldFatalReportStore(fileManager: fileManager).storeTakingCrashedSession(SentryHeldFatalReport(runId: SentryCurrentRun.ID(rawValue: "run-1"), source: .watchdogTermination, event: Event(level: .fatal)))
+
+        // -- Act & Assert --
+        XCTAssertNotNil(sut.read())
+        XCTAssertNil(sut.runHeldSinceLaunch)
+    }
+
+    func testRunHeldSinceLaunch_whenTheReportCouldNotBeStored_shouldReturnNil() throws {
+        // -- Arrange --
+        try FileManager.default.createDirectory(atPath: (sut.filePath as NSString).appendingPathComponent("blocker"), withIntermediateDirectories: true)
+
+        // -- Act --
+        let stored = sut.storeTakingCrashedSession(SentryHeldFatalReport(runId: SentryCurrentRun.ID(rawValue: "run-1"), source: .watchdogTermination, event: Event(level: .fatal)))
+
+        // -- Assert --
+        XCTAssertFalse(stored)
+        XCTAssertNil(sut.runHeldSinceLaunch)
+    }
+
     func testStoreTakingCrashedSession_whenNoCrashedSessionIsStored_shouldStoreReportWithoutSession() throws {
         // -- Act --
         sut.storeTakingCrashedSession(SentryHeldFatalReport(runId: SentryCurrentRun.ID(rawValue: "run-1"), source: .watchdogTermination, event: Event(level: .fatal)))

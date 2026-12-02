@@ -20,18 +20,21 @@ final class TestEventSourceSink: SentryEventSourceSink {
 /// Builds the event source objects the SDK uses, which end at the SDK's current hub, so a test
 /// doesn't take them from the shared dependency container.
 enum TestEventSources {
-    /// The coordinator in front of the sink that captures on the SDK's current hub.
-    static func hubSink() -> SentryEventSourceCoordinator {
+    /// The sink that captures on the SDK's current hub, behind a coordinator when the dependency
+    /// container has a file manager, as in the SDK.
+    static func hubSink() -> SentryEventSourceSink {
         // The same parts the dependency container gives its coordinator, so a run a test reports
         // through this coordinator is known to the container's coordinator too.
         let dependencies = SentryDependencyContainer.sharedInstance()
+        let hubSink = SentryHubEventSourceSink(dependencies: SentrySDKCurrentHubProvider())
+        guard let fileManager = dependencies.fileManager else {
+            return hubSink
+        }
         return SentryEventSourceCoordinator(
-            downstream: SentryHubEventSourceSink(dependencies: SentrySDKCurrentHubProvider()),
+            downstream: hubSink,
             orchestrator: dependencies.eventSourceOrchestrator,
-            fatalRunRecordStore: dependencies.fileManager.map {
-                SentryFatalRunRecordStore(fileManager: $0, dateProvider: dependencies.dateProvider)
-            },
-            heldFatalReportStore: dependencies.fileManager.map { SentryHeldFatalReportStore(fileManager: $0) },
+            fatalRunRecordStore: SentryFatalRunRecordStore(fileManager: fileManager, dateProvider: dependencies.dateProvider),
+            heldFatalReportStore: SentryHeldFatalReportStore(fileManager: fileManager),
             dateProvider: dependencies.dateProvider,
             dispatchQueueWrapper: dependencies.dispatchQueueWrapper,
             notificationCenter: dependencies.notificationCenterWrapper

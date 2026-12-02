@@ -25,7 +25,7 @@ protocol SwiftIntegration: SentryIntegrationProtocol {
 }
 
 // Type erases the `Integration` so that it can be stored in an array and used for `addInstalledIntegration`
-private struct AnyIntegration {
+struct AnyIntegration {
     let install: (Options, SentryDependencyContainer) -> SentryIntegrationProtocol?
     let name: String
 
@@ -40,10 +40,13 @@ private struct AnyIntegration {
 
 // Bridges to ObjC code to trigger installing the integrations
 @_spi(Private) @objc public final class SentrySwiftIntegrationInstaller: NSObject {
-    // swiftlint:disable:next function_body_length
     @objc public class func install(with options: Options) {
-        let dependencies = SentryDependencyContainer.sharedInstance()
+        install(defaultIntegrations, with: options, dependencies: SentryDependencyContainer.sharedInstance())
+    }
 
+    /// Installs the integrations in the given order, after what must be in place before the first
+    /// of them is created.
+    static func install(_ integrations: [AnyIntegration], with options: Options, dependencies: SentryDependencyContainer) {
         // Before any integration is installed, so the orchestrator knows which reports to hold
         // before the first source reports, in whichever order the integrations install.
         dependencies.eventSourceOrchestrator.start(with: options)
@@ -52,10 +55,26 @@ private struct AnyIntegration {
         // watchdog termination an integration detects. Without this, the SDK reports that the
         // last run didn't crash and then sends a fatal event without the callbacks for it. Only
         // checks that the file exists, because this is usually the main thread.
-        if eventSourceCoordinator.hasHeldReport {
+        if eventSourceCoordinator?.hasHeldReport == true {
             SentrySDKInternal.fatalDetected = true
         }
 
+        integrations.forEach { anyIntegration in
+            guard let integration = anyIntegration.install(options, dependencies) else { return }
+
+            SentrySDKInternal.currentHub().addInstalledIntegration(integration, name: anyIntegration.name)
+        }
+
+        // A fatal report a previous launch held is sent at every start, whichever integrations
+        // are installed now. Otherwise it stays on disk when this launch neither holds reports
+        // nor reports a fatal run. Off the calling thread, which is usually the main thread.
+        dependencies.dispatchQueueWrapper.dispatchAsync {
+            eventSourceCoordinator?.sendHeldReportOfPreviousLaunch()
+        }
+    }
+
+    // swiftlint:disable:next function_body_length
+    private static var defaultIntegrations: [AnyIntegration] {
         // The order of integrations here is important.
         // KSCrash needs to be initialized before SentryAutoSessionTrackingIntegration,
         // and after SentrySessionReplayIntegration.
@@ -109,18 +128,7 @@ private struct AnyIntegration {
         integrations.append(.init(SentryWebViewTracePropagationIntegration.self))
         #endif
 
-        integrations.forEach { anyIntegration in
-            guard let integration = anyIntegration.install(options, dependencies) else { return }
-
-            SentrySDKInternal.currentHub().addInstalledIntegration(integration, name: anyIntegration.name)
-        }
-
-        // A fatal report a previous launch held is sent at every start, whichever integrations
-        // are installed now. Otherwise it stays on disk when this launch neither holds reports
-        // nor reports a fatal run. Off the calling thread, which is usually the main thread.
-        dependencies.dispatchQueueWrapper.dispatchAsync {
-            eventSourceCoordinator.sendHeldReportOfPreviousLaunch()
-        }
+        return integrations
     }
 }
 // swiftlint:enable missing_docs

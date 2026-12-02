@@ -28,7 +28,7 @@ struct SentryHeldFatalReport {
 }
 
 // The file `SentryHeldFatalReportStore` keeps. `Event` and `SentrySession` aren't `Encodable`:
-// they serialize to dictionaries, which are written as `JSONValue`. The event is read back
+// they serialize to dictionaries, which are written as ``SentryJSONValue``. The event is read back
 // through its own `Decodable` type, in the one pass that decodes the file.
 extension SentryHeldFatalReport: Codable {
     private enum CodingKeys: String, CodingKey {
@@ -48,7 +48,7 @@ extension SentryHeldFatalReport: Codable {
         event.breadcrumbs = event.breadcrumbs ?? []
         self.event = event
         // A session that can't be read anymore doesn't take the report with it.
-        session = (try? container.decodeIfPresent(JSONValue.self, forKey: .session))
+        session = (try? container.decodeIfPresent(SentryJSONValue.self, forKey: .session))
             .flatMap { $0.jsonObject as? [String: Any] }
             .flatMap { SentrySession(jsonObject: $0) }
     }
@@ -63,8 +63,8 @@ extension SentryHeldFatalReport: Codable {
         }
     }
 
-    private static func jsonValue(of serialized: [String: Any], codingPath: [any CodingKey]) throws -> JSONValue {
-        guard let value = JSONValue(jsonObject: serialized) else {
+    private static func jsonValue(of serialized: [String: Any], codingPath: [any CodingKey]) throws -> SentryJSONValue {
+        guard let value = SentryJSONValue(jsonObject: serialized) else {
             throw EncodingError.invalidValue(serialized, EncodingError.Context(codingPath: codingPath, debugDescription: "The serialized dictionary holds a value JSON can't represent."))
         }
         return value

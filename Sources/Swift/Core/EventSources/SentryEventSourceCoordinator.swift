@@ -22,33 +22,31 @@ import UIKit
 ///
 /// A diagnostic that arrives after the held report was sent is forwarded as its own event, so
 /// the reason MetricKit reports is never lost, even if it duplicates the event sent before.
+///
+/// Both rules need files, so the coordinator only exists when the SDK has a file manager. Without
+/// one the sources submit to the next sink directly.
 final class SentryEventSourceCoordinator: SentryEventSourceSink {
     private let downstream: SentryEventSourceSink
     /// Says which reports are held, for how long and what completes them.
     private let orchestrator: SentryEventSourceOrchestrator
-    /// Records the runs that ended fatally, or `nil` when the SDK has nowhere to keep them, in
-    /// which case every report passes.
-    private let fatalRunRecordStore: SentryFatalRunRecordStore?
-    /// Keeps the held report, or `nil` when the SDK has nowhere to keep it, in which case no
-    /// report is held.
-    private let heldFatalReportStore: SentryHeldFatalReportStore?
+    /// Records the runs that ended fatally.
+    private let fatalRunRecordStore: SentryFatalRunRecordStore
+    /// Keeps the held report, and knows whether it was held since this launch.
+    private let heldFatalReportStore: SentryHeldFatalReportStore
     private let dateProvider: SentryCurrentDateProvider
     private let dispatchQueueWrapper: SentryDispatchQueueWrapper
     private let notificationCenter: SentryNSNotificationCenterWrapper
     /// Serializes everything that reads, writes or sends the held report, so a diagnostic, the
     /// deadline and the background notification can't send it twice.
     private let heldReportLock = SentryLock()
-    /// The run whose report was held since this launch, which tells it from a report a previous
-    /// launch left behind. Only read and written with `heldReportLock` taken.
-    private let runHeldSinceLaunch = SentryMutex<SentryCurrentRun.ID?>(nil)
     private let backgroundObserver = SentryMutex<NSObjectProtocol?>(nil)
 
     /// - Parameter downstream: The sink that takes the reports the coordinator lets through.
     init(
         downstream: SentryEventSourceSink,
         orchestrator: SentryEventSourceOrchestrator,
-        fatalRunRecordStore: SentryFatalRunRecordStore?,
-        heldFatalReportStore: SentryHeldFatalReportStore?,
+        fatalRunRecordStore: SentryFatalRunRecordStore,
+        heldFatalReportStore: SentryHeldFatalReportStore,
         dateProvider: SentryCurrentDateProvider,
         dispatchQueueWrapper: SentryDispatchQueueWrapper,
         notificationCenter: SentryNSNotificationCenterWrapper
@@ -111,7 +109,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
     /// Whether a fatal report is held, which this launch sends: either a previous launch left it
     /// behind, or it is waiting for its deadline. Doesn't read the report.
     var hasHeldReport: Bool {
-        heldFatalReportStore?.hasReport ?? false
+        heldFatalReportStore.hasReport
     }
 
     /// Sends the report a previous launch held and left behind, because it ended before the
@@ -122,7 +120,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
     /// were disabled, nor reports a fatal run.
     func sendHeldReportOfPreviousLaunch() {
         heldReportLock.withLock {
-            guard let held = heldFatalReportStore?.read(), held.runId != runHeldSinceLaunch.withLock({ $0 }) else {
+            guard let held = heldFatalReportStore.read(), held.runId != heldFatalReportStore.runHeldSinceLaunch else {
                 return
             }
             sendHeldReportLocked(ofRun: held.runId, because: "a previous launch left it behind")
@@ -152,10 +150,6 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
               let duration = orchestrator.rule(holding: report.source)?.holdDuration else {
             return nil
         }
-        guard let store = heldFatalReportStore else {
-            SentrySDKLog.warning("The \(report.source.rawValue) report for run \(runId) can't be held without a place to keep it.")
-            return nil
-        }
         guard beforeAccepting() else {
             return .withdrawn
         }
@@ -165,10 +159,9 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
             guard sendHeldReportLocked(ofRun: nil, because: "another report is held") else {
                 return .earlierReportStillHeld
             }
-            guard store.storeTakingCrashedSession(SentryHeldFatalReport(runId: runId, source: report.source, event: report.event)) else {
+            guard heldFatalReportStore.storeTakingCrashedSession(SentryHeldFatalReport(runId: runId, source: report.source, event: report.event)) else {
                 return .notStored
             }
-            runHeldSinceLaunch.withLock { $0 = runId }
             return .held
         }
         switch outcome {
@@ -202,12 +195,11 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
     /// of the held run or no rule of the orchestrator awaits its source for the held report.
     private func enrichHeldReport(with report: SentryEventSourceReport, beforeAccepting: () -> Bool) -> SentryEventSourceSubmissionResult? {
         guard case let .diagnostic(_, runEnd?) = report.kind,
-              let runId = report.runId,
-              let store = heldFatalReportStore else {
+              let runId = report.runId else {
             return nil
         }
         return heldReportLock.withLock { () -> SentryEventSourceSubmissionResult? in
-            guard let held = store.read(), held.runId == runId,
+            guard let held = heldFatalReportStore.read(), held.runId == runId,
                   let rule = orchestrator.rule(holding: held.source, awaiting: report.source) else {
                 return nil
             }
@@ -217,7 +209,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
             let event = rule.merge(held, report, runEnd)
             // The enriched report is stored before it is sent, so it isn't lost when the SDK
             // can't take it right now.
-            store.store(SentryHeldFatalReport(runId: held.runId, source: held.source, event: event, session: held.session))
+            heldFatalReportStore.store(SentryHeldFatalReport(runId: held.runId, source: held.source, event: event, session: held.session))
             SentrySDKLog.debug("Enriched the held \(held.source.rawValue) report for run \(runId) with the \(report.source.rawValue) report")
             sendHeldReportLocked(ofRun: runId, because: "\(report.source.rawValue) reported the same run")
             // The diagnostic is part of the held report now, whether or not that was sent.
@@ -231,7 +223,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
     /// - Returns: Whether no report is held anymore, so another one can be stored.
     @discardableResult
     private func sendHeldReportLocked(ofRun runId: SentryCurrentRun.ID?, because reason: String) -> Bool {
-        guard let store = heldFatalReportStore, let held = store.read() else {
+        guard let held = heldFatalReportStore.read() else {
             return true
         }
         if let runId, held.runId != runId {
@@ -242,7 +234,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
         guard result == .accepted else {
             return false
         }
-        store.delete()
+        heldFatalReportStore.delete()
         recordFatalRun(held.runId, reportedBy: held.source)
         return true
     }
@@ -270,7 +262,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
     // MARK: - Fatal runs
 
     private func recordFatalRun(_ runId: SentryCurrentRun.ID, reportedBy source: SentryEventSource) {
-        fatalRunRecordStore?.add(SentryFatalRunRecord(runId: runId, reportedBy: source, date: dateProvider.date()))
+        fatalRunRecordStore.add(SentryFatalRunRecord(runId: runId, reportedBy: source, date: dateProvider.date()))
     }
 
     /// The source that already reported the end of the run a diagnostic describes, when the
@@ -278,7 +270,7 @@ final class SentryEventSourceCoordinator: SentryEventSourceSink {
     private func reporterOfRun(describedBy report: SentryEventSourceReport) -> SentryEventSource? {
         guard case .diagnostic(_, .crash) = report.kind,
               let runId = report.runId,
-              let record = fatalRunRecordStore?.record(forRunId: runId),
+              let record = fatalRunRecordStore.record(forRunId: runId),
               record.reportedBy == .crashHandler else {
             return nil
         }
