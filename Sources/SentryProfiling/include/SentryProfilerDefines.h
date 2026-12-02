@@ -1,8 +1,4 @@
-#import "SentryProfilingConditionals.h"
-
-#if SENTRY_TARGET_PROFILING_SUPPORTED
-
-#    import "SentryDefines.h"
+#import <Foundation/Foundation.h>
 
 typedef NS_ENUM(NSUInteger, SentryProfilerMode) {
     SentryProfilerModeTrace,
@@ -15,18 +11,18 @@ typedef NS_ENUM(NSUInteger, SentryProfilerTruncationReason) {
     SentryProfilerTruncationReasonAppMovedToBackground,
 };
 
-SENTRY_EXTERN NSTimeInterval kSentryProfilerChunkExpirationInterval;
-SENTRY_EXTERN NSTimeInterval kSentryProfilerTimeoutInterval;
+FOUNDATION_EXPORT NSTimeInterval kSentryProfilerChunkExpirationInterval;
+FOUNDATION_EXPORT NSTimeInterval kSentryProfilerTimeoutInterval;
 
 NS_ASSUME_NONNULL_BEGIN
 
-SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationKeyMemoryFootprint;
-SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationKeyCPUUsage;
-SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationKeyCPUEnergyUsage;
+FOUNDATION_EXPORT NSString *const kSentryMetricProfilerSerializationKeyMemoryFootprint;
+FOUNDATION_EXPORT NSString *const kSentryMetricProfilerSerializationKeyCPUUsage;
+FOUNDATION_EXPORT NSString *const kSentryMetricProfilerSerializationKeyCPUEnergyUsage;
 
-SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationUnitBytes;
-SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationUnitPercentage;
-SENTRY_EXTERN NSString *const kSentryMetricProfilerSerializationUnitNanoJoules;
+FOUNDATION_EXPORT NSString *const kSentryMetricProfilerSerializationUnitBytes;
+FOUNDATION_EXPORT NSString *const kSentryMetricProfilerSerializationUnitPercentage;
+FOUNDATION_EXPORT NSString *const kSentryMetricProfilerSerializationUnitNanoJoules;
 
 // The next two types are technically the same as far as the type system is concerned, but they
 // actually contain different mixes of value types, so define them separately. If they ever change,
@@ -51,5 +47,3 @@ typedef NSDictionary<NSString *, id /* <NSString, NSArray<SentrySerializedMetric
     SentrySerializedMetricEntry;
 
 NS_ASSUME_NONNULL_END
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED
