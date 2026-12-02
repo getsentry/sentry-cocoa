@@ -7,10 +7,10 @@ import Foundation
 /// custom measurements.
 @objc(SentryMeasurementUnit)
 @objcMembers
-open class MeasurementUnit: NSObject, NSCopying {
+public class MeasurementUnit: NSObject, NSCopying {
 
     /// The string representation of the measurement unit.
-    open private(set) var unit: String = ""
+    public private(set) var unit: String = ""
 
     @available(*, unavailable)
     private override init() {
@@ -26,12 +26,12 @@ open class MeasurementUnit: NSObject, NSCopying {
     }
 
     /// Untyped value without a unit.
-    open class var none: MeasurementUnit {
+    public class var none: MeasurementUnit {
         MeasurementUnitDuration(unit: "")
     }
 
     /// Returns a copy with the same unit string.
-    open func copy(with zone: NSZone? = nil) -> Any {
+    public func copy(with zone: NSZone? = nil) -> Any {
         MeasurementUnit(unit: unit)
     }
 }
@@ -39,50 +39,50 @@ open class MeasurementUnit: NSObject, NSCopying {
 /// Time duration units.
 @objc(SentryMeasurementUnitDuration)
 @objcMembers
-open class MeasurementUnitDuration: MeasurementUnit {
+public class MeasurementUnitDuration: MeasurementUnit {
 
     /// Nanosecond, 10^-9 seconds.
-    open class var nanosecond: MeasurementUnitDuration {
+    public class var nanosecond: MeasurementUnitDuration {
         MeasurementUnitDuration(unit: "nanosecond")
     }
 
     /// Microsecond, 10^-6 seconds.
-    open class var microsecond: MeasurementUnitDuration {
+    public class var microsecond: MeasurementUnitDuration {
         MeasurementUnitDuration(unit: "microsecond")
     }
 
     /// Millisecond, 10^-3 seconds.
-    open class var millisecond: MeasurementUnitDuration {
+    public class var millisecond: MeasurementUnitDuration {
         MeasurementUnitDuration(unit: "millisecond")
     }
 
     /// Full second.
-    open class var second: MeasurementUnitDuration {
+    public class var second: MeasurementUnitDuration {
         MeasurementUnitDuration(unit: "second")
     }
 
     /// Minute, 60 seconds.
-    open class var minute: MeasurementUnitDuration {
+    public class var minute: MeasurementUnitDuration {
         MeasurementUnitDuration(unit: "minute")
     }
 
     /// Hour, 3600 seconds.
-    open class var hour: MeasurementUnitDuration {
+    public class var hour: MeasurementUnitDuration {
         MeasurementUnitDuration(unit: "hour")
     }
 
     /// Day, 86,400 seconds.
-    open class var day: MeasurementUnitDuration {
+    public class var day: MeasurementUnitDuration {
         MeasurementUnitDuration(unit: "day")
     }
 
     /// Week, 604,800 seconds.
-    open class var week: MeasurementUnitDuration {
+    public class var week: MeasurementUnitDuration {
         MeasurementUnitDuration(unit: "week")
     }
 
     /// Returns a copy of this duration unit.
-    open override func copy(with zone: NSZone? = nil) -> Any {
+    public override func copy(with zone: NSZone? = nil) -> Any {
         MeasurementUnitDuration(unit: unit)
     }
 }
@@ -92,80 +92,80 @@ open class MeasurementUnitDuration: MeasurementUnit {
 /// See [Units of information](https://en.wikipedia.org/wiki/Units_of_information).
 @objc(SentryMeasurementUnitInformation)
 @objcMembers
-open class MeasurementUnitInformation: MeasurementUnit {
+public class MeasurementUnitInformation: MeasurementUnit {
 
     /// Bit, corresponding to 1/8 of a byte.
-    open class var bit: MeasurementUnitInformation {
+    public class var bit: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "bit")
     }
 
     /// Byte.
-    open class var byte: MeasurementUnitInformation {
+    public class var byte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "byte")
     }
 
     /// Kilobyte, 10^3 bytes.
-    open class var kilobyte: MeasurementUnitInformation {
+    public class var kilobyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "kilobyte")
     }
 
     /// Kibibyte, 2^10 bytes.
-    open class var kibibyte: MeasurementUnitInformation {
+    public class var kibibyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "kibibyte")
     }
 
     /// Megabyte, 10^6 bytes.
-    open class var megabyte: MeasurementUnitInformation {
+    public class var megabyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "megabyte")
     }
 
     /// Mebibyte, 2^20 bytes.
-    open class var mebibyte: MeasurementUnitInformation {
+    public class var mebibyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "mebibyte")
     }
 
     /// Gigabyte, 10^9 bytes.
-    open class var gigabyte: MeasurementUnitInformation {
+    public class var gigabyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "gigabyte")
     }
 
     /// Gibibyte, 2^30 bytes.
-    open class var gibibyte: MeasurementUnitInformation {
+    public class var gibibyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "gibibyte")
     }
 
     /// Terabyte, 10^12 bytes.
-    open class var terabyte: MeasurementUnitInformation {
+    public class var terabyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "terabyte")
     }
 
     /// Tebibyte, 2^40 bytes.
-    open class var tebibyte: MeasurementUnitInformation {
+    public class var tebibyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "tebibyte")
     }
 
     /// Petabyte, 10^15 bytes.
-    open class var petabyte: MeasurementUnitInformation {
+    public class var petabyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "petabyte")
     }
 
     /// Pebibyte, 2^50 bytes.
-    open class var pebibyte: MeasurementUnitInformation {
+    public class var pebibyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "pebibyte")
     }
 
     /// Exabyte, 10^18 bytes.
-    open class var exabyte: MeasurementUnitInformation {
+    public class var exabyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "exabyte")
     }
 
     /// Exbibyte, 2^60 bytes.
-    open class var exbibyte: MeasurementUnitInformation {
+    public class var exbibyte: MeasurementUnitInformation {
         MeasurementUnitInformation(unit: "exbibyte")
     }
 
     /// Returns a copy of this information unit.
-    open override func copy(with zone: NSZone? = nil) -> Any {
+    public override func copy(with zone: NSZone? = nil) -> Any {
         MeasurementUnitInformation(unit: unit)
     }
 }
@@ -173,20 +173,20 @@ open class MeasurementUnitInformation: MeasurementUnit {
 /// Units of fraction.
 @objc(SentryMeasurementUnitFraction)
 @objcMembers
-open class MeasurementUnitFraction: MeasurementUnit {
+public class MeasurementUnitFraction: MeasurementUnit {
 
     /// Floating point fraction of 1.
-    open class var ratio: MeasurementUnitFraction {
+    public class var ratio: MeasurementUnitFraction {
         MeasurementUnitFraction(unit: "ratio")
     }
 
     /// Ratio expressed as a fraction of 100. 100% equals a ratio of 1.0.
-    open class var percent: MeasurementUnitFraction {
+    public class var percent: MeasurementUnitFraction {
         MeasurementUnitFraction(unit: "percent")
     }
 
     /// Returns a copy of this fraction unit.
-    open override func copy(with zone: NSZone? = nil) -> Any {
+    public override func copy(with zone: NSZone? = nil) -> Any {
         MeasurementUnitFraction(unit: unit)
     }
 }

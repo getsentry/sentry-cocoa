@@ -17177,7 +17177,6 @@
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
             "mangledName": "$s6Sentry15MeasurementUnitC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
             "moduleName": "Sentry",
@@ -17202,7 +17201,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry15MeasurementUnitC4noneACvgZ",
                 "moduleName": "Sentry",
@@ -17224,7 +17222,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry15MeasurementUnitC4noneACvpZ",
             "moduleName": "Sentry",
@@ -17249,7 +17246,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry15MeasurementUnitC4unitSSvg",
                 "moduleName": "Sentry",
@@ -17270,7 +17266,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry15MeasurementUnitC4unitSSvp",
             "moduleName": "Sentry",
@@ -17349,7 +17344,6 @@
         "declKind": "Class",
         "hasMissingDesignatedInitializers": true,
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry15MeasurementUnitC",
         "moduleName": "Sentry",
@@ -17423,7 +17417,6 @@
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
             "moduleName": "Sentry",
@@ -17449,7 +17442,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitDurationC3dayACvgZ",
                 "moduleName": "Sentry",
@@ -17471,7 +17463,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC3dayACvpZ",
             "moduleName": "Sentry",
@@ -17496,7 +17487,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitDurationC4hourACvgZ",
                 "moduleName": "Sentry",
@@ -17518,7 +17508,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC4hourACvpZ",
             "moduleName": "Sentry",
@@ -17543,7 +17532,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitDurationC11microsecondACvgZ",
                 "moduleName": "Sentry",
@@ -17565,7 +17553,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC11microsecondACvpZ",
             "moduleName": "Sentry",
@@ -17590,7 +17577,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitDurationC11millisecondACvgZ",
                 "moduleName": "Sentry",
@@ -17612,7 +17598,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC11millisecondACvpZ",
             "moduleName": "Sentry",
@@ -17637,7 +17622,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitDurationC6minuteACvgZ",
                 "moduleName": "Sentry",
@@ -17659,7 +17643,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC6minuteACvpZ",
             "moduleName": "Sentry",
@@ -17684,7 +17667,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitDurationC10nanosecondACvgZ",
                 "moduleName": "Sentry",
@@ -17706,7 +17688,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC10nanosecondACvpZ",
             "moduleName": "Sentry",
@@ -17731,7 +17712,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitDurationC6secondACvgZ",
                 "moduleName": "Sentry",
@@ -17753,7 +17733,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC6secondACvpZ",
             "moduleName": "Sentry",
@@ -17778,7 +17757,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitDurationC4weekACvgZ",
                 "moduleName": "Sentry",
@@ -17800,7 +17778,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitDurationC4weekACvpZ",
             "moduleName": "Sentry",
@@ -17879,7 +17856,6 @@
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry23MeasurementUnitDurationC",
         "moduleName": "Sentry",
@@ -17954,7 +17930,6 @@
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
             "mangledName": "$s6Sentry23MeasurementUnitFractionC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
             "moduleName": "Sentry",
@@ -17980,7 +17955,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitFractionC7percentACvgZ",
                 "moduleName": "Sentry",
@@ -18002,7 +17976,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitFractionC7percentACvpZ",
             "moduleName": "Sentry",
@@ -18027,7 +18000,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry23MeasurementUnitFractionC5ratioACvgZ",
                 "moduleName": "Sentry",
@@ -18049,7 +18021,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry23MeasurementUnitFractionC5ratioACvpZ",
             "moduleName": "Sentry",
@@ -18128,7 +18099,6 @@
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry23MeasurementUnitFractionC",
         "moduleName": "Sentry",
@@ -18203,7 +18173,6 @@
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
             "moduleName": "Sentry",
@@ -18229,7 +18198,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC3bitACvgZ",
                 "moduleName": "Sentry",
@@ -18251,7 +18219,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC3bitACvpZ",
             "moduleName": "Sentry",
@@ -18276,7 +18243,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC4byteACvgZ",
                 "moduleName": "Sentry",
@@ -18298,7 +18264,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC4byteACvpZ",
             "moduleName": "Sentry",
@@ -18323,7 +18288,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC7exabyteACvgZ",
                 "moduleName": "Sentry",
@@ -18345,7 +18309,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC7exabyteACvpZ",
             "moduleName": "Sentry",
@@ -18370,7 +18333,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8exbibyteACvgZ",
                 "moduleName": "Sentry",
@@ -18392,7 +18354,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8exbibyteACvpZ",
             "moduleName": "Sentry",
@@ -18417,7 +18378,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8gibibyteACvgZ",
                 "moduleName": "Sentry",
@@ -18439,7 +18399,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8gibibyteACvpZ",
             "moduleName": "Sentry",
@@ -18464,7 +18423,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8gigabyteACvgZ",
                 "moduleName": "Sentry",
@@ -18486,7 +18444,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8gigabyteACvpZ",
             "moduleName": "Sentry",
@@ -18511,7 +18468,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8kibibyteACvgZ",
                 "moduleName": "Sentry",
@@ -18533,7 +18489,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8kibibyteACvpZ",
             "moduleName": "Sentry",
@@ -18558,7 +18513,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8kilobyteACvgZ",
                 "moduleName": "Sentry",
@@ -18580,7 +18534,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8kilobyteACvpZ",
             "moduleName": "Sentry",
@@ -18605,7 +18558,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8mebibyteACvgZ",
                 "moduleName": "Sentry",
@@ -18627,7 +18579,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8mebibyteACvpZ",
             "moduleName": "Sentry",
@@ -18652,7 +18603,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8megabyteACvgZ",
                 "moduleName": "Sentry",
@@ -18674,7 +18624,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8megabyteACvpZ",
             "moduleName": "Sentry",
@@ -18699,7 +18648,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8pebibyteACvgZ",
                 "moduleName": "Sentry",
@@ -18721,7 +18669,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8pebibyteACvpZ",
             "moduleName": "Sentry",
@@ -18746,7 +18693,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8petabyteACvgZ",
                 "moduleName": "Sentry",
@@ -18768,7 +18714,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8petabyteACvpZ",
             "moduleName": "Sentry",
@@ -18793,7 +18738,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8tebibyteACvgZ",
                 "moduleName": "Sentry",
@@ -18815,7 +18759,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8tebibyteACvpZ",
             "moduleName": "Sentry",
@@ -18840,7 +18783,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry26MeasurementUnitInformationC8terabyteACvgZ",
                 "moduleName": "Sentry",
@@ -18862,7 +18804,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry26MeasurementUnitInformationC8terabyteACvpZ",
             "moduleName": "Sentry",
@@ -18941,7 +18882,6 @@
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry26MeasurementUnitInformationC",
         "moduleName": "Sentry",
