@@ -1,16 +1,9 @@
 #import "SentryProfileTimeseries.h"
-#import "SentryInternalDefines.h"
 
-#if SENTRY_TARGET_PROFILING_SUPPORTED
+#import "SentryFormatter.h"
+#import "SentryProfilingLog.h"
+#import "SentryTime.h"
 
-#    import "SentryInternalDefines.h"
-#    import "SentryProfilingLog.h"
-#    if SENTRY_HAS_UIKIT
-#        import "SentryFormatter.h"
-#        import "SentryTime.h"
-#    endif // SENTRY_HAS_UIKIT
-
-#    if SENTRY_HAS_UIKIT
 NSArray<SentrySerializedMetricEntry *> *
 sentry_sliceTraceProfileGPUData(SentryFrameInfoTimeSeries *frameInfo, uint64_t startSystemTime,
     uint64_t endSystemTime, BOOL useMostRecentRecording)
@@ -50,11 +43,8 @@ sentry_sliceTraceProfileGPUData(SentryFrameInfoTimeSeries *frameInfo, uint64_t s
         && ![nearestPredecessorValue isKindOfClass:[NSNull class]]) {
         [slicedGPUEntries addObject:@ {
             @"elapsed_since_start_ns" : @"0",
-            @"value" : SENTRY_UNWRAP_NULLABLE(NSNumber, nearestPredecessorValue),
+            @"value" : (NSNumber *_Nonnull)nearestPredecessorValue,
         }];
     }
     return slicedGPUEntries;
 }
-#    endif // SENTRY_HAS_UIKIT
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED
