@@ -48,6 +48,12 @@ NS_ASSUME_NONNULL_BEGIN
     NSMutableDictionary<NSString *, NSNumber *> *frameIndexLookup;
 @property (nonatomic, strong, readonly)
     NSMutableDictionary<NSString *, NSNumber *> *stackIndexLookup;
+
+/**
+ * Copy the profiling collections and each thread's metadata dictionary into a snapshot.
+ * Callers must synchronize access to this state while taking the snapshot.
+ */
+- (NSDictionary<NSString *, id> *)copyProfilingData;
 @end
 
 NS_ASSUME_NONNULL_END
