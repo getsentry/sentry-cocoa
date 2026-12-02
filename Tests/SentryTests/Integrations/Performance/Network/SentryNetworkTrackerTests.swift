@@ -512,6 +512,23 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(span.data["http.request.method"] as? String, "GET")
     }
 
+    func testResume_whenCurrentRequestIsVolatile_shouldAddTraceHeadersToSnapshot() throws {
+        // -- Arrange --
+        let task = VolatileRequestTaskMock(request: URLRequest(url: SentryNetworkTrackerTests.fullUrl))
+        task.currentRequestAccessLimit = 1
+        let sut = fixture.getSut()
+        let transaction = startTransaction()
+
+        // -- Act --
+        sut.urlSessionTaskResume(task)
+
+        // -- Assert --
+        let spans = Dynamic(transaction).children as [Span]?
+        let span = try XCTUnwrap(spans?.first)
+        task.currentRequestAccessLimit = .max
+        XCTAssertEqual(task.currentRequest?.value(forHTTPHeaderField: "sentry-trace"), span.toTraceHeader().value())
+    }
+
     /// Reproduces #9307: `setState:` bridges the task's `originalRequest` (iOS, tvOS, visionOS) and
     /// `currentRequest` to `URLRequest`. Bridging copies the request's protocol-property dictionary
     /// without synchronization. When another thread inserts the first protocol property during
