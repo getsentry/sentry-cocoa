@@ -293,7 +293,7 @@ class SentryNetworkTrackerTests: XCTestCase {
                                   hub: nil,
                                   configuration: SentryTracerConfiguration(block: { $0.waitForChildren = true }))
         tracer.finish()
-        fixture.scope.span = tracer
+        fixture.scope.span = sentrySpan(from: tracer)
 
         // -- Act --
         sut.urlSessionTaskResume(task)
