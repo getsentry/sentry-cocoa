@@ -11,6 +11,7 @@ final class SentryHeldFatalReportStore {
 
     private let fileManager: SentryFileManager
     private let lock = SentryLock()
+    private let runHeldSinceLaunchState = SentryMutex<SentryCurrentRun.ID?>(nil)
 
     init(fileManager: SentryFileManager) {
         self.fileManager = fileManager
@@ -18,6 +19,12 @@ final class SentryHeldFatalReportStore {
 
     var filePath: String {
         fileManager.getSentryPathAsURL().appendingPathComponent(Self.fileName).path
+    }
+
+    /// The run whose report ``storeTakingCrashedSession(_:)`` stored since this launch, which tells
+    /// that report from one a previous launch left behind.
+    var runHeldSinceLaunch: SentryCurrentRun.ID? {
+        runHeldSinceLaunchState.withLock { $0 }
     }
 
     /// Stores the report together with the crashed session the SDK keeps for the first fatal
@@ -38,6 +45,7 @@ final class SentryHeldFatalReportStore {
             fileManager.deleteCrashedSession()
             SentrySDKLog.debug("Moved the crashed session into the held \(report.source.rawValue) report for run \(report.runId)")
         }
+        runHeldSinceLaunchState.withLock { $0 = report.runId }
         return true
     }
 

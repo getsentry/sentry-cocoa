@@ -202,20 +202,35 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     /// the options of every start, and the coordinator can be created before the first one.
     let eventSourceOrchestrator = SentryEventSourceOrchestrator()
     private var _eventSourceCoordinator: SentryEventSourceCoordinator?
-    lazy var eventSourceCoordinator: SentryEventSourceCoordinator = getLazyVar(\._eventSourceCoordinator) {
-        SentryEventSourceCoordinator(
+    /// `nil` without a file manager, which the SDK doesn't have when it can't create its
+    /// directories. The coordinator keeps what it knows about runs in files, so without them
+    /// ``eventSourceSink`` hands the reports to the hub directly.
+    lazy var eventSourceCoordinator: SentryEventSourceCoordinator? = getOptionalLazyVar(\._eventSourceCoordinator) {
+        guard let fileManager = fileManager else {
+            SentrySDKLog.warning("Without a file manager, reports of event sources aren't matched to the reports of other sources.")
+            return nil
+        }
+        return SentryEventSourceCoordinator(
             downstream: SentryHubEventSourceSink(dependencies: SentrySDKCurrentHubProvider()),
             orchestrator: eventSourceOrchestrator,
-            fatalRunRecordStore: fileManager.map { SentryFatalRunRecordStore(fileManager: $0, dateProvider: dateProvider) },
-            heldFatalReportStore: fileManager.map { SentryHeldFatalReportStore(fileManager: $0) },
+            fatalRunRecordStore: SentryFatalRunRecordStore(fileManager: fileManager, dateProvider: dateProvider),
+            heldFatalReportStore: SentryHeldFatalReportStore(fileManager: fileManager),
             dateProvider: dateProvider,
             dispatchQueueWrapper: dispatchQueueWrapper,
             notificationCenter: notificationCenterWrapper
         )
     }
+    private var _eventSourceSink: SentryEventSourceSink?
+    /// The sink every event source submits to. Decided once, so all sources share it.
+    lazy var eventSourceSink: SentryEventSourceSink = getLazyVar(\._eventSourceSink) { () -> SentryEventSourceSink in
+        if let eventSourceCoordinator = eventSourceCoordinator {
+            return eventSourceCoordinator
+        }
+        return SentryHubEventSourceSink(dependencies: SentrySDKCurrentHubProvider())
+    }
     private var _crashHandlerEventSource: SentryCrashHandlerEventSource?
     @objc public lazy var crashHandlerEventSource: SentryCrashHandlerEventSource = getLazyVar(\._crashHandlerEventSource) {
-        SentryCrashHandlerEventSource(sink: eventSourceCoordinator)
+        SentryCrashHandlerEventSource(sink: eventSourceSink)
     }
     var nsDataSwizzling = SentryNSDataSwizzling()
     var nsFileManagerSwizzling = SentryNSFileManagerSwizzling()
@@ -1020,9 +1035,7 @@ extension SentryDependencyContainer: CrashReporterStateProvider {}
 protocol EventSourceSinkProvider {
     var eventSourceSink: SentryEventSourceSink { get }
 }
-extension SentryDependencyContainer: EventSourceSinkProvider {
-    var eventSourceSink: SentryEventSourceSink { eventSourceCoordinator }
-}
+extension SentryDependencyContainer: EventSourceSinkProvider {}
 
 /// Provides the crash handler's side of the event source protocol, because its Objective-C report
 /// processor can't use `SentryEventSourceSink`. Swift event sources use `EventSourceSinkProvider`.

@@ -180,7 +180,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
 
         // -- Act --
         SentrySwiftIntegrationInstaller.install(with: options)
-        SentryDependencyContainer.sharedInstance().eventSourceCoordinator.submit(SentryEventSourceReport(
+        SentryDependencyContainer.sharedInstance().eventSourceSink.submit(SentryEventSourceReport(
             source: .watchdogTermination,
             kind: .fatal(attachmentPaths: [], isRetainedOnFailure: false),
             runId: SentryCurrentRun.ID(rawValue: "run-1"),
@@ -203,7 +203,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
 
         // -- Act --
         SentrySwiftIntegrationInstaller.install(with: options)
-        SentryDependencyContainer.sharedInstance().eventSourceCoordinator.submit(SentryEventSourceReport(
+        SentryDependencyContainer.sharedInstance().eventSourceSink.submit(SentryEventSourceReport(
             source: .watchdogTermination,
             kind: .fatal(attachmentPaths: [], isRetainedOnFailure: false),
             runId: SentryCurrentRun.ID(rawValue: "run-1"),
@@ -214,6 +214,29 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         XCTAssertEqual(client.captureFatalEventInvocations.count, 1)
         XCTAssertNil(heldReportStore.read())
     }
+
+    #if os(iOS) || os(macOS) || os(visionOS)
+    @available(*, deprecated, message: "Testing deprecated App Hang tracking option")
+    func testInstall_shouldStartTheOrchestratorBeforeTheFirstIntegrationIsCreated() throws {
+        // -- Arrange --
+        let options = givenOptionsWithoutFatalSources()
+        options.experimental.metrickit.enabledDiagnosticReports = [.crash]
+        SentrySDKInternal.setCurrentHub(TestHub(client: nil, andScope: nil))
+        OrchestratorProbeIntegration.heldSourcesWhenCreated = nil
+
+        // -- Act --
+        SentrySwiftIntegrationInstaller.install(
+            [AnyIntegration(OrchestratorProbeIntegration.self)],
+            with: options,
+            dependencies: SentryDependencyContainer.sharedInstance()
+        )
+
+        // -- Assert --
+        // An integration can report a fatal run while it is created, so the rules that decide
+        // whether that report is held must apply by then.
+        XCTAssertEqual(OrchestratorProbeIntegration.heldSourcesWhenCreated, [.watchdogTermination])
+    }
+    #endif // os(iOS) || os(macOS) || os(visionOS)
 
     /// Options with which no integration reports a fatal run or waits for a late report of one.
     @available(*, deprecated, message: "Testing deprecated App Hang tracking option")
@@ -248,4 +271,19 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         SentryDependencyContainer.sharedInstance().dispatchQueueWrapper = TestSentryDispatchQueueWrapper()
         return SentryHeldFatalReportStore(fileManager: fileManager)
     }
+}
+
+/// Records which sources the orchestrator holds at the moment the installer creates it.
+private final class OrchestratorProbeIntegration: NSObject, SwiftIntegration {
+    static var heldSourcesWhenCreated: [SentryEventSource]?
+
+    init?(with options: Options, dependencies: SentryDependencyContainer) {
+        Self.heldSourcesWhenCreated = [SentryEventSource.watchdogTermination, .crashHandler, .metricKit]
+            .filter { dependencies.eventSourceOrchestrator.rule(holding: $0) != nil }
+        return nil
+    }
+
+    static var name: String { "OrchestratorProbeIntegration" }
+
+    func uninstall() {}
 }

@@ -295,18 +295,6 @@ final class SentryEventSourceCoordinatorTests: XCTestCase {
         XCTAssertEqual(downstream.submittedReports.count, 1)
     }
 
-    func testSubmit_whenThereIsNoStore_shouldForwardEveryReport() {
-        // -- Arrange --
-        let sut = givenSut(fatalRunRecordStore: nil, heldFatalReportStore: nil)
-        sut.submit(givenFatalReport(source: .crashHandler, runId: "run-1"))
-
-        // -- Act --
-        sut.submit(givenDiagnosticReport(runId: "run-1", runEnd: .crash(terminationReason: nil)))
-
-        // -- Assert --
-        XCTAssertEqual(downstream.submittedReports.count, 2)
-    }
-
     // MARK: - Holding fatal reports
 
     func testSubmit_whenSourceIsHeld_shouldStoreFatalReportInsteadOfForwardingIt() throws {
@@ -438,18 +426,6 @@ final class SentryEventSourceCoordinatorTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(downstream.submittedReports.count, 1)
         XCTAssertNil(heldReportStore.read())
-    }
-
-    func testSubmit_whenThereIsNoHeldReportStore_shouldForwardFatalReportOfHeldSource() {
-        // -- Arrange --
-        let sut = givenSut(fatalRunRecordStore: store, heldFatalReportStore: nil)
-        orchestrator.use([.watchdogTerminationAwaitingMetricKit])
-
-        // -- Act --
-        sut.submit(givenFatalReport(source: .watchdogTermination, runId: "run-1"))
-
-        // -- Assert --
-        XCTAssertEqual(downstream.submittedReports.count, 1)
     }
 
     func testSubmit_whenSourceWithdrawsHeldReport_shouldNotStoreIt() {
@@ -915,15 +891,11 @@ final class SentryEventSourceCoordinatorTests: XCTestCase {
     // MARK: - Helpers
 
     private func givenSut() -> SentryEventSourceCoordinator {
-        givenSut(fatalRunRecordStore: store, heldFatalReportStore: heldReportStore)
-    }
-
-    private func givenSut(fatalRunRecordStore: SentryFatalRunRecordStore?, heldFatalReportStore: SentryHeldFatalReportStore?) -> SentryEventSourceCoordinator {
         SentryEventSourceCoordinator(
             downstream: downstream,
             orchestrator: orchestrator,
-            fatalRunRecordStore: fatalRunRecordStore,
-            heldFatalReportStore: heldFatalReportStore,
+            fatalRunRecordStore: store,
+            heldFatalReportStore: heldReportStore,
             dateProvider: dateProvider,
             dispatchQueueWrapper: dispatchQueueWrapper,
             notificationCenter: notificationCenter

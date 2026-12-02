@@ -36,7 +36,7 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
 
     func testSubmit_whenNoRuleAwaitsTheDiagnosticsSource_shouldForwardItAndKeepHolding() throws {
         // -- Arrange --
-        let sut = givenSut(heldFatalReportStore: heldReportStore)
+        let sut = givenSut()
         orchestrator.use([SentryEventSourceOrchestrator.Rule(heldSource: .watchdogTermination, awaitedSource: .crashHandler, holdDuration: 30) { held, _, _ in held.event }])
         sut.submit(givenWatchdogTerminationReport())
 
@@ -51,7 +51,7 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
 
     func testSubmit_whenDiagnosticDescribesHeldRun_shouldSendTheEventTheRuleMerges() throws {
         // -- Arrange --
-        let sut = givenSut(heldFatalReportStore: heldReportStore)
+        let sut = givenSut()
         orchestrator.use([SentryEventSourceOrchestrator.Rule(heldSource: .watchdogTermination, awaitedSource: .metricKit, holdDuration: 30) { held, awaited, runEnd in
             held.event.tags = ["awaited": awaited.source.rawValue, "watchdog": "\(runEnd.isWatchdogTermination)"]
             return held.event
@@ -69,7 +69,7 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
 
     func testSubmit_whenSourceIsHeld_shouldScheduleTheDeadlineOfItsRule() throws {
         // -- Arrange --
-        let sut = givenSut(heldFatalReportStore: heldReportStore)
+        let sut = givenSut()
         orchestrator.use([SentryEventSourceOrchestrator.Rule(heldSource: .watchdogTermination, awaitedSource: .metricKit, holdDuration: 5) { held, _, _ in held.event }])
 
         // -- Act --
@@ -81,7 +81,7 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
 
     func testSubmit_whenNoRuleHoldsTheSource_shouldForwardItAndNotObserveBackground() {
         // -- Arrange --
-        let sut = givenSut(heldFatalReportStore: heldReportStore)
+        let sut = givenSut()
 
         // -- Act --
         let result = sut.submit(givenWatchdogTerminationReport())
@@ -93,22 +93,9 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
         XCTAssertEqual(notificationCenter.addObserverWithBlockInvocations.count, 0)
     }
 
-    func testSubmit_whenThereIsNoHeldReportStore_shouldForwardTheReportOfAHeldSource() {
-        // -- Arrange --
-        let sut = givenSut(heldFatalReportStore: nil)
-        orchestrator.use([.watchdogTerminationAwaitingMetricKit])
-
-        // -- Act --
-        let result = sut.submit(givenWatchdogTerminationReport())
-
-        // -- Assert --
-        XCTAssertEqual(result, .accepted)
-        XCTAssertEqual(downstream.submittedReports.count, 1)
-    }
-
     func testHasHeldReport_whenAReportIsHeld_shouldReturnTrue() {
         // -- Arrange --
-        let sut = givenSut(heldFatalReportStore: heldReportStore)
+        let sut = givenSut()
         XCTAssertFalse(sut.hasHeldReport)
         heldReportStore.store(SentryHeldFatalReport(runId: SentryCurrentRun.ID(rawValue: "run-1"), source: .watchdogTermination, event: Event(level: .fatal)))
 
@@ -116,19 +103,14 @@ final class SentryEventSourceCoordinatorOrchestratorTests: XCTestCase {
         XCTAssertTrue(sut.hasHeldReport)
     }
 
-    func testHasHeldReport_whenThereIsNoHeldReportStore_shouldReturnFalse() {
-        // -- Act & Assert --
-        XCTAssertFalse(givenSut(heldFatalReportStore: nil).hasHeldReport)
-    }
-
     // MARK: - Helpers
 
-    private func givenSut(heldFatalReportStore: SentryHeldFatalReportStore?) -> SentryEventSourceCoordinator {
+    private func givenSut() -> SentryEventSourceCoordinator {
         SentryEventSourceCoordinator(
             downstream: downstream,
             orchestrator: orchestrator,
-            fatalRunRecordStore: nil,
-            heldFatalReportStore: heldFatalReportStore,
+            fatalRunRecordStore: SentryFatalRunRecordStore(fileManager: fileManager, dateProvider: TestCurrentDateProvider()),
+            heldFatalReportStore: heldReportStore,
             dateProvider: TestCurrentDateProvider(),
             dispatchQueueWrapper: dispatchQueueWrapper,
             notificationCenter: notificationCenter

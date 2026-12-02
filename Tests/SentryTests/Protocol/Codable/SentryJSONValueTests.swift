@@ -5,7 +5,7 @@
 #endif
 import XCTest
 
-final class SentryHeldFatalReportJSONValueTests: XCTestCase {
+final class SentryJSONValueTests: XCTestCase {
 
     func testInit_whenJSONObjectHasEveryKindOfValue_shouldKeepEachWithItsType() throws {
         // -- Arrange --
@@ -22,7 +22,7 @@ final class SentryHeldFatalReportJSONValueTests: XCTestCase {
         ]
 
         // -- Act --
-        let sut = try XCTUnwrap(SentryHeldFatalReport.JSONValue(jsonObject: jsonObject))
+        let sut = try XCTUnwrap(SentryJSONValue(jsonObject: jsonObject))
 
         // -- Assert --
         XCTAssertEqual(sut, .object([
@@ -40,18 +40,18 @@ final class SentryHeldFatalReportJSONValueTests: XCTestCase {
 
     func testInit_whenNumberIsZeroOrOne_shouldNotTurnItIntoABoolean() {
         // -- Act & Assert --
-        XCTAssertEqual(SentryHeldFatalReport.JSONValue(jsonObject: NSNumber(value: 1)), .int(1))
-        XCTAssertEqual(SentryHeldFatalReport.JSONValue(jsonObject: NSNumber(value: 0)), .int(0))
-        XCTAssertEqual(SentryHeldFatalReport.JSONValue(jsonObject: NSNumber(value: true)), .bool(true))
+        XCTAssertEqual(SentryJSONValue(jsonObject: NSNumber(value: 1)), .int(1))
+        XCTAssertEqual(SentryJSONValue(jsonObject: NSNumber(value: 0)), .int(0))
+        XCTAssertEqual(SentryJSONValue(jsonObject: NSNumber(value: true)), .bool(true))
     }
 
     func testInit_whenValueIsNotJSON_shouldReturnNil() {
         // -- Act & Assert --
-        XCTAssertNil(SentryHeldFatalReport.JSONValue(jsonObject: Date()))
-        XCTAssertNil(SentryHeldFatalReport.JSONValue(jsonObject: ["date": Date()]))
-        XCTAssertNil(SentryHeldFatalReport.JSONValue(jsonObject: [Data()]))
-        XCTAssertNil(SentryHeldFatalReport.JSONValue(jsonObject: Double.nan))
-        XCTAssertNil(SentryHeldFatalReport.JSONValue(jsonObject: Double.infinity))
+        XCTAssertNil(SentryJSONValue(jsonObject: Date()))
+        XCTAssertNil(SentryJSONValue(jsonObject: ["date": Date()]))
+        XCTAssertNil(SentryJSONValue(jsonObject: [Data()]))
+        XCTAssertNil(SentryJSONValue(jsonObject: Double.nan))
+        XCTAssertNil(SentryJSONValue(jsonObject: Double.infinity))
     }
 
     func testJSONObject_whenEncodedAndDecoded_shouldEqualWhatJSONSerializationReads() throws {
@@ -68,11 +68,11 @@ final class SentryHeldFatalReportJSONValueTests: XCTestCase {
             "array": ["a", 2, false, ["key": "value"]],
             "object": ["nested": ["key": 1.25]]
         ]
-        let sut = try XCTUnwrap(SentryHeldFatalReport.JSONValue(jsonObject: jsonObject))
+        let sut = try XCTUnwrap(SentryJSONValue(jsonObject: jsonObject))
 
         // -- Act --
         let data = try JSONEncoder().encode(sut)
-        let decoded = try JSONDecoder().decode(SentryHeldFatalReport.JSONValue.self, from: data)
+        let decoded = try JSONDecoder().decode(SentryJSONValue.self, from: data)
 
         // -- Assert --
         XCTAssertEqual(decoded, sut)
@@ -85,7 +85,7 @@ final class SentryHeldFatalReportJSONValueTests: XCTestCase {
         let data = Data(#"{"started":"2023-11-14T22:13:20.000Z"}"#.utf8)
 
         // -- Act --
-        let sut = try JSONDecoder().decode(SentryHeldFatalReport.JSONValue.self, from: data)
+        let sut = try JSONDecoder().decode(SentryJSONValue.self, from: data)
 
         // -- Assert --
         XCTAssertEqual(sut, .object(["started": .string("2023-11-14T22:13:20.000Z")]))

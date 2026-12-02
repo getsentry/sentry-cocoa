@@ -70,21 +70,36 @@ The crash handler, the watchdog termination integration and MetricKit each learn
 
 ```mermaid
 flowchart LR
-    Crash["Crash handler: SentryCrash before V10, KSCrash from V10 on"] --> CrashSource["SentryCrashHandlerEventSource"]
+    Crash["Crash handler: SentryCrash before V10, KSCrash from V10 on"]
+    CrashSource["SentryCrashHandlerEventSource"]
+    Watchdog["Watchdog termination integration"]
+    MetricKit["MetricKit"]
+    Coordinator["SentryEventSourceCoordinator: records fatal runs, drops reports of runs already reported, holds watchdog terminations for MetricKit"]
+    HubSink["SentryHubEventSourceSink: captures on the current hub"]
+    FatalRuns[("fatal-runs.json: run ID and reporting source, 7 days")]
+    Held[("held-fatal-report.json: the watchdog termination waiting for its diagnostic")]
+    Orchestrator["SentryEventSourceOrchestrator: which source waits for which, for how long, and how the two merge"]
+    Hub["SentryHub"]
+
+    Crash --> CrashSource
     CrashSource -- "source: crashHandler, run ID from the stored report" --> Coordinator
-    Watchdog["Watchdog termination integration"] -- "source: watchdogTermination, run ID from the persisted app state" --> Coordinator
-    MetricKit["MetricKit"] -- "source: metricKit, run ID from the thread crumb" --> Coordinator
-    Coordinator["SentryEventSourceCoordinator: records fatal runs, drops reports of runs already reported, holds watchdog terminations for MetricKit"] --> HubSink["SentryHubEventSourceSink: captures on the current hub"]
-    Coordinator <--> FatalRuns[("fatal-runs.json: run ID and reporting source, 7 days")]
-    Coordinator <--> Held[("held-fatal-report.json: the watchdog termination waiting for its diagnostic")]
-    Orchestrator["SentryEventSourceOrchestrator: which source waits for which, for how long, and how the two merge"] -. "asked for the rule of a report" .-> Coordinator
-    HubSink --> Hub["SentryHub"]
+    Watchdog -- "source: watchdogTermination, run ID from the persisted app state" --> Coordinator
+    MetricKit -- "source: metricKit, run ID from the thread crumb" --> Coordinator
+    Coordinator --> HubSink
+    Coordinator <--> FatalRuns
+    Coordinator <--> Held
+    Coordinator --> Orchestrator
+    Orchestrator -. "rules of a report" .-> Coordinator
+    HubSink --> Hub
 ```
 
 - The sources are equal: each one converts its own format into an event, builds its own report and submits it through the same `SentryEventSourceSink` protocol. The crash handler converts in Objective-C, so `SentryCrashHandlerEventSource` builds the report for it. No sink has source-specific entry points.
 - A report identifies its pipeline (`source`) and, when the source can read it back, the run it belongs to (`runId`, the ID `SentryCurrentRun` creates for every run). The sink uses the pipeline to process the report the way that pipeline needs, and the run ID to find the reports of other pipelines that describe the same run. The crash handler reads the run ID from the user section of its stored report, the watchdog termination integration from the persisted app state, and MetricKit from the thread crumb the SDK parks at launch (`Sources/Swift/Core/MetricKit/RunId`). A diagnostic report also says how the run ended (`runEnd`), when it does.
 - `SentryEventSourceCoordinator` is the one place between the sources and the core SDK. It records every fatal report it lets through in a `SentryFatalRunRecordStore` for seven days, and drops a MetricKit crash diagnostic of a run the crash handler already reported, so one crash yields one event.
-- The sources report at different times, and only the watchdog termination gets better by waiting: the crash handler already has the stack trace, and MetricKit, which has the termination reason, always reports last. Neither integration knows about the other: `SentryEventSourceOrchestrator`, a service on the dependency container, is the one place that names both sources, how long the early report waits and how the two reports merge, in a `Rule`. The SDK starts it with the options before it installs the integrations, and it decides from them which rules apply, so holding doesn't depend on the order the integrations install in. The coordinator asks it for the rule of each report. The rule of the two holds watchdog terminations for 30 seconds while MetricKit crash or memory exception diagnostics are enabled and the SDK has a place to keep the report. A held report is stored in `SentryHeldFatalReportStore` as a `Codable` `SentryHeldFatalReport`, not kept in memory. A report that can't be stored is sent right away, as it is without a hold. The store takes the crashed session of the held run out of the place the SDK keeps it for the first fatal event and keeps it with the report, which is sent with that session later. Otherwise a crash while the report is held would replace the session at the next launch, and the held report would be sent without it or with the session of the crashed run. A MetricKit crash or memory exception diagnostic of the held run is merged into it by the rule (`SentryHeldFatalReportEnrichment`: the watchdog's event keeps its data and gets the threads, debug images and termination reason; a crash with another reason turns it into a MetricKit crash with the previous run's data) and sends it. When the deadline passes, the app moves to the background or the app is launched again first, the report is sent as it is. The SDK sends a report a previous launch left behind at every start, whether or not that launch holds reports. A diagnostic that arrives after that is sent as its own event, so the reason is never lost. A report that is still held when the SDK starts counts as a fatal run this launch detected, so the last run status callbacks fire for its event instead of reporting that the last run didn't crash.
+- The sources report at different times, and only the watchdog termination gets better by waiting: MetricKit has the stack trace and the termination reason, but reports last. `SentryEventSourceOrchestrator` is the one place that names both sources, how long the early report waits and how the two reports merge, so neither integration knows about the other. The SDK starts it with the options before it installs the integrations, so holding doesn't depend on the order they install in.
+- While MetricKit crash or memory exception diagnostics are enabled, a watchdog termination is held on disk for up to 30 seconds, together with the crashed session of its run. A diagnostic of the same run is merged into it: the watchdog's event gets the threads, debug images and termination reason, and a crash with another reason turns it into a MetricKit crash with the previous run's data.
+- A held report is sent as it is when the deadline passes, the app moves to the background, or the app is launched again. A diagnostic that arrives after that is sent as its own event, so the reason is never lost. A report that is still held when the SDK starts counts as a fatal run for the last run status callbacks.
+- The coordinator keeps what it knows in files. Without a file manager there is no coordinator, and the sources submit to `SentryHubEventSourceSink` directly.
 - `SentryHubEventSourceSink` is the only place where a report reaches the hub. The hub and the client don't know which source an event came from.
 
 The types are in [`Sources/Swift/Core/EventSources`](../Sources/Swift/Core/EventSources).
