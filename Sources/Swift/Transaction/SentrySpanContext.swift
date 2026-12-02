@@ -166,12 +166,10 @@ open class SpanContext: NSObject {
         logCreated()
     }
 
-    /// `SentrySpanContext` used `SENTRY_NO_INIT`. This override keeps `NSObject`'s
-    /// convenience initializers inherited and stays unavailable to callers.
-    @available(*, unavailable)
-    public override init() {
-        fatalError("init() is unavailable")
-    }
+    // Do not declare `init()`. `SentrySpanContext` used `SENTRY_NO_INIT`.
+    // Leaving `init()` undeclared makes the generated header mark both `-init`
+    // and `+new` unavailable. A `required` declaration leaves `NSObject`'s
+    // `+new` callable.
 
     /// SDK-internal dictionary serialization.
     ///

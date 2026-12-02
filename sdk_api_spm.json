@@ -699,16 +699,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentrySpanContext",
-        "printedName": "Sentry.SentrySpanContext"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentrySpanId",
         "printedName": "Sentry.SentrySpanId"
       },
@@ -78584,7 +78574,6 @@
         ],
         "declKind": "Class",
         "hasMissingDesignatedInitializers": true,
-        "inheritsConvenienceInitializers": true,
         "isOpen": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry11SpanContextC",
