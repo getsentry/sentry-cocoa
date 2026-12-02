@@ -179,4 +179,12 @@ open class Attachment: NSObject {
         self.attachmentType = attachmentType
         super.init()
     }
+
+    // Matches SENTRY_NO_INIT. Private so the generated header marks -init and
+    // +new unavailable without making this the Objective-C designated initializer.
+    // The override keeps inheritsConvenienceInitializers in the API dump.
+    @available(*, unavailable)
+    private override init() {
+        fatalError("init() is unavailable")
+    }
 }
