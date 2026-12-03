@@ -10,8 +10,8 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
     private let appHangTracker: SentryAppHangTracker
     private let notificationCenter: SentryNSNotificationCenterWrapper
     private let dispatchQueueWrapper: SentryDispatchQueueWrapper
-    private let profilingThreshold: TimeInterval
-    private let reportingThreshold: TimeInterval
+    private let profilingThreshold: SentryDuration
+    private let reportingThreshold: SentryDuration
     private var subscription: SentryAppHangTrackerObserverToken?
     private var isInstalled = true
 
@@ -27,8 +27,8 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         appHangTracker = dependencies.appHangTracker
         notificationCenter = dependencies.notificationCenterWrapper
         dispatchQueueWrapper = dependencies.dispatchQueueWrapper
-        profilingThreshold = options.experimental.hangs.profilingThreshold.timeInterval
-        reportingThreshold = options.experimental.hangs.reportingThreshold.timeInterval
+        profilingThreshold = options.experimental.hangs.profilingThreshold
+        reportingThreshold = options.experimental.hangs.reportingThreshold
         super.init()
 
         #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -85,6 +85,6 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
     }
 
     private static func log(_ episode: SentryAppHangEpisode) {
-        SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration)s, sampling eligible: \(episode.samplingEligible), reporting eligible: \(episode.reportingEligible)")
+        SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(episode.samplingEligible), reporting eligible: \(episode.reportingEligible)")
     }
 }

@@ -9,10 +9,10 @@ struct SentryAppHangObservation {
     }
 
     private var state = State.idle
-    private let profilingThreshold: TimeInterval
-    private let reportingThreshold: TimeInterval
+    private let profilingThreshold: SentryDuration
+    private let reportingThreshold: SentryDuration
 
-    init(profilingThreshold: TimeInterval, reportingThreshold: TimeInterval) {
+    init(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration) {
         self.profilingThreshold = profilingThreshold
         self.reportingThreshold = reportingThreshold
     }
@@ -32,10 +32,11 @@ struct SentryAppHangObservation {
             previous = episode
         }
 
-        let samplingEligible = previous?.samplingEligible == true || (delay.isOngoing && delay.duration >= profilingThreshold)
-        let reportingEligible = delay.duration >= reportingThreshold
+        let duration = SentryDuration.seconds(delay.duration)
+        let samplingEligible = previous?.samplingEligible == true || (delay.isOngoing && duration >= profilingThreshold)
+        let reportingEligible = duration >= reportingThreshold
         let episode = SentryAppHangEpisode(
-            duration: delay.duration,
+            duration: duration,
             samplingEligible: samplingEligible,
             reportingEligible: reportingEligible,
             outcome: delay.isOngoing ? .ongoing : .recovered

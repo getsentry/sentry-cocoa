@@ -7,7 +7,7 @@ typealias SentryAppHangTrackerObserverToken = UUID
 #if DEBUG // Test support.
 protocol SentryAppHangTracker {
     func addObserver(threshold: TimeInterval, handler: @escaping SentryAppHangTrackerHandler) -> SentryAppHangTrackerObserverToken
-    func addObserver(profilingThreshold: TimeInterval, reportingThreshold: TimeInterval, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken
+    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken
     func removeObserver(token: SentryAppHangTrackerObserverToken)
 }
 
@@ -57,7 +57,7 @@ final class SentryDefaultAppHangTracker {
     /// Observes profiling and reporting eligibility changes and recovery on the polling queue.
     /// Removal interrupts an ongoing episode and delivers that transition on the main queue.
     /// - Precondition: Must be called on main queue.
-    func addObserver(profilingThreshold: TimeInterval, reportingThreshold: TimeInterval, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken {
+    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken {
         let observation = SentryAppHangObservation(profilingThreshold: profilingThreshold, reportingThreshold: reportingThreshold)
         return addObserver(.episode(observation, handler))
     }
@@ -88,7 +88,7 @@ final class SentryDefaultAppHangTracker {
         }
         if case .episode(var observation, let handler)? = removed {
             if let episode = observation.interrupt() {
-                SentrySDKLog.debug("Removing V3 app hang observer interrupted an ongoing \(episode.duration)s episode")
+                SentrySDKLog.debug("Removing V3 app hang observer interrupted an ongoing \(episode.duration.timeInterval)s episode")
                 handler(episode)
             } else {
                 SentrySDKLog.debug("Removed V3 app hang observer with no eligible episode to interrupt")
