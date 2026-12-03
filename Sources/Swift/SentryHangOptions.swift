@@ -26,8 +26,8 @@ import Foundation
 ///     ]
 /// ]
 /// ```
-/// The nested dictionary also accepts `enableV3` in v9 only. A hybrid bridge can inject a native
-/// `beforeSendHang` block at the top level, outside the nested `hangs` dictionary. Non-finite
+/// The nested dictionary also accepts `enableV3` in v9 only. A hybrid bridge can inject a Swift closure
+/// or a native Objective-C block under the top-level `beforeSendHang` key. Non-finite
 /// timing values emit a warning and are ignored, preserving the configured values or defaults.
 public final class SentryHangOptions {
     /// Selects V3 exclusively instead of V1/V2, regardless of `enableAppHangTracking`.
@@ -88,32 +88,36 @@ public final class SentryHangOptions {
     /// the global `beforeSend` pipeline, or `nil` to drop the report without disabling detection or
     /// outcome tracking. Defaults to `nil`, retaining reports for global filtering.
     ///
-    /// Hybrid bridges can supply a native `beforeSendHang` block in the top-level options dictionary.
+    /// Hybrid bridges can supply a Swift closure or native block in the top-level options dictionary.
     /// Objective-C consumers use the equivalent block on `SentryObjCHangOptions`.
     public var beforeSendHang: ((Event, Hint) -> Event?)?
 
     /// Creates hang tracking options with default values.
     public init() { }
 
-    /// Applies the nested `hangs` dictionary used by hybrid SDKs. Durations are numeric seconds.
+    /// Applies the hybrid callback and the timings in the nested `hangs` dictionary.
     func apply(optionsDictionary: [String: Any]) {
+        if let callback: (Event, Hint) -> Event? = SentryDictionaryDecoder.callback(optionsDictionary, "beforeSendHang") {
+            beforeSendHang = callback
+        }
+
         guard let dictionary = SentryDictionaryDecoder.dictionary(optionsDictionary, "hangs") else {
             return
         }
         if let enableV3 = SentryDictionaryDecoder.bool(dictionary, "enableV3") {
             self.enableV3 = enableV3
         }
-        if let duration = duration(dictionary, "profilingThreshold") {
-            profilingThreshold = duration
+        if let value = duration(dictionary, "profilingThreshold") {
+            profilingThreshold = value
         }
-        if let duration = duration(dictionary, "profilingSampleInterval") {
-            profilingSampleInterval = duration
+        if let value = duration(dictionary, "profilingSampleInterval") {
+            profilingSampleInterval = value
         }
-        if let duration = duration(dictionary, "reportingThreshold") {
-            reportingThreshold = duration
+        if let value = duration(dictionary, "reportingThreshold") {
+            reportingThreshold = value
         }
-        if let duration = duration(dictionary, "profilingMaxDuration") {
-            profilingMaxDuration = duration
+        if let value = duration(dictionary, "profilingMaxDuration") {
+            profilingMaxDuration = value
         }
     }
 
