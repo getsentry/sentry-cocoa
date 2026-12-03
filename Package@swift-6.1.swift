@@ -339,7 +339,7 @@ let packageDependencies: [Package.Dependency] = [
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     ),
     .package(
-        url: "https://github.com/getsentry/KSCrash.git", revision: "c00af21aabcd2f84983abdcb2063c9446a524e74",
+        url: "https://github.com/getsentry/KSCrash.git", revision: "f99a59b1c6425ae2efddf52ff42ad28ddccc3113",
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     )
 ]

@@ -4,12 +4,11 @@
 
 #    import "SentryContinuousProfiler+Test.h"
 #    import "SentryHub.h"
-#    import "SentryProfileTimeseries.h"
+#    import "SentryProfileSampleSlicing.h"
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerMocks.h"
 #    import "SentryProfilerSDKAdapter.h"
-#    import "SentryProfilerSampleCreation.h"
-#    import "SentryProfilerSerialization+Private.h"
+#    import "SentryProfilerSerialization.h"
 #    import "SentryProfilerState+ObjCpp.h"
 #    import "SentryProfilingSample.h"
 #    import "SentrySwift.h"
@@ -25,100 +24,6 @@ using namespace sentry::profiling;
 @end
 
 @implementation SentryProfilerTests
-
-- (void)testSampleCreation_whenStacksRepeat_shouldDeduplicateStacksAndPreserveMetadata
-{
-    // -- Arrange --
-    SentryProfilerMutableState *state = [[SentryProfilerMutableState alloc] init];
-    NSArray<NSNumber *> *stack = @[ @1, @2 ];
-
-    // -- Act --
-    SentryProfilingSample *first = sentry_profilerSampleWithStack(stack, 42, 12.5, 3, state);
-    SentryProfilingSample *second = sentry_profilerSampleWithStack(@[ @1, @2 ], 43, 13.5, 4, state);
-    SentryProfilingSample *third = sentry_profilerSampleWithStack(@[ @2 ], 44, 14.5, 5, state);
-
-    // -- Assert --
-    XCTAssertEqual(first.absoluteTimestamp, 42U);
-    XCTAssertEqual(first.absoluteNSDateInterval, 12.5);
-    XCTAssertEqual(first.threadID, 3U);
-    XCTAssertEqual(second.absoluteTimestamp, 43U);
-    XCTAssertEqual(second.absoluteNSDateInterval, 13.5);
-    XCTAssertEqual(second.threadID, 4U);
-    XCTAssertEqualObjects(first.stackIndex, @0);
-    XCTAssertEqualObjects(second.stackIndex, @0);
-    XCTAssertEqualObjects(third.stackIndex, @1);
-    XCTAssertEqualObjects(state.stacks, (@[ stack, @[ @2 ] ]));
-}
-
-- (void)testTraceSerialization_whenSamplesAreValid_shouldReturnOnlyProfilingFields
-{
-    // -- Arrange --
-    SentryProfilingSample *first = [[SentryProfilingSample alloc] init];
-    first.absoluteTimestamp = 100;
-    first.threadID = 1;
-    SentryProfilingSample *last = [[SentryProfilingSample alloc] init];
-    last.absoluteTimestamp = 200;
-    last.threadID = 1;
-    NSDictionary *profileData = @{ @"profile" : @ { @"samples" : @[ first, last ] } };
-    NSDictionary *metrics = @{ @"cpu_usage" : @ { @"unit" : @"percent", @"values" : @[] } };
-    NSArray *images = @[ @{ @"type" : @"macho" } ];
-
-    // -- Act --
-    NSDictionary *payload
-        = sentry_serializedTraceProfileData(profileData, 100, 200, @"normal", metrics, images
-#    if SENTRY_HAS_UIKIT
-            ,
-            nil
-#    endif
-        );
-
-    // -- Assert --
-    XCTAssertEqualObjects([NSSet setWithArray:payload.allKeys], ([NSSet setWithArray:@[
-        @"profile", @"version", @"truncation_reason", @"measurements", @"debug_meta"
-    ]]));
-    XCTAssertEqualObjects(payload[@"version"], @"1");
-    XCTAssertEqualObjects(payload[@"truncation_reason"], @"normal");
-    XCTAssertEqualObjects(payload[@"measurements"], metrics);
-    XCTAssertEqualObjects(payload[@"debug_meta"], (@{ @"images" : images }));
-    NSArray *samples = payload[@"profile"][@"samples"];
-    XCTAssertEqual(samples.count, 2U);
-    XCTAssertEqualObjects(samples.firstObject[@"elapsed_since_start_ns"], @"0");
-    XCTAssertEqualObjects(samples.lastObject[@"thread_id"], @"1");
-}
-
-- (void)testContinuousSerialization_whenChunkHasZeroOrOneSample_shouldReturnOnlyProfilingFields
-{
-    for (NSUInteger sampleCount = 0; sampleCount <= 1; sampleCount++) {
-        // -- Arrange --
-        NSMutableArray *samples = [NSMutableArray array];
-        if (sampleCount == 1) {
-            SentryProfilingSample *sample = [[SentryProfilingSample alloc] init];
-            sample.absoluteNSDateInterval = 12.5;
-            sample.threadID = 2;
-            [samples addObject:sample];
-        }
-        NSDictionary *profileData = @{ @"profile" : @ { @"samples" : samples } };
-
-        // -- Act --
-        NSDictionary *payload = sentry_serializedContinuousProfileChunk(profileData, @{ }, @[]
-#    if SENTRY_HAS_UIKIT
-            ,
-            nil
-#    endif
-        );
-
-        // -- Assert --
-        XCTAssertEqualObjects([NSSet setWithArray:payload.allKeys],
-            ([NSSet setWithArray:@[ @"profile", @"version" ]]));
-        XCTAssertEqualObjects(payload[@"version"], @"2");
-        NSArray *serializedSamples = payload[@"profile"][@"samples"];
-        XCTAssertEqual(serializedSamples.count, sampleCount);
-        if (sampleCount == 1) {
-            XCTAssertEqualObjects(serializedSamples.firstObject[@"timestamp"], @12.5);
-            XCTAssertEqualObjects(serializedSamples.firstObject[@"thread_id"], @"2");
-        }
-    }
-}
 
 - (void)testParseFunctionNameWithFixedInput
 {
@@ -276,12 +181,13 @@ using namespace sentry::profiling;
     const auto profileData = [state copyProfilingData];
 
     const auto serialization = sentry_serializedTraceProfileData(profileData, 1, 2,
-        sentry_profilerTruncationReasonName(SentryProfilerTruncationReasonNormal), @{ }, @[]
+        sentry_profilerTruncationReasonName(SentryProfilerTruncationReasonNormal), @{ }, @[],
 #    if SENTRY_HAS_UIKIT
-        ,
         [[SentryProfilingFrameMeasurements alloc] initWithSlowFrameTimestamps:@[]
                                                         frozenFrameTimestamps:@[]
                                                           frameRateTimestamps:@[]]
+#    else
+        nil
 #    endif // SENTRY_HAS_UIKIT
     );
 

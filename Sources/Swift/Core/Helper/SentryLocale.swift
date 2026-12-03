@@ -15,23 +15,4 @@ public class SentryLocale: NSObject {
         let pmRange = dateString.range(of: formatter.pmSymbol)
         return amRange == nil && pmRange == nil
     }
-
-    /// Determines if the current locale's language is a right-to-left language.
-    /// - Returns: `true` if the language is RTL, `false` otherwise.
-    public static func isRightToLeftLanguage() -> Bool {
-        let languageCode: String?
-        #if os(watchOS) || os(visionOS)
-        languageCode = Locale.current.language.languageCode?.identifier
-        #else
-        if #available(iOS 16, macOS 13, tvOS 16, *) {
-            languageCode = Locale.current.language.languageCode?.identifier
-        } else {
-            languageCode = Locale.current.languageCode
-        }
-        #endif
-        guard let languageCode else {
-            return false
-        }
-        return NSLocale.characterDirection(forLanguage: languageCode) == .rightToLeft
-    }
 }

@@ -13,7 +13,6 @@
 #    pragma mark - Private
 
 id<SentryProfilingCancellation> _Nullable _sentry_threadUnsafe_traceProfileTimeoutTimer;
-NSTimeInterval kSentryProfilerTimeoutInterval = 30;
 
 namespace {
 /** @warning: Must be used from a synchronized context. */

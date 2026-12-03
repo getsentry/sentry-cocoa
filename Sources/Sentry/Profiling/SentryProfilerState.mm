@@ -6,7 +6,6 @@
 #    import "SentryFormatter.h"
 #    import "SentryInternalDefines.h"
 #    import "SentryProfileDebugLoggerHelper.h"
-#    import "SentryProfileTimeseries.h"
 #    import "SentryProfilerSDKAdapter.h"
 #    import "SentryProfilerSampleCreation.h"
 
@@ -45,23 +44,6 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
     }
     return [symbolNSStr substringWithRange:[match rangeAtIndex:1]];
 }
-
-@implementation SentryProfilerMutableState
-
-- (instancetype)init
-{
-    if (self = [super init]) {
-        _samples = [NSMutableArray<SentryProfilingSample *> array];
-        _stacks = [NSMutableArray<NSArray<NSNumber *> *> array];
-        _frames = [NSMutableArray<NSDictionary<NSString *, id> *> array];
-        _threadMetadata = [NSMutableDictionary<NSString *, NSMutableDictionary *> dictionary];
-        _frameIndexLookup = [NSMutableDictionary<NSString *, NSNumber *> dictionary];
-        _stackIndexLookup = [NSMutableDictionary<NSString *, NSNumber *> dictionary];
-    }
-    return self;
-}
-
-@end
 
 @implementation SentryProfilerState {
     SentryProfilerMutableState *_mutableState;
