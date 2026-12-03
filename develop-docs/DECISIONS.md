@@ -945,7 +945,7 @@ Superseding the SwiftPM selection in decisions [35](#35-kscrash-migration-strate
 Related links:
 
 - [V10 selection PR](https://github.com/getsentry/sentry-cocoa/pull/9458)
-- [SwiftPM V10 selection](BUILD.md#swiftpm-v10-selection)
+- [SwiftPM package](BUILD.md#swiftpm-package)
 
 ## 42. Crash handler and MetricKit as parallel event sources
 
