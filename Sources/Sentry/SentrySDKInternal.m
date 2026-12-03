@@ -639,11 +639,6 @@ static BOOL sdkStarted;
     [SentrySDKInternal.currentHub setUser:user];
 }
 
-+ (BOOL)crashedLastRun
-{
-    return SentryDependencyContainer.sharedInstance.activeCrashReporterState.crashedLastLaunch;
-}
-
 + (NSInteger)lastRunStatus
 {
     if (![SentrySDKInternal crashReporterInstalled]) {
