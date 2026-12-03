@@ -1,6 +1,6 @@
 // swiftlint:disable missing_docs
 @_spi(Private) @objc public class SentryThreadWrapper: NSObject {
-    @objc public func sleep(forTimeInterval timeInterval: TimeInterval) {
+    public func sleep(forTimeInterval timeInterval: TimeInterval) {
         Thread.sleep(forTimeInterval: timeInterval)
     }
     
