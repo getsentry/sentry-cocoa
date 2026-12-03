@@ -1,4 +1,4 @@
-import SentryTestUtilsObjC
+import _SentryPrivate
 import XCTest
 
 class NSMutableDictionarySentryTests: XCTestCase {

@@ -4,6 +4,7 @@
 
 // Sentry internal headers that are needed for swift code; you cannot import headers that depend on
 // public interfaces here
+#import "NSMutableDictionary+Sentry.h"
 #import "SentryClient+Private.h"
 #import "SentryCrashAsync.h"
 #import "SentryCrashBinaryImageCache.h"
