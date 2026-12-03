@@ -40,6 +40,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
     }
 
     func uninstall() {
+        guard isInstalled else { return }
         isInstalled = false
         notificationCenter.removeObserver(self, name: nil, object: nil)
         stopObserving()
