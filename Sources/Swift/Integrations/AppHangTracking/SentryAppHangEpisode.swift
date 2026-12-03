@@ -8,7 +8,7 @@ struct SentryAppHangEpisode {
         case interrupted
     }
 
-    let duration: TimeInterval
+    let duration: SentryDuration
     let samplingEligible: Bool
     let reportingEligible: Bool
     let outcome: Outcome
