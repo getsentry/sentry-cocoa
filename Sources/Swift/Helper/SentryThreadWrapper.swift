@@ -4,11 +4,11 @@
         Thread.sleep(forTimeInterval: timeInterval)
     }
     
-    @objc public func threadStarted(_ threadID: UUID) {
+    public func threadStarted(_ threadID: UUID) {
         // No op. Only needed for testing.
     }
     
-    @objc public func threadFinished(_ threadID: UUID) {
+    public func threadFinished(_ threadID: UUID) {
         // No op. Only needed for testing.
     }
 }
