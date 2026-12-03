@@ -759,16 +759,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryTraceContext",
-        "printedName": "Sentry.SentryTraceContext"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryTraceHeader",
         "printedName": "Sentry.SentryTraceHeader"
       },
@@ -78510,7 +78500,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP12traceContextSo0a5TraceD0CSgvg",
+                "mangledName": "$s6Sentry4SpanP12traceContextAA05TraceD0CSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -78540,7 +78530,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry4SpanP12traceContextSo0a5TraceD0CSgvp",
+            "mangledName": "$s6Sentry4SpanP12traceContextAA05TraceD0CSgvp",
             "moduleName": "Sentry",
             "name": "traceContext",
             "printedName": "traceContext",
