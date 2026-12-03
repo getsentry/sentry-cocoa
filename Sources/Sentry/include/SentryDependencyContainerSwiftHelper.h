@@ -12,15 +12,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface SentryDefaultRedactOptions : NSObject
-
-@property (nonatomic) BOOL maskAllText;
-@property (nonatomic) BOOL maskAllImages;
-@property (nonatomic) NSArray<Class> *maskedViewClasses;
-@property (nonatomic) NSArray<Class> *unmaskedViewClasses;
-
-@end
-
 // Some Swift code needs to access Sentry types that we don’t want to completely
 // expose to Swift. This class is exposed to Swift
 // and bridges some functionality from without importing large amounts of the
