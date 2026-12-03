@@ -48,6 +48,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
     }
 
     deinit {
+        // Replacing the SDK hub can release this integration without calling uninstall().
         notificationCenter.removeObserver(self, name: nil, object: nil)
         if let subscription {
             dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [appHangTracker] in
@@ -74,7 +75,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
             profilingThreshold: profilingThreshold,
             reportingThreshold: reportingThreshold
         ) { episode in
-            Self.log(episode)
+            SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(episode.samplingEligible), reporting eligible: \(episode.reportingEligible)")
         }
     }
 
@@ -82,9 +83,5 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         guard let token = subscription else { return }
         subscription = nil
         appHangTracker.removeObserver(token: token)
-    }
-
-    private static func log(_ episode: SentryAppHangEpisode) {
-        SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(episode.samplingEligible), reporting eligible: \(episode.reportingEligible)")
     }
 }
