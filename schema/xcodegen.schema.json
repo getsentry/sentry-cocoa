@@ -50,14 +50,6 @@
       ],
       "description": "One or more paths to other specs. Used to split project spec into multiple files for easier structuring or sharing"
     },
-    "createIntermediateGroups": {
-      "type": "boolean",
-      "description": "If true, intermediate groups will be created for every path component"
-    },
-    "generateEmptyDirectories": {
-      "type": "boolean",
-      "description": "Generate empty directories in the project"
-    },
     "options": {
       "type": "object",
       "description": "Various options to override default behaviour",
@@ -98,7 +90,28 @@
         },
         "xcodeVersion": {
           "type": "string",
-          "description": "The version of Xcode. Format: 0910 or 9.1"
+          "description": "The version of Xcode, used for LastUpgradeCheck and LastUpgradeVersion. Format: 0910 or 9.1. Defaults to 16.0"
+        },
+        "projectFormat": {
+          "type": "string",
+          "enum": [
+            "xcode27_0",
+            "xcode26_3",
+            "xcode16_3",
+            "xcode16_0",
+            "xcode15_3",
+            "xcode15_0",
+            "xcode14_0"
+          ],
+          "description": "The version of the Xcode project format. Defaults to xcode16_0, or xcode27_0 when projectFileFormat is xcproj"
+        },
+        "projectFileFormat": {
+          "type": "string",
+          "enum": [
+            "pbxproj",
+            "xcproj"
+          ],
+          "description": "File format inside the .xcodeproj. pbxproj (default) or xcproj (experimental JSON format from Xcode 27.2, requires projectFormat xcode27_0 or newer)"
         },
         "deploymentTarget": {
           "type": "object",
@@ -143,7 +156,12 @@
         "disabledValidations": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "missingConfigs",
+              "missingConfigFiles",
+              "missingTestPlans"
+            ]
           },
           "description": "Validations to disable: missingConfigs, missingConfigFiles, missingTestPlans"
         },
@@ -236,9 +254,15 @@
             "folder",
             "syncedFolder"
           ],
-          "description": "Type for directory sources when not specified: group (default), folder, or syncedFolder (Xcode 16)"
+          "description": "Type for directory sources when not specified: group (default), folder, or syncedFolder (projectFormat xcode16_0 or newer)"
         }
-      }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Keys starting with x- are ignored by XcodeGen, e.g. to hold YAML anchors"
+        }
+      },
+      "additionalProperties": false
     },
     "attributes": {
       "type": "object",
@@ -273,6 +297,10 @@
           "line": {
             "type": "integer",
             "description": "Line number (required for file breakpoints)"
+          },
+          "column": {
+            "type": "integer",
+            "description": "Column number (file breakpoints)"
           },
           "symbol": {
             "type": "string",
@@ -350,6 +378,13 @@
       },
       "description": "The list of targets in the project mapped by name"
     },
+    "aggregateTargets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/AggregateTarget"
+      },
+      "description": "Aggregate targets mapped by name. Used to build a group of targets together"
+    },
     "fileGroups": {
       "type": "array",
       "items": {
@@ -400,6 +435,12 @@
       "description": "Map of project references by name. Reference targets via ProjectName/TargetName"
     }
   },
+  "patternProperties": {
+    "^x-": {
+      "description": "Keys starting with x- are ignored by XcodeGen, e.g. to hold YAML anchors"
+    }
+  },
+  "additionalProperties": false,
   "definitions": {
     "Target": {
       "type": "object",
@@ -408,6 +449,10 @@
         "name": {
           "type": "string",
           "description": "Override target name when using include/templates"
+        },
+        "productName": {
+          "type": "string",
+          "description": "Product name. Defaults to the target name"
         },
         "type": {
           "type": "string",
@@ -473,19 +518,20 @@
             }
           ]
         },
+        "platformPrefix": {
+          "type": "string",
+          "description": "Prefix for target names generated from an array platform. Defaults to empty"
+        },
+        "platformSuffix": {
+          "type": "string",
+          "description": "Suffix for target names generated from an array platform. Defaults to _${platform}"
+        },
         "supportedDestinations": {
-          "description": "Supported platform destinations: iOS, tvOS, macOS, macCatalyst, visionOS, watchOS",
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          ]
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SupportedDestination"
+          },
+          "description": "Supported platform destinations"
         },
         "deploymentTarget": {
           "description": "Deployment target (e.g. 9.2). Object for per-platform values in multi-platform targets",
@@ -535,28 +581,6 @@
             "type": "string"
           },
           "description": ".xcconfig files per config"
-        },
-        "plist": {
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "path": {
-                  "type": "string"
-                },
-                "properties": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "required": [
-                "path"
-              ]
-            }
-          ]
         },
         "info": {
           "description": "Generates Info.plist at path. Auto-generates CFBundleIdentifier, CFBundleName, etc.",
@@ -638,13 +662,6 @@
           },
           "description": "Scripts that run after any other build phases"
         },
-        "preCompileScripts": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/BuildScript"
-          },
-          "description": "Scripts that run before Compile Sources phase"
-        },
         "postCompileScripts": {
           "type": "array",
           "items": {
@@ -666,9 +683,6 @@
         "legacy": {
           "$ref": "#/definitions/LegacyTarget",
           "description": "Opt-in to Xcode External Build System legacy target"
-        },
-        "template": {
-          "type": "string"
         },
         "templates": {
           "type": "array",
@@ -692,7 +706,7 @@
         },
         "requiresObjCLinking": {
           "type": "boolean",
-          "description": "If true, targets linking to this get -ObjC in OTHER_LDFLAGS. Required for static libs with ObjC categories. Default true for library.static"
+          "description": "If true, targets linking to this get -ObjC in OTHER_LDFLAGS. Required for static libs with ObjC categories. Default true for library.static and static frameworks"
         },
         "onlyCopyFilesOnInstall": {
           "type": "boolean",
@@ -704,10 +718,17 @@
         },
         "attributes": {
           "type": "object",
-          "additionalProperties": true
+          "additionalProperties": true,
+          "description": "Target attributes. Merged with generated attributes"
         },
         "settings": {
-          "$ref": "#/definitions/Settings"
+          "$ref": "#/definitions/Settings",
+          "description": "Target specific build settings"
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Keys starting with x- are ignored by XcodeGen, e.g. to hold YAML anchors"
         }
       },
       "additionalProperties": false
@@ -746,6 +767,13 @@
           },
           "description": "Glob patterns to include. Excludes override if both match"
         },
+        "explicitFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only for syncedFolder. Glob patterns of child folders that Xcode treats as folder references"
+        },
         "compilerFlags": {
           "oneOf": [
             {
@@ -780,17 +808,10 @@
           "description": "file=file ref; group=group with files (default); folder=folder ref; syncedFolder=Xcode 16 buildable folder"
         },
         "destinationFilters": {
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          ],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SupportedDestination"
+          },
           "description": "Platform destinations for these files. Default: all"
         },
         "inferDestinationFiltersByPath": {
@@ -869,289 +890,175 @@
       ]
     },
     "Dependency": {
+      "type": "object",
+      "description": "Target dependency. Exactly one of target, framework, carthage, sdk, package, or bundle is required",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Target name, or ProjectName/TargetName for project references"
+        },
+        "framework": {
+          "type": "string",
+          "description": "Path to a framework or library"
+        },
+        "carthage": {
+          "type": "string",
+          "description": "Carthage framework name"
+        },
+        "sdk": {
+          "type": "string",
+          "description": "System framework, library, or .tbd file"
+        },
+        "package": {
+          "type": "string",
+          "description": "Swift package name from packages"
+        },
+        "bundle": {
+          "type": "string",
+          "description": "Bundle to copy into resources"
+        },
+        "product": {
+          "type": "string",
+          "description": "Package product. Defaults to the package name"
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Package products"
+        },
+        "findFrameworks": {
+          "type": "boolean",
+          "description": "Find all frameworks of a Carthage dependency"
+        },
+        "linkType": {
+          "type": "string",
+          "enum": [
+            "dynamic",
+            "static"
+          ],
+          "description": "Carthage link type. Defaults to dynamic"
+        },
+        "root": {
+          "type": "string",
+          "description": "SDK root, such as DEVELOPER_DIR"
+        },
+        "embed": {
+          "type": "boolean",
+          "description": "Whether to embed the dependency"
+        },
+        "codeSign": {
+          "type": "boolean",
+          "description": "Whether to code sign on copy"
+        },
+        "link": {
+          "type": "boolean",
+          "description": "Whether to link the dependency"
+        },
+        "removeHeaders": {
+          "type": "boolean",
+          "description": "Remove headers on copy. Default true"
+        },
+        "implicit": {
+          "type": "boolean",
+          "description": "Framework is an implicit dependency. Default false"
+        },
+        "weak": {
+          "type": "boolean",
+          "description": "Weakly link the dependency. Default false"
+        },
+        "platformFilter": {
+          "type": "string",
+          "enum": [
+            "all",
+            "iOS",
+            "macOS"
+          ],
+          "description": "Deprecated in favor of destinationFilters. Default all"
+        },
+        "destinationFilters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SupportedDestination"
+          },
+          "description": "Destinations this dependency applies to. Default: all"
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "iOS",
+              "macOS",
+              "tvOS",
+              "watchOS",
+              "visionOS"
+            ]
+          },
+          "description": "Only add the dependency to targets of these platforms"
+        },
+        "copy": {
+          "type": "object",
+          "properties": {
+            "destination": {
+              "type": "string",
+              "enum": [
+                "absolutePath",
+                "productsDirectory",
+                "wrapper",
+                "executables",
+                "resources",
+                "javaResources",
+                "frameworks",
+                "sharedFrameworks",
+                "sharedSupport",
+                "plugins"
+              ]
+            },
+            "subpath": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "destination"
+          ]
+        }
+      },
       "oneOf": [
         {
-          "type": "object",
-          "properties": {
-            "target": {
-              "type": "string"
-            },
-            "embed": {
-              "type": "boolean"
-            },
-            "codeSign": {
-              "type": "boolean"
-            },
-            "removeHeaders": {
-              "type": "boolean"
-            },
-            "link": {
-              "type": "boolean"
-            },
-            "weak": {
-              "type": "boolean"
-            },
-            "platformFilter": {
-              "type": "string",
-              "enum": [
-                "iOS",
-                "macOS",
-                "all"
-              ]
-            },
-            "destinationFilters": {
-              "oneOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              ]
-            },
-            "platforms": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "copy": {
-              "type": "object",
-              "properties": {
-                "destination": {
-                  "type": "string",
-                  "enum": [
-                    "absolutePath",
-                    "productsDirectory",
-                    "wrapper",
-                    "executables",
-                    "resources",
-                    "javaResources",
-                    "frameworks",
-                    "sharedFrameworks",
-                    "sharedSupport",
-                    "plugins"
-                  ]
-                },
-                "subpath": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "destination"
-              ]
-            }
-          },
           "required": [
             "target"
-          ],
-          "additionalProperties": false
+          ]
         },
         {
-          "type": "object",
-          "properties": {
-            "package": {
-              "type": "string"
-            },
-            "product": {
-              "type": "string"
-            },
-            "products": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "version": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "package"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "sdk": {
-              "type": "string"
-            },
-            "root": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "sdk"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "carthage": {
-              "type": "string"
-            },
-            "findFrameworks": {
-              "type": "boolean"
-            },
-            "linkType": {
-              "type": "string",
-              "enum": [
-                "dynamic",
-                "static"
-              ]
-            },
-            "platformFilter": {
-              "type": "string",
-              "enum": [
-                "iOS",
-                "macOS",
-                "all"
-              ]
-            },
-            "destinationFilters": {
-              "oneOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              ]
-            }
-          },
-          "required": [
-            "carthage"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "framework": {
-              "type": "string"
-            },
-            "embed": {
-              "type": "boolean"
-            },
-            "codeSign": {
-              "type": "boolean"
-            },
-            "weak": {
-              "type": "boolean"
-            },
-            "implicit": {
-              "type": "boolean"
-            },
-            "platformFilter": {
-              "type": "string",
-              "enum": [
-                "iOS",
-                "macOS",
-                "all"
-              ]
-            },
-            "destinationFilters": {
-              "oneOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              ]
-            },
-            "copy": {
-              "type": "object",
-              "properties": {
-                "destination": {
-                  "type": "string",
-                  "enum": [
-                    "absolutePath",
-                    "productsDirectory",
-                    "wrapper",
-                    "executables",
-                    "resources",
-                    "javaResources",
-                    "frameworks",
-                    "sharedFrameworks",
-                    "sharedSupport",
-                    "plugins"
-                  ]
-                },
-                "subpath": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "destination"
-              ]
-            }
-          },
           "required": [
             "framework"
-          ],
-          "additionalProperties": false
+          ]
         },
         {
-          "type": "object",
-          "properties": {
-            "git": {
-              "type": "string"
-            },
-            "branch": {
-              "type": "string"
-            },
-            "commit": {
-              "type": "string"
-            },
-            "tag": {
-              "type": "string"
-            },
-            "submodules": {
-              "type": "boolean"
-            }
-          },
           "required": [
-            "git"
-          ],
-          "additionalProperties": false
+            "carthage"
+          ]
         },
         {
-          "type": "object",
-          "properties": {
-            "xctest": {
-              "type": "boolean"
-            }
-          },
           "required": [
-            "xctest"
-          ],
-          "additionalProperties": false
+            "sdk"
+          ]
         },
         {
-          "type": "object",
-          "properties": {
-            "bundle": {
-              "type": "string"
-            }
-          },
+          "required": [
+            "package"
+          ]
+        },
+        {
           "required": [
             "bundle"
-          ],
-          "additionalProperties": false
+          ]
         }
-      ]
+      ],
+      "additionalProperties": false
     },
     "BuildScript": {
       "type": "object",
@@ -1248,6 +1155,13 @@
           "type": "string",
           "description": "Script to run on each file"
         },
+        "inputFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Input files"
+        },
         "outputFiles": {
           "type": "array",
           "items": {
@@ -1284,7 +1198,24 @@
           "description": "Generates a scheme per entry using configs with name + debug/release variants"
         },
         "testTargets": {
-          "description": "Test targets to include in scheme (build + test entries)",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/definitions/TestTarget"
+              }
+            ]
+          },
+          "description": "Test targets to include in scheme (build + test entries)"
+        },
+        "gatherCoverageData": {
+          "type": "boolean",
+          "description": "Gather code coverage. Default false"
+        },
+        "coverageTargets": {
           "type": "array",
           "items": {
             "oneOf": [
@@ -1295,18 +1226,8 @@
                 "$ref": "#/definitions/TestableTargetReference"
               }
             ]
-          }
-        },
-        "gatherCoverageData": {
-          "type": "boolean",
-          "description": "Gather code coverage. Default false"
-        },
-        "coverageTargets": {
-          "type": "array",
-          "items": {
-            "type": "string"
           },
-          "description": "Targets to gather coverage for"
+          "description": "Targets to gather code coverage for"
         },
         "disableMainThreadChecker": {
           "type": "boolean",
@@ -1324,6 +1245,15 @@
           "type": "boolean",
           "description": "Build implicit dependencies. Default true"
         },
+        "buildArchitectures": {
+          "type": "string",
+          "enum": [
+            "matchRunDestination",
+            "universal",
+            "useTargetSettings"
+          ],
+          "description": "Override Architectures scheme option. Default matchRunDestination"
+        },
         "language": {
           "type": "string",
           "description": "Application language for run/test"
@@ -1336,14 +1266,19 @@
           "type": "object",
           "additionalProperties": {
             "type": "boolean"
-          }
+          },
+          "description": "Command line arguments mapped to whether they are enabled"
         },
         "environmentVariables": {
           "oneOf": [
             {
               "type": "object",
               "additionalProperties": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "boolean",
+                  "number"
+                ]
               }
             },
             {
@@ -1352,7 +1287,8 @@
                 "$ref": "#/definitions/EnvironmentVariable"
               }
             }
-          ]
+          ],
+          "description": "Environment variables. A map of name to value, or a list of EnvironmentVariable objects"
         },
         "testPlans": {
           "type": "array",
@@ -1374,22 +1310,7 @@
           }
         },
         "management": {
-          "type": "object",
-          "properties": {
-            "shared": {
-              "type": "boolean",
-              "description": "Whether scheme is shared"
-            },
-            "orderHint": {
-              "type": "integer",
-              "description": "Used by Xcode to sort schemes"
-            },
-            "isShown": {
-              "type": "boolean",
-              "description": "Whether scheme is shown in scheme list"
-            }
-          },
-          "description": "Scheme management options"
+          "$ref": "#/definitions/Management"
         },
         "storeKitConfiguration": {
           "type": "string",
@@ -1455,17 +1376,8 @@
         "archive": {
           "$ref": "#/definitions/ArchiveAction"
         },
-        "shared": {
-          "type": "boolean",
-          "description": "Whether scheme is shared"
-        },
-        "orderHint": {
-          "type": "integer",
-          "description": "Used by Xcode to sort schemes"
-        },
-        "isShown": {
-          "type": "boolean",
-          "description": "Whether scheme is shown in scheme list"
+        "management": {
+          "$ref": "#/definitions/Management"
         }
       }
     },
@@ -1491,7 +1403,8 @@
                   "analyze",
                   "analyzing",
                   "archive",
-                  "archiving"
+                  "archiving",
+                  "indexing"
                 ]
               },
               {
@@ -1510,12 +1423,20 @@
                     "analyze",
                     "analyzing",
                     "archive",
-                    "archiving"
+                    "archiving",
+                    "indexing"
                   ]
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "boolean"
                 }
               }
             ]
-          }
+          },
+          "description": "Targets to build mapped to the build types they are enabled for"
         },
         "parallelizeBuild": {
           "type": "boolean",
@@ -1528,6 +1449,15 @@
         "runPostActionsOnFailure": {
           "type": "boolean",
           "description": "Whether to run post scripts even if build fails"
+        },
+        "buildArchitectures": {
+          "type": "string",
+          "enum": [
+            "matchRunDestination",
+            "universal",
+            "useTargetSettings"
+          ],
+          "description": "Override Architectures scheme option. Default matchRunDestination"
         },
         "preActions": {
           "type": "array",
@@ -1555,18 +1485,13 @@
           "type": "string",
           "description": "Script name. Defaults to Run Script"
         },
-        "actionType": {
+        "settingsTarget": {
           "type": "string",
-          "enum": [
-            "shellScriptAction"
-          ]
+          "description": "Build or test target whose settings are available as environment variables"
         },
         "shell": {
-          "type": "string"
-        },
-        "target": {
           "type": "string",
-          "description": "Build/test target whose settings become env vars (settingsTarget)"
+          "description": "Shell used to run the script"
         }
       },
       "required": [
@@ -1587,29 +1512,38 @@
               "description": "Target to launch. Default: first runnable build target"
             },
             "askForAppToLaunch": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Ask which app to launch. Default false"
             },
             "launchAutomaticallySubstyle": {
-              "type": "integer"
+              "type": [
+                "string",
+                "integer"
+              ],
+              "description": "Launch automatically substyle (2 for extensions)"
             },
             "debugEnabled": {
-              "type": "boolean"
-            },
-            "storeKitConfigurationFileReference": {
-              "type": "string"
-            },
-            "locationScenarioReference": {
-              "type": "string"
+              "type": "boolean",
+              "description": "Attach the debugger. Default true"
             },
             "enableGPUFrameCaptureMode": {
-              "type": "integer",
+              "type": "string",
               "enum": [
-                0,
-                1,
-                2
-              ]
+                "autoEnabled",
+                "metal",
+                "openGL",
+                "disabled"
+              ],
+              "description": "GPU Frame Capture. Default autoEnabled"
+            },
+            "enableGPUValidationMode": {
+              "type": "boolean",
+              "description": "Metal API Validation. Default true"
             },
             "enableAddressSanitizer": {
+              "type": "boolean"
+            },
+            "enableASanStackUseAfterReturn": {
               "type": "boolean"
             },
             "enableThreadSanitizer": {
@@ -1618,27 +1552,62 @@
             "enableUBSanitizer": {
               "type": "boolean"
             },
-            "stopOnEveryMainThreadCheckerIssue": {
-              "type": "boolean"
-            },
-            "stopOnEveryUBSanitizerIssue": {
-              "type": "boolean"
-            },
             "disableMainThreadChecker": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Disable Main Thread Checker. Default false"
+            },
+            "stopOnEveryMainThreadCheckerIssue": {
+              "type": "boolean",
+              "description": "Stop at every Main Thread Checker issue. Default false"
+            },
+            "disableThreadPerformanceChecker": {
+              "type": "boolean",
+              "description": "Disable Thread Performance Checker. Default false"
+            },
+            "language": {
+              "type": "string",
+              "description": "Application language"
+            },
+            "region": {
+              "type": "string",
+              "description": "Application region"
+            },
+            "simulateLocation": {
+              "$ref": "#/definitions/SimulateLocation"
+            },
+            "storeKitConfiguration": {
+              "type": "string",
+              "description": "StoreKit configuration file path"
+            },
+            "customLLDBInit": {
+              "type": "string",
+              "description": "Absolute path to a custom .lldbinit file"
+            },
+            "customWorkingDirectory": {
+              "type": "string",
+              "description": "Working directory when launching the executable"
+            },
+            "macroExpansion": {
+              "type": "string",
+              "description": "Target to use for macro expansion"
             },
             "commandLineArguments": {
               "type": "object",
               "additionalProperties": {
                 "type": "boolean"
-              }
+              },
+              "description": "Command line arguments mapped to whether they are enabled"
             },
             "environmentVariables": {
               "oneOf": [
                 {
                   "type": "object",
                   "additionalProperties": {
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "boolean",
+                      "number"
+                    ]
                   }
                 },
                 {
@@ -1647,7 +1616,8 @@
                     "$ref": "#/definitions/EnvironmentVariable"
                   }
                 }
-              ]
+              ],
+              "description": "Environment variables. A map of name to value, or a list of EnvironmentVariable objects"
             }
           }
         }
@@ -1670,62 +1640,106 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/definitions/TestableTargetReference"
+                    "$ref": "#/definitions/TestTarget"
                   }
                 ]
-              }
+              },
+              "description": "Targets to test"
             },
             "gatherCoverageData": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Gather code coverage. Default false"
             },
             "coverageTargets": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/definitions/TestableTargetReference"
+                  }
+                ]
+              },
+              "description": "Targets to gather code coverage for"
             },
-            "parallelizable": {
+            "enableAddressSanitizer": {
               "type": "boolean"
             },
-            "randomExecutionOrder": {
+            "enableASanStackUseAfterReturn": {
               "type": "boolean"
             },
-            "location": {
-              "type": "string"
-            },
-            "skipped": {
+            "enableThreadSanitizer": {
               "type": "boolean"
             },
-            "skippedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+            "enableUBSanitizer": {
+              "type": "boolean"
             },
-            "selectedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+            "disableMainThreadChecker": {
+              "type": "boolean",
+              "description": "Disable Main Thread Checker. Default false"
+            },
+            "language": {
+              "type": "string",
+              "description": "Application language"
+            },
+            "region": {
+              "type": "string",
+              "description": "Application region"
+            },
+            "debugEnabled": {
+              "type": "boolean",
+              "description": "Attach the debugger. Default true"
+            },
+            "customLLDBInit": {
+              "type": "string",
+              "description": "Absolute path to a custom .lldbinit file"
+            },
+            "captureScreenshotsAutomatically": {
+              "type": "boolean",
+              "description": "Capture screenshots automatically during UI tests. Default true"
+            },
+            "deleteScreenshotsWhenEachTestSucceeds": {
+              "type": "boolean",
+              "description": "Delete automatic screenshots of successful UI tests. Default true"
+            },
+            "preferredScreenCaptureFormat": {
+              "type": "string",
+              "enum": [
+                "screenshots",
+                "screenRecording"
+              ],
+              "description": "Screen capture format for UI tests. Default screenRecording"
+            },
+            "macroExpansion": {
+              "type": "string",
+              "description": "Target to use for macro expansion"
             },
             "testPlans": {
               "type": "array",
               "items": {
                 "$ref": "#/definitions/TestPlan"
-              }
+              },
+              "description": "Test plans"
             },
             "commandLineArguments": {
               "type": "object",
               "additionalProperties": {
                 "type": "boolean"
-              }
+              },
+              "description": "Command line arguments mapped to whether they are enabled"
             },
             "environmentVariables": {
               "oneOf": [
                 {
                   "type": "object",
                   "additionalProperties": {
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "boolean",
+                      "number"
+                    ]
                   }
                 },
                 {
@@ -1734,143 +1748,48 @@
                     "$ref": "#/definitions/EnvironmentVariable"
                   }
                 }
-              ]
+              ],
+              "description": "Environment variables. A map of name to value, or a list of EnvironmentVariable objects"
             }
           }
         }
       ]
     },
     "TestableTargetReference": {
+      "type": "object",
+      "description": "Reference to a target in this project, a project reference, or a Swift package",
+      "properties": {
+        "local": {
+          "type": "string",
+          "description": "Local target name"
+        },
+        "project": {
+          "type": "string",
+          "description": "ProjectName/TargetName of a project reference"
+        },
+        "package": {
+          "type": "string",
+          "description": "PackageName/TargetName of a Swift package"
+        }
+      },
       "oneOf": [
         {
-          "type": "object",
-          "properties": {
-            "target": {
-              "type": "string"
-            },
-            "parallelizable": {
-              "type": "boolean"
-            },
-            "randomExecutionOrder": {
-              "type": "boolean"
-            },
-            "skipped": {
-              "type": "boolean"
-            },
-            "skippedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "selectedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "target"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "package": {
-              "type": "string"
-            },
-            "parallelizable": {
-              "type": "boolean"
-            },
-            "randomExecutionOrder": {
-              "type": "boolean"
-            },
-            "skipped": {
-              "type": "boolean"
-            },
-            "skippedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "selectedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "package"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "local": {
-              "type": "string"
-            },
-            "parallelizable": {
-              "type": "boolean"
-            },
-            "randomExecutionOrder": {
-              "type": "boolean"
-            },
-            "skipped": {
-              "type": "boolean"
-            },
-            "skippedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "selectedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
           "required": [
             "local"
           ]
         },
         {
-          "type": "object",
-          "properties": {
-            "project": {
-              "type": "string"
-            },
-            "parallelizable": {
-              "type": "boolean"
-            },
-            "randomExecutionOrder": {
-              "type": "boolean"
-            },
-            "skipped": {
-              "type": "boolean"
-            },
-            "skippedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "selectedTests": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
           "required": [
             "project"
           ]
+        },
+        {
+          "required": [
+            "package"
+          ]
         }
-      ]
+      ],
+      "additionalProperties": false
     },
     "TestPlan": {
       "type": "object",
@@ -1898,25 +1817,27 @@
         {
           "type": "object",
           "properties": {
-            "executable": {
-              "type": "string",
-              "description": "Target to profile"
-            },
             "askForAppToLaunch": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Ask which app to launch. Default false"
             },
             "commandLineArguments": {
               "type": "object",
               "additionalProperties": {
                 "type": "boolean"
-              }
+              },
+              "description": "Command line arguments mapped to whether they are enabled"
             },
             "environmentVariables": {
               "oneOf": [
                 {
                   "type": "object",
                   "additionalProperties": {
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "boolean",
+                      "number"
+                    ]
                   }
                 },
                 {
@@ -1925,7 +1846,8 @@
                     "$ref": "#/definitions/EnvironmentVariable"
                   }
                 }
-              ]
+              ],
+              "description": "Environment variables. A map of name to value, or a list of EnvironmentVariable objects"
             }
           }
         }
@@ -1990,7 +1912,11 @@
           "description": "Variable name"
         },
         "value": {
-          "type": "string",
+          "type": [
+            "string",
+            "boolean",
+            "number"
+          ],
           "description": "Variable value"
         },
         "isEnabled": {
@@ -2161,6 +2087,13 @@
             ]
           },
           "description": "Base build settings applied to all configurations"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Setting groups to include and merge"
         }
       },
       "additionalProperties": {
@@ -2183,6 +2116,208 @@
         ]
       },
       "description": "Build settings that can include base settings and per-configuration settings"
+    },
+    "SupportedDestination": {
+      "type": "string",
+      "enum": [
+        "iOS",
+        "tvOS",
+        "macOS",
+        "macCatalyst",
+        "watchOS",
+        "visionOS"
+      ]
+    },
+    "Management": {
+      "type": "object",
+      "description": "Scheme management options",
+      "properties": {
+        "shared": {
+          "type": "boolean",
+          "description": "Whether the scheme is shared. Default true"
+        },
+        "orderHint": {
+          "type": "integer",
+          "description": "Used by Xcode to sort schemes"
+        },
+        "isShown": {
+          "type": "boolean",
+          "description": "Whether the scheme is shown in the scheme list"
+        }
+      }
+    },
+    "SimulateLocation": {
+      "type": "object",
+      "properties": {
+        "allow": {
+          "type": "boolean",
+          "description": "Enable location simulation"
+        },
+        "defaultLocation": {
+          "type": "string",
+          "description": "Default location: a city name or a .gpx file path"
+        }
+      },
+      "required": [
+        "allow"
+      ]
+    },
+    "TestTarget": {
+      "type": "object",
+      "description": "Test target with options. Identify it with one of name, target, local, project, or package",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Target name, or ProjectName/TargetName"
+        },
+        "target": {
+          "type": "string",
+          "description": "Target name, or ProjectName/TargetName"
+        },
+        "local": {
+          "type": "string",
+          "description": "Local target name"
+        },
+        "project": {
+          "type": "string",
+          "description": "ProjectName/TargetName of a project reference"
+        },
+        "package": {
+          "type": "string",
+          "description": "PackageName/TargetName of a Swift package"
+        },
+        "parallelizable": {
+          "type": "boolean",
+          "description": "Run tests in parallel. Default false"
+        },
+        "randomExecutionOrder": {
+          "type": "boolean",
+          "description": "Run tests in random order. Default false"
+        },
+        "location": {
+          "type": "string",
+          "description": "Simulated location for the tests"
+        },
+        "skipped": {
+          "type": "boolean",
+          "description": "Skip this test target. Default false"
+        },
+        "skippedTests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tests to skip"
+        },
+        "selectedTests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only run these tests"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "name"
+          ]
+        },
+        {
+          "required": [
+            "target"
+          ]
+        },
+        {
+          "required": [
+            "local"
+          ]
+        },
+        {
+          "required": [
+            "project"
+          ]
+        },
+        {
+          "required": [
+            "package"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "AggregateTarget": {
+      "type": "object",
+      "description": "Aggregate target that builds a group of targets",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Override the target name"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Targets this aggregate target depends on"
+        },
+        "settings": {
+          "$ref": "#/definitions/Settings"
+        },
+        "configFiles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": ".xcconfig files per config"
+        },
+        "buildScripts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BuildScript"
+          },
+          "description": "Build scripts to run"
+        },
+        "buildToolPlugins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "plugin": {
+                "type": "string",
+                "description": "Plugin name"
+              },
+              "package": {
+                "type": "string",
+                "description": "Package containing the plugin"
+              }
+            },
+            "required": [
+              "plugin"
+            ]
+          },
+          "description": "Build tool plugins that run automatically during the build"
+        },
+        "scheme": {
+          "$ref": "#/definitions/TargetScheme"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Target template names to merge with. ${target_name} replaced in templates"
+        },
+        "templateAttributes": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Attributes for ${attributeName} replacement in templates"
+        }
+      }
     }
   }
 }
