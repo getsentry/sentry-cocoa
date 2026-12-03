@@ -69,7 +69,7 @@ The [Release workflow](../.github/workflows/release.yml) runs macOS packaging as
 
 To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Apps do not need `-ObjC` to retain SDK categories.
 
-The [Objective-C static consumer](../TestApps/SPM-ObjC-Static) uses the `Sentry` package product. CI swaps the Xcode-built and SwiftPM-built release zips under that product and checks that Sentry is linked into the executable and its `NSData` category is available.
+The [Objective-C static consumer](../TestApps/SPM-ObjC-Static) uses the `Sentry-Static` product of the [binary distribution package](../distribution/apple-binaries/Package.swift). CI swaps the Xcode-built and SwiftPM-built release zips under that product and checks that Sentry is linked into the executable and its `NSData` category is available.
 
 ```bash
 swift run --build-system xcode --package-path TestApps/SPM-ObjC-Static SPM-ObjC-Static
