@@ -1,3 +1,5 @@
+internal import _SentryPrivate
+
 enum SentryDictionaryDecoder {
     // MARK: - Bool
 
@@ -31,6 +33,21 @@ enum SentryDictionaryDecoder {
             return nil
         }
         return value as? [String: Any]
+    }
+
+    // MARK: - Callbacks
+
+    /// Native blocks must match the callback signature for the given key.
+    static func callback<Value: AnyObject, Context: AnyObject>(
+        _ dictionary: [String: Any], _ key: String
+    ) -> ((Value, Context) -> Value?)? {
+        let value = dictionary[key]
+        if let callback = value as? ((Value, Context) -> Value?) {
+            return callback
+        }
+        // A native block read from NSDictionary can't be cast to a Swift closure.
+        guard let block = SentryDictionary.objectPairBlock(from: value) else { return nil }
+        return { value, context in block(value, context) as? Value }
     }
 
     // MARK: - Array
