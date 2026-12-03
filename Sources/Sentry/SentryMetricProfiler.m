@@ -196,13 +196,6 @@ serializeContinuousProfileMetrics(NSDictionary *state)
     return dict;
 }
 
-- (NSDictionary<NSString *, NSArray<SentryMetricReading *> *> *)copyMetricProfilerData
-{
-    @synchronized(self) {
-        return [self copyMetricProfilerDataNotThreadSafe];
-    }
-}
-
 - (NSDictionary<NSString *, NSArray<SentryMetricReading *> *> *)copyMetricProfilerDataNotThreadSafe
 {
     NSMutableDictionary *copy = [NSMutableDictionary dictionary];

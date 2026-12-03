@@ -62,11 +62,6 @@ SENTRY_NO_INIT
     serializeTraceProfileMetricsBetween:(uint64_t)startSystemTime
                                     and:(uint64_t)endSystemTime;
 
-/**
- * Copy the data structures in a thread safe way so they can be used later to serialize into a
- * payload for transmission.
- */
-- (NSDictionary *)copyMetricProfilerData;
 /** Readings recorded after the snapshot remain available for the next chunk. */
 - (NSDictionary *)copyAndClearMetricProfilerData;
 
