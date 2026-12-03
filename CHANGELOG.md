@@ -107,6 +107,7 @@
 - Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9814)
 - Keep no-op span `origin` and `data` populated so reading them through `Span` cannot crash (#9694)
 - The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9891)
+- Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
 
 ## 9.36.0
 

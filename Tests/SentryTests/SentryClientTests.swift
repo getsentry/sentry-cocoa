@@ -646,6 +646,30 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(sentAttachments.first, added)
     }
 
+    func testAttachmentProcessors_ConcurrentlyAddedAndRemoved_WhileProcessing() {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let event = Event()
+        let processors = (0..<100).map { _ in TestAttachmentProcessor { atts, _ in atts } }
+        processors.forEach { sut.addAttachmentProcessor($0) }
+
+        // -- Act --
+        // Mutating the processors while another thread iterates over them used to raise
+        // NSGenericException (collection was mutated while being enumerated).
+        DispatchQueue.concurrentPerform(iterations: 1_000) { i in
+            if i.isMultiple(of: 2) {
+                let processor = TestAttachmentProcessor { atts, _ in atts }
+                sut.addAttachmentProcessor(processor)
+                sut.removeAttachmentProcessor(processor)
+            } else {
+                _ = sut.processAttachments(forEvent: event, attachments: [])
+            }
+        }
+
+        // -- Assert --
+        XCTAssertEqual(sut.attachmentProcessors.count, processors.count)
+    }
+
     func testCaptureEventWithDsnSetAfterwards() {
         let event = Event()
 
