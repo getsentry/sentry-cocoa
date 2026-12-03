@@ -34,7 +34,7 @@ struct SentryAppHangObservation {
 
         let duration = SentryDuration.seconds(delay.duration)
         let samplingEligible = previous?.samplingEligible == true || (delay.isOngoing && duration >= profilingThreshold)
-        let reportingEligible = duration >= reportingThreshold
+        let reportingEligible = previous?.reportingEligible == true || duration >= reportingThreshold
         let episode = SentryAppHangEpisode(
             duration: duration,
             samplingEligible: samplingEligible,
