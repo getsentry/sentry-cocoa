@@ -189,11 +189,11 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         XCTAssertTrue(options.enableMemoryIntrospection)
     }
 
-    func testInitWithDictionary_whenBeforeSendHangIsNativeBlock_shouldSetCallback() throws {
+    func testInitWithDictionary_whenBeforeSendHangIsSwiftClosure_shouldSetCallback() throws {
         // -- Arrange --
         let event = Event(level: .error)
         let hint = Hint()
-        let callback: @convention(block) (Event, Hint) -> Event? = { passedEvent, passedHint in
+        let callback: (Event, Hint) -> Event? = { passedEvent, passedHint in
             XCTAssertIdentical(passedEvent, event)
             XCTAssertIdentical(passedHint, hint)
             return nil
@@ -205,6 +205,16 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         // -- Assert --
         let configured = try XCTUnwrap(options.experimental.hangs.beforeSendHang)
         XCTAssertNil(configured(event, hint))
+    }
+
+    func testInitWithDictionary_whenBeforeSendHangIsNotCallable_shouldIgnoreIt() throws {
+        for value in ["not a callback", NSNull()] as [Any] {
+            // -- Act --
+            let options = try Options(dictionary: ["dsn": NSNull(), "beforeSendHang": value])
+
+            // -- Assert --
+            XCTAssertNil(options.experimental.hangs.beforeSendHang)
+        }
     }
 
     func testInitWithDictionary_whenBeforeSendTransactionIsBlock_shouldSetCallback() throws {
