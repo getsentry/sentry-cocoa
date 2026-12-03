@@ -22,7 +22,7 @@ let package = Package(
         ]),
         .executableTarget(name: "cli-with-spm", dependencies: [
             .product(name: "GRPC", package: "grpc-swift"),
-            .product(name: "SentrySPM", package: "sentry-cocoa")
+            .product(name: "Sentry", package: "sentry-cocoa")
         ])
     ],
 )
