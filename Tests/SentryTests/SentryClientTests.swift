@@ -646,6 +646,30 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(sentAttachments.first, added)
     }
 
+    func testAttachmentProcessors_ConcurrentlyAddedAndRemoved_WhileProcessing() {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let event = Event()
+        let processors = (0..<100).map { _ in TestAttachmentProcessor { atts, _ in atts } }
+        processors.forEach { sut.addAttachmentProcessor($0) }
+
+        // -- Act --
+        // Mutating the processors while another thread iterates over them used to raise
+        // NSGenericException (collection was mutated while being enumerated).
+        DispatchQueue.concurrentPerform(iterations: 1_000) { i in
+            if i.isMultiple(of: 2) {
+                let processor = TestAttachmentProcessor { atts, _ in atts }
+                sut.addAttachmentProcessor(processor)
+                sut.removeAttachmentProcessor(processor)
+            } else {
+                _ = sut.processAttachments(forEvent: event, attachments: [])
+            }
+        }
+
+        // -- Assert --
+        XCTAssertEqual(sut.attachmentProcessors.count, processors.count)
+    }
+
     func testCaptureEventWithDsnSetAfterwards() {
         let event = Event()
 
@@ -920,7 +944,7 @@ final class SentryClientTests: XCTestCase {
         scope.addBreadcrumb(TestData.crumb)
         scope.setExtra(value: "extra", key: "key")
         scope.setLevel(.fatal)
-        scope.span = SentryTracer(transactionContext: TransactionContext(name: "", operation: ""), hub: nil)
+        scope.span = sentrySpan(from: SentryTracer(transactionContext: TransactionContext(name: "", operation: ""), hub: nil))
         let event = Event(level: .warning)
         event.message = fixture.message
         event.context = ["app": ["app_version": "1.0.0"], "device": ["model": "iPhone17,1"]]
@@ -1728,7 +1752,7 @@ final class SentryClientTests: XCTestCase {
     func testCaptureFatalEventWithSession_ScopeWithSpan_NotAppliedToFatalEvent() throws {
         // Arrange
         let scope = fixture.scope
-        scope.span = SentryTracer(transactionContext: TransactionContext(name: "", operation: ""), hub: nil)
+        scope.span = sentrySpan(from: SentryTracer(transactionContext: TransactionContext(name: "", operation: ""), hub: nil))
         let event = fixture.eventWithCrash
 
         // Act
@@ -2005,7 +2029,7 @@ final class SentryClientTests: XCTestCase {
         let tracer = SentryTracer(transactionContext: TransactionContext(name: "Tap", operation: "ui.action.click"), hub: nil)
         tracer.finish()
         let transaction = Transaction(trace: tracer, children: [])
-        scope.span = tracer
+        scope.span = sentrySpan(from: tracer)
         scope.span = nil
         var callbackCalled = false
         let sut = fixture.getSut(configureOptions: { options in
@@ -3698,7 +3722,7 @@ final class SentryClientTests: XCTestCase {
         let event = Event(level: SentryLevel.warning)
         event.message = fixture.message
         let scope = Scope()
-        scope.span = fixture.trace
+        scope.span = sentrySpan(from: fixture.trace)
 
         let client = fixture.getSut()
         client.capture(event: event, scope: scope)
@@ -4195,9 +4219,9 @@ extension SentryClientTests {
 
     private func getSpan(operation: String, tracer: SentryTracer) -> Span {
 #if os(iOS) || os(tvOS) || os(visionOS)
-        return SentrySpanInternal(tracer: tracer, context: SpanContext(operation: operation), framesTracker: nil)
+        return sentrySpan(from: SentrySpanInternal(tracer: tracer, context: SpanContext(operation: operation), framesTracker: nil))
 #else
-        return  SentrySpanInternal(tracer: tracer, context: SpanContext(operation: operation))
+        return sentrySpan(from: SentrySpanInternal(tracer: tracer, context: SpanContext(operation: operation)))
         #endif
     }
 

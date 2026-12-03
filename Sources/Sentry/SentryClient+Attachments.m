@@ -47,12 +47,16 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)addAttachmentProcessor:(id<SentryClientAttachmentProcessor>)attachmentProcessor
 {
-    [self.attachmentProcessors addObject:attachmentProcessor];
+    @synchronized(self.attachmentProcessors) {
+        [self.attachmentProcessors addObject:attachmentProcessor];
+    }
 }
 
 - (void)removeAttachmentProcessor:(id<SentryClientAttachmentProcessor>)attachmentProcessor
 {
-    [self.attachmentProcessors removeObject:attachmentProcessor];
+    @synchronized(self.attachmentProcessors) {
+        [self.attachmentProcessors removeObject:attachmentProcessor];
+    }
 }
 
 - (NSArray<SentryAttachment *> *)
@@ -60,13 +64,22 @@ NS_ASSUME_NONNULL_BEGIN
                    attachments:(NSArray<SentryAttachment *> *)attachments
 {
     SentryEvent *event = untypedEvent;
-    if (self.attachmentProcessors.count == 0) {
+
+    // Integrations add and remove processors on SDK start and close, which can run concurrently
+    // with capturing an event on any thread. Enumerate a copy taken under the lock, so a mutation
+    // can't raise an exception, and so processors don't run while the lock is held.
+    NSArray<id<SentryClientAttachmentProcessor>> *attachmentProcessors;
+    @synchronized(self.attachmentProcessors) {
+        attachmentProcessors = [self.attachmentProcessors copy];
+    }
+
+    if (attachmentProcessors.count == 0) {
         return attachments;
     }
 
     NSArray<SentryAttachment *> *processedAttachments = attachments;
 
-    for (id<SentryClientAttachmentProcessor> attachmentProcessor in self.attachmentProcessors) {
+    for (id<SentryClientAttachmentProcessor> attachmentProcessor in attachmentProcessors) {
         // Keep chaining the processed attachments so each processor works on the output of the
         // previous one. This is necessary so each processor can add and remove attachments.
         //

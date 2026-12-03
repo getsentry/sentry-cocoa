@@ -156,9 +156,9 @@ NS_ASSUME_NONNULL_BEGIN
 {
 }
 
-- (nullable NSDictionary<NSString *, id> *)data
+- (NSDictionary<NSString *, id> *)data
 {
-    return nil;
+    return @{ };
 }
 
 - (void)setTagValue:(NSString *)value forKey:(NSString *)key
