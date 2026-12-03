@@ -20,7 +20,7 @@ SDK tests use `Debug`, or `DebugV10` for V10 Xcode project builds. SwiftPM tests
 
 ## SwiftPM Test Targets
 
-SwiftPM test targets are separate from published SDK products. The shared `SentrySPM` scheme uses the `SentrySPM_Base_v10` test plan by default. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests) for local and CI commands and [compiler settings and project parity](TEST.md#compiler-settings-and-project-parity).
+SwiftPM test targets are separate from published SDK products. The shared `SentrySPM` scheme uses the `SentrySPM_Base` test plan by default. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests) for local and CI commands and [compiler settings and project parity](TEST.md#compiler-settings-and-project-parity).
 
 ## UIKit Linking Control
 
