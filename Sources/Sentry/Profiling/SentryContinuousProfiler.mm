@@ -4,6 +4,7 @@
 
 #    import "SentryInternalDefines.h"
 #    import "SentryMetricProfiler.h"
+#    import "SentryMetricSerialization.h"
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerSDKAdapter.h"
 #    import "SentryProfilerState.h"

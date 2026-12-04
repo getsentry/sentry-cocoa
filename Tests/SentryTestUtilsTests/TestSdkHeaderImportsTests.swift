@@ -89,9 +89,12 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         }
     }
 
-    func testMetricProfilerHeader_whenImported_shouldSerializeEmptyMetrics() {
+    func testMetricProfilerHeader_whenImported_shouldSerializeEmptyTraceMetrics() {
+        // -- Arrange --
+        let profiler = SentryMetricProfiler(mode: .trace)
+
         // -- Act & Assert --
-        XCTAssertTrue(serializeContinuousProfileMetrics([:]).isEmpty)
+        XCTAssertEqual(profiler.serializeTraceProfileMetricsBetween(0, and: 0).count, 0)
     }
     #endif
 
