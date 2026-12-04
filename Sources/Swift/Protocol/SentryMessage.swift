@@ -5,18 +5,18 @@ import Foundation
 ///
 /// See [the message payload documentation](https://develop.sentry.dev/sdk/event-payloads/message/).
 @objc(SentryMessage)
-open class SentryMessage: NSObject {
+public class SentryMessage: NSObject {
 
     /// The fully formatted message. If missing, Sentry will try to interpolate the message. It
     /// must not exceed 8192 characters. Longer messages will be truncated.
-    @objc open private(set) var formatted: String
+    @objc public private(set) var formatted: String
 
     /// The raw message string (uninterpolated). It must not exceed 8192 characters. Longer
     /// messages will be truncated.
-    @objc open var message: String?
+    @objc public var message: String?
 
     /// A list of formatting parameters for the raw message.
-    @objc open var params: [String]?
+    @objc public var params: [String]?
 
     // Do not declare `init()`. `SentryMessage` used `SENTRY_NO_INIT`.
     // Leaving `init()` undeclared makes the generated header mark both `-init`
