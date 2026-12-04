@@ -41,7 +41,8 @@ The SDK packages most feature areas in "integrations" that implement the `SwiftI
 
 - **SentrySessionReplayIntegration**: Session recording and replay (iOS 16+)
 - **SentryCrashIntegration**: Crash detection and reporting
-- **SentryANRTrackingIntegration**: Application Not Responding detection
+- **SentryHangTrackingV3Integration**: Active run-loop hang observation (v9 opt-in, built into v10)
+- **SentryANRTrackingIntegration**: Legacy application hang detection in v9 when V3 is not selected
 - **SentryAutoBreadcrumbTrackingIntegration**: Automatic breadcrumb collection
 - **SentryAutoSessionTrackingIntegration**: Session tracking and release health
 - **SentryCoreDataTrackingIntegration**: Core Data performance monitoring

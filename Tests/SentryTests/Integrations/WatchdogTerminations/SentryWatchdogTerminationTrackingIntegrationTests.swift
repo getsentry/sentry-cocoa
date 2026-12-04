@@ -352,6 +352,44 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
     }
 
     #if !SDK_V10
+    @available(*, deprecated, message: "Testing deprecated watchdog terminations V2 option")
+    func testInit_whenAppHangsV3Selected_shouldNotStartLegacyHangTracking() throws {
+        for watchdogV2 in [false, true] {
+            // -- Arrange --
+            let delayTracker = MockRunLoopDelayTracker()
+            let dependencies = MockDependenciesWithControllableDelayTracker(delayTracker: delayTracker)
+            let options = fixture.options
+            options.experimental.hangs.enableV3 = true
+            options.experimental.enableWatchdogTerminationsV2 = watchdogV2
+
+            // -- Act --
+            let integration = try XCTUnwrap(SentryWatchdogTerminationTrackingIntegration(with: options, dependencies: dependencies))
+            defer { integration.uninstall() }
+            delayTracker.simulateDelay(duration: 3, ongoing: true)
+
+            // -- Assert --
+            XCTAssertEqual(dependencies.anrTrackerRequests.count, 0)
+            XCTAssertFalse(try XCTUnwrap(fixture.fileManager.readAppState()).isANROngoing)
+        }
+    }
+
+    func testV3Observation_whenHangReachesReportingThreshold_shouldNotSetLegacyANRFlag() throws {
+        // -- Arrange --
+        let delayTracker = MockRunLoopDelayTracker()
+        let dependencies = MockDependenciesWithControllableDelayTracker(delayTracker: delayTracker)
+        let options = fixture.options
+        options.experimental.hangs.enableV3 = true
+        let v3 = try XCTUnwrap(SentryHangTrackingV3Integration(with: options, dependencies: dependencies))
+        defer { v3.uninstall() }
+        dependencies.notificationCenterWrapper.post(Notification(name: UIApplication.didBecomeActiveNotification))
+
+        // -- Act --
+        delayTracker.simulateDelay(duration: 1, ongoing: true)
+
+        // -- Assert --
+        XCTAssertFalse(try XCTUnwrap(fixture.fileManager.readAppState()).isANROngoing)
+    }
+
     func testANRDetected_UpdatesAppStateToTrue() throws {
         // -- Arrange --
         fixture.sysctl.internalIsBeingTraced = false
@@ -630,14 +668,19 @@ private class MockRunLoopDelayTracker: SentryRunLoopDelayTracker {
 
 /// Mock dependencies that use a controllable MockRunLoopDelayTracker wrapped in a real
 /// SentryDefaultAppHangTracker, so per-observer threshold logic is exercised.
-typealias ControllableDelayTrackerMockDependenciesProtocol = ANRTrackerBuilder & ProcessInfoProvider & AppHangTrackerProvider & AppStateManagerProvider & WatchdogTerminationTrackerBuilder & ExtensionDetectorProvider & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
+typealias ControllableDelayTrackerMockDependenciesProtocol = SentryHangTrackingV3IntegrationDependencies & AppStateManagerProvider & ANRTrackerBuilder & ProcessInfoProvider & WatchdogTerminationTrackerBuilder & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
 private class MockDependenciesWithControllableDelayTracker: ControllableDelayTrackerMockDependenciesProtocol {
 
-#if !SDK_V10
+    let notificationCenterWrapper: SentryNSNotificationCenterWrapper = NotificationCenter()
+    let dispatchQueueWrapper: SentryDispatchQueueWrapper = TestSentryDispatchQueueWrapper()
+    func application() -> SentryApplication? { nil }
+
+    let anrTrackerRequests = Invocations<TimeInterval>()
+
     func getANRTracker(_ interval: TimeInterval) -> SentryANRTracker {
-        SentryDependencyContainer.sharedInstance().getANRTracker(interval)
+        anrTrackerRequests.record(interval)
+        return SentryDependencyContainer.sharedInstance().getANRTracker(interval)
     }
-#endif
 
     let appHangTracker: SentryAppHangTracker
 

@@ -114,6 +114,7 @@ struct AnyIntegration {
         #if !SDK_V10
         integrations.append(.init(SentryHangTrackerIntegrationObjC.self))
         #endif
+        integrations.append(.init(SentryHangTrackingV3Integration<SentryDependencyContainer>.self))
 
         integrations.append(contentsOf: [
             .init(SentryAutoBreadcrumbTrackingIntegration.self),

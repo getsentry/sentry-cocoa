@@ -1,4 +1,5 @@
 typealias SentryAppHangTrackerHandler = (_ hang: SentryAppHang) -> Void
+typealias SentryAppHangEpisodeHandler = (_ episode: SentryAppHangEpisode) -> Void
 typealias SentryAppHangTrackerObserverToken = UUID
 
 // In test/debug builds we use a protocol so that the tracker can be replaced with a mock.
@@ -6,6 +7,7 @@ typealias SentryAppHangTrackerObserverToken = UUID
 #if DEBUG // Test support.
 protocol SentryAppHangTracker {
     func addObserver(threshold: TimeInterval, handler: @escaping SentryAppHangTrackerHandler) -> SentryAppHangTrackerObserverToken
+    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken
     func removeObserver(token: SentryAppHangTrackerObserverToken)
 }
 
@@ -14,27 +16,59 @@ extension SentryDefaultAppHangTracker: SentryAppHangTracker { }
 typealias SentryAppHangTracker = SentryDefaultAppHangTracker
 #endif
 
-/// Debounces raw runloop delays into hang events with per-observer thresholds.
-///
-/// Wraps a `SentryRunLoopDelayTracker` (which polls at ~25ms) and notifies each observer
-/// only when the accumulated delay exceeds that observer's configured threshold.
-/// Each observer receives at most one `.started` notification per hang,
-/// followed by one `.ended` when the hang resolves.
+/// Debounces raw run-loop delays into hang notifications with per-observer thresholds.
 final class SentryDefaultAppHangTracker {
     // MARK: - Types
 
-    private struct ObserverEntry {
-        let threshold: TimeInterval
-        let handler: SentryAppHangTrackerHandler
-        var hasBeenNotified: Bool = false
+    private enum ObserverEntry {
+        case hang(threshold: TimeInterval, handler: SentryAppHangTrackerHandler, hasBeenNotified: Bool)
+        case episode(SentryAppHangObservation, EpisodeDelivery)
+    }
+
+    private final class EpisodeDelivery {
+        private let handler: SentryAppHangEpisodeHandler
+        // nil means no caller owns delivery. An empty array means a caller owns it but has no backlog.
+        private let pending = SentryMutex<[SentryAppHangEpisode]?>(nil)
+
+        init(_ handler: @escaping SentryAppHangEpisodeHandler) {
+            self.handler = handler
+        }
+
+        // Enqueue while committing the observation transition. Call the returned work outside the tracker lock.
+        func enqueue(_ episode: SentryAppHangEpisode) -> (() -> Void)? {
+            pending.withLock { pending in
+                if pending != nil {
+                    pending?.append(episode)
+                    return nil
+                }
+                pending = []
+                return { [self] in
+                    handler(episode)
+                    while let batch = self.pending.withLock({ pending -> [SentryAppHangEpisode]? in
+                        guard let batch = pending, !batch.isEmpty else {
+                            pending = nil
+                            return nil
+                        }
+                        pending = []
+                        return batch
+                    }) {
+                        batch.forEach(handler)
+                    }
+                }
+            }
+        }
+    }
+
+    private struct Observers {
+        var generation = UUID()
+        var entries: [SentryAppHangTrackerObserverToken: ObserverEntry] = [:]
     }
 
     // MARK: - State
 
     private let runLoopDelayTracker: SentryRunLoopDelayTracker
     private var runLoopDelayTrackerObserverToken: SentryRunLoopDelayTrackerObserverToken?
-
-    private let observers = SentryMutex<[UUID: ObserverEntry]>([:])
+    private let observers = SentryMutex(Observers())
 
     // MARK: - Implementation
 
@@ -51,10 +85,20 @@ final class SentryDefaultAppHangTracker {
     /// - Parameter handler: Called on a **background queue** with hang information.
     /// - Precondition: Must be called on main queue.
     func addObserver(threshold: TimeInterval, handler: @escaping SentryAppHangTrackerHandler) -> SentryAppHangTrackerObserverToken {
+        addObserver(.hang(threshold: threshold, handler: handler, hasBeenNotified: false))
+    }
+
+    /// Observes profiling and reporting eligibility changes and recovery on the polling queue.
+    /// Removal interrupts an ongoing episode. If a callback is pending, it delivers the interruption next.
+    /// - Precondition: Must be called on main queue.
+    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken {
+        let observation = SentryAppHangObservation(profilingThreshold: profilingThreshold, reportingThreshold: reportingThreshold)
+        return addObserver(.episode(observation, EpisodeDelivery(handler)))
+    }
+
+    private func addObserver(_ entry: ObserverEntry) -> SentryAppHangTrackerObserverToken {
         let token = SentryAppHangTrackerObserverToken()
-        observers.withLock {
-            $0[token] = ObserverEntry(threshold: threshold, handler: handler)
-        }
+        observers.withLock { $0.entries[token] = entry }
         startIfNecessary()
         return token
     }
@@ -63,22 +107,37 @@ final class SentryDefaultAppHangTracker {
     ///
     /// - Precondition: Must be called on main queue
     func removeObserver(token: SentryAppHangTrackerObserverToken) {
+        typealias Interruption = (episode: SentryAppHangEpisode, deliver: (() -> Void)?)
         // Prevent the removed handler from being deallocated inside `withLock`. Its deinit chain could re-enter the lock and deadlock.
-        // Returning the reference to the removed handler from `withLock` ensures that it is deallocated outside the critical section.
-        let (_, isEmpty) = observers.withLock {
-            ($0.removeValue(forKey: token), $0.isEmpty)
+        let (removed, isEmpty, interruption) = observers.withLock { observers -> (ObserverEntry?, Bool, Interruption?) in
+            let removed = observers.entries.removeValue(forKey: token)
+            let isEmpty = observers.entries.isEmpty
+            if isEmpty {
+                observers.generation = UUID()
+            }
+            guard case .episode(var observation, let delivery)? = removed, let episode = observation.interrupt() else {
+                return (removed, isEmpty, nil)
+            }
+            return (removed, isEmpty, (episode, delivery.enqueue(episode)))
         }
 
         if isEmpty {
             stopIfRunning()
+        }
+        if let interruption {
+            SentrySDKLog.debug("Removing V3 app hang observer interrupted an ongoing \(interruption.episode.duration.timeInterval)s episode")
+            interruption.deliver?()
+        } else if case .episode? = removed {
+            SentrySDKLog.debug("Removed V3 app hang observer with no eligible episode to interrupt")
         }
     }
 
     /// - Precondition: Must be called on main queue
     private func startIfNecessary() {
         guard runLoopDelayTrackerObserverToken == nil else { return }
+        let generation = observers.withLock { $0.generation }
         runLoopDelayTrackerObserverToken = runLoopDelayTracker.addObserver { [weak self] delay in
-            self?.processDelay(delay: delay)
+            self?.processDelay(delay: delay, generation: generation)
         }
     }
 
@@ -89,26 +148,30 @@ final class SentryDefaultAppHangTracker {
         runLoopDelayTrackerObserverToken = nil
     }
 
-    private func processDelay(delay: SentryRunLoopDelay) {
+    private func processDelay(delay: SentryRunLoopDelay, generation: UUID) {
         // Collect notifications under the lock but invoke handlers outside the critical section
         // to avoid deadlocks if a handler calls addObserver/removeObserver.
-        let notifications: [(SentryAppHangTrackerHandler, SentryAppHang)] = observers.withLock { entries in
-            var result: [(SentryAppHangTrackerHandler, SentryAppHang)] = []
-            for (token, entry) in entries {
-                if delay.isOngoing {
-                    if delay.duration > entry.threshold && !entry.hasBeenNotified {
-                        entries[token]?.hasBeenNotified = true
-                        result.append((entry.handler, .init(duration: delay.duration, state: .started)))
+        let notifications: [() -> Void] = observers.withLock { observers in
+            guard observers.generation == generation else { return [] }
+            var notifications: [() -> Void] = []
+            for (token, entry) in observers.entries {
+                switch entry {
+                case .hang(let threshold, let handler, let hasBeenNotified):
+                    let isHang = delay.isOngoing && (hasBeenNotified || delay.duration > threshold)
+                    guard isHang != hasBeenNotified else { continue }
+                    observers.entries[token] = .hang(threshold: threshold, handler: handler, hasBeenNotified: isHang)
+                    let hang = SentryAppHang(duration: delay.duration, state: isHang ? .started : .ended)
+                    notifications.append { handler(hang) }
+                case .episode(var observation, let delivery):
+                    let episode = observation.observe(delay)
+                    observers.entries[token] = .episode(observation, delivery)
+                    if let episode, let deliver = delivery.enqueue(episode) {
+                        notifications.append(deliver)
                     }
-                } else if entry.hasBeenNotified {
-                    entries[token]?.hasBeenNotified = false
-                    result.append((entry.handler, .init(duration: delay.duration, state: .ended)))
                 }
             }
-            return result
+            return notifications
         }
-        for (handler, hang) in notifications {
-            handler(hang)
-        }
+        notifications.forEach { $0() }
     }
 }

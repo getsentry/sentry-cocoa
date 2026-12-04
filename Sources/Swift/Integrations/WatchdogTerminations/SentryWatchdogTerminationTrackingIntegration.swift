@@ -53,13 +53,7 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
 
         tracker = terminationTracker
         #if !SDK_V10
-        if options.experimental.enableWatchdogTerminationsV2 {
-            appHangTracker = dependencies.appHangTracker
-            anrTracker = nil
-        } else {
-            anrTracker = dependencies.getANRTracker(options.appHangTimeoutInterval)
-            appHangTracker = nil
-        }
+        (appHangTracker, anrTracker) = Self.legacyHangTrackers(options: options, dependencies: dependencies)
         appStateManager = dependencies.appStateManager
         #endif
         self.breadcrumbProcessor = breadcrumbProcessor
@@ -89,6 +83,17 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
             Self.syncWatchdogScopeObserver(scopeObserver, from: outerScope)
         }
     }
+
+    #if !SDK_V10
+    private static func legacyHangTrackers(options: Options, dependencies: Dependencies) -> (SentryAppHangTracker?, SentryANRTracker?) {
+        // V3 deduplicates with persisted episode evidence, not the legacy ongoing flag.
+        guard !options.experimental.hangs.enableV3 else { return (nil, nil) }
+        if options.experimental.enableWatchdogTerminationsV2 {
+            return (dependencies.appHangTracker, nil)
+        }
+        return (nil, dependencies.getANRTracker(options.appHangTimeoutInterval))
+    }
+    #endif
 
     private static func syncWatchdogScopeObserver(_ scopeObserver: SentryScopeObserver, from outerScope: Scope) {
         // Add the observer to the scope so that it can be notified when the scope changes.

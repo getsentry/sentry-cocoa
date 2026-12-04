@@ -768,6 +768,9 @@ class SentrySDKInternalTests: XCTestCase {
 
         let hub = SentrySDKInternal.currentHub()
         var expectedIntegrationCount = 2 // SwiftAsync plus the always-installed Metrics integration.
+#if SDK_V10
+        expectedIntegrationCount += 1 // App Hangs V3
+#endif
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         expectedIntegrationCount += 1
 #endif
