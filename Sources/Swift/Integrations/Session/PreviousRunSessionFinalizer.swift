@@ -15,42 +15,33 @@ import UIKit
 /// which ends it normally or abnormally, deletes it, and captures it.
 final class PreviousRunSessionFinalizer {
 
+    enum HangEvidence {
+        case legacy
+        case v3(fatalAt: Date?)
+    }
+
     private let crashedLastLaunch: Bool
     private let activeDurationSinceLastCrash: TimeInterval
+    private let isWatchdogTermination: (() -> Bool)?
+    private let hangEvidence: HangEvidence
     private let fileManager: SentryFileManager
     private let dateProvider: SentryCurrentDateProvider
 
-    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-    private let watchdogTerminationLogic: SentryWatchdogTerminationLogic?
-    #endif
-
-    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     init(
         crashedLastLaunch: Bool,
         activeDurationSinceLastCrash: TimeInterval,
-        watchdogTerminationLogic: SentryWatchdogTerminationLogic?,
+        isWatchdogTermination: (() -> Bool)? = nil,
+        hangEvidence: HangEvidence = .legacy,
         fileManager: SentryFileManager,
         dateProvider: SentryCurrentDateProvider
     ) {
         self.crashedLastLaunch = crashedLastLaunch
         self.activeDurationSinceLastCrash = activeDurationSinceLastCrash
-        self.watchdogTerminationLogic = watchdogTerminationLogic
+        self.isWatchdogTermination = isWatchdogTermination
+        self.hangEvidence = hangEvidence
         self.fileManager = fileManager
         self.dateProvider = dateProvider
     }
-    #else
-    init(
-        crashedLastLaunch: Bool,
-        activeDurationSinceLastCrash: TimeInterval,
-        fileManager: SentryFileManager,
-        dateProvider: SentryCurrentDateProvider
-    ) {
-        self.crashedLastLaunch = crashedLastLaunch
-        self.activeDurationSinceLastCrash = activeDurationSinceLastCrash
-        self.fileManager = fileManager
-        self.dateProvider = dateProvider
-    }
-    #endif
 
     func finalizeIfNeeded() {
         guard let session = fileManager.readCurrentSession() else {
@@ -58,13 +49,12 @@ final class PreviousRunSessionFinalizer {
             return
         }
 
-        #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        let shouldEndAsCrashed = crashedLastLaunch || watchdogTerminationLogic?.isWatchdogTermination() == true
-        #else
-        let shouldEndAsCrashed = crashedLastLaunch
-        #endif
+        if !crashedLastLaunch, case .v3(let fatalAt?) = hangEvidence {
+            endAbnormal(session, at: max(session.started, fatalAt))
+            return
+        }
 
-        if shouldEndAsCrashed {
+        if crashedLastLaunch || isWatchdogTermination?() == true {
             let crashTimestamp = dateProvider.date()
                 .addingTimeInterval(-activeDurationSinceLastCrash)
 
@@ -74,9 +64,8 @@ final class PreviousRunSessionFinalizer {
             return
         }
 
-#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-#if !SDK_V10
-        guard fileManager.appHangEventExists() else {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK && !SDK_V10
+        guard case .legacy = hangEvidence, fileManager.appHangEventExists() else {
             SentrySDKLog.debug("No app hang event found. Won't end current session.")
             return
         }
@@ -86,10 +75,13 @@ final class PreviousRunSessionFinalizer {
             return
         }
 
-        session.endAbnormal(withTimestamp: appHangEvent.timestamp ?? Date())
+        endAbnormal(session, at: appHangEvent.timestamp ?? Date())
+#endif
+    }
+
+    private func endAbnormal(_ session: SentrySession, at timestamp: Date) {
+        session.endAbnormal(withTimestamp: timestamp)
         fileManager.storeAbnormalSession(session)
         fileManager.deleteCurrentSession()
-#endif // !SDK_V10
-#endif
     }
 }

@@ -60,7 +60,7 @@ final class MockKSCrashDependencies: SentryKSCrash.DependencyProvider {
         return PreviousRunSessionFinalizer(
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
-            watchdogTerminationLogic: watchdogLogic,
+            isWatchdogTermination: watchdogLogic.isWatchdogTermination,
             fileManager: fileManager,
             dateProvider: dateProvider
         )

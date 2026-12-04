@@ -84,6 +84,42 @@ final class SentryAppHangProfilerTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(fixture.results.first).get().isEmpty)
     }
 
+    func testObserve_whenReportable_shouldPersistUnresolvedAndRecordRecoveryBeforeHandoff() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let options = Options()
+        options.dsn = "https://test@example.invalid/1"
+        options.cacheDirectoryPath = NSTemporaryDirectory().appending(UUID().uuidString)
+        let files = try SentryFileManager(options: options, dateProvider: fixture.date, dispatchQueueWrapper: fixture.queue)
+        defer { files.deleteAllFolders() }
+        let store = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id)
+        let persistence = SentryAppHangProfiler.Persistence(store: store) {
+            .init(release: "example@1", environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
+        }
+        let onHandoff = Invocations<SentryAppHangRecord.State>()
+        let profiler = SentryAppHangProfiler(interval: 0.25, maxDuration: 10, dependencies: fixture, queue: fixture.queue, persistence: persistence) { _, _ in
+            do {
+                let data = try files.readData(fromPath: store.recordPath)
+                let record = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: data)
+                onHandoff.record(record.state)
+            } catch {
+                XCTFail("Expected a persisted episode before handoff: \(error)")
+            }
+        }
+        let id = UUID()
+
+        // -- Act and assert --
+        profiler.observe(.init(id: id, duration: .milliseconds(250), samplingEligible: true, reportingEligible: false, outcome: .ongoing))
+        XCTAssertThrowsError(try files.readData(fromPath: store.recordPath))
+        profiler.observe(.init(id: id, duration: .seconds(1), samplingEligible: true, reportingEligible: true, outcome: .ongoing))
+        let unresolved = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: files.readData(fromPath: store.recordPath))
+        XCTAssertEqual(unresolved.state, .unresolved)
+        XCTAssertTrue(onHandoff.isEmpty)
+
+        profiler.observe(.init(id: id, duration: .seconds(2), samplingEligible: true, reportingEligible: true, outcome: .recovered))
+        XCTAssertEqual(onHandoff.first, .recovered)
+    }
+
     func testObserve_whenEverySnapshotFails_shouldExposeMissingDiagnostic() throws {
         // -- Arrange --
         let fixture = Fixture()

@@ -35,15 +35,19 @@ struct SentryAppHangObservation {
         let duration = SentryDuration.seconds(delay.duration)
         let samplingEligible = previous?.samplingEligible == true || (delay.isOngoing && duration >= profilingThreshold)
         let reportingEligible = previous?.reportingEligible == true || duration >= reportingThreshold
+        guard previous != nil || samplingEligible || reportingEligible else {
+            state = delay.isOngoing ? .ongoing(nil) : .idle
+            return nil
+        }
         let episode = SentryAppHangEpisode(
+            id: previous?.id ?? UUID(),
             duration: duration,
             samplingEligible: samplingEligible,
             reportingEligible: reportingEligible,
             outcome: delay.isOngoing ? .ongoing : .recovered
         )
-        state = delay.isOngoing ? .ongoing(samplingEligible || reportingEligible ? episode : nil) : .idle
+        state = delay.isOngoing ? .ongoing(episode) : .idle
 
-        guard previous != nil || samplingEligible || reportingEligible else { return nil }
         guard !delay.isOngoing || previous?.samplingEligible != samplingEligible || previous?.reportingEligible != reportingEligible else { return nil }
         return episode
     }
@@ -53,6 +57,7 @@ struct SentryAppHangObservation {
         defer { state = .interrupted }
         guard case .ongoing(let previous?) = state else { return nil }
         return SentryAppHangEpisode(
+            id: previous.id,
             duration: previous.duration,
             samplingEligible: previous.samplingEligible,
             reportingEligible: previous.reportingEligible,

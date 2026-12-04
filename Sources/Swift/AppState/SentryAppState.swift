@@ -30,6 +30,7 @@ import Foundation
     public var isANROngoing: Bool
     #endif
     public var isSDKRunning: Bool
+    @nonobjc let hasExplicitSDKRunningState: Bool
 
     public init(releaseName: String?, osVersion: String, vendorId: String?, isDebugging: Bool, systemBootTimestamp: Date, runId: SentryCurrentRun.ID? = nil) {
         self.releaseName = releaseName
@@ -49,6 +50,7 @@ import Foundation
         self.isANROngoing = false
         #endif
         self.isSDKRunning = true
+        self.hasExplicitSDKRunningState = true
         
         super.init()
     }
@@ -56,15 +58,8 @@ import Foundation
     // swiftlint:disable cyclomatic_complexity
     @objc(initWithJSONObject:)
     public init?(jsonObject: [String: Any]) {
-        // Validate and extract releaseName
-        if let releaseName = jsonObject["release_name"] {
-            if !(releaseName is String) {
-                return nil
-            }
-            self.releaseName = releaseName as? String
-        } else {
-            self.releaseName = nil
-        }
+        if let releaseName = jsonObject["release_name"], !(releaseName is String) { return nil }
+        releaseName = jsonObject["release_name"] as? String
         
         // Validate and extract osVersion
         guard let osVersion = jsonObject["os_version"] as? String else {
@@ -72,11 +67,13 @@ import Foundation
         }
         self.osVersion = osVersion
         
-        // Validate and extract vendorId
-        guard let vendorId = jsonObject["vendor_id"] as? String else {
-            return nil
-        }
-        self.vendorId = vendorId
+        // macOS has no identifier for vendor. UIKit watchdog inference requires it.
+        vendorId = jsonObject["vendor_id"] as? String
+        #if os(macOS)
+        guard vendorId != nil || jsonObject["vendor_id"] == nil else { return nil }
+        #else
+        guard vendorId != nil else { return nil }
+        #endif
         
         // Validate and extract isDebugging
         guard let isDebugging = jsonObject["is_debugging"] as? Bool else {
@@ -117,14 +114,10 @@ import Foundation
         self.isANROngoing = isANROngoing
         #endif
         
-        // Validate and extract isSDKRunning
-        if let isSDKRunning = jsonObject["is_sdk_running"] as? Bool {
-            self.isSDKRunning = isSDKRunning
-        } else {
-            // This property was added later so instead of returning nil,
-            // we're setting it to the default value.
-            self.isSDKRunning = true
-        }
+        // Preserve the legacy default without treating it as evidence for V3 inference.
+        let persistedSDKRunning = jsonObject["is_sdk_running"] as? Bool
+        isSDKRunning = persistedSDKRunning ?? true
+        hasExplicitSDKRunningState = persistedSDKRunning != nil
         
         super.init()
     }
