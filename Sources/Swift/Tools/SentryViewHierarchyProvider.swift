@@ -23,7 +23,7 @@ import UIKit
      Get the view hierarchy in a json format.
      Always runs in the main thread.
      */
-    @objc public func appViewHierarchyFromMainThread() -> Data? {
+    func appViewHierarchyFromMainThread() -> Data? {
         var result: Data?
 
         let fetchViewHierarchy = {
@@ -39,12 +39,12 @@ import UIKit
         return result
     }
     
-    @objc public func appViewHierarchy() -> Data? {
+    public func appViewHierarchy() -> Data? {
         let windows = applicationProvider()?.getWindows() ?? []
         return SentryViewHierarchyProviderHelper.appViewHierarchy(from: windows, reportAccessibilityIdentifier: reportAccessibilityIdentifier)
     }
     
-    @discardableResult @objc(saveViewHierarchy:) public func saveViewHierarchy(_ filePath: String) -> Bool {
+    @discardableResult public func saveViewHierarchy(_ filePath: String) -> Bool {
         // Crash-time: do not hop to main. KSCrash has suspended other threads.
         let windows = applicationProvider()?.collectWindowsOnCurrentThread() ?? []
         return SentryViewHierarchyProviderHelper.saveViewHierarchy(filePath, windows: windows, reportAccessibilityIdentifier: reportAccessibilityIdentifier)

@@ -18,7 +18,7 @@ private var SENTRY_PACKAGE_INFO: SentryPackageManagerOption = .unknown
 #endif
 
 @objc
-@_spi(Private) public final class SentrySdkPackage: NSObject {
+final class SentrySdkPackage: NSObject {
 
     private static func getSentrySDKPackageName(_ packageManager: SentryPackageManagerOption) -> String? {
         switch packageManager {
@@ -44,19 +44,16 @@ private var SENTRY_PACKAGE_INFO: SentryPackageManagerOption = .unknown
         return ["name": name, "version": SentryMeta.versionString]
     }
 
-    @objc
-    public static func global() -> [String: String]? {
+    static func global() -> [String: String]? {
         return getSentrySDKPackage(SENTRY_PACKAGE_INFO)
     }
 
     #if DEBUG // Test support.
-    @objc
-    public static func setPackageManager(_ manager: UInt) {
+    static func setPackageManager(_ manager: UInt) {
         SENTRY_PACKAGE_INFO = SentryPackageManagerOption(rawValue: manager) ?? .unknown
     }
 
-    @objc
-    public static func resetPackageManager() {
+    static func resetPackageManager() {
         SENTRY_PACKAGE_INFO = .unknown
     }
     #endif
