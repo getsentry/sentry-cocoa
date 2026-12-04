@@ -245,17 +245,17 @@ public struct SentrySDKWrapper {
         let enableMetricKit = !SentrySDKOverrides.MetricKit.disable.boolValue
 #if SDK_V10
         if enableMetricKit {
-            // Memory exceptions aren't captured by default, because watchdog termination tracking
-            // reports them too. Capture both to compare them.
-            options.experimental.metrickit.enabledDiagnosticReports.insert(.memoryException)
+            // Crashes and memory exceptions aren't captured by default, because the crash handler
+            // and watchdog termination tracking report them too. Capture both to compare them.
+            options.experimental.metrickit.enabledDiagnosticReports.formUnion([.crash, .memoryException])
         } else {
             options.experimental.metrickit.enabledDiagnosticReports = []
         }
 #else
         if enableMetricKit {
-            // Unlike enableMetricKit, the report set also captures app launch and memory exception
-            // diagnostics.
-            options.experimental.metrickit.enabledDiagnosticReports = [.cpuException, .diskWriteException, .hang, .appLaunch, .memoryException]
+            // Unlike enableMetricKit, the report set also captures crash, app launch and memory
+            // exception diagnostics.
+            options.experimental.metrickit.enabledDiagnosticReports = [.crash, .cpuException, .diskWriteException, .hang, .appLaunch, .memoryException]
         }
 #endif // SDK_V10
         options.experimental.metrickit.enabledMetricReports = enableMetricKit ? .all : []
