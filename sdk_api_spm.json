@@ -719,16 +719,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryThread",
-        "printedName": "Sentry.SentryThread"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryTraceHeader",
         "printedName": "Sentry.SentryTraceHeader"
       },
@@ -10552,7 +10542,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryThread",
                             "printedName": "Sentry.SentryThread",
-                            "usr": "c:objc(cs)SentryThread"
+                            "usr": "c:@M@Sentry@objc(cs)SentryThread"
                           }
                         ],
                         "kind": "TypeNominal",
@@ -10574,7 +10564,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC7threadsSaySo0A6ThreadCGSgvg",
+                "mangledName": "$s6Sentry5EventC7threadsSayAA0A6ThreadCGSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -10591,7 +10581,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryThread",
                             "printedName": "Sentry.SentryThread",
-                            "usr": "c:objc(cs)SentryThread"
+                            "usr": "c:@M@Sentry@objc(cs)SentryThread"
                           }
                         ],
                         "kind": "TypeNominal",
@@ -10618,7 +10608,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC7threadsSaySo0A6ThreadCGSgvs",
+                "mangledName": "$s6Sentry5EventC7threadsSayAA0A6ThreadCGSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -10634,7 +10624,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryThread",
                         "printedName": "Sentry.SentryThread",
-                        "usr": "c:objc(cs)SentryThread"
+                        "usr": "c:@M@Sentry@objc(cs)SentryThread"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -10658,7 +10648,7 @@
             "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry5EventC7threadsSaySo0A6ThreadCGSgvp",
+            "mangledName": "$s6Sentry5EventC7threadsSayAA0A6ThreadCGSgvp",
             "moduleName": "Sentry",
             "name": "threads",
             "printedName": "threads",
@@ -66862,21 +66852,21 @@
                 "kind": "TypeNominal",
                 "name": "SentryThread",
                 "printedName": "Sentry.SentryThread",
-                "usr": "c:objc(cs)SentryThread"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread"
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry0A6ThreadC8threadIdACSo8NSNumberCSg_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithThreadId:",
             "printedName": "init(threadId:)",
-            "usr": "c:objc(cs)SentryThread(im)initWithThreadId:"
+            "usr": "c:@M@Sentry@objc(cs)SentryThread(im)initWithThreadId:"
           },
           {
             "accessors": [
@@ -66899,34 +66889,21 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC7crashedSo8NSNumberCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "crashed",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryThread(im)crashed"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)crashed"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -66940,20 +66917,25 @@
                     "name": "Optional",
                     "printedName": "Foundation.NSNumber?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC7crashedSo8NSNumberCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setCrashed:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryThread(im)setCrashed:"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)setCrashed:"
               }
             ],
             "children": [
@@ -66973,18 +66955,20 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A6ThreadC7crashedSo8NSNumberCSgvp",
             "moduleName": "Sentry",
             "name": "crashed",
-            "objc_name": "crashed",
             "printedName": "crashed",
-            "usr": "c:objc(cs)SentryThread(py)crashed"
+            "usr": "c:@M@Sentry@objc(cs)SentryThread(py)crashed"
           },
           {
             "accessors": [
@@ -67007,34 +66991,21 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC7currentSo8NSNumberCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "current",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryThread(im)current"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)current"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -67048,20 +67019,25 @@
                     "name": "Optional",
                     "printedName": "Foundation.NSNumber?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC7currentSo8NSNumberCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setCurrent:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryThread(im)setCurrent:"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)setCurrent:"
               }
             ],
             "children": [
@@ -67081,18 +67057,20 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A6ThreadC7currentSo8NSNumberCSgvp",
             "moduleName": "Sentry",
             "name": "current",
-            "objc_name": "current",
             "printedName": "current",
-            "usr": "c:objc(cs)SentryThread(py)current"
+            "usr": "c:@M@Sentry@objc(cs)SentryThread(py)current"
           },
           {
             "accessors": [
@@ -67115,34 +67093,21 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC6isMainSo8NSNumberCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "isMain",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryThread(im)isMain"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)isMain"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -67156,20 +67121,25 @@
                     "name": "Optional",
                     "printedName": "Foundation.NSNumber?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC6isMainSo8NSNumberCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setIsMain:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryThread(im)setIsMain:"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)setIsMain:"
               }
             ],
             "children": [
@@ -67189,18 +67159,20 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A6ThreadC6isMainSo8NSNumberCSgvp",
             "moduleName": "Sentry",
             "name": "isMain",
-            "objc_name": "isMain",
             "printedName": "isMain",
-            "usr": "c:objc(cs)SentryThread(py)isMain"
+            "usr": "c:@M@Sentry@objc(cs)SentryThread(py)isMain"
           },
           {
             "accessors": [
@@ -67223,34 +67195,21 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC4nameSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "name",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryThread(im)name"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)name"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -67264,20 +67223,25 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC4nameSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setName:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryThread(im)setName:"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)setName:"
               }
             ],
             "children": [
@@ -67297,17 +67261,19 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A6ThreadC4nameSSSgvp",
             "moduleName": "Sentry",
             "name": "name",
-            "objc_name": "name",
             "printedName": "name",
-            "usr": "c:objc(cs)SentryThread(py)name"
+            "usr": "c:@M@Sentry@objc(cs)SentryThread(py)name"
           },
           {
             "accessors": [
@@ -67330,34 +67296,21 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC10stacktraceSo0A10StacktraceCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "stacktrace",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryThread(im)stacktrace"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)stacktrace"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -67371,20 +67324,25 @@
                     "name": "Optional",
                     "printedName": "Sentry.SentryStacktrace?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC10stacktraceSo0A10StacktraceCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setStacktrace:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryThread(im)setStacktrace:"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)setStacktrace:"
               }
             ],
             "children": [
@@ -67404,17 +67362,19 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A6ThreadC10stacktraceSo0A10StacktraceCSgvp",
             "moduleName": "Sentry",
             "name": "stacktrace",
-            "objc_name": "stacktrace",
             "printedName": "stacktrace",
-            "usr": "c:objc(cs)SentryThread(py)stacktrace"
+            "usr": "c:@M@Sentry@objc(cs)SentryThread(py)stacktrace"
           },
           {
             "accessors": [
@@ -67437,34 +67397,21 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC8threadIdSo8NSNumberCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "threadId",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryThread(im)threadId"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)threadId"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -67478,20 +67425,25 @@
                     "name": "Optional",
                     "printedName": "Foundation.NSNumber?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A6ThreadC8threadIdSo8NSNumberCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setThreadId:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryThread(im)setThreadId:"
+                "usr": "c:@M@Sentry@objc(cs)SentryThread(im)setThreadId:"
               }
             ],
             "children": [
@@ -67511,18 +67463,20 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A6ThreadC8threadIdSo8NSNumberCSgvp",
             "moduleName": "Sentry",
             "name": "threadId",
-            "objc_name": "threadId",
             "printedName": "threadId",
-            "usr": "c:objc(cs)SentryThread(py)threadId"
+            "usr": "c:@M@Sentry@objc(cs)SentryThread(py)threadId"
           }
         ],
         "conformances": [
@@ -67583,13 +67537,13 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC"
+          "ObjC",
+          "ObjCMembers"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A6ThreadC",
         "moduleName": "Sentry",
         "name": "SentryThread",
         "objc_name": "SentryThread",
@@ -67598,7 +67552,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryThread"
+        "usr": "c:@M@Sentry@objc(cs)SentryThread"
       },
       {
         "children": [

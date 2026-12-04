@@ -11,7 +11,6 @@
 #import "SentrySpanOperation.h"
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
-#import "SentryThread.h"
 #import "SentryTracer.h"
 
 @interface SentryFileIOTrackerHelper ()
