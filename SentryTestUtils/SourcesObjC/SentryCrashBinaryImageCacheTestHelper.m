@@ -1,8 +1,7 @@
 #import "SentryCrashBinaryImageCacheTestHelper.h"
-#if !SDK_V10
-#    import "SentryCrashBinaryImageCacheState.h"
+#import "SentryCrashBinaryImageCacheState.h"
 
-#    include <string.h>
+#include <string.h>
 
 static SentryCrashBinaryImageCacheState test_cache_state;
 
@@ -26,5 +25,3 @@ sentrycrashbic_useDefaultCacheState(void)
 {
     sentrycrashbic_setActiveCacheState(NULL);
 }
-
-#endif

@@ -1,7 +1,7 @@
 // swiftlint:disable file_length
 
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -128,9 +128,7 @@ class SentryFileManagerTests: XCTestCase {
         sut.deleteAllFolders()
         sut.deleteTimestampLastInForeground()
         sut.deleteAppState()
-        #if !SDK_V10
         sut.deleteAbnormalSession()
-        #endif // !SDK_V10
         SentryDependencyContainer.sharedInstance().dateProvider = originalDateProvider
     }
     
@@ -692,7 +690,6 @@ class SentryFileManagerTests: XCTestCase {
         XCTAssertFalse(actualSession.pendingUnhandled)
     }
 
-#if !SDK_V10
     func testStoreAndReadAbnormalSession_whenPendingUnhandled_shouldKeepPendingUnhandled() throws {
         // -- Arrange --
         let expectedSession = SentrySession(releaseName: "1.0.0", distinctId: "some-id")
@@ -705,7 +702,6 @@ class SentryFileManagerTests: XCTestCase {
         // -- Assert --
         XCTAssertTrue(actualSession.pendingUnhandled)
     }
-#endif // !SDK_V10
 
     func testStoreAndReadCrashedSession_whenPendingUnhandled_shouldKeepPendingUnhandled() throws {
         // -- Arrange --
@@ -734,7 +730,6 @@ class SentryFileManagerTests: XCTestCase {
         XCTAssertNil(actualSession)
     }
     
-    #if !SDK_V10
     func testStoreAbnormalSession() throws {
         // Arrange
         let session = SentrySession(releaseName: "1.0.0", distinctId: "some-id")
@@ -807,7 +802,6 @@ class SentryFileManagerTests: XCTestCase {
         // Assert
         waitForExpectations(timeout: 10)
     }
-    #endif // !SDK_V10
     
     func testStoreAndReadTimestampLastInForeground() {
         let expectedTimestamp = TestCurrentDateProvider().date()
@@ -970,7 +964,6 @@ class SentryFileManagerTests: XCTestCase {
         XCTAssertNotNil(sut.readTimezoneOffset())
     }
     
-    #if !SDK_V10
     func testStoreWriteAppHangEvent() throws {
         // Arrange
         let event = TestData.event
@@ -1049,7 +1042,6 @@ class SentryFileManagerTests: XCTestCase {
         // Assert
         XCTAssertNil(sut.readAppHangEvent())
     }
-    #endif // !SDK_V10
 
     func testSentryPathFromOptionsCacheDirectoryPath() throws {
         fixture.options.cacheDirectoryPath = "/var/tmp"

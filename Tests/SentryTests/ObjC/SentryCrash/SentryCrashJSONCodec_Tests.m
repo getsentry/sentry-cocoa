@@ -25,15 +25,14 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
-#    import <float.h>
-#    import <math.h>
-#    import <stdint.h>
+#import <XCTest/XCTest.h>
+#import <float.h>
+#import <math.h>
+#import <stdint.h>
 
-#    import "FileBasedTestCase.h"
+#import "FileBasedTestCase.h"
 @import SentryTestUtilsObjC;
-#    import "SentryInvalidJSONString.h"
+#import "SentryInvalidJSONString.h"
 
 @interface SentryCrashJSONCodec_Tests : FileBasedTestCase
 @end
@@ -1936,5 +1935,3 @@ addJSONData(const char *data, int length, void *userData)
 }
 
 @end
-
-#endif // !SDK_V10

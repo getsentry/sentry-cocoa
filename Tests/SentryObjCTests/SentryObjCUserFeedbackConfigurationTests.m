@@ -21,25 +21,21 @@
     config.animations = NO;
     config.useShakeGesture = YES;
     config.showFormForScreenshots = YES;
-#    if !SDK_V10
     UIButton *button = [[UIButton alloc] init];
-#        pragma clang diagnostic push
-#        pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#    pragma clang diagnostic push
+#    pragma clang diagnostic ignored "-Wdeprecated-declarations"
     config.customButton = button;
-#        pragma clang diagnostic pop
-#    endif
+#    pragma clang diagnostic pop
     config.tags = @{ @"feature" : @"feedback" };
 
     // -- Assert --
     XCTAssertFalse(config.animations);
     XCTAssertTrue(config.useShakeGesture);
     XCTAssertTrue(config.showFormForScreenshots);
-#    if !SDK_V10
-#        pragma clang diagnostic push
-#        pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#    pragma clang diagnostic push
+#    pragma clang diagnostic ignored "-Wdeprecated-declarations"
     XCTAssertEqualObjects(config.customButton, button);
-#        pragma clang diagnostic pop
-#    endif
+#    pragma clang diagnostic pop
     XCTAssertEqualObjects([config.tags objectForKey:@"feature"], @"feedback");
 }
 

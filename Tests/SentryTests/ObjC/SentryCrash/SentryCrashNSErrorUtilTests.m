@@ -25,8 +25,7 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
 @import SentryTestUtilsObjC;
 
@@ -47,5 +46,3 @@
 }
 
 @end
-
-#endif // !SDK_V10

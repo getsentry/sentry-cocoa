@@ -1,13 +1,8 @@
 // swiftlint:disable file_length
-#if !SDK_V10
 @_spi(Private) import SentryTestUtils
 #if SWIFT_PACKAGE
 @_spi(Private) @testable import SentryCrashV9Swift
-#if !SDK_V10
 @_spi(Private) @testable import SentrySwift
-#else
-@_spi(Private) @testable import Sentry
-#endif
 #else
 @_spi(Private) @testable import Sentry
 #endif
@@ -147,7 +142,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
 
     // Test for GH-581
     func testReleaseNamePassedToSentryCrash() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let releaseName = "1.0.0"
         let dist = "14G60"
@@ -168,7 +162,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testConfigureScope_whenEnvironmentSetInOptions_shouldPassEnvironmentToSentryCrash() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let environment = "production"
         SentrySDK.start { options in
@@ -183,7 +176,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testConfigureScope_shouldPassRunIdToSentryCrash() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         SentryDependencyContainer.sharedInstance().currentRun = SentryCurrentRun(id: SentryCurrentRun.ID(rawValue: "current-run-id"))
@@ -201,7 +193,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testContext_IsPassedToSentryCrash() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         SentrySDK.start { options in
             options.dsn = SentryCrashIntegrationTests.dsnAsString
@@ -216,7 +207,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEnableMemoryIntrospection_whenTrue_shouldSetIntrospectMemoryOnCrashReporter() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         fixture.options.enableMemoryIntrospection = true
@@ -229,7 +219,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEnableMemoryIntrospection_whenFalse_shouldSetIntrospectMemoryOnCrashReporter() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         fixture.options.enableMemoryIntrospection = false
@@ -242,7 +231,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEnableMemoryIntrospection_defaultValue_shouldBeFalse() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange - use default options value
 
@@ -254,7 +242,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsCrashed_WithCurrentSession() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let expectedCrashedSession = givenCrashedSession()
         SentrySDKInternal.setCurrentHub(fixture.hub)
@@ -266,7 +253,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         assertCrashedSessionStored(expected: expectedCrashedSession)
     }
 
-#if !SDK_V10
     func testProductionInstaller_whenWrapperOverridden_shouldFinalizeSessionWithOverride() throws {
         // -- Arrange --
         let container = SentryDependencyContainer.sharedInstance()
@@ -322,10 +308,8 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         // -- Assert --
         XCTAssertTrue(SentrySDK.detectedStartUpCrash)
     }
-#endif // !SDK_V10
 
     func testEndSessionAsCrashed_WithPendingUnhandledCurrentSession_EndsSessionAsCrashed() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         _ = givenPendingUnhandledCurrentSession()
@@ -344,7 +328,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
 
     #if os(iOS) || os(tvOS)
     func testEndSessionAsCrashed_WhenOOM_WithCurrentSession() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         givenOOMAppState()
         SentrySDKInternal.startInvocations = 1
@@ -360,7 +343,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testOutOfMemoryTrackingDisabled() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         givenOOMAppState()
 
@@ -380,7 +362,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     #endif
 
     func testEndSessionAsCrashed_NoClientSet() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let (_, _) = try givenSutWithGlobalHub()
 
@@ -391,7 +372,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsCrashed_NoCrashLastLaunch() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let session = givenCurrentSession()
 
@@ -406,7 +386,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsCrashed_NoCurrentSession() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let (_, _) = try givenSutWithGlobalHub()
 
@@ -420,7 +399,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
 #if os(iOS) || os(tvOS)
 
     func testEndSessionAsAbnormal_NoHubBound() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         let sentryCrash = fixture.sentryCrash
@@ -437,7 +415,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsAbnormal_NoCurrentSession() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         SentrySDKInternal.setCurrentHub(fixture.hub)
@@ -455,7 +432,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsAbnormal_NoAppHangEvent() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         SentrySDKInternal.setCurrentHub(fixture.hub)
@@ -475,7 +451,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsAbnormal_AppHangEventDeletedInBetween() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         let fileManager = try DeleteAppHangWhenCheckingExistenceFileManager(
@@ -503,7 +478,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsAbnormal_AppHangEvent_EndsSessionAsAbnormal() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         SentrySDKInternal.setCurrentHub(fixture.hub)
@@ -534,7 +508,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsAbnormal_AppHangEventWithPendingUnhandledSession_EndsSessionAsAbnormal() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         SentrySDKInternal.setCurrentHub(fixture.hub)
@@ -557,7 +530,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEndSessionAsAbnormal_AppHangEventAndCrash_EndsSessionAsCrashed() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         let expectedCrashedSession = givenCrashedSession()
@@ -579,10 +551,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
 #endif // os(iOS) || os(tvOS)
 
     func testUninstall_DoesNotUpdateLocale_OnLocaleDidChangeNotification() throws {
-#if SDK_V10
-        throw XCTSkip("Locale is not set on device context in SDK v10")
-#else
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let (sut, hub) = try givenSutWithGlobalHubAndCrashWrapper()
 
@@ -594,11 +562,9 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         localeDidChange()
 
         assertLocaleOnHub(locale: locale, hub: hub)
-#endif
     }
 
     func testOSCorrectlySetToScopeContext() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let (_, hub) = try givenSutWithGlobalHubAndCrashWrapper()
 
@@ -606,10 +572,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testLocaleChanged_NoDeviceContext_SetsCurrentLocale() throws {
-#if SDK_V10
-        throw XCTSkip("Locale is not set on device context in SDK v10")
-#else
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let (sut, hub) = try givenSutWithGlobalHub()
         defer {
@@ -623,14 +585,9 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         localeDidChange()
 
         assertLocaleOnHub(locale: Locale.autoupdatingCurrent.identifier, hub: hub)
-        #endif
     }
 
     func testLocaleChanged_DifferentLocale_SetsCurrentLocale() throws {
-#if SDK_V10
-        throw XCTSkip("Locale is not set on device context in SDK v10")
-#else
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let (sut, hub) = try givenSutWithGlobalHubAndCrashWrapper()
         defer {
@@ -642,33 +599,9 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         localeDidChange()
 
         assertLocaleOnHub(locale: Locale.autoupdatingCurrent.identifier, hub: hub)
-#endif // !SDK_V10
-    }
-
-    func testLocaleChanged_whenV10_shouldNotSetDeviceLocale() throws {
-#if !SDK_V10
-        throw XCTSkip("Locale is not set on device context in SDK v10")
-#else
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
-
-        // -- Arrange --
-        let (sut, hub) = try givenSutWithGlobalHubAndCrashWrapper()
-        defer {
-            sut.uninstall()
-        }
-
-        // -- Act --
-        localeDidChange()
-
-        // -- Assert --
-        let context = hub.scope.contextDictionary as? [String: Any] ?? ["": ""]
-        let device = context["device"] as? [String: Any]
-        XCTAssertNil(device?["locale"])
-#endif // !SDK_V10
     }
 
     func testStartUpCrash_CallsFlush() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let (sut, hub) = try givenSutWithGlobalHubAndCrashWrapper()
 
@@ -706,7 +639,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
 #if os(macOS) && !SENTRY_NO_UI_FRAMEWORK
 
     func testUncaughtExceptions_Enabled() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         let options = Options()
@@ -719,7 +651,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testUncaughtExceptions_Enabled_ButSwizzlingDisabled() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         let options = Options()
@@ -732,7 +663,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testUncaughtExceptions_Disabled() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         let options = Options()
@@ -778,7 +708,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
 #endif // os(macOS) && !SENTRY_NO_UI_FRAMEWORK
 
     func testEnableCppExceptionsV2_SwapsCxaThrow() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         defer { sentrycrashct_unswap_cxa_throw() }
@@ -794,7 +723,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testCppExceptionsV2NotEnabled_DoesNotSwapCxaThrow() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Arrange
         defer { sentrycrashct_unswap_cxa_throw() }
@@ -811,7 +739,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEnableTracingForCrashes_SetsCallback() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let options = Options()
         options.enablePersistingTracesWhenCrashing = true
@@ -823,7 +750,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEnableTracingForCrashes_Uninstall_RemovesCallback() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let options = Options()
         options.enablePersistingTracesWhenCrashing = true
@@ -837,7 +763,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEnableTracingForCrashes_Disabled_DoesNotSetCallback() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let options = Options()
         options.enablePersistingTracesWhenCrashing = false
@@ -849,7 +774,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEnableTracingForCrashes_InvokeCallback_StoresTransaction() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let options = fixture.options
         options.enablePersistingTracesWhenCrashing = true
@@ -878,7 +802,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     // Suppress the intentional deprecated API use in this compatibility regression test.
     @available(*, deprecated)
     func testLegacyCrashCallback_whenCalled_shouldStoreTransaction() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         let options = fixture.options
@@ -903,7 +826,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     #endif
 
     func testEnableTracingForCrashes_InvokeCallbackWhenNoSpanOnScope_TransactionNotFinished() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let options = fixture.options
         options.enablePersistingTracesWhenCrashing = true
@@ -925,7 +847,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testEnableTracingForCrashes_InvokeCallback_WhenSpanOnScopeIsNotATracer_StoresTransaction() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         let options = fixture.options
         options.enablePersistingTracesWhenCrashing = true
@@ -951,7 +872,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testAttributesAreNotPassedToSentryCrash() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // Start the SDK without any integration
         SentrySDK.start { options in
@@ -978,7 +898,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     // MARK: - lastRunStatus
 
     func testInit_setsCrashReporterInstalled() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         XCTAssertFalse(SentrySDKInternal.crashReporterInstalled)
@@ -991,7 +910,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testInit_whenNoCrash_shouldNotCallOnLastRunStatusCallback() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         // The .didNotCrash callback is now deferred to after all integrations
@@ -1015,7 +933,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testInit_whenCrash_shouldNotCallOnLastRunStatusCallback() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         var callbackCalled = false
@@ -1040,7 +957,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
     }
 
     func testInit_whenNoCrashAndNoCallback_shouldNotCrash() throws {
-        try XCTSkipIf(SentryTestSetup.isKSCrashEnabled, "Skipping SentryCrash test while in KSCrash mode")
 
         // -- Arrange --
         fixture.options.onLastRunStatusDetermined = nil
@@ -1101,7 +1017,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         return (sut, hub)
     }
 
-#if !SDK_V10
     private func setLocaleToGlobalScope(locale: String) {
         SentrySDK.configureScope { scope in
             guard var device = scope.contextDictionary["device"] as? [String: Any] else {
@@ -1113,7 +1028,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
             scope.setContext(value: device, key: "device")
         }
     }
-#endif
 
     private func assertUserInfoField(userInfo: [AnyHashable: Any], key: String, expected: String) {
         if let actual = userInfo[key] as? String {
@@ -1157,14 +1071,9 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         XCTAssertEqual(UIDevice.current.systemVersion, os["version"] as? String)
         #endif
 
-#if !SDK_V10
         XCTAssertEqual(Locale.autoupdatingCurrent.identifier, device["locale"] as? String)
-#else
-        XCTAssertNil(device["locale"])
-#endif
     }
 
-#if !SDK_V10
     private func assertLocaleOnHub(locale: String, hub: SentryHubInternal) {
         let context = hub.scope.contextDictionary as? [String: Any] ?? ["": ""]
 
@@ -1175,7 +1084,6 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
 
         XCTAssertEqual(locale, device["locale"] as? String)
     }
-#endif
 
     private func advanceTime(bySeconds: TimeInterval) throws {
         try XCTUnwrap(SentryDependencyContainer.sharedInstance().dateProvider as? TestCurrentDateProvider).setDate(date: SentryDependencyContainer.sharedInstance().dateProvider.date().addingTimeInterval(bySeconds))
@@ -1278,5 +1186,3 @@ class MockCrashDependencies: CrashIntegrationProvider {
         )
     }
 }
-
-#endif // !SDK_V10

@@ -1,9 +1,5 @@
 #if SWIFT_PACKAGE
-#if !SDK_V10
 @_spi(Private) @testable import SentrySwift
-#else
-@_spi(Private) @testable import Sentry
-#endif
 #else
 @_spi(Private) import Sentry
 #endif
@@ -20,11 +16,7 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         let disabled = try Options(dictionary: base.merging(["enableScopePersistence": false]) { _, value in value })
 
         // -- Assert --
-        #if SDK_V10
-        XCTAssertTrue(defaults.enableScopePersistence)
-        #else
         XCTAssertFalse(defaults.enableScopePersistence)
-        #endif
         XCTAssertTrue(enabled.enableScopePersistence)
         XCTAssertFalse(disabled.enableScopePersistence)
     }
@@ -77,7 +69,7 @@ final class SentryOptionsDictionaryTests: XCTestCase {
     }
 
     func testInitWithDictionary_whenStandaloneAppStartTracingConfigured_shouldUseBooleanValue() throws {
-        #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK && !SDK_V10
+        #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let base: [String: Any] = ["dsn": "https://username:password@sentry.io/1"]
 
@@ -140,7 +132,7 @@ final class SentryOptionsDictionaryTests: XCTestCase {
     }
 
     func testInitWithDictionary_whenStandaloneAppStartTracingIsBridgedValue_shouldApplyValueOrKeepDefault() throws {
-        #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK && !SDK_V10
+        #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let cases: [(value: Any, expected: Bool)] = [
             (NSNumber(value: 1), true),
@@ -187,24 +179,6 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         XCTAssertEqual(options.releaseName, "1.2.3")
         XCTAssertEqual(options.sampleRate?.doubleValue, 0.25)
         XCTAssertTrue(options.enableMemoryIntrospection)
-    }
-
-    func testInitWithDictionary_whenBeforeSendTransactionIsBlock_shouldSetCallback() throws {
-    #if !SDK_V10
-        throw XCTSkip("Test is only valid for SDK v10 and above")
-    #else
-        // -- Arrange --
-        let callback: @convention(block) (Transaction, Hint) -> Transaction? = { transaction, _ in transaction }
-
-        // -- Act --
-        let options = try Options(dictionary: [
-            "dsn": "https://username:password@sentry.io/1",
-            "beforeSendTransaction": callback
-        ])
-
-        // -- Assert --
-        XCTAssertNotNil(options.beforeSendTransaction)
-    #endif // SDK_V10
     }
 
 #if canImport(WebKit) && (os(iOS) || os(macOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
