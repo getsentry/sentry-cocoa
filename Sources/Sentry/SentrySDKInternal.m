@@ -16,12 +16,6 @@
 
 @class SentryAppStartMeasurement;
 
-#if SDK_V10
-// Keep the dlsym-only Unity C++ ABI compatibility symbols in static links.
-extern const void *_Nonnull sentry_cxa_throw_compatibility_linker_anchor(void)
-    __attribute__((visibility("hidden")));
-#endif
-
 #if TARGET_OS_OSX
 #    import "SentryCrashExceptionApplication.h"
 #endif // TARGET_OS_MAC
@@ -301,9 +295,6 @@ static BOOL sdkStarted;
 
 + (void)startWithOptions:(SentryOptions *)options
 {
-#if SDK_V10
-    (void)sentry_cxa_throw_compatibility_linker_anchor();
-#endif
 
     BOOL alreadyStarted = NO;
     @synchronized(currentHubLock) {
@@ -411,14 +402,14 @@ static BOOL sdkStarted;
     [SentrySDKInternal.currentHub captureFatalEvent:event withScope:scope];
 }
 
-#if SENTRY_HAS_UIKIT && !SDK_V10
+#if SENTRY_HAS_UIKIT
 
 + (void)captureFatalAppHangEvent:(SentryEvent *)event
 {
     [SentrySDKInternal.currentHub captureFatalAppHangEvent:event];
 }
 
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
+#endif
 
 + (SentryId *)captureEvent:(SentryEvent *)event
 {
@@ -686,7 +677,6 @@ static BOOL sdkStarted;
     [SentrySDKInternal.currentHub reportFullyDisplayed];
 }
 
-#if !SDK_V10
 + (void)pauseAppHangTracking
 {
     SentryHangTrackerIntegrationObjC *anrTrackingIntegration
@@ -704,7 +694,6 @@ static BOOL sdkStarted;
 
     [anrTrackingIntegration resumeAppHangTracking];
 }
-#endif
 
 + (void)flush:(NSTimeInterval)timeout
 {

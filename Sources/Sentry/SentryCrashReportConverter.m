@@ -58,8 +58,7 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         // Now sentry_sdk_scope contains scope data. To be backwards compatible, to still support
         // data from userInfo, and to not have to do many changes in here we merge both dictionaries
         // here. For more details please check out SentryCrashScopeObserver.
-        // V9 writes sentry_sdk_scope at the report root. KSCrash can only write it inside the
-        // already-open user object. Lift both locations so converted events match.
+        // Read scope data from both the report root and the user object for compatibility.
         NSMutableDictionary *userContextMerged =
             [[NSMutableDictionary alloc] initWithDictionary:userContextUnMerged];
         NSDictionary *nestedScope = userContextUnMerged[@"sentry_sdk_scope"];
@@ -565,7 +564,7 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         return sentry_sanitize_dictionary(userInfo);
     }
 
-    // SentryCrash/KSCrash write NSException.userInfo with NSString stringWithFormat:@"%@",
+    // SentryCrash writes NSException.userInfo with NSString stringWithFormat:@"%@",
     // which produces an OpenStep-style property list for NSDictionary values. Convert it back to
     // a dictionary so unhandled NSExceptions match handled NSExceptions from SentryClient as much
     // as the raw crash report allows.

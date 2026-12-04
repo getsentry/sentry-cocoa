@@ -447,28 +447,17 @@ When sentry-cocoa is embedded in a managed runtime (e.g. .NET/Mono via sentry-do
 
 ```mermaid
 flowchart LR
-  Signal --> Runtime["Managed runtime"] --> Reporter["SentryCrash / KSCrash"] --> System["System default"]
+  Signal --> Runtime["Managed runtime"] --> Reporter["SentryCrash"] --> System["System default"]
 ```
 
 This order allows the managed runtime to convert certain signals (e.g. `SIGSEGV` for null reference) into managed exceptions, while real native crashes are chained to the active crash backend.
 
 The `SENTRY_CRASH_MANAGED_RUNTIME` compile flag, set by downstream SDKs, enables this behavior. A constructor (`__attribute__((constructor))`) runs before `main()`, ensuring the active backend's signal handlers are in place before the managed runtime initializes. Normal SDK initialization from managed code would be too late, as the runtime's handlers are already installed by that point.
 
-- V9's constructor in `SentryCrashC.c` preloads the SentryCrash signal monitor.
-- V10 uses a Sentry-owned replacement Signal plugin. Its constructor installs the early chain anchor,
-  and KSCrash installation adopts that state instead of enabling the built-in Signal monitor above
-  the runtime.
-- V10 disables KSCrash's built-in Mach monitor so faults reach the signal layer and the runtime can
-  convert managed faults first. Ordinary builds continue to use the Mach monitor.
-- Neither constructor enables recording, so pre-SDK signals and `enableCrashHandler = false` do not
-  produce reports.
-- `SentrySDK.close()` atomically suppresses persistence through KSCrash's `willWriteReport` callback
-  without removing process-lifetime handlers. Reinitialization reenables the same chain.
-- `ignoreNextSignal` delegates to the active backend's per-thread, one-shot suppression route,
-  preventing a managed exception that ends in a signal from also producing a native report.
+The constructor in `SentryCrashC.c` preloads the SentryCrash signal monitor.
+It does not enable recording, so pre-SDK signals and `enableCrashHandler = false` do not produce reports.
 
-See [KSCrash Managed Signal Plugin Maintenance](KSCrash_MANAGED_SIGNAL_PLUGIN_MAINTENANCE.md) for the
-ownership boundary and KSCrash upgrade procedure.
+`ignoreNextSignal` suppresses the next signal for the current thread, preventing a managed exception that ends in a signal from also producing a native report.
 
 Related: [#6193](https://github.com/getsentry/sentry-cocoa/pull/6193), [sentry-dotnet#3954](https://github.com/getsentry/sentry-dotnet/issues/3954)
 
