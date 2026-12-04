@@ -53,6 +53,25 @@ struct SentryHubEventSourceSink: SentryEventSourceSink {
             hint.attachments = attachments
             hub.capture(event: report.event, scope: hub.scope, hint: hint)
             return .accepted
+        case let .appHang(hint, session, beforeSend):
+            guard !client.isDisabled else { return .unavailable }
+            guard beforeAccepting() else { return .withdrawn }
+            return enqueueHang(report.event, hint: hint, session: session, beforeSend: beforeSend, client: client)
         }
+    }
+
+    private func enqueueHang(_ event: Event, hint: Hint?, session: SentrySession?,
+                             beforeSend: ((Event, Hint) -> Event?)?, client: SentryClientInternal) -> SentryEventSourceSubmissionResult {
+        let eventID = event.eventId
+        let isFatal = event.isFatalEvent
+        var filtered: Event?
+        if let hint {
+            if let beforeSend {
+                filtered = beforeSend(event, hint)
+            } else {
+                filtered = event
+            }
+        }
+        return client.enqueueAppHang(filtered, eventId: eventID, isFatal: isFatal, hint: hint, session: session) ? .accepted : .unavailable
     }
 }

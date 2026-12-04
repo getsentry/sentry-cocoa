@@ -79,7 +79,7 @@ final class SentryScreenshotIntegration<Dependencies: ScreenshotIntegrationProvi
         // We don't take screenshots if the event is a metric kit event.
         // Screenshots are added via an alternate codepath for crashes, see
         // sentrycrash_setSaveScreenshots in SentryCrashC.c
-        if (event.exceptions == nil && event.error == nil) || event.isFatalEvent {
+        if (event.exceptions == nil && event.error == nil) || event.isFatalEvent || event.isAppHangV3 {
             return attachments
         }
 

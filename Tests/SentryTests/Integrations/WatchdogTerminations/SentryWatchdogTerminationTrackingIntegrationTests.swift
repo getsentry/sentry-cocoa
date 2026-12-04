@@ -675,6 +675,8 @@ private class MockDependenciesWithControllableDelayTracker: ControllableDelayTra
     let dispatchQueueWrapper: SentryDispatchQueueWrapper = TestSentryDispatchQueueWrapper()
     func application() -> SentryApplication? { nil }
 
+    func capturePendingAppHangs() { }
+
     func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
         SentryDependencyContainer.sharedInstance().getAppHangProfiler(interval: interval, maxDuration: maxDuration, onFinished: onFinished)
     }

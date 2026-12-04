@@ -35,7 +35,7 @@ struct SentryAppHangFlameGraph {
         var children: [Int: Int] = [:]
     }
 
-    static let byteLimit = 10 * 1_024 * 1_024
+    static let byteLimit = WireGraph.maximumAttachmentBytes
 
     private let byteLimit: Int
     private let encoder = JSONEncoder()

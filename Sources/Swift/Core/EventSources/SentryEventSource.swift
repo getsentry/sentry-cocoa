@@ -16,4 +16,6 @@ enum SentryEventSource: String {
     /// MetricKit, which reports the diagnostics the OS recorded, such as crashes, hangs and
     /// memory exceptions.
     case metricKit
+    /// In-process run-loop observation and all-thread sampling.
+    case appHangV3
 }

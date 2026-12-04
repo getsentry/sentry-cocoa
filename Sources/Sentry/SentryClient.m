@@ -331,21 +331,21 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     }
 
     NSDictionary *infoDict = [[NSBundle mainBundle] infoDictionary];
-    if (nil != infoDict && nil == event.dist) {
+    if (!event.isAppHangV3 && nil != infoDict && nil == event.dist) {
         event.dist = infoDict[@"CFBundleVersion"];
     }
 
     // Use the values from SentryOptions as a fallback,
     // in case not yet set directly in the event nor in the scope:
     NSString *releaseName = self.options.releaseName;
-    if (nil == event.releaseName && nil != releaseName) {
+    if (!event.isAppHangV3 && nil == event.releaseName && nil != releaseName) {
         // If no release was already set (i.e: crashed on an older version) use
         // current release name
         event.releaseName = releaseName;
     }
 
     NSString *dist = self.options.dist;
-    if (nil != dist) {
+    if (!event.isAppHangV3 && nil != dist) {
         event.dist = dist;
     }
 
@@ -433,13 +433,15 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     }
 
     // With scope applied, before running callbacks run:
-    if (event.environment == nil) {
+    if (!event.isAppHangV3 && event.environment == nil) {
         // We default to environment 'production' if nothing was set
         event.environment = self.options.environment;
     }
 
     // Need to do this after the scope is applied cause this sets the user if there is any
-    [self setUserIdIfNoUserSet:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
+    if (!event.isAppHangV3) {
+        [self setUserIdIfNoUserSet:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
+    }
 
     BOOL eventIsATransaction
         = event.type != nil && [event.type isEqualToString:SentryEnvelopeItemTypes.transaction];
