@@ -320,7 +320,6 @@ SENTRY_NO_INIT
  */
 + (void)configureScope:(void (^)(SentryScope *scope))callback;
 
-#if !SDK_V10
 /**
  * Checks if the last program execution terminated with a crash.
  *
@@ -329,7 +328,6 @@ SENTRY_NO_INIT
  */
 @property (nonatomic, class, readonly) BOOL crashedLastRun
     __attribute__((deprecated("Use lastRunStatus instead.")));
-#endif
 
 /**
  * Returns the crash status of the last program execution.
@@ -392,7 +390,6 @@ SENTRY_NO_INIT
  */
 + (void)reportFullyDisplayed;
 
-#if !SDK_V10
 /**
  * Pauses sending detected app hangs to Sentry.
  *
@@ -405,7 +402,6 @@ SENTRY_NO_INIT
  * Resumes sending detected app hangs to Sentry.
  */
 + (void)resumeAppHangTracking;
-#endif
 
 /**
  * Waits synchronously for the SDK to flush out all queued and cached items for up to the specified

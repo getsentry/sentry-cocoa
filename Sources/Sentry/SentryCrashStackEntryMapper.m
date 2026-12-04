@@ -21,12 +21,10 @@ NS_ASSUME_NONNULL_BEGIN
     return self;
 }
 
-#if !SDK_V10
 - (SentryFrame *)sentryCrashStackEntryToSentryFrame:(SentryCrashStackEntry)stackEntry
 {
     return [self mapAddress:stackEntry.address];
 }
-#endif
 
 - (SentryFrame *)mapAddress:(uintptr_t)address
 {
@@ -40,22 +38,15 @@ NS_ASSUME_NONNULL_BEGIN
 
     frame.imageAddress = sentry_formatHexAddressUInt64(info.address);
     frame.package = info.name;
-#if SDK_V10
-    frame.inApp = @(
-        (info != nil && [cache isMainExecutableImage:info]) || [self.inAppLogic isInApp:info.name]);
-#else
     frame.inApp = @([self.inAppLogic isInApp:info.name]);
-#endif
 
     return frame;
 }
 
-#if !SDK_V10
 - (SentryFrame *)mapStackEntryWithCursor:(SentryCrashStackCursor)stackCursor
 {
     return [self sentryCrashStackEntryToSentryFrame:stackCursor.stackEntry];
 }
-#endif
 
 @end
 

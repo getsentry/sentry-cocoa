@@ -25,24 +25,22 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-
-#    import "SentryCrashMonitor_NSException.h"
-#    import "SentryCrash.h"
-#    include "SentryCrashID.h"
-#    include "SentryCrashMonitorContext.h"
-#    import "SentryCrashMonitor_NSException_StackCursor.h"
-#    import "SentryCrashStackCursor.h"
-#    include "SentryCrashThread.h"
-#    import "SentrySwift.h"
-#    if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+#import "SentryCrashMonitor_NSException.h"
+#import "SentryCrash.h"
+#include "SentryCrashID.h"
+#include "SentryCrashMonitorContext.h"
+#import "SentryCrashMonitor_NSException_StackCursor.h"
+#import "SentryCrashStackCursor.h"
+#include "SentryCrashThread.h"
+#import "SentrySwift.h"
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
 @import SentryCrashV9Swift;
-#    endif
+#endif
 
-#    include "SentryAsyncSafeLog.h"
+#include "SentryAsyncSafeLog.h"
 
 // ============================================================================
-#    pragma mark - Globals -
+#pragma mark - Globals -
 // ============================================================================
 
 static volatile bool g_isEnabled = 0;
@@ -56,7 +54,7 @@ static NSUncaughtExceptionHandler *g_previousUncaughtExceptionHandler;
 static SentryCrashBridge *g_bridge = nil;
 
 // ============================================================================
-#    pragma mark - Callbacks -
+#pragma mark - Callbacks -
 // ============================================================================
 
 /** Our custom exception handler.
@@ -132,7 +130,7 @@ handleUncaughtException(NSException *exception)
 }
 
 // ============================================================================
-#    pragma mark - API -
+#pragma mark - API -
 // ============================================================================
 
 void
@@ -177,5 +175,3 @@ sentrycrashcm_nsexception_getAPI(void)
     static SentryCrashMonitorAPI api = { .setEnabled = setEnabled, .isEnabled = isEnabled };
     return &api;
 }
-
-#endif // !SDK_V10

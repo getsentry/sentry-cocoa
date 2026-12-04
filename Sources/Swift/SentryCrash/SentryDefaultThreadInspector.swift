@@ -1,6 +1,4 @@
-#if !SDK_V10
-// V9-only compatibility implementation, including its 70-thread/100-frame/128-byte-name
-// limits. Remove this implementation and its machine-context seam when V9 is retired.
+// Thread inspection uses 70-thread/100-frame/128-byte-name limits.
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
 import Foundation
@@ -152,4 +150,3 @@ import Foundation
     }
 }
 // swiftlint:enable missing_docs
-#endif

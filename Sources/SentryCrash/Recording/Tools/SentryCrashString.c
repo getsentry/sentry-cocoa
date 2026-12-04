@@ -25,16 +25,14 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-
-#    include "SentryCrashString.h"
-#    include "SentryInternalCDefines.h"
-#    include <stdlib.h>
-#    include <string.h>
+#include "SentryCrashString.h"
+#include "SentryInternalCDefines.h"
+#include <stdlib.h>
+#include <string.h>
 
 // Compiler hints for "if" statements
-#    define likely_if(x) if (__builtin_expect(x, 1))
-#    define unlikely_if(x) if (__builtin_expect(x, 0))
+#define likely_if(x) if (__builtin_expect(x, 1))
+#define unlikely_if(x) if (__builtin_expect(x, 0))
 
 static int
 appendChar(char *buffer, size_t bufferLength, size_t *index, char value)
@@ -411,7 +409,7 @@ sentrycrashstring_trimTrailingIncompleteUTF8(char *buffer, int length)
     }
 }
 
-#    define INV 0xff
+#define INV 0xff
 
 /** Lookup table for converting hex values to integers.
  * INV (0x11111) is used to mark invalid characters so that any attempted
@@ -705,5 +703,3 @@ sentrycrashstring_extractHexValue(const char *string, int stringLength, uint64_t
     }
     return false;
 }
-
-#endif // !SDK_V10
