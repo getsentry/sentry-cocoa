@@ -15,4 +15,27 @@
     return self;
 }
 
+- (NSDictionary<NSString *, id> *)copyProfilingData
+{
+    NSMutableArray<SentryProfilingSample *> *const samples = [_samples copy];
+    NSMutableArray<NSArray<NSNumber *> *> *const stacks = [_stacks copy];
+    NSMutableArray<NSDictionary<NSString *, id> *> *const frames = [_frames copy];
+
+    // thread metadata contains a mutable substructure, so it's not enough to perform a copy of
+    // the top-level dictionary, we need to go deeper to copy the mutable subdictionaries
+    NSMutableDictionary<NSString *, NSDictionary *> *const threadMetadata =
+        [NSMutableDictionary<NSString *, NSDictionary *> dictionary];
+    [_threadMetadata enumerateKeysAndObjectsUsingBlock:^(NSString *_Nonnull key,
+        NSDictionary *_Nonnull obj, BOOL *_Nonnull stop) { threadMetadata[key] = [obj copy]; }];
+
+    return @{
+        @"profile" : @ {
+            @"samples" : samples,
+            @"stacks" : stacks,
+            @"frames" : frames,
+            @"thread_metadata" : threadMetadata,
+        }
+    };
+}
+
 @end

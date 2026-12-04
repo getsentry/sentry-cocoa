@@ -220,18 +220,11 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         options.enableAutoSessionTracking = false
         options.enableAutoPerformanceTracing = false
         options.tracesSampleRate = 0
-        #if !SDK_V10
-        options.enableAppHangTracking = false
-        #endif // !SDK_V10
         options.enableWatchdogTerminationTracking = false
         options.enableSwizzling = false
         options.enableCrashHandler = false
         #if canImport(MetricKit) && !os(tvOS)
-        #if SDK_V10
         options.experimental.metrickit.enabledDiagnosticReports = []
-        #else
-        options.enableMetricKit = false
-        #endif // SDK_V10
         #endif
         return options
     }

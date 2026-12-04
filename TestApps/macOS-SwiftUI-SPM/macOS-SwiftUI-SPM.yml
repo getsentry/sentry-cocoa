@@ -3,8 +3,6 @@
 # Minimal macOS test app using the Sentry compile-from-source product.
 
 name: macOS-SwiftUI-SPM
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
@@ -14,6 +12,8 @@ packages:
 fileGroups:
   - macOS-SwiftUI-SPM.yml
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry
 targets:
   macOS-SwiftUI-SPM:
