@@ -432,7 +432,6 @@ build-xcframework-static:
 build-testapps: \
 	build-testapp-DistributionSample \
 	build-testapp-iOS-ObjectiveC \
-	build-testapp-iOS-ObjectiveC-Dynamic \
 	build-testapp-iOS-ObjectiveC-Static \
 	build-testapp-iOS-ObjectiveCpp-NoModules \
 	build-testapp-iOS-Swift \
@@ -651,25 +650,11 @@ build-testapp-iOS-ObjectiveC:
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
-## Build the iOS-ObjectiveC-Dynamic test app
-#
-# Builds the iOS-ObjectiveC-Dynamic test app for the iOS Simulator.
-# This testapp uses the pre-built SentryObjC-Dynamic xcframework via SPM.
-.PHONY: build-testapp-iOS-ObjectiveC-Dynamic
-build-testapp-iOS-ObjectiveC-Dynamic:
-	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml"
-	xcodegen --spec TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml
-	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && xcodebuild \
-		-project "TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.xcodeproj" \
-		-scheme iOS-ObjectiveC-Dynamic \
-		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
-
 ## Build the iOS-ObjectiveC-Static test app
 #
 # Builds the iOS-ObjectiveC-Static test app for the iOS Simulator.
-# This testapp uses the pre-built SentryObjC-Static xcframework via SPM.
+# This testapp uses the pre-built SentryObjC-Static xcframework through the
+# binary distribution package in distribution/apple-binaries.
 .PHONY: build-testapp-iOS-ObjectiveC-Static
 build-testapp-iOS-ObjectiveC-Static:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml"
@@ -1516,7 +1501,6 @@ xcode: xcode-ci
 .PHONY: xcode-ci
 xcode-ci: xcode-ci-SPM \
 	xcode-ci-iOS-ObjectiveC \
-	xcode-ci-iOS-ObjectiveC-Dynamic \
 	xcode-ci-iOS-ObjectiveC-Static \
 	xcode-ci-iOS-ObjectiveCpp-NoModules \
 	xcode-ci-iOS-Swift \
@@ -1553,11 +1537,6 @@ xcode-ci-SPM:
 xcode-ci-iOS-ObjectiveC:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml"
 	xcodegen --spec TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml
-
-.PHONY: xcode-ci-iOS-ObjectiveC-Dynamic
-xcode-ci-iOS-ObjectiveC-Dynamic:
-	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml"
-	xcodegen --spec TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml
 
 .PHONY: xcode-ci-iOS-ObjectiveC-Static
 xcode-ci-iOS-ObjectiveC-Static:

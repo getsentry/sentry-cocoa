@@ -1,8 +1,9 @@
 # yaml-language-server: $schema=../../schema/xcodegen.schema.json
 #
-# This test app uses the pre-built SentryObjC-Static xcframework from
-# Package.swift. It validates that the binary target works end-to-end
-# via SPM in a plain Objective-C iOS app.
+# This test app uses the pre-built SentryObjC-Static xcframework from the
+# binary distribution package in distribution/apple-binaries. It validates
+# that the binary target works end-to-end via SPM in a plain Objective-C
+# iOS app.
 
 name: iOS-ObjectiveC-Static
 configs:
@@ -10,7 +11,7 @@ configs:
   Release: release
 packages:
   Sentry:
-    path: ../..
+    path: ../../distribution/apple-binaries
 options:
   createIntermediateGroups: true
   generateEmptyDirectories: true
