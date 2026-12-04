@@ -579,6 +579,26 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL enableUIViewControllerTracing;
 
 /**
+ * When enabled, the SDK swizzles each @c UIViewController subclass lazily, the first time an
+ * instance of it is created, instead of discovering and swizzling every subclass when the SDK
+ * starts.
+ *
+ * Only classes the app actually instantiates are touched, which keeps SDK start cheap in apps with
+ * many view controllers and never realizes @c \@available -gated subclasses on OS versions below
+ * their gate. In-app superclasses of an instantiated view controller are swizzled with it, so
+ * lifecycle methods they implement are part of the @c ui.load transaction.
+ *
+ * When disabled, the SDK scans the in-app binary images for all @c UIViewController subclasses at
+ * start and swizzles them up front. This realizes every subclass, including @c \@available -gated
+ * ones that reference newer-framework types, which can crash on OS versions below the gate.
+ *
+ * Requires @c enableUIViewControllerTracing and @c enableSwizzling. Configure this option before
+ * starting the SDK.
+ * @note The default is @c YES.
+ */
+@property (nonatomic) BOOL enableUIViewControllerInitSwizzling;
+
+/**
  * Automatically attaches a screenshot when capturing an error or exception.
  * @note Default value is @c NO.
  */

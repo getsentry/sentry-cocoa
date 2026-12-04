@@ -24,6 +24,7 @@ final class SentryOptionsDocumentationSyncTests: XCTestCase {
 
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         options.insert("screenshot")
+        options.insert("enableUIViewControllerInitSwizzling") // Stable in v10; docs update pending
         options.insert("privacy") // Shared V10 masking options. Docs update pending for the major release.
         #endif
 
