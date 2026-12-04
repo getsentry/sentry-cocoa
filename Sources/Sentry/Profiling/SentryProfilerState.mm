@@ -45,23 +45,6 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
     return [symbolNSStr substringWithRange:[match rangeAtIndex:1]];
 }
 
-@implementation SentryProfilerMutableState
-
-- (instancetype)init
-{
-    if (self = [super init]) {
-        _samples = [NSMutableArray<SentryProfilingSample *> array];
-        _stacks = [NSMutableArray<NSArray<NSNumber *> *> array];
-        _frames = [NSMutableArray<NSDictionary<NSString *, id> *> array];
-        _threadMetadata = [NSMutableDictionary<NSString *, NSMutableDictionary *> dictionary];
-        _frameIndexLookup = [NSMutableDictionary<NSString *, NSNumber *> dictionary];
-        _stackIndexLookup = [NSMutableDictionary<NSString *, NSNumber *> dictionary];
-    }
-    return self;
-}
-
-@end
-
 @implementation SentryProfilerState {
     SentryProfilerMutableState *_mutableState;
     std::mutex _lock;
@@ -182,38 +165,16 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
 - (NSDictionary<NSString *, id> *)copyProfilingData
 {
     std::lock_guard<std::mutex> l(_lock);
-    return [self copyProfilingDataNotThreadSafe];
+    return [_mutableState copyProfilingData];
 }
 
 - (NSDictionary<NSString *, id> *)copyAndClearProfilingData
 {
     std::lock_guard<std::mutex> l(_lock);
-    const auto snapshot = [self copyProfilingDataNotThreadSafe];
+    const auto snapshot = [_mutableState copyProfilingData];
     // !!!: Profile this reset to check whether it exceeds one sample interval (~9 ms).
     _mutableState = [[SentryProfilerMutableState alloc] init];
     return snapshot;
-}
-
-- (NSDictionary<NSString *, id> *)copyProfilingDataNotThreadSafe
-{
-    NSMutableArray<SentryProfilingSample *> *const samples = [_mutableState.samples copy];
-    NSMutableArray<NSArray<NSNumber *> *> *const stacks = [_mutableState.stacks copy];
-    NSMutableArray<NSDictionary<NSString *, id> *> *const frames = [_mutableState.frames copy];
-
-    // thread metadata contains a mutable substructure, so it's not enough to perform a copy of
-    // the top-level dictionary, we need to go deeper to copy the mutable subdictionaries
-    const auto threadMetadata = [NSMutableDictionary<NSString *, NSDictionary *> dictionary];
-    [_mutableState.threadMetadata enumerateKeysAndObjectsUsingBlock:^(NSString *_Nonnull key,
-        NSDictionary *_Nonnull obj, BOOL *_Nonnull stop) { threadMetadata[key] = [obj copy]; }];
-
-    return @{
-        @"profile" : @ {
-            @"samples" : samples,
-            @"stacks" : stacks,
-            @"frames" : frames,
-            @"thread_metadata" : threadMetadata,
-        }
-    };
 }
 
 @end

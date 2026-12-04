@@ -3,8 +3,6 @@
 # Minimal visionOS test app using the Sentry compile-from-source product.
 
 name: visionOS-SwiftUI-SPM
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
@@ -12,6 +10,8 @@ packages:
   Sentry:
     path: ../..
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry
   defaultSourceDirectoryType: syncedFolder
 targets:

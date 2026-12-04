@@ -40,11 +40,6 @@
     return options.environment;
 }
 
-+ (BOOL)enableLogs:(SentryOptions *)options
-{
-    return YES;
-}
-
 + (NSArray<NSString *> *)enabledFeatures:(SentryOptions *)options
 {
     return [SentryEnabledFeaturesBuilder getEnabledFeaturesWithOptions:options];

@@ -10,8 +10,6 @@
 # via xcodegen until XcodeGen adds support. See: https://github.com/yonaskolb/XcodeGen/issues/1585
 
 name: macOS-CLI-Xcode
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
@@ -23,6 +21,8 @@ packages:
 fileGroups:
   - macOS-CLI-Xcode.yml
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry
 targets:
   macOS-CLI-Xcode:
