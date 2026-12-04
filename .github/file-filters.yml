@@ -53,7 +53,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
   - "scripts/sentry-xcodebuild.sh"
-  - "scripts/build-package-test-fixture.sh"
   - "test-server/Makefile"
   - "scripts/ci-boot-simulator.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
@@ -137,7 +136,6 @@ run_api_stability_for_prs: &run_api_stability_for_prs
 
   # Source-backed crash adapter and configuration
   - "Sources/SentryCrashV9Swift/**"
-  - "Sources/SentryV10Configuration/**"
 
   # GH Actions
   - ".github/workflows/api-stability.yml"
@@ -153,8 +151,6 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "scripts/assemble-xcframework.sh"
   - "scripts/xcframework-utils.sh"
   - "scripts/update-api.sh"
-  - "scripts/build-xcframework-v10.sh"
-  - "scripts/verify-v10-sentrycrash-objects.sh"
   - "scripts/build-xcframework-variant-spm.sh"
   - "scripts/build-static-library.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
@@ -171,11 +167,7 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "sdk_api.json"
   - "sdk_api_sentryswiftui.json"
   - "sdk_api_objc.json"
-  - "sdk_api_v10.json"
-  - "sdk_api_objc_v10.json"
-  - "sdk_api_objc_v10.diff.json"
   - "sdk_api_spm.json"
-  - "sdk_api_v10_spm.json"
 
   # Build configuration
   - "Makefile"
@@ -286,7 +278,6 @@ run_release_for_prs: &run_release_for_prs
   - "Sources/SentryCrashV9Headers/**"
   - "Sources/SentryCrashV9Module/**"
   - "Sources/SentryCrashV9Swift/**"
-  - "Sources/SentryV10Configuration/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/SentrySwiftUI/**"
@@ -502,7 +493,6 @@ run_build_for_prs: &run_build_for_prs
   - ".github/actions/setup-git-access/**"
   - "scripts/ci-diagnostics.sh"
   - "scripts/sentry-xcodebuild.sh"
-  - "scripts/build-package-test-fixture.sh"
   - "scripts/check-ui-framework-linkage.sh"
   - "scripts/ci-utils.sh"
   - "scripts/prepare-package.sh"

@@ -34,7 +34,6 @@ private func run(_ arguments: [String], in directory: URL, log: URL) throws -> S
     process.standardError = output
 
     var environment = ProcessInfo.processInfo.environment
-    environment.removeValue(forKey: "SDK_V10")
     process.environment = environment
 
     try process.run()

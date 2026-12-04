@@ -89,29 +89,17 @@ assemble-sentryobjc-dynamic-xcframework (single job, depends on all slices)
 
 5. **Dynamic XCFramework assembly.** `assemble-xcframework.sh --framework-template` passes the per-SDK `.framework` bundles and available dSYMs to `xcodebuild -create-xcframework`, producing `SentryObjC-Dynamic.xcframework`.
 
-## V10 builds
-
-`scripts/build-xcframework-sentryobjc.sh --v10` builds the V10 SDK for local debugging of downstream SDKs. It is not a release artifact and has no CI job.
-
-- Exports `SDK_V10=1` so `Package.swift` adds the KSCrash dependency and the V10 defines. The KSCrash objects land in the archive products and are merged into `libSentryObjC.a`
-- Copies the public headers through `unifdef -DSDK_V10=1` so the packaged headers match the binary. Consumers such as bindings generators do not define `SDK_V10`
-- Writes to the same `SentryObjC-Static.xcframework` and `SentryObjC-Dynamic.xcframework` paths as a V9 build so downstream build scripts pick it up unchanged
-
-> [!WARNING]
-> The dynamic framework exports the embedded KSCrash symbols. They are an implementation detail without packaged headers. Downstream SDKs must not link against them or add a second copy of KSCrash.
-
 ## Makefile targets
 
 | Target                                          | Description                                                              |
 | ----------------------------------------------- | ------------------------------------------------------------------------ |
 | `build-xcframework-sentryobjc-static SDKS=...`  | Build static xcframework via SPM pipeline                                |
 | `build-xcframework-sentryobjc-dynamic SDKS=...` | Build dynamic xcframework (static slices → re-link as dylibs → assemble) |
-| `build-xcframework-sentryobjc-v10 SDKS=...`     | Build static and dynamic V10 (KSCrash) xcframeworks for local debugging  |
 
 ## Relationship to the generic pipeline
 
 The generic release matrix (`generate_release_matrix.sh` → `build-xcframework-variant-slices.yml` → `assemble-xcframework-variant.yml`) handles Sentry, SentrySwiftUI, and Sentry-WithoutUIKitOrAppKit. SentryObjC is **not** in that matrix because its slices need the SwiftPM build and re-link steps. Its parallel jobs use the same assembly command through `assemble-xcframework-sentryobjc.sh`.
 
-`validate-xcframework.sh` checks the shared XCFramework structure, architectures, symbols, and framework plists. SentryObjC static libraries additionally require `validate-xcframework-sentryobjc-static.sh` for debug-map and wrapper-symbol checks. The SentryObjC static build target and CI jobs invoke this explicitly, including release artifact validation and local V10 builds.
+`validate-xcframework.sh` checks the shared XCFramework structure, architectures, symbols, and framework plists. SentryObjC static libraries additionally require `validate-xcframework-sentryobjc-static.sh` for debug-map and wrapper-symbol checks. The SentryObjC static build target and CI jobs invoke this explicitly, including release artifact validation.
 
 The release artifact naming follows the same convention (`xcframework-${{sha}}-sentryobjc-static`, `xcframework-${{sha}}-sentryobjc-dynamic`) so the `job_release` step picks it up via the `xcframework-${{sha}}-*` glob pattern.

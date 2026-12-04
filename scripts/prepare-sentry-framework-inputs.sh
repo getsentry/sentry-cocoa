@@ -14,7 +14,6 @@ usage() {
     log_info "Usage: $0"
     log_info "  -a, --swift-archive <path>    Source archive containing Sentry Swift artifacts (required)"
     log_info "  -o, --output-dir <path>       Staging directory for Headers, Modules, Resources (required)"
-    log_info "Use the same SDK_V10 environment setting as the source archive."
     exit 1
 }
 
@@ -58,16 +57,8 @@ validate_output_location() {
 }
 
 prepare_headers() {
-    local header
     # Reuse Xcode's umbrella so Foundation and the public submodules have identical exports.
     cp "$SOURCE_HEADERS_DIR"/*.h "$headers_dir/"
-    if [ "${SDK_V10:-0}" = 1 ]; then
-        # Match SentryV10.xcconfig's COPY_HEADERS_RUN_UNIFDEF. Consumers must not need build
-        # flags, and defining SDK_V10 in the umbrella would export it as a Swift constant.
-        for header in "$SOURCE_HEADERS_DIR"/*.h; do
-            xcrun unifdef -DSDK_V10=1 -o "$headers_dir/${header##*/}" "$header" || [ $? -eq 1 ]
-        done
-    fi
 }
 
 prepare_modules() {

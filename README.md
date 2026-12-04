@@ -9,11 +9,11 @@ _Bad software is everywhere, and we're tired of it. Sentry is on a mission to he
 > [!NOTE]
 > You are currently viewing the **`v9.x`** branch which contains the latest **v9** release.
 >
-> For the upcoming **v10** release, please switch to the [`main` branch](https://github.com/getsentry/sentry-cocoa/tree/main) and refer to the [v10 CHANGELOG](https://github.com/getsentry/sentry-cocoa/blob/main/CHANGELOG_V10.md).
+> For **v10** development, see the [`main` branch](https://github.com/getsentry/sentry-cocoa/tree/main) and its [changelog](https://github.com/getsentry/sentry-cocoa/blob/main/CHANGELOG.md).
 
 # Official Sentry SDK for iOS / iPadOS / tvOS / macOS / watchOS <sup>(1)</sup> / visionOS
 
-[![Build](https://img.shields.io/github/actions/workflow/status/getsentry/sentry-cocoa/build.yml?branch=main)](https://github.com/getsentry/sentry-cocoa/actions/workflows/build.yml?query=branch%3Amain)
+[![Build](https://img.shields.io/github/actions/workflow/status/getsentry/sentry-cocoa/build.yml?branch=v9.x)](https://github.com/getsentry/sentry-cocoa/actions/workflows/build.yml?query=branch%3Av9.x)
 [![SwiftPM compatible](https://img.shields.io/badge/spm-compatible-brightgreen.svg?style=flat)](https://swift.org/package-manager)
 [![Swift Package Index](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fgetsentry%2Fsentry-cocoa%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/getsentry/sentry-cocoa)
 [![X Follow](https://img.shields.io/twitter/follow/sentry?label=sentry&style=social)](https://x.com/intent/follow?screen_name=sentry)

@@ -12,7 +12,7 @@ paths = ["sdk_api*.json"]
 kind = "public-api-record"
 
 [[kind]]
-paths = ["Sources/SentryCrash/**", "Sources/Sentry/KSCrash/**"]
+paths = ["Sources/SentryCrash/**"]
 kind = "dependencies"
 
 [[kind]]
