@@ -14,7 +14,6 @@
 #import "SentrySwift.h"
 #import "SentryThreadSnapshot.h"
 #import "SentryTime.h"
-#import "SentryTraceContext.h"
 #import "SentryTraceHeader.h"
 #import "SentryTracer+Private.h"
 
