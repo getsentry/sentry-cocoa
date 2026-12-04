@@ -10,7 +10,6 @@ void CrashE2EInstallFakeManagedRuntimeSignalHandler(const char *markerPath, int 
 void CrashE2EIgnoreNextSignalThroughObjC(int signal);
 NSString *_Nullable CrashE2ELoadDynamicBinaryImage(const char *path, int slot);
 void CrashE2ETriggerDynamicBinaryImageCrash(void);
-void CrashE2ETriggerDynamicCPPException(void);
 void CrashE2EInstallUncaughtNSExceptionMarker(const char *markerPath);
 void CrashE2ETriggerRethrownNSException(void);
 void CrashE2ETriggerNSExceptionSubclass(void);
