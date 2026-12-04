@@ -30,14 +30,13 @@ make test-ui-critical
 make -C test-server start-debug
 make test-ios FOR_AGENTS=true TEST_PLAN=SentrySPM_TestServer
 make test-macos FOR_AGENTS=true TEST_PLAN=SentrySPM_TestServer
-make test-macos-v10 FOR_AGENTS=true TEST_PLAN=SentrySPM_TestServer_v10
 make -C test-server stop
 ```
 
 - Run only the relevant test commands between start and stop
 - Envelope snapshots in `Tests/Fixtures/NetworkEnvelopeSnapshots` compare all keys strictly
 - On mismatch, use the printed actual envelope JSON to update the snapshot
-- Payload changes usually require updating both standard and `-v10` snapshots
+- Payload changes usually require updating the affected platform snapshots
 
 ## SentryObjC Tests
 
@@ -49,7 +48,7 @@ make -C test-server stop
 - Use `xcodebuild`, not `swift test`, to execute the Objective-C package tests
 - Make test targets use the package workspace and preserve checked-in manifests
 - Select a whole wrapper suite with `ONLY_TESTING=SentryObjCTests` or a class with `ONLY_TESTING=SentryObjCTests/SentryObjCOptionsTests`
-- V9 and V10 package targets use the same test identifiers, without a `V10` suffix
+- Preserve package test target identifiers
 - Follow [`develop-docs/SENTRY-OBJC.md`](../develop-docs/SENTRY-OBJC.md)
 
 ## Untestable Paths

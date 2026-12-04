@@ -1,10 +1,6 @@
 import _SentryPrivate
 #if SWIFT_PACKAGE
-#if !SDK_V10
 @testable import SentrySwift
-#else
-@testable import Sentry
-#endif
 import SentryHeaders
 #else
 import Sentry
@@ -112,7 +108,6 @@ final class TestSdkHeaderImportsTests: XCTestCase {
     }
     #endif
 
-    #if !SDK_V10
     func testCrashContextHeader_whenImported_shouldExposeReportContext() {
         // -- Arrange --
         var context = SentryCrash_MonitorContext()
@@ -155,5 +150,4 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         // -- Act & Assert --
         XCTAssertNil(doctor.diagnoseCrash([:]))
     }
-    #endif
 }

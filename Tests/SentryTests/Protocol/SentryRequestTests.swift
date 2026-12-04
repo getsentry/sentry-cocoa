@@ -1,4 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -14,48 +14,11 @@ class SentryRequestTests: XCTestCase {
         XCTAssertEqual(request.url, actual["url"] as? String)
         XCTAssertEqual(request.queryString, actual["query_string"] as? String)
         XCTAssertEqual(request.fragment, actual["fragment"] as? String)
-#if SDK_V10
-        XCTAssertEqual(request.cookies, actual["cookies"] as? [String: String])
-#else
         XCTAssertEqual(request.cookies, actual["cookies"] as? String)
-#endif // SDK_V10
         XCTAssertEqual(request.method, actual["method"] as? String)
         XCTAssertEqual(request.bodySize, actual["body_size"] as? NSNumber)
 
         XCTAssertEqual(request.headers, actual["headers"] as? [String: String])
-    }
-
-    func testSerialize_whenV10_shouldSerializeCookieDictionary() throws {
-        #if !SDK_V10
-        throw XCTSkip("Test only applies to SDK_V10")
-        #else
-        // -- Arrange --
-        let request = SentryRequest()
-        request.cookies = ["theme": "dark", "session": "[Filtered]"]
-
-        // -- Act --
-        let actual = request.serialize()
-
-        // -- Assert --
-        XCTAssertEqual(actual["cookies"] as? [String: String], request.cookies)
-        #endif
-    }
-
-    func testDecode_whenV10CookieDictionary_shouldDecodeCookieDictionary() throws {
-        #if !SDK_V10
-        throw XCTSkip("Test only applies to SDK_V10")
-        #else
-        // -- Arrange --
-        let request = SentryRequest()
-        request.cookies = ["theme": "dark"]
-        let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: request.serialize()))
-
-        // -- Act --
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as SentryRequestDecodable?)
-
-        // -- Assert --
-        XCTAssertEqual(decoded.cookies, ["theme": "dark"])
-        #endif
     }
 
     func testNoHeaders() {

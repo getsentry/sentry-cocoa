@@ -1,7 +1,7 @@
 #if os(iOS) || os(tvOS)
 
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -342,7 +342,6 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
     
     // MARK: - ANR Ongoing
     
-    #if !SDK_V10
     func testIsWatchdogTermination_whenANROngoing_shouldReturnFalse() {
         // -- Arrange --
         let previousAppState = fixture.createAppState()
@@ -357,7 +356,6 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
         // -- Assert --
         XCTAssertFalse(result)
     }
-    #endif // !SDK_V10
     
     // MARK: - SDK Started Multiple Times
     

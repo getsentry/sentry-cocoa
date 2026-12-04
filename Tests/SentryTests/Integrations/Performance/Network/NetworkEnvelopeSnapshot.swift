@@ -1,4 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -19,20 +19,14 @@ import XCTest
 /// device details). Paths listed in ``optionalPaths`` may be absent entirely, for values that only
 /// exist on some platforms.
 ///
-/// V10 sends a different payload, so each snapshot has a `-v10` variant that is selected
-/// automatically. Both variants are compared just as strictly — V10 differences live in that file
-/// rather than as exceptions in this comparison.
-///
 /// When the SDK intentionally changes the payload, update the snapshot files rather than weakening
 /// the comparison. On failure the assertion prints both the mismatches and the actual envelope JSON,
-/// so the snapshot can be updated by copying it and re-inserting the placeholders. Remember to
-/// update both the default and the `-v10` snapshot.
+/// so the snapshot can be updated by copying it and re-inserting the placeholders.
 struct NetworkEnvelopeSnapshot {
     /// Paths that may be missing from the envelope without failing the comparison.
     ///
     /// Only for values whose presence legitimately differs per platform or that the SDK reports on
-    /// a best-effort basis. Everything else must be present, even if its value is a placeholder. Differences between the v9 and V10 payloads
-    /// belong in the separate `-v10` snapshot instead, so both variants stay strictly compared.
+    /// a best-effort basis. Everything else must be present, even if its value is a placeholder.
     private static let optionalPaths: Set<String> = {
         // The connection type is only known once the SDK's connectivity monitoring reported a
         // network path. These tests replace the transport that registers the monitoring, so the
@@ -50,8 +44,7 @@ struct NetworkEnvelopeSnapshot {
 
     private static let resourceDirectory = "Fixtures/NetworkEnvelopeSnapshots"
 
-    /// Catalyst and V10 send different payloads, so each has dedicated snapshots rather than
-    /// exceptions carved into the comparison.
+    /// Each platform has dedicated snapshots for its payload differences.
     private static func resourceName(for resource: String) -> String {
 #if targetEnvironment(macCatalyst)
         let platformResource = "\(resource)-catalyst"
@@ -68,11 +61,7 @@ struct NetworkEnvelopeSnapshot {
 #else
 #error("Missing platform-specific network envelope snapshot")
 #endif
-#if SDK_V10
-        return "\(platformResource)-v10"
-#else
         return platformResource
-#endif
     }
 
     static func assertMatches(

@@ -1,7 +1,6 @@
-#if !SDK_V10
-#    import "FileBasedTestCase.h"
-#    import "SentryCrash+Test.h"
-#    import "SentryCrash.h"
+#import "FileBasedTestCase.h"
+#import "SentryCrash+Test.h"
+#import "SentryCrash.h"
 @import SentryTestUtilsObjC;
 
 @interface SentryCrashTests : FileBasedTestCase
@@ -224,5 +223,3 @@
 }
 
 @end
-
-#endif // !SDK_V10

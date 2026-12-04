@@ -2,7 +2,7 @@
 #if canImport(UIKit)
 import UIKit
 #endif
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -1248,11 +1248,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         class AnotherLabel: UILabel {}
 
         startSDK(sessionSampleRate: 1, errorSampleRate: 1) { options in
-            #if SDK_V10
-            options.privacy.maskedViewClasses = [AnotherLabel.self]
-            #else
             options.sessionReplay.maskedViewClasses = [AnotherLabel.self]
-            #endif // SDK_V10
         }
 
         // -- Act --
@@ -1267,11 +1263,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         class AnotherLabel: UILabel {}
 
         startSDK(sessionSampleRate: 1, errorSampleRate: 1) { options in
-            #if SDK_V10
-            options.privacy.unmaskedViewClasses = [AnotherLabel.self]
-            #else
             options.sessionReplay.unmaskedViewClasses = [AnotherLabel.self]
-            #endif // SDK_V10
         }
 
         // -- Act --
@@ -2028,14 +2020,9 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         return try XCTUnwrap(SentrySerialization.deserializeDictionary(fromJsonData: data) as? [String: Any])
     }
 
-    /// V9 persists the checkpoint from `SentryCrashC.onCrash`; V10 goes through KSCrash
-    /// `didWriteReport` instead of calling `writeInfo` directly.
+    /// Persists the checkpoint as `SentryCrashC.onCrash` does.
     private func writeReplayCheckpointFromCrashCallback() {
-#if SDK_V10
-        sentrykscrash_test_invokeDidWriteReport(true, false, false, 1)
-#else
         sentrySessionReplaySync_writeInfo()
-#endif
     }
 }
 

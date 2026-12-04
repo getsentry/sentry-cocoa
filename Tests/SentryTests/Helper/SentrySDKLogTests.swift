@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentryCrashV9Swift
 @_spi(Private) @testable import SentrySwift
 #else
@@ -253,7 +253,6 @@ class SentrySDKLogTests: XCTestCase {
         ], logOutput.loggedMessages)
     }
 
-    #if !SDK_V10
     func testV9ConvenienceLogs_whenMessagesAreFiltered_shouldOnlyEvaluateEnabledMessages() {
         let cases: [(Bool, SentryLevel, [SentryLevel])] = [
             (false, .debug, []),
@@ -283,7 +282,6 @@ class SentrySDKLogTests: XCTestCase {
             }, logOutput.loggedMessages)
         }
     }
-    #endif
 
     func testFatal_whenDebuggingIsDisabled_shouldStillEvaluateAndLogMessage() {
         // -- Arrange --

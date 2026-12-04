@@ -23,12 +23,11 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
 @import _SentryPrivate;
 @import SentryTestUtilsObjC;
-#    import "TestThread.h"
+#import "TestThread.h"
 
 @interface SentryCrashCachedData_Tests : XCTestCase
 @end
@@ -280,5 +279,3 @@
 }
 
 @end
-
-#endif // !SDK_V10
