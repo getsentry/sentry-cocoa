@@ -23,11 +23,10 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
 @import SentryTestUtilsObjC;
-#    import <XCTest/XCTest.h>
-#    import <mach-o/loader.h>
-#    import <mach/mach.h>
+#import <XCTest/XCTest.h>
+#import <mach-o/loader.h>
+#import <mach/mach.h>
 
 @interface SentryCrashMach_O_Tests : XCTestCase
 @end
@@ -548,5 +547,3 @@
 }
 
 @end
-
-#endif // !SDK_V10

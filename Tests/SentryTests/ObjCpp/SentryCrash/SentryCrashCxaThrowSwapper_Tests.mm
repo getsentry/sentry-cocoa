@@ -1,12 +1,11 @@
-#if !SDK_V10
-#    include "SentryCompiler.h"
-#    include "SentryTestUtilsObjCpp-SDKHeaders.h"
-#    import <XCTest/XCTest.h>
-#    import <chrono>
-#    import <dlfcn.h>
-#    import <exception>
-#    import <stdexcept>
-#    import <vector>
+#include "SentryCompiler.h"
+#include "SentryTestUtilsObjCpp-SDKHeaders.h"
+#import <XCTest/XCTest.h>
+#import <chrono>
+#import <dlfcn.h>
+#import <exception>
+#import <stdexcept>
+#import <vector>
 
 @interface SentryCrashCxaThrowSwapper_Tests : XCTestCase
 
@@ -310,5 +309,3 @@ testExceptionHandlerNoOp(
 }
 
 @end
-
-#endif // !SDK_V10

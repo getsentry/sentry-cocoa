@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -770,7 +770,6 @@ final class SentryMetricsApiTests: XCTestCase {
         XCTAssertEqual(invocation.metric.traceId, traceId)
     }
 
-    #if !SDK_V10
     // MARK: - Deprecated key-based API
 
     @available(*, deprecated, message: "Testing the deprecated key-based API")
@@ -814,7 +813,6 @@ final class SentryMetricsApiTests: XCTestCase {
         XCTAssertEqual(sut.invocations.map(\.unit), [nil, .millisecond, nil])
         XCTAssertEqual(sut.invocations[0].attributes["a"] as? String, "b")
     }
-    #endif // !SDK_V10
 }
 
 // MARK: - Mock Dependencies
@@ -848,7 +846,6 @@ fileprivate struct MockMetricsApiDependencies: SentryMetricsApiDependencies {
     }
 }
 
-#if !SDK_V10
 /// A conformer written before the options-based requirements existed.
 @available(*, deprecated, message: "Testing the deprecated key-based API")
 fileprivate final class LegacyMetricsApi: SentryMetricsApiProtocol {
@@ -866,4 +863,3 @@ fileprivate final class LegacyMetricsApi: SentryMetricsApiProtocol {
         invocations.append((key, value, unit, attributes))
     }
 }
-#endif // !SDK_V10

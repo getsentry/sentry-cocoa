@@ -25,18 +25,17 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import "FileBasedTestCase.h"
-#    include <TargetConditionals.h>
-#    include <errno.h>
-#    include <fcntl.h>
-#    include <stdio.h>
-#    include <string.h>
-#    include <unistd.h>
+#import "FileBasedTestCase.h"
+#include <TargetConditionals.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
 
-#    if TARGET_OS_OSX && !TARGET_OS_MACCATALYST
-#        include <sys/wait.h>
-#    endif
+#if TARGET_OS_OSX && !TARGET_OS_MACCATALYST
+#    include <sys/wait.h>
+#endif
 
 @import SentryTestUtilsObjC;
 
@@ -364,7 +363,7 @@ isFileUtilsCanaryIntact(const GuardedSentryCrashFUPathBuffer *buffer)
     XCTAssertEqualObjects(actualFileContents, fileContents);
 }
 
-#    if TARGET_OS_OSX && !TARGET_OS_MACCATALYST
+#if TARGET_OS_OSX && !TARGET_OS_MACCATALYST
 - (void)testBufferedWriter_whenDescriptorIsZero_shouldFlushAndClose
 {
     // -- Arrange --
@@ -441,7 +440,7 @@ isFileUtilsCanaryIntact(const GuardedSentryCrashFUPathBuffer *buffer)
     XCTAssertNil(error);
     XCTAssertEqualObjects(contents, @"12345abc");
 }
-#    endif
+#endif
 
 - (void)testFlushBufferedWriter_whenDescriptorIsInvalid_shouldPreservePendingBytes
 {
@@ -1333,5 +1332,3 @@ isFileUtilsCanaryIntact(const GuardedSentryCrashFUPathBuffer *buffer)
     XCTAssertFalse(result, @"openBufferedWriter should fail for invalid directory path");
 }
 @end
-
-#endif // !SDK_V10

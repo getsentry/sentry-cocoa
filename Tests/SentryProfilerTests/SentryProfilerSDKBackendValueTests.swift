@@ -1,4 +1,4 @@
-#if (!SWIFT_PACKAGE || !SDK_V10) && (os(iOS) || os(macOS))
+#if (os(iOS) || os(macOS))
 #if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
@@ -44,9 +44,7 @@ final class SentryProfilerSDKBackendValueTests: XCTestCase {
         // -- Arrange --
         let options = Options()
         options.enableAutoPerformanceTracing = true
-#if !SDK_V10
         options.enableAppHangTracking = false
-#endif
         let fixture = FrameTrackingFixture(options: options)
         defer { fixture.restore() }
         XCTAssertTrue(fixture.tracker.isRunning)
@@ -62,9 +60,7 @@ final class SentryProfilerSDKBackendValueTests: XCTestCase {
         // -- Arrange --
         let options = Options()
         options.enableAutoPerformanceTracing = false
-#if !SDK_V10
         options.enableAppHangTracking = false
-#endif
         let fixture = FrameTrackingFixture(options: options)
         defer { fixture.restore() }
         XCTAssertTrue(fixture.tracker.isRunning)
@@ -80,9 +76,7 @@ final class SentryProfilerSDKBackendValueTests: XCTestCase {
         // -- Arrange --
         let options = Options()
         options.enableAutoPerformanceTracing = true
-#if !SDK_V10
         options.enableAppHangTracking = false
-#endif
         let fixture = FrameTrackingFixture(options: options)
         defer { fixture.restore() }
         fixture.backend.stopFramesTrackerIfUnused()
@@ -106,14 +100,9 @@ final class SentryProfilerSDKBackendValueTests: XCTestCase {
         fixture.backend.stopFramesTrackerIfUnused()
 
         // -- Assert --
-#if SDK_V10
-        XCTAssertFalse(fixture.tracker.isRunning)
-#else
         XCTAssertTrue(fixture.tracker.isRunning)
-#endif
     }
 
-#if !SDK_V10
     func testStopFramesTrackerIfUnused_whenAppHangTrackingEnabled_shouldKeepTracking() {
         // -- Arrange --
         let options = Options()
@@ -147,7 +136,6 @@ final class SentryProfilerSDKBackendValueTests: XCTestCase {
         // -- Assert --
         XCTAssertFalse(fixture.tracker.isRunning)
     }
-#endif
 
     private struct FrameTrackingFixture {
         let backend = SentryDefaultProfilerSDKBackend()

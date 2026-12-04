@@ -25,13 +25,12 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
 @import SentryTestUtilsObjC;
 @import _SentryPrivate;
-#    import "FileBasedTestCase.h"
-#    import "XCTestCase+SentryCrash.h"
+#import "FileBasedTestCase.h"
+#import "XCTestCase+SentryCrash.h"
 
-#    import "SentryCrashMonitor_AppState.h"
+#import "SentryCrashMonitor_AppState.h"
 
 @interface SentryCrashMonitor_AppState_Tests : FileBasedTestCase
 @end
@@ -738,5 +737,3 @@
 }
 
 @end
-
-#endif // !SDK_V10

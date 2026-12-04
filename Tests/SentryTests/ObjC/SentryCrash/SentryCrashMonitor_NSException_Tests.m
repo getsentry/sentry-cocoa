@@ -25,14 +25,13 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
-#    import "SentryCrashMonitorContext.h"
-#    include <mach/mach.h>
-#    include <pthread.h>
-#    include <stdatomic.h>
-#    include <unistd.h>
+#import "SentryCrashMonitorContext.h"
+#include <mach/mach.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <unistd.h>
 @import _SentryPrivate;
 @import SentryTestUtilsObjC;
 
@@ -216,12 +215,12 @@ captureExceptionContext(struct SentryCrash_MonitorContext *context)
 
     // -- Assert --
     XCTAssertFalse(g_threadInfoFailed);
-#    if TARGET_OS_WATCH
+#if TARGET_OS_WATCH
     // watchOS has no thread suspension API, so the monitor never suspends the probe thread.
     XCTAssertFalse(g_probeSuspendedDuringReport);
-#    else
+#else
     XCTAssertTrue(g_probeSuspendedDuringReport);
-#    endif
+#endif
     XCTAssertFalse(g_metadataReadWhileSuspended,
         @"Exception metadata must be extracted before suspending other threads");
     XCTAssertEqual(strcmp(g_capturedName, "TestException"), 0);
@@ -246,12 +245,12 @@ captureExceptionContext(struct SentryCrash_MonitorContext *context)
 
     // -- Assert --
     XCTAssertFalse(g_threadInfoFailed);
-#    if TARGET_OS_WATCH
+#if TARGET_OS_WATCH
     // watchOS has no thread suspension API, so the monitor never suspends the probe thread.
     XCTAssertFalse(g_probeSuspendedDuringReport);
-#    else
+#else
     XCTAssertTrue(g_probeSuspendedDuringReport);
-#    endif
+#endif
     XCTAssertFalse(g_metadataReadWhileSuspended);
     XCTAssertEqual(strcmp(g_capturedName, "TestException"), 0);
     XCTAssertTrue(g_reasonWasNull);
@@ -274,5 +273,3 @@ captureExceptionContext(struct SentryCrash_MonitorContext *context)
 }
 
 @end
-
-#endif // !SDK_V10
