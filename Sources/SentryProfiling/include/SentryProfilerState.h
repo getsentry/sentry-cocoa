@@ -1,14 +1,10 @@
-#import "SentryProfilingConditionals.h"
+#import "SentryProfilerMutableState.h"
 #import <Foundation/Foundation.h>
 
 /*
  * This file should not contain any C++ interfaces so it can be used from Swift tests. See
- * SentryProfilerState+ObjCpp.h.
+ * SentryProfilerState+Backtrace.h.
  */
-
-#if SENTRY_TARGET_PROFILING_SUPPORTED
-
-#    import "SentryProfilerMutableState.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -26,6 +22,8 @@ NS_ASSUME_NONNULL_BEGIN
 NSString *parseBacktraceSymbolsFunctionName(const char *symbol);
 
 @interface SentryProfilerState : NSObject
+/** Cache the current thread ID. Call from the main thread. */
+- (void)cacheMainThreadID;
 // All functions are safe to call from multiple threads concurrently
 - (void)mutate:(void (^)(SentryProfilerMutableState *))block;
 - (NSDictionary<NSString *, id> *)copyProfilingData;
@@ -35,5 +33,3 @@ NSString *parseBacktraceSymbolsFunctionName(const char *symbol);
 @end
 
 NS_ASSUME_NONNULL_END
-
-#endif

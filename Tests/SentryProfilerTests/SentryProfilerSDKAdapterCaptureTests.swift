@@ -7,6 +7,7 @@ import SentryTestUtilsObjC
 @_spi(Private) @testable import Sentry
 #endif
 import _SentryPrivate
+import SentryProfiling
 import SentryTestUtilsObjCpp
 import XCTest
 
