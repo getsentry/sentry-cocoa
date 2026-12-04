@@ -1,5 +1,5 @@
 // swiftlint:disable missing_docs
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 internal import SentrySwift
 #else
 internal import Sentry
@@ -41,7 +41,6 @@ import Foundation
         api.gauge(name, value: value, options: SentryMetricOptions())
     }
 
-    #if !SDK_V10
     // Deprecated in SentryObjCMetricsApi.h. They forward to the options-based Swift API so the
     // wrapper doesn't call the deprecated Swift methods.
 
@@ -80,8 +79,6 @@ import Foundation
     @objc public func gauge(key: String, value: Double) {
         api.gauge(key, value: value, options: SentryMetricOptions())
     }
-
-    #endif // !SDK_V10
 
     private func mapAttributes(_ attributes: [String: SentryObjCAttributeContent]) -> [String: any SentryAttributeValue] {
         attributes.mapValues { $0.toAttributeContent().asAttributeValue }

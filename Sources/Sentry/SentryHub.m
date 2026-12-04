@@ -355,7 +355,7 @@ NS_ASSUME_NONNULL_BEGIN
     return !client.isDisabled && self.client == client;
 }
 
-#if SENTRY_HAS_UIKIT && !SDK_V10
+#if SENTRY_HAS_UIKIT
 
 /**
  * This method expects an abnormal session already stored to disk. For more info checkout: @c
@@ -389,7 +389,7 @@ NS_ASSUME_NONNULL_BEGIN
     [fileManager deleteAbnormalSession];
 }
 
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
+#endif
 
 - (void)captureTransaction:(SentryTransaction *)transaction withScope:(SentryScope *)scope
 {

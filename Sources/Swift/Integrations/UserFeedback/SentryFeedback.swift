@@ -47,9 +47,6 @@ public final class SentryFeedback: NSObject {
 
 extension SentryFeedback {
 
-    #if SDK_V10
-    @_spi(Private)
-    #endif
     @objc public func serialize() -> [String: Any] {
         return internalSerialize()
     }
@@ -76,9 +73,7 @@ extension SentryFeedback {
     }
 }
  
-#if !SDK_V10
 extension SentryFeedback: SentrySerializable { }
-#endif
 
 // MARK: Public
 extension SentryFeedback {

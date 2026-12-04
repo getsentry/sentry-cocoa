@@ -40,15 +40,9 @@
     /// @note Default is @c false.
     @objc public var debug: Bool = false
 
-    #if SDK_V10
-    /// Minimum LogLevel to be used if debug is enabled.
-    /// @note Default is ``SentryLevel.warning``.
-    @objc public var diagnosticLevel: SentryLevel = .warning
-    #else
     /// Minimum LogLevel to be used if debug is enabled.
     /// @note Default is ``SentryLevel.debug``.
     @objc public var diagnosticLevel: SentryLevel = .debug
-    #endif // SDK_V10
 
     /// This property will be filled before the event is sent.
     @objc public var releaseName: String? = SentryReleaseName.defaultName(bundleInfo: Bundle.main.infoDictionary)
@@ -69,18 +63,6 @@
     /// Controls the flush duration when calling SentrySDK/close.
     @objc public var shutdownTimeInterval: TimeInterval = 2.0
 
-    #if SDK_V10
-    /// When enabled, the SDK sends crashes to Sentry.
-    /// @note Disabling this feature disables the SentryWatchdogTerminationTrackingIntegration,
-    /// because SentryWatchdogTerminationTrackingIntegration would falsely report every crash as watchdog
-    /// termination.
-    /// @note Default value is @c true.
-    /// @note Crash reporting is automatically disabled if a debugger is attached.
-    /// @note `SIGTERM` is not a crash. The crash handler catches and re-raises it so the process
-    /// still terminates, but it writes no crash report, sends no event, and does not classify the
-    /// next launch as crashed.
-    @objc public var enableCrashHandler: Bool = true
-    #else
     /// When enabled, the SDK sends crashes to Sentry.
     /// @note Disabling this feature disables the SentryWatchdogTerminationTrackingIntegration,
     /// because SentryWatchdogTerminationTrackingIntegration would falsely report every crash as watchdog
@@ -88,7 +70,6 @@
     /// @note Default value is @c true.
     /// @note Crash reporting is automatically disabled if a debugger is attached.
     @objc public var enableCrashHandler: Bool = true
-    #endif // SDK_V10
 
     #if os(macOS) && !SENTRY_NO_UI_FRAMEWORK
     /// When enabled, the SDK captures uncaught NSExceptions. As this feature uses swizzling, disabling
@@ -107,7 +88,7 @@
     @objc public var enableUncaughtNSExceptionReporting: Bool = false
     #endif
 
-    #if !os(watchOS) && !SDK_V10
+    #if !os(watchOS)
     /// When enabled, the SDK reports SIGTERM signals to Sentry.
     ///
     /// It's crucial for developers to understand that the OS sends a SIGTERM to their app as a prelude
@@ -125,17 +106,7 @@
         set { _enableSigtermReporting = newValue }
     }
     var _enableSigtermReporting: Bool = false
-    #endif // !os(watchOS) && !SDK_V10
-
-    #if SDK_V10
-    /// Captures C++ exception stack traces at the throw site by hooking `__cxa_throw`.
-    ///
-    /// When `false`, unhandled C++ exceptions are still captured through `std::terminate` when
-    /// crash handling is enabled, but their stack traces may not identify the original throw site.
-    ///
-    /// - Note: Defaults to `false` to preserve the existing capture mode.
-    @objc public var enableUnhandledCPPExceptionsV2: Bool = false
-    #endif // SDK_V10
+    #endif
 
     /// When enabled, the SDK introspects memory contents during a crash.
     /// Any Objective-C objects or C strings near the stack pointer or referenced by
@@ -187,21 +158,10 @@
     }
     private var _beforeSendWithHint: ((Event, Hint) -> Event?)?
 
-    #if SDK_V10
-    /// This block can be used to modify a transaction before it will be serialized and sent.
-    /// Return `nil` to drop the transaction.
-    ///
-    /// The hint carries the attachments that will be sent with the transaction and any values
-    /// passed at capture time. The list left in ``Hint/attachments`` when the callback returns is
-    /// what the SDK sends, so attachments can be both added and removed in the callback.
-    @objc public var beforeSendTransaction: ((Transaction, Hint) -> Transaction?)?
-    #endif // SDK_V10
-
     /// Use this callback to drop or modify a span before the SDK sends it to Sentry. Return nil to
     /// drop the span.
     @objc public var beforeSendSpan: SentryBeforeSendSpanCallback?
 
-    #if !SDK_V10
     /// Legacy option kept for compatibility until the next major release.
     ///
     /// Manual log capture through ``SentrySDK/logger`` (and opt-in logging integrations that
@@ -212,7 +172,6 @@
     /// - Note: In v10 and later, this option is removed and logs are always enabled.
     /// - Warning: Deprecated. This option will be removed in the next major version.
     @objc public var enableLogs: Bool = false
-    #endif // !SDK_V10
 
     /// Use this callback to drop or modify a log before the SDK sends it to Sentry. Return nil to
     /// drop the log.
@@ -243,7 +202,6 @@
     /// work for crashes.
     @objc public var beforeCaptureViewHierarchy: SentryBeforeCaptureScreenshotCallback?
 
-    #if !SDK_V10
     /// A block called shortly after the initialization of the SDK when the last program execution
     /// terminated with a crash.
     /// @discussion This callback is only executed once during the entire run of the program to avoid
@@ -254,7 +212,6 @@
     /// @note Crash reporting is automatically disabled if a debugger is attached.
     @available(*, deprecated, message: "Use onLastRunStatusDetermined instead, which is called regardless of whether the app crashed.")
     @objc public var onCrashedLastRun: SentryOnCrashedLastRunCallback?
-    #endif
 
     /// A block called shortly after the initialization of the SDK when the crash status of the
     /// last program execution has been determined.
@@ -335,7 +292,6 @@
     ///  https://docs.sentry.io/product/relay/options/
     @objc public var maxAttachmentSize: UInt = 200 * 1_024 * 1_024
 
-#if !SDK_V10
     /// When enabled, the SDK sends personal identifiable along with events.
     /// @note The default is @c false.
     /// @discussion When the user of an event doesn't contain an IP address, and this flag is @c true, the
@@ -344,7 +300,6 @@
     /// auto out of the box for Cocoa. If you want to stop Sentry from using the connections IP address,
     /// you have to enable Prevent Storing of IP Addresses in your project settings in Sentry.
     @objc public var sendDefaultPii: Bool = false
-#endif // !SDK_V10
 
     /// When enabled, the SDK tracks performance for UIViewController subclasses and HTTP requests
     /// automatically. It also measures the app start and slow and frozen frames.
@@ -365,14 +320,10 @@
     /// Restoration and storage run asynchronously. Events captured before restoration completes may
     /// not contain the persisted user. Explicit user changes, including in `initialScope`, take precedence.
     /// Call `SentrySDK.setUser(nil)` on logout to remove the persisted identity.
-    /// This option is independent of `dataCollection.userInfo`, which controls automatic collection.
-    /// @note The default is @c true in V10 and @c false in V9. Configure this option before starting the SDK.
+    /// This option does not depend on automatic user collection settings.
+    /// @note The default is @c false. Configure this option before starting the SDK.
     @objc public var enableScopePersistence: Bool = {
-        #if SDK_V10
-        return true
-        #else
         return false
-        #endif
     }()
 
     /// A block that configures the initial scope when starting the SDK.
@@ -396,12 +347,6 @@
     /// - Note: On visionOS, only UIKit window content (2D Scenes) is captured. Content in
     ///   immersive spaces or volumetric windows rendered via RealityKit is not included.
     @objc public var attachScreenshot: Bool = false
-
-    #if SDK_V10
-    /// Shared masking and view traversal settings for session replay and screenshot attachments.
-    /// Text and non-bundled images are masked by default.
-    public var privacy: SentryPrivacyOptions = SentryPrivacyOptions()
-    #endif // SDK_V10
 
     /// Settings to configure screenshot attachments.
     @objc public var screenshot: SentryViewScreenshotOptions = SentryViewScreenshotOptions()
@@ -452,15 +397,12 @@
     /// @note Default value is @c true.
     @objc public var enablePreWarmedAppStartTracing: Bool = true
 
-    #if !SDK_V10
     /// When enabled, the SDK sends a standalone app start transaction instead of attaching app
     /// start data to the first UIViewController transaction.
     ///
     /// @note Default value is @c false.
     @objc public var enableStandaloneAppStartTracing: Bool = false
-    #endif
 
-    #if !SDK_V10
     var enableReportNonFullyBlockingAppHangsValue = true
 
     /// When enabled the SDK reports non-fully-blocking app hangs. A non-fully-blocking app hang is when
@@ -484,7 +426,6 @@
     @_spi(Private) @objc public func isAppHangTrackingDisabled() -> Bool {
         !enableAppHangTracking || appHangTimeoutInterval <= 0
     }
-    #endif // !SDK_V10
 
     #endif
 
@@ -531,17 +472,10 @@
     /// @note The default is @c true.
     @objc public var enableDataSwizzling: Bool = true
 
-#if SDK_V10
-    /// When enabled, the SDK tracks performance for file IO operations with NSFileManager if auto
-    /// performance tracking and enableSwizzling are enabled.
-    /// @note The default is @c true.
-    @objc public var enableFileManagerSwizzling: Bool = true
-#else
     /// When enabled, the SDK tracks performance for file IO operations with NSFileManager if auto
     /// performance tracking and enableSwizzling are enabled.
     /// @note The default is @c false.
     @objc public var enableFileManagerSwizzling: Bool = false
-#endif // SDK_V10
 
     /// Indicates the percentage of the tracing data that is collected.
     /// @discussion Specifying @c 0 or @c nil discards all trace data, @c 1.0 collects all trace data,
@@ -661,7 +595,6 @@
     /// @see <https://develop.sentry.dev/sdk/client-reports/>
     @objc public var sendClientReports: Bool = true
 
-    #if !SDK_V10
     /// When enabled, the SDK tracks when the application stops responding for a specific amount of
     /// time defined by the @c appHangTimeoutInterval option.
     ///
@@ -685,7 +618,6 @@
     ///   and will be removed in v10. Set this option to @c false to opt out until then.
     ///   Enable the MetricKit integration using ``SentrySDKOptions/enableMetricKit`` for system-provided hang diagnostics.
     @objc public var enableAppHangTracking: Bool = true
-    #endif // !SDK_V10
 
     static let defaultAppHangTimeoutInterval: TimeInterval = 2.0
 
@@ -768,7 +700,6 @@
 
     #if canImport(MetricKit) && !os(tvOS)
 
-    #if !SDK_V10
     /// Use this feature to enable the Sentry MetricKit integration.
     ///
     /// @brief When enabled, the SDK sends @c MXDiskWriteExceptionDiagnostic, @c MXCPUExceptionDiagnostic
@@ -781,7 +712,6 @@
     /// diagnostic reports the SDK captures. A non-empty set of reports there enables the
     /// integration regardless of this option.
     @objc public var enableMetricKit: Bool = false
-    #endif // !SDK_V10
 
     /// When enabled, the SDK adds the raw MXDiagnosticPayloads as an attachment to the converted
     /// SentryEvent. The MetricKit integration must be enabled for this flag to work.
@@ -800,15 +730,9 @@
     /// @note Default value is `false`, as it requires explicit calls to @c SentrySDK.reportFullyDisplayed().
     @objc public var enableTimeToFullDisplayTracing: Bool = false
 
-    #if SDK_V10
-    /// Stitches the call to Swift Async functions in one consecutive stack trace.
-    /// @note Default value is @c true
-    @objc public var swiftAsyncStacktraces: Bool = true
-    #else
     /// Stitches the call to Swift Async functions in one consecutive stack trace.
     /// @note Default value is @c false
     @objc public var swiftAsyncStacktraces: Bool = false
-    #endif
 
     /// The path to store SDK data, like events, transactions, profiles, raw crash data, etc. We
     /// recommend only changing this when the default, e.g., in security environments, can't be accessed.
@@ -895,19 +819,8 @@
     // swiftlint:disable:next missing_docs
     @_spi(Private) @objc public static let defaultEnvironment = "production"
 
-#if SDK_V10
-    // MARK: - Data Collection
-
-    /// Configuration for what data the SDK collects automatically (e.g. headers, cookies, query params, bodies, user identity).
-    ///
-    /// - Important: Replaces `sendDefaultPii` with granular per-category control.
-    /// - SeeAlso: https://docs.sentry.io/platforms/apple/configuration/options/#dataCollection
-    public var dataCollection = SentryDataCollection.Options()
-#endif // SDK_V10
-
     // MARK: - Integration: Metrics
 
-#if !SDK_V10
     /// Legacy option kept for compatibility until the next major release.
     ///
     /// Manual metric capture through ``SentrySDK/metrics`` is not gated by this flag. Setting it
@@ -916,7 +829,6 @@
     /// - Note: Default value is `true`.
     /// - Warning: Deprecated. This option will be removed in the next major version.
     @objc public var enableMetrics: Bool = true
-#endif // !SDK_V10
 
     /// Use this callback to drop or modify a metric before the SDK sends it to Sentry. Return nil to
     /// drop the metric.

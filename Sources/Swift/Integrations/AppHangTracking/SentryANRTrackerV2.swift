@@ -1,4 +1,4 @@
-#if !SDK_V10 && (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 internal import _SentryPrivate
 import Foundation
 
@@ -233,4 +233,4 @@ final class SentryANRTrackerV2: SentryANRTrackerInternalProtocol {
         }
     }
 }
-#endif // !SDK_V10 && UIKit
+#endif
