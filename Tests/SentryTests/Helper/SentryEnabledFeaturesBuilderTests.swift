@@ -17,9 +17,9 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         // -- Assert --
 #if SDK_V10
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "watchdogTerminationsV2"])
+        XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "watchdogTerminationsV2", "appHangsV3"])
     #else
-        XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics"])
+        XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "appHangsV3"])
     #endif
 #else
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -29,6 +29,49 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     #endif
 #endif
     }
+
+    func testAppHangsV3_whenEnabled_shouldAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        #if !SDK_V10
+        options.experimental.hangs.enableV3 = true
+        #endif // !SDK_V10
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertTrue(features.contains("appHangsV3"))
+    }
+
+    func testAppHangsV3_whenReportsDropped_shouldStillAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        #if !SDK_V10
+        options.experimental.hangs.enableV3 = true
+        #endif // !SDK_V10
+        options.experimental.hangs.beforeSendHang = { _, _ in nil }
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertTrue(features.contains("appHangsV3"))
+    }
+
+    #if !SDK_V10
+    func testAppHangsV3_whenDisabled_shouldNotAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.hangs.enableV3 = false
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains("appHangsV3"))
+    }
+    #endif // !SDK_V10
 
     func testEnableScopePersistence_whenEnabled_shouldAddFeature() {
         // -- Arrange --

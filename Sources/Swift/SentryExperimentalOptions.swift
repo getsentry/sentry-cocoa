@@ -3,6 +3,9 @@ import Foundation
 /// Options for experimental features that are subject to change or may be removed in future versions.
 @objcMembers
 public final class SentryExperimentalOptions: NSObject {
+    /// Options for run-loop-based App Hangs V3 tracking, including timing and report filtering.
+    @nonobjc public let hangs = SentryHangOptions()
+
     /// Options for the MetricKit integration, such as which diagnostic reports the SDK captures.
     @nonobjc public let metrickit = SentryMetricKitOptions()
 

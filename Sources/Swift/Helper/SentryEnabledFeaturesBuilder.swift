@@ -139,6 +139,13 @@ import Foundation
         if options.experimental.metrickit.hangReportingMode == .flamegraphAttachment {
             features.append("metricKitHangFlamegraphAttachment")
         }
+        #if SDK_V10
+        features.append("appHangsV3")
+        #else
+        if options.experimental.hangs.enableV3 {
+            features.append("appHangsV3")
+        }
+        #endif // SDK_V10
 
         return features
     }

@@ -868,6 +868,12 @@
   },
   {
     "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCDuration",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
     "name": "SentryObjCEnvelope",
     "super": "NSObject",
     "has_inner": true
@@ -935,6 +941,12 @@
   {
     "kind": "ObjCInterfaceDecl",
     "name": "SentryObjCGeo",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCHangOptions",
     "super": "NSObject",
     "has_inner": true
   },
@@ -1497,6 +1509,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "attosecondsComponent",
+    "parent": "SentryObjCDuration",
+    "returnType": "int64_t",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "attributes",
     "parent": "SentryObjCLog",
     "returnType": "NSDictionary<NSString *,SentryObjCAttribute *> * _Nonnull",
@@ -1570,6 +1589,13 @@
     "name": "beforeSend",
     "parent": "SentryObjCOptions",
     "returnType": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull)",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "beforeSendHang",
+    "parent": "SentryObjCHangOptions",
+    "returnType": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)",
     "instance": true
   },
   {
@@ -3408,6 +3434,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "hangs",
+    "parent": "SentryObjCExperimentalOptions",
+    "returnType": "SentryObjCHangOptions * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "hasIntegration:",
     "parent": "SentryObjCHub",
     "returnType": "BOOL",
@@ -3696,6 +3729,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "init",
+    "parent": "SentryObjCDuration",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
     "parent": "SentryObjCEnvelope",
     "returnType": "instancetype _Nonnull",
     "instance": true
@@ -3774,6 +3814,13 @@
     "kind": "ObjCMethodDecl",
     "name": "init",
     "parent": "SentryObjCGeo",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
+    "parent": "SentryObjCHangOptions",
     "returnType": "instancetype _Nonnull",
     "instance": true
   },
@@ -4486,6 +4533,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "initWithSecondsComponent:attosecondsComponent:",
+    "parent": "SentryObjCDuration",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "initWithStatusCode:",
     "parent": "SentryObjCHttpStatusCodeRange",
     "returnType": "instancetype _Nonnull",
@@ -5095,6 +5149,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "milliseconds:",
+    "parent": "SentryObjCDuration",
+    "returnType": "instancetype _Nonnull",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "min",
     "parent": "SentryObjCHttpStatusCodeRange",
     "returnType": "NSInteger",
@@ -5293,6 +5354,13 @@
     "kind": "ObjCMethodDecl",
     "name": "new",
     "parent": "SentryObjCDataCollectionKeyValueCollectionBehavior",
+    "returnType": "instancetype _Nonnull",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "new",
+    "parent": "SentryObjCDuration",
     "returnType": "instancetype _Nonnull",
     "instance": false
   },
@@ -5970,6 +6038,27 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "profilingMaxDuration",
+    "parent": "SentryObjCHangOptions",
+    "returnType": "SentryObjCDuration * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "profilingSampleInterval",
+    "parent": "SentryObjCHangOptions",
+    "returnType": "SentryObjCDuration * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "profilingThreshold",
+    "parent": "SentryObjCHangOptions",
+    "returnType": "SentryObjCDuration * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "publicKey",
     "parent": "SentryObjCTraceContext",
     "returnType": "NSString * _Nonnull",
@@ -6173,6 +6262,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "reportingThreshold",
+    "parent": "SentryObjCHangOptions",
+    "returnType": "SentryObjCDuration * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "request",
     "parent": "SentryObjCDataCollectionHttpHeaderCollectionOptions",
     "returnType": "SentryObjCDataCollectionKeyValueCollectionBehavior * _Nonnull",
@@ -6366,6 +6462,20 @@
     "parent": "SentryObjCUnit",
     "returnType": "SentryObjCUnit * _Nonnull",
     "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "seconds:",
+    "parent": "SentryObjCDuration",
+    "returnType": "instancetype _Nonnull",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "secondsComponent",
+    "parent": "SentryObjCDuration",
+    "returnType": "int64_t",
+    "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
@@ -6609,6 +6719,13 @@
     "kind": "ObjCMethodDecl",
     "name": "setBeforeSend:",
     "parent": "SentryObjCOptions",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "setBeforeSendHang:",
+    "parent": "SentryObjCHangOptions",
     "returnType": "void",
     "instance": true
   },
@@ -8077,6 +8194,27 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "setProfilingMaxDuration:",
+    "parent": "SentryObjCHangOptions",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "setProfilingSampleInterval:",
+    "parent": "SentryObjCHangOptions",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "setProfilingThreshold:",
+    "parent": "SentryObjCHangOptions",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "setQuality:",
     "parent": "SentryObjCReplayOptions",
     "returnType": "void",
@@ -8149,6 +8287,13 @@
     "kind": "ObjCMethodDecl",
     "name": "setReportAccessibilityIdentifier:",
     "parent": "SentryObjCOptions",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "setReportingThreshold:",
+    "parent": "SentryObjCHangOptions",
     "returnType": "void",
     "instance": true
   },
@@ -9463,6 +9608,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "timeInterval",
+    "parent": "SentryObjCDuration",
+    "returnType": "NSTimeInterval",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "timestamp",
     "parent": "SentryObjCBreadcrumb",
     "returnType": "NSDate * _Nullable",
@@ -10030,6 +10182,12 @@
   },
   {
     "kind": "ObjCPropertyDecl",
+    "name": "attosecondsComponent",
+    "parent": "SentryObjCDuration",
+    "type": "int64_t"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
     "name": "attributes",
     "parent": "SentryObjCLog",
     "type": "NSDictionary<NSString *,SentryObjCAttribute *> * _Nonnull"
@@ -10087,6 +10245,12 @@
     "name": "beforeSend",
     "parent": "SentryObjCOptions",
     "type": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull)"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "beforeSendHang",
+    "parent": "SentryObjCHangOptions",
+    "type": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10951,6 +11115,12 @@
     "name": "hangReportingMode",
     "parent": "SentryObjCMetricKitOptions",
     "type": "SentryObjCMetricKitHangReportingMode"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "hangs",
+    "parent": "SentryObjCExperimentalOptions",
+    "type": "SentryObjCHangOptions * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -11848,6 +12018,24 @@
   },
   {
     "kind": "ObjCPropertyDecl",
+    "name": "profilingMaxDuration",
+    "parent": "SentryObjCHangOptions",
+    "type": "SentryObjCDuration * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "profilingSampleInterval",
+    "parent": "SentryObjCHangOptions",
+    "type": "SentryObjCDuration * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "profilingThreshold",
+    "parent": "SentryObjCHangOptions",
+    "type": "SentryObjCDuration * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
     "name": "publicKey",
     "parent": "SentryObjCTraceContext",
     "type": "NSString * _Nonnull"
@@ -11959,6 +12147,12 @@
     "name": "reportAccessibilityIdentifier",
     "parent": "SentryObjCOptions",
     "type": "BOOL"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "reportingThreshold",
+    "parent": "SentryObjCHangOptions",
+    "type": "SentryObjCDuration * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -12103,6 +12297,12 @@
     "name": "second",
     "parent": "SentryObjCUnit",
     "type": "SentryObjCUnit * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "secondsComponent",
+    "parent": "SentryObjCDuration",
+    "type": "int64_t"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -12451,6 +12651,12 @@
     "name": "threads",
     "parent": "SentryObjCEvent",
     "type": "NSArray<SentryObjCThread *> * _Nullable"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "timeInterval",
+    "parent": "SentryObjCDuration",
+    "type": "NSTimeInterval"
   },
   {
     "kind": "ObjCPropertyDecl",

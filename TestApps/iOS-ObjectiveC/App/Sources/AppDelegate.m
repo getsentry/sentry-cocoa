@@ -19,6 +19,19 @@
         options.attachViewHierarchy = YES;
         [SentrySampleDataCollectionConfiguration configureWithObjCOptions:options];
 
+#if !SDK_V10
+        options.experimental.hangs.enableV3 = YES;
+#endif
+        options.experimental.hangs.profilingThreshold = [SentryObjCDuration milliseconds:250];
+        options.experimental.hangs.profilingSampleInterval = [SentryObjCDuration milliseconds:50];
+        options.experimental.hangs.reportingThreshold = [SentryObjCDuration seconds:1];
+        options.experimental.hangs.profilingMaxDuration = [SentryObjCDuration seconds:10];
+        options.experimental.hangs.beforeSendHang
+            = ^SentryObjCEvent *(SentryObjCEvent *event, SentryObjCHint *hint) {
+                  // Return nil to drop the report. Attachments are available on hint.attachments.
+                  return event;
+              };
+
         if (env[@"--io.sentry.tracesSamplerValue"] != nil) {
             options.tracesSampler
                 = ^NSNumber *_Nullable(SentryObjCSamplingContext *_Nonnull samplingContext)

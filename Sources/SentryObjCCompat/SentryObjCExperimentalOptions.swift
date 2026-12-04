@@ -21,6 +21,10 @@ import Foundation
         SentryObjCMetricKitOptions(wrapped.metrickit)
     }
 
+    @objc public var hangs: SentryObjCHangOptions {
+        SentryObjCHangOptions(wrapped.hangs)
+    }
+
     #if !SDK_V10
     @objc public var enableUnhandledCPPExceptionsV2: Bool {
         get { wrapped.enableUnhandledCPPExceptionsV2 }

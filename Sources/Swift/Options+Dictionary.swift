@@ -1,6 +1,6 @@
+internal import _SentryPrivate
 // swiftlint:disable file_length
 import Foundation
-import ObjectiveC
 
 // This is needed because a file that only contains an @objc extension will get automatically stripped out
 // in static builds. We need to either use the -all_load linker flag (which has downsides of app size increases)
@@ -340,6 +340,8 @@ extension Options {
             self.failedRequestTargets = failedRequestTargets
         }
 
+        self.experimental.hangs.apply(optionsDictionary: dictionary)
+
         #if canImport(MetricKit) && !os(tvOS)
         #if !SDK_V10
         if let enableMetricKit = boolValue(dictionary["enableMetricKit"]) {
@@ -396,13 +398,8 @@ extension Options {
     }
 
     private func setBlock(_ value: Any?, forKey key: String) {
-        guard isBlock(value) else { return }
+        guard SentryDictionary.isBlock(value) else { return }
         setValue(value, forKey: key)
-    }
-
-    private func isBlock(_ value: Any?) -> Bool {
-        guard let object = value as AnyObject?, !isNull(value) else { return false }
-        return object.isKind(of: blockClass)
     }
 
     private func isNull(_ value: Any?) -> Bool {
@@ -410,12 +407,4 @@ extension Options {
     }
 }
 
-private let blockClass: AnyClass = {
-    let block: @convention(block) () -> Void = { }
-    var candidate: AnyClass = type(of: block as AnyObject)
-    while let superclass = class_getSuperclass(candidate), superclass != NSObject.self {
-        candidate = superclass
-    }
-    return candidate
-}()
 // swiftlint:enable file_length
