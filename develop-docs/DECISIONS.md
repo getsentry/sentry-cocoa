@@ -1090,3 +1090,27 @@ Related links:
 - [Support package tests in Debug (#9627)](https://github.com/getsentry/sentry-cocoa/pull/9627)
 - [Remove SDK project test targets (#9613)](https://github.com/getsentry/sentry-cocoa/pull/9613)
 - [Use Debug for SDK test support (#9624)](https://github.com/getsentry/sentry-cocoa/pull/9624)
+
+## 44. v9.x Branch
+
+Date: November 24, 2026
+Contributors: @philprime, @itaybre
+
+We create the `v9.x` branch and continue V10-only development on `main`, instead of developing both versions on `main` until the V10 release as planned in [decision 40](#40-develop-v10-on-main-then-branch-off-v9).
+
+Converting public Objective-C types to Swift breaks Objective-C++ consumers, as it did in [#4543](https://github.com/getsentry/sentry-cocoa/issues/4543), which led to `SentryObjC`. Moving the React Native SDK to `SentryObjC` doesn't avoid this: React Native wants to move toward Swift, and the change would still break apps that use the supported [manual native initialization](https://docs.sentry.io/platforms/react-native/manual-setup/native-init/). Keeping V9 on `main` would block the Swift migration, so we accept maintaining bug fixes on both branches earlier than planned.
+
+The split happened in these steps:
+
+1. Revert the Swift conversions from recent unstable releases that broke Objective-C++ consumers, including the React Native SDK.
+2. Release 9.36.0 from `main`.
+3. Create `v9.x` from `main` after that release. Work needed by both versions, such as App Hangs V3, is built on both branches.
+4. Restore the reverted conversions on `main`.
+
+From then on, [main](https://github.com/getsentry/sentry-cocoa/tree/main) is for V10 and [v9.x](https://github.com/getsentry/sentry-cocoa/tree/v9.x) is for V9. `main` can take breaking changes, such as the Swift migration, replacing SentryCrash with KSCrash, deleting code only V9 needs, and no longer publishing binary targets. `v9.x` builds, tests, and releases only V9, which keeps SentryCrash. Neither branch keeps the V9/V10 selection flags, traits, or CI for the other version. [Decision 25](#25-v8-branch) still covers `v8.x`.
+
+Related links:
+
+- [Point main README to v9.x releases (#9754)](https://github.com/getsentry/sentry-cocoa/pull/9754)
+- [Remove V10 workflows from v9.x (#9776)](https://github.com/getsentry/sentry-cocoa/pull/9776)
+- [Retire V10 build and CI selection on v9.x (#9973)](https://github.com/getsentry/sentry-cocoa/pull/9973)
