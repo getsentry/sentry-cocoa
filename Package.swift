@@ -71,7 +71,6 @@ let sentryObjCInternalExcludes = [
     "Swift",
     "Resources",
     "Configuration",
-    "SentryCppHelper",
     "SentryDistribution",
     "SentryDistributionTests",
     "SentryObjC",
