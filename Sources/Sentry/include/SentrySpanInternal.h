@@ -1,6 +1,8 @@
 #import "SentryDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryProfilingConditionals.h"
+#import "SentrySampleDecision.h"
+#import "SentrySpanStatus.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
