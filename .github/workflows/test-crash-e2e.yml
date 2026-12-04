@@ -18,7 +18,7 @@ on:
 
 # Concurrency configuration:
 # - For pull requests, we cancel in-progress runs when new commits are pushed, since only the
-#   latest commit matters and each run occupies four macOS runners.
+#   latest commit matters and each run occupies two macOS runners.
 # - For main branch pushes, we never cancel so every merged commit gets a complete crash
 #   reporting signal.
 concurrency:
@@ -55,9 +55,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # SentryCrash is the V9 reporter and KSCrash is the V10 reporter. Each job runs the
-        # reporter-specific default scenarios from Config.swift in the CrashE2E runner.
-        reporter: [SentryCrash, KSCrash]
+        # Run the V9 reporter scenarios from Config.swift in the CrashE2E runner.
+        reporter: [SentryCrash]
         platform: [iOS, macOS]
 
     steps:

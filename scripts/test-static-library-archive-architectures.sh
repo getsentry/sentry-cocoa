@@ -249,10 +249,10 @@ run_case \
     SentrySPM \
     SentrySwift
 
-# For v10, use Sentry for both the scheme and architecture target,
-# retaining only the target's arm64 slice.
+# SENTRY_BUILD_XCFRAMEWORK packaging uses Sentry for both the scheme and
+# architecture target, retaining only the target's arm64 slice.
 run_case \
-    spm-v10 \
+    spm-xcframework \
     "$WORK_DIR/objects/dependency-extra.o" \
     '' \
     "$WORK_DIR/objects/target-arm64.o" \

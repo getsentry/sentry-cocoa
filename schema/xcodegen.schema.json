@@ -2085,12 +2085,10 @@
           "items": {
             "type": "string",
             "enum": [
-              "NoUIFramework",
-              "V10",
-              "KSCrash"
+              "NoUIFramework"
             ]
           },
-          "description": "Sentry SDK package traits to enable (enabledTraits). Requires XcodeGen 2.46.0+. NoUIFramework: build without UIKit/AppKit/SwiftUI linkage. V10: enable SDK V10 API changes. KSCrash: enable upstream KSCrash integration."
+          "description": "Sentry SDK package traits to enable (enabledTraits). Requires XcodeGen 2.46.0+. NoUIFramework: build without UIKit/AppKit/SwiftUI linkage."
         }
       },
       "required": [

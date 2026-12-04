@@ -333,7 +333,6 @@ jobs:
       matrix:
         include:
           - generation: v9
-            sdk-v10: "0"
             runner: macos-15
             xcode: "16"
     steps:
@@ -349,8 +348,6 @@ jobs:
           version: ${{ matrix.xcode }}
           resolve-simulators: "false"
       - name: Package and validate SDK
-        env:
-          SDK_V10: ${{ matrix.sdk-v10 }}
         run: make build-xcframework-spm SDKS=macosx FOR_AGENTS=true
       # Only the distributable crosses the job boundary, never headers or build caches.
       # These validation artifacts are intentionally excluded from release-upload patterns.
@@ -379,7 +376,6 @@ jobs:
 
   validate-spm-sdk:
     name: Validate SPM SDK ${{ matrix.generation }} (advisory)
-    # A failed matrix leg must not suppress validation of another leg's artifact.
     if: >-
       always() && !cancelled() && needs.files-changed.result == 'success' &&
       (github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true')
@@ -405,7 +401,6 @@ jobs:
           name: spm-sdk-${{ github.sha }}-${{ matrix.generation }}
           path: ${{ runner.temp }}/spm-sdk
       - name: Download V9 Xcode slice
-        if: matrix.generation == 'v9'
         id: download-xcode-slice
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         background: true
@@ -434,18 +429,16 @@ jobs:
       - name: Build and run SPM consumers
         env:
           SENTRY_XCFRAMEWORK: ../Sentry-Dynamic.xcframework
-          SENTRY_TEST_V10: ${{ matrix.generation == 'v10' && '1' || '0' }}
         run: |
           status=0
           for consumer in SPM-Dynamic SPM-ObjC-Dynamic; do
             swift run --package-path "$RUNNER_TEMP/spm-sdk/$consumer" --configuration release \
-              -Xcc "-DSENTRY_TEST_V10=$SENTRY_TEST_V10" "$consumer" > "$RUNNER_TEMP/spm-sdk/$consumer.log" 2>&1 || status=$?
+              "$consumer" > "$RUNNER_TEMP/spm-sdk/$consumer.log" 2>&1 || status=$?
             tail -40 "$RUNNER_TEMP/spm-sdk/$consumer.log"
           done
           exit "$status"
       - wait: download-xcode-slice
       - name: Relink V9 crash SPI consumer
-        if: matrix.generation == 'v9'
         working-directory: ${{ runner.temp }}
         run: |
           ditto -x -k xcode-sdk/Sentry-Dynamic.xcarchive.zip xcode-sdk

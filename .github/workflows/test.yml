@@ -106,11 +106,9 @@ jobs:
       matrix:
         include:
           - mode: V9
-            sdk-v10: "0"
             runs-on: macos-26
             test-plan: SentrySPM_Base
     env:
-      SDK_V10: ${{ matrix.sdk-v10 }}
       TEST_PLAN: ${{ matrix.test-plan }}
     # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
     # Also, skip when PR changes don't require running tests to save CI time.
@@ -139,33 +137,16 @@ jobs:
           OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
           PLATFORM: "iOS"
         run: ./scripts/ci-ensure-runtime-loaded.sh --os-version "$OS_VERSION" --platform "$PLATFORM"
-      - name: Resolve Make target
-        id: resolve-make-target
-        env:
-          SDK_V10: ${{ matrix.sdk-v10 }}
-        run: |
-          case "$SDK_V10" in
-            0) target=test-ios ;;
-            1) target=test-ios-v10 ;;
-            *)
-              echo "::error::Unsupported unit-test SDK generation: $SDK_V10"
-              exit 1
-              ;;
-          esac
-          echo "make-target=$target" >> "$GITHUB_OUTPUT"
-
       - name: Run package tests
         env:
-          MAKE_TARGET: ${{ steps.resolve-make-target.outputs.make-target }}
           IOS_SIMULATOR_OS: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
           IOS_DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
         run: |
-          make "$MAKE_TARGET" \
+          make test-ios \
             TEST_INCLUDE_DISTRIBUTION=true \
             TEST_PLAN="$TEST_PLAN" \
             TEST_DERIVED_DATA="$RUNNER_TEMP/distribution-derived-data" 2>&1 | tee raw-test-output-distribution.log
       - name: Verify V9 resource ownership
-        if: matrix.mode == 'V9'
         shell: bash
         run: |
           # Xcode can discover SDK resources for the Sources-rooted recorder target,
