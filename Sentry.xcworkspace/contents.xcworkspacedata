@@ -38,9 +38,6 @@
          location = "group:TestApps/iOS-ObjectiveC/iOS-ObjectiveC.xcodeproj">
       </FileRef>
       <FileRef
-         location = "group:TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.xcodeproj">
-      </FileRef>
-      <FileRef
          location = "group:TestApps/iOS-ObjectiveCpp-NoModules/iOS-ObjectiveCpp-NoModules.xcodeproj">
       </FileRef>
       <FileRef
