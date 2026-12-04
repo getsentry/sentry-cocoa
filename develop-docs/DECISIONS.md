@@ -1093,12 +1093,21 @@ Related links:
 
 ## 44. v9.x Branch
 
-Date: November 26, 2026
-Contributors: @philprime
+Date: November 24, 2026
+Contributors: @philprime, @itaybre
 
-As of November 26, 2026, the [main branch](https://github.com/getsentry/sentry-cocoa/tree/main) is for v10 and the branch [v9.x](https://github.com/getsentry/sentry-cocoa/tree/v9.x) is for v9. This completes the branch split planned in [decision 40](#40-develop-v10-on-main-then-branch-off-v9).
+We create the `v9.x` branch and continue V10-only development on `main`, instead of developing both versions on `main` until the V10 release as planned in [decision 40](#40-develop-v10-on-main-then-branch-off-v9).
 
-`v9.x` builds, tests, and releases only V9, which keeps SentryCrash. `main` builds, tests, and releases only V10, which moves to KSCrash. Neither branch keeps the V9/V10 selection flags, traits, or CI for the other version. [Decision 25](#25-v8-branch) still covers `v8.x`.
+Converting public Objective-C types to Swift breaks Objective-C++ consumers, as it did in [#4543](https://github.com/getsentry/sentry-cocoa/issues/4543), which led to `SentryObjC`. Moving the React Native SDK to `SentryObjC` doesn't avoid this: React Native wants to move toward Swift, and the change would still break apps that use the supported [manual native initialization](https://docs.sentry.io/platforms/react-native/manual-setup/native-init/). Keeping V9 on `main` would block the Swift migration, so we accept maintaining bug fixes on both branches earlier than planned.
+
+The split happened in these steps:
+
+1. Revert the Swift conversions from recent unstable releases that broke Objective-C++ consumers, including the React Native SDK.
+2. Release 9.36.0 from `main`.
+3. Create `v9.x` from `main` after that release. Work needed by both versions, such as App Hangs V3, is built on both branches.
+4. Restore the reverted conversions on `main`.
+
+From then on, [main](https://github.com/getsentry/sentry-cocoa/tree/main) is for V10 and [v9.x](https://github.com/getsentry/sentry-cocoa/tree/v9.x) is for V9. `main` can take breaking changes, such as the Swift migration, replacing SentryCrash with KSCrash, deleting code only V9 needs, and no longer publishing binary targets. `v9.x` builds, tests, and releases only V9, which keeps SentryCrash. Neither branch keeps the V9/V10 selection flags, traits, or CI for the other version. [Decision 25](#25-v8-branch) still covers `v8.x`.
 
 Related links:
 
