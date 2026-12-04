@@ -2,16 +2,17 @@
 #import "SentryProfilingLog.h"
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 #    import "SentryAsyncSafeLog.h"
-#    import "SentryBacktrace.hpp"
 #    import "SentryFormatter.h"
 #    import "SentryInternalDefines.h"
 #    import "SentryProfileDebugLoggerHelper.h"
 #    import "SentryProfilerSDKAdapter.h"
 #    import "SentryProfilerSampleCreation.h"
+#    import "SentryProfilingBacktrace.hpp"
 
 #    import <mach/mach_types.h>
 #    import <mach/port.h>
 #    import <mutex>
+#    import <pthread.h>
 
 #    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
 #        include <execinfo.h>
