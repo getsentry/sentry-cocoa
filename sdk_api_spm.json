@@ -609,16 +609,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryMeasurementUnit",
-        "printedName": "Sentry.SentryMeasurementUnit"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryMechanism",
         "printedName": "Sentry.SentryMechanism"
       },
@@ -17137,7 +17127,7 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnit",
                 "printedName": "Sentry.MeasurementUnit",
-                "usr": "c:objc(cs)SentryMeasurementUnit"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit"
               },
               {
                 "kind": "TypeNominal",
@@ -17147,17 +17137,53 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry15MeasurementUnitC4unitACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithUnit:",
             "printedName": "init(unit:)",
-            "usr": "c:objc(cs)SentryMeasurementUnit(im)initWithUnit:"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit(im)initWithUnit:"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSZone",
+                    "printedName": "ObjectiveC.NSZone",
+                    "usr": "s:10ObjectiveC6NSZoneV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "ObjectiveC.NSZone?",
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ProtocolComposition",
+                "printedName": "Any"
+              }
+            ],
+            "declAttributes": [
+              "ObjC"
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry15MeasurementUnitC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
+            "moduleName": "Sentry",
+            "name": "copy",
+            "objc_name": "copyWithZone:",
+            "printedName": "copy(with:)",
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit(im)copyWithZone:"
           },
           {
             "accessors": [
@@ -17168,23 +17194,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnit",
                     "printedName": "Sentry.MeasurementUnit",
-                    "usr": "c:objc(cs)SentryMeasurementUnit"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry15MeasurementUnitC4noneACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "none",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnit(cm)none"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit(cm)none"
               }
             ],
             "children": [
@@ -17192,23 +17215,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnit",
                 "printedName": "Sentry.MeasurementUnit",
-                "usr": "c:objc(cs)SentryMeasurementUnit"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry15MeasurementUnitC4noneACvpZ",
             "moduleName": "Sentry",
             "name": "none",
-            "objc_name": "none",
             "printedName": "none",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnit(cpy)none"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit(cpy)none"
           },
           {
             "accessors": [
@@ -17223,18 +17243,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry15MeasurementUnitC4unitSSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "unit",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMeasurementUnit(im)unit"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit(im)unit"
               }
             ],
             "children": [
@@ -17246,17 +17263,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry15MeasurementUnitC4unitSSvp",
             "moduleName": "Sentry",
             "name": "unit",
-            "objc_name": "unit",
             "printedName": "unit",
-            "usr": "c:objc(cs)SentryMeasurementUnit(py)unit"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit(py)unit"
           }
         ],
         "conformances": [
@@ -17323,13 +17338,14 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC"
+          "ObjC",
+          "ObjCMembers"
         ],
         "declKind": "Class",
+        "hasMissingDesignatedInitializers": true,
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry15MeasurementUnitC",
         "moduleName": "Sentry",
         "name": "MeasurementUnit",
         "objc_name": "SentryMeasurementUnit",
@@ -17338,7 +17354,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryMeasurementUnit"
+        "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit"
       },
       {
         "children": [
@@ -17348,7 +17364,7 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               },
               {
                 "kind": "TypeNominal",
@@ -17358,20 +17374,57 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC",
               "Override"
             ],
             "declKind": "Constructor",
-            "implicit": true,
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC4unitACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithUnit:",
             "overriding": true,
             "printedName": "init(unit:)",
-            "usr": "c:objc(cs)SentryMeasurementUnit(im)initWithUnit:"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(im)initWithUnit:"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSZone",
+                    "printedName": "ObjectiveC.NSZone",
+                    "usr": "s:10ObjectiveC6NSZoneV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "ObjectiveC.NSZone?",
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ProtocolComposition",
+                "printedName": "Any"
+              }
+            ],
+            "declAttributes": [
+              "ObjC",
+              "Override"
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
+            "moduleName": "Sentry",
+            "name": "copy",
+            "objc_name": "copyWithZone:",
+            "overriding": true,
+            "printedName": "copy(with:)",
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(im)copyWithZone:"
           },
           {
             "accessors": [
@@ -17382,23 +17435,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitDuration",
                     "printedName": "Sentry.MeasurementUnitDuration",
-                    "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitDurationC3dayACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "day",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration(cm)day"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cm)day"
               }
             ],
             "children": [
@@ -17406,23 +17456,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC3dayACvpZ",
             "moduleName": "Sentry",
             "name": "day",
-            "objc_name": "day",
             "printedName": "day",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitDuration(cpy)day"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cpy)day"
           },
           {
             "accessors": [
@@ -17433,23 +17480,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitDuration",
                     "printedName": "Sentry.MeasurementUnitDuration",
-                    "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitDurationC4hourACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "hour",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration(cm)hour"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cm)hour"
               }
             ],
             "children": [
@@ -17457,23 +17501,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC4hourACvpZ",
             "moduleName": "Sentry",
             "name": "hour",
-            "objc_name": "hour",
             "printedName": "hour",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitDuration(cpy)hour"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cpy)hour"
           },
           {
             "accessors": [
@@ -17484,23 +17525,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitDuration",
                     "printedName": "Sentry.MeasurementUnitDuration",
-                    "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitDurationC11microsecondACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "microsecond",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration(cm)microsecond"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cm)microsecond"
               }
             ],
             "children": [
@@ -17508,23 +17546,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC11microsecondACvpZ",
             "moduleName": "Sentry",
             "name": "microsecond",
-            "objc_name": "microsecond",
             "printedName": "microsecond",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitDuration(cpy)microsecond"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cpy)microsecond"
           },
           {
             "accessors": [
@@ -17535,23 +17570,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitDuration",
                     "printedName": "Sentry.MeasurementUnitDuration",
-                    "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitDurationC11millisecondACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "millisecond",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration(cm)millisecond"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cm)millisecond"
               }
             ],
             "children": [
@@ -17559,23 +17591,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC11millisecondACvpZ",
             "moduleName": "Sentry",
             "name": "millisecond",
-            "objc_name": "millisecond",
             "printedName": "millisecond",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitDuration(cpy)millisecond"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cpy)millisecond"
           },
           {
             "accessors": [
@@ -17586,23 +17615,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitDuration",
                     "printedName": "Sentry.MeasurementUnitDuration",
-                    "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitDurationC6minuteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "minute",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration(cm)minute"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cm)minute"
               }
             ],
             "children": [
@@ -17610,23 +17636,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC6minuteACvpZ",
             "moduleName": "Sentry",
             "name": "minute",
-            "objc_name": "minute",
             "printedName": "minute",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitDuration(cpy)minute"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cpy)minute"
           },
           {
             "accessors": [
@@ -17637,23 +17660,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitDuration",
                     "printedName": "Sentry.MeasurementUnitDuration",
-                    "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitDurationC10nanosecondACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "nanosecond",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration(cm)nanosecond"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cm)nanosecond"
               }
             ],
             "children": [
@@ -17661,23 +17681,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC10nanosecondACvpZ",
             "moduleName": "Sentry",
             "name": "nanosecond",
-            "objc_name": "nanosecond",
             "printedName": "nanosecond",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitDuration(cpy)nanosecond"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cpy)nanosecond"
           },
           {
             "accessors": [
@@ -17688,23 +17705,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitDuration",
                     "printedName": "Sentry.MeasurementUnitDuration",
-                    "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitDurationC6secondACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "second",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration(cm)second"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cm)second"
               }
             ],
             "children": [
@@ -17712,23 +17726,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC6secondACvpZ",
             "moduleName": "Sentry",
             "name": "second",
-            "objc_name": "second",
             "printedName": "second",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitDuration(cpy)second"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cpy)second"
           },
           {
             "accessors": [
@@ -17739,23 +17750,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitDuration",
                     "printedName": "Sentry.MeasurementUnitDuration",
-                    "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitDurationC4weekACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "week",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration(cm)week"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cm)week"
               }
             ],
             "children": [
@@ -17763,23 +17771,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitDuration",
                 "printedName": "Sentry.MeasurementUnitDuration",
-                "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitDurationC4weekACvpZ",
             "moduleName": "Sentry",
             "name": "week",
-            "objc_name": "week",
             "printedName": "week",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitDuration(cpy)week"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration(cpy)week"
           }
         ],
         "conformances": [
@@ -17846,13 +17851,13 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC"
+          "ObjC",
+          "ObjCMembers"
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry23MeasurementUnitDurationC",
         "moduleName": "Sentry",
         "name": "MeasurementUnitDuration",
         "objc_name": "SentryMeasurementUnitDuration",
@@ -17861,8 +17866,8 @@
           "ObjectiveC.NSObject",
           "Sentry.MeasurementUnit"
         ],
-        "superclassUsr": "c:objc(cs)SentryMeasurementUnit",
-        "usr": "c:objc(cs)SentryMeasurementUnitDuration"
+        "superclassUsr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit",
+        "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitDuration"
       },
       {
         "children": [
@@ -17872,7 +17877,7 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitFraction",
                 "printedName": "Sentry.MeasurementUnitFraction",
-                "usr": "c:objc(cs)SentryMeasurementUnitFraction"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction"
               },
               {
                 "kind": "TypeNominal",
@@ -17882,20 +17887,57 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC",
               "Override"
             ],
             "declKind": "Constructor",
-            "implicit": true,
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry23MeasurementUnitFractionC4unitACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithUnit:",
             "overriding": true,
             "printedName": "init(unit:)",
-            "usr": "c:objc(cs)SentryMeasurementUnit(im)initWithUnit:"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction(im)initWithUnit:"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSZone",
+                    "printedName": "ObjectiveC.NSZone",
+                    "usr": "s:10ObjectiveC6NSZoneV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "ObjectiveC.NSZone?",
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ProtocolComposition",
+                "printedName": "Any"
+              }
+            ],
+            "declAttributes": [
+              "ObjC",
+              "Override"
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry23MeasurementUnitFractionC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
+            "moduleName": "Sentry",
+            "name": "copy",
+            "objc_name": "copyWithZone:",
+            "overriding": true,
+            "printedName": "copy(with:)",
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction(im)copyWithZone:"
           },
           {
             "accessors": [
@@ -17906,23 +17948,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitFraction",
                     "printedName": "Sentry.MeasurementUnitFraction",
-                    "usr": "c:objc(cs)SentryMeasurementUnitFraction"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitFractionC7percentACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "percent",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitFraction(cm)percent"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction(cm)percent"
               }
             ],
             "children": [
@@ -17930,23 +17969,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitFraction",
                 "printedName": "Sentry.MeasurementUnitFraction",
-                "usr": "c:objc(cs)SentryMeasurementUnitFraction"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitFractionC7percentACvpZ",
             "moduleName": "Sentry",
             "name": "percent",
-            "objc_name": "percent",
             "printedName": "percent",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitFraction(cpy)percent"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction(cpy)percent"
           },
           {
             "accessors": [
@@ -17957,23 +17993,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitFraction",
                     "printedName": "Sentry.MeasurementUnitFraction",
-                    "usr": "c:objc(cs)SentryMeasurementUnitFraction"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry23MeasurementUnitFractionC5ratioACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "ratio",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitFraction(cm)ratio"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction(cm)ratio"
               }
             ],
             "children": [
@@ -17981,23 +18014,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitFraction",
                 "printedName": "Sentry.MeasurementUnitFraction",
-                "usr": "c:objc(cs)SentryMeasurementUnitFraction"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry23MeasurementUnitFractionC5ratioACvpZ",
             "moduleName": "Sentry",
             "name": "ratio",
-            "objc_name": "ratio",
             "printedName": "ratio",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitFraction(cpy)ratio"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction(cpy)ratio"
           }
         ],
         "conformances": [
@@ -18064,13 +18094,13 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC"
+          "ObjC",
+          "ObjCMembers"
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry23MeasurementUnitFractionC",
         "moduleName": "Sentry",
         "name": "MeasurementUnitFraction",
         "objc_name": "SentryMeasurementUnitFraction",
@@ -18079,8 +18109,8 @@
           "ObjectiveC.NSObject",
           "Sentry.MeasurementUnit"
         ],
-        "superclassUsr": "c:objc(cs)SentryMeasurementUnit",
-        "usr": "c:objc(cs)SentryMeasurementUnitFraction"
+        "superclassUsr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit",
+        "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitFraction"
       },
       {
         "children": [
@@ -18090,7 +18120,7 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               },
               {
                 "kind": "TypeNominal",
@@ -18100,20 +18130,57 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC",
               "Override"
             ],
             "declKind": "Constructor",
-            "implicit": true,
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC4unitACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithUnit:",
             "overriding": true,
             "printedName": "init(unit:)",
-            "usr": "c:objc(cs)SentryMeasurementUnit(im)initWithUnit:"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(im)initWithUnit:"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSZone",
+                    "printedName": "ObjectiveC.NSZone",
+                    "usr": "s:10ObjectiveC6NSZoneV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "ObjectiveC.NSZone?",
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ProtocolComposition",
+                "printedName": "Any"
+              }
+            ],
+            "declAttributes": [
+              "ObjC",
+              "Override"
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
+            "moduleName": "Sentry",
+            "name": "copy",
+            "objc_name": "copyWithZone:",
+            "overriding": true,
+            "printedName": "copy(with:)",
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(im)copyWithZone:"
           },
           {
             "accessors": [
@@ -18124,23 +18191,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC3bitACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "bit",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)bit"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)bit"
               }
             ],
             "children": [
@@ -18148,23 +18212,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC3bitACvpZ",
             "moduleName": "Sentry",
             "name": "bit",
-            "objc_name": "bit",
             "printedName": "bit",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)bit"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)bit"
           },
           {
             "accessors": [
@@ -18175,23 +18236,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC4byteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "byte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)byte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)byte"
               }
             ],
             "children": [
@@ -18199,23 +18257,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC4byteACvpZ",
             "moduleName": "Sentry",
             "name": "byte",
-            "objc_name": "byte",
             "printedName": "byte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)byte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)byte"
           },
           {
             "accessors": [
@@ -18226,23 +18281,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC7exabyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "exabyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)exabyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)exabyte"
               }
             ],
             "children": [
@@ -18250,23 +18302,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC7exabyteACvpZ",
             "moduleName": "Sentry",
             "name": "exabyte",
-            "objc_name": "exabyte",
             "printedName": "exabyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)exabyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)exabyte"
           },
           {
             "accessors": [
@@ -18277,23 +18326,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8exbibyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "exbibyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)exbibyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)exbibyte"
               }
             ],
             "children": [
@@ -18301,23 +18347,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8exbibyteACvpZ",
             "moduleName": "Sentry",
             "name": "exbibyte",
-            "objc_name": "exbibyte",
             "printedName": "exbibyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)exbibyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)exbibyte"
           },
           {
             "accessors": [
@@ -18328,23 +18371,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8gibibyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "gibibyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)gibibyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)gibibyte"
               }
             ],
             "children": [
@@ -18352,23 +18392,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8gibibyteACvpZ",
             "moduleName": "Sentry",
             "name": "gibibyte",
-            "objc_name": "gibibyte",
             "printedName": "gibibyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)gibibyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)gibibyte"
           },
           {
             "accessors": [
@@ -18379,23 +18416,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8gigabyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "gigabyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)gigabyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)gigabyte"
               }
             ],
             "children": [
@@ -18403,23 +18437,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8gigabyteACvpZ",
             "moduleName": "Sentry",
             "name": "gigabyte",
-            "objc_name": "gigabyte",
             "printedName": "gigabyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)gigabyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)gigabyte"
           },
           {
             "accessors": [
@@ -18430,23 +18461,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8kibibyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "kibibyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)kibibyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)kibibyte"
               }
             ],
             "children": [
@@ -18454,23 +18482,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8kibibyteACvpZ",
             "moduleName": "Sentry",
             "name": "kibibyte",
-            "objc_name": "kibibyte",
             "printedName": "kibibyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)kibibyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)kibibyte"
           },
           {
             "accessors": [
@@ -18481,23 +18506,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8kilobyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "kilobyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)kilobyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)kilobyte"
               }
             ],
             "children": [
@@ -18505,23 +18527,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8kilobyteACvpZ",
             "moduleName": "Sentry",
             "name": "kilobyte",
-            "objc_name": "kilobyte",
             "printedName": "kilobyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)kilobyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)kilobyte"
           },
           {
             "accessors": [
@@ -18532,23 +18551,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8mebibyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "mebibyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)mebibyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)mebibyte"
               }
             ],
             "children": [
@@ -18556,23 +18572,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8mebibyteACvpZ",
             "moduleName": "Sentry",
             "name": "mebibyte",
-            "objc_name": "mebibyte",
             "printedName": "mebibyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)mebibyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)mebibyte"
           },
           {
             "accessors": [
@@ -18583,23 +18596,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8megabyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "megabyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)megabyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)megabyte"
               }
             ],
             "children": [
@@ -18607,23 +18617,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8megabyteACvpZ",
             "moduleName": "Sentry",
             "name": "megabyte",
-            "objc_name": "megabyte",
             "printedName": "megabyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)megabyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)megabyte"
           },
           {
             "accessors": [
@@ -18634,23 +18641,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8pebibyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "pebibyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)pebibyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)pebibyte"
               }
             ],
             "children": [
@@ -18658,23 +18662,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8pebibyteACvpZ",
             "moduleName": "Sentry",
             "name": "pebibyte",
-            "objc_name": "pebibyte",
             "printedName": "pebibyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)pebibyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)pebibyte"
           },
           {
             "accessors": [
@@ -18685,23 +18686,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8petabyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "petabyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)petabyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)petabyte"
               }
             ],
             "children": [
@@ -18709,23 +18707,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8petabyteACvpZ",
             "moduleName": "Sentry",
             "name": "petabyte",
-            "objc_name": "petabyte",
             "printedName": "petabyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)petabyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)petabyte"
           },
           {
             "accessors": [
@@ -18736,23 +18731,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8tebibyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "tebibyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)tebibyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)tebibyte"
               }
             ],
             "children": [
@@ -18760,23 +18752,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8tebibyteACvpZ",
             "moduleName": "Sentry",
             "name": "tebibyte",
-            "objc_name": "tebibyte",
             "printedName": "tebibyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)tebibyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)tebibyte"
           },
           {
             "accessors": [
@@ -18787,23 +18776,20 @@
                     "kind": "TypeNominal",
                     "name": "MeasurementUnitInformation",
                     "printedName": "Sentry.MeasurementUnitInformation",
-                    "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry26MeasurementUnitInformationC8terabyteACvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "terabyte",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation(cm)terabyte"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cm)terabyte"
               }
             ],
             "children": [
@@ -18811,23 +18797,20 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnitInformation",
                 "printedName": "Sentry.MeasurementUnitInformation",
-                "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry26MeasurementUnitInformationC8terabyteACvpZ",
             "moduleName": "Sentry",
             "name": "terabyte",
-            "objc_name": "terabyte",
             "printedName": "terabyte",
             "static": true,
-            "usr": "c:objc(cs)SentryMeasurementUnitInformation(cpy)terabyte"
+            "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation(cpy)terabyte"
           }
         ],
         "conformances": [
@@ -18894,13 +18877,13 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC"
+          "ObjC",
+          "ObjCMembers"
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry26MeasurementUnitInformationC",
         "moduleName": "Sentry",
         "name": "MeasurementUnitInformation",
         "objc_name": "SentryMeasurementUnitInformation",
@@ -18909,8 +18892,8 @@
           "ObjectiveC.NSObject",
           "Sentry.MeasurementUnit"
         ],
-        "superclassUsr": "c:objc(cs)SentryMeasurementUnit",
-        "usr": "c:objc(cs)SentryMeasurementUnitInformation"
+        "superclassUsr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit",
+        "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnitInformation"
       },
       {
         "children": [
@@ -77304,7 +77287,7 @@
                 "kind": "TypeNominal",
                 "name": "MeasurementUnit",
                 "printedName": "Sentry.MeasurementUnit",
-                "usr": "c:objc(cs)SentryMeasurementUnit"
+                "usr": "c:@M@Sentry@objc(cs)SentryMeasurementUnit"
               },
               {
                 "kind": "TypeNominal",
@@ -77331,7 +77314,7 @@
             "funcSelfKind": "NonMutating",
             "genericSig": "<Self where Self : Sentry.Span>",
             "kind": "Function",
-            "mangledName": "$s6Sentry4SpanP14setMeasurement4name5value4unitySS_So8NSNumberCSo0aD4UnitCtF",
+            "mangledName": "$s6Sentry4SpanP14setMeasurement4name5value4unitySS_So8NSNumberCAA0D4UnitCtF",
             "moduleName": "Sentry",
             "name": "setMeasurement",
             "objc_name": "setMeasurement:value:unit:",
