@@ -4,24 +4,17 @@ import Foundation
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
-#if !SDK_V10
 typealias WatchdogTerminationTrackingProvider = ANRTrackerBuilder & ProcessInfoProvider & AppHangTrackerProvider & AppStateManagerProvider & WatchdogTerminationTrackerBuilder & ExtensionDetectorProvider & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
 typealias WatchdogTerminationTrackingIntegrationANRSupport = SentryANRTrackerDelegate
-#else
-typealias WatchdogTerminationTrackingProvider = ProcessInfoProvider & WatchdogTerminationTrackerBuilder & ExtensionDetectorProvider & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
-protocol WatchdogTerminationTrackingIntegrationANRSupport { }
-#endif
 
 final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogTerminationTrackingProvider>: NSObject, SwiftIntegration, WatchdogTerminationTrackingIntegrationANRSupport {
 
     private let tracker: SentryWatchdogTerminationTracker
-    #if !SDK_V10
     private let anrTracker: SentryANRTracker?
     private let appHangTracker: SentryAppHangTracker?
     private let appStateManager: SentryAppStateManager
     private var hasStartedHang: Bool = false
     private var appHangTrackerObserverToken: SentryAppHangTrackerObserverToken?
-    #endif
     private let breadcrumbProcessor: SentryWatchdogTerminationBreadcrumbProcessor
 
     // swiftlint:disable:next function_body_length
@@ -52,7 +45,6 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
         }
 
         tracker = terminationTracker
-        #if !SDK_V10
         if options.experimental.enableWatchdogTerminationsV2 {
             appHangTracker = dependencies.appHangTracker
             anrTracker = nil
@@ -61,13 +53,11 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
             appHangTracker = nil
         }
         appStateManager = dependencies.appStateManager
-        #endif
         self.breadcrumbProcessor = breadcrumbProcessor
 
         super.init()
 
         tracker.start()
-        #if !SDK_V10
         appHangTrackerObserverToken = appHangTracker?.addObserver(threshold: options.appHangTimeoutInterval) { [weak self] hang in
             guard let self else { return }
 
@@ -79,7 +69,6 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
             }
         }
         anrTracker?.add(listener: self)
-        #endif
 
         let scopeObserver = SentryWatchdogTerminationScopeObserver(
             breadcrumbProcessor: breadcrumbProcessor,
@@ -114,20 +103,15 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
 
     func uninstall() {
         tracker.stop()
-        #if !SDK_V10
         anrTracker?.remove(listener: self)
-        #endif
         breadcrumbProcessor.flushAndClose()
 
-        #if !SDK_V10
         guard let appHangTrackerObserverToken else {
             return
         }
         appHangTracker?.removeObserver(token: appHangTrackerObserverToken)
-        #endif
     }
 
-    #if !SDK_V10
     func hangStarted() {
         guard !hasStartedHang else { return }
 
@@ -155,7 +139,6 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
             appState.isANROngoing = false
         }
     }
-    #endif // !SDK_V10
 }
 
 #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK

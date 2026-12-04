@@ -79,7 +79,6 @@ SENTRY_NO_INIT
  */
 - (void)disableOnShake NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
-#    if !SDK_V10
 /**
  * Show the feedback widget button.
  * @warning This is an experimental feature and may still have bugs.
@@ -97,7 +96,6 @@ SENTRY_NO_INIT
 - (void)hideWidget NS_EXTENSION_UNAVAILABLE("Not available in app extensions.")
     __attribute__((deprecated("The Sentry-managed User Feedback widget is deprecated and will be "
                               "removed in v10.")));
-#    endif
 
 @end
 

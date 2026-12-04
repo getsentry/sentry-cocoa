@@ -14,9 +14,6 @@
 #import "SentrySpanInternal.h"
 #import "SentrySwift.h"
 #import "SentryTracer.h"
-#if SDK_V10
-#    import "SentryTransaction+Private.h"
-#endif // SDK_V10
 #import "SentryTransactionContext.h"
 #import "SentryUser.h"
 
@@ -875,18 +872,7 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
     NSMutableDictionary *context =
         [NSMutableDictionary dictionaryWithDictionary:event.context ?: @{ }];
     NSString *previousTraceId = context[@"trace"][@"trace_id"];
-#if SDK_V10
-    if ([event.type isEqualToString:SentryEnvelopeItemTypes.transaction] &&
-        [event isKindOfClass:[SentryTransaction class]]) {
-        // Transaction capture is asynchronous, so the scope may no longer hold its tracer.
-        // Use the same trace as transaction serialization, including in before-send callbacks.
-        context[@"trace"] = [((SentryTransaction *)event).trace serialize];
-    } else {
-        context[@"trace"] = [self buildTraceContext:span];
-    }
-#else
     context[@"trace"] = [self buildTraceContext:span];
-#endif // SDK_V10
     event.context = context;
 
     if ([event.type isEqualToString:SentryEnvelopeItemTypes.transaction]) {
@@ -997,12 +983,7 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
 
 - (NSDictionary *)buildTraceContext:(nullable id<SentrySpan>)span
 {
-#if SDK_V10
-    // Public spans no longer require the SDK's internal serialization contract.
-    if ([span conformsToProtocol:@protocol(SentryInternalSerializable)]) {
-#else
     if (span != nil) {
-#endif
         NSDictionary *dict = [(id<SentryInternalSerializable>)SENTRY_UNWRAP_NULLABLE_VALUE(
             id<SentrySpan>, span) serialize];
         if (dict[kSentryScopeSpanStatusSerializationKey] != nil) {

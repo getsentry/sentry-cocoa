@@ -51,7 +51,6 @@ public protocol SentryMetricsApiProtocol {
     ///              Example: `SentryMetricOptions(unit: .byte, attributes: ["process": "main_app"])`
     func gauge(_ name: String, value: Double, options: SentryMetricOptions)
 
-    #if !SDK_V10
     /// Records a count metric for the specified key.
     ///
     /// - Parameters:
@@ -80,7 +79,6 @@ public protocol SentryMetricsApiProtocol {
     ///   - attributes: Dictionary of attributes to attach to the metric.
     @available(*, deprecated, message: "Use gauge(_:value:options:) instead, passing unit and attributes through SentryMetricOptions. This method will be removed in v10.")
     func gauge(key: String, value: Double, unit: SentryUnit?, attributes: [String: SentryAttributeValue])
-    #endif // !SDK_V10
 }
 
 // MARK: - Default Parameter Values
@@ -119,7 +117,6 @@ public extension SentryMetricsApiProtocol {
     }
 }
 
-#if !SDK_V10
 // MARK: - Deprecated API
 //
 // Types conforming to SentryMetricsApiProtocol before the options API existed only implement the
@@ -188,4 +185,3 @@ public extension SentryMetricsApiProtocol {
         self.gauge(key, value: value, options: SentryMetricOptions(unit: unit, attributes: attributes))
     }
 }
-#endif // !SDK_V10

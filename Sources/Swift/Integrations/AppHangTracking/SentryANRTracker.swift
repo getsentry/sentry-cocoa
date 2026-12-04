@@ -1,4 +1,3 @@
-#if !SDK_V10
 // swiftlint:disable missing_docs
 import Foundation
 
@@ -60,4 +59,3 @@ final class DelegateWrapper: NSObject, SentryANRTrackerDelegate {
     }
 }
 // swiftlint:enable missing_docs
-#endif
