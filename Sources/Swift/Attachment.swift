@@ -26,12 +26,17 @@ private let sentryAttachmentTypeNameViewHierarchy = "event.view_hierarchy"
 private let sentryAttachmentTypeNameFlamegraph = "event.flamegraph"
 
 func nameForSentryAttachmentType(_ attachmentType: SentryAttachmentType) -> String {
-    switch attachmentType {
+    // Objective-C can pass a raw value that is not a defined case. Switching on that value
+    // traps, so resolve a known case first. Unknown values currently use the event attachment
+    // name, separately from the eventAttachment case.
+    switch SentryAttachmentType(rawValue: attachmentType.rawValue) {
     case .viewHierarchy:
         return sentryAttachmentTypeNameViewHierarchy
     case .flamegraph:
         return sentryAttachmentTypeNameFlamegraph
     case .eventAttachment:
+        return sentryAttachmentTypeNameEventAttachment
+    default:
         return sentryAttachmentTypeNameEventAttachment
     }
 }

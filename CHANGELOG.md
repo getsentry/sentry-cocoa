@@ -109,6 +109,7 @@
 - Keep no-op span `origin` and `data` populated so reading them through `Span` cannot crash (#9694)
 - The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9891)
 - Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
+- Report an unknown attachment type from Objective-C as an event attachment instead of crashing (#9695)
 
 ## 9.36.0
 
