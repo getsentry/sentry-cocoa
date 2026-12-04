@@ -3,8 +3,6 @@
 name: iOS15-SwiftUI
 include:
   - ../Shared/feature-flags.yml
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
@@ -14,6 +12,8 @@ packages:
   SentrySampleShared:
     path: ../SentrySampleShared
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry
   defaultSourceDirectoryType: syncedFolder
 targets:

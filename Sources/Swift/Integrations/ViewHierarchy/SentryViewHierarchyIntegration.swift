@@ -67,10 +67,13 @@ final class SentryViewHierarchyIntegration<Dependencies: SentryViewHierarchyInte
 
     // MARK: - SentryClientAttachmentProcessor
 
-    func processAttachments(_ attachments: [Attachment], for event: Any) -> [Attachment] {
-        guard let event = event as? Event else {
+    func processAttachments(_ attachments: [Any], for event: Any) -> [Any] {
+        // The Objective-C processor bridge cannot name Attachment or Event. Cast once here.
+        guard let attachments = attachments as? [Attachment],
+              let event = event as? Event else {
             return attachments
         }
+
         // We don't attach the view hierarchy if there is no exception/error.
         // We don't attach the view hierarchy if the event is a crash or metric kit event.
         if (event.exceptions == nil && event.error == nil) || event.isFatalEvent {

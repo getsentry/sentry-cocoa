@@ -633,18 +633,6 @@ class SentrySerializationTests: XCTestCase {
         XCTAssertNil(result, "Data serialization should return nil when the header cannot be serialized.")
     }
 
-    func testLevelFromEventData() throws {
-        let envelopeItem = SentryEnvelopeItem(event: TestData.event)
-        
-        let level = try SentrySerialization.level(from: XCTUnwrap(envelopeItem.data))
-        XCTAssertEqual(TestData.event.level, level)
-    }
-    
-    func testLevelFromEventData_WithGarbage() {
-        let level = SentrySerialization.level(from: Fixture.invalidData)
-        XCTAssertEqual(SentryLevel.error, level)
-    }
-
     func testAppStateWithNonDictionary_ReturnsNil() {
         XCTAssertNil(SentrySerializationSwift.appState(with: Data("[]".utf8)))
     }

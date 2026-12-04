@@ -1,8 +1,6 @@
 # yaml-language-server: $schema=../../schema/xcodegen.schema.json
 
 name: CrashE2E
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
@@ -10,6 +8,8 @@ projectReferences:
   Sentry:
     path: ../../Sentry.xcodeproj
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry
 fileGroups:
   - CrashE2E.yml

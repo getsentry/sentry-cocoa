@@ -15,8 +15,7 @@ public final class DefaultRateLimits: NSObject, RateLimits {
     private let currentDateProvider: SentryCurrentDateProvider
     private let dateUtil: SentryDateUtil
 
-    @objc
-    public init(
+    init(
         retryAfterHeaderParser: RetryAfterHeaderParser,
         andRateLimitParser rateLimitParser: RateLimitParser,
         currentDateProvider: SentryCurrentDateProvider

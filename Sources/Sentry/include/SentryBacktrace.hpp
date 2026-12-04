@@ -4,6 +4,7 @@
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 
+#    include "SentryProfilingBacktrace.hpp"
 #    include "SentryStackBounds.hpp"
 #    include "SentryThreadHandle.hpp"
 #    include "SentryThreadMetadataCache.hpp"
@@ -18,12 +19,6 @@ namespace sentry {
 namespace profiling {
 
     struct StackBounds;
-
-    struct Backtrace {
-        ThreadMetadata threadMetadata;
-        std::uint64_t absoluteTimestamp;
-        std::vector<std::uintptr_t> addresses;
-    };
 
     /**
      * Async-signal-safe implementation of backtrace(3), collects a backtrace

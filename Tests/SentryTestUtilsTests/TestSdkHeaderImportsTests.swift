@@ -5,6 +5,7 @@ import SentryHeaders
 #else
 @testable import Sentry
 #endif
+import SentryProfiling
 import SentryTestUtilsObjC
 import XCTest
 
@@ -89,16 +90,12 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         }
     }
 
-    func testProfilerSerializationHeader_whenImported_shouldExposeFrameKeys() {
-        // -- Act & Assert --
-        XCTAssertEqual(kSentryProfilerSerializationKeySlowFrameRenders, "slow_frame_renders")
-        XCTAssertEqual(kSentryProfilerSerializationKeyFrozenFrameRenders, "frozen_frame_renders")
-        XCTAssertEqual(kSentryProfilerSerializationKeyFrameRates, "screen_frame_rates")
-    }
+    func testMetricProfilerHeader_whenImported_shouldSerializeEmptyTraceMetrics() {
+        // -- Arrange --
+        let profiler = SentryMetricProfiler(mode: .trace)
 
-    func testMetricProfilerHeader_whenImported_shouldSerializeEmptyMetrics() {
         // -- Act & Assert --
-        XCTAssertTrue(serializeContinuousProfileMetrics([:]).isEmpty)
+        XCTAssertEqual(profiler.serializeTraceProfileMetricsBetween(0, and: 0).count, 0)
     }
     #endif
 

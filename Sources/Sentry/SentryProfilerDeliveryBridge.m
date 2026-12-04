@@ -13,7 +13,7 @@
 #    import "SentryProfiledTracerConcurrency.h"
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerSDKAdapter.h"
-#    import "SentryProfilerSerialization+Private.h"
+#    import "SentryProfilerSerialization.h"
 #    import "SentryProfilerState.h"
 #    import "SentryProfilerTestHelpers.h"
 #    import "SentryProfilingSwiftHelpers.h"
@@ -36,10 +36,11 @@ static NSMutableDictionary<NSString *, id> *_Nullable _sentry_enrichedTraceProfi
 )
 {
     NSMutableDictionary<NSString *, id> *payload = sentry_serializedTraceProfileData(profileData,
-        startSystemTime, endSystemTime, truncationReason, serializedMetrics, debugImages
+        startSystemTime, endSystemTime, truncationReason, serializedMetrics, debugImages,
 #    if SENTRY_HAS_UIKIT
-        ,
         gpuData
+#    else
+        nil
 #    endif
     );
     if (payload == nil) {
@@ -191,10 +192,11 @@ SentryEnvelope *_Nullable sentry_continuousProfileChunkEnvelope(
 {
     SentryId *chunkID = [[SentryId alloc] init];
     NSMutableDictionary<NSString *, id> *payload
-        = sentry_serializedContinuousProfileChunk(profileState, metricProfilerState, debugImages
+        = sentry_serializedContinuousProfileChunk(profileState, metricProfilerState, debugImages,
 #    if SENTRY_HAS_UIKIT
-            ,
             gpuData
+#    else
+            nil
 #    endif // SENTRY_HAS_UIKIT
         );
 

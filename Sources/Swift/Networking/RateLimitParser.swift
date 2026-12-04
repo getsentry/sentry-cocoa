@@ -10,18 +10,17 @@ import Foundation
  categories: semicolon separated list of categories. If empty, this limit
  applies to all categories. scope: This can be ignored by SDKs.
  */
-@objc(SentryRateLimitParser) @_spi(Private)
-public final class RateLimitParser: NSObject {
+@objc(SentryRateLimitParser)
+final class RateLimitParser: NSObject {
 
     private let currentDateProvider: SentryCurrentDateProvider
 
-    @objc
-    public init(currentDateProvider: SentryCurrentDateProvider) {
+    init(currentDateProvider: SentryCurrentDateProvider) {
         self.currentDateProvider = currentDateProvider
         super.init()
     }
 
-    public func parse(_ header: String) -> [SentryDataCategory: Date] {
+    func parse(_ header: String) -> [SentryDataCategory: Date] {
         guard !header.isEmpty else {
             return [:]
         }

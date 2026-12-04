@@ -1,13 +1,13 @@
 #import "SentryDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryProfilingConditionals.h"
-#import "SentrySpanProtocol.h"
+#import "SentrySampleDecision.h"
+#import "SentrySpanStatus.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class SentryFrame;
 @class SentryId;
-@class SentrySpanContext;
 @class SentrySpanId;
 @class SentryTracer;
 
@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 // This class used to be named SentrySpan, but it was renamed to SentrySpanInternal to avoid
 // confusion with the public SentrySpan protocol.
-@interface SentrySpanInternal : NSObject <SentrySpan, SentryInternalSerializable>
+@interface SentrySpanInternal : NSObject <SentryInternalSerializable>
 SENTRY_NO_INIT
 
 /**
@@ -84,6 +84,24 @@ SENTRY_NO_INIT
 @property (readonly) BOOL isFinished;
 
 /**
+ * Finishes the span. Declared here because this header cannot import the Swift Span protocol,
+ * and Objective-C callers invoke these selectors directly. Hidden from Swift so they do not
+ * duplicate the protocol methods.
+ */
+- (void)finish NS_SWIFT_UNAVAILABLE("Use Span.finish()");
+- (void)finishWithStatus:(SentrySpanStatus)status NS_SWIFT_UNAVAILABLE("Use Span.finish(status:)");
+
+/**
+ * An arbitrary mapping of additional metadata of the span.
+ */
+@property (readonly) NSDictionary<NSString *, id> *data;
+
+/**
+ * Key-value pairs holding additional data about the span.
+ */
+@property (readonly) NSDictionary<NSString *, NSString *> *tags;
+
+/**
  * The Transaction this span is associated with.
  */
 @property (nullable, nonatomic, readonly, weak) SentryTracer *tracer;
@@ -104,7 +122,7 @@ SENTRY_NO_INIT
  * @param context This span context information.
  */
 - (instancetype)initWithTracer:(SentryTracer *)transaction
-                       context:(SentrySpanContext *)context
+                       context:(SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext))context
 #if SENTRY_HAS_UIKIT
                  framesTracker:
                      (nullable SENTRY_SWIFT_MIGRATION_ID(SentryFramesTracker))framesTracker;
@@ -115,7 +133,7 @@ SENTRY_NO_INIT
  * Init a @c SentrySpan with given context.
  * @param context This span context information.
  */
-- (instancetype)initWithContext:(SentrySpanContext *)context
+- (instancetype)initWithContext:(SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext))context
 #if SENTRY_HAS_UIKIT
                   framesTracker:(nullable SentryFramesTracker *)framesTracker;
 #endif // SENTRY_HAS_UIKIT

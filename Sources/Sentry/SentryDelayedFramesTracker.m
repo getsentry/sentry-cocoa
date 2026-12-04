@@ -77,13 +77,6 @@ NS_ASSUME_NONNULL_BEGIN
     _previousFrameSystemTimestamp = previousFrameSystemTimestamp;
 }
 
-- (uint64_t)getPreviousFrameSystemTimestamp SENTRY_DISABLE_THREAD_SANITIZER(
-    "We don't want to synchronize the access to this property to avoid slowing down the main "
-    "thread.")
-{
-    return _previousFrameSystemTimestamp;
-}
-
 - (void)recordDelayedFrame:(uint64_t)startSystemTimestamp
     thisFrameSystemTimestamp:(uint64_t)thisFrameSystemTimestamp
             expectedDuration:(CFTimeInterval)expectedDuration

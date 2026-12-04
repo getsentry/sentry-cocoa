@@ -30,7 +30,7 @@ import UIKit
         self.init(queueWrapper: Dependencies.dispatchQueueWrapper)
     }
 
-    @objc public init(queueWrapper: SentryDispatchQueueWrapper) {
+    init(queueWrapper: SentryDispatchQueueWrapper) {
         self.queueWrapper = queueWrapper
     }
 
@@ -75,25 +75,25 @@ import UIKit
     }
     
     #if os(iOS)
-    @objc public var orientation: UIDeviceOrientation {
+    public var orientation: UIDeviceOrientation {
         UIDevice.current.orientation
     }
     
-    @objc public var isBatteryMonitoringEnabled: Bool {
+    public var isBatteryMonitoringEnabled: Bool {
         UIDevice.current.isBatteryMonitoringEnabled
     }
     
-    @objc public var batteryState: UIDevice.BatteryState {
+    public var batteryState: UIDevice.BatteryState {
         UIDevice.current.batteryState
     }
     
-    @objc public var batteryLevel: Float {
+    public var batteryLevel: Float {
         UIDevice.current.batteryLevel
     }
 
     #endif // os(iOS)
     
-    @objc public func getSystemVersion() -> String {
+    public func getSystemVersion() -> String {
         systemVersion
     }
     

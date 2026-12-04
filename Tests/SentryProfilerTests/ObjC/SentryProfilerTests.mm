@@ -8,8 +8,7 @@
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerMocks.h"
 #    import "SentryProfilerSDKAdapter.h"
-#    import "SentryProfilerSampleCreation.h"
-#    import "SentryProfilerSerialization+Private.h"
+#    import "SentryProfilerSerialization.h"
 #    import "SentryProfilerState+ObjCpp.h"
 #    import "SentryProfilingSample.h"
 #    import "SentrySwift.h"
@@ -25,100 +24,6 @@ using namespace sentry::profiling;
 @end
 
 @implementation SentryProfilerTests
-
-- (void)testSampleCreation_whenStacksRepeat_shouldDeduplicateStacksAndPreserveMetadata
-{
-    // -- Arrange --
-    SentryProfilerMutableState *state = [[SentryProfilerMutableState alloc] init];
-    NSArray<NSNumber *> *stack = @[ @1, @2 ];
-
-    // -- Act --
-    SentryProfilingSample *first = sentry_profilerSampleWithStack(stack, 42, 12.5, 3, state);
-    SentryProfilingSample *second = sentry_profilerSampleWithStack(@[ @1, @2 ], 43, 13.5, 4, state);
-    SentryProfilingSample *third = sentry_profilerSampleWithStack(@[ @2 ], 44, 14.5, 5, state);
-
-    // -- Assert --
-    XCTAssertEqual(first.absoluteTimestamp, 42U);
-    XCTAssertEqual(first.absoluteNSDateInterval, 12.5);
-    XCTAssertEqual(first.threadID, 3U);
-    XCTAssertEqual(second.absoluteTimestamp, 43U);
-    XCTAssertEqual(second.absoluteNSDateInterval, 13.5);
-    XCTAssertEqual(second.threadID, 4U);
-    XCTAssertEqualObjects(first.stackIndex, @0);
-    XCTAssertEqualObjects(second.stackIndex, @0);
-    XCTAssertEqualObjects(third.stackIndex, @1);
-    XCTAssertEqualObjects(state.stacks, (@[ stack, @[ @2 ] ]));
-}
-
-- (void)testTraceSerialization_whenSamplesAreValid_shouldReturnOnlyProfilingFields
-{
-    // -- Arrange --
-    SentryProfilingSample *first = [[SentryProfilingSample alloc] init];
-    first.absoluteTimestamp = 100;
-    first.threadID = 1;
-    SentryProfilingSample *last = [[SentryProfilingSample alloc] init];
-    last.absoluteTimestamp = 200;
-    last.threadID = 1;
-    NSDictionary *profileData = @{ @"profile" : @ { @"samples" : @[ first, last ] } };
-    NSDictionary *metrics = @{ @"cpu_usage" : @ { @"unit" : @"percent", @"values" : @[] } };
-    NSArray *images = @[ @{ @"type" : @"macho" } ];
-
-    // -- Act --
-    NSDictionary *payload
-        = sentry_serializedTraceProfileData(profileData, 100, 200, @"normal", metrics, images
-#    if SENTRY_HAS_UIKIT
-            ,
-            nil
-#    endif
-        );
-
-    // -- Assert --
-    XCTAssertEqualObjects([NSSet setWithArray:payload.allKeys], ([NSSet setWithArray:@[
-        @"profile", @"version", @"truncation_reason", @"measurements", @"debug_meta"
-    ]]));
-    XCTAssertEqualObjects(payload[@"version"], @"1");
-    XCTAssertEqualObjects(payload[@"truncation_reason"], @"normal");
-    XCTAssertEqualObjects(payload[@"measurements"], metrics);
-    XCTAssertEqualObjects(payload[@"debug_meta"], (@{ @"images" : images }));
-    NSArray *samples = payload[@"profile"][@"samples"];
-    XCTAssertEqual(samples.count, 2U);
-    XCTAssertEqualObjects(samples.firstObject[@"elapsed_since_start_ns"], @"0");
-    XCTAssertEqualObjects(samples.lastObject[@"thread_id"], @"1");
-}
-
-- (void)testContinuousSerialization_whenChunkHasZeroOrOneSample_shouldReturnOnlyProfilingFields
-{
-    for (NSUInteger sampleCount = 0; sampleCount <= 1; sampleCount++) {
-        // -- Arrange --
-        NSMutableArray *samples = [NSMutableArray array];
-        if (sampleCount == 1) {
-            SentryProfilingSample *sample = [[SentryProfilingSample alloc] init];
-            sample.absoluteNSDateInterval = 12.5;
-            sample.threadID = 2;
-            [samples addObject:sample];
-        }
-        NSDictionary *profileData = @{ @"profile" : @ { @"samples" : samples } };
-
-        // -- Act --
-        NSDictionary *payload = sentry_serializedContinuousProfileChunk(profileData, @{ }, @[]
-#    if SENTRY_HAS_UIKIT
-            ,
-            nil
-#    endif
-        );
-
-        // -- Assert --
-        XCTAssertEqualObjects([NSSet setWithArray:payload.allKeys],
-            ([NSSet setWithArray:@[ @"profile", @"version" ]]));
-        XCTAssertEqualObjects(payload[@"version"], @"2");
-        NSArray *serializedSamples = payload[@"profile"][@"samples"];
-        XCTAssertEqual(serializedSamples.count, sampleCount);
-        if (sampleCount == 1) {
-            XCTAssertEqualObjects(serializedSamples.firstObject[@"timestamp"], @12.5);
-            XCTAssertEqualObjects(serializedSamples.firstObject[@"thread_id"], @"2");
-        }
-    }
-}
 
 - (void)testParseFunctionNameWithFixedInput
 {
@@ -215,14 +120,14 @@ using namespace sentry::profiling;
     auto backtrace = mockBacktrace(1, 2, "main", std::vector<std::uintptr_t>({ 0x1, 0x2, 0x3 }));
     for (uint64_t timestamp : { 10, 20, 30, 40, 50 }) {
         backtrace.absoluteTimestamp = timestamp;
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
     }
     const auto snapshot = [state copyProfilingData];
     NSArray<SentryProfilingSample *> *snapshotSamples = snapshot[@"profile"][@"samples"];
 
     // -- Act --
     backtrace.absoluteTimestamp = 60;
-    [state appendBacktrace:backtrace];
+    sentry_appendSDKProfilerBacktrace(state, backtrace);
     [state clear];
     const auto slice = sentry_slicedProfileSamples(snapshotSamples, 20, 60);
 
@@ -266,22 +171,23 @@ using namespace sentry::profiling;
             = mockBacktrace(1, 2, nullptr, std::vector<std::uintptr_t>({ 0x4, 0x5, 0x6 }));
 
         backtrace.absoluteTimestamp = 1;
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
 
         backtrace.absoluteTimestamp = 2;
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
     }
 
     // serialize the data as if it were captured in a transaction envelope
     const auto profileData = [state copyProfilingData];
 
     const auto serialization = sentry_serializedTraceProfileData(profileData, 1, 2,
-        sentry_profilerTruncationReasonName(SentryProfilerTruncationReasonNormal), @{ }, @[]
+        sentry_profilerTruncationReasonName(SentryProfilerTruncationReasonNormal), @{ }, @[],
 #    if SENTRY_HAS_UIKIT
-        ,
         [[SentryProfilingFrameMeasurements alloc] initWithSlowFrameTimestamps:@[]
                                                         frozenFrameTimestamps:@[]
                                                           frameRateTimestamps:@[]]
+#    else
+        nil
 #    endif // SENTRY_HAS_UIKIT
     );
 
@@ -289,7 +195,7 @@ using namespace sentry::profiling;
     {
         const auto backtrace = mockBacktrace(
             12345568910, 666, "newThread-2", std::vector<std::uintptr_t>({ 0x777, 0x888, 0x999 }));
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
     }
 
     // cause the data structures to be modified again: overwrite previous thread metadata
@@ -298,7 +204,7 @@ using namespace sentry::profiling;
         auto backtrace
             = mockBacktrace(1, 2, "testThread-1", std::vector<std::uintptr_t>({ 0x4, 0x5, 0x6 }));
         backtrace.absoluteTimestamp = 6;
-        [state appendBacktrace:backtrace];
+        sentry_appendSDKProfilerBacktrace(state, backtrace);
     }
 
     // ensure the serialization's copied data structures don't contain the new addresses
@@ -362,7 +268,7 @@ using namespace sentry::profiling;
                                            auto backtrace = backtraces[thread * stackVariants
                                                + sample % stackVariants];
                                            backtrace.absoluteTimestamp = sample;
-                                           [state appendBacktrace:backtrace];
+                                           sentry_appendSDKProfilerBacktrace(state, backtrace);
                                        }
                                    }
                                }
@@ -392,15 +298,15 @@ using namespace sentry::profiling;
     // record an initial backtrace
     const auto backtrace1 = mockBacktrace(
         12345568910, 666, "testThread", std::vector<std::uintptr_t>({ 0x123, 0x456, 0x789 }));
-    [state appendBacktrace:backtrace1];
+    sentry_appendSDKProfilerBacktrace(state, backtrace1);
 
     // record a second backtrace with some common addresses to test frame deduplication
     const auto backtrace2 = mockBacktrace(
         12345568910, 666, "testThread", std::vector<std::uintptr_t>({ 0x777, 0x888, 0x789 }));
-    [state appendBacktrace:backtrace2];
+    sentry_appendSDKProfilerBacktrace(state, backtrace2);
 
     // record a third backtrace that's identical to the second to test stack/frame deduplication
-    [state appendBacktrace:backtrace2];
+    sentry_appendSDKProfilerBacktrace(state, backtrace2);
 
     [state mutate:^(SentryProfilerMutableState *mutableState) {
         XCTAssertEqual(mutableState.frames.count, 5UL);

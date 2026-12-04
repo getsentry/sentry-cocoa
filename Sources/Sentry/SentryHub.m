@@ -6,6 +6,7 @@
 #import "SentryProfilingConditionals.h"
 #import "SentrySDK+Private.h"
 #import "SentrySerialization.h"
+#import "SentrySpanInternal+Private.h"
 #import "SentrySwift.h"
 #import "SentryTime.h"
 #import "SentryTraceOrigin.h"
@@ -326,6 +327,27 @@ NS_ASSUME_NONNULL_BEGIN
     return [client captureFatalEvent:event withScope:scope];
 }
 
+- (SentryId *)captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                                withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                           crashedSession:
+                               (SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
+{
+    SentryEvent *event = untypedEvent;
+    event.isFatalEvent = YES;
+
+    SentryClientInternal *client = self.client;
+    if (client == nil) {
+        return SentryId.empty;
+    }
+
+    if (crashedSession != nil) {
+        return [client captureFatalEvent:event
+                             withSession:(SentrySession *_Nonnull)crashedSession
+                               withScope:scope];
+    }
+    return [client captureFatalEvent:event withScope:scope];
+}
+
 - (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId client:(SentryClientInternal *)client
 {
     if (![eventId isEqual:SentryId.empty]) {
@@ -472,7 +494,8 @@ NS_ASSUME_NONNULL_BEGIN
                           withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
 }
 
-- (id<SentrySpan>)startTransactionWithName:(NSString *)name operation:(NSString *)operation
+- (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startTransactionWithName:(NSString *)name
+                                                        operation:(NSString *)operation
 {
     return [self startTransactionWithContext:[[SentryTransactionContext alloc]
                                                  initWithName:name
@@ -481,9 +504,9 @@ NS_ASSUME_NONNULL_BEGIN
                                                        origin:SentryTraceOriginManual]];
 }
 
-- (id<SentrySpan>)startTransactionWithName:(NSString *)name
-                                 operation:(NSString *)operation
-                               bindToScope:(BOOL)bindToScope
+- (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startTransactionWithName:(NSString *)name
+                                                        operation:(NSString *)operation
+                                                      bindToScope:(BOOL)bindToScope
 {
     return [self startTransactionWithContext:[[SentryTransactionContext alloc]
                                                  initWithName:name
@@ -493,34 +516,37 @@ NS_ASSUME_NONNULL_BEGIN
                                  bindToScope:bindToScope];
 }
 
-- (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
-                                                  SentryTransactionContext))transactionContext
+- (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startTransactionWithContext:
+    (SENTRY_SWIFT_MIGRATION_ID(SentryTransactionContext))transactionContext
 {
     return [self startTransactionWithContext:transactionContext customSamplingContext:@{ }];
 }
 
-- (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
-                                                  SentryTransactionContext))transactionContext
-                                  bindToScope:(BOOL)bindToScope
+- (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startTransactionWithContext:
+                                             (SENTRY_SWIFT_MIGRATION_ID(
+                                                 SentryTransactionContext))transactionContext
+                                                         bindToScope:(BOOL)bindToScope
 {
     return [self startTransactionWithContext:transactionContext
                                  bindToScope:bindToScope
                        customSamplingContext:@{ }];
 }
 
-- (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
-                                                  SentryTransactionContext))transactionContext
-                        customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentrySpan))startTransactionWithContext:
+                    (SENTRY_SWIFT_MIGRATION_ID(SentryTransactionContext))transactionContext
+                      customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
 {
     return [self startTransactionWithContext:transactionContext
                                  bindToScope:NO
                        customSamplingContext:customSamplingContext];
 }
 
-- (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
-                                                  SentryTransactionContext))transactionContext
-                                  bindToScope:(BOOL)bindToScope
-                        customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentrySpan))startTransactionWithContext:
+                    (SENTRY_SWIFT_MIGRATION_ID(SentryTransactionContext))transactionContext
+                                bindToScope:(BOOL)bindToScope
+                      customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
 {
     return [self startTransactionWithContext:transactionContext
                                  bindToScope:bindToScope
@@ -742,7 +768,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)captureSerializedFeedback:(NSDictionary *)serializedFeedback
                       withEventId:(NSString *)feedbackEventId
-                      attachments:(NSArray<SentryAttachment *> *)feedbackAttachments
+                      attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
+                                      feedbackAttachments
 {
     SentryClientInternal *client = self.client;
     if (client != nil) {

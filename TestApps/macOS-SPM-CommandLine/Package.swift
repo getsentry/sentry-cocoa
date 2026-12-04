@@ -7,12 +7,12 @@ let package = Package(
     name: "macOS-SPM-CommandLine",
     platforms: [.macOS(.v12)],
     dependencies: [
-        .package(name: "Sentry", path: "../../../sentry-cocoa")
+        .package(name: "Sentry", path: "../../distribution/apple-binaries")
     ],
     targets: [
         .target(
             name: "macOS-SPM-CommandLine",
-            dependencies: ["Sentry"],
+            dependencies: [.product(name: "Sentry-Static", package: "Sentry")],
             swiftSettings: [
                 .unsafeFlags(["-warnings-as-errors"])
             ])

@@ -20,7 +20,7 @@ typealias SentrySwizzleWrapperProtocol = SentrySwizzleWrapper
     
     static var sentrySwizzleSendActionCallbacks = [String: SentrySwizzleSendActionCallback]()
     
-    @objc public func swizzleSendAction(_ callback: @escaping SentrySwizzleSendActionCallback, forKey key: String) {
+    public func swizzleSendAction(_ callback: @escaping SentrySwizzleSendActionCallback, forKey key: String) {
         Self.sentrySwizzleSendActionCallbacks[key] = callback
         SentrySDKLog.debug("Swizzling sendAction for \(key)")
 
@@ -41,7 +41,7 @@ typealias SentrySwizzleWrapperProtocol = SentrySwizzleWrapper
         }
     }
 
-    @objc public func removeSwizzleSendAction(forKey key: String) {
+    public func removeSwizzleSendAction(forKey key: String) {
         Self.sentrySwizzleSendActionCallbacks.removeValue(forKey: key)
     }
     

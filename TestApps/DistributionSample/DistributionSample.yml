@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=../../schema/xcodegen.schema.json
 
 name: DistributionSample
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry.sample.
   defaultSourceDirectoryType: syncedFolder
 packages:

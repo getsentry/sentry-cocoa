@@ -38,7 +38,7 @@ tests.
 ## Source synchronization rules
 
 The current dependency is the getsentry KSCrash fork at revision
-`c00af21aabcd2f84983abdcb2063c9446a524e74`: upstream `2.6.1` plus the
+`f99a59b1c6425ae2efddf52ff42ad28ddccc3113`: upstream `2.6.1` plus the
 [C++ terminate deadlock fix](https://github.com/kstenerud/KSCrash/pull/979)
 and unmap-safe runtime binary-image extraction, live C++ throw-stack capture,
 C++ module import fixes, opt-in UIKit-free crash reporting, and link anchors that keep

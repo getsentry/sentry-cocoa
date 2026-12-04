@@ -29,7 +29,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
   - "Sources/SentryCppHelper/**"
-  - "Sources/SentryV10Configuration/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -89,7 +88,6 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
   - "Sources/Swift/**"
-  - "Sources/SentryV10Configuration/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/include/**"
@@ -143,7 +141,6 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "Sources/Swift/**"
 
   # Source-backed crash adapter and configuration
-  - "Sources/SentryV10Configuration/**"
 
   # GH Actions
   - ".github/workflows/api-stability.yml"
@@ -265,7 +262,6 @@ run_release_for_prs: &run_release_for_prs
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
   - "Sources/SentryCppHelper/**"
-  - "Sources/SentryV10Configuration/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -317,11 +313,13 @@ run_release_for_prs: &run_release_for_prs
   - "Sentry.xcworkspace/**"
   - "Sentry.xcodeproj/**"
   - "Package*.swift"
+  - "distribution/apple-binaries/**"
 
   # Test Apps
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
   - "TestApps/macOS-SPM-CommandLine/**"
   - "TestApps/SPM-ObjC-Static/**"
+  - "TestApps/visionOS-SPM/**"
 
   # Build configuration
   - ".ruby-version"
@@ -620,6 +618,13 @@ run_version_bump_util_for_prs: &run_version_bump_util_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
   - ".github/workflows/version-bump-util.yml"
   - ".github/file-filters.yml"
+  - "scripts/bump.sh"
+  - "scripts/bump-version.sh"
+  - "scripts/verify-version.sh"
+  - "Utils/VersionBump/**"
+  - "scripts/update-package-sha.sh"
+  - "scripts/verify-package-sha.sh"
+  - "distribution/apple-binaries/Package.swift"
 
   # Version bump utilities
   - "Utils/VersionBump/**"

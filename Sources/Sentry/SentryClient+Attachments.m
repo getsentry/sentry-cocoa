@@ -1,4 +1,3 @@
-#import "SentryAttachment.h"
 #import "SentryClient+Attachments.h"
 #import "SentrySwift.h"
 
@@ -45,39 +44,55 @@ NS_ASSUME_NONNULL_BEGIN
     hint.attachments = allAttachments;
 }
 
-- (void)addAttachmentProcessor:(id<SentryClientAttachmentProcessor>)attachmentProcessor
+- (void)addAttachmentProcessor:(id)attachmentProcessor
 {
-    [self.attachmentProcessors addObject:attachmentProcessor];
+    @synchronized(self.attachmentProcessors) {
+        [self.attachmentProcessors
+            addObject:(id<SentryClientAttachmentProcessor>)attachmentProcessor];
+    }
 }
 
-- (void)removeAttachmentProcessor:(id<SentryClientAttachmentProcessor>)attachmentProcessor
+- (void)removeAttachmentProcessor:(id)attachmentProcessor
 {
-    [self.attachmentProcessors removeObject:attachmentProcessor];
+    @synchronized(self.attachmentProcessors) {
+        [self.attachmentProcessors
+            removeObject:(id<SentryClientAttachmentProcessor>)attachmentProcessor];
+    }
 }
 
-- (NSArray<SentryAttachment *> *)
+- (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
     processAttachmentsForEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                   attachments:(NSArray<SentryAttachment *> *)attachments
+                   attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)attachments
 {
     SentryEvent *event = untypedEvent;
-    if (self.attachmentProcessors.count == 0) {
+
+    // Integrations add and remove processors on SDK start and close, which can run concurrently
+    // with capturing an event on any thread. Enumerate a copy taken under the lock, so a mutation
+    // can't raise an exception, and so processors don't run while the lock is held.
+    NSArray<id<SentryClientAttachmentProcessor>> *attachmentProcessors;
+    @synchronized(self.attachmentProcessors) {
+        attachmentProcessors = [self.attachmentProcessors copy];
+    }
+
+    if (attachmentProcessors.count == 0) {
         return attachments;
     }
 
-    NSArray<SentryAttachment *> *processedAttachments = attachments;
+    NSArray<SentryAttachment *> *processedAttachments = (NSArray<SentryAttachment *> *)attachments;
 
-    for (id<SentryClientAttachmentProcessor> attachmentProcessor in self.attachmentProcessors) {
+    for (id<SentryClientAttachmentProcessor> attachmentProcessor in attachmentProcessors) {
         // Keep chaining the processed attachments so each processor works on the output of the
         // previous one. This is necessary so each processor can add and remove attachments.
         //
         // Important: This means the order of adding processors matters and relies on the
         // initialization order of the integrations. At this point in time the attachment processors
         // are only adding attachments, therefore we can ignore this restriction for now.
-        processedAttachments = [attachmentProcessor processAttachments:processedAttachments
-                                                              forEvent:event];
+        processedAttachments = (NSArray<SentryAttachment *> *)[attachmentProcessor
+            processAttachments:processedAttachments
+                      forEvent:event];
     }
 
-    return processedAttachments;
+    return (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)processedAttachments;
 }
 
 @end

@@ -11,7 +11,6 @@
 @class SentryTracer;
 @class SentryTracerConfiguration;
 @class SentryReplayEvent;
-@class SentryAttachment;
 @class SentryReplayRecording;
 @protocol SentryIntegrationProtocol;
 @protocol SentrySessionListener;
@@ -51,6 +50,17 @@ NS_ASSUME_NONNULL_BEGIN
                                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
           preserveCrashedSessionOnFailure:(BOOL)preserveCrashedSessionOnFailure
     NS_SWIFT_NAME(captureFatalEvent(_:scope:preserveCrashedSessionOnFailure:));
+
+/**
+ * Captures a fatal event with the crashed session the caller kept for it, or without a session
+ * when there is none, and returns its ID, or @c SentryId.empty when no event was accepted. The
+ * crashed session stored for the previous run stays where it is, for the fatal event of that run.
+ */
+- (SentryId *)captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                                withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                           crashedSession:
+                               (SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
+    NS_SWIFT_NAME(captureFatalEvent(_:scope:crashedSession:));
 
 /**
  * Returns YES when a fatal-event capture was accepted or intentionally discarded. Returns NO when
@@ -96,10 +106,6 @@ NS_ASSUME_NONNULL_BEGIN
                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
             attachAllThreads:(nullable NSNumber *)attachAllThreads
     NS_SWIFT_NAME(captureMessage(_:with:attachAllThreads:));
-
-- (void)captureSerializedFeedback:(NSDictionary *)serializedFeedback
-                      withEventId:(NSString *)feedbackEventId
-                      attachments:(NSArray<SentryAttachment *> *)feedbackAttachments;
 
 - (void)captureTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction
                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope

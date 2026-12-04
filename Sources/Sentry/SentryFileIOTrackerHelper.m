@@ -9,7 +9,6 @@
 #import "SentrySpanDataKey.h"
 #import "SentrySpanInternal.h"
 #import "SentrySpanOperation.h"
-#import "SentrySpanProtocol.h"
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import "SentryThread.h"
@@ -18,7 +17,6 @@
 @interface SentryFileIOTrackerHelper ()
 
 @property (nonatomic, assign) BOOL isEnabled;
-@property (nonatomic, strong) NSMutableSet<NSData *> *processingData;
 @property (nonatomic, copy) SentryStacktrace *_Nullable (^stacktraceRetrieval)(void);
 
 @end
@@ -161,10 +159,10 @@ NSString *const SENTRY_TRACKING_COUNTER_KEY = @"SENTRY_TRACKING_COUNTER_KEY";
     return result;
 }
 
-- (nullable id<SentrySpan>)spanForPath:(NSString *)path
-                                origin:(NSString *)origin
-                             operation:(NSString *)operation
-                  processDirectoryPath:(NSString *)processDirectoryPath
+- (nullable SENTRY_SWIFT_MIGRATION_ID(SentrySpan))spanForPath:(NSString *)path
+                                                       origin:(NSString *)origin
+                                                    operation:(NSString *)operation
+                                         processDirectoryPath:(NSString *)processDirectoryPath
 {
     return [self spanForPath:path
                       origin:origin
@@ -173,11 +171,11 @@ NSString *const SENTRY_TRACKING_COUNTER_KEY = @"SENTRY_TRACKING_COUNTER_KEY";
                         size:0];
 }
 
-- (nullable id<SentrySpan>)spanForPath:(NSString *)path
-                                origin:(NSString *)origin
-                             operation:(NSString *)operation
-                  processDirectoryPath:(NSString *)processDirectoryPath
-                                  size:(NSUInteger)size
+- (nullable SENTRY_SWIFT_MIGRATION_ID(SentrySpan))spanForPath:(NSString *)path
+                                                       origin:(NSString *)origin
+                                                    operation:(NSString *)operation
+                                         processDirectoryPath:(NSString *)processDirectoryPath
+                                                         size:(NSUInteger)size
 {
     @synchronized(self) {
         if (!self.isEnabled) {

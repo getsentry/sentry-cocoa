@@ -1,6 +1,5 @@
 #import "SentryNoOpSpan.h"
 #import "SentryInternalSerializable.h"
-#import "SentrySpanContext.h"
 #import "SentrySpanId.h"
 #import "SentrySpanInternal+Private.h"
 #import "SentrySwift.h"
@@ -157,9 +156,9 @@ NS_ASSUME_NONNULL_BEGIN
 {
 }
 
-- (nullable NSDictionary<NSString *, id> *)data
+- (NSDictionary<NSString *, id> *)data
 {
-    return nil;
+    return @{ };
 }
 
 - (void)setTagValue:(NSString *)value forKey:(NSString *)key
