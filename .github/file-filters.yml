@@ -316,12 +316,14 @@ run_release_for_prs: &run_release_for_prs
   - "distribution/apple-binaries/**"
 
   # Test Apps
+  - "TestApps/iOS-ObjectiveC-Static/**"
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
   - "TestApps/macOS-SPM-CommandLine/**"
   - "TestApps/SPM-ObjC-Static/**"
   - "TestApps/visionOS-SPM/**"
 
   # Build configuration
+  - "Brewfile-ci-build"
   - ".ruby-version"
   - "Gemfile.lock"
   - "fastlane/**"

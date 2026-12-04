@@ -657,6 +657,7 @@ build-testapp-iOS-ObjectiveC:
 # binary distribution package in distribution/apple-binaries.
 # It builds from its own project because it is not part of Sentry.xcworkspace.
 # See TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml for the reason.
+# The generic destination lets CI build it without resolving a simulator device.
 .PHONY: build-testapp-iOS-ObjectiveC-Static
 build-testapp-iOS-ObjectiveC-Static:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml"
@@ -665,7 +666,7 @@ build-testapp-iOS-ObjectiveC-Static:
 	set -o pipefail && xcodebuild \
 		-project "TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.xcodeproj" \
 		-scheme iOS-ObjectiveC-Static \
-		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
+		-destination 'generic/platform=iOS Simulator' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
 ## Build the iOS15-SwiftUI test app
