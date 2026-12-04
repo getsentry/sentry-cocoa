@@ -45,6 +45,7 @@
 - [41. Select SwiftPM V10 through the environment only](#41-select-swiftpm-v10-through-the-environment-only)
 - [42. Crash handler and MetricKit as parallel event sources](#42-crash-handler-and-metrickit-as-parallel-event-sources)
 - [43. Compile SDK test support under `DEBUG`](#43-compile-sdk-test-support-under-debug)
+- [44. Use KSCrash RecordingCore for profiler memory checks](#44-use-kscrash-recordingcore-for-profiler-memory-checks)
 
 ---
 
@@ -1090,3 +1091,14 @@ Related links:
 - [Support package tests in Debug (#9627)](https://github.com/getsentry/sentry-cocoa/pull/9627)
 - [Remove SDK project test targets (#9613)](https://github.com/getsentry/sentry-cocoa/pull/9613)
 - [Use Debug for SDK test support (#9624)](https://github.com/getsentry/sentry-cocoa/pull/9624)
+
+## 44. Use KSCrash RecordingCore for profiler memory checks
+
+Date: December 3, 2026
+Contributors: @philprime
+
+`SentryProfiling` depends directly on KSCrash `RecordingCore` for the stack walker's existing memory-readability check. This preserves the check without routing calls through the SDK while another thread may be suspended. We accept the dependency for standalone profiling consumers rather than injecting an SDK callback or reimplementing the check. The SDK owns crash-handler setup, and `SentryNativeUtils` remains independent of KSCrash.
+
+Related links:
+
+- [Native library boundaries](ARCHITECTURE.md#native-library-boundaries)

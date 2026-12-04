@@ -102,7 +102,7 @@ targets += [
     ),
     .target(
         name: "SentryProfiling",
-        dependencies: ["SentryNativeUtils"],
+        dependencies: ["SentryNativeUtils", .product(name: "RecordingCore", package: "KSCrash")],
         publicHeadersPath: "include"
     ),
     // At least one source file is required, therefore we use a dummy class to satisfy the SPM build system
