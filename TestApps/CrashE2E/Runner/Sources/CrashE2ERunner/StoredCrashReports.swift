@@ -1,8 +1,7 @@
 import Foundation
 
 enum StoredCrashReports {
-    /// Both reporters store reports as JSON files inside a `Reports` directory under their own
-    /// install root (`KSCrash/<bundle>` or `SentryCrash/<bundle>`).
+    /// SentryCrash stores JSON reports in `SentryCrash/<bundle>/Reports`.
     static func urls(in cacheRoot: URL) throws -> [URL] {
         guard FileManager.default.fileExists(atPath: cacheRoot.path),
               let enumerator = FileManager.default.enumerator(
@@ -17,7 +16,7 @@ enum StoredCrashReports {
         for case let url as URL in enumerator {
             guard url.pathExtension == "json",
                   url.deletingLastPathComponent().lastPathComponent == "Reports",
-                  url.pathComponents.contains(where: { $0 == "KSCrash" || $0 == "SentryCrash" }) else {
+                  url.pathComponents.contains("SentryCrash") else {
                 continue
             }
             let values = try url.resourceValues(forKeys: [.isRegularFileKey])
@@ -29,7 +28,7 @@ enum StoredCrashReports {
     }
 
     /// Drain converts the report into an envelope and deletes `Reports/*.json`.
-    /// Copy them first so raw `sentry_sdk_scope` / `user` layout stays inspectable.
+    /// Copy them first so the raw report stays inspectable.
     static func copyUndrained(
         from cacheRoot: URL,
         platform: String,

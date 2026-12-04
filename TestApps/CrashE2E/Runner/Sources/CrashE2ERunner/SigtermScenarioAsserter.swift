@@ -30,7 +30,7 @@ enum SigtermScenarioAsserter {
         }
     }
 
-    /// Neither SentryCrash nor KSCrash may persist a report for SIGTERM. Check before the drain
+    /// SentryCrash must not persist a report for SIGTERM. Check before the drain
     /// launch, because a drain would convert any stored report into an event and delete it.
     static func assertNoStoredCrashReports(cacheRoot: URL, platform: String) throws {
         let reports = try StoredCrashReports.urls(in: cacheRoot)

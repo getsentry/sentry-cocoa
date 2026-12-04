@@ -1,10 +1,6 @@
 import _SentryPrivate
 import SentrySampleShared
-#if !SDK_V10
 import SentrySwift
-#else
-import Sentry
-#endif
 import SwiftUI
 import WidgetKit
 
@@ -79,12 +75,9 @@ private struct Provider: AppIntentTimelineProvider {
         SentrySDK.start { options in
             options.dsn = SentrySDKWrapper.defaultDSN
             options.debug = true
-            SentrySDKWrapper.shared.configureDataCollection(options)
 
-            #if !SDK_V10
             // App Hang Tracking must be enabled, but should not be installed
             options.enableAppHangTracking = true
-            #endif // !SDK_V10
         }
     }
 }
