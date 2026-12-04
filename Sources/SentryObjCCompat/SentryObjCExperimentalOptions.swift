@@ -22,11 +22,6 @@ import Foundation
         set { wrapped.enableNewURLLoaderSwizzling = newValue }
     }
 
-    @objc public var enableUIViewControllerInitSwizzling: Bool {
-        get { wrapped.enableUIViewControllerInitSwizzling }
-        set { wrapped.enableUIViewControllerInitSwizzling = newValue }
-    }
-
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     @objc public var enableUIUpdateLinkFramesTracking: Bool {
         get { wrapped.enableUIUpdateLinkFramesTracking }

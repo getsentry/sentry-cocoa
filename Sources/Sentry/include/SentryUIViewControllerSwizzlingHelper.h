@@ -34,9 +34,8 @@ NS_ASSUME_NONNULL_BEGIN
  * @c \@available -gated subclasses below their gate: a class is only reached once an instance
  * exists, which means the OS already realized it safely.
  *
- * @warning Experimental. Only installed when
- * @c options.experimental.enableUIViewControllerInitSwizzling is enabled, which is off by default.
- * See GH-8548.
+ * @note Only installed when @c options.enableUIViewControllerInitSwizzling is enabled, which is the
+ * default. See GH-8548.
  */
 + (void)swizzleUIViewControllerInitsWithDelegate:
     (SENTRY_SWIFT_MIGRATION_ID(SentryUIViewControllerInitSwizzlingDelegate))delegate;

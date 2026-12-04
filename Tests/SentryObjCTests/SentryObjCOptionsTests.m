@@ -1119,6 +1119,27 @@
     XCTAssertTrue(options.enableUIViewControllerTracing);
 }
 
+- (void)testEnableUIViewControllerInitSwizzling_whenDefault_shouldReturnYes
+{
+    // -- Arrange --
+    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
+
+    // -- Act & Assert --
+    XCTAssertTrue(options.enableUIViewControllerInitSwizzling);
+}
+
+- (void)testEnableUIViewControllerInitSwizzling_whenSetToNo_shouldReturnNo
+{
+    // -- Arrange --
+    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
+
+    // -- Act --
+    options.enableUIViewControllerInitSwizzling = NO;
+
+    // -- Assert --
+    XCTAssertFalse(options.enableUIViewControllerInitSwizzling);
+}
+
 - (void)testAttachScreenshot_whenSetToYes_shouldReturnYes
 {
     // -- Arrange --

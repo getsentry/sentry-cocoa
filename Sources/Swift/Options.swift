@@ -308,6 +308,27 @@
     /// @note The default is @c true.
     @objc public var enableUIViewControllerTracing: Bool = true
 
+    /// When enabled, the SDK swizzles each `UIViewController` subclass lazily, the first time an
+    /// instance of it is created, instead of discovering and swizzling every subclass when the SDK
+    /// starts.
+    ///
+    /// Only classes the app actually instantiates are touched, which keeps SDK start cheap in apps
+    /// with many view controllers and never realizes `@available`-gated subclasses on OS versions
+    /// below their gate. In-app superclasses of an instantiated view controller are swizzled with
+    /// it, so lifecycle methods they implement are part of the `ui.load` transaction.
+    ///
+    /// When disabled, the SDK scans the in-app binary images for all `UIViewController` subclasses
+    /// at start and swizzles them up front. This realizes every subclass, including
+    /// `@available`-gated ones that reference newer-framework types, which can crash on OS versions
+    /// below the gate.
+    ///
+    /// Requires `enableUIViewControllerTracing` and `enableSwizzling`. Configure this option before
+    /// starting the SDK.
+    /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
+    /// configurations even when targeting iOS or tvOS platforms.
+    /// @note The default is @c true.
+    @objc public var enableUIViewControllerInitSwizzling: Bool = true
+
     /// Automatically attaches a screenshot when capturing an error or exception.
     /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
     /// configurations even when targeting iOS or tvOS platforms.

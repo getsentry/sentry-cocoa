@@ -888,6 +888,11 @@ typedef SentryLog *_Nullable (^SentryBeforeSendLogCallback)(SentryLog *_Nonnull 
     [self testBooleanField:@"enableUIViewControllerTracing"];
 }
 
+- (void)testInitWithDictionary_whenUIViewControllerInitSwizzlingIsConfigured_shouldApplyValue
+{
+    [self testBooleanField:@"enableUIViewControllerInitSwizzling" defaultValue:YES];
+}
+
 - (void)testAttachScreenshot
 {
     [self testBooleanField:@"attachScreenshot" defaultValue:NO];

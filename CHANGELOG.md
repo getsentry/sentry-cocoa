@@ -70,6 +70,7 @@
 - Remove the `SentryEvent.h` public header. `Event` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9574)
 - Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
 - Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
+- Swizzle `UIViewController` subclasses on first instantiation by default, instead of scanning binary images for every subclass when the SDK starts. This avoids crashes from realizing `@available`-gated subclasses below their gate. Move `experimental.enableUIViewControllerInitSwizzling` to the stable `options.enableUIViewControllerInitSwizzling` API, which now defaults to `true`; set it to `false` to restore the previous behavior (#10006)
 
 ### Improvements
 
@@ -111,6 +112,7 @@
 - The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9891)
 - Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
 - Report an unknown attachment type from Objective-C as an event attachment instead of crashing (#9695)
+- Instrument lifecycle methods that a `UIViewController` inherits from an in-app base class when `enableUIViewControllerInitSwizzling` is enabled, such as a custom `loadView` (#10006)
 
 ## 9.36.0
 
