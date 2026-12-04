@@ -4366,7 +4366,10 @@ extension SentryClientTests {
             self.callback = callback
         }
 
-        func processAttachments(_ attachments: [Attachment], for event: Any) -> [Attachment] {
+        func processAttachments(_ attachments: [Any], for event: Any) -> [Any] {
+            guard let attachments = attachments as? [Attachment] else {
+                return attachments
+            }
             guard let event = event as? Event else {
                 XCTFail("Expected an Event")
                 return attachments

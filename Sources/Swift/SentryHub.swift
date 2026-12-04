@@ -208,7 +208,7 @@ import Foundation
         helper.captureSerializedFeedback(
           feedback.serialize(),
           withEventId: feedback.eventId.sentryIdString,
-          attachments: feedback.attachmentsForEnvelope())
+          attachments: feedback.attachmentsForEnvelope() as [Any])
     }
 
     /// Use this method to modify the `Scope` of the Hub. The SDK uses the `Scope` to attach

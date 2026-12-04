@@ -499,7 +499,7 @@ extension SentrySDK {
       SentrySDKInternal.captureSerializedFeedback(
         feedback.serialize(),
         withEventId: feedback.eventId.sentryIdString,
-        attachments: feedback.attachmentsForEnvelope())
+        attachments: feedback.attachmentsForEnvelope() as [Any])
     }
 
     #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
