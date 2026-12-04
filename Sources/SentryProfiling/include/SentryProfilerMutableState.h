@@ -45,9 +45,21 @@ NS_ASSUME_NONNULL_BEGIN
  * ]
  */
 @property (nonatomic, strong, readonly)
-    NSMutableDictionary<NSString *, NSNumber *> *frameIndexLookup;
-@property (nonatomic, strong, readonly)
     NSMutableDictionary<NSString *, NSNumber *> *stackIndexLookup;
+
+/**
+ * Return the existing index for an address, or append a new frame and return its index.
+ * The optional resolver is called only for a new frame. Callers must synchronize access.
+ */
+- (NSNumber *)frameIndexForInstructionAddress:(NSString *)instructionAddress
+                          resolveFunctionName:
+                              (NSString * (^NS_NOESCAPE _Nullable)(void))resolveFunctionName;
+
+/**
+ * Copy the profiling collections and each thread's metadata dictionary into a snapshot.
+ * Callers must synchronize access to this state while taking the snapshot.
+ */
+- (NSDictionary<NSString *, id> *)copyProfilingData;
 @end
 
 NS_ASSUME_NONNULL_END

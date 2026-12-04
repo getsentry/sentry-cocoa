@@ -15,7 +15,7 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
     let mxManager: SentryMXManager?
 
     init?(with options: Options, dependencies: Dependencies) {
-        let enabledDiagnostics = Self.enabledDiagnostics(for: options)
+        let enabledDiagnostics = options.experimental.metrickit.enabledDiagnosticReports
         let enabledMetricReports = options.experimental.metrickit.enabledMetricReports
         guard !enabledDiagnostics.isEmpty || !enabledMetricReports.isEmpty else {
             return nil
@@ -132,11 +132,6 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
         }
         #endif // compiler(>=6.4)
         return nil
-    }
-
-    private static func enabledDiagnostics(for options: Options) -> Set<SentryMXManager.Diagnostic> {
-        let enabledDiagnosticReports = options.experimental.metrickit.enabledDiagnosticReports
-        return enabledDiagnosticReports
     }
 }
 

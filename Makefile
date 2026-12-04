@@ -855,7 +855,7 @@ test: test-ios test-macos test-catalyst test-tvos test-visionos test-watchos
 #   make test-ios
 #   make test-ios ONLY_TESTING=SentryObjCTests
 #   make test-ios ONLY_TESTING=SentryTests/SentryHttpTransportTests
-#   make test-ios TEST_PLAN=SentrySPM_TestServer_v10   # needs `make -C test-server start-debug`
+#   make test-ios TEST_PLAN=SentrySPM_TestServer   # needs `make -C test-server start-debug`
 .PHONY: test-ios
 test-ios: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running iOS package tests ($(TEST_COMMAND))"
@@ -870,7 +870,7 @@ test-ios: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pac
 		--configuration Debug \
 		--result-bundle "$(if $(filter /%,$(TEST_RESULT_BUNDLE)),$(TEST_RESULT_BUNDLE),$(or $(RUNNER_TEMP),$(TMPDIR),/tmp)/$(TEST_RESULT_BUNDLE))" \
 		--derived-data "$(TEST_DERIVED_DATA)" \
-		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base_v10)" \
+		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base)" \
 		--only-testing "$(ONLY_TESTING)" \
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
@@ -887,7 +887,7 @@ test-ios: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pac
 #   make test-macos
 #   make test-macos ONLY_TESTING=SentryObjCTests
 #   make test-macos ONLY_TESTING=SentryTests/SentryHttpTransportTests
-#   make test-macos TEST_PLAN=SentrySPM_TestServer_v10   # needs `make -C test-server start-debug`
+#   make test-macos TEST_PLAN=SentrySPM_TestServer   # needs `make -C test-server start-debug`
 .PHONY: test-macos
 test-macos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running macOS package tests ($(TEST_COMMAND))"
@@ -901,7 +901,7 @@ test-macos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-p
 		--configuration Debug \
 		--result-bundle "$(if $(filter /%,$(TEST_RESULT_BUNDLE)),$(TEST_RESULT_BUNDLE),$(or $(RUNNER_TEMP),$(TMPDIR),/tmp)/$(TEST_RESULT_BUNDLE))" \
 		--derived-data "$(TEST_DERIVED_DATA)" \
-		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base_v10)" \
+		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base)" \
 		--only-testing "$(ONLY_TESTING)" \
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
@@ -917,7 +917,7 @@ test-macos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-p
 # Examples:
 #   make test-catalyst
 #   make test-catalyst ONLY_TESTING=SentryTests/SentryHttpTransportTests
-#   make test-catalyst TEST_PLAN=SentrySPM_TestServer_v10   # needs `make -C test-server start-debug`
+#   make test-catalyst TEST_PLAN=SentrySPM_TestServer   # needs `make -C test-server start-debug`
 .PHONY: test-catalyst
 test-catalyst: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running Catalyst package tests ($(TEST_COMMAND))"
@@ -931,7 +931,7 @@ test-catalyst: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 		--configuration Debug \
 		--result-bundle "$(if $(filter /%,$(TEST_RESULT_BUNDLE)),$(TEST_RESULT_BUNDLE),$(or $(RUNNER_TEMP),$(TMPDIR),/tmp)/$(TEST_RESULT_BUNDLE))" \
 		--derived-data "$(TEST_DERIVED_DATA)" \
-		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base_v10)" \
+		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base)" \
 		--only-testing "$(ONLY_TESTING)" \
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO ENABLE_CODE_COVERAGE=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
@@ -947,7 +947,7 @@ test-catalyst: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 # Examples:
 #   make test-tvos
 #   make test-tvos ONLY_TESTING=SentryTests/SentryHttpTransportTests
-#   make test-tvos TEST_PLAN=SentrySPM_TestServer_v10   # needs `make -C test-server start-debug`
+#   make test-tvos TEST_PLAN=SentrySPM_TestServer   # needs `make -C test-server start-debug`
 .PHONY: test-tvos
 test-tvos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running tvOS package tests ($(TEST_COMMAND))"
@@ -962,7 +962,7 @@ test-tvos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pa
 		--configuration Debug \
 		--result-bundle "$(if $(filter /%,$(TEST_RESULT_BUNDLE)),$(TEST_RESULT_BUNDLE),$(or $(RUNNER_TEMP),$(TMPDIR),/tmp)/$(TEST_RESULT_BUNDLE))" \
 		--derived-data "$(TEST_DERIVED_DATA)" \
-		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base_v10)" \
+		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base)" \
 		--only-testing "$(ONLY_TESTING)" \
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
@@ -978,7 +978,7 @@ test-tvos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pa
 # Examples:
 #   make test-visionos
 #   make test-visionos ONLY_TESTING=SentryTests/SentryHttpTransportTests
-#   make test-visionos TEST_PLAN=SentrySPM_TestServer_v10   # needs `make -C test-server start-debug`
+#   make test-visionos TEST_PLAN=SentrySPM_TestServer   # needs `make -C test-server start-debug`
 .PHONY: test-visionos
 test-visionos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running visionOS package tests ($(TEST_COMMAND))"
@@ -993,7 +993,7 @@ test-visionos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 		--configuration Debug \
 		--result-bundle "$(if $(filter /%,$(TEST_RESULT_BUNDLE)),$(TEST_RESULT_BUNDLE),$(or $(RUNNER_TEMP),$(TMPDIR),/tmp)/$(TEST_RESULT_BUNDLE))" \
 		--derived-data "$(TEST_DERIVED_DATA)" \
-		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base_v10)" \
+		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base)" \
 		--only-testing "$(ONLY_TESTING)" \
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
@@ -1009,7 +1009,7 @@ test-visionos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 # Examples:
 #   make test-watchos
 #   make test-watchos ONLY_TESTING=SentryTests/SentryHttpTransportTests
-#   make test-watchos TEST_PLAN=SentrySPM_TestServer_v10   # needs `make -C test-server start-debug`
+#   make test-watchos TEST_PLAN=SentrySPM_TestServer   # needs `make -C test-server start-debug`
 .PHONY: test-watchos
 test-watchos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running watchOS package tests ($(TEST_COMMAND))"
@@ -1024,7 +1024,7 @@ test-watchos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test
 		--configuration Debug \
 		--result-bundle "$(if $(filter /%,$(TEST_RESULT_BUNDLE)),$(TEST_RESULT_BUNDLE),$(or $(RUNNER_TEMP),$(TMPDIR),/tmp)/$(TEST_RESULT_BUNDLE))" \
 		--derived-data "$(TEST_DERIVED_DATA)" \
-		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base_v10)" \
+		--test-plan "$(or $(TEST_PLAN),SentrySPM_Base)" \
 		--only-testing "$(ONLY_TESTING)" \
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'

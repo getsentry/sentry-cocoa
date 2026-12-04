@@ -5,8 +5,6 @@
 # via SPM in a plain Objective-C iOS app.
 
 name: iOS-ObjectiveC-Static
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
@@ -14,6 +12,8 @@ packages:
   Sentry:
     path: ../..
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry
 targets:
   iOS-ObjectiveC-Static:

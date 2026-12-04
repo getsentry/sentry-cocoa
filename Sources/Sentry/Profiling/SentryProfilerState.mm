@@ -121,25 +121,22 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
             backtraceAddressIdx < backtrace.addresses.size(); backtraceAddressIdx++) {
             const auto instructionAddress
                 = sentry_formatHexAddressUInt64(backtrace.addresses[backtraceAddressIdx]);
-            const auto frameIndex = state.frameIndexLookup[instructionAddress];
-            if (frameIndex == nil) {
-                const auto frame = [NSMutableDictionary<NSString *, id> dictionary];
-                frame[@"instruction_addr"] = instructionAddress;
 #    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
-                const auto functionName
-                    = parseBacktraceSymbolsFunctionName(symbols[backtraceAddressIdx]);
-                frame[@"function"] = functionName;
+            const auto frameIndex =
+                [state frameIndexForInstructionAddress:instructionAddress
+                                   resolveFunctionName:^{
+                                       const auto functionName = parseBacktraceSymbolsFunctionName(
+                                           symbols[backtraceAddressIdx]);
+#        if defined(DEBUG)
+                                       [backtraceFunctionNames addObject:functionName];
+#        endif // defined(DEBUG)
+                                       return functionName;
+                                   }];
+#    else
+            const auto frameIndex = [state frameIndexForInstructionAddress:instructionAddress
+                                                       resolveFunctionName:nil];
 #    endif // defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
-#    if defined(DEBUG)
-                [backtraceFunctionNames addObject:functionName];
-#    endif // defined(DEBUG)
-                const auto newFrameIndex = @(state.frames.count);
-                [stack addObject:newFrameIndex];
-                state.frameIndexLookup[instructionAddress] = newFrameIndex;
-                [state.frames addObject:frame];
-            } else {
-                [stack addObject:SENTRY_UNWRAP_NULLABLE(NSNumber, frameIndex)];
-            }
+            [stack addObject:frameIndex];
         }
 #    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
         free(symbols);
@@ -165,38 +162,16 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
 - (NSDictionary<NSString *, id> *)copyProfilingData
 {
     std::lock_guard<std::mutex> l(_lock);
-    return [self copyProfilingDataNotThreadSafe];
+    return [_mutableState copyProfilingData];
 }
 
 - (NSDictionary<NSString *, id> *)copyAndClearProfilingData
 {
     std::lock_guard<std::mutex> l(_lock);
-    const auto snapshot = [self copyProfilingDataNotThreadSafe];
+    const auto snapshot = [_mutableState copyProfilingData];
     // !!!: Profile this reset to check whether it exceeds one sample interval (~9 ms).
     _mutableState = [[SentryProfilerMutableState alloc] init];
     return snapshot;
-}
-
-- (NSDictionary<NSString *, id> *)copyProfilingDataNotThreadSafe
-{
-    NSMutableArray<SentryProfilingSample *> *const samples = [_mutableState.samples copy];
-    NSMutableArray<NSArray<NSNumber *> *> *const stacks = [_mutableState.stacks copy];
-    NSMutableArray<NSDictionary<NSString *, id> *> *const frames = [_mutableState.frames copy];
-
-    // thread metadata contains a mutable substructure, so it's not enough to perform a copy of
-    // the top-level dictionary, we need to go deeper to copy the mutable subdictionaries
-    const auto threadMetadata = [NSMutableDictionary<NSString *, NSDictionary *> dictionary];
-    [_mutableState.threadMetadata enumerateKeysAndObjectsUsingBlock:^(NSString *_Nonnull key,
-        NSDictionary *_Nonnull obj, BOOL *_Nonnull stop) { threadMetadata[key] = [obj copy]; }];
-
-    return @{
-        @"profile" : @ {
-            @"samples" : samples,
-            @"stacks" : stacks,
-            @"frames" : frames,
-            @"thread_metadata" : threadMetadata,
-        }
-    };
 }
 
 @end

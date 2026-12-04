@@ -75,7 +75,7 @@ graph TD
 1. **`SentryObjC`** contains only hand-written ObjC headers. Each header declares an `@interface SentryObjCFoo : NSObject` with the properties and methods that ObjC consumers see. A dummy `.m` file exists solely because SPM requires at least one source file for ObjC targets. There is no behavior in this target.
 
 2. **`SentryObjCCompat`** contains one Swift file per wrapped type. Each file defines a `@objc(SentryObjCFoo) public final class SentryObjCFoo: NSObject` that:
-   - Uses `internal import Sentry` (or `SentrySwift` for V9 source packages) so no SDK types leak into the module's public interface.
+   - Uses `internal import Sentry` so no SDK types leak into the module's public interface.
    - Holds a `wrapped` property referencing the real SDK type.
    - Exposes ObjC-compatible properties and methods that delegate to `wrapped`.
 
@@ -161,7 +161,7 @@ Under `-enable-library-evolution` (`BUILD_LIBRARY_FOR_DISTRIBUTION=YES`), the Sw
 }
 ```
 
-**When to apply:** Any wrapper class whose `wrapped` property holds a cross-module `struct` or `enum` (i.e., types defined in the `Sentry`/`SentrySwift` module, not in `SentryObjCCompat` itself). Wrappers around SDK `class` types do not need boxing — classes are already pointer-sized.
+**When to apply:** Any wrapper class whose `wrapped` property holds a cross-module `struct` or `enum` (i.e., types defined in the `Sentry` module, not in `SentryObjCCompat` itself). Wrappers around SDK `class` types do not need boxing — classes are already pointer-sized.
 
 ### Callback wrapping
 
@@ -200,7 +200,7 @@ All public types use the **`SentryObjC`** prefix uniformly: `SentryObjCSDK`, `Se
 
 `Sources/SentryObjC/Public/` is the **public ABI anchor**. The following invariants hold:
 
-1. **Headers depend only on `Foundation`.** No `SentrySwift`, no internal SDK imports, no `-Swift.h`. If a header starts needing the SDK, the logic belongs in a `SentryObjCCompat` wrapper.
+1. **Headers depend only on `Foundation`.** No `Sentry` module import, no internal SDK imports, no `-Swift.h`. If a header starts needing the SDK, the logic belongs in a `SentryObjCCompat` wrapper.
 2. **All headers are hand-written.** The public surface is never a compiler-generated artifact.
 3. **Any PR touching `Sources/SentryObjC/Public/` is a public API change** — subject to changelog entry, CODEOWNERS review, and API-diff gating via `sdk_api_objc.json`.
 4. **Additions only.** Breaking changes require a major version bump of the `SentryObjC-*` xcframeworks.

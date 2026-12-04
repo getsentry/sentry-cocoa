@@ -16,11 +16,11 @@ Tests run through SwiftPM, not Xcode test targets. `make test-native-utils` and 
 
 ## SDK Test Configurations
 
-SDK tests use `Debug`, or `DebugV10` for V10 Xcode project builds. SwiftPM V10 tests also use `Debug`, with `SDK_V10=1` selecting the SDK implementation. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
+SDK tests use `Debug`, or `DebugV10` for V10 Xcode project builds. SwiftPM tests also use `Debug`. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
 
 ## SwiftPM Test Targets
 
-SwiftPM test targets are separate from published SDK products. The shared `SentrySPM` scheme uses Base test plans for the default and V10 development configurations. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests) for local and CI commands and [compiler settings and project parity](TEST.md#compiler-settings-and-project-parity).
+SwiftPM test targets are separate from published SDK products. The shared `SentrySPM` scheme uses the `SentrySPM_Base` test plan by default. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests) for local and CI commands and [compiler settings and project parity](TEST.md#compiler-settings-and-project-parity).
 
 ## UIKit Linking Control
 
@@ -100,8 +100,7 @@ Both builds declare the Swift sampler callback alias. SwiftPM packaging reuses X
 
 ### SPM Limitations
 
-- Uses pre-built binaries for faster builds and mixed-language limitations
-- Binary distribution via git release assets
+- This package builds the SDK from source. Pre-built binaries are published as GitHub release assets and distributed through SPM by [sentry-apple-binaries](https://github.com/getsentry/sentry-apple-binaries)
 - Use the `NoUIFramework` trait for source builds without UIKit/AppKit linkage
 
 ## Crash Handling
@@ -109,20 +108,15 @@ Both builds declare the Swift sampler callback alias. SwiftPM packaging reuses X
 The source SDK uses KSCrash with or without `SDK_V10`. The previously bundled SentryCrash recorder and its adapters, headers, targets and tests have been removed. SDK-side compatibility interfaces remain, including `SentryCrashExceptionApplication`, the Unity C++ handoff, scope sync, report conversion and stack mapping. That might change until the release of V10.
 
 > [!NOTE]
-> Unrelated V10 development settings and source-product/module names stay until the coordinated cutover. These settings no longer select a crash backend. Existing published binary products are not rebuilt by changing the source checkout. See [decision 40](DECISIONS.md#40-develop-v10-on-main-then-branch-off-v9) for the release boundary.
+> Existing published binary products are not rebuilt by changing the source checkout. See [decision 40](DECISIONS.md#40-develop-v10-on-main-then-branch-off-v9) for the release boundary.
 
-### SwiftPM V10 selection
+### SwiftPM package
 
-Use `SDK_V10=1` for V10 development compiler settings and the `Sentry` source product. KSCrash dependencies are unconditional. There is no backend-version trait and unrelated traits stay unchanged. See [decision 41](DECISIONS.md#41-select-swiftpm-v10-through-the-environment-only) for the development naming rationale.
+The package manifests are V10-only. They expose the `Sentry` source product, whose Swift module is also `Sentry`. They do not read the `SDK_V10` environment variable or define `SDK_V10`, because no source checks it. KSCrash dependencies are unconditional. There is no backend-version trait. Decision [41](DECISIONS.md#41-select-swiftpm-v10-through-the-environment-only) records the earlier environment-based selection.
 
-| Selection      | Recorder | Source product / Swift module |
-| -------------- | -------- | ----------------------------- |
-| No `SDK_V10=1` | KSCrash  | `SentrySPM` / `SentrySwift`   |
-| `SDK_V10=1`    | KSCrash  | `Sentry` / `Sentry`           |
+Do not use `canImport` to select a module name: cached modules can survive mode switches.
 
-For ordinary source builds, shared SDK and test code imports `SentrySwift` under `#if SWIFT_PACKAGE && !SDK_V10` and `Sentry` otherwise. The packaging-only mode above also selects `Sentry`, using explicit `SENTRY_BUILD_XCFRAMEWORK` compiler conditions for internal imports. Do not use `canImport` to select a version or module name: cached modules can survive mode switches.
-
-Source-based test apps use V10 product references and app compiler definitions in their checked-in XcodeGen specs. The build and test commands for these apps set `SDK_V10=1` for SwiftPM. Project generation does not require this environment setting. Use `make xcode` to generate projects and open Xcode with the V10 package graph. Direct Xcode invocations also need `SDK_V10=1`. Binary-distribution validation and CrashE2E retain their separate generation coverage.
+Source-based test apps use V10 product references and app compiler definitions in their checked-in XcodeGen specs. Use `make xcode` to generate projects and open Xcode with the package graph. Binary-distribution validation and CrashE2E retain their separate generation coverage.
 
 ### Build and test coverage
 
