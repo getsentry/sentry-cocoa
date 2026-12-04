@@ -8,29 +8,6 @@
 @implementation SentryNSExceptionCaptureHelper
 
 static BOOL _insideReportException = NO;
-#    if SDK_V10
-static NSUncaughtExceptionHandler *_uncaughtExceptionHandler = nil;
-static __weak NSObject *_uncaughtExceptionHandlerOwner = nil;
-
-+ (void)setUncaughtExceptionHandler:(NSUncaughtExceptionHandler *)uncaughtExceptionHandler
-                              owner:(NSObject *)owner
-{
-    @synchronized(self) {
-        _uncaughtExceptionHandler = uncaughtExceptionHandler;
-        _uncaughtExceptionHandlerOwner = owner;
-    }
-}
-
-+ (void)clearUncaughtExceptionHandlerForOwner:(NSObject *)owner
-{
-    @synchronized(self) {
-        if (_uncaughtExceptionHandlerOwner == owner) {
-            _uncaughtExceptionHandler = nil;
-            _uncaughtExceptionHandlerOwner = nil;
-        }
-    }
-}
-#    endif
 
 + (void)reportException:(NSException *)exception
 {
@@ -55,21 +32,9 @@ static __weak NSObject *_uncaughtExceptionHandlerOwner = nil;
 
 + (void)captureException:(NSException *)exception
 {
-#    if !SDK_V10
     if (nil != exception) {
         [SentryDependencyContainer.sharedInstance captureUnhandledException:exception];
     }
-#    else
-    NSUncaughtExceptionHandler *uncaughtExceptionHandler = nil;
-    @synchronized(self) {
-        if (_uncaughtExceptionHandlerOwner != nil) {
-            uncaughtExceptionHandler = _uncaughtExceptionHandler;
-        }
-    }
-    if (uncaughtExceptionHandler != nil && exception != nil) {
-        uncaughtExceptionHandler(exception);
-    }
-#    endif
 }
 
 @end

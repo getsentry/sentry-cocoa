@@ -1,4 +1,3 @@
-#if !SDK_V10
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
 import Foundation
@@ -20,10 +19,10 @@ public func sentry_finishAndSaveTransaction() {
     span.tracer?.finishForCrash()
 }
 
-/// Connects the V9-only Swift adapter module to the reporter-neutral SDK module.
+/// Connects the SentryCrash Swift adapter module to the SDK module.
 ///
 /// SwiftPM source builds call the adapter through a C symbol to avoid a module dependency
-/// cycle. V9 binary producers compile the adapter into Sentry and call it directly.
+/// cycle. Binary producers compile the adapter into Sentry and call it directly.
 @_spi(Private) public enum SentryCrashV9Backend {
     public typealias IntegrationInstaller = (Options, SentryDependencyContainer) -> SentryIntegrationProtocol?
     public typealias CrashWrapperProvider = (SentryDependencyContainer) -> SentryCrashReporter
@@ -94,4 +93,3 @@ public func sentry_finishAndSaveTransaction() {
     }
 }
 // swiftlint:enable missing_docs
-#endif // !SDK_V10

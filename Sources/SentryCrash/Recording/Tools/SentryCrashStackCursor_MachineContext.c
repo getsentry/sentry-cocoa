@@ -23,16 +23,14 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#include "SentryCrashStackCursor_MachineContext.h"
 
-#    include "SentryCrashStackCursor_MachineContext.h"
+#include "SentryCrashCPU.h"
+#include "SentryCrashMemory.h"
 
-#    include "SentryCrashCPU.h"
-#    include "SentryCrashMemory.h"
+#include <stdlib.h>
 
-#    include <stdlib.h>
-
-#    include "SentryAsyncSafeLog.h"
+#include "SentryAsyncSafeLog.h"
 
 /** Represents an entry in a frame list.
  * This is modeled after the various i386/x64 frame walkers in the xnu source,
@@ -132,5 +130,3 @@ sentrycrashsc_initWithMachineContext(SentryCrashStackCursor *cursor, int maxStac
     context->maxStackDepth = maxStackDepth;
     context->instructionAddress = cursor->stackEntry.address;
 }
-
-#endif // !SDK_V10

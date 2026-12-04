@@ -5,8 +5,6 @@
 internal import _SentryPrivate
 import Foundation
 
-#if !SDK_V10
-
 /**
  * A wrapper around SentryCrash for testability.
  */
@@ -67,4 +65,3 @@ public final class SentryDefaultCrashReporter: NSObject, SentryCrashReporter {
     }
 }
 // swiftlint:enable missing_docs
-#endif // !SDK_V10
