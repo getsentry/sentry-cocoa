@@ -1090,3 +1090,18 @@ Related links:
 - [Support package tests in Debug (#9627)](https://github.com/getsentry/sentry-cocoa/pull/9627)
 - [Remove SDK project test targets (#9613)](https://github.com/getsentry/sentry-cocoa/pull/9613)
 - [Use Debug for SDK test support (#9624)](https://github.com/getsentry/sentry-cocoa/pull/9624)
+
+## 44. v9.x Branch
+
+Date: November 26, 2026
+Contributors: @philprime
+
+As of November 26, 2026, the [main branch](https://github.com/getsentry/sentry-cocoa/tree/main) is for v10 and the branch [v9.x](https://github.com/getsentry/sentry-cocoa/tree/v9.x) is for v9. This completes the branch split planned in [decision 40](#40-develop-v10-on-main-then-branch-off-v9).
+
+`v9.x` builds, tests, and releases only V9, which keeps SentryCrash. `main` builds, tests, and releases only V10, which moves to KSCrash. Neither branch keeps the V9/V10 selection flags, traits, or CI for the other version. [Decision 25](#25-v8-branch) still covers `v8.x`.
+
+Related links:
+
+- [Point main README to v9.x releases (#9754)](https://github.com/getsentry/sentry-cocoa/pull/9754)
+- [Remove V10 workflows from v9.x (#9776)](https://github.com/getsentry/sentry-cocoa/pull/9776)
+- [Retire V10 build and CI selection on v9.x (#9973)](https://github.com/getsentry/sentry-cocoa/pull/9973)
