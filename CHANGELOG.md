@@ -2,6 +2,10 @@
 
 ## 9.36.1
 
+### Features
+
+- Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged (#9853)
+
 ### Fixes
 
 - Fix new breadcrumbs being dropped after copying a scope whose breadcrumb buffer is full (#9756)

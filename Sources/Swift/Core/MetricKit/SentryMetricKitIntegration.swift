@@ -15,7 +15,7 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
     let mxManager: SentryMXManager?
 
     init?(with options: Options, dependencies: Dependencies) {
-        let enabledDiagnostics = Self.enabledDiagnostics(for: options)
+        let enabledDiagnostics = options.enabledMetricKitDiagnostics
         let enabledMetricReports = options.experimental.metrickit.enabledMetricReports
         guard !enabledDiagnostics.isEmpty || !enabledMetricReports.isEmpty else {
             return nil
@@ -132,20 +132,6 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
         }
         #endif // canImport(SwiftUI, _version: 8.0)
         return nil
-    }
-
-    private static func enabledDiagnostics(for options: Options) -> Set<SentryMXManager.Diagnostic> {
-        let enabledDiagnosticReports = options.experimental.metrickit.enabledDiagnosticReports
-        #if SDK_V10
-        return enabledDiagnosticReports
-        #else
-        // Before v10 the integration is opt-in, and enableMetricKit keeps capturing the
-        // diagnostics it always captured unless the app chooses its own set.
-        guard enabledDiagnosticReports.isEmpty else {
-            return enabledDiagnosticReports
-        }
-        return options.enableMetricKit ? [.cpuException, .diskWriteException, .hang] : []
-        #endif // SDK_V10
     }
 }
 

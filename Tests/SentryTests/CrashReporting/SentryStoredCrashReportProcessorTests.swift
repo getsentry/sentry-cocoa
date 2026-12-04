@@ -141,10 +141,10 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
         defer { SentryDependencyContainer.sharedInstance().fileManager?.deleteAllFolders() }
 
         // -- Act --
-        let result = SentryDependencyContainer.sharedInstance().eventSourceCoordinator.submit(
+        let result = SentryDependencyContainer.sharedInstance().eventSourceSink.submit(
             SentryEventSourceReport(
                 source: .metricKit,
-                kind: .diagnostic(attachments: [], runEnd: .crash),
+                kind: .diagnostic(attachments: [], runEnd: .crash(terminationReason: nil)),
                 runId: SentryCurrentRun.ID(rawValue: "crashed-run-id"),
                 event: Event(level: .error)
             )
