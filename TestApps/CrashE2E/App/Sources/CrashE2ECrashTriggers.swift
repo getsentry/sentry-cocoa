@@ -8,8 +8,7 @@ enum CrashE2ECrashTriggers {
 
         switch scenario {
         case .signal, .closedSignal, .reinitSignal, .managedRuntimeSignalChain,
-             .managedRuntimeClosedSignal, .managedRuntimeReinitSignal, .crashTimeScope,
-             .crashTimeAttachments, .crashTimeReplay, .crashTimeReplayAttachmentCrash:
+             .managedRuntimeClosedSignal, .managedRuntimeReinitSignal:
             SentrySDK.crash()
             abortBecauseScenarioReturned(scenario)
         case .binaryImages:
@@ -17,12 +16,6 @@ enum CrashE2ECrashTriggers {
             CrashE2ERuntime.loadBinaryImageAfterSDKForCrashScenario()
             Thread.sleep(forTimeInterval: 0.5)
             CrashE2ETriggerDynamicBinaryImageCrash()
-            abortBecauseScenarioReturned(scenario)
-        case .cppExceptionV2DynamicImage:
-            Thread.sleep(forTimeInterval: 2.0)
-            CrashE2ERuntime.loadCPPExceptionImageAfterSDK()
-            Thread.sleep(forTimeInterval: 0.5)
-            CrashE2ETriggerDynamicCPPException()
             abortBecauseScenarioReturned(scenario)
         case .ignoredSignal:
             triggerIgnoredSignal()
@@ -39,9 +32,8 @@ enum CrashE2ECrashTriggers {
         case .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .closedNSException,
              .cppExceptionV1, .cppExceptionV2, .swiftAsyncCPPExceptionV2Off,
              .swiftAsyncCPPExceptionV2On, .unityCxaThrow,
-             .unityCxaThrowV2, .objcObject, .objcObjectAfterCaughtCPP, .ksCrashRetryReportA,
-             .ksCrashRetryReportB,
-             .idle, .drain, .managedRuntimePreSDKSignal, .sigterm, .harnessTimeout:
+             .objcObject, .objcObjectAfterCaughtCPP, .idle, .drain, .managedRuntimePreSDKSignal, .sigterm,
+             .harnessTimeout:
             triggerExceptionScenario(scenario)
         }
     }
@@ -61,22 +53,12 @@ enum CrashE2ECrashTriggers {
         switch scenario {
         case .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .closedNSException:
             triggerNSExceptionScenario(scenario)
-        case .ksCrashRetryReportA, .ksCrashRetryReportB:
-            let marker = scenario == .ksCrashRetryReportA
-                ? "crash-e2e-kscrash-report-a"
-                : "crash-e2e-kscrash-report-b"
-            NSException(
-                name: NSExceptionName("CrashE2EKSCrashRetryReport"),
-                reason: "Crash E2E KSCrash retry report \(marker)",
-                userInfo: ["crash_e2e_kscrash_report": marker]
-            ).raise()
-            abortBecauseScenarioReturned(scenario)
         case .cppExceptionV1, .cppExceptionV2:
             CrashE2ETriggerCPPException()
             abortBecauseScenarioReturned(scenario)
         case .swiftAsyncCPPExceptionV2Off, .swiftAsyncCPPExceptionV2On:
             triggerSwiftAsyncCPPException(scenario)
-        case .unityCxaThrow, .unityCxaThrowV2:
+        case .unityCxaThrow:
             CrashE2ETriggerUnitySentryCxaThrow()
             abortBecauseScenarioReturned(scenario)
         case .objcObject:
@@ -93,13 +75,12 @@ enum CrashE2ECrashTriggers {
         case .idle, .drain, .managedRuntimePreSDKSignal, .sigterm, .harnessTimeout:
             // These scenarios never trigger a crash from inside the app.
             abortBecauseScenarioReturned(scenario)
-        case .signal, .cppExceptionV2DynamicImage, .binaryImages, .ignoredSignal,
+        case .signal, .binaryImages, .ignoredSignal,
              .closedSignal, .reinitSignal, .managedRuntimeSignalChain,
              .managedRuntimeHandledSignal, .managedRuntimeIgnoreNextSignalSwift,
              .managedRuntimeIgnoreNextSignalObjC, .managedRuntimeClosedSignal,
-             .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .crashTimeScope,
-             .crashTimeAttachments, .crashTimeReplay, .crashTimeReplayAttachmentCrash,
-             .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
+             .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .memoryIntrospectionEnabled,
+             .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             abortBecauseScenarioReturned(scenario)
         }
     }
@@ -153,7 +134,7 @@ enum CrashE2ECrashTriggers {
 
     private static func triggerSwiftAsyncCPPException(_ scenario: CrashE2EScenario) -> Never {
         // This is a swiftAsyncStacktraces test, not a C++ feature test. We use a C++ V2 throw as
-        // the crash carrier because its throw-site capture goes through the SentryCrash/KSCrash
+        // the crash carrier because its throw-site capture goes through the SentryCrash
         // self-thread stack cursor, which is the migration-sensitive path toggled from plain
         // backtrace() to backtrace_async(). Signal crashes use the interrupted machine context, and
         // NSException usually uses NSException.callStackReturnAddresses, so neither reliably proves
