@@ -4,27 +4,27 @@ import Foundation
 /// A thread captured for an event or a profile.
 @objc(SentryThread)
 @objcMembers
-open class SentryThread: NSObject {
+public class SentryThread: NSObject {
 
     /// Number of the thread.
     ///
     /// Can be nil for threads in recrash reports where the thread index is unavailable.
-    @NSCopying open var threadId: NSNumber?
+    @NSCopying public var threadId: NSNumber?
 
     /// Name of the thread, when one is available.
-    open var name: String?
+    public var name: String?
 
     /// Stacktrace captured for this thread.
-    open var stacktrace: SentryStacktrace?
+    public var stacktrace: SentryStacktrace?
 
     /// Whether this thread crashed.
-    @NSCopying open var crashed: NSNumber?
+    @NSCopying public var crashed: NSNumber?
 
     /// Whether this was the current thread.
-    @NSCopying open var current: NSNumber?
+    @NSCopying public var current: NSNumber?
 
     /// Whether this was the main thread.
-    @NSCopying open var isMain: NSNumber?
+    @NSCopying public var isMain: NSNumber?
 
     // Do not declare `init()`. Leaving it undeclared makes the generated header
     // mark both `-init` and `+new` unavailable. A `required` declaration leaves
@@ -47,9 +47,8 @@ open class SentryThread: NSObject {
     /// Serializes the thread into the Sentry payload dictionary.
     ///
     /// SPI keeps this out of the public snapshot. The method stays in the
-    /// generated header so the Objective-C serializable category can see it,
-    /// and `open` preserves overrides from outside this module.
-    @_spi(Private) @objc open func serialize() -> [String: Any] {
+    /// generated header so the Objective-C serializable category can see it.
+    @_spi(Private) @objc public func serialize() -> [String: Any] {
         var serializedData: [String: Any] = ["id": threadId ?? NSNumber(value: 99)]
         setBool(crashed, for: "crashed", on: &serializedData)
         setBool(current, for: "current", on: &serializedData)

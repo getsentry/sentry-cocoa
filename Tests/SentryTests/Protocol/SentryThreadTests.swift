@@ -126,18 +126,6 @@ class SentryThreadTests: XCTestCase {
         XCTAssertEqual(thread.name, "worker")
     }
 
-    func testInit_whenOverridden_shouldCallThreadIdSetter() {
-        // -- Arrange --
-        let threadId = NSNumber(value: 4)
-
-        // -- Act --
-        let thread = ThreadIdRecordingThread(threadId: threadId)
-
-        // -- Assert --
-        XCTAssertEqual(thread.assignedThreadId, threadId)
-        XCTAssertEqual(thread.threadId, threadId)
-    }
-
     func testSerialize_whenStacktraceIsEmpty_shouldIncludeIt() {
         // -- Arrange --
         let thread = SentryThread(threadId: 1)
@@ -203,16 +191,4 @@ class SentryThreadTests: XCTestCase {
         XCTAssertNil(decodeFromJSONData(jsonData: data) as SentryThreadDecodable?)
     }
     
-}
-
-private final class ThreadIdRecordingThread: SentryThread {
-    var assignedThreadId: NSNumber?
-
-    override var threadId: NSNumber? {
-        get { super.threadId }
-        set {
-            assignedThreadId = newValue
-            super.threadId = newValue
-        }
-    }
 }
