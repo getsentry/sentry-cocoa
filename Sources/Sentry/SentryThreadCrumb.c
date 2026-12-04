@@ -1,6 +1,6 @@
 // Modeled on KSCrash's KSCrashThreadcrumb (MIT), which is inspired by Embrace's EMBThreadcrumb and
-// Naftaly's Threadcrumb. The SDK has its own encoder so that V9 and V10 share one, and so that the
-// decoder knows the exact shape of the stack.
+// Naftaly's Threadcrumb. The SDK has its own encoder so the decoder knows the exact shape of
+// the stack.
 
 #include "SentryThreadCrumb.h"
 

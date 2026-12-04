@@ -22,7 +22,7 @@ Depending on how you interact with building the SDK, it's likely that you'll typ
 - A type from `_SentryPrivate` may be used in Swift code. However, it must not appear in a public signature. Convert private types before using them in public Swift signatures.
 - A public `.h` referenced through `Sentry.h` must not contain code that uses a Swift type. Doing so will lead to Swift seeing a duplicate definition of the Swift type which breaks the import.
 - `@objc` signatures in Swift cannot use generics, structs, Swift enums, tuples, or non-`@objc` protocols. Using these features is fine on internal Swift and on public API that is already Swift-only.
-- This migration keeps `@objc` on converted public types and does not change the API they expose. Declare classes `open`. Do not use `final`. Nothing here is gated on `SDK_V10`.
+- This migration keeps `@objc` on converted public types and does not change the API they expose. Declare classes `open`. Do not use `final`.
 - Members from a `+Private.h` that `.m` files call become `@_spi(Private) @objc public`. Leave public API unmarked. Hybrid SPI is described in [`Sources/AGENTS.md`](../Sources/AGENTS.md).
 - Package test targets declare `_SentryPrivate` as a dependency in the manifests. Keep private SDK imports out of `SentrySwiftUI`.
 
@@ -117,7 +117,7 @@ Build `SentryObjC` and `SentryObjCCompat`. When the type is mirrored, the wrappe
 - `Sources/Sentry/include` and `Utils/SwiftConversion`. See [Internal conversions](#internal-conversions).
 - Hybrid headers `PrivateSentrySDKOnly`, `PrivatesHeader`, `SentryAppStartMeasurement`, and `SentrySessionReplayHybridSDK`.
 - Removing `@objc`, deleting the remaining public headers, or changing the `SentryObjC` product.
-- Stripping `@objc` from types that are already Swift, including the V10 `SentrySDK` pattern.
+- Stripping `@objc` from types that are already Swift.
 - `SentryDefines.h` and `SentryProfilingConditionals.h`, which are macro-only.
 - `SentryError.h` and `SentrySpanStatus.h`. They stay Objective-C while C functions take those enums.
 - Internal classes that only need the `id` seam: `SentryHubInternal`, `SentryClientInternal`, `SentrySDKInternal`, `SentryTracer`, and `SentrySpanInternal`.

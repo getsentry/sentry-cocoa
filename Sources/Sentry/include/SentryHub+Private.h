@@ -69,9 +69,9 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId client:(SentryClientInternal *)client;
 
-#if SENTRY_HAS_UIKIT && !SDK_V10
+#if SENTRY_HAS_UIKIT
 - (void)captureFatalAppHangEvent:(SentryEvent *)event;
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
+#endif
 
 - (void)closeCachedSessionWithTimestamp:(NSDate *_Nullable)timestamp;
 

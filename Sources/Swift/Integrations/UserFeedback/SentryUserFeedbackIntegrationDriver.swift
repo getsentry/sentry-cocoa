@@ -15,14 +15,11 @@ final class SentryUserFeedbackIntegrationDriver: NSObject {
     private var isObservingShakeGesture = false
     let screenshotSource: SentryScreenshotSource
     private let notificationCenter: SentryNSNotificationCenterWrapper
-    #if !SDK_V10
     private var widget: SentryUserFeedbackWidget?
     private var shouldRestoreWidgetOnFormClose = false
     weak var customButton: UIButton?
     let windowFactory: SentryUserFeedbackWindowFactory
-    #endif
     
-#if !SDK_V10
     init(
         configuration: SentryUserFeedbackConfiguration,
         screenshotSource: SentryScreenshotSource,
@@ -63,33 +60,13 @@ final class SentryUserFeedbackIntegrationDriver: NSObject {
         observeScreenshots()
         observeShakeGesture()
     }
-    #else
-    init(
-        configuration: SentryUserFeedbackConfiguration,
-        screenshotSource: SentryScreenshotSource,
-        notificationCenter: SentryNSNotificationCenterWrapper = NotificationCenter.default
-    ) {
-        self.configuration = configuration
-        self.screenshotSource = screenshotSource
-        self.notificationCenter = notificationCenter
-        super.init()
-
-        configuration.applyConfigurationBuilders()
-
-        observeScreenshots()
-        observeShakeGesture()
-    }
-    #endif
 
     deinit {
-        #if !SDK_V10
         customButton?.removeTarget(self, action: #selector(showForm(sender:)), for: .touchUpInside)
-        #endif
         SentryShakeDetector.disable()
         notificationCenter.removeObserver(self, name: nil, object: nil)
     }
 
-    #if !SDK_V10
     func showWidget() {
         if widget == nil {
             widget = SentryUserFeedbackWidget(config: configuration, delegate: self, windowFactory: windowFactory)
@@ -101,7 +78,6 @@ final class SentryUserFeedbackIntegrationDriver: NSObject {
     func hideWidget() {
         widget?.rootVC.setWidget(visible: false, animated: configuration.animations)
     }
-    #endif
 
     @objc func showForm(sender: UIButton) {
         showForm(screenshot: nil)
@@ -111,15 +87,12 @@ final class SentryUserFeedbackIntegrationDriver: NSObject {
         return activeForm != nil
     }
 
-    #if !SDK_V10
     private func hideWidgetForFormPresentation(_ form: SentryUserFeedbackFormController) {
         shouldRestoreWidgetOnFormClose = widget?.rootVC.isWidgetVisible == true
         widget?.rootVC.setWidget(visible: false, animated: form.config.animations)
     }
-    #endif
 }
 
-#if !SDK_V10
 // MARK: SentryUserFeedbackWidgetDelegate
 @available(iOSApplicationExtension, unavailable)
 extension SentryUserFeedbackIntegrationDriver: SentryUserFeedbackWidgetDelegate {
@@ -127,7 +100,6 @@ extension SentryUserFeedbackIntegrationDriver: SentryUserFeedbackWidgetDelegate 
         showForm(screenshot: nil)
     }
 }
-#endif
 
 // MARK: SentryUserFeedbackFormDelegate
 @available(iOSApplicationExtension, unavailable)
@@ -142,22 +114,18 @@ extension SentryUserFeedbackIntegrationDriver: SentryUserFeedbackFormDelegate {
             activeForm = form
         }
 
-        #if !SDK_V10
         hideWidgetForFormPresentation(form)
-        #endif
     }
 
     func userFeedbackFormDidClose(_ form: SentryUserFeedbackFormController) {
         guard activeForm === form else { return }
 
         activeForm = nil
-        #if !SDK_V10
         let shouldRestoreWidget = shouldRestoreWidgetOnFormClose
         shouldRestoreWidgetOnFormClose = false
         if shouldRestoreWidget {
             widget?.rootVC.setWidget(visible: true, animated: form.config.animations)
         }
-        #endif
     }
 }
 
@@ -215,7 +183,6 @@ private extension SentryUserFeedbackIntegrationDriver {
         showForm(from: presenter, screenshot: screenshot)
     }
 
-    #if !SDK_V10
     func validate(_ config: SentryUserFeedbackWidgetConfiguration) {
         let noOpposingHorizontals = config.location.contains(.trailing) && !config.location.contains(.leading)
         || !config.location.contains(.trailing) && config.location.contains(.leading)
@@ -234,7 +201,6 @@ private extension SentryUserFeedbackIntegrationDriver {
             SentrySDKLog.warning("Invalid widget location specified: \(config.location). Must specify either one edge or one corner of the screen rect to place the widget.")
         }
     }
-    #endif
 
     func observeScreenshots() {
         if configuration.showFormForScreenshots {
@@ -267,7 +233,6 @@ private extension SentryUserFeedbackIntegrationDriver {
     }
 
     var presenter: UIViewController? {
-        #if !SDK_V10
         if let customButton = configuration.customButton?.controller {
             return customButton
         }
@@ -275,7 +240,6 @@ private extension SentryUserFeedbackIntegrationDriver {
         if let widgetRootViewController = widget?.rootVC {
             return widgetRootViewController
         }
-        #endif
 
         return SentryFeedbackFormPresenter.presentingViewController()
     }

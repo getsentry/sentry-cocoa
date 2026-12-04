@@ -118,9 +118,6 @@
 #    import "SentryObjCScope.h"
 #    import "SentryObjCSpan.h"
 #    import "SentryObjCTraceContext.h"
-#    if SDK_V10
-#        import "SentryObjCTransaction.h"
-#    endif // SDK_V10
 #else
 #    import <SentryObjC/SentryObjCEvent.h>
 #    import <SentryObjC/SentryObjCFeedback.h>
@@ -128,9 +125,6 @@
 #    import <SentryObjC/SentryObjCScope.h>
 #    import <SentryObjC/SentryObjCSpan.h>
 #    import <SentryObjC/SentryObjCTraceContext.h>
-#    if SDK_V10
-#        import <SentryObjC/SentryObjCTransaction.h>
-#    endif // SDK_V10
 #endif
 
 // --- Attribute and log types ---
@@ -142,21 +136,6 @@
 #    import <SentryObjC/SentryObjCAttribute.h>
 #    import <SentryObjC/SentryObjCLog.h>
 #    import <SentryObjC/SentryObjCLogger.h>
-#endif
-
-// --- Data collection types ---
-#if !__has_include(<SentryObjC/SentryObjCDefines.h>)
-#    import "SentryObjCDataCollectionHttpBodyType.h"
-#    import "SentryObjCDataCollectionHttpHeaderCollectionOptions.h"
-#    import "SentryObjCDataCollectionKeyValueCollectionBehavior.h"
-#    import "SentryObjCDataCollectionKeyValueCollectionMode.h"
-#    import "SentryObjCDataCollectionOptions.h"
-#else
-#    import <SentryObjC/SentryObjCDataCollectionHttpBodyType.h>
-#    import <SentryObjC/SentryObjCDataCollectionHttpHeaderCollectionOptions.h>
-#    import <SentryObjC/SentryObjCDataCollectionKeyValueCollectionBehavior.h>
-#    import <SentryObjC/SentryObjCDataCollectionKeyValueCollectionMode.h>
-#    import <SentryObjC/SentryObjCDataCollectionOptions.h>
 #endif
 
 // --- MetricKit types ---
@@ -176,7 +155,6 @@
 #    import "SentryObjCMetricKitOptions.h"
 #    import "SentryObjCMetricOptions.h"
 #    import "SentryObjCOptions.h"
-#    import "SentryObjCPrivacyOptions.h"
 #    import "SentryObjCProfileOptions.h"
 #    import "SentryObjCReplayOptions.h"
 #    import "SentryObjCUserFeedbackConfiguration.h"
@@ -188,7 +166,6 @@
 #    import <SentryObjC/SentryObjCMetricKitOptions.h>
 #    import <SentryObjC/SentryObjCMetricOptions.h>
 #    import <SentryObjC/SentryObjCOptions.h>
-#    import <SentryObjC/SentryObjCPrivacyOptions.h>
 #    import <SentryObjC/SentryObjCProfileOptions.h>
 #    import <SentryObjC/SentryObjCReplayOptions.h>
 #    import <SentryObjC/SentryObjCUserFeedbackConfiguration.h>

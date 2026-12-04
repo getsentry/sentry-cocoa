@@ -1,15 +1,5 @@
 #import <Foundation/Foundation.h>
 
-// SwiftPM consumers do not inherit dependency compiler defines. The selected V10 header
-// target supplies the same SDK_V10 setting when their Clang modules are imported.
-// Keep monolithic Xcode/framework headers independent of any visible package source folders.
-// Legacy headers may remain reachable from guarded V10 targets, so they do not select V9.
-// The older manifest uses environment-only selection to keep this configuration absent for V9.
-#if __has_include(<SentryV10Configuration.h>)                                                      \
-    && (defined(SWIFT_PACKAGE) || __building_module(SentryHeaders) || __building_module(_SentryPrivate))
-#    import <SentryV10Configuration.h>
-#endif
-
 // Clang warns if a double quoted include is used instead of angle brackets in a public header
 // These 3 import variations are how public headers can be imported with angle brackets
 // for Sentry, SentryWithoutUIKit, and SPM
@@ -119,9 +109,6 @@
 @class SentryAttribute;
 @class SentryBreadcrumb;
 @class SentryEvent;
-#if SDK_V10
-@class SentryTransaction;
-#endif // SDK_V10
 @class SentrySamplingContext;
 @class SentryUserFeedbackConfiguration;
 @class SentryLog;
@@ -157,15 +144,6 @@ typedef SentryBreadcrumb *_Nullable (^SentryBeforeBreadcrumbCallback)(
  */
 typedef SentryEvent *_Nullable (^SentryBeforeSendEventCallback)(SentryEvent *_Nonnull event);
 
-#if SDK_V10
-/**
- * Block can be used to mutate a transaction before it's sent.
- * To avoid sending the transaction altogether, return nil instead.
- */
-typedef SentryTransaction *_Nullable (^SentryBeforeSendTransactionCallback)(
-    SentryTransaction *_Nonnull transaction);
-#endif // SDK_V10
-
 /**
  * Use this block to drop or modify a span before the SDK sends it to Sentry. Return @c nil to drop
  * the span.
@@ -185,12 +163,10 @@ typedef BOOL (^SentryBeforeCaptureScreenshotCallback)(SentryEvent *_Nonnull even
  */
 typedef BOOL (^SentryBeforeCaptureViewHierarchyCallback)(SentryEvent *_Nonnull event);
 
-#if !SDK_V10
 /**
  * A callback to be notified when the last program execution terminated with a crash.
  */
 typedef void (^SentryOnCrashedLastRunCallback)(SentryEvent *_Nonnull event);
-#endif
 
 /**
  * Block can be used to determine if an event should be queued and stored
