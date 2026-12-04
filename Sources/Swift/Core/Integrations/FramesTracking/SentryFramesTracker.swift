@@ -60,12 +60,9 @@ public class SentryFramesTracker: NSObject {
     private struct SourceState {
         /// How the frames are observed.
         var frameSource: SentryFrameSource
-        /// The total frames of the frame sources that `frameSource` replaced.
-        var totalFramesOfReplacedSources: UInt = 0
     }
 
-    /// Written on the main thread, read by the threads that start and finish spans. The lock makes
-    /// replacing the frame source and carrying over its total frames one step for these threads.
+    /// Read by the threads that start and finish spans. Only tests replace the frame source.
     private let sourceState: SentryMutex<SourceState>
     let dateProvider: SentryCurrentDateProvider
     private let dispatchQueueWrapper: SentryDispatchQueueWrapper
@@ -141,44 +138,6 @@ public class SentryFramesTracker: NSObject {
         }
     }
 
-    /// Replaces the frame source when it's of another kind than the current one.
-    ///
-    /// The tracker can be created before the SDK's options are known, for example by a launch
-    /// profile, and then has the default frame source. Once the options are known, the SDK calls
-    /// this with the frame source they ask for. The total, slow, and frozen frames keep counting
-    /// from where the old source left off, because spans that are running subtract the frames at
-    /// their start from the frames at their end. Only the frames delay of the old source is dropped.
-    func useFrameSource(_ frameSource: SentryFrameSource) {
-        dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread {
-            self.useFrameSourceInternal(frameSource)
-        }
-    }
-
-    private func useFrameSourceInternal(_ frameSource: SentryFrameSource) {
-        // Only the main thread replaces the frame source, so it's still the current one below.
-        let replacedFrameSource = sourceState.withLock { $0.frameSource }
-        guard ObjectIdentifier(type(of: frameSource)) != ObjectIdentifier(type(of: replacedFrameSource)) else { return }
-
-        replacedFrameSource.stop()
-        frameSource.requiresContinuousFrames = !listeners.isEmpty
-
-        // The new source counts total frames from zero. Its total continues the one of the old
-        // source, so that the total never goes back and never falls below the slow and frozen
-        // frames, which keep counting too.
-        sourceState.withLock { state in
-            state.totalFramesOfReplacedSources += state.frameSource.totalFrames()
-            state.frameSource = frameSource
-        }
-
-        // The delayed frames tracker can't account for frames across the switch, so it's reset like
-        // when the tracker pauses.
-        delayedFramesTracker.reset()
-
-        if isRunning {
-            frameSource.start(delegate: self)
-        }
-    }
-    
     private func stopInternal() {
         guard isStarted else { return }
 
@@ -226,7 +185,7 @@ public class SentryFramesTracker: NSObject {
     }
 
     private func totalFrames() -> UInt {
-        sourceState.withLock { $0.totalFramesOfReplacedSources + $0.frameSource.totalFrames() }
+        sourceState.withLock { $0.frameSource.totalFrames() }
     }
 
     func getFramesDelay(
@@ -347,10 +306,7 @@ public class SentryFramesTracker: NSObject {
         frozenFrames = 0
         slowFrames = 0
 
-        sourceState.withLock { state in
-            state.totalFramesOfReplacedSources = 0
-            state.frameSource.resetFrames()
-        }
+        sourceState.withLock { $0.frameSource.resetFrames() }
 
 #if os(iOS)
         resetProfilingTimestampsInternal()
