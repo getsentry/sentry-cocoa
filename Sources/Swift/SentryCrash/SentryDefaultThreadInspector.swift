@@ -95,7 +95,8 @@ import Foundation
                 let thread = sentryDefaultThreadInspectorGetThread(threadInfoBuffer, index)
                 let sentryThread = SentryThread(threadId: NSNumber(value: index))
 
-                sentryThread.isMain = NSNumber(value: index == 0)
+                let isMain = machineContextWrapper.isMainThread(thread)
+                sentryThread.isMain = NSNumber(value: isMain)
                 sentryThread.name = getThreadName(thread)
 
                 sentryThread.crashed = NSNumber(value: false)
@@ -117,7 +118,7 @@ import Foundation
                     )
                 }
 
-                if machineContextWrapper.isMainThread(thread) {
+                if isMain {
                     threads.insert(sentryThread, at: 0)
                 } else {
                     threads.append(sentryThread)

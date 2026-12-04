@@ -1,7 +1,7 @@
 internal import _SentryPrivate
 import Foundation
 
-typealias SentryHangTrackingV3IntegrationDependencies = AppHangTrackerProvider & ApplicationProvider & ExtensionDetectorProvider & NotificationCenterProvider & DispatchQueueWrapperProvider
+typealias SentryHangTrackingV3IntegrationDependencies = AppHangTrackerProvider & ApplicationProvider & ExtensionDetectorProvider & NotificationCenterProvider & DispatchQueueWrapperProvider & AppHangProfilerBuilder
 
 /// Observes main run-loop delays while the app is active. The SDK installs and uninstalls this integration on the main thread.
 final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3IntegrationDependencies>: NSObject, SwiftIntegration {
@@ -12,7 +12,10 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
     private let dispatchQueueWrapper: SentryDispatchQueueWrapper
     private let profilingThreshold: SentryDuration
     private let reportingThreshold: SentryDuration
-    private var subscription: SentryAppHangTrackerObserverToken?
+    private let profilerBuilder: AppHangProfilerBuilder
+    private let sampleInterval: TimeInterval
+    private let maxDuration: TimeInterval
+    private var subscription: (token: SentryAppHangTrackerObserverToken, profiler: SentryAppHangProfiler)?
     private var isInstalled = true
 
     init?(with options: Options, dependencies: Dependencies) {
@@ -29,6 +32,9 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         dispatchQueueWrapper = dependencies.dispatchQueueWrapper
         profilingThreshold = options.experimental.hangs.profilingThreshold
         reportingThreshold = options.experimental.hangs.reportingThreshold
+        sampleInterval = options.experimental.hangs.profilingSampleInterval.timeInterval
+        maxDuration = options.experimental.hangs.profilingMaxDuration.timeInterval
+        profilerBuilder = dependencies
         super.init()
 
         #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -51,9 +57,10 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
     deinit {
         // Replacing the SDK hub can release this integration without calling uninstall().
         notificationCenter.removeObserver(self, name: nil, object: nil)
-        if let subscription {
+        if let (token, profiler) = subscription {
+            profiler.stop()
             dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [appHangTracker] in
-                appHangTracker.removeObserver(token: subscription)
+                appHangTracker.removeObserver(token: token)
             }
         }
     }
@@ -72,17 +79,32 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
 
     private func startObserving() {
         guard isInstalled, subscription == nil else { return }
-        subscription = appHangTracker.addObserver(
+        let profiler = profilerBuilder.getAppHangProfiler(interval: sampleInterval, maxDuration: maxDuration) { episode, diagnostic in
+            Self.logDiagnostic(diagnostic, for: episode)
+        }
+        let token = appHangTracker.addObserver(
             profilingThreshold: profilingThreshold,
             reportingThreshold: reportingThreshold
         ) { episode in
             SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(episode.samplingEligible), reporting eligible: \(episode.reportingEligible)")
+            profiler.observe(episode)
         }
+        subscription = (token, profiler)
     }
 
     private func stopObserving() {
-        guard let token = subscription else { return }
+        guard let (token, profiler) = subscription else { return }
         subscription = nil
+        profiler.stop()
         appHangTracker.removeObserver(token: token)
+    }
+
+    private static func logDiagnostic(_ diagnostic: SentryAppHangProfiler.Diagnostic, for episode: SentryAppHangEpisode) {
+        switch diagnostic {
+        case .success(let data):
+            SentrySDKLog.debug("V3 app hang \(episode.outcome) flame graph contains \(data.count) bytes")
+        case .failure(let failure):
+            SentrySDKLog.warning("Unable to collect a V3 app hang flame graph: \(failure)")
+        }
     }
 }

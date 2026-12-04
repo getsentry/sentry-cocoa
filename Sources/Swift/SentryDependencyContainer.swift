@@ -272,6 +272,12 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         SentryDefaultAppHangTracker(runLoopDelayTracker: self.runLoopDelayTracker)
     }()
 
+    private lazy var appHangProfilingQueue = dispatchFactory.createUtilityQueue("io.sentry.app-hang-profiling", relativePriority: 0)
+
+    func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
+        SentryAppHangProfiler(interval: interval, maxDuration: maxDuration, dependencies: self, queue: appHangProfilingQueue, onFinished: onFinished)
+    }
+
     private var _memoryMetricsProvider: SentryMemoryMetricsProvider?
     var memoryMetricsProvider: SentryMemoryMetricsProvider {
         get {
@@ -1233,5 +1239,10 @@ protocol AppHangTrackerProvider {
     var appHangTracker: SentryAppHangTracker { get }
 }
 extension SentryDependencyContainer: AppHangTrackerProvider { }
+
+protocol AppHangProfilerBuilder {
+    func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler
+}
+extension SentryDependencyContainer: AppHangProfilerBuilder { }
 
 //swiftlint:enable file_length missing_docs
