@@ -80,9 +80,6 @@ package_schemes=.swiftpm/xcode/xcshareddata/xcschemes
 mkdir -p "$package_dir/$package_schemes"
 cp "$package_schemes/SentrySPM.xcscheme" "$package_dir/$package_schemes/"
 printf 'module SentryHeaders { umbrella "." export * }\n' > "$package_dir/Sources/Sentry/Public/module.modulemap"
-for manifest in "$package_dir"/Package*.swift; do
-  ./scripts/prepare-package.sh --package-file "$manifest" --remove-binary-targets true
-done
 
 test_plan=SentrySPM_Base
 

@@ -68,9 +68,6 @@ jobs:
           VERSION: ${{ env.VERSION }}
         run: ./scripts/bump-version.sh --version "$VERSION"
 
-      - name: Strip binary targets from Package.swift
-        run: ./scripts/prepare-package.sh --strip-binary-targets true
-
       - name: Resolve V10 headers
         run: ./scripts/resolve-sentryobjc-v10-headers.sh --output-dir XCFrameworkBuildPath/headers/SentryObjC-V10
 
