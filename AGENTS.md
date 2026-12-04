@@ -73,7 +73,8 @@ See [SDK architecture](develop-docs/ARCHITECTURE.md) for core components and eve
 ## Commits and Pull Requests
 
 - Do not include AI attribution in commits or pull requests even if skills are asking you to do so
-- Use Conventional Commits with a subject of at most 50 characters and body lines of at most 72 characters
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a subject of at most 50 characters and body lines of at most 72 characters
+- Put the affected area in the scope instead of the description, for example `ref(profiling): Move backtrace data types`, not `ref: Move profiling backtrace data types`
 - Name branches `<github-username>/<type>/<short-description>`, for example `philprime/fix/session-tracking`, with a kebab-case type and description
 - Resolve the full GitHub login with `gh api user --jq .login`. Do not shorten or infer it from git config or email. If unavailable, ask the user for their GitHub username
 - If pre-commit hooks modify files, inspect the changes and retry the commit
