@@ -655,6 +655,8 @@ build-testapp-iOS-ObjectiveC:
 # Builds the iOS-ObjectiveC-Static test app for the iOS Simulator.
 # This testapp uses the pre-built SentryObjC-Static xcframework through the
 # binary distribution package in distribution/apple-binaries.
+# It builds from its own project because it is not part of Sentry.xcworkspace.
+# See TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml for the reason.
 .PHONY: build-testapp-iOS-ObjectiveC-Static
 build-testapp-iOS-ObjectiveC-Static:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml"
