@@ -260,6 +260,8 @@ jobs:
         with:
           version: "26"
           resolve-simulators: "false"
+      # Installs XcodeGen for the iOS-ObjectiveC-Static project.
+      - run: make init-ci-build
 
       - name: Wait for XCFramework downloads
         wait: download-xcframeworks
@@ -267,6 +269,10 @@ jobs:
       # === Build and validation ===
       - run: swift build
         working-directory: TestApps/macOS-SPM-CommandLine
+      # The only SwiftPM consumer of the SentryObjC-Static product. No other workflow builds it,
+      # because its project is not part of Sentry.xcworkspace.
+      - name: Build Objective-C static test app
+        run: make build-testapp-iOS-ObjectiveC-Static
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
         if: failure()
