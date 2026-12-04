@@ -7,7 +7,6 @@
 #import "SentryMessage.h"
 #import "SentryNSError.h"
 #import "SentryRequest.h"
-#import "SentrySpanContext.h"
 #import "SentryStacktrace.h"
 #import "SentryThread.h"
 #import "SentryUser.h"
@@ -48,9 +47,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryMechanism () <SentryInternalSerializable>
-@end
-
-@interface SentrySpanContext () <SentryInternalSerializable>
 @end
 
 @interface SentryBreadcrumb () <SentryInternalSerializable>

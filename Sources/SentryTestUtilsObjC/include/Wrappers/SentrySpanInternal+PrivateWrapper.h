@@ -9,7 +9,7 @@ NS_ASSUME_NONNULL_BEGIN
 // initializers.
 #if SENTRY_HAS_UIKIT && SWIFT_PACKAGE
 @interface SentrySpanInternal (TestAccess)
-- (instancetype)initWithContext:(SentrySpanContext *)context
+- (instancetype)initWithContext:(SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext))context
                   framesTracker:
                       (nullable SENTRY_SWIFT_MIGRATION_ID(SentryFramesTracker))framesTracker
     NS_SWIFT_NAME(init(context:framesTracker:));

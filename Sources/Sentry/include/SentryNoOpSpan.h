@@ -1,5 +1,4 @@
 #import "SentryDefines.h"
-#import "SentrySpanContext.h"
 #import "SentrySpanInternal.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -9,7 +8,7 @@ SENTRY_NO_INIT
 
 + (instancetype)shared;
 
-@property (nonatomic, readonly) SentrySpanContext *context;
+@property (nonatomic, readonly) SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext) context;
 @property (readonly) BOOL isFinished;
 
 @end
