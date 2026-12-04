@@ -1,0 +1,49 @@
+import Foundation
+
+/// Carries a log message that describes an event or error. Optionally, it can carry a format
+/// string and structured parameters. This can help to group similar messages into the same issue.
+///
+/// See [the message payload documentation](https://develop.sentry.dev/sdk/event-payloads/message/).
+@objc(SentryMessage)
+open class SentryMessage: NSObject {
+
+    /// The fully formatted message. If missing, Sentry will try to interpolate the message. It
+    /// must not exceed 8192 characters. Longer messages will be truncated.
+    @objc open private(set) var formatted: String
+
+    /// The raw message string (uninterpolated). It must not exceed 8192 characters. Longer
+    /// messages will be truncated.
+    @objc open var message: String?
+
+    /// A list of formatting parameters for the raw message.
+    @objc open var params: [String]?
+
+    // Do not declare `init()`. `SentryMessage` used `SENTRY_NO_INIT`.
+    // Leaving `init()` undeclared makes the generated header mark both `-init`
+    // and `+new` unavailable. A `required` declaration leaves `NSObject`'s
+    // `+new` callable.
+
+    /// Returns a message with its formatted value set.
+    ///
+    /// - Parameter formatted: The fully formatted message. If missing, Sentry will try to
+    ///   interpolate the message. The backend will truncate messages longer than 8192 characters.
+    @objc public init(formatted: String) {
+        self.formatted = formatted
+        super.init()
+    }
+
+    /// Serializes the message into the Sentry payload dictionary.
+    ///
+    /// SPI keeps this out of the public snapshot. The method stays in the generated header so the
+    /// Objective-C serializable category can see it.
+    @_spi(Private) @objc public func serialize() -> [String: Any] {
+        var serializedData: [String: Any] = ["formatted": formatted]
+        if let message {
+            serializedData["message"] = message
+        }
+        if let params {
+            serializedData["params"] = params
+        }
+        return serializedData
+    }
+}

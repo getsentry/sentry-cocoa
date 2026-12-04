@@ -629,16 +629,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryMessage",
-        "printedName": "Sentry.SentryMessage"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryNSError",
         "printedName": "Sentry.SentryNSError"
       },
@@ -9442,7 +9432,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryMessage",
                         "printedName": "Sentry.SentryMessage",
-                        "usr": "c:objc(cs)SentryMessage"
+                        "usr": "c:@M@Sentry@objc(cs)SentryMessage"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -9458,7 +9448,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC7messageSo0A7MessageCSgvg",
+                "mangledName": "$s6Sentry5EventC7messageAA0A7MessageCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -9473,7 +9463,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryMessage",
                         "printedName": "Sentry.SentryMessage",
-                        "usr": "c:objc(cs)SentryMessage"
+                        "usr": "c:@M@Sentry@objc(cs)SentryMessage"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -9494,7 +9484,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC7messageSo0A7MessageCSgvs",
+                "mangledName": "$s6Sentry5EventC7messageAA0A7MessageCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -9508,7 +9498,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryMessage",
                     "printedName": "Sentry.SentryMessage",
-                    "usr": "c:objc(cs)SentryMessage"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMessage"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -9526,7 +9516,7 @@
             "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry5EventC7messageSo0A7MessageCSgvp",
+            "mangledName": "$s6Sentry5EventC7messageAA0A7MessageCSgvp",
             "moduleName": "Sentry",
             "name": "message",
             "printedName": "message",
@@ -49859,7 +49849,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryMessage",
                 "printedName": "Sentry.SentryMessage",
-                "usr": "c:objc(cs)SentryMessage"
+                "usr": "c:@M@Sentry@objc(cs)SentryMessage"
               },
               {
                 "kind": "TypeNominal",
@@ -49869,17 +49859,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry0A7MessageC9formattedACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithFormatted:",
             "printedName": "init(formatted:)",
-            "usr": "c:objc(cs)SentryMessage(im)initWithFormatted:"
+            "usr": "c:@M@Sentry@objc(cs)SentryMessage(im)initWithFormatted:"
           },
           {
             "accessors": [
@@ -49894,18 +49884,16 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7MessageC9formattedSSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "formatted",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMessage(im)formatted"
+                "usr": "c:@M@Sentry@objc(cs)SentryMessage(im)formatted"
               }
             ],
             "children": [
@@ -49917,17 +49905,16 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A7MessageC9formattedSSvp",
             "moduleName": "Sentry",
             "name": "formatted",
-            "objc_name": "formatted",
             "printedName": "formatted",
-            "usr": "c:objc(cs)SentryMessage(py)formatted"
+            "usr": "c:@M@Sentry@objc(cs)SentryMessage(py)formatted"
           },
           {
             "accessors": [
@@ -49950,34 +49937,21 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7MessageC7messageSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "message",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMessage(im)message"
+                "usr": "c:@M@Sentry@objc(cs)SentryMessage(im)message"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -49991,20 +49965,25 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7MessageC7messageSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setMessage:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMessage(im)setMessage:"
+                "usr": "c:@M@Sentry@objc(cs)SentryMessage(im)setMessage:"
               }
             ],
             "children": [
@@ -50024,17 +50003,19 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A7MessageC7messageSSSgvp",
             "moduleName": "Sentry",
             "name": "message",
-            "objc_name": "message",
             "printedName": "message",
-            "usr": "c:objc(cs)SentryMessage(py)message"
+            "usr": "c:@M@Sentry@objc(cs)SentryMessage(py)message"
           },
           {
             "accessors": [
@@ -50065,34 +50046,21 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7MessageC6paramsSaySSGSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "params",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMessage(im)params"
+                "usr": "c:@M@Sentry@objc(cs)SentryMessage(im)params"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -50114,20 +50082,25 @@
                     "name": "Optional",
                     "printedName": "[Swift.String]?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7MessageC6paramsSaySSGSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setParams:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMessage(im)setParams:"
+                "usr": "c:@M@Sentry@objc(cs)SentryMessage(im)setParams:"
               }
             ],
             "children": [
@@ -50155,17 +50128,19 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A7MessageC6paramsSaySSGSgvp",
             "moduleName": "Sentry",
             "name": "params",
-            "objc_name": "params",
             "printedName": "params",
-            "usr": "c:objc(cs)SentryMessage(py)params"
+            "usr": "c:@M@Sentry@objc(cs)SentryMessage(py)params"
           }
         ],
         "conformances": [
@@ -50226,13 +50201,12 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
           "ObjC"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A7MessageC",
         "moduleName": "Sentry",
         "name": "SentryMessage",
         "objc_name": "SentryMessage",
@@ -50241,7 +50215,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryMessage"
+        "usr": "c:@M@Sentry@objc(cs)SentryMessage"
       },
       {
         "children": [
