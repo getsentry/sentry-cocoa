@@ -111,6 +111,7 @@
 - The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9891)
 - Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
 - Report an unknown attachment type from Objective-C as an event attachment instead of crashing (#9695)
+- Objective-C `SentryTransactionContext` built with a `SpanContext` initializer now has an empty name, so transaction serialization stays valid JSON (#9981)
 
 ## 9.36.0
 
