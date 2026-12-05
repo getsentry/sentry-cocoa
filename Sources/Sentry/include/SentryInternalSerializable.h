@@ -4,7 +4,6 @@
 #import "SentryGeo.h"
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
-#import "SentryMessage.h"
 #import "SentryNSError.h"
 #import "SentryRequest.h"
 #import "SentryStacktrace.h"
@@ -59,9 +58,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryMechanismContext () <SentryInternalSerializable>
-@end
-
-@interface SentryMessage () <SentryInternalSerializable>
 @end
 
 NS_ASSUME_NONNULL_END
