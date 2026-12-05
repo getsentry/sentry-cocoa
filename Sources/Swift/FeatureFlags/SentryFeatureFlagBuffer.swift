@@ -1,3 +1,5 @@
+import Foundation
+
 // swiftlint:disable missing_docs
 
 // Keep in sync with the default of Options.maxFeatureFlags.
@@ -6,8 +8,16 @@ private let maxSpanFeatureFlags = 10
 
 final class SentryFeatureFlagBuffer {
     private struct State {
-        var evaluations: [SentryFeatureFlagEvaluation]
+        var evaluations: [SentryFeatureFlagEvaluation] {
+            didSet { contextSnapshot = nil }
+        }
         var indexesByFlag: [String: Int]
+        var contextSnapshot: NSDictionary?
+
+        mutating func updateIfChanged(_ evaluation: SentryFeatureFlagEvaluation, at index: Int) {
+            guard evaluations[index] != evaluation else { return }
+            evaluations[index] = evaluation
+        }
     }
 
     private let maxSize: Int
@@ -63,11 +73,15 @@ final class SentryFeatureFlagBuffer {
             if let existingIndex = state.indexesByFlag[evaluation.flag] {
                 switch overflowBehavior {
                 case .dropOldest:
+                    if existingIndex == state.evaluations.count - 1 {
+                        state.updateIfChanged(evaluation, at: existingIndex)
+                        return
+                    }
                     state.evaluations.remove(at: existingIndex)
                     state.evaluations.append(evaluation)
                     Self.rebuildIndexes(&state)
                 case .rejectNew:
-                    state.evaluations[existingIndex] = evaluation
+                    state.updateIfChanged(evaluation, at: existingIndex)
                 }
                 return
             }
@@ -94,12 +108,15 @@ final class SentryFeatureFlagBuffer {
         }
     }
 
-    func serializeForContext() -> [String: Any]? {
-        let values = allEvaluations.map { $0.serializeForContext() }
-        guard !values.isEmpty else {
-            return nil
+    /// The scope compares snapshots by identity to avoid republishing unchanged evaluations.
+    func serializeForContext() -> NSDictionary? {
+        state.withLock { state in
+            if let snapshot = state.contextSnapshot { return snapshot }
+            guard !state.evaluations.isEmpty else { return nil }
+            let snapshot: NSDictionary = ["values": state.evaluations.map { $0.serializeForContext() }]
+            state.contextSnapshot = snapshot
+            return snapshot
         }
-        return ["values": values]
     }
 
     func serializeForSpanData() -> [String: Any] {

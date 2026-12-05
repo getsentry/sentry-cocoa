@@ -32,6 +32,10 @@ public final class SentryFeatureFlagBufferWrapper: NSObject {
         SentryFeatureFlagBufferWrapper(buffer: SentryFeatureFlagBuffer.spanBuffer())
     }
 
+    /// Scope compares snapshots with `===` to skip unchanged evaluations. Bridging the Swift
+    /// dictionary returned by `serializeForContext()` back to `NSDictionary` can lose that identity.
+    var contextSnapshot: NSDictionary? { buffer.serializeForContext() }
+
     @objc
     public func add(name: String, result: Bool) {
         buffer.add(name: name, value: result)
@@ -49,7 +53,7 @@ public final class SentryFeatureFlagBufferWrapper: NSObject {
 
     @objc
     public func serializeForContext() -> [String: Any]? {
-        buffer.serializeForContext()
+        contextSnapshot as? [String: Any]
     }
 
     @objc

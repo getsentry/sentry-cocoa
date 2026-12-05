@@ -74,6 +74,7 @@
 ### Improvements
 
 - Reduce Sentry-Dynamic.xcframework binary size by ~7.6 MB per arm64 slice by removing unused mergeable-library metadata (LC_ATOM_INFO) (#8658)
+- Skip republishing the scope context when re-evaluating the most recent feature flag with an unchanged value (#9882)
 
 ### Fixes
 

@@ -45,9 +45,10 @@ extension Scope {
     }
 
     /// Must be called while synchronized on `contextDictionary`.
-    func updateFeatureFlagsContextLocked() {
-        let featureFlags = featureFlagBuffer.serializeForContext()
-        if let featureFlags, !featureFlags.isEmpty {
+    func updateFeatureFlagsContextLocked(onlyIfChanged: Bool = false) {
+        let featureFlags = featureFlagBuffer.contextSnapshot
+        if onlyIfChanged, (contextDictionary["flags"] as AnyObject?) === featureFlags { return }
+        if let featureFlags {
             contextDictionary["flags"] = featureFlags
         } else {
             contextDictionary.removeObject(forKey: "flags")
