@@ -7,10 +7,10 @@ import UIKit
 
 /// Ends the session left on disk by the previous app run when that run ended fatally.
 ///
-/// A crash or watchdog termination ends the session as crashed. When app hang tracking is available,
-/// a fatal app hang ends it as abnormal. The ended session is stored in a dedicated location so the
-/// first fatal event can attach it. A session from a run that ended without a fatal is intentionally
-/// left untouched here: `SessionTracker.endCachedSession` hands it to
+/// A crash or watchdog termination ends the session as crashed. When app hang tracking is available
+/// and enabled, a fatal app hang ends it as abnormal. The ended session is stored in a dedicated
+/// location so the first fatal event can attach it. A session from a run that ended without a fatal
+/// is intentionally left untouched here: `SessionTracker.endCachedSession` hands it to
 /// `SentryHub.closeCachedSession(withTimestamp:)`,
 /// which ends it normally or abnormally, deletes it, and captures it.
 final class PreviousRunSessionFinalizer {
@@ -22,6 +22,7 @@ final class PreviousRunSessionFinalizer {
 
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     private let watchdogTerminationLogic: SentryWatchdogTerminationLogic?
+    private let appHangTrackingEnabled: Bool
     #endif
 
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -29,12 +30,14 @@ final class PreviousRunSessionFinalizer {
         crashedLastLaunch: Bool,
         activeDurationSinceLastCrash: TimeInterval,
         watchdogTerminationLogic: SentryWatchdogTerminationLogic?,
+        appHangTrackingEnabled: Bool,
         fileManager: SentryFileManager,
         dateProvider: SentryCurrentDateProvider
     ) {
         self.crashedLastLaunch = crashedLastLaunch
         self.activeDurationSinceLastCrash = activeDurationSinceLastCrash
         self.watchdogTerminationLogic = watchdogTerminationLogic
+        self.appHangTrackingEnabled = appHangTrackingEnabled
         self.fileManager = fileManager
         self.dateProvider = dateProvider
     }
@@ -77,6 +80,20 @@ final class PreviousRunSessionFinalizer {
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         guard fileManager.appHangEventExists() else {
             SentrySDKLog.debug("No app hang event found. Won't end current session.")
+            return
+        }
+
+        // Only the app hang tracking integration captures the app hang event and sends the
+        // abnormal session with it. The integration never installs when app hang tracking is
+        // disabled or in an extension where the SDK disables it. Then nothing captures the event,
+        // and it would end the session of every later run as abnormal without sending it. An
+        // abnormal session that an earlier run stored this way is deleted too, so a later fatal app
+        // hang can't send it. When the integration only skips this run because a debugger is
+        // attached, a later run captures the event, so it is kept.
+        guard appHangTrackingEnabled else {
+            SentrySDKLog.debug("App hang tracking is disabled. Deleting the app hang event and abnormal session of a previous run.")
+            fileManager.deleteAppHangEvent()
+            fileManager.deleteAbnormalSession()
             return
         }
 
