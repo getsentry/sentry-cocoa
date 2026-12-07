@@ -13,9 +13,8 @@ on:
 
       name:
         description: |-
-          The SDK to build an XCFramework slice for.
-          Possible values: Sentry, SentryV10.
-        required: true
+          Legacy scheme name, accepted for compatibility. All slices build Sentry.
+        required: false
         type: string
 
       sdk-v10:
@@ -115,14 +114,12 @@ jobs:
         run: ./scripts/bump-version.sh --version "$VERSION"
 
       # === Build and validation ===
-      - name: Build ${{inputs.name}}${{inputs.suffix}} XCFramework slice for ${{matrix.sdk}}
+      - name: Build Sentry${{inputs.suffix}} XCFramework slice for ${{matrix.sdk}}
         env:
           MATRIX_SDK: ${{ matrix.sdk }}
-          INPUT_NAME: ${{ inputs.name }}
           INPUT_MACHO_TYPE: ${{ inputs.macho-type }}
           INPUT_CONFIG_SUFFIX: ${{ inputs.configuration-suffix }}
         run: |
-          case "$INPUT_NAME" in Sentry|SentryV10) ;; *) echo "Unsupported SDK: $INPUT_NAME" >&2; exit 1 ;; esac
           case "$INPUT_MACHO_TYPE" in staticlib|mh_dylib|inherit) ;; *) echo "Unsupported Mach-O type: $INPUT_MACHO_TYPE" >&2; exit 1 ;; esac
           if [[ -n "$INPUT_CONFIG_SUFFIX" ]]; then
             echo "The package does not provide the $INPUT_CONFIG_SUFFIX configuration." >&2

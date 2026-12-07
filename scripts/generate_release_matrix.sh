@@ -37,8 +37,8 @@ fi
 #
 # The package builds Sentry.framework for both linkage types.
 BASE_SLICES_JSON='[
-  {"name": "SentryV10", "macho-type": "inherit", "suffix": "-Dynamic", "id": "sentry-dynamic", "sdk-v10": true},
-  {"name": "SentryV10", "macho-type": "staticlib", "id": "sentry-static", "sdk-v10": true}
+  {"macho-type": "inherit", "suffix": "-Dynamic", "id": "sentry-dynamic"},
+  {"macho-type": "staticlib", "id": "sentry-static"}
 ]'
 BASE_VARIANTS_JSON='[
   {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-Dynamic", "id": "sentry-dynamic", "excluded-archs": "arm64e"},
