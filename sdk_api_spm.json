@@ -729,16 +729,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryTraceHeader",
-        "printedName": "Sentry.SentryTraceHeader"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryUser",
         "printedName": "Sentry.SentryUser"
       },
@@ -77455,7 +77445,7 @@
                 "kind": "TypeNominal",
                 "name": "TraceHeader",
                 "printedName": "Sentry.TraceHeader",
-                "usr": "c:objc(cs)SentryTraceHeader"
+                "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader"
               }
             ],
             "declAttributes": [
@@ -77466,7 +77456,7 @@
             "funcSelfKind": "NonMutating",
             "genericSig": "<Self where Self : Sentry.Span>",
             "kind": "Function",
-            "mangledName": "$s6Sentry4SpanP13toTraceHeaderSo0adE0CyF",
+            "mangledName": "$s6Sentry4SpanP13toTraceHeaderAA0dE0CyF",
             "moduleName": "Sentry",
             "name": "toTraceHeader",
             "printedName": "toTraceHeader()",
@@ -80982,21 +80972,21 @@
                 "kind": "TypeNominal",
                 "name": "TraceHeader",
                 "printedName": "Sentry.TraceHeader",
-                "usr": "c:objc(cs)SentryTraceHeader"
+                "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader"
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry11TraceHeaderC5trace6spanId7sampledACSo0aF0C_So0a4SpanF0CSo0A14SampleDecisionVtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:sampled:",
             "printedName": "init(trace:spanId:sampled:)",
-            "usr": "c:objc(cs)SentryTraceHeader(im)initWithTraceId:spanId:sampled:"
+            "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader(im)initWithTraceId:spanId:sampled:"
           },
           {
             "children": [
@@ -81009,18 +80999,16 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
+            "mangledName": "$s6Sentry11TraceHeaderC5valueSSyF",
             "moduleName": "Sentry",
             "name": "value",
-            "objc_name": "value",
             "printedName": "value()",
-            "usr": "c:objc(cs)SentryTraceHeader(im)value"
+            "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader(im)value"
           },
           {
             "accessors": [
@@ -81039,14 +81027,13 @@
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
-                "isFromExtension": true,
                 "kind": "Accessor",
-                "mangledName": "$sSo17SentryTraceHeaderC0A0E04httpC5FieldSSvgZ",
+                "mangledName": "$s6Sentry11TraceHeaderC04httpC5FieldSSvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "s:So17SentryTraceHeaderC0A0E04httpC5FieldSSvgZ"
+                "usr": "s:6Sentry11TraceHeaderC04httpC5FieldSSvgZ"
               }
             ],
             "children": [
@@ -81063,15 +81050,14 @@
             ],
             "declKind": "Var",
             "hasStorage": true,
-            "isFromExtension": true,
             "isLet": true,
             "kind": "Var",
-            "mangledName": "$sSo17SentryTraceHeaderC0A0E04httpC5FieldSSvpZ",
+            "mangledName": "$s6Sentry11TraceHeaderC04httpC5FieldSSvpZ",
             "moduleName": "Sentry",
             "name": "httpHeaderField",
             "printedName": "httpHeaderField",
             "static": true,
-            "usr": "s:So17SentryTraceHeaderC0A0E04httpC5FieldSSvpZ"
+            "usr": "s:6Sentry11TraceHeaderC04httpC5FieldSSvpZ"
           },
           {
             "accessors": [
@@ -81086,18 +81072,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry11TraceHeaderC7sampledSo0A14SampleDecisionVvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "sampled",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryTraceHeader(im)sampled"
+                "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader(im)sampled"
               }
             ],
             "children": [
@@ -81109,17 +81092,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry11TraceHeaderC7sampledSo0A14SampleDecisionVvp",
             "moduleName": "Sentry",
             "name": "sampled",
-            "objc_name": "sampled",
             "printedName": "sampled",
-            "usr": "c:objc(cs)SentryTraceHeader(py)sampled"
+            "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader(py)sampled"
           },
           {
             "accessors": [
@@ -81134,18 +81115,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry11TraceHeaderC6spanIdSo0a4SpanE0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "spanId",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryTraceHeader(im)spanId"
+                "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader(im)spanId"
               }
             ],
             "children": [
@@ -81157,17 +81135,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry11TraceHeaderC6spanIdSo0a4SpanE0Cvp",
             "moduleName": "Sentry",
             "name": "spanId",
-            "objc_name": "spanId",
             "printedName": "spanId",
-            "usr": "c:objc(cs)SentryTraceHeader(py)spanId"
+            "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader(py)spanId"
           },
           {
             "accessors": [
@@ -81182,18 +81158,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry11TraceHeaderC7traceIdSo0aE0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "traceId",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryTraceHeader(im)traceId"
+                "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader(im)traceId"
               }
             ],
             "children": [
@@ -81205,17 +81178,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry11TraceHeaderC7traceIdSo0aE0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
-            "objc_name": "traceId",
             "printedName": "traceId",
-            "usr": "c:objc(cs)SentryTraceHeader(py)traceId"
+            "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader(py)traceId"
           }
         ],
         "conformances": [
@@ -81276,13 +81247,11 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
           "ObjC"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry11TraceHeaderC",
         "moduleName": "Sentry",
         "name": "TraceHeader",
         "objc_name": "SentryTraceHeader",
@@ -81291,7 +81260,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryTraceHeader"
+        "usr": "c:@M@Sentry@objc(cs)SentryTraceHeader"
       },
       {
         "children": [

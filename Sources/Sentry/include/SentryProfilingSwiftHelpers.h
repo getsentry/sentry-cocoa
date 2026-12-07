@@ -3,7 +3,6 @@
 #import <Foundation/Foundation.h>
 
 @class SentryId;
-@class SentryTracer;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -15,7 +14,6 @@ extern "C" {
 #endif
 
 SentryProfilingId *sentry_profilingIdFromSentryId(SentryId *sentryID);
-SentryTracer *_Nullable sentry_tracerForTransaction(id transaction);
 
 #ifdef __cplusplus
 }

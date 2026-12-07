@@ -18,7 +18,7 @@ import Foundation
      */
     @objc public var platform: String?
 
-    @objc public init(type: String, length: UInt) {
+    init(type: String, length: UInt) {
         self.type = type
         self.length = length
         self.filename = nil
@@ -27,7 +27,7 @@ import Foundation
         super.init()
     }
 
-    @objc public init(type: String, length: UInt, contentType: String?) {
+    init(type: String, length: UInt, contentType: String?) {
         self.type = type
         self.length = length
         self.filename = nil
@@ -36,7 +36,7 @@ import Foundation
         super.init()
     }
 
-    @objc public init(type: String, length: UInt, filename: String?, contentType: String?) {
+    init(type: String, length: UInt, filename: String?, contentType: String?) {
         self.type = type
         self.length = length
         self.filename = filename
@@ -45,7 +45,7 @@ import Foundation
         super.init()
     }
 
-    @objc public init(type: String, length: UInt, contentType: String?, itemCount: NSNumber?) {
+    init(type: String, length: UInt, contentType: String?, itemCount: NSNumber?) {
         self.type = type
         self.length = length
         self.filename = nil

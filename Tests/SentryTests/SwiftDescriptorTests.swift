@@ -98,6 +98,21 @@ class SwiftDescriptorTests: XCTestCase {
         XCTAssertEqual(description, expectedDescription(for: view, attributes: "opaque = false"))
     }
 
+    func testGetSanitizedViewDescription_whenFormattingPointer_shouldUseZeroPaddedHexAddress() throws {
+        // -- Arrange --
+        let view = UIView()
+        let address = UInt(bitPattern: Unmanaged.passUnretained(view).toOpaque())
+
+        // -- Act --
+        let description = SwiftDescriptor.getSanitizedViewDescription(view)
+
+        // -- Assert --
+        let regex = try NSRegularExpression(pattern: "^<UIView: 0x([0-9a-f]{16}); opaque = true>$")
+        let match = try XCTUnwrap(regex.firstMatch(in: description, range: NSRange(description.startIndex..., in: description)), description)
+        let hexRange = try XCTUnwrap(Range(match.range(at: 1), in: description))
+        XCTAssertEqual(UInt(description[hexRange], radix: 16), address)
+    }
+
     func testGetSanitizedViewDescription_containsClassNameAndPointer() {
         // -- Arrange --
         let view = UIButton()

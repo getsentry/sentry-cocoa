@@ -12,10 +12,14 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 
         // -- Assert --
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "watchdogTerminationsV2"])
+        var expected = ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "watchdogTerminationsV2"]
     #else
-        XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics"])
+        var expected = ["swiftAsyncStacktraces", "scopePersistence", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics"]
     #endif
+    #if os(iOS) || os(macOS) || os(visionOS)
+        expected.append("metricKitDiagnosticReports")
+    #endif
+        XCTAssertEqual(features, expected)
     }
 
     func testEnableScopePersistence_whenEnabled_shouldAddFeature() {
@@ -329,6 +333,58 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains("unhandledCPPExceptionsV2"))
     }
 
+    #if os(iOS) || os(macOS) || os(visionOS)
+    func testMetricKitDiagnosticReports_whenNotEmpty_shouldAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.metrickit.enabledDiagnosticReports = [.crash]
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertTrue(features.contains("metricKitDiagnosticReports"))
+        XCTAssertFalse(features.contains("metricKitMetricReports"))
+    }
+
+    func testMetricKitDiagnosticReports_whenEmpty_shouldNotAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.metrickit.enabledDiagnosticReports = []
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains("metricKitDiagnosticReports"))
+    }
+
+    func testMetricKitMetricReports_whenNotEmpty_shouldAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.metrickit.enabledDiagnosticReports = []
+        options.experimental.metrickit.enabledMetricReports = .all
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertTrue(features.contains("metricKitMetricReports"))
+        XCTAssertFalse(features.contains("metricKitDiagnosticReports"))
+    }
+
+    func testMetricKitMetricReports_whenEmpty_shouldNotAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.metrickit.enabledMetricReports = []
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains("metricKitMetricReports"))
+    }
+
     func testMetricKitHangReportingMode_whenFlamegraphAttachment_shouldAddFeature() {
         // -- Arrange --
         let options = Options()
@@ -340,6 +396,32 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         // -- Assert --
         XCTAssertTrue(features.contains("metricKitHangFlamegraphAttachment"))
     }
+
+    func testMetricKitHangReportingMode_whenFlamegraphAttachmentAndHangReportsDisabled_shouldNotAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.metrickit.enabledDiagnosticReports = [.cpuException]
+        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains("metricKitHangFlamegraphAttachment"))
+    }
+    #else
+    func testMetricKitFeatures_whenMetricKitIntegrationUnavailable_shouldNotAddFeatures() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains { $0.hasPrefix("metricKit") })
+    }
+    #endif // os(iOS) || os(macOS) || os(visionOS)
 
     func testMetricKitHangReportingMode_whenLegacy_shouldNotAddFeature() {
         // -- Arrange --

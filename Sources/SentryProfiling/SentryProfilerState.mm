@@ -1,22 +1,15 @@
-#import "SentryProfilerState.h"
+#import "SentryProfilerState+Backtrace.h"
+
+#import "SentryFormatter.h"
+#import "SentryProfilerSampleCreation.h"
 #import "SentryProfilingLog.h"
-#if SENTRY_TARGET_PROFILING_SUPPORTED
-#    import "SentryAsyncSafeLog.h"
-#    import "SentryFormatter.h"
-#    import "SentryInternalDefines.h"
-#    import "SentryProfileDebugLoggerHelper.h"
-#    import "SentryProfilerSDKAdapter.h"
-#    import "SentryProfilerSampleCreation.h"
-#    import "SentryProfilingBacktrace.hpp"
 
-#    import <mach/mach_types.h>
-#    import <mach/port.h>
-#    import <mutex>
-#    import <pthread.h>
-
-#    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
-#        include <execinfo.h>
-#    endif
+#import <dispatch/dispatch.h>
+#import <execinfo.h>
+#import <mach/mach_types.h>
+#import <mach/port.h>
+#import <mutex>
+#import <pthread.h>
 
 using namespace sentry::profiling;
 
@@ -37,7 +30,7 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
         return @"<unknown>";
     }
     NSTextCheckingResult *_Nullable match =
-        [regex firstMatchInString:SENTRY_UNWRAP_NULLABLE(NSString, symbolNSStr)
+        [regex firstMatchInString:(NSString *_Nonnull)symbolNSStr
                           options:0
                             range:NSMakeRange(0, [symbolNSStr length])];
     if (match == nil) {
@@ -57,8 +50,6 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
     if (self = [super init]) {
         _mutableState = [[SentryProfilerMutableState alloc] init];
         _mainThreadID = 0;
-        [SentryProfilerSDKAdapter.shared
-            dispatchAsyncOnMainIfNotMainThread:^{ [self cacheMainThreadID]; }];
     }
     return self;
 }
@@ -87,6 +78,9 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
 }
 
 - (void)appendBacktrace:(const Backtrace &)backtrace
+           dateProvider:(NSTimeInterval (*)(void))dateProvider
+            symbolicate:(BOOL)symbolicate
+               debugLog:(SentryProfilingBacktraceDebugLog _Nullable)debugLog
 {
     [self mutate:^(SentryProfilerMutableState *state) {
         const auto threadID = sentry_stringForUInt64(backtrace.threadMetadata.threadID);
@@ -108,53 +102,43 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
         if (backtrace.threadMetadata.priority != -1 && metadata[@"priority"] == nil) {
             metadata[@"priority"] = @(backtrace.threadMetadata.priority);
         }
-#    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
-        const auto symbols
-            = backtrace_symbols(reinterpret_cast<void *const *>(backtrace.addresses.data()),
-                static_cast<int>(backtrace.addresses.size()));
-#    endif // defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
-#    if defined(DEBUG)
-        const auto *backtraceFunctionNames = [NSMutableArray<NSString *> array];
-#    endif // defined(DEBUG)
+        char **symbols = symbolicate
+            ? backtrace_symbols(reinterpret_cast<void *const *>(backtrace.addresses.data()),
+                  static_cast<int>(backtrace.addresses.size()))
+            : nullptr;
+        NSMutableArray<NSString *> *backtraceFunctionNames
+            = debugLog != nullptr ? [NSMutableArray<NSString *> array] : nil;
 
         const auto stack = [NSMutableArray<NSNumber *> array];
         for (std::vector<uintptr_t>::size_type backtraceAddressIdx = 0;
             backtraceAddressIdx < backtrace.addresses.size(); backtraceAddressIdx++) {
             const auto instructionAddress
                 = sentry_formatHexAddressUInt64(backtrace.addresses[backtraceAddressIdx]);
-#    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
-            const auto frameIndex =
-                [state frameIndexForInstructionAddress:instructionAddress
-                                   resolveFunctionName:^{
-                                       const auto functionName = parseBacktraceSymbolsFunctionName(
-                                           symbols[backtraceAddressIdx]);
-#        if defined(DEBUG)
-                                       [backtraceFunctionNames addObject:functionName];
-#        endif // defined(DEBUG)
-                                       return functionName;
-                                   }];
-#    else
-            const auto frameIndex = [state frameIndexForInstructionAddress:instructionAddress
-                                                       resolveFunctionName:nil];
-#    endif // defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
-            [stack addObject:frameIndex];
+            if (symbolicate) {
+                const auto frameIndex = [state
+                    frameIndexForInstructionAddress:instructionAddress
+                                resolveFunctionName:^{
+                                    const auto functionName = parseBacktraceSymbolsFunctionName(
+                                        symbols[backtraceAddressIdx]);
+                                    [backtraceFunctionNames addObject:functionName];
+                                    return functionName;
+                                }];
+                [stack addObject:frameIndex];
+            } else {
+                [stack addObject:[state frameIndexForInstructionAddress:instructionAddress
+                                                    resolveFunctionName:nil]];
+            }
         }
-#    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
-        free(symbols);
-#    endif // defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT)
+        if (symbolicate) {
+            free(symbols);
+        }
 
         const auto sample = sentry_profilerSampleWithStack(stack, backtrace.absoluteTimestamp,
-            SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970,
-            backtrace.threadMetadata.threadID, state);
+            dateProvider(), backtrace.threadMetadata.threadID, state);
 
-#    if defined(DEBUG)
-        if (backtraceFunctionNames.count > 0) {
-            SENTRY_ASYNC_SAFE_LOG_DEBUG("Recorded backtrace for thread %s at %llu: %s",
-                threadID.UTF8String,
-                [SentryProfileDebugLoggerHelper getAbsoluteTimeStampFromSample:sample],
-                backtraceFunctionNames.description.UTF8String);
+        if (debugLog != nullptr && backtraceFunctionNames.count > 0) {
+            debugLog(threadID, sample, backtraceFunctionNames);
         }
-#    endif // defined(DEBUG)
 
         [state.samples addObject:sample];
     }];
@@ -176,5 +160,3 @@ parseBacktraceSymbolsFunctionName(const char *symbol)
 }
 
 @end
-
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED

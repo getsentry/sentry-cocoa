@@ -5,6 +5,7 @@ import SentryHeaders
 #else
 @testable import Sentry
 #endif
+import SentryProfiling
 import SentryTestUtilsObjC
 import XCTest
 
