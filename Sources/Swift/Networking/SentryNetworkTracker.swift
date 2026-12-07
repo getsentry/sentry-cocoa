@@ -255,7 +255,6 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
                 networkSpan?.setData(value: fragment, key: "http.fragment")
             }
 
-            // Safe: reading the whole dictionary, not a case-sensitive single-header lookup.
             // swiftlint:disable avoid_all_header_fields
             if let headers = currentRequest.allHTTPHeaderFields {
                 // swiftlint:enable avoid_all_header_fields
