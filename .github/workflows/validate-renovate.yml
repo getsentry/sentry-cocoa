@@ -27,5 +27,5 @@ jobs:
           filters: .github/file-filters.yml
       - name: Validate Renovate configuration
         if: steps.changes.outputs.run_validate_renovate_for_prs == 'true'
-        uses: philprime/renovate-validator-action@d3f73f8f7bc7df0e9380239c30c2c55e44136cea
+        uses: philprime/renovate-validator-action@d3f73f8f7bc7df0e9380239c30c2c55e44136cea # v0.0.1
         timeout-minutes: 5
