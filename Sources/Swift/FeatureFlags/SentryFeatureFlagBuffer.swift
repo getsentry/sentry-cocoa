@@ -108,6 +108,10 @@ final class SentryFeatureFlagBuffer {
         }
     }
 
+    func invalidateContextSnapshot() {
+        state.withLock { $0.contextSnapshot = nil }
+    }
+
     /// The scope compares snapshots by identity to avoid republishing unchanged evaluations.
     func serializeForContext() -> NSDictionary? {
         state.withLock { state in

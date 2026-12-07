@@ -1425,6 +1425,39 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertNil(sut.context()["flags"])
     }
 
+    func testAddFeatureFlag_whenObserverClearOvertakesPublication_shouldRestoreUnchangedFlag() {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        let clearStarted = expectation(description: "Scope reset has reached the observer")
+        let clearFinished = expectation(description: "Scope clear has returned")
+        let flagPublished = DispatchSemaphore(value: 0)
+        observer.beforeClear = {
+            clearStarted.fulfill()
+            XCTAssertEqual(flagPublished.wait(timeout: .now() + 5), .success, "Flag publication was blocked by observer clear")
+        }
+        DispatchQueue.global().async {
+            sut.clear()
+            clearFinished.fulfill()
+        }
+        wait(for: [clearStarted], timeout: 5)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        flagPublished.signal()
+        wait(for: [clearFinished], timeout: 5)
+
+        let expected: [[String: AnyHashable]] = [["flag": "checkout", "result": true]]
+        XCTAssertEqual(sut.context()["flags"]?["values"] as? [[String: AnyHashable]], expected)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.context?["flags"]?["values"] as? [[String: AnyHashable]], expected)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        XCTAssertEqual(observer.setContextInvocations, 2, "Only the first evaluation after clear should republish")
+    }
+
     func testScopeObserver_addFeatureFlag_whenScopeCleared_shouldRestoreFlags() throws {
         // -- Arrange --
         let sut = Scope()
@@ -2054,8 +2087,10 @@ class SentryScopeSwiftTests: XCTestCase {
             clearBreadcrumbInvocations += 1
         }
         
+        var beforeClear: (() -> Void)?
         var clearInvocations = 0
         func clear() {
+            beforeClear?()
             clearInvocations += 1
             context = nil
         }

@@ -208,8 +208,11 @@ extension Scope {
             contextDictionary.removeAllObjects()
             featureFlagBuffer.removeAll()
         }
-        // A context update can race with this notification, but observers may perform synchronous file I/O.
+        // Keep observer file I/O outside the context lock.
         notifyObservers { $0.clear() }
+        // An observer may have cleared a flag published during the callbacks. Invalidate only the
+        // snapshot identity so the next evaluation republishes the flags still on the scope.
+        featureFlagBuffer.invalidateContextSnapshot()
     }
 
     /// Attachments currently stored on the scope.
