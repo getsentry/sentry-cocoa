@@ -272,8 +272,7 @@ jobs:
     needs: [files-changed, setup-matrix]
     continue-on-error: true
     runs-on: macos-26
-    # The static producer archives all requested SDKs sequentially.
-    timeout-minutes: ${{ matrix.artifact == 'Sentry' && 180 || 60 }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix: &spm-sdk-matrix
