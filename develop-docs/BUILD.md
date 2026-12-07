@@ -75,6 +75,12 @@ On pushes and pull requests, both static producers keep the `+<commit SHA>` stam
 
 To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Its release archive uses the Swift optimization level from `SDK.xcconfig`’s `ReleaseV10` configuration (`-Osize`), just like the Xcode static framework. It includes the compiler-generated `.swiftdoc` beside each public `.swiftinterface` so Xcode Quick Help can show the SDK’s documentation. Apps do not need `-ObjC` to retain SDK categories.
 
+For each static producer, CI [links the Swift consumer](../scripts/validate-xcframework-static-consumer.sh) against the downloaded ZIP through `Sentry-Static`. It uses the SDK list from the release matrix, not the contents of the ZIP, so a missing destination fails the check. macOS uses `swift build`; the other destinations use generic Xcode builds without booting simulators. To check a ZIP locally:
+
+```bash
+./scripts/validate-xcframework-static-consumer.sh --zip /path/to/Sentry.xcframework.zip --sdks iphoneos,iphonesimulator,macosx
+```
+
 The [Objective-C static consumer](../TestApps/SPM-ObjC-Static) uses the `Sentry-Static` product of the [binary distribution package](../distribution/apple-binaries/Package.swift). CI swaps the Xcode-built and SwiftPM-built release zips under that product and checks that Sentry is linked into the executable and its `NSData` category is available.
 
 ```bash

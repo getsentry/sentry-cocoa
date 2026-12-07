@@ -13,6 +13,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/ci-utils.sh"
 # shellcheck source=./tools.sh disable=SC1091
 source "$SCRIPT_DIR/tools.sh"
+# shellcheck source=./xcframework-utils.sh disable=SC1091
+source "$SCRIPT_DIR/xcframework-utils.sh"
 
 SDK=""
 OUTPUT_DIR=""
@@ -93,22 +95,6 @@ SDK_VERSION="$(read_xcconfig_value_or_exit --key MARKETING_VERSION \
     --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
 SWIFT_USER_MODULE_VERSION="$(read_swift_user_module_version \
     --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
-
-destination_for_sdk() {
-    case "$1" in
-        iphoneos)           echo "generic/platform=iOS" ;;
-        iphonesimulator)    echo "generic/platform=iOS Simulator" ;;
-        macosx)             echo "generic/platform=macOS" ;;
-        maccatalyst)        echo "generic/platform=macOS,variant=Mac Catalyst" ;;
-        appletvos)          echo "generic/platform=tvOS" ;;
-        appletvsimulator)   echo "generic/platform=tvOS Simulator" ;;
-        watchos)            echo "generic/platform=watchOS" ;;
-        watchsimulator)     echo "generic/platform=watchOS Simulator" ;;
-        xros)               echo "generic/platform=visionOS" ;;
-        xrsimulator)        echo "generic/platform=visionOS Simulator" ;;
-        *)                  log_error "Unknown SDK: $1"; exit 1 ;;
-    esac
-}
 
 destination="$(destination_for_sdk "$SDK")"
 archive_path="$ARCHIVE_DIR/$SDK.xcarchive"

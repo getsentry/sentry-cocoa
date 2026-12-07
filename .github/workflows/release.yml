@@ -229,32 +229,21 @@ jobs:
         uses: ./.github/actions/ci-diagnostics
         if: failure()
 
-  # Use github.event.pull_request.head.sha instead of github.sha when available as
-  # the github.sha is be the pre merge commit id for PRs.
-  # See https://github.community/t/github-sha-isnt-the-value-expected/17903/17906.
   validate-spm:
     name: Validate SPM Static
     runs-on: macos-26
-    needs: [
-      files-changed,
-      build-xcframework-variant,
-      assemble-sentryobjc-static-xcframework,
-      assemble-sentryobjc-dynamic-xcframework,
-    ]
+    needs: [files-changed, setup-matrix, build-xcframework-variant]
     # Run the job only for PRs with related changes or non-PR events.
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
     steps:
       # === Checkout and independent preparation ===
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        id: download-xcframeworks
+        id: download-static-sdk
         background: true
         with:
-          pattern: xcframework-${{github.sha}}-*
-          merge-multiple: true
-          path: distribution/apple-binaries
-      - name: Prepare Package.swift
-        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
+          name: xcframework-${{ github.sha }}-sentry-static
+          path: ${{ runner.temp }}/xcode-static-sdk
 
       # === Toolchain preparation ===
       - name: Setup Xcode
@@ -263,12 +252,14 @@ jobs:
           version: "26"
           resolve-simulators: "false"
 
-      - name: Wait for XCFramework downloads
-        wait: download-xcframeworks
+      - name: Wait for static SDK
+        wait: download-static-sdk
 
       # === Build and validation ===
-      - run: swift build
-        working-directory: TestApps/macOS-SPM-CommandLine
+      - name: Link static Swift consumer
+        env:
+          SDKS: ${{ needs.setup-matrix.outputs.sdk-list-string }}
+        run: ./scripts/validate-xcframework-static-consumer.sh --zip "$RUNNER_TEMP/xcode-static-sdk/Sentry.xcframework.zip" --sdks "$SDKS"
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
         if: failure()
@@ -345,7 +336,7 @@ jobs:
     if: >-
       always() && !cancelled() && needs.files-changed.result == 'success' &&
       (github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true')
-    needs: [files-changed, build-sdk-spm-built]
+    needs: [files-changed, setup-matrix, build-sdk-spm-built]
     continue-on-error: true
     runs-on: macos-26
     timeout-minutes: 30
@@ -379,6 +370,14 @@ jobs:
           ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework" --expected-version "$RELEASE_VERSION"
 
       # === Build and validation ===
+      - name: Link static Swift consumer
+        if: matrix.artifact == 'Sentry'
+        env:
+          SDKS: ${{ needs.setup-matrix.outputs.sdk-list-string }}
+        shell: bash
+        run: |
+          ./scripts/validate-xcframework-static-consumer.sh --zip "$RUNNER_TEMP/spm-sdk/Sentry.xcframework.zip" --sdks "$SDKS" \
+            2>&1 | tee "$RUNNER_TEMP/spm-sdk/SPM-static-consumer.log"
       - name: Run Objective-C static consumer through the Sentry-Static package product
         if: ${{ !endsWith(matrix.artifact, '-Dynamic') }}
         env:
@@ -390,13 +389,6 @@ jobs:
             --remove-duplicate true --change-path true
           swift run --build-system xcode --package-path TestApps/SPM-ObjC-Static --configuration release \
             SPM-ObjC-Static 2>&1 | tee "$RUNNER_TEMP/spm-sdk/SPM-ObjC-Static.log"
-        shell: bash
-      # Reuses the Package.swift prepared above, matching the Xcode-built validate-spm job.
-      - name: Build Swift static consumer through the Sentry-Static package product
-        if: ${{ !endsWith(matrix.artifact, '-Dynamic') }}
-        run: |
-          swift build --package-path TestApps/macOS-SPM-CommandLine 2>&1 \
-            | tee "$RUNNER_TEMP/spm-sdk/SPM-macOS-CommandLine.log"
         shell: bash
       - name: Upload consumer logs
         if: failure()
