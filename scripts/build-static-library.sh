@@ -21,6 +21,7 @@ CONFIGURATION=""
 SCHEME=""
 ARCHITECTURE_TARGET=""
 ARCHS=""
+SWIFT_OPTIMIZATION_LEVEL=""
 
 usage() {
     log_info "Usage: $0"
@@ -30,6 +31,7 @@ usage() {
     log_info "  -c, --configuration <name>        Xcode configuration (required)"
     log_info "  -s, --scheme <name>               Package scheme and output library name (required)"
     log_info "  -A, --archs <list>                Xcode archive architectures (default: package settings)"
+    log_info "  -O, --swift-optimization-level <flag>  Override the package Swift optimization level (optional)"
     log_info "  -a, --architecture-target <name>  Archived target whose architectures are required (required)"
     exit 1
 }
@@ -46,6 +48,7 @@ while [[ $# -gt 0 ]]; do
         -c|--configuration)  CONFIGURATION="$2";  shift 2 ;;
         -s|--scheme)         SCHEME="$2";         shift 2 ;;
         -A|--archs) ARCHS="$2"; shift 2 ;;
+        -O|--swift-optimization-level) SWIFT_OPTIMIZATION_LEVEL="$2"; shift 2 ;;
         -a|--architecture-target) ARCHITECTURE_TARGET="$2"; shift 2 ;;
         -h|--help)        usage ;;
         *)                log_error "Unknown argument: $1"; usage ;;
@@ -134,8 +137,9 @@ log_info "  SDK:            $SDK"
 log_info "  Destination:    $destination"
 log_info "  Archive path:   $archive_path"
 
-architecture_settings=()
-if [[ -n "$ARCHS" ]]; then architecture_settings+=("ARCHS=$ARCHS" ONLY_ACTIVE_ARCH=NO); fi
+archive_settings=()
+if [[ -n "$ARCHS" ]]; then archive_settings+=("ARCHS=$ARCHS" ONLY_ACTIVE_ARCH=NO); fi
+if [[ -n "$SWIFT_OPTIMIZATION_LEVEL" ]]; then archive_settings+=("SWIFT_OPTIMIZATION_LEVEL=$SWIFT_OPTIMIZATION_LEVEL"); fi
 set -o pipefail && NSUnbufferedIO=YES xcodebuild archive \
     -workspace "$PACKAGE_PATH" \
     -scheme "$SCHEME" \
@@ -144,7 +148,7 @@ set -o pipefail && NSUnbufferedIO=YES xcodebuild archive \
     -archivePath "$archive_path" \
     -derivedDataPath "$DERIVED_DATA" \
     -clonedSourcePackagesDirPath "$DERIVED_DATA/SourcePackages" \
-    "${architecture_settings[@]+"${architecture_settings[@]}"}" \
+    "${archive_settings[@]+"${archive_settings[@]}"}" \
     SKIP_INSTALL=NO \
     BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
     VERSIONING_SYSTEM=apple-generic \

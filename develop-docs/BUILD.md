@@ -71,7 +71,7 @@ The framework ships one privacy manifest, the SDK's [`PrivacyInfo.xcprivacy`](..
 
 The [Release workflow](../.github/workflows/release.yml) builds the SwiftPM static `Sentry.xcframework.zip` with the same SDK version and platform list as the Xcode release build. Pull requests use the reduced release matrix; a push to `main` or a release run produces both ZIPs for the full matrix. The SwiftPM ZIP is an **advisory** workflow artifact, not a published release asset. The existing macOS dynamic packaging check is separate from the static comparison.
 
-To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Apps do not need `-ObjC` to retain SDK categories.
+To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Its release archive uses the Swift optimization level from `SDK.xcconfig`’s `ReleaseV10` configuration (`-Osize`), just like the Xcode static framework. Apps do not need `-ObjC` to retain SDK categories.
 
 The [Objective-C static consumer](../TestApps/SPM-ObjC-Static) uses the `Sentry-Static` product of the [binary distribution package](../distribution/apple-binaries/Package.swift). CI swaps the Xcode-built and SwiftPM-built release zips under that product and checks that Sentry is linked into the executable and its `NSData` category is available.
 

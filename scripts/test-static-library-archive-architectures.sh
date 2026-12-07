@@ -290,7 +290,14 @@ run_case \
     '' \
     "$WORK_DIR/objects/target-arm64.o" \
     Sentry \
-    Sentry
+    Sentry \
+    --swift-optimization-level -Osize
+
+if ! grep -Fxq 'SWIFT_OPTIMIZATION_LEVEL=-Osize' "$WORK_DIR/spm-v10/archive.args" || \
+    grep -q '^SWIFT_OPTIMIZATION_LEVEL=' "$WORK_DIR/spm-v9/archive.args"; then
+    log_error 'Only archives requesting size optimization should override the SwiftPM default'
+    exit 1
+fi
 
 # Reject a dependency missing arm64_32 instead of silently dropping a
 # required target architecture.
