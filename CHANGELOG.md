@@ -1,10 +1,12 @@
 # Changelog
 
-## 9.36.1
+## Unreleased
 
 ### Features
 
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged (#9853)
+
+## 9.36.1
 
 ### Fixes
 
