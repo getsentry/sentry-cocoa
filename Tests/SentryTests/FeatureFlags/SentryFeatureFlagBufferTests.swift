@@ -141,6 +141,37 @@ final class SentryFeatureFlagBufferTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(spanData["flag.evaluation.second"] as? Bool), true)
     }
 
+    func testSerializeForContext_whenDropOldestOverflows_shouldReplaceSnapshot() throws {
+        // -- Arrange --
+        let sut = SentryFeatureFlagBuffer.scopeBuffer(maxSize: 1)
+        sut.add(name: "first", value: true)
+        let previous = try XCTUnwrap(sut.serializeForContext())
+
+        // -- Act --
+        sut.add(name: "second", value: false)
+
+        // -- Assert --
+        let current = try XCTUnwrap(sut.serializeForContext())
+        XCTAssertFalse(previous === current)
+        let oldValues = try XCTUnwrap(previous["values"] as? [[String: Any]])
+        let newValues = try XCTUnwrap(current["values"] as? [[String: Any]])
+        XCTAssertEqual(oldValues.compactMap { $0["flag"] as? String }, ["first"])
+        XCTAssertEqual(newValues.compactMap { $0["flag"] as? String }, ["second"])
+    }
+
+    func testSerializeForContext_whenNewFlagRejected_shouldReuseSnapshot() throws {
+        // -- Arrange --
+        let sut = SentryFeatureFlagBuffer(maxSize: 1, overflowBehavior: .rejectNew)
+        sut.add(name: "first", value: true)
+        let previous = try XCTUnwrap(sut.serializeForContext())
+
+        // -- Act --
+        sut.add(name: "second", value: false)
+
+        // -- Assert --
+        XCTAssertTrue(previous === sut.serializeForContext())
+    }
+
     func testScopeBuffer_whenNoMaxSizeGiven_shouldRetainOneHundredEvaluations() {
         // -- Arrange --
         let sut = SentryFeatureFlagBuffer.scopeBuffer()
