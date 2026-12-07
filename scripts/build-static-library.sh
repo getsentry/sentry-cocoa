@@ -259,11 +259,19 @@ for object in "${objects[@]}"; do
     # Apple strip skips linker cleanup for data-only arm64_32 objects (e.g. *_vers.o).
     if [[ " ${target_archs[*]} " = *" arm64_32 "* ]]; then
         cleaned_object="$stripped_object.arm64_32"
-        ld -r -S -keep_private_externs -arch arm64_32 "$object" -o "$cleaned_object"
-        if [ "$(xcrun lipo -archs "$stripped_object")" = arm64_32 ]; then
+        input="$object"
+        if [[ "$(xcrun lipo -archs "$object")" != arm64_32 ]]; then
+            # ld -r can lose LC_BUILD_VERSION when it selects a slice from a universal input.
+            # Give it the thin object so it preserves that object's watchOS deployment target.
+            input="$cleaned_object.input"
+            xcrun lipo "$object" -thin arm64_32 -output "$input"
+        fi
+        ld -r -S -keep_private_externs -arch arm64_32 "$input" -o "$cleaned_object"
+        if [[ "$input" == "$object" ]]; then
             mv "$cleaned_object" "$stripped_object"
         else
             xcrun lipo "$stripped_object" -replace arm64_32 "$cleaned_object" -output "$stripped_object"
+            rm "$input"
         fi
     fi
     stripped_objects+=( "$stripped_object" )
