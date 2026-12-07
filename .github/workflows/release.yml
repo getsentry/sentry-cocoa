@@ -76,7 +76,16 @@ jobs:
           ./scripts/generate_release_matrix.sh
         env:
           EVENT_NAME: ${{ github.event_name }}
+      # Temporary for #9663: generate the full release SDK list for the two static builds.
+      # Only the matrix script sees this value; the workflow still runs as a PR.
+      - name: Get full static matrix
+        id: full-static-matrix
+        run: ./scripts/generate_release_matrix.sh
+        env:
+          EVENT_NAME: push
     outputs:
+      static-sdk-list-array: ${{ steps.full-static-matrix.outputs.sdk-list-array }}
+      static-sdk-list-string: ${{ steps.full-static-matrix.outputs.sdk-list-string }}
       pipelines: ${{ steps.setup-matrix-combinations.outputs.pipelines }}
       sdk-list-array: ${{ steps.setup-matrix-combinations.outputs.sdk-list-array }}
       sdk-list-string: ${{ steps.setup-matrix-combinations.outputs.sdk-list-string }}
@@ -99,8 +108,8 @@ jobs:
     with:
       slice: ${{ toJson(matrix.pipeline.slice) }}
       variants: ${{ toJson(matrix.pipeline.variants) }}
-      sdk-list-array: ${{ needs.setup-matrix.outputs.sdk-list-array }}
-      sdk-list-string: ${{ needs.setup-matrix.outputs.sdk-list-string }}
+      sdk-list-array: ${{ matrix.pipeline.id == 'sentry-static' && needs.setup-matrix.outputs.static-sdk-list-array || needs.setup-matrix.outputs.sdk-list-array }}
+      sdk-list-string: ${{ matrix.pipeline.id == 'sentry-static' && needs.setup-matrix.outputs.static-sdk-list-string || needs.setup-matrix.outputs.sdk-list-string }}
       # Only sign the XCFramework on releases
       signed: ${{ github.event_name != 'pull_request' }}
       release-version: ${{ github.event.inputs.version }}
@@ -312,7 +321,7 @@ jobs:
       - name: Package and validate SDK
         env:
           SPM_XCFRAMEWORK_VARIANT: ${{ matrix.artifact }}
-          SDKS: ${{ matrix.artifact == 'Sentry' && needs.setup-matrix.outputs.sdk-list-string || 'macosx' }}
+          SDKS: ${{ matrix.artifact == 'Sentry' && needs.setup-matrix.outputs.static-sdk-list-string || 'macosx' }}
         run: make build-xcframework-spm FOR_AGENTS=true
       # Only the distributable crosses the job boundary, never headers or build caches.
       # These validation artifacts are intentionally excluded from release-upload patterns.
