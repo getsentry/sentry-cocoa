@@ -109,7 +109,7 @@ final class SentryMetricKitIntegrationInitTests: XCTestCase {
         let sut = SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance())
 
         // -- Assert --
-        XCTAssertEqual(try XCTUnwrap(sut).diagnosticCapturer?.enabledDiagnostics, [.cpuException, .diskWriteException, .hang, .appLaunch])
+        XCTAssertEqual(try XCTUnwrap(sut).diagnosticCapturer?.enabledDiagnostics, [.crash, .cpuException, .diskWriteException, .hang, .appLaunch])
     }
 }
 

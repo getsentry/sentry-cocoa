@@ -58,6 +58,7 @@
 - Remove the deprecated key-based metrics methods `count(key:value:attributes:)`, `distribution(key:value:unit:attributes:)` and `gauge(key:value:unit:attributes:)`, and their `SentryObjC` counterparts. Use `count(_:value:options:)`, `distribution(_:value:options:)` and `gauge(_:value:options:)` instead (#9453)
 - Remove `enableMetricKit`; the MetricKit integration is enabled by default and `options.experimental.metrickit.enabledDiagnosticReports` set to an empty set disables it (#9267)
 - Capture MetricKit app launch diagnostics by default (#9441)
+- Capture MetricKit crash diagnostics by default. A crash the crash handler already reported isn't sent twice, and a watchdog termination event is now held for up to 30 seconds by default to merge it with the MetricKit diagnostic of the same run. Remove `.crash` from `options.experimental.metrickit.enabledDiagnosticReports` to opt out (#9985)
 - Enable `options.enableScopePersistence` by default to retain explicitly supplied user information across app launches. Clear the user on logout with `SentrySDK.setUser(nil)`, or set `options.enableScopePersistence = false` to disable retention. Restoration is asynchronous, so events captured before it completes may lack the retained identity (#9470)
 - Remove the deprecated standalone `SentrySwiftUI` module and package product. Remove the standalone dependency and use `import Sentry` for SwiftUI tracing, replay, and feedback (#9761).
 - Sentry-Dynamic.xcframework is no longer a mergeable-library (#8658)
@@ -70,10 +71,12 @@
 - Remove the `SentryEvent.h` public header. `Event` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9574)
 - Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
 - Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
+- Remove the `SentryMeasurementUnit.h` public header. `MeasurementUnit` and its subclasses are implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass them (#9909)
 
 ### Improvements
 
 - Reduce Sentry-Dynamic.xcframework binary size by ~7.6 MB per arm64 slice by removing unused mergeable-library metadata (LC_ATOM_INFO) (#8658)
+- Skip Swift protocol conformance lookups when sanitizing dictionaries, merging scope context, and describing views for breadcrumbs, which could each take hundreds of microseconds per new value type in apps with many protocol conformances, especially on simulators (#9997)
 
 ### Fixes
 
