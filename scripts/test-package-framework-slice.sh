@@ -14,11 +14,12 @@ echo 'int fixture(void) { return 1; }' > "$work/fixture.c"
 xcrun --sdk macosx clang -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 -g -c "$work/fixture.c" -o "$work/fixture.o"
 xcrun libtool -static -o "$work/libFixture.a" "$work/fixture.o"
 
+fixture_version=1.0.0
 build_fixture() {
     "$SCRIPT_DIR/package-framework-slice.sh" \
         --sdk macosx \
         --framework-name Fixture \
-        --version 1.0.0 \
+        --version "$fixture_version" \
         --static-lib "$work/libFixture.a" \
         --headers "$work/headers" \
         --output-dir "$work" \
@@ -154,7 +155,15 @@ EOF
 xcrun --sdk macosx clang -arch "$arch" -mmacosx-version-min=12.0 -c "$work/category.m" -o "$work/category.o"
 xcrun lipo "$work/fixture.o" -thin "$arch" -output "$work/native.o"
 xcrun libtool -static -o "$work/libFixture.a" "$work/native.o" "$work/category.o"
+fixture_version=1.2.3+abc123
 build_fixture --archs "$arch" --product-type static
+for key in CFBundleVersion CFBundleShortVersionString; do
+    actual="$(plutil -extract "$key" raw "$framework/Resources/Info.plist")"
+    if [[ "$actual" != "$fixture_version" ]]; then
+        log_error "$key is '$actual', expected '$fixture_version'"
+        exit 1
+    fi
+done
 cat > "$work/consumer.m" <<'EOF'
 #import <Foundation/Foundation.h>
 #import <Fixture/Fixture.h>
