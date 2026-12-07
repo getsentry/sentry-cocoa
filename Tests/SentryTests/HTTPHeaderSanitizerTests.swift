@@ -56,22 +56,9 @@ final class HTTPHeaderSanitizerTests: XCTestCase {
             HTTPHeaderSanitizer.sanitizeRequestHeaders(headers, options: options)
         let responseResult: HTTPHeaderSanitizer.SanitizedHeaders =
             HTTPHeaderSanitizer.sanitizeResponseHeaders(headers, options: options)
-        let objcOptions = SentryDataCollectionObjCOptions(wrapped: options)
-        let objcRequestResult = HTTPHeaderSanitizerObjC.sanitizeRequestHeaders(
-            headers,
-            options: objcOptions
-        )
-        let objcResponseResult = HTTPHeaderSanitizerObjC.sanitizeResponseHeaders(
-            headers,
-            options: objcOptions
-        )
 
         XCTAssertEqual(requestResult.headers, [:])
         XCTAssertEqual(responseResult.headers, headers)
-        XCTAssertEqual(objcRequestResult.headers, requestResult.headers)
-        XCTAssertEqual(objcRequestResult.cookies, requestResult.cookies)
-        XCTAssertEqual(objcResponseResult.headers, responseResult.headers)
-        XCTAssertEqual(objcResponseResult.cookies, responseResult.cookies)
     }
 
     func testSanitizeHeaders_whenHeaderCollectionIsOffAndCookiesAreEnabled_shouldCollectOnlyCookies() {

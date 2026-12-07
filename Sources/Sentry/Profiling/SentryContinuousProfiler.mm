@@ -4,6 +4,7 @@
 
 #    import "SentryInternalDefines.h"
 #    import "SentryMetricProfiler.h"
+#    import "SentryMetricSerialization.h"
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerSDKAdapter.h"
 #    import "SentryProfilerState.h"
@@ -18,8 +19,6 @@
 
 NSString *const kSentryNotificationContinuousProfileStarted
     = @"io.sentry.notification.continuous-profile-started";
-
-NSTimeInterval kSentryProfilerChunkExpirationInterval = 60;
 
 namespace {
 /** @warning: Must be used from a synchronized context. */

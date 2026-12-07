@@ -7,8 +7,6 @@
 # See README.md in this directory for details.
 
 name: iOS-ObjectiveCpp-NoModules
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
@@ -16,6 +14,8 @@ packages:
   Sentry:
     path: ../..
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry
 targets:
   iOS-ObjectiveCpp-NoModules:

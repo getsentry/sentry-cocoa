@@ -8,14 +8,11 @@
 #import "SentryNoOpSpan.h"
 #import "SentrySampleDecision+Private.h"
 #import "SentrySanitizerUtils.h"
-#import "SentrySpanContext.h"
 #import "SentrySpanId.h"
 #import "SentrySpanInternal+Private.h"
 #import "SentrySwift.h"
 #import "SentryThreadSnapshot.h"
 #import "SentryTime.h"
-#import "SentryTraceContext.h"
-#import "SentryTraceHeader.h"
 #import "SentryTracer+Private.h"
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
@@ -50,11 +47,12 @@ NS_ASSUME_NONNULL_BEGIN
 #endif //  SENTRY_TARGET_PROFILING_SUPPORTED
 }
 
-- (instancetype)initWithContext:(SentrySpanContext *)context
+- (instancetype)initWithContext:(SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext))untypedContext
 #if SENTRY_HAS_UIKIT
-                  framesTracker:(nullable SentryFramesTracker *)framesTracker;
+                  framesTracker:(nullable SentryFramesTracker *)framesTracker
 #endif // SENTRY_HAS_UIKIT
 {
+    SentrySpanContext *context = untypedContext;
     if (self = [super init]) {
         _startSystemTime = SentryDependencyContainer.sharedInstance.dateProvider.systemTime;
         self.startTimestamp = [SentryDependencyContainer.sharedInstance.dateProvider date];
@@ -143,14 +141,16 @@ NS_ASSUME_NONNULL_BEGIN
 #endif // SENTRY_TARGET_PROFILING_SUPPORTED
 
 - (instancetype)initWithTracer:(SentryTracer *)tracer
-                       context:(SentrySpanContext *)context
+                       context:(SENTRY_SWIFT_MIGRATION_ID(SentrySpanContext))untypedContext
 #if SENTRY_HAS_UIKIT
                  framesTracker:
                      (nullable SENTRY_SWIFT_MIGRATION_ID(SentryFramesTracker))framesTracker
 {
+    SentrySpanContext *context = untypedContext;
     if (self = [self initWithContext:context framesTracker:framesTracker]) {
 #else
 {
+    SentrySpanContext *context = untypedContext;
     if (self = [self initWithContext:context]) {
 #endif // SENTRY_HAS_UIKIT
 

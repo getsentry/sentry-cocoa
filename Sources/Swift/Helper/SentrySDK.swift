@@ -12,7 +12,7 @@ extension SentrySDK {
 
     /// The current active transaction or span bound to the scope.
     public static var span: Span? {
-        return SentrySDKInternal.span
+        optionalSentrySpan(from: SentrySDKInternal.span)
     }
 
     /// Indicates whether the Sentry SDK is enabled.
@@ -194,7 +194,7 @@ extension SentrySDK {
     /// - parameter operation: Short code identifying the type of operation the span is measuring.
     /// - returns: The created transaction.
     @discardableResult public static func startTransaction(name: String, operation: String) -> Span {
-        return SentrySDKInternal.startTransaction(name: name, operation: operation)
+        sentrySpan(from: SentrySDKInternal.startTransaction(name: name, operation: operation))
     }
 
     /// Creates a transaction, binds it to the hub and returns the instance.
@@ -203,14 +203,14 @@ extension SentrySDK {
     /// - parameter bindToScope: Indicates whether the SDK should bind the new transaction to the scope.
     /// - returns: The created transaction.
     @discardableResult public static func startTransaction(name: String, operation: String, bindToScope: Bool) -> Span {
-        return SentrySDKInternal.startTransaction(name: name, operation: operation, bindToScope: bindToScope)
+        sentrySpan(from: SentrySDKInternal.startTransaction(name: name, operation: operation, bindToScope: bindToScope))
     }
 
     /// Creates a transaction, binds it to the hub and returns the instance.
     /// - parameter transactionContext: The transaction context.
     /// - returns: The created transaction.
     @discardableResult public static func startTransaction(transactionContext: TransactionContext) -> Span {
-        return SentrySDKInternal.startTransaction(transactionContext: transactionContext)
+        sentrySpan(from: SentrySDKInternal.startTransaction(transactionContext: transactionContext))
     }
 
     /// Creates a transaction, binds it to the hub and returns the instance.
@@ -218,7 +218,9 @@ extension SentrySDK {
     /// - parameter bindToScope: Indicates whether the SDK should bind the new transaction to the scope.
     /// - returns: The created transaction.
     @discardableResult public static func startTransaction(transactionContext: TransactionContext, bindToScope: Bool) -> Span {
-        return SentrySDKInternal.startTransaction(transactionContext: transactionContext, bindToScope: bindToScope)
+        sentrySpan(
+            from: SentrySDKInternal.startTransaction(transactionContext: transactionContext, bindToScope: bindToScope)
+        )
     }
 
     /// Creates a transaction, binds it to the hub and returns the instance.
@@ -227,7 +229,13 @@ extension SentrySDK {
     /// - parameter customSamplingContext: Additional information about the sampling context.
     /// - returns: The created transaction.
     @discardableResult public static func startTransaction(transactionContext: TransactionContext, bindToScope: Bool, customSamplingContext: [String: Any]) -> Span {
-        return SentrySDKInternal.startTransaction(transactionContext: transactionContext, bindToScope: bindToScope, customSamplingContext: customSamplingContext)
+        sentrySpan(
+            from: SentrySDKInternal.startTransaction(
+                transactionContext: transactionContext,
+                bindToScope: bindToScope,
+                customSamplingContext: customSamplingContext
+            )
+        )
     }
 
     /// Creates a transaction, binds it to the hub and returns the instance.
@@ -235,7 +243,12 @@ extension SentrySDK {
     /// - parameter customSamplingContext: Additional information about the sampling context.
     /// - returns: The created transaction.
     @discardableResult public static func startTransaction(transactionContext: TransactionContext, customSamplingContext: [String: Any]) -> Span {
-        return SentrySDKInternal.startTransaction(transactionContext: transactionContext, customSamplingContext: customSamplingContext)
+        sentrySpan(
+            from: SentrySDKInternal.startTransaction(
+                transactionContext: transactionContext,
+                customSamplingContext: customSamplingContext
+            )
+        )
     }
 
     // MARK: - Error Capture
@@ -486,7 +499,7 @@ extension SentrySDK {
       SentrySDKInternal.captureSerializedFeedback(
         feedback.serialize(),
         withEventId: feedback.eventId.sentryIdString,
-        attachments: feedback.attachmentsForEnvelope())
+        attachments: feedback.attachmentsForEnvelope() as [Any])
     }
 
     #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK

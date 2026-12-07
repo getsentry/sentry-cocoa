@@ -5,12 +5,12 @@ import Foundation
 @objc(SentryBinaryImageInfo)
 @_spi(Private) public final class SentryBinaryImageInfo: NSObject {
     @objc public var name: String
-    @objc public var uuid: String?
-    @objc public var vmAddress: UInt64
+    public var uuid: String?
+    public var vmAddress: UInt64
     @objc public var address: UInt64
-    @objc public var size: UInt64
+    public var size: UInt64
 
-    @objc public init(name: String, uuid: String?, vmAddress: UInt64, address: UInt64, size: UInt64) {
+    public init(name: String, uuid: String?, vmAddress: UInt64, address: UInt64, size: UInt64) {
         self.name = name
         self.uuid = uuid
         self.vmAddress = vmAddress
@@ -71,7 +71,7 @@ protocol SentryBinaryImageProvider: AnyObject {
  */
 @objc(SentryBinaryImageCache)
 @_spi(Private) public final class SentryBinaryImageCache: NSObject, SentryBinaryImageRegistry {
-    @objc public internal(set) var cache: [SentryBinaryImageInfo]?
+    public internal(set) var cache: [SentryBinaryImageInfo]?
     private var isDebug: Bool = false
     // The V9 provider synchronously re-enters while registering its initial callbacks.
     private let lock = NSRecursiveLock()
@@ -127,7 +127,6 @@ protocol SentryBinaryImageProvider: AnyObject {
     }
 
     // We have to expand the C binary-image model because it is defined in SentryPrivate.
-    @objc(binaryImageAdded:vmAddress:address:size:uuid:)
     public func binaryImageAdded(
         imageName: UnsafePointer<CChar>?,
         vmAddress: UInt64,
@@ -183,7 +182,6 @@ protocol SentryBinaryImageProvider: AnyObject {
         }
     }
 
-    @objc
     func binaryImageRemoved(_ imageAddress: UInt64) {
         binaryImageRemoved(at: imageAddress)
     }
@@ -218,7 +216,6 @@ protocol SentryBinaryImageProvider: AnyObject {
         lock.synchronized { mainExecutableAddress == image.address }
     }
 
-    @objc
     func getAllBinaryImages() -> [SentryBinaryImageInfo] {
         provider.refresh()
         return lock.synchronized { cache ?? [] }

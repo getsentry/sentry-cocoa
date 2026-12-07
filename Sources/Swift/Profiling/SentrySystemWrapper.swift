@@ -2,8 +2,6 @@
 #if !(os(watchOS) || os(tvOS) || os(visionOS))
 import Foundation
 
-@_spi(Private) public typealias SentryRAMBytes = mach_vm_size_t
-
 @_spi(Private) @objc
 open class SentrySystemWrapper: NSObject {
 

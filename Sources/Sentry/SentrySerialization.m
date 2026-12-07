@@ -4,7 +4,6 @@
 #import "SentryInternalDefines.h"
 #import "SentryLogC.h"
 #import "SentrySwift.h"
-#import "SentryTraceContext.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -21,20 +20,6 @@ NS_ASSUME_NONNULL_BEGIN
     }
 
     return eventDictionary;
-}
-
-+ (SentryLevel)levelFromData:(NSData *)eventEnvelopeItemData
-{
-    NSError *error = nil;
-    NSDictionary *eventDictionary = [NSJSONSerialization JSONObjectWithData:eventEnvelopeItemData
-                                                                    options:0
-                                                                      error:&error];
-    if (nil != error) {
-        SENTRY_LOG_ERROR(@"Failed to retrieve event level from envelope item data: %@", error);
-        return kSentryLevelError;
-    }
-
-    return [SentryLevelHelper levelForName:eventDictionary[@"level"]];
 }
 
 + (NSArray *_Nullable)deserializeArrayFromJsonData:(NSData *)data

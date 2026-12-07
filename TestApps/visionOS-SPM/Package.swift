@@ -10,13 +10,12 @@ let package = Package(
         .executable(name: "visionOS-SPM", targets: ["visionOS-SPM"])
     ],
     dependencies: [
-        // branch is replaced in CI to the current sha
-        .package(name: "Sentry", path: "../../../sentry-cocoa")
+        .package(name: "Sentry", path: "../../distribution/apple-binaries")
     ],
     targets: [
         .executableTarget(
             name: "visionOS-SPM",
-            dependencies: [.product(name: "Sentry", package: "Sentry")],
+            dependencies: [.product(name: "Sentry-Static", package: "Sentry")],
             swiftSettings: [
                 .unsafeFlags(["-warnings-as-errors"])
             ])

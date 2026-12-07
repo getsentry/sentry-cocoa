@@ -36,10 +36,8 @@ enum VersionError: Error, ErrorHandling {
 
 let fromVersionFile = "./Sources/Swift/Helper/SentryMeta.swift"
 
+// The root Package*.swift files build from source and carry no release version.
 let files = [
-    "./Package.swift",
-    "./Package@swift-6.1.swift",
-    "./Package@swift-6.2.swift",
     "./Sources/Swift/Helper/SentryMeta.swift",
     "./distribution/apple-binaries/Package.swift",
     "./3rd-party-integrations/SentrySwiftLog/Package.swift",
@@ -194,8 +192,6 @@ func verifyRestrictedFile(_ file: String, expectedVersion: String) throws {
 
 func getRegexString(for file: String) throws -> String {
     if file.hasPrefix("./distribution/") && file.hasSuffix("/Package.swift") {
-        return "https:\\/\\/github\\.com\\/getsentry\\/sentry-cocoa\\/releases\\/download\\/(?<version>[a-zA-z0-9\\.\\-]+)\\/Sentry"
-    } else if file.hasPrefix("./Package") && file.hasSuffix(".swift") {
         return "https:\\/\\/github\\.com\\/getsentry\\/sentry-cocoa\\/releases\\/download\\/(?<version>[a-zA-z0-9\\.\\-]+)\\/Sentry"
     } else if file.hasPrefix("./3rd-party-integrations/") && file.hasSuffix("/Package.swift") {
         return "\\.package\\(url:\\s\"https:\\/\\/github\\.com\\/getsentry\\/sentry-cocoa\",\\sfrom:\\s\"(?<version>[a-zA-z0-9\\.\\-]+)\""

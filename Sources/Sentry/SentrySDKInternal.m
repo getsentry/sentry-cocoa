@@ -6,6 +6,7 @@
 #import "SentryInternalDefines.h"
 #import "SentryLogC.h"
 #import "SentryProfilingConditionals.h"
+#import "SentrySDKInternal+SwiftPrivate.h"
 #import "SentrySerialization.h"
 #import "SentrySpanInternal.h"
 #import "SentrySwift.h"
@@ -128,7 +129,7 @@ static BOOL sdkStarted;
     SentryDependencyContainer.sharedInstance.startOptions = options;
 }
 
-+ (nullable id<SentrySpan>)span
++ (nullable SENTRY_SWIFT_MIGRATION_ID(SentrySpan))span
 {
     // Snapshot under currentHubLock so ARC retains the hub before close() can nil the static
     // and free it; an unsynchronized read races with close() (use-after-free, see #8316).
@@ -422,47 +423,51 @@ static BOOL sdkStarted;
     return [SentrySDKInternal.currentHub captureEvent:event withScope:scope];
 }
 
-+ (id<SentrySpan>)startTransactionWithName:(NSString *)name operation:(NSString *)operation
++ (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startTransactionWithName:(NSString *)name
+                                                        operation:(NSString *)operation
 {
     return [SentrySDKInternal.currentHub startTransactionWithName:name operation:operation];
 }
 
-+ (id<SentrySpan>)startTransactionWithName:(NSString *)name
-                                 operation:(NSString *)operation
-                               bindToScope:(BOOL)bindToScope
++ (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startTransactionWithName:(NSString *)name
+                                                        operation:(NSString *)operation
+                                                      bindToScope:(BOOL)bindToScope
 {
     return [SentrySDKInternal.currentHub startTransactionWithName:name
                                                         operation:operation
                                                       bindToScope:bindToScope];
 }
 
-+ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
-                                                  SentryTransactionContext))transactionContext
++ (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startTransactionWithContext:
+    (SENTRY_SWIFT_MIGRATION_ID(SentryTransactionContext))transactionContext
 {
     return [SentrySDKInternal.currentHub startTransactionWithContext:transactionContext];
 }
 
-+ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
-                                                  SentryTransactionContext))transactionContext
-                                  bindToScope:(BOOL)bindToScope
++ (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startTransactionWithContext:
+                                             (SENTRY_SWIFT_MIGRATION_ID(
+                                                 SentryTransactionContext))transactionContext
+                                                         bindToScope:(BOOL)bindToScope
 {
     return [SentrySDKInternal.currentHub startTransactionWithContext:transactionContext
                                                          bindToScope:bindToScope];
 }
 
-+ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
-                                                  SentryTransactionContext))transactionContext
-                                  bindToScope:(BOOL)bindToScope
-                        customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
++ (SENTRY_SWIFT_MIGRATION_ID(
+    SentrySpan))startTransactionWithContext:
+                    (SENTRY_SWIFT_MIGRATION_ID(SentryTransactionContext))transactionContext
+                                bindToScope:(BOOL)bindToScope
+                      customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
 {
     return [SentrySDKInternal.currentHub startTransactionWithContext:transactionContext
                                                          bindToScope:bindToScope
                                                customSamplingContext:customSamplingContext];
 }
 
-+ (id<SentrySpan>)startTransactionWithContext:(SENTRY_SWIFT_MIGRATION_ID(
-                                                  SentryTransactionContext))transactionContext
-                        customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
++ (SENTRY_SWIFT_MIGRATION_ID(
+    SentrySpan))startTransactionWithContext:
+                    (SENTRY_SWIFT_MIGRATION_ID(SentryTransactionContext))transactionContext
+                      customSamplingContext:(NSDictionary<NSString *, id> *)customSamplingContext
 {
     return [SentrySDKInternal.currentHub startTransactionWithContext:transactionContext
                                                customSamplingContext:customSamplingContext];
@@ -575,7 +580,8 @@ static BOOL sdkStarted;
 
 + (void)captureSerializedFeedback:(NSDictionary *)serializedFeedback
                       withEventId:(NSString *)feedbackEventId
-                      attachments:(NSArray<SentryAttachment *> *)feedbackAttachments
+                      attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
+                                      feedbackAttachments
 {
     [SentrySDKInternal.currentHub captureSerializedFeedback:serializedFeedback
                                                 withEventId:feedbackEventId
@@ -633,11 +639,6 @@ static BOOL sdkStarted;
     }
 
     [SentrySDKInternal.currentHub setUser:user];
-}
-
-+ (BOOL)crashedLastRun
-{
-    return SentryDependencyContainer.sharedInstance.activeCrashReporterState.crashedLastLaunch;
 }
 
 + (NSInteger)lastRunStatus

@@ -108,7 +108,7 @@ import Foundation
         helper.captureSerializedFeedback(
           feedback.serialize(),
           withEventId: feedback.eventId.sentryIdString,
-          attachments: feedback.attachmentsForEnvelope(),
+          attachments: feedback.attachmentsForEnvelope() as [Any],
           scope: scope)
     }
 

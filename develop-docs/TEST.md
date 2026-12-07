@@ -47,7 +47,7 @@ Same-named forwarding headers exist only where an original SDK header needs to r
 
 ### SwiftPM SDK Tests
 
-Open the repository's `Package.swift` in Xcode, select the `SentrySPM` scheme and an available simulator, then press CMD+U. Use the `SentrySPM_Base` test plan for V9. The scheme's Test action uses Debug, which enables testability and exposes the SDK's test hooks through `DEBUG`. Breakpoints and test diamonds operate on the original checkout.
+Open the repository's `Package.swift` in Xcode, select the `SentrySPM` scheme and an available simulator, then press CMD+U. The scheme's Test action uses Debug, which enables testability and exposes the SDK's test hooks through `DEBUG`. Breakpoints and test diamonds operate on the original checkout.
 
 Use `SentrySPM`, not the aggregate `Sentry-Package` scheme. The aggregate scheme includes mutually exclusive binary distributions that produce overlapping framework outputs. Test JSON fixtures live under `Tests/Fixtures` so the package resource bundle does not contain a top-level `Resources` directory that codesign rejects.
 
@@ -55,13 +55,12 @@ The Make/CI test targets also use Debug, with the test xcconfig adding SDK ABI a
 
 ```sh
 swift test
-SDK_V10=1 swift test
 ```
 
-Use `SDK_V10=1` for V10 package builds. See [SwiftPM V10 selection](BUILD.md#swiftpm-v10-selection).
+The package manifests are V10-only. See [SwiftPM package](BUILD.md#swiftpm-package).
 
 > [!WARNING]
-> Debug builds include the SDK's test hooks and debug/test behavior, including in source-based consumer builds. This includes synchronous V9 binary-image cache initialization and suppressing the original macOS `_crashOnException:` abort path. Release builds exclude these branches. Do not explicitly enable `DEBUG` for production builds.
+> Debug builds include the SDK's test hooks and debug/test behavior, including in source-based consumer builds. This includes suppressing the original macOS `_crashOnException:` abort path. Release builds exclude these branches. Do not explicitly enable `DEBUG` for production builds.
 
 To run a specific suite, append `--filter <test-target>`, for example `--filter SentryObjCCompatTests`.
 
@@ -69,7 +68,7 @@ Use `xcodebuild`, not `swift test`, to include Objective-C/Objective-C++ package
 
 #### Package tests with xcodebuild
 
-For project-equivalent compilation or simulator/device tests, use `xcodebuild` with the shared [SentrySPM scheme](../.swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme). Select `SentrySPM_Base` for the default development configuration or `SentrySPM_Base_v10` with `SDK_V10=1`. Both run the KSCrash-backed SDK tests. Profiler tests remain default-configuration-only and unrelated V10 development differences and module import gates are unchanged. `swift test` does not apply Xcode test plans.
+For project-equivalent compilation or simulator/device tests, use `xcodebuild` with the shared [SentrySPM scheme](../.swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme). Select `SentrySPM_Base`. It runs the KSCrash-backed SDK tests. `swift test` does not apply Xcode test plans.
 
 For CI-equivalent ABI and diagnostic checks, apply the package test xcconfig to a Debug build. Prepare and test a temporary source-only package to avoid duplicate binary outputs:
 
@@ -86,9 +85,6 @@ for manifest in "$package_dir"/Package*.swift; do
 done
 
 test_plan=SentrySPM_Base
-if [[ "${SDK_V10:-0}" == "1" ]]; then
-  test_plan=SentrySPM_Base_v10
-fi
 
 status=0
 xcodebuild test -workspace "$package_dir" -scheme SentrySPM \
@@ -102,28 +98,30 @@ grep -E 'Executed|error:|TEST SUCCEEDED|TEST FAILED' "$package_dir/package-tests
 (test "$status" -eq 0)
 ```
 
-- For V10, run `export SDK_V10=1` before the commands above.
 - Use an available iOS simulator destination for iOS-specific tests. `CODE_SIGNING_ALLOWED=NO` avoids fixture-bundle signing errors on macOS and simulators; device tests need a separate signing configuration.
 - Limit a run with `-only-testing:<test-target>`, for example `-only-testing:SentryObjCCompatTests`. Make accepts target, class, and method selectors in `ONLY_TESTING`, including comma-separated combinations. For example, `make test-macos ONLY_TESTING=SentryObjCTests` runs the public Objective-C wrapper suite. The wrapper suites are `SentryObjCTests`, `SentryObjCTestsSwift`, and `SentryObjCCompatTests`.
 - Local and CI unit tests share the Make targets, such as `make test-macos` and `make test-ios`, which use the `SentrySPM` package workspace. Make copies sources, test plans, schemes, and manifests into `TEST_WORKSPACE` (default: `.build/package-tests`) and strips binary targets from the copied manifests. Prepared SDK Base plans omit `SentryDistributionTests`. The dedicated iOS distribution job opts in with `TEST_INCLUDE_DISTRIBUTION=true`, preserving its existing coverage. Checked-in manifests and plans remain unchanged. Use package test identifiers for `ONLY_TESTING`, without a `V10` suffix.
 - CI invokes the explicit platform targets, which use Debug. The shared unit-test workflow derives the Make target from its `platform` input. Simulator targets use their platform-specific variables, such as `IOS_SIMULATOR_OS` and `IOS_DEVICE_NAME`. These targets select the SDK generation and Base plan, pass the package test xcconfig, and disable signing. `TEST_PLAN` selects a package Flaky or TestServer plan. `TEST_RESULT_BUNDLE` and `TEST_DERIVED_DATA` override the result bundle name and DerivedData path. Defaults for DerivedData and result bundles are under `RUNNER_TEMP` in CI and the temporary directory locally.
-- Set `TEST_COMMAND=build-for-testing` to prepare the package and compile tests. The corresponding `TEST_COMMAND=test-without-building` invocation reuses that package without preparation. Both phases must use the same `TEST_WORKSPACE`, configuration, platform, and destination. Regular, fast-PR, nightly, and distribution jobs use these Make entry points.
+- Set `TEST_COMMAND=build-for-testing` to prepare the package and compile tests. This exports metadata for all scheme test plans, so subsequent Base, Flaky, or TestServer runs need no rebuild. The corresponding `TEST_COMMAND=test-without-building` invocation reuses that package without preparation. Both phases must use the same `TEST_WORKSPACE`, configuration, platform, and destination. Regular, fast-PR, nightly, and distribution jobs use these Make entry points.
 - Base-plan exclusions use the owning Swift, Objective-C, or Objective-C++ package test target.
-- Use `SentrySPM_Flaky_v10` for flaky tests.
-- Use `SentrySPM_TestServer` or `SentrySPM_TestServer_v10` for network tests. Start the server with `make -C test-server start-debug` before that run and stop it with `make -C test-server stop` afterward, including on failure. Do not run unrelated plans while the server is active.
+- Use `SentrySPM_Flaky` for flaky tests.
+- Use `SentrySPM_TestServer` for network tests. Start the server with `make -C test-server start-debug` before that run and stop it with `make -C test-server stop` afterward, including on failure. Do not run unrelated plans while the server is active.
+
+> [!NOTE]
+> Package test bundles only report the compiled sources `xcodebuild` exports, which omits inline header code. The [test wrapper](../scripts/sentry-xcodebuild.sh) adds each `Sources/<Module>` header to the bundles reporting most of that module's sources.
 
 #### Compiler settings and project parity
 
 Plain `swift test` uses SwiftPM's debug and ABI defaults. The opt-in [SwiftPM test configuration](../Tests/Configuration/SwiftPM.xcconfig) aligns package-workspace tests with the project:
 
 - **Test compilation:** Local Xcode and Make/CI tests use `Debug`, which supplies `DEBUG`, testability, and unoptimized compilation while preserving manifest definitions.
-- **Target settings:** `SentryObjCCompat` and `SentryObjCCompatTests` use whole-module compilation. The SDK Swift target (`Sentry` with `SDK_V10=1`, otherwise `SentrySwift`) and `SentryObjCCompat` use library evolution and verify their textual interfaces.
+- **Target settings:** `SentryObjCCompat` and `SentryObjCCompatTests` use whole-module compilation. The SDK Swift target (`Sentry`) and `SentryObjCCompat` use library evolution and verify their textual interfaces.
 - **Diagnostics:** Sentry-owned targets use warnings-as-errors; dependencies retain their own settings. Avoid global `-Xswiftc -warnings-as-errors` or `-Xcc -Werror` overrides.
 - **Coverage counters:** Test-only atomic Clang/C++ and Swift profiling avoids lost increments during concurrent SDK work. External dependencies retain their own settings.
 
 Wrapper language features live in the manifests: `MemberImportVisibility` and approachable concurrency are enabled unconditionally, as both are available in the oldest supported Xcode (26, Swift 6.2). They apply to ordinary builds and tests, while the xcconfig remains test-only. See its comments for setting-specific rationale.
 
-When changing settings, compare actual compiler commands, interface-verification results, and default/V10 test identifiers and pass/skip outcomes. Confirm dependency diagnostics and ordinary consumer builds remain unchanged.
+When changing settings, compare actual compiler commands, interface-verification results, and test identifiers and pass/skip outcomes. Confirm dependency diagnostics and ordinary consumer builds remain unchanged.
 
 ### Thread Inspection Sanitizers
 
@@ -226,30 +224,9 @@ Signing alone doesn't fix this. To run on a device, one must build with `build-f
 
 The repository doesn't currently include such a host app and adding one is not strictly necessary for regression testing, since the simulator behavior is equivalent in that regard.
 
-## Performance benchmarking
-
-Once daily and for every PR via [Github action](../.github/workflows/benchmarking.yml), the benchmark runs in Sauce Labs, on a [high-end device](https://github.com/getsentry/sentry/blob/8986f81e19f63ee370b1649e08630c9b946c87ed/src/sentry/profiles/device.py#L43-L49) we categorize. Benchmarks run from an XCUITest (`iOS-Benchmarking` target) using the iOS-Swift test app, under the `iOS-Benchmarking` scheme. [`PerformanceViewController`](../TestApps/iOS-Swift/ViewControllers/PerformanceViewController.swift) provides a start and stop button for controlling when the benchmarking runs, and a text field to marshal observations from within the test harness app into the test runner app. There, we assert that the P90 of all trials remains under 5%. We also print the raw results to the test runner's console logs for postprocessing into reports with `//scripts/process-benchmark-raw-results.py`.
-
-### Test procedure
-
-- Tap the button to start a Sentry transaction with the associated profiling.
-- Run a loop performing large amount of calculations to use as much CPU as possible. This simulates something an app developer would want to profile in a real world scenario.
-- While benchmarking, run a sampling profiler at 10 Hz to calculate the CPU usage of each thread, in particular the Sentry profiler's, to calculate its relative usage.
-- Tap the button to stop the transaction after waiting for 15 seconds.
-- Calculate the total time used by app threads and separately, the profiler's thread. Keep separated by system call and user call times.
-- Write these four values as CSV into the text field accessible as an XCUIElement in the runner app.
-
-### Test Plan
-
-- Run the procedure 20 times, then assert that the 90th percentile remains under 5% so we can be alerted via CI if it spikes.
-  - Sauce Labs allows relaxing the timeout for a suite of tests and for a `XCTestCase` subclass' collection of test case methods, but each test case in the suite must run in less than 15 minutes. 20 trials takes too long, so we split it up into multiple test cases, each running a subset of the trials.
-  - This is done by dynamically generating test case methods in `SentrySDKPerformanceBenchmarkTests`, which is necessarily written in Objective-C since this is not possible to do in Swift tests. By doing this dynamically, we can easily fine tune how we split up the work to account for changes in the test duration or in constraints on how things run in Sauce Labs etc.
-
 ### Flaky tests
 
-If you see a test being flaky, you should ideally fix it immediately. If that's not feasible, you can add it to the SentrySPM_Flaky test plan and remove it from the SentrySPM_Base test plan. The SentrySPM_Flaky test plan has a retry mechanism of 3 times until a test officially fails.
-
-CI runs the V10 plans. For a flaky V10 test, add it to `selectedTests` in the SentrySPM_Flaky_v10 test plan and to `skippedTests` in the SentrySPM_Base_v10 test plan.
+If you see a test being flaky, you should ideally fix it immediately. If that's not feasible, add it to `selectedTests` in the SentrySPM_Flaky test plan and to `skippedTests` in the SentrySPM_Base test plan. The SentrySPM_Flaky test plan has a retry mechanism of 3 times until a test officially fails.
 
 Or you disable the test in the test scheme by unchecking it in the associated test plan:
 

@@ -16,7 +16,7 @@ import Foundation
 
     /// Claims recovery for this SDK lifecycle. The first caller wins; later callers get `false`.
     /// Does not delete `replay.last`; that stays until encode finishes so a kill can still recover.
-    @objc public func tryClaim() -> Bool {
+    func tryClaim() -> Bool {
         state.withLock { current in
             if current.claimed { return false }
             current.claimed = true
@@ -25,7 +25,7 @@ import Foundation
     }
 
     /// Marks recovery encode as in-flight. Must be paired with `end`.
-    @objc public func begin() {
+    func begin() {
         // Keep pending and the group in the same critical section so waitForIdle
         // cannot observe work and then wait on an empty group, which succeeds.
         state.withLock {
@@ -46,8 +46,7 @@ import Foundation
     /// Waits until every `begin` has a matching `end`, or `timeout` elapses.
     ///
     /// - Returns: `true` if idle, `false` if the timeout expired with work still pending.
-    @objc(waitForIdleWithTimeout:)
-    public func waitForIdle(timeout: TimeInterval) -> Bool {
+    func waitForIdle(timeout: TimeInterval) -> Bool {
         let pending = state.withLock { $0.pending }
         guard pending > 0 else { return true }
 

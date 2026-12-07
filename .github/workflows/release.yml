@@ -250,26 +250,9 @@ jobs:
         with:
           pattern: xcframework-${{github.sha}}-*
           merge-multiple: true
-      - name: Setup Git access
-        uses: ./.github/actions/setup-git-access
-        with:
-          ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
-          ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
+          path: distribution/apple-binaries
       - name: Prepare Package.swift
-        shell: bash
-        run: |
-          ./scripts/prepare-package.sh \
-            --package-file Package.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-          ./scripts/prepare-package.sh \
-            --package-file Package@swift-6.1.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-          ./scripts/prepare-package.sh \
-            --package-file Package@swift-6.2.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
+        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
 
       # === Toolchain preparation ===
       - name: Setup Xcode
@@ -365,11 +348,6 @@ jobs:
         with:
           name: spm-sdk-${{ github.sha }}-${{ matrix.artifact }}
           path: ${{ runner.temp }}/spm-sdk
-      - name: Setup Git access
-        uses: ./.github/actions/setup-git-access
-        with:
-          ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
-          ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
@@ -385,19 +363,20 @@ jobs:
           ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework"
 
       # === Build and validation ===
-      - name: Run Objective-C static consumer through the Sentry package product
+      - name: Run Objective-C static consumer through the Sentry-Static package product
         if: ${{ !endsWith(matrix.artifact, '-Dynamic') }}
         env:
           FRAMEWORK: ${{ matrix.artifact }}
         run: |
           # Use the shipping product and its linker settings, swapping only the binary under test.
-          cp "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework.zip" Sentry.xcframework.zip
-          ./scripts/prepare-package.sh --remove-duplicate true --change-path true
+          cp "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework.zip" distribution/apple-binaries/Sentry.xcframework.zip
+          ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift \
+            --remove-duplicate true --change-path true
           swift run --build-system xcode --package-path TestApps/SPM-ObjC-Static --configuration release \
             SPM-ObjC-Static 2>&1 | tee "$RUNNER_TEMP/spm-sdk/SPM-ObjC-Static.log"
         shell: bash
       # Reuses the Package.swift prepared above, matching the Xcode-built validate-spm job.
-      - name: Build Swift static consumer through the Sentry package product
+      - name: Build Swift static consumer through the Sentry-Static package product
         if: ${{ !endsWith(matrix.artifact, '-Dynamic') }}
         run: |
           swift build --package-path TestApps/macOS-SPM-CommandLine 2>&1 \
@@ -439,26 +418,9 @@ jobs:
         with:
           pattern: xcframework-${{github.sha}}-*
           merge-multiple: true
-      - name: Setup Git access
-        uses: ./.github/actions/setup-git-access
-        with:
-          ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
-          ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
+          path: distribution/apple-binaries
       - name: Prepare Package.swift
-        shell: bash
-        run: |
-          ./scripts/prepare-package.sh \
-            --package-file Package.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-          ./scripts/prepare-package.sh \
-            --package-file Package@swift-6.1.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-          ./scripts/prepare-package.sh \
-            --package-file Package@swift-6.2.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
+        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
 
       # === Toolchain preparation ===
       - name: Setup Xcode
@@ -498,26 +460,9 @@ jobs:
         with:
           pattern: xcframework-${{github.sha}}-*
           merge-multiple: true
-      - name: Setup Git access
-        uses: ./.github/actions/setup-git-access
-        with:
-          ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
-          ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
+          path: distribution/apple-binaries
       - name: Prepare Package.swift
-        shell: bash
-        run: |
-          ./scripts/prepare-package.sh \
-            --package-file Package.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-          ./scripts/prepare-package.sh \
-            --package-file Package@swift-6.1.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
-          ./scripts/prepare-package.sh \
-            --package-file Package@swift-6.2.swift \
-            --is-pr "${{ github.event_name == 'pull_request' }}" \
-            --change-path true
+        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
 
       # === Toolchain preparation ===
       - name: Setup Xcode
@@ -615,14 +560,14 @@ jobs:
             ${{github.workspace}}/XCFrameworkBuildPath/*.zip
             ${{github.workspace}}/XCFrameworkBuildPath/*.tgz
 
-      # update-package-sha.sh uses this env variable to update Package.swift.
+      # update-package-sha.sh writes this env variable to .github/last-release-runid.
       # During release Craft calls bump.sh that uses update-package-sha.sh.
       - run: export GITHUB_RUN_ID="$GITHUB_RUN_ID"
         env:
           GITHUB_RUN_ID: ${{ github.run_id }}
 
       - name: Prepare release
-        uses: getsentry/craft@229e7c8d3d42775e21015b494fa070b6f2cad7e0 # 3.14.0
+        uses: getsentry/craft@8a44f9201773f8c162ba046c9ac1b068de2a5386 # 3.14.1
         env:
           GITHUB_TOKEN: ${{ steps.token.outputs.token }}
         with:

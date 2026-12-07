@@ -5,7 +5,7 @@ Rules for the mixed-language SDK, and for converting a public type in `Sources/S
 ## Glossary
 
 - **`Sentry`** — The framework users import. The Xcode target `Sentry` in `Sentry.xcodeproj` builds `Sentry.framework` from source.
-- **`SentrySwift`** — SwiftPM target for `Sources/Swift`. Compiled into `Sentry`.
+- **`Sentry` (SwiftPM target)** — SwiftPM target for `Sources/Swift`. Its module is also named `Sentry`.
 - **`SentryObjCInternal`** — SwiftPM target for the Objective-C and C implementation under `Sources/Sentry`.
 - **`SentryHeaders`** — Public Objective-C headers in `Sources/Sentry/Public`. Umbrella: `Sentry.h` in `Sources/Resources/Sentry.modulemap`.
 - **`_SentryPrivate`** — Private Objective-C headers for SDK Swift. List: `Sources/Sentry/include/SentryPrivate.h`. Users do not import this module.

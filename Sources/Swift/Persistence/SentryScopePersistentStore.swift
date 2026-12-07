@@ -117,8 +117,7 @@ enum SentryScopeField: UInt, CaseIterable {
     
     // MARK: - Context
     
-    @objc
-    public func readPreviousContextFromDisk() -> [String: [String: Any]]? {
+    func readPreviousContextFromDisk() -> [String: [String: Any]]? {
         readFieldFromDisk(field: .context) { data in
             decodeContext(from: data)
         }
@@ -129,8 +128,7 @@ enum SentryScopeField: UInt, CaseIterable {
     }
     
     // MARK: - User
-    @objc
-    public func readPreviousUserFromDisk() -> User? {
+    func readPreviousUserFromDisk() -> User? {
         readFieldFromDisk(field: .user) { data in
             decodeUser(from: data)
         }
@@ -141,8 +139,7 @@ enum SentryScopeField: UInt, CaseIterable {
     }
     
     // MARK: - Dist
-    @objc
-    public func readPreviousDistFromDisk() -> String? {
+    func readPreviousDistFromDisk() -> String? {
         readFieldFromDisk(field: .dist) { data in
             decodeString(from: data)
         }
@@ -153,8 +150,7 @@ enum SentryScopeField: UInt, CaseIterable {
     }
     
     // MARK: - User
-    @objc
-    public func readPreviousEnvironmentFromDisk() -> String? {
+    func readPreviousEnvironmentFromDisk() -> String? {
         readFieldFromDisk(field: .environment) { data in
             decodeString(from: data)
         }
@@ -165,8 +161,7 @@ enum SentryScopeField: UInt, CaseIterable {
     }
     
     // MARK: - Tags
-    @objc
-    public func readPreviousTagsFromDisk() -> [String: String]? {
+    func readPreviousTagsFromDisk() -> [String: String]? {
         readFieldFromDisk(field: .tags) { data in
             decodeTags(from: data)
         }
@@ -177,8 +172,7 @@ enum SentryScopeField: UInt, CaseIterable {
     }
     
     // MARK: - Extras
-    @objc
-    public func readPreviousExtrasFromDisk() -> [String: Any]? {
+    func readPreviousExtrasFromDisk() -> [String: Any]? {
         readFieldFromDisk(field: .extras) { data in
             decodeExtras(from: data)
         }
@@ -189,8 +183,7 @@ enum SentryScopeField: UInt, CaseIterable {
     }
     
     // MARK: - Fingerprint
-    @objc
-    public func readPreviousFingerprintFromDisk() -> [String]? {
+    func readPreviousFingerprintFromDisk() -> [String]? {
         readFieldFromDisk(field: .fingerprint) { data in
             decodeFingerprint(from: data)
         }

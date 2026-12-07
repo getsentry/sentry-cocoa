@@ -1,8 +1,6 @@
 # yaml-language-server: $schema=../../schema/xcodegen.schema.json
 
 name: SDK-Size
-createIntermediateGroups: true
-generateEmptyDirectories: true
 configs:
   Debug: debug
   Release: release
@@ -10,6 +8,8 @@ packages:
   Sentry:
     path: ../..
 options:
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
   bundleIdPrefix: io.sentry
   defaultSourceDirectoryType: syncedFolder
 targets:
