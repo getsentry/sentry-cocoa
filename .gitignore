@@ -94,7 +94,6 @@ Cartfile.resolved
 
 TestApps/DistributionSample/DistributionSample.xcodeproj
 TestApps/iOS-ObjectiveC/iOS-ObjectiveC.xcodeproj
-TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.xcodeproj
 TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.xcodeproj
 TestApps/iOS-ObjectiveCpp-NoModules/iOS-ObjectiveCpp-NoModules.xcodeproj
 TestApps/iOS-Swift/iOS-Swift.xcodeproj
