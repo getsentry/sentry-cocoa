@@ -45,6 +45,8 @@
 - [41. Select SwiftPM V10 through the environment only](#41-select-swiftpm-v10-through-the-environment-only)
 - [42. Crash handler and MetricKit as parallel event sources](#42-crash-handler-and-metrickit-as-parallel-event-sources)
 - [43. Compile SDK test support under `DEBUG`](#43-compile-sdk-test-support-under-debug)
+- [44. v9.x Branch](#44-v9x-branch)
+- [45. Do not namespace the KSCrash dependency](#45-do-not-namespace-the-kscrash-dependency)
 
 ---
 
@@ -1114,3 +1116,12 @@ Related links:
 - [Point main README to v9.x releases (#9754)](https://github.com/getsentry/sentry-cocoa/pull/9754)
 - [Remove V10 workflows from v9.x (#9776)](https://github.com/getsentry/sentry-cocoa/pull/9776)
 - [Retire V10 build and CI selection on v9.x (#9973)](https://github.com/getsentry/sentry-cocoa/pull/9973)
+
+## 45. Do not namespace the KSCrash dependency
+
+Date: December 7, 2026
+Contributors: @NinjaLikesCheez, @philprime, @supervacuus, @christophaigner
+
+We have decided not to pursue shipping a namespaced copy of KSCrash for now. Running two copies of KSCrash in the same process is an unsupported configuration; namespacing can avoid symbol collisions but does not isolate process-wide crash handlers. Given the low demand, we won't take on the cost of maintaining and testing a namespaced KSCrash package.
+
+This decision may be revisited if demand increases.
