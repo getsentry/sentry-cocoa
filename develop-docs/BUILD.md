@@ -69,13 +69,9 @@ The framework ships one privacy manifest, the SDK's [`PrivacyInfo.xcprivacy`](..
 
 [`package-framework-slice.sh`](../scripts/package-framework-slice.sh) writes the framework's `Info.plist`, including `UIDeviceFamily` and, for iOS devices, `UIRequiredDeviceCapabilities`. Each slice also records the Xcode version and build, compiler identifier, target platform, and SDK in the same `DT*` keys as an Xcode-built framework. Use these keys to identify the toolchain that produced the SDK, independently of the Xcode version used to build the host app. `BuildMachineOSBuild` is omitted because it describes the build host rather than the toolchain or target.
 
-The [Release workflow](../.github/workflows/release.yml) builds the SwiftPM static `Sentry.xcframework.zip` with the same SDK version and platform list as the Xcode release build. Pull requests use the reduced release matrix; a push to `main` or a release run produces both ZIPs for the full matrix. The SwiftPM ZIP is an **advisory** workflow artifact, not a published release asset. The existing macOS dynamic packaging check is separate from the static comparison.
+The [release workflow](../.github/workflows/release.yml) links the [Swift consumer](../TestApps/SPM-Swift-Static) against both static ZIPs for each expected destination. Only the Xcode-built ZIP ships; the SwiftPM check is advisory.
 
-On pushes and pull requests, both static producers keep the `+<commit SHA>` stamp in `CFBundleVersion` and `CFBundleShortVersionString`. Swift’s `-user-module-version` stays numeric. For example, to validate a ZIP built for `1.2.3-rc.1` from a checkout at another version, pass `--expected-version 1.2.3-rc.1` to `validate-xcframework.sh`; it checks the interfaces for `1.2.3`.
-
-To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Its release archive uses the Swift optimization level from `SDK.xcconfig`’s `ReleaseV10` configuration (`-Osize`), just like the Xcode static framework. It includes the compiler-generated `.swiftdoc` beside each public `.swiftinterface` so Xcode Quick Help can show the SDK’s documentation. Apps do not need `-ObjC` to retain SDK categories.
-
-For each static producer, CI [links the Swift consumer](../scripts/validate-xcframework-static-consumer.sh) against the downloaded ZIP through `Sentry-Static`. It uses the SDK list from the release matrix, not the contents of the ZIP, so a missing destination fails the check. macOS uses `swift build`; the other destinations use generic Xcode builds without booting simulators. To check a ZIP locally:
+To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Apps do not need `-ObjC` to retain SDK categories. To check a ZIP locally:
 
 ```bash
 ./scripts/validate-xcframework-static-consumer.sh --zip /path/to/Sentry.xcframework.zip --sdks iphoneos,iphonesimulator,macosx
