@@ -17,7 +17,6 @@
 @interface SentryFileIOTrackerHelper ()
 
 @property (nonatomic, assign) BOOL isEnabled;
-@property (nonatomic, strong) NSMutableSet<NSData *> *processingData;
 @property (nonatomic, copy) SentryStacktrace *_Nullable (^stacktraceRetrieval)(void);
 
 @end
