@@ -218,6 +218,40 @@ supported_platforms_for_sdk() {
     esac
 }
 
+# Device families the framework supports on each platform; macOS has none.
+device_family_for_sdk() {
+    case "$1" in
+        iphoneos|iphonesimulator)    echo "1 2" ;;
+        maccatalyst)                 echo "2" ;;
+        appletvos|appletvsimulator)  echo "3" ;;
+        watchos|watchsimulator)      echo "4" ;;
+        xros|xrsimulator)            echo "7" ;;
+        macosx)                      ;;
+        *)                           log_error "Unknown SDK: $1"; exit 1 ;;
+    esac
+}
+
+# Print the Info.plist entries describing the platform's devices.
+device_plist_entries_for_sdk() {
+    local family families
+    read -r -a families <<< "$(device_family_for_sdk "$1")"
+    if [ "${#families[@]}" -gt 0 ]; then
+        echo "  <key>UIDeviceFamily</key>"
+        echo "  <array>"
+        for family in "${families[@]}"; do
+            echo "    <integer>$family</integer>"
+        done
+        echo "  </array>"
+    fi
+    # Only iOS device slices declare a capability, also when they include arm64e.
+    if [ "$1" = "iphoneos" ]; then
+        echo "  <key>UIRequiredDeviceCapabilities</key>"
+        echo "  <array>"
+        echo "    <string>arm64</string>"
+        echo "  </array>"
+    fi
+}
+
 # ld can ignore an incompatible archive and still link the empty Swift file successfully.
 for arch in "${archs[@]}"; do
     if ! xcrun lipo "$STATIC_LIB" -verify_arch "$arch"; then
@@ -285,6 +319,24 @@ fi
 MIN_OS_VERSION="$(minimum_os_version_for_sdk "$SDK")"
 SUPPORTED_PLATFORM="$(supported_platforms_for_sdk "$SDK")"
 OS_VERSION_KEY="$(os_version_key_for_sdk "$SDK")"
+DEVICE_PLIST_ENTRIES="$(device_plist_entries_for_sdk "$SDK")"
+
+# Catalyst links against the macOS SDK, so Xcode records macOS platform and SDK metadata.
+link_sdk="$SDK"
+if [ "$SDK" = maccatalyst ]; then link_sdk=macosx; fi
+sysroot="$(xcrun --sdk "$link_sdk" --show-sdk-path)"
+platform_dir="$(xcrun --sdk "$link_sdk" --show-sdk-platform-path)"
+sdk_name="$(plutil -extract CanonicalName raw "$sysroot/SDKSettings.plist")"
+sdk_build="$(xcrun --sdk "$link_sdk" --show-sdk-build-version)"
+platform_version="$(xcrun --sdk "$link_sdk" --show-sdk-platform-version)"
+platform_build="$(plutil -extract ProductBuildVersion raw "$platform_dir/version.plist")"
+compiler_id="$(plutil -extract DefaultProperties.DEFAULT_COMPILER raw "$platform_dir/Info.plist")"
+
+# Use the selected Xcode's version, not the version of Xcode that built Xcode.app itself.
+developer_dir="$(xcode-select -p)"
+xcode_plist="$developer_dir/../version.plist"
+xcode_build="$(plutil -extract ProductBuildVersion raw "$xcode_plist")"
+xcode_version="$(plutil -extract CFBundleShortVersionString raw "$xcode_plist" | awk -F. '{printf "%02d%d%d", $1, $2, $3}')"
 
 cat > "$resources_dir/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -312,18 +364,28 @@ cat > "$resources_dir/Info.plist" <<EOF
   </array>
   <key>CFBundleVersion</key>
   <string>$BUNDLE_VERSION</string>
+  <key>DTCompiler</key>
+  <string>$compiler_id</string>
+  <key>DTPlatformBuild</key>
+  <string>$platform_build</string>
+  <key>DTPlatformName</key>
+  <string>$link_sdk</string>
+  <key>DTPlatformVersion</key>
+  <string>$platform_version</string>
+  <key>DTSDKBuild</key>
+  <string>$sdk_build</string>
+  <key>DTSDKName</key>
+  <string>$sdk_name</string>
+  <key>DTXcode</key>
+  <string>$xcode_version</string>
+  <key>DTXcodeBuild</key>
+  <string>$xcode_build</string>
   <key>$OS_VERSION_KEY</key>
-  <string>$MIN_OS_VERSION</string>
+  <string>$MIN_OS_VERSION</string>${DEVICE_PLIST_ENTRIES:+
+$DEVICE_PLIST_ENTRIES}
 </dict>
 </plist>
 EOF
-
-# --- Resolve SDK paths and framework dependencies ---
-if [ "$SDK" = "maccatalyst" ]; then
-    sysroot="$(xcrun --sdk macosx --show-sdk-path)"
-else
-    sysroot="$(xcrun --sdk "$SDK" --show-sdk-path)"
-fi
 
 target_suffix="$(target_suffix_for_sdk "$SDK")"
 link_dir="$(mktemp -d "${TMPDIR:-/tmp}/$FRAMEWORK_NAME.XXXXXX")"
@@ -347,6 +409,7 @@ if [[ "$PRODUCT_TYPE" == static ]]; then
     exit 0
 fi
 
+# --- Resolve framework dependencies ---
 catalyst_fw_path=""
 if [ "$SDK" = "maccatalyst" ]; then
     catalyst_fw_path="$sysroot/System/iOSSupport/System/Library/Frameworks"
