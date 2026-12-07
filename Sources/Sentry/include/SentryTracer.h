@@ -77,11 +77,6 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_MAX_DURATION = 500.0;
                              configuration:(SENTRY_SWIFT_MIGRATION_ID(
                                                SentryTracerConfiguration))configuration;
 
-- (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startChildWithParentId:(SentrySpanId *)parentId
-                                                      operation:(NSString *)operation
-                                                    description:(nullable NSString *)description
-    NS_SWIFT_NAME(startChild(parentId:operation:description:));
-
 /**
  * A method to inform the tracer that a span finished.
  */

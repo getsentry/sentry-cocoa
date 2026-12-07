@@ -8,7 +8,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class SentryFrame;
 @class SentryId;
-@class SentrySpanId;
 @class SentryTracer;
 
 #if SENTRY_HAS_UIKIT
@@ -24,16 +23,6 @@ SENTRY_NO_INIT
  * Determines which trace the Span belongs to.
  */
 @property (nonatomic) SentryId *traceId;
-
-/**
- * Span id.
- */
-@property (nonatomic) SentrySpanId *spanId;
-
-/**
- * Id of a parent span.
- */
-@property (nullable, nonatomic) SentrySpanId *parentSpanId;
 
 /**
  * If trace is sampled.

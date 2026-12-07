@@ -689,16 +689,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentrySpanId",
-        "printedName": "Sentry.SentrySpanId"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentrySpanStatus",
         "printedName": "Sentry.SentrySpanStatus"
       },
@@ -42936,7 +42926,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -42947,11 +42937,11 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A11InternalApiV8setTrace_6spanIdySo0aG0C_So0a4SpanG0CtF",
+            "mangledName": "$s6Sentry0A11InternalApiV8setTrace_6spanIdySo0aG0C_AA04SpanG0CtF",
             "moduleName": "Sentry",
             "name": "setTrace",
             "printedName": "setTrace(_:spanId:)",
-            "usr": "s:6Sentry0A11InternalApiV8setTrace_6spanIdySo0aG0C_So0a4SpanG0CtF"
+            "usr": "s:6Sentry0A11InternalApiV8setTrace_6spanIdySo0aG0C_AA04SpanG0CtF"
           },
           {
             "accessors": [
@@ -48148,7 +48138,7 @@
                         "kind": "TypeNominal",
                         "name": "SpanId",
                         "printedName": "Sentry.SpanId",
-                        "usr": "c:objc(cs)SentrySpanId"
+                        "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -48164,7 +48154,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A3LogC6spanIdSo0a4SpanD0CSgvg",
+                "mangledName": "$s6Sentry0A3LogC6spanIdAA04SpanD0CSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -48179,7 +48169,7 @@
                         "kind": "TypeNominal",
                         "name": "SpanId",
                         "printedName": "Sentry.SpanId",
-                        "usr": "c:objc(cs)SentrySpanId"
+                        "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -48200,7 +48190,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A3LogC6spanIdSo0a4SpanD0CSgvs",
+                "mangledName": "$s6Sentry0A3LogC6spanIdAA04SpanD0CSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -48214,7 +48204,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -48232,7 +48222,7 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A3LogC6spanIdSo0a4SpanD0CSgvp",
+            "mangledName": "$s6Sentry0A3LogC6spanIdAA04SpanD0CSgvp",
             "moduleName": "Sentry",
             "name": "spanId",
             "printedName": "spanId",
@@ -50517,7 +50507,7 @@
                         "kind": "TypeNominal",
                         "name": "SpanId",
                         "printedName": "Sentry.SpanId",
-                        "usr": "c:objc(cs)SentrySpanId"
+                        "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -50529,11 +50519,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A6MetricV6spanIdSo0a4SpanD0CSgvg",
+                "mangledName": "$s6Sentry0A6MetricV6spanIdAA04SpanD0CSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A6MetricV6spanIdSo0a4SpanD0CSgvg"
+                "usr": "s:6Sentry0A6MetricV6spanIdAA04SpanD0CSgvg"
               },
               {
                 "accessorKind": "set",
@@ -50544,7 +50534,7 @@
                         "kind": "TypeNominal",
                         "name": "SpanId",
                         "printedName": "Sentry.SpanId",
-                        "usr": "c:objc(cs)SentrySpanId"
+                        "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -50561,11 +50551,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A6MetricV6spanIdSo0a4SpanD0CSgvs",
+                "mangledName": "$s6Sentry0A6MetricV6spanIdAA04SpanD0CSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "s:6Sentry0A6MetricV6spanIdSo0a4SpanD0CSgvs"
+                "usr": "s:6Sentry0A6MetricV6spanIdAA04SpanD0CSgvs"
               }
             ],
             "children": [
@@ -50575,7 +50565,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -50591,11 +50581,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A6MetricV6spanIdSo0a4SpanD0CSgvp",
+            "mangledName": "$s6Sentry0A6MetricV6spanIdAA04SpanD0CSgvp",
             "moduleName": "Sentry",
             "name": "spanId",
             "printedName": "spanId",
-            "usr": "s:6Sentry0A6MetricV6spanIdSo0a4SpanD0CSgvp"
+            "usr": "s:6Sentry0A6MetricV6spanIdAA04SpanD0CSgvp"
           },
           {
             "accessors": [
@@ -77747,7 +77737,7 @@
                         "kind": "TypeNominal",
                         "name": "SpanId",
                         "printedName": "Sentry.SpanId",
-                        "usr": "c:objc(cs)SentrySpanId"
+                        "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -77762,7 +77752,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP06parentB2IdSo0abD0CSgvg",
+                "mangledName": "$s6Sentry4SpanP06parentB2IdAA0bD0CSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -77779,7 +77769,7 @@
                         "kind": "TypeNominal",
                         "name": "SpanId",
                         "printedName": "Sentry.SpanId",
-                        "usr": "c:objc(cs)SentrySpanId"
+                        "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -77799,7 +77789,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP06parentB2IdSo0abD0CSgvs",
+                "mangledName": "$s6Sentry4SpanP06parentB2IdAA0bD0CSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -77815,7 +77805,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -77829,7 +77819,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry4SpanP06parentB2IdSo0abD0CSgvp",
+            "mangledName": "$s6Sentry4SpanP06parentB2IdAA0bD0CSgvp",
             "moduleName": "Sentry",
             "name": "parentSpanId",
             "printedName": "parentSpanId",
@@ -78021,7 +78011,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "declAttributes": [
@@ -78030,7 +78020,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP6spanIdSo0abD0Cvg",
+                "mangledName": "$s6Sentry4SpanP6spanIdAA0bD0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -78045,7 +78035,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   },
                   {
                     "kind": "TypeNominal",
@@ -78059,7 +78049,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP6spanIdSo0abD0Cvs",
+                "mangledName": "$s6Sentry4SpanP6spanIdAA0bD0Cvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -78073,7 +78063,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               }
             ],
             "declAttributes": [
@@ -78081,7 +78071,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry4SpanP6spanIdSo0abD0Cvp",
+            "mangledName": "$s6Sentry4SpanP6spanIdAA0bD0Cvp",
             "moduleName": "Sentry",
             "name": "spanId",
             "printedName": "spanId",
@@ -78686,7 +78676,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -78716,7 +78706,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -78731,7 +78721,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_So0abF0CALSgSSSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_AA0bF0CALSgSSSo0A14SampleDecisionVtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:sampled:",
@@ -78746,7 +78736,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -78790,7 +78780,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -78805,7 +78795,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_So0abF0CAMSgS2SSgSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_AA0bF0CAMSgS2SSgSo0A14SampleDecisionVtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:spanDescription:sampled:",
@@ -78944,7 +78934,7 @@
                         "kind": "TypeNominal",
                         "name": "SpanId",
                         "printedName": "Sentry.SpanId",
-                        "usr": "c:objc(cs)SentrySpanId"
+                        "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -78959,7 +78949,7 @@
                 "declKind": "Accessor",
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry11SpanContextC06parentB2IdSo0abE0CSgvg",
+                "mangledName": "$s6Sentry11SpanContextC06parentB2IdAA0bE0CSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -78973,7 +78963,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -78988,7 +78978,7 @@
             "declKind": "Var",
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry11SpanContextC06parentB2IdSo0abE0CSgvp",
+            "mangledName": "$s6Sentry11SpanContextC06parentB2IdAA0bE0CSgvp",
             "moduleName": "Sentry",
             "name": "parentSpanId",
             "printedName": "parentSpanId",
@@ -79109,7 +79099,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "declAttributes": [
@@ -79118,7 +79108,7 @@
                 "declKind": "Accessor",
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry11SpanContextC6spanIdSo0abE0Cvg",
+                "mangledName": "$s6Sentry11SpanContextC6spanIdAA0bE0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -79130,7 +79120,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               }
             ],
             "declAttributes": [
@@ -79139,7 +79129,7 @@
             "declKind": "Var",
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry11SpanContextC6spanIdSo0abE0Cvp",
+            "mangledName": "$s6Sentry11SpanContextC6spanIdAA0bE0Cvp",
             "moduleName": "Sentry",
             "name": "spanId",
             "printedName": "spanId",
@@ -79274,7 +79264,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               }
             ],
             "declAttributes": [
@@ -79283,14 +79273,15 @@
               "Override"
             ],
             "declKind": "Constructor",
-            "init_kind": "Designated",
+            "init_kind": "Convenience",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry6SpanIdCACycfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "init",
             "overriding": true,
             "printedName": "init()",
-            "usr": "c:objc(cs)SentrySpanId(im)init"
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(im)init"
           },
           {
             "children": [
@@ -79298,7 +79289,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -79308,17 +79299,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
-            "init_kind": "Designated",
+            "init_kind": "Convenience",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry6SpanIdC4uuidAC10Foundation4UUIDV_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithUUID:",
             "printedName": "init(uuid:)",
-            "usr": "c:objc(cs)SentrySpanId(im)initWithUUID:"
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(im)initWithUUID:"
           },
           {
             "children": [
@@ -79326,7 +79317,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -79336,67 +79327,91 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry6SpanIdC5valueACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithValue:",
             "printedName": "init(value:)",
-            "usr": "c:objc(cs)SentrySpanId(im)initWithValue:"
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(im)initWithValue:"
           },
           {
-            "accessors": [
+            "children": [
               {
-                "accessorKind": "get",
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "SpanId",
-                    "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "name": "NSZone",
+                    "printedName": "ObjectiveC.NSZone",
+                    "usr": "s:10ObjectiveC6NSZoneV"
                   }
                 ],
-                "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
-                  "ObjC"
-                ],
-                "declKind": "Accessor",
-                "isOpen": true,
-                "kind": "Accessor",
-                "moduleName": "Sentry",
-                "name": "Get",
-                "objc_name": "empty",
-                "printedName": "Get()",
-                "static": true,
-                "usr": "c:objc(cs)SentrySpanId(cm)empty"
+                "hasDefaultArg": true,
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "ObjectiveC.NSZone?",
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ProtocolComposition",
+                "printedName": "Any"
               }
             ],
+            "declAttributes": [
+              "ObjC"
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry6SpanIdC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
+            "moduleName": "Sentry",
+            "name": "copy",
+            "objc_name": "copyWithZone:",
+            "printedName": "copy(with:)",
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(im)copyWithZone:"
+          },
+          {
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "SpanId",
-                "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ProtocolComposition",
+                    "printedName": "Any"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Any?",
+                "usr": "s:Sq"
               }
             ],
             "declAttributes": [
               "Dynamic",
-              "ObjC"
+              "ObjC",
+              "Override"
             ],
-            "declKind": "Var",
-            "isOpen": true,
-            "kind": "Var",
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry6SpanIdC7isEqualySbypSgF",
             "moduleName": "Sentry",
-            "name": "empty",
-            "objc_name": "empty",
-            "printedName": "empty",
-            "static": true,
-            "usr": "c:objc(cs)SentrySpanId(cpy)empty"
+            "name": "isEqual",
+            "objc_name": "isEqual:",
+            "overriding": true,
+            "printedName": "isEqual(_:)",
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(im)isEqual:"
           },
           {
             "accessors": [
@@ -79411,18 +79426,19 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
                   "Dynamic",
-                  "ObjC"
+                  "ObjC",
+                  "Override"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry6SpanIdC11descriptionSSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "sentrySpanIdString",
+                "objc_name": "description",
+                "overriding": true,
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentrySpanId(im)sentrySpanIdString"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId(im)description"
               }
             ],
             "children": [
@@ -79435,16 +79451,159 @@
             ],
             "declAttributes": [
               "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry6SpanIdC11descriptionSSvp",
+            "moduleName": "Sentry",
+            "name": "description",
+            "objc_name": "description",
+            "overriding": true,
+            "printedName": "description",
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(py)description"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SpanId",
+                    "printedName": "Sentry.SpanId",
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
+                  }
+                ],
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry6SpanIdC5emptyACvgZ",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "static": true,
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId(cm)empty"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SpanId",
+                "printedName": "Sentry.SpanId",
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
+              }
+            ],
+            "declAttributes": [
+              "Final",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry6SpanIdC5emptyACvpZ",
+            "moduleName": "Sentry",
+            "name": "empty",
+            "printedName": "empty",
+            "static": true,
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(cpy)empty"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declAttributes": [
+                  "Dynamic",
+                  "ObjC",
+                  "Override"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry6SpanIdC4hashSivg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "objc_name": "hash",
+                "overriding": true,
+                "printedName": "Get()",
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId(im)hash"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declAttributes": [
+              "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry6SpanIdC4hashSivp",
+            "moduleName": "Sentry",
+            "name": "hash",
+            "objc_name": "hash",
+            "overriding": true,
+            "printedName": "hash",
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(py)hash"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declAttributes": [
+                  "ObjC"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry6SpanIdC06sentrybC6StringSSvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId(im)sentrySpanIdString"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declAttributes": [
+              "ObjC"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry6SpanIdC06sentrybC6StringSSvp",
             "moduleName": "Sentry",
             "name": "sentrySpanIdString",
-            "objc_name": "sentrySpanIdString",
             "printedName": "sentrySpanIdString",
-            "usr": "c:objc(cs)SentrySpanId(py)sentrySpanIdString"
+            "usr": "c:@M@Sentry@objc(cs)SentrySpanId(py)sentrySpanIdString"
           }
         ],
         "conformances": [
@@ -79511,13 +79670,13 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
           "ObjC"
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
         "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry6SpanIdC",
         "moduleName": "Sentry",
         "name": "SpanId",
         "objc_name": "SentrySpanId",
@@ -79526,7 +79685,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentrySpanId"
+        "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
       },
       {
         "children": [
@@ -80966,7 +81125,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -80981,7 +81140,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11TraceHeaderC5trace6spanId7sampledACSo0aF0C_So0a4SpanF0CSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry11TraceHeaderC5trace6spanId7sampledACSo0aF0C_AA04SpanF0CSo0A14SampleDecisionVtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:sampled:",
@@ -81111,7 +81270,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "declAttributes": [
@@ -81119,7 +81278,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry11TraceHeaderC6spanIdSo0a4SpanE0Cvg",
+                "mangledName": "$s6Sentry11TraceHeaderC6spanIdAA04SpanE0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -81131,7 +81290,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               }
             ],
             "declAttributes": [
@@ -81139,7 +81298,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry11TraceHeaderC6spanIdSo0a4SpanE0Cvp",
+            "mangledName": "$s6Sentry11TraceHeaderC6spanIdAA04SpanE0Cvp",
             "moduleName": "Sentry",
             "name": "spanId",
             "printedName": "spanId",
@@ -81726,7 +81885,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -81750,7 +81909,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -81779,7 +81938,7 @@
             "init_kind": "Convenience",
             "isFromExtension": true,
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC4name9operation5trace6spanId010parentSpanH00I7Sampled0I10SampleRate0iL4RandACSS_SSSo0aH0CSo0ajH0CAOSgSo0aL8DecisionVSo8NSNumberCSgAUtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC4name9operation5trace6spanId010parentSpanH00I7Sampled0I10SampleRate0iL4RandACSS_SSSo0aH0CAA0jH0CAOSgSo0aL8DecisionVSo8NSNumberCSgAUtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithName:operation:traceId:spanId:parentSpanId:parentSampled:parentSampleRate:parentSampleRand:",
@@ -81858,7 +82017,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -81882,7 +82041,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -81904,12 +82063,12 @@
             "declKind": "Constructor",
             "init_kind": "Convenience",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_So0a4SpanF0CALSgSSSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_AA04SpanF0CALSgSSSo0A14SampleDecisionVtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "overriding": true,
             "printedName": "init(trace:spanId:parentId:operation:sampled:)",
-            "usr": "s:6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_So0a4SpanF0CALSgSSSo0A14SampleDecisionVtcfc"
+            "usr": "s:6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_AA04SpanF0CALSgSSSo0A14SampleDecisionVtcfc"
           },
           {
             "children": [
@@ -81919,7 +82078,7 @@
                     "kind": "TypeNominal",
                     "name": "SpanId",
                     "printedName": "Sentry.SpanId",
-                    "usr": "c:objc(cs)SentrySpanId"
+                    "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -81957,7 +82116,7 @@
                 "kind": "TypeNominal",
                 "name": "SpanId",
                 "printedName": "Sentry.SpanId",
-                "usr": "c:objc(cs)SentrySpanId"
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
               },
               {
                 "kind": "TypeNominal",
@@ -81979,12 +82138,12 @@
             "declKind": "Constructor",
             "init_kind": "Convenience",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_So0a4SpanF0CAMSgS2SSgSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_AA04SpanF0CAMSgS2SSgSo0A14SampleDecisionVtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "overriding": true,
             "printedName": "init(trace:spanId:parentId:operation:spanDescription:sampled:)",
-            "usr": "s:6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_So0a4SpanF0CAMSgS2SSgSo0A14SampleDecisionVtcfc"
+            "usr": "s:6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_AA04SpanF0CAMSgS2SSgSo0A14SampleDecisionVtcfc"
           },
           {
             "accessors": [

@@ -1,6 +1,5 @@
 #import "SentryNoOpSpan.h"
 #import "SentryInternalSerializable.h"
-#import "SentrySpanId.h"
 #import "SentrySpanInternal+Private.h"
 #import "SentrySwift.h"
 #import "SentryTraceOrigin.h"
