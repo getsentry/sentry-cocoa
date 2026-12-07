@@ -1,7 +1,6 @@
 @import SentryTestUtilsObjC;
 #import "SentryInternalSerializable.h"
 @import _SentryPrivate;
-#import "SentryBreadcrumb.h"
 #import "SentryCrashReportConverter.h"
 #import "SentryDateUtils.h"
 #import "SentryDebugMeta.h"

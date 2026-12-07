@@ -1,4 +1,3 @@
-#import "SentryBreadcrumb.h"
 #import "SentryInternalSerializable.h"
 #import "SentryUser.h"
 #import <XCTest/XCTest.h>

@@ -1,7 +1,7 @@
+#import "SentryDefines.h"
 #import "SentrySwift.h"
 
 @class SentryUser;
-@class SentryBreadcrumb;
 @class SentryAttachment;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -14,7 +14,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) NSMutableDictionary<NSString *, id> *_Nullable extraDictionary;
 @property (nonatomic, strong)
     NSMutableDictionary<NSString *, NSDictionary<NSString *, id> *> *_Nullable contextDictionary;
-@property (nonatomic, strong) NSMutableArray<SentryBreadcrumb *> *breadcrumbArray;
+@property (nonatomic, strong)
+    NSMutableArray<SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb)> *breadcrumbArray;
 @property (atomic, copy) NSString *_Nullable distString;
 @property (atomic, copy) NSString *_Nullable environmentString;
 @property (atomic, strong) NSArray<NSString *> *_Nullable fingerprintArray;

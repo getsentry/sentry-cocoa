@@ -13,7 +13,6 @@ OUTPUT_DIR=""
 # the Xcode-built Sentry and Sentry-Dynamic release artifacts; removing one is a breaking change.
 PRIVATE_HEADERS=(
     SentryAsynchronousOperation.h
-    SentryBreadcrumb+Private.h
     SentryCrashReportConverter.h
     SentryDateUtils.h
     SentryInternalSerializable.h

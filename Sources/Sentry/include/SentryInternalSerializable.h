@@ -1,4 +1,3 @@
-#import "SentryBreadcrumb.h"
 #import "SentryDebugMeta.h"
 #import "SentryFrame.h"
 #import "SentryGeo.h"
@@ -47,9 +46,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryMechanism () <SentryInternalSerializable>
-@end
-
-@interface SentryBreadcrumb () <SentryInternalSerializable>
 @end
 
 @interface SentryThread () <SentryInternalSerializable>
