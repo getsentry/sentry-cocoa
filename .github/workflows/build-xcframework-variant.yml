@@ -3,8 +3,7 @@ name: Build XCFramework Variant
 # Builds the slices of one release slice ID and assembles every variant made from them.
 #
 # The release workflow calls this once per slice ID, so each variant's assembly depends only on
-# its own slices. A fast variant, such as WithoutUIKitOrAppKit, no longer waits for the slowest
-# slice of an unrelated variant, and assembly jobs reach the runner queue as slices finish.
+# its own slices.
 on:
   workflow_call:
     inputs:

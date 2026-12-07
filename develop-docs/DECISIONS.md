@@ -47,6 +47,7 @@
 - [43. Compile SDK test support under `DEBUG`](#43-compile-sdk-test-support-under-debug)
 - [44. v9.x Branch](#44-v9x-branch)
 - [45. Use KSCrash RecordingCore for profiler memory checks](#45-use-kscrash-recordingcore-for-profiler-memory-checks)
+- [46. Build V10 XCFrameworks from the Swift package](#46-build-v10-xcframeworks-from-the-swift-package)
 
 ---
 
@@ -1127,3 +1128,10 @@ Contributors: @philprime
 Related links:
 
 - [Native library boundaries](ARCHITECTURE.md#native-library-boundaries)
+
+## 46. Build V10 XCFrameworks from the Swift package
+
+Date: December 7, 2026
+Contributors: @denrase
+
+The [release workflow](RELEASE.md#release-workflow-steps) builds the static and dynamic V10 XCFrameworks from the Swift package. This preserves the V10 asset names and removes the separate [Xcode-project producer](https://github.com/getsentry/sentry-cocoa/issues/7925), including its V9 no-UI binaries. [API generation](BUILD.md#public-api-generation) uses the same package as the release. The [pre-switch checks](https://github.com/getsentry/sentry-cocoa/pull/10018) verified that existing static consumers can keep their imports and linker settings.

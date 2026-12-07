@@ -341,20 +341,27 @@ build-xcframework-testapp:
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	xcodebuild -project "TestApps/XCFramework-Validation/XCFramework.xcodeproj" -configuration Release CODE_SIGNING_ALLOWED="NO" build
 
-## Package the SPM SDK as a dynamic XCFramework
+## Package the V10 SDK as a static or dynamic XCFramework.
 #
-# Builds the Sentry module. CI validates these artifacts
-# separately from the existing Xcode-project release products.
-SPM_XCFRAMEWORK_VARIANT ?= Sentry-Dynamic
-SPM_XCFRAMEWORK_BUILD_PATH ?= $(CURDIR)/XCFrameworkBuildPath/SPM
-.PHONY: build-xcframework-spm
-build-xcframework-spm:
-	@echo "[MAKE] $@: Creating SPM SDK xcframework (SDKs: $(SDKS))"
-	./scripts/build-xcframework-sentry-spm.sh --variant "$(SPM_XCFRAMEWORK_VARIANT)" --sdks "$(SDKS)" --output-dir "$(SPM_XCFRAMEWORK_BUILD_PATH)"
-	@echo "[MAKE] $@: Validating $(SPM_XCFRAMEWORK_VARIANT).xcframework"
-	./scripts/validate-xcframework.sh --xcframework "$(SPM_XCFRAMEWORK_BUILD_PATH)/$(SPM_XCFRAMEWORK_VARIANT).xcframework"
-	@echo "[MAKE] $@: Compressing $(SPM_XCFRAMEWORK_VARIANT).xcframework"
-	./scripts/compress-xcframework.sh --xcframework "$(SPM_XCFRAMEWORK_BUILD_PATH)/$(SPM_XCFRAMEWORK_VARIANT).xcframework"
+# SDKS is a comma-separated list of SDK names (default: all).
+#
+# Examples:
+#   make build-xcframework-static
+#   make build-xcframework-static SDKS=iphoneos
+#   make build-xcframework-dynamic
+#   make build-xcframework-dynamic SDKS=iphoneos
+XCFRAMEWORK_VARIANT ?= Sentry-Dynamic
+XCFRAMEWORK_BUILD_PATH ?= $(CURDIR)/XCFrameworkBuildPath
+.PHONY: build-xcframework build-xcframework-static build-xcframework-dynamic
+build-xcframework-static: override XCFRAMEWORK_VARIANT := Sentry
+build-xcframework-dynamic: override XCFRAMEWORK_VARIANT := Sentry-Dynamic
+build-xcframework build-xcframework-static build-xcframework-dynamic:
+	@echo "[MAKE] $@: Creating SDK xcframework (SDKs: $(SDKS))"
+	./scripts/build-xcframework-sentry.sh --variant "$(XCFRAMEWORK_VARIANT)" --sdks "$(SDKS)" --output-dir "$(XCFRAMEWORK_BUILD_PATH)"
+	@echo "[MAKE] $@: Validating $(XCFRAMEWORK_VARIANT).xcframework"
+	./scripts/validate-xcframework.sh --xcframework "$(XCFRAMEWORK_BUILD_PATH)/$(XCFRAMEWORK_VARIANT).xcframework"
+	@echo "[MAKE] $@: Compressing $(XCFRAMEWORK_VARIANT).xcframework"
+	./scripts/compress-xcframework.sh --xcframework "$(XCFRAMEWORK_BUILD_PATH)/$(XCFRAMEWORK_VARIANT).xcframework"
 
 ## Build V10 SentryObjC XCFrameworks locally for debugging downstream SDKs
 #
@@ -380,46 +387,6 @@ build-xcframework-sentryobjc:
 	./scripts/validate-xcframework-sentryobjc-static.sh --xcframework "SentryObjC-Static.xcframework"
 	@echo "[MAKE] $@: Validating SentryObjC-Dynamic.xcframework"
 	./scripts/validate-xcframework.sh --xcframework "SentryObjC-Dynamic.xcframework"
-
-## Build V10 Dynamic XCFramework
-#
-# Builds the V10 SDK as a dynamic xcframework. Overrides the arm64e xcconfig
-# restriction for tvOS, watchOS, and Mac Catalyst, which exists only to work
-# around an Xcode UI bug that does not affect xcodebuild.
-#
-# SDKS is a comma-separated list of SDK names (default: all).
-#
-# Examples:
-#   make build-xcframework-dynamic
-#   make build-xcframework-dynamic SDKS=iphoneos
-.PHONY: build-xcframework-dynamic
-build-xcframework-dynamic:
-	@echo "[MAKE] $@: Creating SentryV10-Dynamic xcframework (SDKs: $(SDKS))"
-	./scripts/build-xcframework-v10.sh --suffix "-Dynamic" --sdks "$(SDKS)"
-	@echo "[MAKE] $@: Validating SentryV10-Dynamic.xcframework"
-	./scripts/validate-xcframework.sh --xcframework "SentryV10-Dynamic.xcframework"
-	@echo "[MAKE] $@: Compressing SentryV10-Dynamic.xcframework"
-	./scripts/compress-xcframework.sh --xcframework "SentryV10-Dynamic.xcframework"
-
-## Build V10 Static XCFramework
-#
-# Builds the V10 SDK as a static xcframework. Overrides the arm64e xcconfig
-# restriction for tvOS, watchOS, and Mac Catalyst, which exists only to work
-# around an Xcode UI bug that does not affect xcodebuild.
-#
-# SDKS is a comma-separated list of SDK names (default: all).
-#
-# Examples:
-#   make build-xcframework-static
-#   make build-xcframework-static SDKS=iphoneos
-.PHONY: build-xcframework-static
-build-xcframework-static:
-	@echo "[MAKE] $@: Creating SentryV10 Static xcframework (SDKs: $(SDKS))"
-	./scripts/build-xcframework-v10.sh --mach-o-type "staticlib" --sdks "$(SDKS)"
-	@echo "[MAKE] $@: Validating SentryV10.xcframework"
-	./scripts/validate-xcframework.sh --xcframework "SentryV10.xcframework"
-	@echo "[MAKE] $@: Compressing SentryV10.xcframework"
-	./scripts/compress-xcframework.sh --xcframework "SentryV10.xcframework"
 
 # ============================================================================
 # TEST APPS

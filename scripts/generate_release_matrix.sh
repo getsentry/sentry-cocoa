@@ -35,19 +35,14 @@ fi
 
 # Slices and Variants only needed on PRs
 #
-# The Sentry slices build the SentryV10 scheme, whose framework is still named Sentry, so the
-# variants below assemble them under the existing product names. SentryV10's xcconfig owns the
-# dynamic Mach-O type, hence "inherit". The Xcode project has no V10 configuration without UIKit
-# yet, so that variant still builds the V9 Sentry scheme.
+# The package builds Sentry.framework for both linkage types.
 BASE_SLICES_JSON='[
   {"name": "SentryV10", "macho-type": "inherit", "suffix": "-Dynamic", "id": "sentry-dynamic", "sdk-v10": true},
-  {"name": "SentryV10", "macho-type": "staticlib", "id": "sentry-static", "sdk-v10": true},
-  {"name": "Sentry", "macho-type": "mh_dylib", "suffix": "-WithoutUIKitOrAppKit", "configuration-suffix": "WithoutUIKit", "id": "sentry-withoutuikit-dynamic"}
+  {"name": "SentryV10", "macho-type": "staticlib", "id": "sentry-static", "sdk-v10": true}
 ]'
 BASE_VARIANTS_JSON='[
   {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-Dynamic", "id": "sentry-dynamic", "excluded-archs": "arm64e"},
-  {"scheme": "Sentry", "macho-type": "staticlib", "id": "sentry-static"},
-  {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-WithoutUIKitOrAppKit", "configuration-suffix": "WithoutUIKit", "id": "sentry-withoutuikit-dynamic", "excluded-archs": "arm64e"}
+  {"scheme": "Sentry", "macho-type": "staticlib", "id": "sentry-static"}
 ]'
 BASE_SDKS_JSON='[
   "iphoneos",
@@ -61,8 +56,7 @@ BASE_SDKS_JSON='[
 
 # Slices and Variants only needed on main or release
 ADDITIONAL_VARIANTS_JSON='[
-  {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-Dynamic", "id": "sentry-dynamic", "override-name": "Sentry-Dynamic-WithARM64e"},
-  {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-WithoutUIKitOrAppKit", "configuration-suffix": "WithoutUIKit", "id": "sentry-withoutuikit-dynamic", "override-name": "Sentry-WithoutUIKitOrAppKit-WithARM64e"}
+  {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-Dynamic", "id": "sentry-dynamic", "override-name": "Sentry-Dynamic-WithARM64e"}
 ]'
 ADDITIONAL_SDKS_JSON='[
   "appletvsimulator",

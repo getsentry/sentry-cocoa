@@ -63,6 +63,8 @@ if [[ "$SIGN" == true ]]; then
 fi
 
 begin_group "Compressing $XCFRAMEWORK_PATH"
-ditto -c -k -X --rsrc --keepParent "$XCFRAMEWORK_PATH" "$XCFRAMEWORK_PATH.zip"
+# Keep AppleDouble metadata out of Headers/. SwiftPM unzips those entries as real
+# ._*.h files, which makes the framework's umbrella header appear incomplete.
+ditto -c -k -X --rsrc --sequesterRsrc --keepParent "$XCFRAMEWORK_PATH" "$XCFRAMEWORK_PATH.zip"
 log_info "Created $XCFRAMEWORK_PATH.zip"
 end_group
