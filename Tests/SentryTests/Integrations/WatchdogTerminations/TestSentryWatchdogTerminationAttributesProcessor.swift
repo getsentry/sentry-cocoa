@@ -5,6 +5,7 @@
 // When refactoring the project structure, consider moving this to SentryTestUtils.
 
 class TestSentryWatchdogTerminationAttributesProcessor: SentryWatchdogTerminationAttributesProcessor {
+    var beforeSetContext: (([String: [String: Any]]?) -> Void)?
     var setContextInvocations = Invocations<[String: [String: Any]]?>()
     var setUserInvocations = Invocations<User?>()
     var setDistInvocations = Invocations<String?>()
@@ -15,6 +16,7 @@ class TestSentryWatchdogTerminationAttributesProcessor: SentryWatchdogTerminatio
     var clearInvocations = Invocations<Void>()
 
     override func setContext(_ context: [String: [String: Any]]?) {
+        beforeSetContext?(context)
         setContextInvocations.record(context)
     }
     

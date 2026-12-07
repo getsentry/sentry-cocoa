@@ -145,16 +145,14 @@ extension Scope {
     func storeContext(value: [String: Any], key: String) {
         synchronized(contextDictionary) {
             contextDictionary.setValue(value, forKey: key)
-            let contextCopy = contextDictionaryCopy()
-            notifyObservers { $0.setContext(contextCopy) }
+            publishContextLocked()
         }
     }
 
     func deleteContext(key: String) {
         synchronized(contextDictionary) {
             contextDictionary.removeObject(forKey: key)
-            let contextCopy = contextDictionaryCopy()
-            notifyObservers { $0.setContext(contextCopy) }
+            publishContextLocked()
         }
     }
 
@@ -210,9 +208,9 @@ extension Scope {
         }
         // Keep observer file I/O outside the context lock.
         notifyObservers { $0.clear() }
-        // An observer may have cleared a flag published during the callbacks. Invalidate only the
-        // snapshot identity so the next evaluation republishes the flags still on the scope.
-        featureFlagBuffer.invalidateContextSnapshot()
+        // An observer may have cleared a flag published during the callbacks. The next
+        // evaluation must resend that snapshot, not discard the flag from the scope.
+        synchronized(contextDictionary) { lastPublishedFlags = nil }
     }
 
     /// Attachments currently stored on the scope.

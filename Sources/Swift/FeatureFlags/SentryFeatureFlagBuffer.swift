@@ -13,11 +13,6 @@ final class SentryFeatureFlagBuffer {
         }
         var indexesByFlag: [String: Int]
         var contextSnapshot: NSDictionary?
-
-        mutating func updateIfChanged(_ evaluation: SentryFeatureFlagEvaluation, at index: Int) {
-            guard evaluations[index] != evaluation else { return }
-            evaluations[index] = evaluation
-        }
     }
 
     private let maxSize: Int
@@ -71,17 +66,12 @@ final class SentryFeatureFlagBuffer {
             }
             let evaluation = SentryFeatureFlagEvaluation(flag: name, result: value.asSentryFeatureFlagValue)
             if let existingIndex = state.indexesByFlag[evaluation.flag] {
-                switch overflowBehavior {
-                case .dropOldest:
-                    if existingIndex == state.evaluations.count - 1 {
-                        state.updateIfChanged(evaluation, at: existingIndex)
-                        return
-                    }
+                if overflowBehavior == .dropOldest, existingIndex != state.evaluations.count - 1 {
                     state.evaluations.remove(at: existingIndex)
                     state.evaluations.append(evaluation)
                     Self.rebuildIndexes(&state)
-                case .rejectNew:
-                    state.updateIfChanged(evaluation, at: existingIndex)
+                } else if state.evaluations[existingIndex] != evaluation {
+                    state.evaluations[existingIndex] = evaluation
                 }
                 return
             }
@@ -106,10 +96,6 @@ final class SentryFeatureFlagBuffer {
             state.evaluations.removeAll(keepingCapacity: true)
             state.indexesByFlag.removeAll(keepingCapacity: true)
         }
-    }
-
-    func invalidateContextSnapshot() {
-        state.withLock { $0.contextSnapshot = nil }
     }
 
     /// The scope compares snapshots by identity to avoid republishing unchanged evaluations.

@@ -36,10 +36,6 @@ public final class SentryFeatureFlagBufferWrapper: NSObject {
     /// dictionary returned by `serializeForContext()` back to `NSDictionary` can lose that identity.
     var contextSnapshot: NSDictionary? { buffer.serializeForContext() }
 
-    func invalidateContextSnapshot() {
-        buffer.invalidateContextSnapshot()
-    }
-
     @objc
     public func add(name: String, result: Bool) {
         buffer.add(name: name, value: result)

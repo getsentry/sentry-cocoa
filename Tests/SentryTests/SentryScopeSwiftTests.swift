@@ -375,8 +375,7 @@ class SentryScopeSwiftTests: XCTestCase {
         let scope = Scope(maxBreadcrumbs: 5, maxFeatureFlags: 0)
         let observer = fixture.observer
         scope.add(observer)
-        let span = try XCTUnwrap(fixture.transaction as? SentrySpanInternal)
-        scope.span = span
+        scope.span = fixture.transaction
 
         // -- Act --
         scope.addFeatureFlag(name: "checkout", result: true)
@@ -385,6 +384,7 @@ class SentryScopeSwiftTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(observer.setContextInvocations, 0)
         XCTAssertNil(serializeFeatureFlags(from: scope))
+        let span = try XCTUnwrap(fixture.transaction as? SentrySpanInternal)
         let data = try XCTUnwrap(span.serialize()["data"] as? [String: Any])
         XCTAssertEqual(data["flag.evaluation.checkout"] as? Bool, false)
     }
@@ -404,6 +404,25 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(observer.setContextInvocations, 1)
         XCTAssertNil(observer.context?["flags"])
         XCTAssertNil(serializeFeatureFlags(from: scope))
+    }
+
+    func testAddFeatureFlag_whenDisabledAndPublishedFlagsAreRemovedDirectly_shouldPublishRemovalOnce() {
+        // -- Arrange --
+        let scope = Scope(maxBreadcrumbs: 5, maxFeatureFlags: 0)
+        let observer = fixture.observer
+        scope.add(observer)
+        scope.contextDictionary["flags"] = ["custom": true]
+        scope.setContext(value: ["name": "test"], key: "app")
+        XCTAssertEqual(observer.context?["flags"]?["custom"] as? Bool, true)
+        scope.contextDictionary.removeObject(forKey: "flags")
+
+        // -- Act --
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertNil(observer.context?["flags"])
+        XCTAssertEqual(observer.setContextInvocations, 2)
     }
 
     func testInitWithScope_whenMaxFeatureFlagsConfigured_shouldPreserveLimitInCopy() throws {
@@ -1405,6 +1424,29 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertNotNil(observer.context?["flags"])
     }
 
+    func testAddFeatureFlag_whenRemovedFlagsSnapshotIsRestoredDirectly_shouldRepublishToObserver() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        let flags = try XCTUnwrap(sut.contextDictionary["flags"] as? NSDictionary)
+
+        sut.removeContext(key: "flags")
+        sut.contextDictionary["flags"] = flags
+        XCTAssertTrue((sut.contextDictionary["flags"] as AnyObject?) === flags)
+        XCTAssertNil(observer.context?["flags"])
+        XCTAssertEqual(observer.setContextInvocations, 2)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.context?["flags"] as NSDictionary?, flags)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        XCTAssertEqual(observer.setContextInvocations, 3, "Only the first evaluation after restoration should republish")
+    }
+
     func testClear_whenFlagIsAddedDuringReset_shouldClearItFromScopeAndObserver() {
         // -- Arrange --
         let sut = Scope()
@@ -1511,13 +1553,13 @@ class SentryScopeSwiftTests: XCTestCase {
         // -- Arrange --
         let sut = Scope()
         sut.addFeatureFlag(name: "checkout", result: true)
-        let span = try XCTUnwrap(fixture.transaction as? SentrySpanInternal)
-        sut.span = span
+        sut.span = fixture.transaction
 
         // -- Act --
         sut.addFeatureFlag(name: "checkout", result: true)
 
         // -- Assert --
+        let span = try XCTUnwrap(fixture.transaction as? SentrySpanInternal)
         let data = try XCTUnwrap(span.serialize()["data"] as? [String: Any])
         XCTAssertEqual(data["flag.evaluation.checkout"] as? Bool, true)
     }

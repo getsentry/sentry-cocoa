@@ -47,12 +47,18 @@ extension Scope {
     /// Must be called while synchronized on `contextDictionary`.
     func updateFeatureFlagsContextLocked(onlyIfChanged: Bool = false) {
         let featureFlags = featureFlagBuffer.contextSnapshot
-        if onlyIfChanged, (contextDictionary["flags"] as AnyObject?) === featureFlags { return }
-        if let featureFlags {
-            contextDictionary["flags"] = featureFlags
-        } else {
-            contextDictionary.removeObject(forKey: "flags")
+        if onlyIfChanged, lastPublishedFlags === featureFlags,
+           (contextDictionary["flags"] as AnyObject?) === featureFlags {
+            return
         }
+        contextDictionary["flags"] = featureFlags
+        publishContextLocked()
+    }
+
+    /// Must be called while synchronized on `contextDictionary`.
+    func publishContextLocked() {
+        // Capture the original object's identity before bridging or re-entering from a callback.
+        lastPublishedFlags = contextDictionary["flags"] as? NSDictionary
         let contextCopy = contextDictionaryCopy()
         notifyObservers { $0.setContext(contextCopy) }
     }

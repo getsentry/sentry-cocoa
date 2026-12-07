@@ -278,6 +278,40 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         XCTAssertEqual(fixture.watchdogTerminationAttributesProcessor.setFingerprintInvocations.count, 2)
     }
 
+    func testInit_whenFlagIsPublishedDuringContextSeed_shouldDeliverFlagAfterSeed() throws {
+        // -- Arrange --
+        let scope = fixture.scope
+        let processor = fixture.watchdogTerminationAttributesProcessor
+        let updateStarted = DispatchSemaphore(value: 0)
+        let updateFinished = expectation(description: "Published the flag")
+        let update = DispatchWorkItem {
+            updateStarted.signal()
+            scope.addFeatureFlag(name: "checkout", result: true)
+            updateFinished.fulfill()
+        }
+        processor.beforeSetContext = { context in
+            guard context?["flags"] == nil else { return }
+            DispatchQueue.global().async(execute: update)
+            XCTAssertEqual(updateStarted.wait(timeout: .now() + 5), .success)
+            // While the initial snapshot is in flight, an unlocked writer can deliver its flag
+            // first. A serialized writer must wait for this callback to return.
+            _ = update.wait(timeout: .now() + 0.25)
+        }
+        defer { processor.beforeSetContext = nil }
+
+        // -- Act --
+        sut = try XCTUnwrap(fixture.getSut())
+        wait(for: [updateFinished], timeout: 5)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        let publishedResults = processor.setContextInvocations.invocations.map { context in
+            let values = context?["flags"]?["values"] as? [[String: Any]]
+            return values?.first?["result"] as? Bool
+        }
+        XCTAssertEqual(publishedResults, [nil, true])
+    }
+
     func testInit_shouldSetCurrentContextOnScopeObserver() throws {
         // -- Arrange --
         fixture.scope.contextDictionary = ["foo": ["key": "value"]]
