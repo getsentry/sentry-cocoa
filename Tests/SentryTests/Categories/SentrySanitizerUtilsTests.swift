@@ -174,6 +174,118 @@ class SentryNSDictionarySanitizeTests: XCTestCase {
         XCTAssertFalse(result.isEmpty)
     }
 
+    func testSentrySanitize_whenValueIsMutableString_shouldUseImmutableCopy() throws {
+        // -- Arrange --
+        let mutableString = NSMutableString(string: "value")
+        let dict = NSDictionary(dictionary: ["key": mutableString])
+
+        // -- Act --
+        let sanitized = try XCTUnwrap(sentry_sanitize_dictionary(dict))
+        mutableString.append(" changed")
+
+        // -- Assert --
+        XCTAssertEqual(sanitized["key"] as? String, "value")
+    }
+
+    func testSentrySanitize_whenValueIsBool_shouldPreserveJSONBoolean() throws {
+        // -- Arrange --
+        let dict: [String: Any] = ["enabled": true, "disabled": false, "count": 1]
+
+        // -- Act --
+        let sanitized = try XCTUnwrap(sentry_sanitize_dictionary(dict))
+        let json = try JSONSerialization.data(withJSONObject: sanitized, options: [.sortedKeys])
+
+        // -- Assert --
+        XCTAssertEqual(
+            String(decoding: json, as: UTF8.self),
+            #"{"count":1,"disabled":false,"enabled":true}"#
+        )
+    }
+
+    func testSentrySanitize_whenValuesAreMutableCollections_shouldSanitizeThem() throws {
+        // -- Arrange --
+        let nestedDictionary = NSMutableDictionary(dictionary: ["__sentry": "hidden", "key": "value"])
+        let nestedArray = NSMutableArray(array: ["first", NSMutableDictionary(dictionary: ["__sentry": "hidden"])])
+        let dict = NSDictionary(dictionary: ["dictionary": nestedDictionary, "array": nestedArray])
+
+        // -- Act --
+        let sanitized = try XCTUnwrap(sentry_sanitize_dictionary(dict))
+        let json = try JSONSerialization.data(withJSONObject: sanitized, options: [.sortedKeys])
+
+        // -- Assert --
+        XCTAssertEqual(
+            String(decoding: json, as: UTF8.self),
+            #"{"array":["first",{}],"dictionary":{"key":"value"}}"#
+        )
+    }
+
+    func testSentrySanitize_whenValueIsNSDate_shouldUseISO8601FormatAsValue() throws {
+        // -- Arrange --
+        let dict = NSDictionary(dictionary: ["key": NSDate(timeIntervalSince1970: 1_234)])
+
+        // -- Act --
+        let sanitized = try XCTUnwrap(sentry_sanitize_dictionary(dict))
+
+        // -- Assert --
+        XCTAssertEqual(sanitized["key"] as? String, "1970-01-01T00:20:34.000Z")
+    }
+
+    func testSentrySanitize_whenValueIsSwiftStruct_shouldUseDebugDescriptionAsValue() throws {
+        // A Swift value without an Objective-C counterpart is boxed when it is stored in an
+        // `NSDictionary`, and the box describes itself with the debug description of the value.
+        // -- Arrange --
+        let value = SanitizerTestCoordinate(latitude: 1, longitude: 2)
+        let dict: [String: Any] = ["key": value]
+
+        // -- Act --
+        let sanitized = try XCTUnwrap(sentry_sanitize_dictionary(dict))
+
+        // -- Assert --
+        let description = try XCTUnwrap(sanitized["key"] as? String)
+        XCTAssertEqual(description, String(reflecting: value))
+        XCTAssertTrue(description.hasSuffix("SanitizerTestCoordinate(latitude: 1, longitude: 2)"), description)
+    }
+
+    func testSentrySanitize_whenValueIsSwiftError_shouldUseDebugDescriptionAsValue() throws {
+        // The Swift runtime can bridge an `Error` to `NSError` when casting to a class. The value
+        // must still end up as the description of the Swift error and not of an `NSError`.
+        // -- Arrange --
+        let value = SanitizerTestError.failed(code: 42)
+        let dict: [String: Any] = ["key": value, "array": [value]]
+
+        // -- Act --
+        let sanitized = try XCTUnwrap(sentry_sanitize_dictionary(dict))
+
+        // -- Assert --
+        let description = try XCTUnwrap(sanitized["key"] as? String)
+        XCTAssertEqual(description, String(reflecting: value))
+        XCTAssertTrue(description.hasSuffix("SanitizerTestError.failed(code: 42)"), description)
+        XCTAssertEqual(sanitized["array"] as? [String], [String(reflecting: value)])
+    }
+
+    func testSentrySanitize_whenValueIsNSError_shouldUseDescriptionAsValue() throws {
+        // -- Arrange --
+        let error = NSError(domain: "io.sentry.test", code: 13)
+        let dict: [String: Any] = ["key": error]
+
+        // -- Act --
+        let sanitized = try XCTUnwrap(sentry_sanitize_dictionary(dict))
+
+        // -- Assert --
+        XCTAssertEqual(sanitized["key"] as? String, String(describing: error))
+    }
+
+    func testSentrySanitize_whenValueIsURL_shouldUseDescriptionAsValue() throws {
+        // -- Arrange --
+        let dict: [String: Any] = ["key": try XCTUnwrap(URL(string: "https://sentry.io/path"))]
+
+        // -- Act --
+        let sanitized = try XCTUnwrap(sentry_sanitize_dictionary(dict))
+
+        // -- Assert --
+        XCTAssertEqual(sanitized["key"] as? String, "https://sentry.io/path")
+    }
+
     func testSentrySanitize_deeplyNestedDictionary_shouldTruncateAtMaxDepth() {
         // Arrange
         var dict: [String: Any] = ["leaf": "value"]
@@ -309,4 +421,13 @@ class SentryNSDictionarySanitizeTests: XCTestCase {
         }
         XCTAssertEqual(depth, 199)
     }
+}
+
+private struct SanitizerTestCoordinate {
+    let latitude: Int
+    let longitude: Int
+}
+
+private enum SanitizerTestError: Error {
+    case failed(code: Int)
 }

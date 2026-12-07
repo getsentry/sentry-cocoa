@@ -11,7 +11,7 @@ import Foundation
     @objc public static let duration: TimeInterval = 5
 
     /// Minimum time reserved for flushing envelopes after recovery wait.
-    @objc public static let minimumFlushDuration: TimeInterval = 1
+    static let minimumFlushDuration: TimeInterval = 1
 
     /// Time allowed for recovery encode before flush starts.
     static var recoveryWaitTimeout: TimeInterval {
@@ -26,13 +26,13 @@ import Foundation
     private let idleGate: SentryReplayRecoveryIdleGate
 
     /// - Parameter idleGate: Recovery gate shared with session replay for this SDK lifecycle.
-    @objc public init(idleGate: SentryReplayRecoveryIdleGate) {
+    init(idleGate: SentryReplayRecoveryIdleGate) {
         self.idleGate = idleGate
         super.init()
     }
 
     /// Waits for optional replay recovery, then flushes with the remaining budget.
-    @objc public func flushAfterReplayRecoveryIdle() {
+    func flushAfterReplayRecoveryIdle() {
         let start = CFAbsoluteTimeGetCurrent()
         _ = idleGate.waitForIdle(timeout: Self.recoveryWaitTimeout)
         let elapsed = CFAbsoluteTimeGetCurrent() - start

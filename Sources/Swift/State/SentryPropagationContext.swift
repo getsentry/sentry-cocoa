@@ -8,17 +8,17 @@ internal import _SentryPrivate
         TraceHeader(trace: traceId, spanId: spanId, sampled: .no)
     }
 
-    @objc public override init() {
+    override init() {
         self.traceId = SentryId()
         self.spanId = SpanId()
     }
 
-    @objc public init(traceId: SentryId, spanId: SpanId) {
+    init(traceId: SentryId, spanId: SpanId) {
         self.traceId = traceId
         self.spanId = spanId
     }
 
-    @objc public func traceContextForEvent() -> [String: String] {
+    func traceContextForEvent() -> [String: String] {
         [
             "span_id": spanId.sentrySpanIdString,
             "trace_id": traceId.sentryIdString
@@ -43,7 +43,7 @@ internal import _SentryPrivate
     /// | 1           | None    | Continue    | New trace   |
     /// | None        | None    | Continue    | Continue    |
     /// | 1           | 2       | New trace   | New trace   |
-    @objc public static func shouldContinueTrace(
+    static func shouldContinueTrace(
         options: Options,
         baggageOrgId: String?
     ) -> Bool {

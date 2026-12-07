@@ -7,11 +7,8 @@ NS_ASSUME_NONNULL_BEGIN
 @class SentryDispatchQueueWrapper;
 @class SentryHubInternal;
 @class SentryMeasurementValue;
-@class SentryTraceHeader;
 @class SentryTracer;
 @class SentryTracerConfiguration;
-
-static NSTimeInterval const SentryTracerDefaultTimeout = 3.0;
 
 static const NSTimeInterval SENTRY_AUTO_TRANSACTION_MAX_DURATION = 500.0;
 

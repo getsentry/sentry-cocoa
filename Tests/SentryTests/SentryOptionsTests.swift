@@ -35,7 +35,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = Options()
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, [.cpuException, .diskWriteException, .hang, .appLaunch])
+        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, [.crash, .cpuException, .diskWriteException, .hang, .appLaunch])
     }
 
     func testInitWithDictionary_whenMetricKitIsAbsent_shouldUseDefault() throws {
