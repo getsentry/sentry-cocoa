@@ -2,7 +2,6 @@
 #import "SentryLogC.h"
 #import "SentrySwift.h"
 #import "SentryTracer.h"
-#import "SentryUser.h"
 
 @implementation SentryBaggage
 

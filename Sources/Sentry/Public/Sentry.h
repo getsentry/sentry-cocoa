@@ -30,7 +30,6 @@ FOUNDATION_EXPORT const unsigned char SentryVersionString[];
 #    import <Sentry/SentrySpanStatus.h>
 #    import <Sentry/SentryStacktrace.h>
 #    import <Sentry/SentryThread.h>
-#    import <Sentry/SentryUser.h>
 #    import <Sentry/SentryWithoutUIKit.h>
 
 // Headers here are to be used by Hybrid SDKs

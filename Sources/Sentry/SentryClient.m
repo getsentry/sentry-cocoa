@@ -29,7 +29,6 @@
 #import "SentrySwift.h"
 #import "SentryTracer.h"
 #import "SentryTransportFactory.h"
-#import "SentryUser.h"
 
 #if SENTRY_HAS_UIKIT
 #    import <UIKit/UIKit.h>

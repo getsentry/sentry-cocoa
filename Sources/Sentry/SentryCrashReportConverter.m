@@ -13,7 +13,6 @@
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import "SentryThread.h"
-#import "SentryUser.h"
 #import <stdint.h>
 
 static NSString *const SentryCrashReportConverterErrorDomain

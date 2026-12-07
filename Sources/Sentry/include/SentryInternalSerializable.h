@@ -9,7 +9,6 @@
 #import "SentryRequest.h"
 #import "SentryStacktrace.h"
 #import "SentryThread.h"
-#import "SentryUser.h"
 #if __has_include(<Sentry/SentryDefines.h>)
 #    import <Sentry/SentryDefines.h>
 #else
@@ -35,9 +34,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryRequest () <SentryInternalSerializable>
-@end
-
-@interface SentryUser () <SentryInternalSerializable>
 @end
 
 @interface SentryStacktrace () <SentryInternalSerializable>

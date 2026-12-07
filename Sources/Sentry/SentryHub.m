@@ -940,8 +940,9 @@ NS_ASSUME_NONNULL_BEGIN
     }
 }
 
-- (void)setUser:(nullable SentryUser *)user
+- (void)setUser:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryUser))untypedUser
 {
+    SentryUser *user = untypedUser;
     SentryScope *scope = self.scope;
     if (scope != nil) {
         [scope setUser:user];
