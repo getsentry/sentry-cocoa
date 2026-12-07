@@ -12,11 +12,11 @@ import UIKit
         displayLink?.timestamp ?? 0
     }
 
-    @objc public var targetTimestamp: CFTimeInterval {
+    public var targetTimestamp: CFTimeInterval {
         displayLink?.targetTimestamp ?? 0
     }
 
-    @objc public func link(withTarget target: Any, selector sel: Selector) {
+    public func link(withTarget target: Any, selector sel: Selector) {
         displayLink = CADisplayLink(target: target, selector: sel)
         displayLink?.add(to: .main, forMode: .common)
     }

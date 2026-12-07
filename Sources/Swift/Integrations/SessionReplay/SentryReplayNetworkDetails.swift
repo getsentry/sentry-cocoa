@@ -20,7 +20,7 @@ enum NetworkBodyWarning: String {
 /// - Important: Request and response parsing happens before publishing the result to internal
 ///   state. The short state updates and snapshots are synchronized for consistent replay data.
 @objc
-@_spi(Private) public class SentryReplayNetworkDetails: NSObject {
+class SentryReplayNetworkDetails: NSObject {
 
     // MARK: - Nested Types (Swift-only)
 
@@ -246,7 +246,7 @@ enum NetworkBodyWarning: String {
 
     /// Key used to store network details in breadcrumb data dictionary.
     /// The __sentry key prefix strips this from event serialization.
-    @objc public static let replayNetworkDetailsKey = "__sentry_networkDetails"
+    static let replayNetworkDetailsKey = "__sentry_networkDetails"
 
     // MARK: - Properties
 
@@ -262,8 +262,7 @@ enum NetworkBodyWarning: String {
     // MARK: - Initialization
 
     /// Creates a new instance with the given HTTP method.
-    @objc
-    public init(method: String?) {
+    init(method: String?) {
         self.method = method
         super.init()
     }
