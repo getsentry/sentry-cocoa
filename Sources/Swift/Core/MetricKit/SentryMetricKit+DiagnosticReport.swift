@@ -6,8 +6,10 @@ extension SentryMetricKit {
     public enum DiagnosticReport: Hashable, CaseIterable, Sendable {
         /// A crash of the app, reported by `MXCrashDiagnostic`.
         ///
-        /// - Warning: The SDK's crash handler already reports crashes. Enabling this report sends
-        ///   the crashes MetricKit reports in addition, so the same crash can show up twice.
+        /// - Note: The SDK's crash handler already reports crashes. A crash diagnostic of a run the
+        ///   crash handler reported isn't sent again, so this report adds the crashes the crash
+        ///   handler missed. While it is enabled, a watchdog termination event is held for up to
+        ///   30 seconds to merge it with the diagnostic of the same run.
         case crash
 
         /// A hang of the main thread, reported by `MXHangDiagnostic`.
