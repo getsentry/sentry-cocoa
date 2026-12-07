@@ -12,7 +12,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 
         // -- Assert --
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "watchdogTerminationsV2"])
+        XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "uiViewControllerInitSwizzling", "watchdogTerminationsV2"])
     #else
         XCTAssertEqual(features, ["swiftAsyncStacktraces", "scopePersistence", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics"])
     #endif
@@ -484,32 +484,39 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     }
 
     func testEnableUIViewControllerInitSwizzling_isEnabled_shouldAddFeature() throws {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let options = Options()
-
-        options.experimental.enableUIViewControllerInitSwizzling = true
+        options.enableUIViewControllerInitSwizzling = true
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
         XCTAssertTrue(features.contains("uiViewControllerInitSwizzling"))
+#else
+        throw XCTSkip("Test not supported on this platform")
+#endif
     }
 
     func testEnableUIViewControllerInitSwizzling_isDisabled_shouldNotAddFeature() throws {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let options = Options()
-
-        options.experimental.enableUIViewControllerInitSwizzling = false
+        options.enableUIViewControllerInitSwizzling = false
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
         XCTAssertFalse(features.contains("uiViewControllerInitSwizzling"))
+#else
+        throw XCTSkip("Test not supported on this platform")
+#endif
     }
 
-    func testEnableUIViewControllerInitSwizzling_whenDefault_shouldNotAddFeature() throws {
+    func testEnableUIViewControllerInitSwizzling_whenDefault_shouldAddFeature() throws {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let options = Options()
 
@@ -517,7 +524,10 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
-        XCTAssertFalse(features.contains("uiViewControllerInitSwizzling"))
+        XCTAssertTrue(features.contains("uiViewControllerInitSwizzling"))
+#else
+        throw XCTSkip("Test not supported on this platform")
+#endif
     }
 
     func testEnableUIUpdateLinkFramesTracking_isEnabled_shouldAddFeature() throws {

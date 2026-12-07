@@ -89,6 +89,13 @@ import Foundation
         }
 #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
+        // -- Feature: UIViewController Tracing --
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        if options.enableUIViewControllerInitSwizzling {
+            features.append("uiViewControllerInitSwizzling")
+        }
+#endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+
         // -- Feature: View Hierarchy --
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         if options.attachViewHierarchy {
@@ -103,9 +110,6 @@ import Foundation
 
         if options.experimental.enableNewURLLoaderSwizzling {
             features.append("newURLLoaderSwizzling")
-        }
-        if options.experimental.enableUIViewControllerInitSwizzling {
-            features.append("uiViewControllerInitSwizzling")
         }
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 #if !targetEnvironment(macCatalyst)

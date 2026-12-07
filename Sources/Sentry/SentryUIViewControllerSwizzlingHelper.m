@@ -62,8 +62,8 @@ static BOOL swizzlingIsActive = FALSE;
  * still inside the outermost initializer frame. That is the same mechanism GH-1361 blamed for the
  * GH-1355 convenience-initializer crash, so this funnel does not eliminate the condition. We tried
  * to reproduce GH-1355 on simulators and on real iOS 15 devices in SauceLabs (#8667) and could not.
- * The option therefore ships opt-in and off by default, so we can validate the approach in the wild
- * — see PR #8687's description.
+ * The option shipped opt-in first (PR #8687) and is on by default since v10. Setting
+ * @c options.enableUIViewControllerInitSwizzling to @c NO restores the eager image scan.
  *
  * Ordering inside the replacement is load-bearing:
  *   1. Call the original initializer FIRST, and never touch @c self before it. The pre-GH-1361
@@ -95,7 +95,8 @@ static BOOL swizzlingIsActive = FALSE;
  * @c -[NSData initWithContentsOfFile:options:error:], another +1 initializer. The retain
  * handshake is covered by @c testInitFunnel_whenViewControllersInstantiated_doesNotOverRetainThem.
  *
- * @warning Experimental and opt-in, disabled by default. See GH-8548.
+ * @note Only installed when @c options.enableUIViewControllerInitSwizzling is enabled, which is the
+ * default. See GH-8548.
  */
 + (void)swizzleUIViewControllerInitsWithDelegate:
     (id<SentryUIViewControllerInitSwizzlingDelegate>)delegate
