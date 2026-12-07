@@ -79,11 +79,11 @@ final class SentryAlwaysForegroundApplicationStateProvider: NSObject, SentryAppl
     }
     
     private let state: SentryMutex<UIApplication.State>
-    @objc public var applicationState: UIApplication.State {
+    var applicationState: UIApplication.State {
         state.withLock { $0 }
     }
 
-    @objc public var isApplicationInForeground: Bool {
+    public var isApplicationInForeground: Bool {
         applicationState != .background
     }
 

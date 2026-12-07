@@ -10,7 +10,7 @@ This document covers the build system and configuration details for the Sentry C
 
 `SentryNativeUtils` contains Objective-C++ utilities only, with no Swift sources or Swift target dependencies. Its C, Objective-C, and C++ headers allow native and Swift consumers to call the utilities without requiring Swift in the library itself.
 
-`SentryNativeUtils` and `SentryProfiling` have shared Xcode build schemes and target settings in `Sources/Configuration/`. SDK builds and package tests build both libraries as dependencies. For standalone builds, use the `--scheme` option of `scripts/sentry-xcodebuild.sh` to select either library.
+`SentryNativeUtils` and `SentryProfiling` have shared Xcode build schemes and target settings in `Sources/Configuration/`. SDK builds and package tests build both libraries as dependencies. For standalone builds, use the `--scheme` option of `scripts/sentry-xcodebuild.sh` to select either library. SwiftPM resolves KSCrash `RecordingCore` for `SentryProfiling`. In Xcode, the final SDK links it through `Recording`, so the static SDK contains only one copy. If linking the standalone Xcode profiling archive, the consumer must also link `RecordingCore`.
 
 Tests run through SwiftPM, not Xcode test targets. `make test-native-utils` and `make test-profiling` select their suites across the platform matrix. A focused run uses the existing selectors, for example `make test-macos ONLY_TESTING=SentryNativeUtilsTests`. SwiftPM builds each test target's library dependencies automatically.
 
@@ -64,6 +64,10 @@ SPM_XCFRAMEWORK_VARIANT=Sentry-Dynamic-WithARM64e make build-xcframework-spm SDK
 The [build script](../scripts/build-xcframework-sentry-spm.sh) automatically sets `SDK_V10=1` and the producer-only `SENTRY_BUILD_XCFRAMEWORK=1`. The manifests omit downloaded binary targets and compile the main SDK as module/product `Sentry` with the KSCrash backend. Wrapper and test targets are excluded from this packaging graph; ordinary source builds remain unchanged. This setting is not required by consumers or defined in distributed public headers.
 
 Output: `XCFrameworkBuildPath/SPM/<variant>.xcframework.zip`. The intermediates for each variant are kept under `build/<variant>` in the output directory. See [input preparation](../scripts/prepare-sentry-framework-inputs.sh) for framework assembly details.
+
+The framework ships one privacy manifest, the SDK's [`PrivacyInfo.xcprivacy`](../Sources/Resources/PrivacyInfo.xcprivacy). SwiftPM also emits a resource bundle for each KSCrash target, holding only that target's manifest; these are not packaged. When updating KSCrash, compare its manifests with the SDK's. They declare `NSPrivacyCollectedDataTypeDeviceID`, which the SDK's manifest has never declared.
+
+[`package-framework-slice.sh`](../scripts/package-framework-slice.sh) writes the framework's `Info.plist`, including `UIDeviceFamily` and, for iOS devices, `UIRequiredDeviceCapabilities`. Each slice also records the Xcode version and build, compiler identifier, target platform, and SDK in the same `DT*` keys as an Xcode-built framework. Use these keys to identify the toolchain that produced the SDK, independently of the Xcode version used to build the host app. `BuildMachineOSBuild` is omitted because it describes the build host rather than the toolchain or target.
 
 The [Release workflow](../.github/workflows/release.yml) runs macOS packaging as an **advisory** job; SPM artifacts are not published. Switching releases requires platform/API parity and mandatory packaging gates.
 

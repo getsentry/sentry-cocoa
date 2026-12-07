@@ -13,7 +13,6 @@
 #import "SentrySwift.h"
 #import "SentryThreadSnapshot.h"
 #import "SentryTime.h"
-#import "SentryTraceHeader.h"
 #import "SentryTracer+Private.h"
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED

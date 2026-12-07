@@ -1,4 +1,7 @@
 module SentryNativeUtils {
+    // Include these at the call site so their macros use that file's build flags.
+    exclude header "SentryCompiler.h"
+    exclude header "SentryCPU.h"
     textual header "SentryNativeUtilsDefines.h"
     umbrella "."
     export *

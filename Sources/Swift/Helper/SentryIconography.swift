@@ -191,25 +191,4 @@ struct SentryIconography {
 
         return path
     }()
-    
-    static let megaphone = {
-        let path = CGMutablePath()
-                
-        path.move(to: CGPoint(x: 1, y: 3))
-        path.addLine(to: CGPoint(x: 7, y: 3))
-        path.addLine(to: CGPoint(x: 10, y: 1))
-        path.addLine(to: CGPoint(x: 12, y: 1))
-        path.addLine(to: CGPoint(x: 12, y: 11))
-        path.addLine(to: CGPoint(x: 10, y: 11))
-        path.addLine(to: CGPoint(x: 7, y: 9))
-        path.addLine(to: CGPoint(x: 1, y: 9))
-        path.closeSubpath()
-        
-        path.addRect(CGRect(x: 2, y: 9, width: 3.5, height: 6))
-        
-        path.move(to: CGPoint(x: 12, y: 6))
-        path.addRelativeArc(center: CGPoint(x: 12, y: 6), radius: 3, startAngle: -(.pi / 2), delta: .pi)
-        
-        return path
-    }()
 }
