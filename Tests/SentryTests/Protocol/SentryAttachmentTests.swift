@@ -99,4 +99,19 @@ class SentryAttachmentTests: XCTestCase {
         XCTAssertEqual(fixture.filename, attachment.filename)
         XCTAssertEqual(fixture.contentType, attachment.contentType)
     }
+
+    func testNameForSentryAttachmentType_whenRawValueIsUnknown_shouldReturnEventAttachment() {
+        // -- Arrange --
+        // Objective-C can pass an integer that is not a defined case. `init(rawValue:)` rejects
+        // that value, so build the same bit pattern the bridge passes through.
+        let unknownType = unsafeBitCast(99, to: SentryAttachmentType.self)
+
+        // -- Act --
+        let unknownName = nameForSentryAttachmentType(unknownType)
+        let eventAttachmentName = nameForSentryAttachmentType(.eventAttachment)
+
+        // -- Assert --
+        XCTAssertEqual(eventAttachmentName, "event.attachment")
+        XCTAssertEqual(unknownName, "event.attachment")
+    }
 }

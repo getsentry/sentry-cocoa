@@ -276,12 +276,30 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         tracer.finish()
 
-        fixture.scope.span = tracer
+        fixture.scope.span = sentrySpan(from: tracer)
 
         sut.urlSessionTaskResume(task)
 
         let spans = Dynamic(tracer).children as [Span]?
         XCTAssertEqual(spans?.count, 0)
+    }
+
+    func testUrlSessionTaskResume_whenTracerFinished_shouldNotChangeNoOpSpanOrigin() {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let task = createDataTask()
+        let tracer = SentryTracer(transactionContext: TransactionContext(name: SentryNetworkTrackerTests.transactionName,
+                                                                         operation: SentryNetworkTrackerTests.transactionOperation),
+                                  hub: nil,
+                                  configuration: SentryTracerConfiguration(block: { $0.waitForChildren = true }))
+        tracer.finish()
+        fixture.scope.span = sentrySpan(from: tracer)
+
+        // -- Act --
+        sut.urlSessionTaskResume(task)
+
+        // -- Assert --
+        XCTAssertEqual(SentryTraceOriginManual, SentryNoOpSpan.shared().origin)
     }
 
     func testCaptureRequestDuration() throws {
@@ -290,7 +308,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         let tracer = SentryTracer(transactionContext: TransactionContext(name: SentryNetworkTrackerTests.transactionName,
                                                                          operation: SentryNetworkTrackerTests.transactionOperation),
                                   hub: nil, configuration: SentryTracerConfiguration(block: { $0.waitForChildren = true }))
-        fixture.scope.span = tracer
+        fixture.scope.span = sentrySpan(from: tracer)
 
         sut.urlSessionTaskResume(task)
         tracer.finish()
@@ -305,7 +323,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertTrue(span.isFinished)
 
         try assertSpanDuration(span: span, expectedDuration: 5)
-        try assertSpanDuration(span: tracer, expectedDuration: 5)
+        try assertSpanDuration(span: sentrySpan(from: tracer), expectedDuration: 5)
     }
 
     func testCaptureCancelledRequest() throws {

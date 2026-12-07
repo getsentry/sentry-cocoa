@@ -4,6 +4,7 @@
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 
+#    include "SentryProfilingBacktrace.hpp"
 #    include "SentryThreadHandle.hpp"
 
 #    include <cstdint>
@@ -12,12 +13,6 @@
 
 namespace sentry {
 namespace profiling {
-    struct ThreadMetadata {
-        thread::TIDType threadID;
-        std::string name;
-        int priority;
-    };
-
     /**
      * Caches thread and queue metadata (name, priority, etc.) for reuse while profiling,
      * since querying that metadata every time can be expensive.

@@ -1,9 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # Disable SC1091 because it won't work with pre-commit
 # shellcheck source=./scripts/ci-utils.sh disable=SC1091
-source "$(cd "$(dirname "$0")" && pwd)/ci-utils.sh"
+source "$SCRIPT_DIR/ci-utils.sh"
 
 # This is a helper script for GitHub Actions Matrix.
 # If we would specify the destinations in the GitHub Actions
@@ -265,7 +266,8 @@ run_build() {
     # Workspace arm64e support also affects SwiftPM dependencies. Simulator
     # compiler runtimes may not have arm64e slices. Override package targets
     # too, without changing device architectures or inherited linker flags.
-    if [[ "$DESTINATION" == *Simulator* ]]; then
+    # Skip package tests: a symbolic ARCHS makes build-for-testing export no coverage targets.
+    if [[ "$DESTINATION" == *Simulator* && ( "$TEST_SCHEME" != SentrySPM || "$RUN_BUILD_FOR_TESTING" != true ) ]]; then
         architecture_args=("ARCHS=\$(ARCHS_STANDARD)")
     fi
 
@@ -312,6 +314,14 @@ if [ $RUN_BUILD == true ]; then
     run_build raw-build-output.log "${BUILD_ARGS[@]}" build
 fi
 
+# Package tests run exported metadata with header coverage filters. Building without
+# -testPlan exports all scheme plans, so Flaky/TestServer runs need no rebuild.
+PACKAGE_TESTS=false
+if [[ "$TEST_SCHEME" == SentrySPM && -n "$DERIVED_DATA_PATH" ]]; then
+    PACKAGE_TESTS=true
+    TEST_PLAN="${TEST_PLAN:-SentrySPM_Base}"
+fi
+
 TEST_PLAN_ARGS=()
 if [ -n "$TEST_PLAN" ]; then
     TEST_PLAN_ARGS+=("-testPlan" "$TEST_PLAN")
@@ -332,15 +342,16 @@ if [ -n "$ONLY_TESTING" ]; then
 fi
 
 if [ $RUN_BUILD_FOR_TESTING == true ]; then
-    # When no test plan is provided, we skip the -testPlan argument so xcodebuild uses the default test plan
     log_info "Running xcodebuild build-for-testing"
 
     BFT_ARGS=(
         -workspace "$WORKSPACE"
         -scheme "$TEST_SCHEME"
-        "${TEST_PLAN_ARGS[@]+${TEST_PLAN_ARGS[@]}}"
         "${ONLY_TESTING_ARGS[@]+${ONLY_TESTING_ARGS[@]}}"
     )
+    if [ "$PACKAGE_TESTS" = false ]; then
+        BFT_ARGS+=("${TEST_PLAN_ARGS[@]+${TEST_PLAN_ARGS[@]}}")
+    fi
     [[ -n "$CONFIGURATION" ]] && BFT_ARGS+=(-configuration "$CONFIGURATION")
     BFT_ARGS+=(-destination "$DESTINATION")
     [[ -n "$DERIVED_DATA_PATH" ]] && BFT_ARGS+=(-derivedDataPath "$DERIVED_DATA_PATH")
@@ -359,7 +370,6 @@ if [ $RUN_BUILD_FOR_TESTING == true ]; then
 fi
 
 if [ $RUN_TEST_WITHOUT_BUILDING == true ]; then
-    # When no test plan is provided, we skip the -testPlan argument so xcodebuild uses the default test plan
     log_info "Running xcodebuild test-without-building"
 
     if [ -d "$RESULT_BUNDLE_PATH" ]; then
@@ -367,17 +377,20 @@ if [ $RUN_TEST_WITHOUT_BUILDING == true ]; then
         rm -rf "$RESULT_BUNDLE_PATH"
     fi
 
-    TWB_ARGS=(
-        -workspace "$WORKSPACE"
-        -scheme "$TEST_SCHEME"
-        "${TEST_PLAN_ARGS[@]+${TEST_PLAN_ARGS[@]}}"
-        "${ONLY_TESTING_ARGS[@]+${ONLY_TESTING_ARGS[@]}}"
-    )
-    [[ -n "$CONFIGURATION" ]] && TWB_ARGS+=(-configuration "$CONFIGURATION")
+    if [ "$PACKAGE_TESTS" = true ]; then
+        # -xctestrun replaces workspace/scheme/testPlan and runs the edited copy.
+        TWB_ARGS=(-xctestrun "$(python3 "$SCRIPT_DIR/prepare-package-coverage-xctestrun.py" \
+            "$DERIVED_DATA_PATH/Build/Products" "$TEST_PLAN" "$PLATFORM" "$WORKSPACE")")
+    else
+        TWB_ARGS=(-workspace "$WORKSPACE" -scheme "$TEST_SCHEME")
+        TWB_ARGS+=("${TEST_PLAN_ARGS[@]+${TEST_PLAN_ARGS[@]}}")
+        [[ -n "$CONFIGURATION" ]] && TWB_ARGS+=(-configuration "$CONFIGURATION")
+        TWB_ARGS+=("${XCCONFIG_ARGS[@]+${XCCONFIG_ARGS[@]}}")
+    fi
+    TWB_ARGS+=("${ONLY_TESTING_ARGS[@]+${ONLY_TESTING_ARGS[@]}}")
     TWB_ARGS+=(-destination "$DESTINATION")
     TWB_ARGS+=(-resultBundlePath "$RESULT_BUNDLE_PATH")
     [[ -n "$DERIVED_DATA_PATH" ]] && TWB_ARGS+=(-derivedDataPath "$DERIVED_DATA_PATH")
-    TWB_ARGS+=("${XCCONFIG_ARGS[@]+${XCCONFIG_ARGS[@]}}")
     TWB_ARGS+=("${XCODEBUILD_ARGS[@]+${XCODEBUILD_ARGS[@]}}")
 
     set -o pipefail && NSUnbufferedIO=YES xcodebuild \

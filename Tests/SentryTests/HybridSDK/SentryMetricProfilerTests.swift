@@ -1,6 +1,7 @@
 @_spi(Private) @testable import Sentry
 @_spi(Private) @testable import SentryTestUtils
 import _SentryPrivate
+import SentryProfiling
 import XCTest
 
 #if os(iOS) || os(macOS)

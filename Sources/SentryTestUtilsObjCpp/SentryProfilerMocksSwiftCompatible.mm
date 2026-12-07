@@ -26,7 +26,7 @@ using namespace std;
     auto backtrace = mockBacktrace(threadID, threadPriority,
         [threadName cStringUsingEncoding:NSUTF8StringEncoding], backtraceAddresses);
     backtrace.absoluteTimestamp = SentryProfilerSDKAdapter.shared.systemTime;
-    [state appendBacktrace:backtrace];
+    sentry_appendSDKProfilerBacktrace(state, backtrace);
 }
 
 @end

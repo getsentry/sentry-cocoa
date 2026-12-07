@@ -24,6 +24,7 @@
 - Persist the active transaction when crashing in `SentryV10` (#8735)
 - Record the SDK version in the XCFramework Swift module interfaces, so apps can check it with `#if canImport(Sentry, _version: ...)` (#9808)
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
+- Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged (#9599)
 
 ### Breaking Changes
 
@@ -67,6 +68,8 @@
 - Remove the `SentryTransactionContext.h` public header. `TransactionContext` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9806)
 - Remove the `SentryScope.h` public header. `Scope` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9807)
 - Remove the `SentryEvent.h` public header. `Event` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9574)
+- Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
+- Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
 
 ### Improvements
 
@@ -104,6 +107,10 @@
 - Preserve the original throw site for rethrown C++ exceptions with `enableUnhandledCPPExceptionsV2`, while keeping the termination stack on the crashed thread.
 - Keep the newest breadcrumbs when applying a scope that holds more breadcrumbs than `maxBreadcrumbs` to an event (#9813)
 - Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9814)
+- Keep no-op span `origin` and `data` populated so reading them through `Span` cannot crash (#9694)
+- The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9891)
+- Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
+- Report an unknown attachment type from Objective-C as an event attachment instead of crashing (#9695)
 
 ## 9.36.0
 

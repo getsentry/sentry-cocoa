@@ -1,7 +1,7 @@
 #if SWIFT_PACKAGE
 @_spi(Private) @testable import Sentry
 #else
-import Sentry
+@_spi(Private) @testable import Sentry
 #endif
 import _SentryPrivate
 import XCTest
@@ -28,12 +28,12 @@ class SentryNoOpSpanTests: XCTestCase {
         XCTAssertTrue(sut === childWithDescription)
     }
 
-    func testData_StaysNil() {
+    func testData_StaysEmpty() {
         let sut = SentryNoOpSpan.shared()
-        XCTAssertNil(sut.data)
+        XCTAssertTrue(sut.data.isEmpty)
         sut.setData(value: "tet", key: "key")
         sut.removeData(key: "any")
-        XCTAssertNil(sut.data)
+        XCTAssertTrue(sut.data.isEmpty)
     }
     
     func testTagsStayEmpty_ReturnsEmptyDict() {
@@ -71,6 +71,54 @@ class SentryNoOpSpanTests: XCTestCase {
         XCTAssertEqual(SentryId.empty, actual.traceId)
         XCTAssertEqual(SpanId.empty, actual.spanId)
         XCTAssertEqual(SentrySampleDecision.undecided, actual.sampled)
+        XCTAssertEqual(SentryTraceOriginManual, actual.origin)
+    }
+
+    func testSpanProtocol_OriginAndDataDoNotTrap() {
+        let span: Span = sentrySpan(from: SentryNoOpSpan.shared())
+
+        XCTAssertEqual(SentryTraceOriginManual, span.origin)
+        XCTAssertTrue(span.data.isEmpty)
+    }
+
+    func testOrigin_whenShared_shouldBeManual() {
+        // -- Act --
+        let sut = SentryNoOpSpan.shared()
+
+        // -- Assert --
+        XCTAssertEqual(SentryTraceOriginManual, sut.origin)
+    }
+
+    func testSetters_whenPropertiesWritten_shouldKeepDefaults() {
+        // -- Arrange --
+        let sut = SentryNoOpSpan.shared()
+
+        // -- Act --
+        sut.traceId = SentryId()
+        sut.spanId = SpanId()
+        sut.parentSpanId = SpanId()
+        sut.sampled = .yes
+        sut.operation = "http.client"
+        sut.origin = SentryTraceOriginAutoHttpNSURLSession
+        sut.spanDescription = "GET https://sentry.io"
+        sut.status = .ok
+        sut.timestamp = Date()
+        sut.startTimestamp = Date()
+        sut.frames = [Frame()]
+
+        // -- Assert --
+        let shared = SentryNoOpSpan.shared()
+        XCTAssertEqual(SentryId.empty, shared.traceId)
+        XCTAssertEqual(SpanId.empty, shared.spanId)
+        XCTAssertNil(shared.parentSpanId)
+        XCTAssertEqual(SentrySampleDecision.undecided, shared.sampled)
+        XCTAssertEqual("", shared.operation)
+        XCTAssertEqual(SentryTraceOriginManual, shared.origin)
+        XCTAssertNil(shared.spanDescription)
+        XCTAssertEqual(SentrySpanStatus.undefined, shared.status)
+        XCTAssertNil(shared.timestamp)
+        XCTAssertNil(shared.startTimestamp)
+        XCTAssertNil(shared.frames)
     }
 
 }

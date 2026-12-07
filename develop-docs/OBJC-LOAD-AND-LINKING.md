@@ -23,28 +23,20 @@ Because `+load` runs before any SDK configuration, there is no way for the user 
 
 ## SDK Distribution Formats
 
-The SDK ships in two primary forms through SPM, each with different implications for `+load` behavior:
+The SDK ships in two primary forms, each with different implications for `+load` behavior:
 
-### Pre-built XCFramework (`Sentry` product)
+### Pre-built XCFramework
 
-Defined in `Package.swift` as a `.binaryTarget` pointing to a release asset:
-
-```swift
-.binaryTarget(
-    name: "Sentry",
-    url: "https://github.com/getsentry/sentry-cocoa/releases/download/X.Y.Z/Sentry.xcframework.zip",
-    checksum: "..."
-)
-```
+Published as a release asset on GitHub Releases and distributed through SPM by [sentry-apple-binaries](https://github.com/getsentry/sentry-apple-binaries). This repository's `Package.swift` does not declare binary targets.
 
 This XCFramework is compiled in **Release mode**, without `DEBUG` or internal UI-test support. The launch-profiling `+load` method calls `SentryLaunchProfiling.startLaunchProfile` without the test-environment guard.
 
-### Source-built SPM (`SentrySPM` product)
+### Source-built SPM (`Sentry` product)
 
-Defined in `Package.swift` as a chain of source targets (`SentryObjCInternal` -> `SentrySwift` -> `_SentryPrivate` -> `SentryHeaders`):
+Defined in `Package.swift` as a chain of source targets (`SentryObjCInternal` -> `Sentry` -> `_SentryPrivate` -> `SentryHeaders`):
 
 ```swift
-products.append(.library(name: "SentrySPM", targets: ["SentryObjCInternal"]))
+products.append(.library(name: "Sentry", targets: ["SentryObjCInternal"]))
 ```
 
 This target is compiled from source by SPM as part of the consumer's build. The build configuration depends on how the consumer invokes `swift build`:
@@ -80,13 +72,13 @@ In Debug builds or builds with internal UI-test support, its `+load` method skip
 
 Ordinary Debug consumers reach `SentryLaunchProfiling.startLaunchProfile` without an internal UI-test marker. The early return requires XCTest's `XCTestConfigurationFilePath` environment variable. A Release build without internal UI-test support calls `SentryLaunchProfiling.startLaunchProfile` without checking the test environment.
 
-| Scenario                                                              | Launch profiling runs? |
-| --------------------------------------------------------------------- | ---------------------- |
-| Pre-built XCFramework (`Sentry` product), any build config            | Yes                    |
-| `SentrySPM`, consumer Debug build without the UI-test marker          | Yes                    |
-| `SentrySPM`, consumer Release build / archive without UI-test support | Yes                    |
-| `SentrySPM`, SDK unit tests                                           | No                     |
-| `SentrySPM`, SDK UI tests (with `--io.sentry.ui-test.test-name` env)  | Yes                    |
+| Scenario                                                                        | Launch profiling runs? |
+| ------------------------------------------------------------------------------- | ---------------------- |
+| Pre-built XCFramework, any build config                                         | Yes                    |
+| Source-built `Sentry`, consumer Debug build without the UI-test marker          | Yes                    |
+| Source-built `Sentry`, consumer Release build / archive without UI-test support | Yes                    |
+| Source-built `Sentry`, SDK unit tests                                           | No                     |
+| Source-built `Sentry`, SDK UI tests (with `--io.sentry.ui-test.test-name` env)  | Yes                    |
 
 ## Verifying +load Behavior
 

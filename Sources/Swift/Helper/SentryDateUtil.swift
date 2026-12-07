@@ -2,18 +2,16 @@
 import Foundation
 
 @objc
-@_spi(Private) public final class SentryDateUtil: NSObject {
+final class SentryDateUtil: NSObject {
 
     private let currentDateProvider: SentryCurrentDateProvider
 
-    @objc(initWithCurrentDateProvider:)
-    public init(currentDateProvider: SentryCurrentDateProvider) {
+    init(currentDateProvider: SentryCurrentDateProvider) {
         self.currentDateProvider = currentDateProvider
         super.init()
     }
 
-    @objc
-    public func isInFuture(_ date: Date?) -> Bool {
+    func isInFuture(_ date: Date?) -> Bool {
         guard let date = date else {
             return false
         }
@@ -22,8 +20,7 @@ import Foundation
         return currentDate.compare(date) == .orderedAscending
     }
 
-    @objc(getMaximumDate:andOther:)
-    public static func getMaximumDate(_ first: Date?, andOther second: Date?) -> Date? {
+    static func getMaximumDate(_ first: Date?, andOther second: Date?) -> Date? {
         guard let first = first else {
             return second
         }
@@ -34,8 +31,7 @@ import Foundation
         return first.compare(second) == .orderedDescending ? first : second
     }
 
-    @objc
-    public static func millisecondsSince1970(_ date: Date) -> Int {
+    static func millisecondsSince1970(_ date: Date) -> Int {
         return Int(date.timeIntervalSince1970 * 1_000)
     }
 }

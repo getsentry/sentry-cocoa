@@ -1,0 +1,162 @@
+#import "SentryProfilerState+Backtrace.h"
+
+#import "SentryFormatter.h"
+#import "SentryProfilerSampleCreation.h"
+#import "SentryProfilingLog.h"
+
+#import <dispatch/dispatch.h>
+#import <execinfo.h>
+#import <mach/mach_types.h>
+#import <mach/port.h>
+#import <mutex>
+#import <pthread.h>
+
+using namespace sentry::profiling;
+
+NSString *
+parseBacktraceSymbolsFunctionName(const char *symbol)
+{
+    static NSRegularExpression *regex = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        regex = [NSRegularExpression
+            regularExpressionWithPattern:@"\\d+\\s+\\S+\\s+0[xX][0-9a-fA-F]+\\s+(.+)\\s+\\+\\s+\\d+"
+                                 options:0
+                                   error:nil];
+    });
+    NSString *_Nullable const symbolNSStr = [NSString stringWithUTF8String:symbol];
+    if (symbolNSStr == nil) {
+        SENTRY_PROFILING_LOG_ERROR(@"Failed to convert backtrace symbol to NSString.");
+        return @"<unknown>";
+    }
+    NSTextCheckingResult *_Nullable match =
+        [regex firstMatchInString:(NSString *_Nonnull)symbolNSStr
+                          options:0
+                            range:NSMakeRange(0, [symbolNSStr length])];
+    if (match == nil) {
+        return symbolNSStr;
+    }
+    return [symbolNSStr substringWithRange:[match rangeAtIndex:1]];
+}
+
+@implementation SentryProfilerState {
+    SentryProfilerMutableState *_mutableState;
+    std::mutex _lock;
+    thread_t _mainThreadID;
+}
+
+- (instancetype)init
+{
+    if (self = [super init]) {
+        _mutableState = [[SentryProfilerMutableState alloc] init];
+        _mainThreadID = 0;
+    }
+    return self;
+}
+
+- (void)mutate:(void (^)(SentryProfilerMutableState *))block
+{
+    NSParameterAssert(block);
+    std::lock_guard<std::mutex> l(_lock);
+    block(_mutableState);
+}
+
+- (void)clear
+{
+    std::lock_guard<std::mutex> l(_lock);
+    _mutableState = [[SentryProfilerMutableState alloc] init];
+}
+
+- (void)cacheMainThreadID
+{
+    std::lock_guard<std::mutex> l(_lock);
+    NSAssert([NSThread isMainThread], @"Must be called on main thread");
+    const auto currentThread = pthread_mach_thread_np(pthread_self());
+    if (MACH_PORT_VALID(currentThread)) {
+        _mainThreadID = currentThread;
+    }
+}
+
+- (void)appendBacktrace:(const Backtrace &)backtrace
+           dateProvider:(NSTimeInterval (*)(void))dateProvider
+            symbolicate:(BOOL)symbolicate
+               debugLog:(SentryProfilingBacktraceDebugLog _Nullable)debugLog
+{
+    [self mutate:^(SentryProfilerMutableState *state) {
+        const auto threadID = sentry_stringForUInt64(backtrace.threadMetadata.threadID);
+
+        NSMutableDictionary<NSString *, id> *metadata = state.threadMetadata[threadID];
+        if (metadata == nil) {
+            metadata = [NSMutableDictionary<NSString *, id> dictionary];
+            state.threadMetadata[threadID] = metadata;
+        }
+        if (metadata[@"name"] == nil) {
+            if (!backtrace.threadMetadata.name.empty()) {
+                metadata[@"name"] =
+                    [NSString stringWithUTF8String:backtrace.threadMetadata.name.c_str()];
+            } else if (self->_mainThreadID != 0
+                && backtrace.threadMetadata.threadID == self->_mainThreadID) {
+                metadata[@"name"] = @"main";
+            }
+        }
+        if (backtrace.threadMetadata.priority != -1 && metadata[@"priority"] == nil) {
+            metadata[@"priority"] = @(backtrace.threadMetadata.priority);
+        }
+        char **symbols = symbolicate
+            ? backtrace_symbols(reinterpret_cast<void *const *>(backtrace.addresses.data()),
+                  static_cast<int>(backtrace.addresses.size()))
+            : nullptr;
+        NSMutableArray<NSString *> *backtraceFunctionNames
+            = debugLog != nullptr ? [NSMutableArray<NSString *> array] : nil;
+
+        const auto stack = [NSMutableArray<NSNumber *> array];
+        for (std::vector<uintptr_t>::size_type backtraceAddressIdx = 0;
+            backtraceAddressIdx < backtrace.addresses.size(); backtraceAddressIdx++) {
+            const auto instructionAddress
+                = sentry_formatHexAddressUInt64(backtrace.addresses[backtraceAddressIdx]);
+            if (symbolicate) {
+                const auto frameIndex = [state
+                    frameIndexForInstructionAddress:instructionAddress
+                                resolveFunctionName:^{
+                                    const auto functionName = parseBacktraceSymbolsFunctionName(
+                                        symbols[backtraceAddressIdx]);
+                                    [backtraceFunctionNames addObject:functionName];
+                                    return functionName;
+                                }];
+                [stack addObject:frameIndex];
+            } else {
+                [stack addObject:[state frameIndexForInstructionAddress:instructionAddress
+                                                    resolveFunctionName:nil]];
+            }
+        }
+        if (symbolicate) {
+            free(symbols);
+        }
+
+        const auto sample = sentry_profilerSampleWithStack(stack, backtrace.absoluteTimestamp,
+            dateProvider(), backtrace.threadMetadata.threadID, state);
+
+        if (debugLog != nullptr && backtraceFunctionNames.count > 0) {
+            debugLog(threadID, sample, backtraceFunctionNames);
+        }
+
+        [state.samples addObject:sample];
+    }];
+}
+
+- (NSDictionary<NSString *, id> *)copyProfilingData
+{
+    std::lock_guard<std::mutex> l(_lock);
+    return [_mutableState copyProfilingData];
+}
+
+- (NSDictionary<NSString *, id> *)copyAndClearProfilingData
+{
+    std::lock_guard<std::mutex> l(_lock);
+    const auto snapshot = [_mutableState copyProfilingData];
+    // !!!: Profile this reset to check whether it exceeds one sample interval (~9 ms).
+    _mutableState = [[SentryProfilerMutableState alloc] init];
+    return snapshot;
+}
+
+@end

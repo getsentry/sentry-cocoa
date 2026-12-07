@@ -1,13 +1,12 @@
 // swiftlint:disable missing_docs
-@objc @_spi(Private)
-public final class SentryMobileProvisionParser: NSObject {
+@objc
+final class SentryMobileProvisionParser: NSObject {
     private var provisionsAllDevices: Bool = false
     private var getTaskAllow: Bool = false
     private var embeddedProfilePath: String?
     
     // If the profile provisions all devices, it indicates Enterprise distribution
-    @objc 
-    public var mobileProvisionProfileProvisionsAllDevices: Bool {
+    var mobileProvisionProfileProvisionsAllDevices: Bool {
         return provisionsAllDevices
     }
     
@@ -16,19 +15,17 @@ public final class SentryMobileProvisionParser: NSObject {
     /// Development profiles set this to `true`; distribution profiles set it to `false`.
     /// See: https://developer.apple.com/library/archive/technotes/tn2415/_index.html
     /// See: https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles
-    @objc
-    public var mobileProvisionProfileAllowsDebugging: Bool {
+    var mobileProvisionProfileAllowsDebugging: Bool {
         return getTaskAllow
     }
     
     // This convenience initializer exists so we can use it from ObjC.
     // Functions with Optional parameters (used for testing) are not available to ObjC
-    @objc
-    convenience override public init() {
+    convenience override init() {
         self.init(nil)
     }
     
-    public init(_ path: String?) {
+    init(_ path: String?) {
         super.init()
         embeddedProfilePath = path ?? Bundle.main.path(forResource: "embedded", ofType: "mobileprovision")
         guard let embeddedProfilePath else {
@@ -38,8 +35,7 @@ public final class SentryMobileProvisionParser: NSObject {
         parseProfileFromPath(embeddedProfilePath)
     }
     
-    @objc
-    public func hasEmbeddedMobileProvisionProfile() -> Bool {
+    func hasEmbeddedMobileProvisionProfile() -> Bool {
         embeddedProfilePath != nil
     }
     

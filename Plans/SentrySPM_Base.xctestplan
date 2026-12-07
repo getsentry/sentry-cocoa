@@ -78,22 +78,6 @@
       }
     },
     {
-      "parallelizable" : false,
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "SentryProfilerTests",
-        "name" : "SentryProfilerTests"
-      }
-    },
-    {
-      "parallelizable" : false,
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "SentryProfilerTestsObjC",
-        "name" : "SentryProfilerTestsObjC"
-      }
-    },
-    {
       "parallelizable": false,
       "skippedTests": [
         "SentryInternalApiTests/testProfilingStartAndCollect()",
@@ -104,8 +88,8 @@
         "SentryDispatchSourceWrapperTests/testDispatchSourceWrapper_Repeats()",
         "SentryFileManagerTests/testCreateDirectoryIfNotExists_successful_shouldNotLogError()",
         "SentryHttpTransportFlushIntegrationTests",
-        "SentryInternalProfilingApiIntegrationTests/testCollect_shouldContainProfileStructure()",
         "SentryHttpTransportTests/testFlush_WhenNoInternet_BlocksAndFinishes()",
+        "SentryInternalProfilingApiIntegrationTests/testCollect_shouldContainProfileStructure()",
         "SentryNetworkDetailSwizzlingTests",
         "SentryNetworkTrackerIntegrationTestServerTests",
         "SentryOnDemandReplayTests/testAddFrameIsThreadSafe()",

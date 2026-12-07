@@ -1,0 +1,60 @@
+name: "Set up clang-format on Linux"
+description: >-
+  Installs clang-format from Homebrew on a Linux runner and adds it to PATH.
+  Ubuntu's clang-format is older than the version we format with, and
+  Homebrew on Linux ships the same formula version as on macOS, which is what
+  developers install with make init.
+inputs:
+  version-file:
+    description: >-
+      File that records the expected clang-format version, relative to the workspace.
+    required: false
+    default: "scripts/.clang-format-version"
+runs:
+  using: "composite"
+  steps:
+    - name: Install clang-format
+      shell: bash
+      env:
+        VERSION_FILE: ${{ inputs.version-file }}
+        HOMEBREW_NO_ENV_HINTS: "1"
+        HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      run: |
+        set -euo pipefail
+
+        if [ "$RUNNER_OS" != "Linux" ]; then
+          echo "::error::setup-clang-format-linux only supports Linux runners."
+          exit 1
+        fi
+
+        brew="/home/linuxbrew/.linuxbrew/bin/brew"
+        if [ ! -x "$brew" ]; then
+          echo "::error::Homebrew not found at $brew."
+          exit 1
+        fi
+        "$brew" install --quiet clang-format
+
+        # The Linux formula is keg-only because it conflicts with llvm, so Homebrew doesn't link
+        # it into its bin directory. Use the formula's own bin directory instead.
+        bin_dir="$("$brew" --prefix clang-format)/bin"
+        if [ ! -x "$bin_dir/clang-format" ]; then
+          echo "::error::clang-format not found at $bin_dir/clang-format."
+          exit 1
+        fi
+
+        # Homebrew prints "Homebrew clang-format version X"; other builds print "clang-format version X".
+        version_output="$("$bin_dir/clang-format" --version)"
+        case "$version_output" in
+          Homebrew\ *) installed_version="$(echo "$version_output" | awk '{print $4}')" ;;
+          *)           installed_version="$(echo "$version_output" | awk '{print $3}')" ;;
+        esac
+
+        # Like the macOS job before, this uses the latest Homebrew formula, so a newer release only
+        # warns until the auto-update-tools workflow bumps the recorded version.
+        expected_version="$(tr -d '[:space:]' < "$VERSION_FILE")"
+        if [ "$installed_version" != "$expected_version" ]; then
+          echo "::warning::Installed clang-format $installed_version, but $VERSION_FILE records $expected_version."
+        fi
+
+        echo "$bin_dir" >> "$GITHUB_PATH"
+        echo "Installed clang-format $installed_version"
