@@ -71,7 +71,6 @@
 - Remove the `SentryEvent.h` public header. `Event` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9574)
 - Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
 - Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
-- V10 releases no longer include the V9 `Sentry-WithoutUIKitOrAppKit` and `Sentry-WithoutUIKitOrAppKit-WithARM64e` XCFrameworks. For a build without UI framework linkage, use the `NoUIFramework` source package trait (#10022).
 
 ### Improvements
 
