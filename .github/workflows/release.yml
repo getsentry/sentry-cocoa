@@ -276,10 +276,11 @@ jobs:
   build-sdk-spm-built:
     name: Build ${{ matrix.artifact }} (SPM-built, advisory)
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
-    needs: files-changed
+    needs: [files-changed, setup-matrix]
     continue-on-error: true
     runs-on: macos-26
-    timeout-minutes: 60
+    # The static producer archives all requested SDKs sequentially.
+    timeout-minutes: ${{ matrix.artifact == 'Sentry' && 180 || 60 }}
     strategy:
       fail-fast: false
       matrix: &spm-sdk-matrix
@@ -296,12 +297,23 @@ jobs:
         with:
           version: "26"
           resolve-simulators: "false"
+      - name: Stamp the static SDK version
+        if: matrix.artifact == 'Sentry'
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          # Pushes and PRs have no version input. Match the Xcode slice job's version stamp.
+          if [[ -z "$VERSION" ]]; then
+            source scripts/ci-utils.sh
+            source scripts/tools.sh
+            VERSION="$(read_xcconfig_value_or_exit --key MARKETING_VERSION --file Sources/Configuration/Versioning.xcconfig)+$GITHUB_SHA"
+          fi
+          ./scripts/bump-version.sh --version "$VERSION"
       - name: Package and validate SDK
         env:
           SPM_XCFRAMEWORK_VARIANT: ${{ matrix.artifact }}
-        # macOS is enough for the advisory consumer tests. Before publishing SwiftPM-built
-        # artifacts, build with SDKS=AllSDKs so each ZIP contains every supported slice.
-        run: make build-xcframework-spm SDKS=macosx FOR_AGENTS=true
+          SDKS: ${{ matrix.artifact == 'Sentry' && needs.setup-matrix.outputs.sdk-list-string || 'macosx' }}
+        run: make build-xcframework-spm FOR_AGENTS=true
       # Only the distributable crosses the job boundary, never headers or build caches.
       # These validation artifacts are intentionally excluded from release-upload patterns.
       - name: Upload SPM framework

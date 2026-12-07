@@ -69,7 +69,7 @@ The framework ships one privacy manifest, the SDK's [`PrivacyInfo.xcprivacy`](..
 
 [`package-framework-slice.sh`](../scripts/package-framework-slice.sh) writes the framework's `Info.plist`, including `UIDeviceFamily` and, for iOS devices, `UIRequiredDeviceCapabilities`. Each slice also records the Xcode version and build, compiler identifier, target platform, and SDK in the same `DT*` keys as an Xcode-built framework. Use these keys to identify the toolchain that produced the SDK, independently of the Xcode version used to build the host app. `BuildMachineOSBuild` is omitted because it describes the build host rather than the toolchain or target.
 
-The [Release workflow](../.github/workflows/release.yml) runs macOS packaging as an **advisory** job; SPM artifacts are not published. Switching releases requires platform/API parity and mandatory packaging gates.
+The [Release workflow](../.github/workflows/release.yml) builds the SwiftPM static `Sentry.xcframework.zip` with the same SDK version and platform list as the Xcode release build. Pull requests use the reduced release matrix; a push to `main` or a release run produces both ZIPs for the full matrix. The SwiftPM ZIP is an **advisory** workflow artifact, not a published release asset. The existing macOS dynamic packaging check is separate from the static comparison.
 
 To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Apps do not need `-ObjC` to retain SDK categories.
 
