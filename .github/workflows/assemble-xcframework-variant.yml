@@ -164,7 +164,7 @@ jobs:
 
       - name: Validate XCFramework structure
         run: |
-          ./scripts/validate-xcframework.sh --xcframework "${{env.XCFRAMEWORK_NAME}}.xcframework"
+          ./scripts/validate-xcframework.sh --xcframework "$XCFRAMEWORK_NAME.xcframework" --expected-version "$VERSION"
           if [[ "$CONFIGURATION_SUFFIX" == "WithoutUIKit" ]]; then
             ./scripts/validate-xcframework-no-ui-linkage.sh --xcframework "${{env.XCFRAMEWORK_NAME}}.xcframework"
           fi

@@ -175,6 +175,18 @@ xcrun --sdk macosx clang -arch "$arch" -F "$work/framework/Fixture/macosx" "$wor
     -framework Fixture -framework Foundation -o "$work/consumer"
 "$work/consumer"
 
+# A validator running in a fresh checkout must check the release input, not the checkout's version.
+xcframework="$work/Fixture.xcframework"
+xcodebuild -create-xcframework -framework "$framework" -output "$xcframework"
+module="$xcframework/macos-$arch/Fixture.framework/Modules/Fixture.swiftmodule"
+mkdir -p "$module"
+printf '// swift-module-flags: -module-name Fixture -user-module-version 1.2.3\n' > "$module/$arch-apple-macos.swiftinterface"
+"$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected-version '1.2.3-rc.1+abc123'
+if "$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected-version '1.2.4'; then
+    log_error 'Validation accepted the wrong release version'
+    exit 1
+fi
+
 # Static Swift consumers need a documentation sidecar for each public interface, not for SPI.
 archive="$work/Sentry.xcarchive"
 module="$archive/Products/Swift/Sentry.swiftmodule"

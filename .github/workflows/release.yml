@@ -198,13 +198,15 @@ jobs:
           find XCFrameworkBuildPath -name "*.xcframework.zip" -print0 | xargs -t0I @ unzip @ -d XCFrameworkBuildPath
       - name: Validate all XCFrameworks
         shell: bash
+        env:
+          RELEASE_VERSION: ${{ github.event.inputs.version }}
         run: |
           set -euo pipefail
 
           found=0
           while IFS= read -r -d '' xcframework; do
             found=1
-            ./scripts/validate-xcframework.sh --xcframework "$xcframework"
+            ./scripts/validate-xcframework.sh --xcframework "$xcframework" --expected-version "$RELEASE_VERSION"
             if [[ "$(basename "$xcframework")" == "SentryObjC-Static.xcframework" ]]; then
               ./scripts/validate-xcframework-sentryobjc-static.sh --xcframework "$xcframework"
             fi
@@ -370,9 +372,11 @@ jobs:
       - name: Validate downloaded framework
         env:
           FRAMEWORK: ${{ matrix.artifact }}
+          # The advisory dynamic producer builds the checkout version even on manual releases.
+          RELEASE_VERSION: ${{ matrix.artifact == 'Sentry' && github.event.inputs.version || '' }}
         run: |
           ditto -x -k "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework.zip" "$RUNNER_TEMP/spm-sdk"
-          ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework"
+          ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework" --expected-version "$RELEASE_VERSION"
 
       # === Build and validation ===
       - name: Run Objective-C static consumer through the Sentry-Static package product
