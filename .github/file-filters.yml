@@ -317,7 +317,7 @@ run_release_for_prs: &run_release_for_prs
 
   # Test Apps
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
-  - "TestApps/macOS-SPM-CommandLine/**"
+  - "TestApps/SPM-Swift-Static/**"
   - "TestApps/SPM-ObjC-Static/**"
   - "TestApps/visionOS-SPM/**"
 

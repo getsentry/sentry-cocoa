@@ -32,7 +32,7 @@ IFS=',' read -r -a sdks <<< "$SDKS"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 repo="$SCRIPT_DIR/.."
-scheme=macOS-SPM-CommandLine
+scheme=SPM-Swift-Static
 consumer="$work/TestApps/$scheme"
 package="$work/distribution/apple-binaries"
 mkdir -p "$consumer" "$package"
