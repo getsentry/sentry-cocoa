@@ -5,6 +5,7 @@
 ### Features
 
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged (#9853)
+- Recognize watchdog terminations by the termination category MetricKit reports on iOS 27 and macOS 27, in addition to the `0x8badf00d` termination reason, and add the termination reason to the mechanism data of MetricKit crash events (#10023)
 
 ## 9.36.1
 
