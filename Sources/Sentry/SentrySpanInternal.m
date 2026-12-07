@@ -6,7 +6,6 @@
 #import "SentryInternalSerializable.h"
 #import "SentryLogC.h"
 #import "SentryNoOpSpan.h"
-#import "SentrySampleDecision+Private.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySpanId.h"
 #import "SentrySpanInternal+Private.h"
@@ -396,7 +395,7 @@ NS_ASSUME_NONNULL_BEGIN
     // Since we guard for 'undecided', we'll
     // either send it if it's 'true' or 'false'.
     if (self.sampled != kSentrySampleDecisionUndecided) {
-        [mutableDictionary setValue:valueForSentrySampleDecision(self.sampled) forKey:@"sampled"];
+        [mutableDictionary setValue:@(self.sampled == kSentrySampleDecisionYes) forKey:@"sampled"];
     }
 
     if (self.spanDescription != nil) {

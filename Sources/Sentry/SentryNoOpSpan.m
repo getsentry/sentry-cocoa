@@ -53,12 +53,12 @@ NS_ASSUME_NONNULL_BEGIN
 {
 }
 
-- (SentrySampleDecision)sampled
+- (NSInteger)sampled
 {
     return kSentrySampleDecisionUndecided;
 }
 
-- (void)setSampled:(SentrySampleDecision)sampled
+- (void)setSampled:(NSInteger)sampled
 {
 }
 
