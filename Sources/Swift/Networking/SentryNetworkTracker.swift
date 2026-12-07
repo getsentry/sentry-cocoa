@@ -254,6 +254,27 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
             if let fragment = safeUrl.fragment {
                 networkSpan?.setData(value: fragment, key: "http.fragment")
             }
+
+            // Safe: reading the whole dictionary, not a case-sensitive single-header lookup.
+            // swiftlint:disable avoid_all_header_fields
+            if let headers = currentRequest.allHTTPHeaderFields {
+                // swiftlint:enable avoid_all_header_fields
+                let sanitized = HTTPHeaderSanitizer.sanitizeRequestHeaders(
+                    headers,
+                    options: options.dataCollection
+                )
+
+                let aggregatedHeaders = sanitized.headers.reduce(into: [String: [String]]()) { result, entry in
+                    result[entry.key.lowercased(), default: []].append(entry.value)
+                }
+
+                for (name, values) in aggregatedHeaders {
+                    networkSpan?.setData(
+                        value: values,
+                        key: "http.request.header.\(name)"
+                    )
+                }
+            }
         }
 
         // We only create a span if there is a transaction in the scope,
@@ -375,7 +396,11 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         let responseStatusCode = urlResponseStatusCode(sessionTask.response)
         let completion = URLSessionTaskNetworkTrackerState.SpanCompletion(
             status: status(for: sessionTask, state: newState, error: error),
-            responseStatusCode: responseStatusCode == -1 ? nil : responseStatusCode
+            responseStatusCode: responseStatusCode == -1 ? nil : responseStatusCode,
+            responseHeaders: sanitizedResponseHeaders(
+                from: sessionTask.response,
+                options: options
+            )
         )
 
         // We'll just go through once
@@ -675,8 +700,42 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         if let responseStatusCode = completion.responseStatusCode {
             span.setData(value: responseStatusCode, key: "http.response.status_code")
         }
+        for (headerName, headerValues) in completion.responseHeaders {
+            span.setData(
+                value: headerValues,
+                key: "http.response.header.\(headerName)"
+            )
+        }
         span.finish(status: completion.status)
         SentrySDKLog.debug("SentryNetworkTracker finished HTTP span for sessionTask")
+    }
+
+    private func sanitizedResponseHeaders(
+        from response: URLResponse?,
+        options: Options
+    ) -> [String: [String]] {
+        guard let httpResponse = response as? HTTPURLResponse else {
+            return [:]
+        }
+
+        // swiftlint:disable avoid_all_header_fields
+        let headers = httpResponse.allHeaderFields.reduce(into: [String: String]()) { result, entry in
+            guard let key = entry.key as? String,
+                  let value = entry.value as? String else {
+                return
+            }
+            result[key] = value
+        }
+        // swiftlint:enable avoid_all_header_fields
+
+        let sanitized = HTTPHeaderSanitizer.sanitizeResponseHeaders(
+            headers,
+            options: options.dataCollection
+        )
+
+        return sanitized.headers.reduce(into: [String: [String]]()) { result, entry in
+            result[entry.key.lowercased(), default: []].append(entry.value)
+        }
     }
 
     private func urlResponseStatusCode(_ response: URLResponse?) -> Int {

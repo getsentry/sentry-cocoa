@@ -2,6 +2,7 @@ final class URLSessionTaskNetworkTrackerState {
     struct SpanCompletion {
         let status: SentrySpanStatus
         let responseStatusCode: Int?
+        let responseHeaders: [String: [String]]
     }
 
     enum SpanState {

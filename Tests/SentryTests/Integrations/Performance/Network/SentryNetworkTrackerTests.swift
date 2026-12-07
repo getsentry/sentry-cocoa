@@ -495,6 +495,210 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(span.spanDescription, "GET https://www.domain.com/api")
     }
 
+    func testSpan_whenRequestHasHeaders_shouldStoreSanitizedHeadersAndExcludeCookies() throws {
+        // -- Arrange --
+        fixture.options.dataCollection.httpHeaders.request = .denyList()
+        fixture.options.dataCollection.cookies = .denyList()
+        var request = URLRequest(url: SentryNetworkTrackerTests.fullUrl)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("secret-token", forHTTPHeaderField: "Authorization")
+        request.setValue("session=abc123", forHTTPHeaderField: "Cookie")
+        let task = URLSessionDataTaskMock(request: request)
+
+        // -- Act --
+        let span = try XCTUnwrap(spanForTask(task: task))
+
+        // -- Assert --
+        XCTAssertEqual(span.data["http.request.header.content-type"] as? [String], ["application/json"])
+        XCTAssertEqual(span.data["http.request.header.authorization"] as? [String], ["[Filtered]"])
+        XCTAssertNil(span.data["http.request.header.cookie"])
+    }
+
+    func testSpan_whenRequestHeadersAreOff_shouldNotStoreRequestHeaders() throws {
+        // -- Arrange --
+        fixture.options.dataCollection.httpHeaders.request = .off
+        var request = URLRequest(url: SentryNetworkTrackerTests.fullUrl)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let task = URLSessionDataTaskMock(request: request)
+
+        // -- Act --
+        let span = try XCTUnwrap(spanForTask(task: task))
+
+        // -- Assert --
+        XCTAssertNil(span.data["http.request.header.content-type"])
+    }
+
+    func testSpan_whenResponseHasHeaders_shouldStoreSanitizedHeadersAndExcludeCookies() throws {
+        // -- Arrange --
+        fixture.options.dataCollection.httpHeaders.response = .denyList()
+        fixture.options.dataCollection.cookies = .denyList()
+        let task = createDataTask()
+        let sut = fixture.getSut()
+        let transaction = startTransaction()
+        sut.urlSessionTaskResume(task)
+        let span = try XCTUnwrap((Dynamic(transaction).children as [Span]?)?.first)
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: SentryNetworkTrackerTests.fullUrl,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: [
+                "Content-Type": "application/json",
+                "X-Api-Key": "secret-key",
+                "Set-Cookie": "session=abc123; HttpOnly"
+            ]
+        ))
+        task.setResponse(response)
+
+        // -- Act --
+        sut.urlSessionTask(task, setState: .completed)
+
+        // -- Assert --
+        XCTAssertEqual(span.data["http.response.header.content-type"] as? [String], ["application/json"])
+        XCTAssertEqual(span.data["http.response.header.x-api-key"] as? [String], ["[Filtered]"])
+        XCTAssertNil(span.data["http.response.header.set-cookie"])
+    }
+
+    func testSpan_whenResponseHeadersAreOff_shouldNotStoreResponseHeaders() throws {
+        // -- Arrange --
+        fixture.options.dataCollection.httpHeaders.response = .off
+        let task = createDataTask()
+        let sut = fixture.getSut()
+        let transaction = startTransaction()
+        sut.urlSessionTaskResume(task)
+        let span = try XCTUnwrap((Dynamic(transaction).children as [Span]?)?.first)
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: SentryNetworkTrackerTests.fullUrl,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: ["Content-Type": "application/json"]
+        ))
+        task.setResponse(response)
+
+        // -- Act --
+        sut.urlSessionTask(task, setState: .completed)
+
+        // -- Assert --
+        XCTAssertNil(span.data["http.response.header.content-type"])
+    }
+
+    func testSpan_whenRequestAndResponseHeaderSettingsDiffer_shouldApplyIndependently() throws {
+        // -- Arrange --
+        fixture.options.dataCollection.httpHeaders.request = .off
+        fixture.options.dataCollection.httpHeaders.response = .allowList(terms: ["content-type"])
+        var request = URLRequest(url: SentryNetworkTrackerTests.fullUrl)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let task = URLSessionDataTaskMock(request: request)
+        let sut = fixture.getSut()
+        let transaction = startTransaction()
+        sut.urlSessionTaskResume(task)
+        let span = try XCTUnwrap((Dynamic(transaction).children as [Span]?)?.first)
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: SentryNetworkTrackerTests.fullUrl,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: [
+                "Content-Type": "application/json",
+                "X-Custom-Header": "custom-value"
+            ]
+        ))
+        task.setResponse(response)
+
+        // -- Act --
+        sut.urlSessionTask(task, setState: .completed)
+
+        // -- Assert --
+        XCTAssertNil(span.data["http.request.header.content-type"])
+        XCTAssertEqual(span.data["http.response.header.content-type"] as? [String], ["application/json"])
+        XCTAssertEqual(span.data["http.response.header.x-custom-header"] as? [String], ["[Filtered]"])
+    }
+
+    func testSpan_whenCompletedWhileCreating_shouldPreserveResponseHeadersFromCompletionPending() throws {
+        // -- Arrange --
+        fixture.options.dataCollection.httpHeaders.response = .denyList()
+        let task = createDataTask()
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: SentryNetworkTrackerTests.fullUrl,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: ["Content-Type": "application/json"]
+        ))
+        task.setResponse(response)
+
+        let sut = fixture.getSut()
+        let transaction = startTransaction()
+        var createdChildSpan: Span?
+        let raceSpan = NetworkTrackerTestSpan()
+        raceSpan.onStartChild = { operation, description in
+            sut.urlSessionTask(task, setState: .completed)
+            let child = transaction.startChild(operation: operation, description: description)
+            createdChildSpan = child
+            return child
+        }
+        fixture.scope.span = raceSpan
+
+        // -- Act --
+        sut.urlSessionTaskResume(task)
+
+        // -- Assert --
+        let span = try XCTUnwrap(createdChildSpan)
+        XCTAssertTrue(span.isFinished)
+        XCTAssertEqual(span.data["http.response.status_code"] as? Int, 200)
+        XCTAssertEqual(span.data["http.response.header.content-type"] as? [String], ["application/json"])
+    }
+
+    func testSpan_whenResponseIsNotHTTPURLResponse_shouldNotSetResponseHeaderAttributes() throws {
+        // -- Arrange --
+        fixture.options.dataCollection.httpHeaders.response = .denyList()
+        let task = createDataTask()
+        let sut = fixture.getSut()
+        let transaction = startTransaction()
+        sut.urlSessionTaskResume(task)
+        let span = try XCTUnwrap((Dynamic(transaction).children as [Span]?)?.first)
+        task.setResponse(URLResponse(
+            url: SentryNetworkTrackerTests.fullUrl,
+            mimeType: "application/json",
+            expectedContentLength: 10,
+            textEncodingName: nil
+        ))
+
+        // -- Act --
+        sut.urlSessionTask(task, setState: .completed)
+
+        // -- Assert --
+        XCTAssertTrue(span.isFinished)
+        XCTAssertFalse(span.data.keys.contains { $0.hasPrefix("http.response.header.") })
+    }
+
+    func testSpan_whenCookieAndSetCookieHeadersAreMalformed_shouldNotLeakRawValues() throws {
+        // -- Arrange --
+        fixture.options.dataCollection.httpHeaders.request = .denyList()
+        fixture.options.dataCollection.httpHeaders.response = .denyList()
+        fixture.options.dataCollection.cookies = .denyList()
+        var request = URLRequest(url: SentryNetworkTrackerTests.fullUrl)
+        request.setValue("malformed-cookie-secret", forHTTPHeaderField: "Cookie")
+        let task = URLSessionDataTaskMock(request: request)
+        let sut = fixture.getSut()
+        let transaction = startTransaction()
+        sut.urlSessionTaskResume(task)
+        let span = try XCTUnwrap((Dynamic(transaction).children as [Span]?)?.first)
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: SentryNetworkTrackerTests.fullUrl,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: ["Set-Cookie": "malformed-set-cookie-secret; HttpOnly"]
+        ))
+        task.setResponse(response)
+
+        // -- Act --
+        sut.urlSessionTask(task, setState: .completed)
+
+        // -- Assert --
+        let requestCookie = span.data["http.request.header.cookie"] as? [String]
+        XCTAssertTrue(requestCookie == nil || requestCookie == ["[Filtered]"])
+        let responseSetCookie = span.data["http.response.header.set-cookie"] as? [String]
+        XCTAssertTrue(responseSetCookie == nil || responseSetCookie == ["[Filtered]"])
+    }
+
     func testSpanData_VolatileCurrentRequest_UsesSnapshot() throws {
         var request = URLRequest(url: SentryNetworkTrackerTests.fullUrl)
         request.httpMethod = "GET"
@@ -2908,9 +3112,14 @@ private final class NetworkTrackerTestSpan: NSObject, Span {
     var tags: [String: String] { [:] }
     var isFinished: Bool { false }
     var traceContext: TraceContext?
+    var onStartChild: ((String, String?) -> Span)?
 
-    func startChild(operation: String) -> Span { self }
-    func startChild(operation: String, description: String?) -> Span { self }
+    func startChild(operation: String) -> Span {
+        onStartChild?(operation, nil) ?? self
+    }
+    func startChild(operation: String, description: String?) -> Span {
+        onStartChild?(operation, description) ?? self
+    }
     func setData(value: Any?, key: String) {}
     func removeData(key: String) {}
     func setTag(value: String, key: String) {}
