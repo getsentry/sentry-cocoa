@@ -373,6 +373,11 @@ run_lint_dprint_for_prs: &run_lint_dprint_for_prs
   # Formatting
   - "dprint.json"
 
+run_validate_renovate_for_prs:
+  - "renovate.json"
+  - ".github/workflows/validate-renovate.yml"
+  - ".github/file-filters.yml"
+
 run_lint_changelog_for_prs: &run_lint_changelog_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
   - "CHANGELOG*.md"
