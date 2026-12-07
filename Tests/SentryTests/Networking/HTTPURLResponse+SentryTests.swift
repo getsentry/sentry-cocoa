@@ -44,18 +44,4 @@ class HTTPURLResponseSentryTests: XCTestCase {
         // -- Assert --
         XCTAssertNil(value)
     }
-
-    // MARK: - SentryHTTPHeaderReader (Objective-C bridge)
-
-    func testHTTPHeaderReader_forwardsToCaseInsensitiveLookup() throws {
-        // -- Arrange --
-        let response = try TestResponseFactory.createRateLimitResponse(
-            headerValue: "60:replay:organization:replay_usage_exceeded")
-
-        // -- Act --
-        let value = HTTPHeaderReader.value(forHTTPHeaderFieldCaseInsensitive: "X-Sentry-Rate-Limits", in: response)
-
-        // -- Assert --
-        XCTAssertEqual(value, "60:replay:organization:replay_usage_exceeded")
-    }
 }

@@ -6,12 +6,12 @@ import Foundation
 
     @objc public let attachmentType: SentryAttachmentType
 
-    @objc public init(type: String, length: UInt, filename: String?, contentType: String?, attachmentType: SentryAttachmentType) {
+    init(type: String, length: UInt, filename: String?, contentType: String?, attachmentType: SentryAttachmentType) {
         self.attachmentType = attachmentType
         super.init(type: type, length: length, filename: filename, contentType: contentType)
     }
 
-    @objc public override init(type: String, length: UInt) {
+    override init(type: String, length: UInt) {
         self.attachmentType = .eventAttachment
         super.init(type: type, length: length)
     }

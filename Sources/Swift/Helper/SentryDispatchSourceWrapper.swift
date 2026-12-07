@@ -30,10 +30,6 @@ internal import _SentryPrivate
     }
 
     #if DEBUG // Test support.
-    public var dispatchSource: DispatchSourceTimer {
-        return source
-    }
-
     public var queue: SentryDispatchQueueWrapper {
         return queueWrapper
     }

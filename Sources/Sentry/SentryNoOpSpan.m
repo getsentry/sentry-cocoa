@@ -3,7 +3,6 @@
 #import "SentrySpanId.h"
 #import "SentrySpanInternal+Private.h"
 #import "SentrySwift.h"
-#import "SentryTraceHeader.h"
 #import "SentryTraceOrigin.h"
 
 NS_ASSUME_NONNULL_BEGIN
