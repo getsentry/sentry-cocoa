@@ -65,6 +65,10 @@ The [build script](../scripts/build-xcframework-sentry-spm.sh) automatically set
 
 Output: `XCFrameworkBuildPath/SPM/<variant>.xcframework.zip`. The intermediates for each variant are kept under `build/<variant>` in the output directory. See [input preparation](../scripts/prepare-sentry-framework-inputs.sh) for framework assembly details.
 
+The framework ships one privacy manifest, the SDK's [`PrivacyInfo.xcprivacy`](../Sources/Resources/PrivacyInfo.xcprivacy). SwiftPM also emits a resource bundle for each KSCrash target, holding only that target's manifest; these are not packaged. When updating KSCrash, compare its manifests with the SDK's. They declare `NSPrivacyCollectedDataTypeDeviceID`, which the SDK's manifest has never declared.
+
+[`package-framework-slice.sh`](../scripts/package-framework-slice.sh) writes the framework's `Info.plist`, including `UIDeviceFamily` and, for iOS devices, `UIRequiredDeviceCapabilities`. Each slice also records the Xcode version and build, compiler identifier, target platform, and SDK in the same `DT*` keys as an Xcode-built framework. Use these keys to identify the toolchain that produced the SDK, independently of the Xcode version used to build the host app. `BuildMachineOSBuild` is omitted because it describes the build host rather than the toolchain or target.
+
 The [Release workflow](../.github/workflows/release.yml) runs macOS packaging as an **advisory** job; SPM artifacts are not published. Switching releases requires platform/API parity and mandatory packaging gates.
 
 To build the static XCFramework, set `SPM_XCFRAMEWORK_VARIANT=Sentry`. Apps do not need `-ObjC` to retain SDK categories.
