@@ -47,6 +47,7 @@
 - [43. Compile SDK test support under `DEBUG`](#43-compile-sdk-test-support-under-debug)
 - [44. v9.x Branch](#44-v9x-branch)
 - [45. Use KSCrash RecordingCore for profiler memory checks](#45-use-kscrash-recordingcore-for-profiler-memory-checks)
+- [46. Do not namespace the KSCrash dependency](#46-do-not-namespace-the-kscrash-dependency)
 
 ---
 
@@ -1127,3 +1128,12 @@ Contributors: @philprime
 Related links:
 
 - [Native library boundaries](ARCHITECTURE.md#native-library-boundaries)
+
+## 46. Do not namespace the KSCrash dependency
+
+Date: December 7, 2026
+Contributors: @NinjaLikesCheez, @philprime, @supervacuus, @christophaigner
+
+We have decided not to pursue shipping a namespaced copy of KSCrash for now. Running two copies of KSCrash in the same process is an unsupported configuration; namespacing can avoid symbol collisions but does not isolate process-wide crash handlers. Given the low demand, we won't take on the cost of maintaining and testing a namespaced KSCrash package.
+
+This decision may be revisited if demand increases.
