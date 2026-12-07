@@ -165,3 +165,32 @@ EOF
 xcrun --sdk macosx clang -arch "$arch" -F "$work/framework/Fixture/macosx" "$work/consumer.m" \
     -framework Fixture -framework Foundation -o "$work/consumer"
 "$work/consumer"
+
+# Static Swift consumers need a documentation sidecar for each public interface, not for SPI.
+archive="$work/Sentry.xcarchive"
+module="$archive/Products/Swift/Sentry.swiftmodule"
+mkdir -p "$module"
+touch "$archive/Products/Swift/Sentry-Swift.h"
+for triple in arm64-apple-macos x86_64-apple-macos; do
+    printf '// swift-module-flags: -module-name Sentry\n' > "$module/$triple.swiftinterface"
+    cp "$module/$triple.swiftinterface" "$module/$triple.private.swiftinterface"
+    printf 'Documentation for %s\n' "$triple" > "$module/$triple.swiftdoc"
+done
+prepare_sentry() {
+    "$SCRIPT_DIR/prepare-sentry-framework-inputs.sh" --product-type "$1" \
+        --swift-archive "$archive" --output-dir "$work/prepared-$1"
+}
+prepare_sentry static
+for doc in "$module"/*.swiftdoc; do
+    cmp "$doc" "$work/prepared-static/Modules/Sentry.swiftmodule/${doc##*/}"
+done
+rm "$module/arm64-apple-macos.swiftdoc"
+if prepare_sentry static; then
+    log_error 'Static preparation accepted a public interface without its documentation'
+    exit 1
+fi
+prepare_sentry dynamic
+if [[ -e "$work/prepared-dynamic/Modules/Sentry.swiftmodule/x86_64-apple-macos.swiftdoc" ]]; then
+    log_error 'Static documentation packaging changed the dynamic framework'
+    exit 1
+fi
