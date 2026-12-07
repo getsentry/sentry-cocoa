@@ -25,7 +25,6 @@ import Cocoa
     // Store notification observer tokens for cleanup
     private var notificationObservers: [NSObjectProtocol] = []
     
-    @objc(initReportAccessibilityIdentifier:)
     init(reportAccessibilityIdentifier: Bool) {
         self.reportAccessibilityIdentifier = reportAccessibilityIdentifier
         super.init()
@@ -44,7 +43,6 @@ import Cocoa
     }
     
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-    @objc
     func startSwizzle() {
         swizzleSendAction()
         swizzleViewDidAppear()
@@ -304,7 +302,6 @@ import Cocoa
 }
 
 extension SentryBreadcrumbTracker: SentryReachabilityObserver {
-    @objc
     public func connectivityChanged(_ connected: Bool, typeDescription: String) {
         let crumb = Breadcrumb(level: .info, category: "device.connectivity")
         crumb.type = "connectivity"

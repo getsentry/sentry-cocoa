@@ -12,9 +12,9 @@ import Foundation
 @_spi(Private) @objc public
 final class SentryWatchdogTerminationTracker: NSObject {
     
-    @objc public static let ExceptionType: String = "WatchdogTermination"
-    @objc public static let ExceptionValue: String = "The OS watchdog terminated your app, possibly because it overused RAM."
-    @objc public static let MechanismType: String = "watchdog_termination"
+    static let ExceptionType: String = "WatchdogTermination"
+    static let ExceptionValue: String = "The OS watchdog terminated your app, possibly because it overused RAM."
+    static let MechanismType: String = "watchdog_termination"
 
     private let options: Options
     private let watchdogTerminationLogic: SentryWatchdogTerminationLogic

@@ -1,14 +1,16 @@
 #pragma once
 
-#include "SentryCPU.h"
+#ifdef __cplusplus
 
-#include <cstdint>
+#    include "SentryCPU.h"
+
+#    include <cstdint>
 
 // These architectures have a downward-growing stack, in order to support other
 // architectures, support for upward growing stacks may need to be added.
-#if !(CPU(X86) || CPU(X86_64) || CPU(ARM) || CPU(ARM64))
-#    error Unsupported architecture!
-#endif
+#    if !(CPU(X86) || CPU(X86_64) || CPU(ARM) || CPU(ARM64))
+#        error Unsupported architecture!
+#    endif
 
 namespace sentry {
 namespace profiling {
@@ -29,7 +31,7 @@ namespace profiling {
         static inline bool
         isAligned(std::uintptr_t framePtr) noexcept
         {
-#if CPU(X86_64) || CPU(X86) || CPU(ARM64)
+#    if CPU(X86_64) || CPU(X86) || CPU(ARM64)
             // x86_64 requires the stack pointer to be aligned to 16 bytes for
             // function calls, even though the minimum alignment is 8 bytes. We
             // enforce the stricter 16 byte alignment here.
@@ -44,11 +46,11 @@ namespace profiling {
             // ARM64 is the same -- 8 byte minimum, 16 bytes for function calls:
             // https://community.arm.com/developer/ip-products/processors/b/processors-ip-blog/posts/using-the-stack-in-aarch64-implementing-push-and-pop
             return (framePtr & 0xf) == 0;
-#elif CPU(ARM)
+#    elif CPU(ARM)
             // ARM requires 8 byte alignment for external interfaces (function calls)
             // http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.faqs/ka4127.html
             return (framePtr & 0xf) == 8;
-#endif
+#    endif
         }
 
         /**
@@ -68,3 +70,5 @@ namespace profiling {
 
 } // namespace profiling
 } // namespace sentry
+
+#endif // __cplusplus

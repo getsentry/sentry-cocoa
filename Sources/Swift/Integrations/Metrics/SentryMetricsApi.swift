@@ -97,8 +97,6 @@ struct SentryMetricsApi<Dependencies: SentryMetricsApiDependencies>: SentryMetri
 }
 
 extension SentryDependencyContainer: SentryMetricsApiDependencies {
-    typealias IntegrationDependencies = SentryDependencyContainer
-
     var isSDKEnabled: Bool {
         SentrySDKInternal.isEnabled
     }
