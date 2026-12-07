@@ -95,9 +95,12 @@ prepare_modules() {
         exit 1
     fi
 
-    # Import declarations directly: importing the parent module here would create a cycle.
-    sed 's|@import SentryHeaders;|#import <Sentry/Sentry.h>|' \
-        "$swift_products/Sentry-Swift.h" > "$headers_dir/Sentry-Swift.h"
+    # SentryHeaders is folded into the framework umbrella. Import it textually, outside
+    # swiftc's objc_modules guard, so direct Objective-C imports work without Clang modules.
+    {
+        printf '#ifdef __OBJC__\n#import <Sentry/Sentry.h>\n#endif\n'
+        sed '/^[[:space:]]*@import SentryHeaders;[[:space:]]*$/d' "$swift_products/Sentry-Swift.h"
+    } > "$headers_dir/Sentry-Swift.h"
     # The Swift submodule exposes Swift declarations to ObjC without reimporting them into Swift.
     # Static clients need these libraries at final link, without passing consumer flags.
     awk -v linkage="$linkage" '

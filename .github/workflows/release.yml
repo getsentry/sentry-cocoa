@@ -205,6 +205,13 @@ jobs:
           while IFS= read -r -d '' xcframework; do
             found=1
             ./scripts/validate-xcframework.sh --xcframework "$xcframework"
+            # Test the shipping Xcode builds here; validate-sdk-spm-built runs the same
+            # consumer against their SwiftPM replacements to catch import regressions.
+            case "$(basename "$xcframework")" in
+              Sentry.xcframework|Sentry-Dynamic.xcframework)
+                ./scripts/validate-xcframework-nonmodular-import.sh --xcframework "$xcframework"
+                ;;
+            esac
             if [[ "$(basename "$xcframework")" == "SentryObjC-Static.xcframework" ]]; then
               ./scripts/validate-xcframework-sentryobjc-static.sh --xcframework "$xcframework"
             fi
@@ -361,6 +368,7 @@ jobs:
         run: |
           ditto -x -k "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework.zip" "$RUNNER_TEMP/spm-sdk"
           ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework"
+          ./scripts/validate-xcframework-nonmodular-import.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework"
 
       # === Build and validation ===
       - name: Run Objective-C static consumer through the Sentry-Static package product

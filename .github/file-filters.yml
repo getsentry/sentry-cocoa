@@ -320,6 +320,7 @@ run_release_for_prs: &run_release_for_prs
   - "TestApps/macOS-SPM-CommandLine/**"
   - "TestApps/SPM-ObjC-Static/**"
   - "TestApps/visionOS-SPM/**"
+  - "TestApps/XCFramework-Validation/NonModularImport/**"
 
   # Build configuration
   - ".ruby-version"
