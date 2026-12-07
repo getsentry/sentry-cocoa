@@ -9,10 +9,10 @@ on:
 # Concurrency configuration:
 # - Nightly tests should never be cancelled to ensure complete validation
 #   of additional platform/device coverage beyond our regular CI matrix.
-# - Each run gets its own group via run_id, so the nightly runs on
-#   different branches and manual triggers never cancel each other.
+# - Each branch gets its own group via github.ref, so the nightly runs on
+#   main and v9.x run in parallel, while runs on the same branch queue.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
