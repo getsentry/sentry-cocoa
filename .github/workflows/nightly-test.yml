@@ -70,6 +70,22 @@ jobs:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
       GIT_SSH_KEY_PASSPHRASE: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
 
+  # Scheduled workflows only run on the default branch, so the scheduled
+  # run on main dispatches this workflow on the v9.x maintenance branch.
+  # The dispatched run uses the workflow_dispatch event, so it skips this
+  # job and cannot dispatch itself again.
+  dispatch-v9:
+    name: Dispatch v9.x Nightly
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch Nightly Test on v9.x
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run nightly-test.yml --repo "$GITHUB_REPOSITORY" --ref v9.x
+
   slack-notification:
     name: Slack Notification
     needs: [unit-tests, hybrid-sdks]
