@@ -32,7 +32,6 @@ let kscrashSwiftDependencies: [Target.Dependency] = kscrashDependencies + [
     .product(name: "RecordingCore", package: "KSCrash")
 ]
 
-// Match the wrapper targets' compiler settings in Sentry.xcodeproj.
 let objcCompatSwiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("MemberImportVisibility"),
     .enableUpcomingFeature("DisableOutwardActorInference"),

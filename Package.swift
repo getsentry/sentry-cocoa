@@ -27,7 +27,6 @@ let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE")] + frameworkSwiftS
 let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCSettings
 let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCxxSettings
 
-// Match the wrapper targets' compiler settings in Sentry.xcodeproj.
 let objcCompatSwiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("MemberImportVisibility"),
     .enableUpcomingFeature("DisableOutwardActorInference"),

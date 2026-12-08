@@ -110,9 +110,9 @@ grep -E 'Executed|error:|TEST SUCCEEDED|TEST FAILED' "$package_dir/package-tests
 > [!NOTE]
 > Package test bundles only report the compiled sources `xcodebuild` exports, which omits inline header code. The [test wrapper](../scripts/sentry-xcodebuild.sh) adds each `Sources/<Module>` header to the bundles reporting most of that module's sources.
 
-#### Compiler settings and project parity
+#### Package test compiler settings
 
-Plain `swift test` uses SwiftPM's debug and ABI defaults. The opt-in [SwiftPM test configuration](../Tests/Configuration/SwiftPM.xcconfig) aligns package-workspace tests with the project:
+Plain `swift test` uses SwiftPM's debug and ABI defaults. The opt-in [SwiftPM test configuration](../Tests/Configuration/SwiftPM.xcconfig) enables additional checks:
 
 - **Test compilation:** Local Xcode and Make/CI tests use `Debug`, which supplies `DEBUG`, testability, and unoptimized compilation while preserving manifest definitions.
 - **Target settings:** `SentryObjCCompat` and `SentryObjCCompatTests` use whole-module compilation. The SDK Swift target (`Sentry`) and `SentryObjCCompat` use library evolution and verify their textual interfaces.

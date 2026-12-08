@@ -51,7 +51,7 @@ jobs:
   ui-tests:
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_ui_tests_for_prs == 'true'
     needs: files-changed
-    name: Test ${{matrix.name}} V4 # Up the version with every change to keep track of flaky tests
+    name: Test ${{matrix.name}} V5 # Up the version with every change to keep track of flaky tests
     uses: ./.github/workflows/ui-tests-common.yml
     secrets:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
@@ -66,15 +66,17 @@ jobs:
           - job_id: ios_objc
             name: iOS Objective-C
             target: ios_objc
+            test_app: iOS-ObjectiveC
             platform: iOS
           - job_id: tvos_swift
             name: tvOS Swift
             target: tvos_swift
+            test_app: tvOS-Swift
             platform: tvOS
     with:
       fastlane_command: ui_tests_${{matrix.target}}
       xcode_version: "16"
-      build_with_make: true
+      test_app: ${{ matrix.test_app }}
       macos_version: "sequoia"
       files_suffix: _${{matrix.target}}_
       platform: ${{matrix.platform}}
@@ -82,14 +84,14 @@ jobs:
   ui-tests-swift-ui:
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_ui_tests_for_prs == 'true'
     needs: files-changed
-    name: Test SwiftUI V5 # Up the version with every change to keep track of flaky tests
+    name: Test SwiftUI V6 # Up the version with every change to keep track of flaky tests
     uses: ./.github/workflows/ui-tests-common.yml
     secrets:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
       GIT_SSH_KEY_PASSPHRASE: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
     with:
       fastlane_command: ui_tests_ios_swiftui
-      build_with_make: true
+      test_app: iOS-SwiftUI
       xcode_version: "16"
       macos_version: "sequoia"
       files_suffix: _swiftui_
@@ -98,7 +100,7 @@ jobs:
   ui-tests-swift:
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_ui_tests_for_prs == 'true'
     needs: files-changed
-    name: Test Swift ${{matrix.name}} V6 # Up the version with every change to keep track of flaky tests
+    name: Test Swift ${{matrix.name}} V7 # Up the version with every change to keep track of flaky tests
     uses: ./.github/workflows/ui-tests-common.yml
     secrets:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
@@ -140,7 +142,7 @@ jobs:
     with:
       fastlane_command: ui_tests_ios_swift
       files_suffix: _xcode_${{matrix.xcode}}-${{matrix.device}}
-      build_with_make: true
+      test_app: iOS-Swift
       macos_version: ${{matrix.runs_on}}
       xcode_version: ${{ matrix.xcode}}
       test-destination-os: ${{matrix.test_destination_os}}
@@ -150,7 +152,7 @@ jobs:
   ui-tests-swift6:
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_ui_tests_for_prs == 'true'
     needs: files-changed
-    name: Test iOS Swift6 V4 # Up the version with every change to keep track of flaky tests
+    name: Test iOS Swift6 V5 # Up the version with every change to keep track of flaky tests
     uses: ./.github/workflows/ui-tests-common.yml
     secrets:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
@@ -158,7 +160,7 @@ jobs:
     with:
       fastlane_command: ui_tests_ios_swift6
       xcode_version: "16"
-      build_with_make: true
+      test_app: iOS-Swift6
       macos_version: "sequoia"
       platform: iOS
       files_suffix: _swift6_

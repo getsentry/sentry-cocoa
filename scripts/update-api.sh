@@ -70,8 +70,7 @@ end_group
 
 begin_group "Extract SentryObjCCompat Public API"
 "$SCRIPT_DIR/extract-objc-compat-api.sh" \
-    --output sdk_api_objccompat.json \
-    --configuration ReleaseV10
+    --output sdk_api_objccompat.json
 end_group
 
 begin_group "Diff SentryObjC vs SentryObjCCompat"

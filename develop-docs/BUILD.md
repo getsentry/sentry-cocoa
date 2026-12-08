@@ -4,32 +4,29 @@ This document covers the build system and configuration details for the Sentry C
 
 ### SDK Build Configuration
 
-- XCConfig files in `Sources/Configuration/` for SDK settings; settings should not be modified in pbxproj files
+The SDK and Objective-C wrapper build from the root `Package*.swift` manifests. Open `Package.swift` with `make xcode`, or use `make build-<platform>` and `make build-objc-<platform>` from the command line.
+
+`make analyze` uses the Release configuration with Objective-C assertions disabled, matching the shipped XCFrameworks. It shares the [SDK warning settings](../Tests/Configuration/SwiftPMWarnings.xcconfig) with package tests; dependencies keep their own warning policy.
 
 ## Native Library Targets
 
 `SentryNativeUtils` contains Objective-C++ utilities only, with no Swift sources or Swift target dependencies. Its C, Objective-C, and C++ headers allow native and Swift consumers to call the utilities without requiring Swift in the library itself.
 
-`SentryNativeUtils` and `SentryProfiling` have shared Xcode build schemes and target settings in `Sources/Configuration/`. SDK builds and package tests build both libraries as dependencies. For standalone builds, use the `--scheme` option of `scripts/sentry-xcodebuild.sh` to select either library. SwiftPM resolves KSCrash `RecordingCore` for `SentryProfiling`. In Xcode, the final SDK links it through `Recording`, so the static SDK contains only one copy. If linking the standalone Xcode profiling archive, the consumer must also link `RecordingCore`.
+SDK builds and package tests build both libraries as dependencies. To build either library on its own, pass `--command build --scheme SentryNativeUtils` or `--command build --scheme SentryProfiling` to `scripts/sentry-xcodebuild.sh` with the desired `--platform`. SwiftPM resolves KSCrash `RecordingCore` for `SentryProfiling`.
 
 Tests run through SwiftPM, not Xcode test targets. `make test-native-utils` and `make test-profiling` select their suites across the platform matrix. A focused run uses the existing selectors, for example `make test-macos ONLY_TESTING=SentryNativeUtilsTests`. SwiftPM builds each test target's library dependencies automatically.
 
 ## SDK Test Configurations
 
-SDK tests use `Debug`, or `DebugV10` for V10 Xcode project builds. SwiftPM tests also use `Debug`. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
+SDK tests use the package’s `Debug` configuration. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
 
 ## SwiftPM Test Targets
 
-SwiftPM test targets are separate from published SDK products. The shared `SentrySPM` scheme uses the `SentrySPM_Base` test plan by default. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests) for local and CI commands and [compiler settings and project parity](TEST.md#compiler-settings-and-project-parity).
+SwiftPM test targets are separate from published SDK products. The shared `SentrySPM` scheme uses the `SentrySPM_Base` test plan by default. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests) for local and CI commands and [package test compiler settings](TEST.md#package-test-compiler-settings).
 
 ## UIKit Linking Control
 
 Some customers would like to not link UIKit for various reasons. Either they simply may not want to use our UIKit functionality, or they actually cannot link to it in certain circumstances, like a File Provider app extension.
-
-There are two build configurations they can use for this: `DebugWithoutUIKit` and `ReleaseWithoutUIKit`, that are essentially the same as `Debug` and `Release` with the following differences:
-
-- They set `CLANG_MODULES_AUTOLINK` to `NO`. This avoids a load command being automatically inserted for any UIKit API that make their way into the type system during compilation of SDK sources.
-- `GCC_PREPROCESSOR_DEFINITIONS` has an additional setting `SENTRY_NO_UI_FRAMEWORK=1`. This is now part of the definition of `SENTRY_HAS_UIKIT` in `SentryDefines.h` that is used to conditionally compile out any code that would otherwise use UIKit API and cause UIKit to be automatically linked as described above. There is another macro `SENTRY_UIKIT_AVAILABLE` defined as `SENTRY_HAS_UIKIT` used to be, meaning simply that compilation is targeting a platform where UIKit is available to be used. This is used in headers we deliver in the framework bundle to compile out declarations that rely on UIKit, and their corresponding implementations are switched over `SENTRY_HAS_UIKIT` to either provide the logic for configurations that link UIKit, or to provide a stub delivering a default value (`nil`, `0.0`, `NO` etc) and a warning log for publicly facing things like SentryOptions, or debug log for internal things like SentryDependencyContainer.
 
 SwiftPM consumers use the `NoUIFramework` trait. The [Build workflow](../.github/workflows/build.yml) builds and tests the V10 macOS CLI with that trait and verifies that its executable links neither AppKit nor UIKit.
 
@@ -90,7 +87,7 @@ For the separate `SentryObjC-Static` product in a pure Objective-C app, use the 
 
 The [API stability workflow](../.github/workflows/api-stability.yml) runs the same target and fails if a checked-in snapshot differs from the regenerated API.
 
-The extractor reads the iPhoneOS slice from `DerivedData/API-V10`, excluding private SPI interfaces. It does not build the SDK Xcode project.
+The extractor reads the iPhoneOS slice from `DerivedData/API-V10`, excluding private SPI interfaces.
 
 ## Platform-Specific Build Notes
 
@@ -118,7 +115,7 @@ The package manifests are V10-only. They expose the `Sentry` source product, who
 
 Do not use `canImport` to select a module name: cached modules can survive mode switches.
 
-Source-based test apps use V10 product references and app compiler definitions in their checked-in XcodeGen specs. Use `make xcode` to generate projects and open Xcode with the package graph. Binary-distribution validation and CrashE2E retain their separate generation coverage.
+Source-based test apps use V10 product references and app compiler definitions in their checked-in XcodeGen specs. Generate an app project with `make xcode-ci-<name>` and open it directly in Xcode. Binary-distribution validation and CrashE2E retain their separate generation coverage.
 
 ### Build and test coverage
 

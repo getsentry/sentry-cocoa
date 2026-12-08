@@ -61,8 +61,6 @@ jobs:
 
       - name: Generate HEAD SDK
         run: |
-          # Keep this a regression test for XCFramework generation from the package alone.
-          rm -rf Sentry.xcodeproj Sentry.xcworkspace
           mv sdk_api.json sdk_api_base.json
           mv sdk_api_objc.json sdk_api_objc_base.json
           mv sdk_api_objc.diff.json sdk_api_objc.diff_base.json

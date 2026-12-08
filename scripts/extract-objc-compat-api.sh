@@ -46,13 +46,9 @@ AST_JSON="$TMP_DIR/ast.json"
 
 # Step 1: Build the source package to generate the SentryObjCCompat-Swift.h header.
 SCHEME="SentryObjC"
-SDK_V10=""
-if [ "$CONFIGURATION" = "ReleaseV10" ]; then
-    SDK_V10=1
-fi
 
 log_info "Building $SCHEME package (configuration: $CONFIGURATION)"
-SDK_V10="$SDK_V10" xcodebuild build \
+xcodebuild build \
     -workspace "$PROJECT_ROOT" \
     -scheme "$SCHEME" \
     -configuration "$CONFIGURATION" \

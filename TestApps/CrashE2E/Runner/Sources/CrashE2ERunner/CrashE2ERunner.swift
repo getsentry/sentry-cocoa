@@ -186,7 +186,7 @@ final class CrashE2ERunner {
     }
 
     private var managedRuntimeBuildSettings: [String] {
-        // Pass the setting on the command line so it reaches project-reference dependencies,
+        // Pass the setting on the command line so it reaches package dependencies,
         // including the ObjC wrappers. App-target settings alone do not propagate there.
         ["GCC_PREPROCESSOR_DEFINITIONS=$(inherited) SENTRY_CRASH_MANAGED_RUNTIME=1"]
     }

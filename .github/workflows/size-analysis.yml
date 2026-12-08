@@ -108,7 +108,7 @@ jobs:
 
       - run: make init-ci-build
 
-      - run: make xcode-ci
+      - run: make xcode-ci-SDK-Size
 
       # === Build and validation ===
       - name: Wait for CoreSimulator warmup

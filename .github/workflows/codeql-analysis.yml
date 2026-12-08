@@ -100,7 +100,7 @@ jobs:
 
       - run: |
           set -o pipefail && NSUnbufferedIO=YES xcodebuild \
-            -workspace Sentry.xcworkspace \
+            -workspace . \
             -scheme Sentry \
             -configuration Release \
             -destination "platform=iOS Simulator,OS=$IOS_SIMULATOR_OS,name=$IOS_DEVICE_NAME" \

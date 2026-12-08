@@ -1145,3 +1145,5 @@ Date: December 7, 2026
 Contributors: @denrase
 
 The [release workflow](RELEASE.md#release-workflow-steps) builds the static and dynamic V10 XCFrameworks from the Swift package. This preserves the V10 asset names and removes the separate [Xcode-project producer](https://github.com/getsentry/sentry-cocoa/issues/7925), including its V9 no-UI binaries. [API generation](BUILD.md#public-api-generation) uses the same package as the release. The [pre-switch checks](https://github.com/getsentry/sentry-cocoa/pull/10018) verified that existing static consumers can keep their imports and linker settings.
+
+December 8, 2026 (@denrase): With [release packaging on SwiftPM](https://github.com/getsentry/sentry-cocoa/pull/10022) and the SDK tests already running against the package, we removed the duplicate SDK project and its aggregate workspace. SDK builds and analysis now use the same source package as consumers. Each test app opens and builds from its own generated project; see [Build Configuration](BUILD.md).

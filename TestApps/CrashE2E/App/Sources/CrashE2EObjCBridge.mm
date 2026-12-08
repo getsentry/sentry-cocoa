@@ -1,5 +1,5 @@
 #import "CrashE2EObjCBridge.h"
-#import <SentryObjC/SentryObjC.h>
+#import <SentryObjC.h>
 
 #include <cxxabi.h>
 #include <dlfcn.h>

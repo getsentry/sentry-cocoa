@@ -26,11 +26,10 @@ on:
         required: false
         default: false
         type: boolean
-      build_with_make:
-        description: "Build with make"
+      test_app:
+        description: "TestApps project to generate (omit for checked-in projects)"
         required: false
-        default: false
-        type: boolean
+        type: string
       macos_version:
         description: "macOS version"
         required: true
@@ -181,10 +180,13 @@ jobs:
           bundle install
 
       - run: make init-ci-build
-        if: ${{ inputs.build_with_make }}
+        if: inputs.test_app != ''
 
-      - run: make xcode-ci
-        if: ${{ inputs.build_with_make }}
+      - name: Generate test project
+        if: inputs.test_app != ''
+        env:
+          TEST_APP: ${{ inputs.test_app }}
+        run: make "xcode-ci-$TEST_APP"
 
       # === Finish project setup and run UI tests ===
       - name: Wait for XCFramework download
