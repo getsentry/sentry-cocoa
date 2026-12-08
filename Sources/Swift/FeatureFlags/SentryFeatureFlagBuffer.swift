@@ -98,8 +98,16 @@ final class SentryFeatureFlagBuffer {
         }
     }
 
-    /// The scope compares snapshots by identity to avoid republishing unchanged evaluations.
-    func serializeForContext() -> NSDictionary? {
+    /// The serialized `flags` context, or `nil` when there are no evaluations.
+    ///
+    /// Returns the same instance until an evaluation's value or position changes, so a caller
+    /// can detect a change without comparing contents:
+    ///
+    ///     if published === buffer.contextSnapshot { return } // nothing new to publish
+    ///
+    /// Keep the instance as an `NSDictionary`. Bridging it to a Swift dictionary and back can
+    /// lose its identity.
+    var contextSnapshot: NSDictionary? {
         state.withLock { state in
             if let snapshot = state.contextSnapshot { return snapshot }
             guard !state.evaluations.isEmpty else { return nil }
@@ -107,6 +115,10 @@ final class SentryFeatureFlagBuffer {
             state.contextSnapshot = snapshot
             return snapshot
         }
+    }
+
+    func serializeForContext() -> [String: Any]? {
+        contextSnapshot as? [String: Any]
     }
 
     func serializeForSpanData() -> [String: Any] {
