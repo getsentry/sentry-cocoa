@@ -849,3 +849,6 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - ".github/actions/setup-git-access/**"
   - "scripts/ci-utils.sh"
   - "scripts/ci-diagnostics.sh"
+
+  # Project files
+  - "Package*.swift"

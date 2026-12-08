@@ -70,7 +70,7 @@ Use `xcodebuild`, not `swift test`, to include Objective-C/Objective-C++ package
 
 For project-equivalent compilation or simulator/device tests, use `xcodebuild` with the shared [SentrySPM scheme](../.swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme). Select `SentrySPM_Base`. It runs the KSCrash-backed SDK tests. `swift test` does not apply Xcode test plans.
 
-For CI-equivalent ABI and diagnostic checks, apply the package test xcconfig to a Debug build. Prepare and test a temporary copy with the same header module map as CI:
+For CI-equivalent ABI and diagnostic checks, apply the package test xcconfig to a Debug build. Prepare and test a temporary source-only package:
 
 ```sh
 package_dir="$(mktemp -d)"
