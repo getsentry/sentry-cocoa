@@ -74,8 +74,7 @@
 ### Improvements
 
 - Reduce Sentry-Dynamic.xcframework binary size by ~7.6 MB per arm64 slice by removing unused mergeable-library metadata (LC_ATOM_INFO) (#8658)
-- Skip republishing the scope context when the most recent feature flag is re-evaluated unchanged and observers already have its snapshot (#9887)
-  - Prevent the watchdog's initial context snapshot from overwriting a flag evaluated during startup.
+- Reduce SDK CPU usage when consecutive evaluations of the same feature flag return the same value (#9887)
 
 ### Fixes
 
