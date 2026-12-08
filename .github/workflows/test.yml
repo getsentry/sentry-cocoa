@@ -101,8 +101,7 @@ jobs:
   distribution-tests:
     name: SPM Tests
     runs-on: ["bitrise_pool_name:tahoe"]
-    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
-    # Also, skip when PR changes don't require running tests to save CI time.
+    # Keep the distribution tests on main, v8.x, and eligible PRs.
     if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_distribution_tests_for_prs == 'true')
     needs: files-changed
     steps:
@@ -144,7 +143,6 @@ jobs:
           name: raw-test-output-distribution
           path: |
             raw-test-output-distribution.log
-            raw-prepare-package-output.log
             raw-build-for-testing-output.log
             raw-test-output.log
 
@@ -268,7 +266,6 @@ jobs:
         with:
           name: raw-output-test-server-${{ matrix.platform }}
           path: |
-            raw-prepare-package-output.log
             raw-build-output.log
             raw-build-for-testing-output.log
             raw-test-output.log

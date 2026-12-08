@@ -114,42 +114,8 @@ jobs:
         uses: ./.github/actions/ci-diagnostics
         if: ${{ failure() || cancelled() }}
 
-  verify-no-binary-targets:
-    name: Verify no binary targets with SDK_V10
-    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
-    needs: files-changed
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Git access
-        uses: ./.github/actions/setup-git-access
-        with:
-          ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
-          ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-      - name: Setup Xcode
-        uses: ./.github/actions/setup-xcode
-        with:
-          version: "26"
-          resolve-simulators: "false"
-      - name: Verify no binary targets in package manifest
-        env:
-          SDK_V10: "1"
-        run: |
-          echo "Dumping package manifest with SDK_V10=1..."
-          swift package dump-package 2>/dev/null | jq . > package-dump.json
-
-          binary_count=$(jq '[.targets[] | select(.type == "binary")] | length' package-dump.json)
-          if [ "$binary_count" -ne 0 ]; then
-            echo "::error::Found $binary_count binary target(s) when SDK_V10=1. Binary targets must be gated behind the V10 flag."
-            jq '[.targets[] | select(.type == "binary") | .name]' package-dump.json
-            exit 1
-          fi
-          echo "No binary targets found — OK"
-
   build-spm:
-    name: Build SPM ${{ matrix.mode }}
-    env:
-      SDK_V10: "1"
+    name: Build SPM ${{ matrix.manifest }}
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
@@ -160,7 +126,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [environment, base-manifest]
+        manifest: [default, base]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Git access
@@ -173,30 +139,26 @@ jobs:
         with:
           version: "26"
           resolve-simulators: "false"
-      - name: Build Swift with environment
-        if: matrix.mode == 'environment'
-        run: swift build -v --target Sentry --scratch-path .build/v10-environment 2>&1 | tee v10-environment.log
-      - name: Build source SDK with environment
-        if: matrix.mode == 'environment'
+      - name: Select base manifest
+        if: matrix.manifest == 'base'
+        run: rm Package@swift-*.swift
+      - name: Verify source-only manifest
+        run: swift package dump-package | jq -e 'all(.targets[]; .type != "binary")'
+      - name: Build source targets
         run: |
-          swift build -v --target SentryObjCInternal --scratch-path .build/v10-environment 2>&1 | tee -a v10-environment.log
-          swift build -v --target SentryTestUtils --scratch-path .build/v10-environment 2>&1 | tee -a v10-environment.log
-      - name: Build Swift with base manifest
-        if: matrix.mode == 'base-manifest'
-        run: |
-          rm Package@swift-6.1.swift Package@swift-6.2.swift
-          swift build -v --target Sentry --scratch-path .build/v10-base-manifest 2>&1 | tee v10-base-manifest.log
-      - name: Build source SDK with base manifest
-        if: matrix.mode == 'base-manifest'
-        run: |
-          swift build -v --target SentryObjCInternal --scratch-path .build/v10-base-manifest 2>&1 | tee -a v10-base-manifest.log
-          swift build -v --target SentryTestUtils --scratch-path .build/v10-base-manifest 2>&1 | tee -a v10-base-manifest.log
+          for target in Sentry SentryObjCInternal SentryTestUtils; do
+            swift build --target "$target" 2>&1 | tee -a spm-build.log
+          done
+      # Exercise the native SwiftPM test runner without the suites that need Xcode test plans.
+      - name: Test source package
+        if: matrix.manifest == 'default'
+        run: swift test --filter SentryTestUtilsTests 2>&1 | tee -a spm-build.log
       - name: Upload build logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: spm-build-${{ matrix.mode }}
-          path: v10-*.log
+          name: spm-build-${{ matrix.manifest }}
+          path: spm-build.log
 
   package-sdk:
     name: Package ${{ matrix.sdk }}
@@ -265,11 +227,8 @@ jobs:
   # We had issues that the release build was broken on main.
   # With this we catch potential issues already in the PR.
   ios-swift-release:
-    env:
-      SDK_V10: "1"
     name: Release Build of iOS Swift
     # Run the job for PRs with related changes (including external contributors) or non-PR events.
-    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
     if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
     needs: files-changed
     runs-on: macos-26
@@ -281,15 +240,6 @@ jobs:
         with:
           ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
           ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-      # As the DistributionSample project uses local SPM, xcodebuild resolves SPM dependencies for all
-      # test app projects. The Package.swift references binary targets, which in release branch commits points
-      # to non-existent download URLs. This creates chicken-egg failures when building these test apps for
-      # a release commit build. When building these test apps for a release commit, xcodebuild tries to
-      # resolve all SPM dependencies, including the binary targets pointing to these non-existent URLs.  The
-      # test app projects don't use SPM for including Sentry. Only the DistributionSample uses local SPM.
-      # Therefore, we only keep the local DistributionSample reference in the Package.swift as a workaround.
-      - name: Only keep distribution lib and target in Package.swift
-        run: ./scripts/prepare-package.sh --remove-binary-targets true
 
       # === Toolchain and simulator preparation ===
       - name: Setup Xcode
@@ -322,7 +272,6 @@ jobs:
 
   build-testapp-spm:
     name: Test App SPM ${{ matrix.name }}
-    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
     if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
     needs: files-changed
     runs-on: macos-26
@@ -442,12 +391,6 @@ jobs:
         with:
           ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
           ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-      # Some test app projects use local SPM references. xcodebuild resolves SPM dependencies for the
-      # workspace, so Package.swift binary targets can be resolved even when building another scheme.
-      # On release branches these binary target URLs point to artifacts that do not exist yet, causing
-      # release commit builds to fail before the artifacts are published.
-      - name: Remove binary targets from Package.swift
-        run: ./scripts/prepare-package.sh --remove-binary-targets true
 
       # === Toolchain and simulator preparation ===
       - name: Wait for CoreSimulator warmup
@@ -490,10 +433,7 @@ jobs:
         if: ${{ failure() || cancelled() }}
 
   check-macOS-CLI-Xcode-no-UI-framework:
-    env:
-      SDK_V10: "1"
     name: macOS CLI (NoUIFramework) builds and has no AppKit/UIKit
-    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
     if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
     needs: files-changed
     runs-on: macos-26
@@ -556,7 +496,6 @@ jobs:
         build-testapp-spm,
         package-sdk,
         check-macOS-CLI-Xcode-no-UI-framework,
-        verify-no-binary-targets,
         run-full-ci-gate,
       ]
     name: Build

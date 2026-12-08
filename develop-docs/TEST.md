@@ -49,7 +49,7 @@ Same-named forwarding headers exist only where an original SDK header needs to r
 
 Open the repository's `Package.swift` in Xcode, select the `SentrySPM` scheme and an available simulator, then press CMD+U. The scheme's Test action uses Debug, which enables testability and exposes the SDK's test hooks through `DEBUG`. Breakpoints and test diamonds operate on the original checkout.
 
-Use `SentrySPM`, not the aggregate `Sentry-Package` scheme. The aggregate scheme includes mutually exclusive binary distributions that produce overlapping framework outputs. Test JSON fixtures live under `Tests/Fixtures` so the package resource bundle does not contain a top-level `Resources` directory that codesign rejects.
+Use `SentrySPM`, not the aggregate `Sentry-Package` scheme. Test JSON fixtures live under `Tests/Fixtures` so the package resource bundle does not contain a top-level `Resources` directory that codesign rejects.
 
 The Make/CI test targets also use Debug, with the test xcconfig adding SDK ABI and diagnostic checks. Debug defines `DEBUG` for Swift and `DEBUG=1` for Objective-C/C/C++, including Swift's Clang importer. For local macOS tests with Xcode 26 or newer, run from the repository root:
 
@@ -70,7 +70,7 @@ Use `xcodebuild`, not `swift test`, to include Objective-C/Objective-C++ package
 
 For project-equivalent compilation or simulator/device tests, use `xcodebuild` with the shared [SentrySPM scheme](../.swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme). Select `SentrySPM_Base`. It runs the KSCrash-backed SDK tests. `swift test` does not apply Xcode test plans.
 
-For CI-equivalent ABI and diagnostic checks, apply the package test xcconfig to a Debug build. Prepare and test a temporary source-only package to avoid duplicate binary outputs:
+For CI-equivalent ABI and diagnostic checks, apply the package test xcconfig to a Debug build. Prepare and test a temporary copy with the same header module map as CI:
 
 ```sh
 package_dir="$(mktemp -d)"
@@ -80,9 +80,6 @@ package_schemes=.swiftpm/xcode/xcshareddata/xcschemes
 mkdir -p "$package_dir/$package_schemes"
 cp "$package_schemes/SentrySPM.xcscheme" "$package_dir/$package_schemes/"
 printf 'module SentryHeaders { umbrella "." export * }\n' > "$package_dir/Sources/Sentry/Public/module.modulemap"
-for manifest in "$package_dir"/Package*.swift; do
-  ./scripts/prepare-package.sh --package-file "$manifest" --remove-binary-targets true
-done
 
 test_plan=SentrySPM_Base
 
@@ -100,7 +97,7 @@ grep -E 'Executed|error:|TEST SUCCEEDED|TEST FAILED' "$package_dir/package-tests
 
 - Use an available iOS simulator destination for iOS-specific tests. `CODE_SIGNING_ALLOWED=NO` avoids fixture-bundle signing errors on macOS and simulators; device tests need a separate signing configuration.
 - Limit a run with `-only-testing:<test-target>`, for example `-only-testing:SentryObjCCompatTests`. Make accepts target, class, and method selectors in `ONLY_TESTING`, including comma-separated combinations. For example, `make test-macos ONLY_TESTING=SentryObjCTests` runs the public Objective-C wrapper suite. The wrapper suites are `SentryObjCTests`, `SentryObjCTestsSwift`, and `SentryObjCCompatTests`.
-- Local and CI unit tests share the Make targets, such as `make test-macos` and `make test-ios`, which use the `SentrySPM` package workspace. Make copies sources, test plans, schemes, and manifests into `TEST_WORKSPACE` (default: `.build/package-tests`) and strips binary targets from the copied manifests. Prepared SDK Base plans omit `SentryDistributionTests`. The dedicated iOS distribution job opts in with `TEST_INCLUDE_DISTRIBUTION=true`, preserving its existing coverage. Checked-in manifests and plans remain unchanged. Use package test identifiers for `ONLY_TESTING`, without a `V10` suffix.
+- Local and CI unit tests share the Make targets, such as `make test-macos` and `make test-ios`, which use the `SentrySPM` package workspace. Make copies sources, test plans, schemes, and manifests into `TEST_WORKSPACE` (default: `.build/package-tests`). Prepared SDK Base plans omit `SentryDistributionTests`. The dedicated iOS distribution job opts in with `TEST_INCLUDE_DISTRIBUTION=true`, preserving its existing coverage. Checked-in manifests and plans remain unchanged. Use package test identifiers for `ONLY_TESTING`, without a `V10` suffix.
 - CI invokes the explicit platform targets, which use Debug. The shared unit-test workflow derives the Make target from its `platform` input. Simulator targets use their platform-specific variables, such as `IOS_SIMULATOR_OS` and `IOS_DEVICE_NAME`. These targets select the SDK generation and Base plan, pass the package test xcconfig, and disable signing. `TEST_PLAN` selects a package Flaky or TestServer plan. `TEST_RESULT_BUNDLE` and `TEST_DERIVED_DATA` override the result bundle name and DerivedData path. Defaults for DerivedData and result bundles are under `RUNNER_TEMP` in CI and the temporary directory locally.
 - Set `TEST_COMMAND=build-for-testing` to prepare the package and compile tests. This exports metadata for all scheme test plans, so subsequent Base, Flaky, or TestServer runs need no rebuild. The corresponding `TEST_COMMAND=test-without-building` invocation reuses that package without preparation. Both phases must use the same `TEST_WORKSPACE`, configuration, platform, and destination. Regular, fast-PR, nightly, and distribution jobs use these Make entry points.
 - Base-plan exclusions use the owning Swift, Objective-C, or Objective-C++ package test target.

@@ -62,8 +62,6 @@ jobs:
           exit 0
 
   build:
-    env:
-      SDK_V10: "1"
     name: Build and Analyze SDK Size
     runs-on: macos-26
     # Run for PRs with related changes (including dependabot) or non-PR events.

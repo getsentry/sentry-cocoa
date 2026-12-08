@@ -58,7 +58,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "scripts/ci-boot-simulator.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
   - "scripts/ci-collect-sentrytests-metadata.sh"
-  - "scripts/prepare-package.sh"
 
   # Test infrastructure
   - "test-server/**"
@@ -118,7 +117,6 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
   - "scripts/resolve-test-destination.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
   - "scripts/ci-utils.sh"
-  - "scripts/prepare-package.sh"
   - "scripts/sentry-xcodebuild.sh"
   - "scripts/build-package-test-fixture.sh"
 
@@ -489,7 +487,6 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/prepare-package-coverage-xctestrun.py"
   - "scripts/check-ui-framework-linkage.sh"
   - "scripts/ci-utils.sh"
-  - "scripts/prepare-package.sh"
 
   # Tool configuration
   - "scripts/.xcodegen-version"
@@ -852,7 +849,3 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - ".github/actions/setup-git-access/**"
   - "scripts/ci-utils.sh"
   - "scripts/ci-diagnostics.sh"
-  - "scripts/prepare-package.sh"
-
-  # Project files
-  - "Package*.swift"
