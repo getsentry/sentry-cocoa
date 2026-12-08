@@ -5,7 +5,13 @@ import Foundation
 ///
 /// See [the message payload documentation](https://develop.sentry.dev/sdk/event-payloads/message/).
 @objc(SentryMessage)
-public class SentryMessage: NSObject {
+public class SentryMessage: NSObject, Decodable {
+
+    private enum CodingKeys: String, CodingKey {
+        case formatted
+        case message
+        case params
+    }
 
     /// The fully formatted message. If missing, Sentry will try to interpolate the message. It
     /// must not exceed 8192 characters. Longer messages will be truncated.
@@ -18,10 +24,10 @@ public class SentryMessage: NSObject {
     /// A list of formatting parameters for the raw message.
     @objc public var params: [String]?
 
-    // Do not declare `init()`. `SentryMessage` used `SENTRY_NO_INIT`.
-    // Leaving `init()` undeclared makes the generated header mark both `-init`
-    // and `+new` unavailable. A `required` declaration leaves `NSObject`'s
-    // `+new` callable.
+    @available(*, unavailable)
+    private override init() {
+        fatalError("init() is unavailable")
+    }
 
     /// Returns a message with its formatted value set.
     ///
@@ -29,6 +35,17 @@ public class SentryMessage: NSObject {
     ///   interpolate the message. The backend will truncate messages longer than 8192 characters.
     @objc public init(formatted: String) {
         self.formatted = formatted
+        super.init()
+    }
+
+    /// Creates a message by decoding its formatted value, raw message, and parameters.
+    public required init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        formatted = try container.decode(String.self, forKey: .formatted)
+        message = try container.decodeIfPresent(String.self, forKey: .message)
+        params = try container.decodeIfPresent([String].self, forKey: .params)
+
         super.init()
     }
 

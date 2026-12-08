@@ -49862,6 +49862,34 @@
             "usr": "c:@M@Sentry@objc(cs)SentryMessage(im)initWithFormatted:"
           },
           {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Decoder",
+                "printedName": "any Swift.Decoder",
+                "usr": "s:s7DecoderP"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryMessage",
+                "printedName": "Sentry.SentryMessage",
+                "usr": "c:@M@Sentry@objc(cs)SentryMessage"
+              }
+            ],
+            "declAttributes": [
+              "Required"
+            ],
+            "declKind": "Constructor",
+            "init_kind": "Designated",
+            "kind": "Constructor",
+            "mangledName": "$s6Sentry0A7MessageC4fromACs7Decoder_p_tKcfc",
+            "moduleName": "Sentry",
+            "name": "init",
+            "printedName": "init(from:)",
+            "throwing": true,
+            "usr": "s:6Sentry0A7MessageC4fromACs7Decoder_p_tKcfc"
+          },
+          {
             "accessors": [
               {
                 "accessorKind": "get",
@@ -50156,6 +50184,13 @@
           },
           {
             "kind": "Conformance",
+            "mangledName": "$sSe",
+            "name": "Decodable",
+            "printedName": "Decodable",
+            "usr": "s:Se"
+          },
+          {
+            "kind": "Conformance",
             "mangledName": "$sSQ",
             "name": "Equatable",
             "printedName": "Equatable",
@@ -50186,6 +50221,8 @@
           "ObjC"
         ],
         "declKind": "Class",
+        "hasMissingDesignatedInitializers": true,
+        "inheritsConvenienceInitializers": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry0A7MessageC",
         "moduleName": "Sentry",
