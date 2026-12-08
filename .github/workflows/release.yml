@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - v8.x
+      - release/**
 
   pull_request:
     types: [
@@ -44,7 +45,38 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Build on the release branch push, so the artifacts belong to the commit Craft will tag.
+  prepare-release:
+    name: Prepare Release
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get auth token
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.SENTRY_RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SENTRY_RELEASE_BOT_PRIVATE_KEY }}
+      - name: Check out current commit (${{ github.sha }})
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.token.outputs.token }}
+          fetch-depth: 0
+      - name: Prepare release
+        uses: getsentry/craft@8a44f9201773f8c162ba046c9ac1b068de2a5386 # 3.14.1
+        env:
+          GITHUB_TOKEN: ${{ steps.token.outputs.token }}
+        with:
+          version: ${{ github.event.inputs.version }}
+          force: ${{ github.event.inputs.force }}
+          merge_target: ${{ github.event.inputs.merge_target }}
+
+      - name: Run CI Diagnostics
+        uses: ./.github/actions/ci-diagnostics
+        if: failure()
+
   run-full-ci-gate:
+    if: github.event_name != 'workflow_dispatch'
     name: CI eligibility
     uses: ./.github/workflows/run-full-ci-workflow.yml
 
@@ -70,6 +102,13 @@ jobs:
     needs: files-changed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify release branch version
+        id: release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
+        run: |
+          version="${GITHUB_REF_NAME#release/}"
+          ./scripts/verify-version.sh --version "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Setup matrix combinations
         id: setup-matrix-combinations
         run: |
@@ -77,6 +116,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
     outputs:
+      release-version: ${{ steps.release.outputs.version }}
       pipelines: ${{ steps.setup-matrix-combinations.outputs.pipelines }}
       sdk-list-array: ${{ steps.setup-matrix-combinations.outputs.sdk-list-array }}
       sdk-list-string: ${{ steps.setup-matrix-combinations.outputs.sdk-list-string }}
@@ -103,7 +143,7 @@ jobs:
       sdk-list-string: ${{ needs.setup-matrix.outputs.sdk-list-string }}
       # Only sign the XCFramework on releases
       signed: ${{ github.event_name != 'pull_request' }}
-      release-version: ${{ github.event.inputs.version }}
+      release-version: ${{ needs.setup-matrix.outputs.release-version }}
     strategy:
       matrix:
         pipeline: ${{ fromJson(needs.setup-matrix.outputs.pipelines) }}
@@ -117,7 +157,7 @@ jobs:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
       GIT_SSH_KEY_PASSPHRASE: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
     with:
-      release-version: ${{ github.event.inputs.version }}
+      release-version: ${{ needs.setup-matrix.outputs.release-version }}
       sdk-list: ${{ needs.setup-matrix.outputs.sdk-list-array }}
 
   assemble-sentryobjc-static-xcframework:
@@ -134,7 +174,6 @@ jobs:
       MATCH_USERNAME: ${{ secrets.MATCH_USERNAME }}
     with:
       signed: ${{ github.event_name != 'pull_request' }}
-      release-version: ${{ github.event.inputs.version }}
       sdks: ${{ needs.setup-matrix.outputs.sdk-list-string }}
 
   assemble-sentryobjc-dynamic-xcframework:
@@ -151,7 +190,6 @@ jobs:
       MATCH_USERNAME: ${{ secrets.MATCH_USERNAME }}
     with:
       signed: ${{ github.event_name != 'pull_request' }}
-      release-version: ${{ github.event.inputs.version }}
       sdks: ${{ needs.setup-matrix.outputs.sdk-list-string }}
 
   # The V10 Sentry XCFrameworks are built with Xcode 26, the oldest Xcode major V10 supports, and
@@ -162,6 +200,7 @@ jobs:
     needs:
       [
         files-changed,
+        setup-matrix,
         build-xcframework-variant,
         assemble-sentryobjc-static-xcframework,
         assemble-sentryobjc-dynamic-xcframework,
@@ -199,7 +238,7 @@ jobs:
       - name: Validate all XCFrameworks
         shell: bash
         env:
-          RELEASE_VERSION: ${{ github.event.inputs.version }}
+          RELEASE_VERSION: ${{ needs.setup-matrix.outputs.release-version }}
         run: |
           set -euo pipefail
 
@@ -227,7 +266,7 @@ jobs:
         if: failure()
 
   validate-spm:
-    name: Validate SPM Static
+    name: Link Static Swift Binary
     runs-on: macos-26
     needs: [files-changed, setup-matrix, build-xcframework-variant]
     # Run the job only for PRs with related changes or non-PR events.
@@ -262,7 +301,7 @@ jobs:
         if: failure()
 
   validate-consumers:
-    name: Validate Consumers
+    name: Run Static ObjC Consumer
     runs-on: macos-26
     needs: [
       files-changed,
@@ -304,7 +343,7 @@ jobs:
         if: failure()
 
   validate-spm-visionos:
-    name: Validate SPM Static visionOS
+    name: Link Static visionOS Binary
     runs-on: macos-26
     needs: [
       files-changed,
@@ -360,84 +399,57 @@ jobs:
       needs_xcframework: true
       platform: iOS
 
-  job_release:
+  archive-release:
+    name: Archive Release Artifacts
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
+    needs: [
+      setup-matrix,
+      validate-xcframework,
+      validate-spm,
+      validate-consumers,
+      validate-spm-visionos,
+      duplication-tests,
+    ]
     runs-on: ubuntu-latest
-    name: "Release New Version"
-    needs:
-      [
-        files-changed,
-        validate-xcframework,
-        validate-spm,
-        validate-consumers,
-        validate-spm-visionos,
-        duplication-tests,
-        assemble-sentryobjc-static-xcframework,
-        assemble-sentryobjc-dynamic-xcframework,
-      ]
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    env:
+      VERSION: ${{ needs.setup-matrix.outputs.release-version }}
     steps:
-      - name: Get auth token
-        id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          app-id: ${{ vars.SENTRY_RELEASE_BOT_CLIENT_ID }}
-          private-key: ${{ secrets.SENTRY_RELEASE_BOT_PRIVATE_KEY }}
-      - name: Check out current commit (${{ github.sha }})
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ steps.token.outputs.token }}
-          fetch-depth: 0
-
+      # === Checkout and independent preparation ===
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        id: download-xcframeworks
+        background: true
         with:
           pattern: xcframework-${{github.sha}}-*
           merge-multiple: true
           path: XCFrameworkBuildPath/
 
-      - name: Create apple-binaries archive
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        env:
-          VERSION: ${{ github.event.inputs.version }}
-        run: |
-          ./scripts/create-apple-binaries-archive.sh \
-            --version "$VERSION" \
-            --xcframework-dir XCFrameworkBuildPath \
-            --output-dir XCFrameworkBuildPath
-
       - name: Create 3rd-party integration archives
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        env:
-          VERSION: ${{ github.event.inputs.version }}
         run: |
           ./scripts/create-3rd-party-integration-archive.sh \
             --all \
             --version "$VERSION" \
             --output-dir XCFrameworkBuildPath
 
+      # === Package the validated ZIPs for Craft ===
+      - name: Wait for XCFramework downloads
+        wait: download-xcframeworks
+      - name: Create apple-binaries archive
+        run: |
+          ./scripts/create-apple-binaries-archive.sh \
+            --version "$VERSION" \
+            --xcframework-dir XCFrameworkBuildPath \
+            --output-dir XCFrameworkBuildPath
+
       - name: Archive XCFrameworks for Craft
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: xcframeworks.zip
+          name: xcframeworks
           if-no-files-found: error
           overwrite: true
           path: |
             ${{github.workspace}}/XCFrameworkBuildPath/*.zip
             ${{github.workspace}}/XCFrameworkBuildPath/*.tgz
-
-      # update-package-sha.sh writes this env variable to .github/last-release-runid.
-      # During release Craft calls bump.sh that uses update-package-sha.sh.
-      - run: export GITHUB_RUN_ID="$GITHUB_RUN_ID"
-        env:
-          GITHUB_RUN_ID: ${{ github.run_id }}
-
-      - name: Prepare release
-        uses: getsentry/craft@8a44f9201773f8c162ba046c9ac1b068de2a5386 # 3.14.1
-        env:
-          GITHUB_TOKEN: ${{ steps.token.outputs.token }}
-        with:
-          version: ${{ github.event.inputs.version }}
-          force: ${{ github.event.inputs.force }}
-          merge_target: ${{ github.event.inputs.merge_target }}
 
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
@@ -457,6 +469,8 @@ jobs:
         validate-consumers,
         validate-spm-visionos,
         duplication-tests,
+        prepare-release,
+        archive-release,
         run-full-ci-gate,
       ]
     name: Release
