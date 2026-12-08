@@ -1575,6 +1575,27 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertNotNil(observer.context?["flags"])
     }
 
+    func testAddFeatureFlag_whenObserverAddedAfterPublication_shouldRepublishUnchangedFlagOnce() {
+        // -- Arrange --
+        let sut = Scope()
+        let first = fixture.observer
+        sut.add(first)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        // An observer seeded before it was registered can miss a publication in between.
+        let second = fixture.observer
+        sut.add(second)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        let expected: [[String: AnyHashable]] = [["flag": "checkout", "result": true]]
+        XCTAssertEqual(second.context?["flags"]?["values"] as? [[String: AnyHashable]], expected)
+        XCTAssertEqual(second.setContextInvocations, 1)
+        XCTAssertEqual(first.setContextInvocations, 2)
+    }
+
     func testAddFeatureFlag_whenNewestFlagUnchanged_shouldStillAddToActiveSpan() throws {
         // -- Arrange --
         let sut = Scope()

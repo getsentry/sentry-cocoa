@@ -12,7 +12,12 @@ extension Scope {
     @_spi(Private)
     @objc(addScopeObserver:)
     public func add(_ observer: AnyObject) {
-        observerStorage.withLock { $0.append(observer) }
+        synchronized(contextDictionary) {
+            observerStorage.withLock { $0.append(observer) }
+            // The new observer did not receive the last flags broadcast, so the next
+            // evaluation must not be skipped as unchanged.
+            if lastPublishedFlags != nil { lastPublishedFlags = NSNull() }
+        }
     }
 
     /// Replaces the propagation context and notifies observers.
