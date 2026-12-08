@@ -291,7 +291,11 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/assemble-xcframework-sentryobjc.sh"
   - "scripts/ci-arrange-xcframework-slices.sh"
   - "scripts/generate_release_matrix.sh"
-  - "scripts/xcframework-generated-run.sh"
+  - "scripts/verify-version.sh"
+  - "Utils/VersionBump/**"
+  - "scripts/create-apple-binaries-archive.sh"
+  - "scripts/create-3rd-party-integration-archive.sh"
+  - ".craft.yml"
   - "scripts/prepare-package.sh"
   - "scripts/remove-architectures.sh"
   - "scripts/resolve-sentryobjc-v10-headers.sh"
@@ -599,13 +603,6 @@ run_version_bump_util_for_prs: &run_version_bump_util_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
   - ".github/workflows/version-bump-util.yml"
   - ".github/file-filters.yml"
-  - "scripts/bump.sh"
-  - "scripts/bump-version.sh"
-  - "scripts/verify-version.sh"
-  - "Utils/VersionBump/**"
-  - "scripts/update-package-sha.sh"
-  - "scripts/verify-package-sha.sh"
-  - "distribution/apple-binaries/Package.swift"
 
   # Version bump utilities
   - "Utils/VersionBump/**"
@@ -621,7 +618,6 @@ run_version_bump_util_for_prs: &run_version_bump_util_for_prs
   # Project files with version info
   - "Package*.swift"
   - "3rd-party-integrations/**/Package.swift"
-  - "distribution/**/Package.swift"
 
   # Configuration files
   - "Sources/Configuration/SDK.xcconfig"

@@ -97,6 +97,10 @@ for entry in "${ZIPS_AND_MARKERS[@]}"; do
         log_error "Missing ${marker}: ${zip_path} not found"
         exit 1
     fi
+    if ! grep -q "checksum: \".*\" //${marker}$" "$STAGING_DIR/Package.swift"; then
+        log_error "Missing checksum marker for ${marker} in binary package template"
+        exit 1
+    fi
     checksum=$(shasum -a 256 "$zip_path" | awk '{print $1}')
     sed -i.bak "s/checksum: \".*\" \/\/${marker}/checksum: \"${checksum}\" \/\/${marker}/" "$STAGING_DIR/Package.swift"
     rm -f "$STAGING_DIR/Package.swift.bak"

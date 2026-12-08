@@ -110,4 +110,4 @@ The generic release matrix (`generate_release_matrix.sh` → `build-xcframework-
 
 `validate-xcframework.sh` checks the shared XCFramework structure, architectures, symbols, and framework plists. SentryObjC static libraries additionally require `validate-xcframework-sentryobjc-static.sh` for debug-map and wrapper-symbol checks. The SentryObjC static build target and CI jobs invoke this explicitly, including release artifact validation and local V10 builds.
 
-The release artifact naming follows the same convention (`xcframework-${{sha}}-sentryobjc-static`, `xcframework-${{sha}}-sentryobjc-dynamic`) so the `job_release` step picks it up via the `xcframework-${{sha}}-*` glob pattern.
+The release artifact naming follows the same convention (`xcframework-${{sha}}-sentryobjc-static`, `xcframework-${{sha}}-sentryobjc-dynamic`) so the `archive-release` job picks it up via the `xcframework-${{sha}}-*` glob pattern.
