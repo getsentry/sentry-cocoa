@@ -12,6 +12,7 @@
 @class SentryObjCAttachment;
 @class SentryObjCBreadcrumb;
 @class SentryObjCEvent;
+@class SentryObjCFeedback;
 @class SentryObjCFeedbackApi;
 @class SentryObjCHint;
 @class SentryObjCId;
@@ -480,6 +481,23 @@ NS_ASSUME_NONNULL_BEGIN
                             source:(SentryObjCFeedbackSource)source
                  associatedEventId:(nullable SentryObjCId *)associatedEventId
                        attachments:(nullable NSArray<SentryObjCAttachment *> *)attachments;
+
+/**
+ * Captures user feedback and sends it to Sentry. Only the data in this scope object will be
+ * added to the feedback. The global scope will be ignored.
+ * @param feedback The user feedback to send to Sentry.
+ * @param scope The scope containing feedback metadata, such as tags.
+ */
++ (void)captureFeedback:(SentryObjCFeedback *)feedback withScope:(SentryObjCScope *)scope;
+
+/**
+ * Captures user feedback and sends it to Sentry. Maintains the global scope but mutates scope
+ * data for only this call.
+ * @param feedback The user feedback to send to Sentry.
+ * @param block The block mutating the scope only for this call.
+ */
++ (void)captureFeedback:(SentryObjCFeedback *)feedback
+         withScopeBlock:(void (^)(SentryObjCScope *))block;
 
 /**
  * Adds a @c Breadcrumb to the current @c Scope of the current @c Hub. If the total number of

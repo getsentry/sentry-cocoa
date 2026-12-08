@@ -25,6 +25,7 @@
 - Record the SDK version in the XCFramework Swift module interfaces, so apps can check it with `#if canImport(Sentry, _version: ...)` (#9808)
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged (#9599)
+- Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and `SentryFeedback.customSource` to send a free-form feedback `source` (#10034)
 
 ### Breaking Changes
 

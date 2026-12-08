@@ -566,6 +566,42 @@
                                   attachments:nil];
 }
 
+- (void)testCaptureFeedbackWithScope_shouldNotCrash
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"test"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+    SentryObjCScope *scope = [[SentryObjCScope alloc] init];
+
+    // -- Act & Assert (no crash) --
+    [SentryObjCSDK captureFeedback:feedback withScope:scope];
+}
+
+- (void)testCaptureFeedbackWithScopeBlock_shouldCallBlock
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"test"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+    __block BOOL blockCalled = NO;
+
+    // -- Act --
+    [SentryObjCSDK captureFeedback:feedback
+                    withScopeBlock:^(SentryObjCScope *scope) { blockCalled = YES; }];
+
+    // -- Assert --
+    XCTAssertTrue(blockCalled);
+}
+
 #pragma mark - Breadcrumbs
 
 - (void)testAddBreadcrumb_shouldNotCrash

@@ -28,6 +28,10 @@ SENTRY_NO_INIT
 /// The source of the feedback (e.g. widget or custom).
 @property (nonatomic, readonly) SentryObjCFeedbackSource source;
 
+/// A free-form value to send as the feedback source, such as @c "app.rating". When set to a
+/// non-empty string, it is sent instead of @c source.
+@property (nonatomic, copy, nullable) NSString *customSource;
+
 /// The unique event identifier for this feedback submission.
 @property (nonatomic, readonly, strong) SentryObjCId *eventId;
 

@@ -218,6 +218,22 @@
     [self.sut captureFeedback:feedback];
 }
 
+- (void)testCaptureFeedbackWithScope_shouldNotCrash
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"test"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+    SentryObjCScope *scope = [[SentryObjCScope alloc] init];
+
+    // -- Act & Assert (no crash) --
+    [self.sut captureFeedback:feedback withScope:scope];
+}
+
 #pragma mark - Transactions
 
 - (void)testStartTransaction_shouldReturnSpanWithCorrectOperation
