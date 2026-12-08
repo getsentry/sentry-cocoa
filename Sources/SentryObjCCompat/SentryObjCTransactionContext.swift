@@ -12,6 +12,22 @@ import Foundation
         super.init(wrapped)
     }
 
+    @objc public override init(operation: String) {
+        super.init(TransactionContext(operation: operation))
+    }
+
+    @objc public override init(operation: String, sampled: SentryObjCSampleDecision) {
+        super.init(TransactionContext(operation: operation, sampled: sampled.underlying))
+    }
+
+    @objc public override init(traceId: SentryObjCId, spanId: SentryObjCSpanId, parentId: SentryObjCSpanId?, operation: String, sampled: SentryObjCSampleDecision) {
+        super.init(TransactionContext(trace: traceId.wrapped, spanId: spanId.wrapped, parentId: parentId?.wrapped, operation: operation, sampled: sampled.underlying))
+    }
+
+    @objc public override init(traceId: SentryObjCId, spanId: SentryObjCSpanId, parentId: SentryObjCSpanId?, operation: String, spanDescription: String?, sampled: SentryObjCSampleDecision) {
+        super.init(TransactionContext(trace: traceId.wrapped, spanId: spanId.wrapped, parentId: parentId?.wrapped, operation: operation, spanDescription: spanDescription, sampled: sampled.underlying))
+    }
+
     @objc public init(name: String, operation: String) {
         super.init(TransactionContext(name: name, operation: operation))
     }

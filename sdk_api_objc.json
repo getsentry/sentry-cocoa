@@ -4430,8 +4430,22 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "initWithOperation:",
+    "parent": "SentryObjCTransactionContext",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "initWithOperation:sampled:",
     "parent": "SentryObjCSpanContext",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "initWithOperation:sampled:",
+    "parent": "SentryObjCTransactionContext",
     "returnType": "instancetype _Nonnull",
     "instance": true
   },
@@ -4528,8 +4542,22 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "initWithTraceId:spanId:parentId:operation:sampled:",
+    "parent": "SentryObjCTransactionContext",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "initWithTraceId:spanId:parentId:operation:spanDescription:sampled:",
     "parent": "SentryObjCSpanContext",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "initWithTraceId:spanId:parentId:operation:spanDescription:sampled:",
+    "parent": "SentryObjCTransactionContext",
     "returnType": "instancetype _Nonnull",
     "instance": true
   },
