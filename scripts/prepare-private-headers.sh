@@ -53,7 +53,7 @@ for header in "${PRIVATE_HEADERS[@]}"; do
         exit 1
     fi
     if [ "${SDK_V10:-0}" = 1 ]; then
-        # Match the public headers and SentryV10.xcconfig's COPY_HEADERS_RUN_UNIFDEF.
+        # Resolve build flags just as we do for the public headers.
         xcrun unifdef -DSDK_V10=1 -o "$OUTPUT_DIR/$header" "$source_header" || [ $? -eq 1 ]
     else
         cp "$source_header" "$OUTPUT_DIR/"

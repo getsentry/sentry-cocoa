@@ -66,7 +66,7 @@ prepare_headers() {
     # Reuse Xcode's umbrella so Foundation and the public submodules have identical exports.
     cp "$SOURCE_HEADERS_DIR"/*.h "$headers_dir/"
     if [ "${SDK_V10:-0}" = 1 ]; then
-        # Match SentryV10.xcconfig's COPY_HEADERS_RUN_UNIFDEF. Consumers must not need build
+        # Consumers must not need build
         # flags, and defining SDK_V10 in the umbrella would export it as a Swift constant.
         for header in "$SOURCE_HEADERS_DIR"/*.h; do
             xcrun unifdef -DSDK_V10=1 -o "$headers_dir/${header##*/}" "$header" || [ $? -eq 1 ]

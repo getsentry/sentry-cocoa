@@ -2,14 +2,14 @@
 
 Test applications used as UI test hosts and manual acceptance testing.
 
-Most subdirectories contain an xcodeproj per platform/version, with one or more targets describing variants of applications targeting it, and including the Sentry SDK via a local Swift package reference (`packages:` in the XcodeGen spec). Each app's xcodeproj is included in the top level Sentry.xcworkspace.
+Most subdirectories contain an xcodeproj per platform/version, with one or more targets describing variants of applications targeting it, and including the Sentry SDK via a local Swift package reference (`packages:` in the XcodeGen spec). Open the generated `.xcodeproj` directly to build or debug an app.
 
 ## Project Structure
 
 - Uses `xcodegen` with YAML configuration files for test apps
 - Test app configurations in `TestApps/*/[AppName].yml`
 - Shared configurations and code in `TestApps/SentrySampleShared/`
-- Run `make xcode` after checkout to ensure projects are up-to-date
+- Run `make xcode-ci-<name>` to generate one app’s project, or `make xcode-ci` to generate them all
 
 ## SDK Configuration
 

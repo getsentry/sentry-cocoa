@@ -20,11 +20,11 @@ COMMAND="test"
 DEVICE=""
 CONFIGURATION_OVERRIDE=""
 DERIVED_DATA_PATH=""
-TEST_SCHEME="Sentry"
+TEST_SCHEME="SentrySPM"
 TEST_PLAN=""
 RESULT_BUNDLE_PATH="results.xcresult"
 ONLY_TESTING=""
-WORKSPACE="Sentry.xcworkspace"
+WORKSPACE="."
 SDK=""
 RAW_DESTINATION=""
 OVERRIDE_XCCONFIG=""
@@ -44,12 +44,12 @@ OPTIONS:
     -d, --device <device>            Device name (default: platform-specific)
     -C, --configuration <config>     Configuration override
     -D, --derived-data <path>        Derived data path
-    -s, --scheme <scheme>            Test scheme (default: Sentry)
+    -s, --scheme <scheme>            Test scheme (default: SentrySPM)
     -t, --test-plan <plan>           Test plan name (default: empty)
     --only-testing <tests>           Comma-separated test selectors.
                                       Each selector must be Target, Target/Class, or Target/Class/testMethod.
     -R, --result-bundle <path>       Result bundle path (default: results.xcresult)
-    -w, --workspace <path>           Workspace path (default: Sentry.xcworkspace)
+    -w, --workspace <path>           Workspace or package path (default: .)
     --sdk <sdk>                      SDK override (e.g. iphoneos, watchos)
     --destination <dest>             Raw xcodebuild destination string (bypasses
                                       --platform resolution)
@@ -218,9 +218,6 @@ esac
 fi # RAW_DESTINATION check
 
 CONFIGURATION="${CONFIGURATION_OVERRIDE:-Debug}"
-if [[ "$CONFIGURATION" == *WithoutUIKit ]]; then
-    XCODEBUILD_ARGS+=("OTHER_CFLAGS=\$(inherited) -DKSCRASH_DISABLE_UIKIT=1")
-fi
 
 case $COMMAND in
 "build")
@@ -262,17 +259,9 @@ run_build() {
     local max_attempts=3
     local status
     local retry_args=()
-    local architecture_args=()
-    # Workspace arm64e support also affects SwiftPM dependencies. Simulator
-    # compiler runtimes may not have arm64e slices. Override package targets
-    # too, without changing device architectures or inherited linker flags.
-    # Skip package tests: a symbolic ARCHS makes build-for-testing export no coverage targets.
-    if [[ "$DESTINATION" == *Simulator* && ( "$TEST_SCHEME" != SentrySPM || "$RUN_BUILD_FOR_TESTING" != true ) ]]; then
-        architecture_args=("ARCHS=\$(ARCHS_STANDARD)")
-    fi
 
     while true; do
-        if NSUnbufferedIO=YES xcodebuild "$@" "${architecture_args[@]+${architecture_args[@]}}" "${retry_args[@]+${retry_args[@]}}" 2>&1 |
+        if NSUnbufferedIO=YES xcodebuild "$@" "${retry_args[@]+${retry_args[@]}}" 2>&1 |
             tee "$output_log" |
             format_output --preserve-unbeautified; then
             return 0
@@ -360,7 +349,7 @@ if [ $RUN_BUILD_FOR_TESTING == true ]; then
 
     run_build raw-build-for-testing-output.log "${BFT_ARGS[@]}" build-for-testing
 
-    if [[ "$TEST_SCHEME" == SentrySPM && "${SDK_V10:-0}" == 1 ]]; then
+    if [[ "$PACKAGE_TESTS" == true && "${SDK_V10:-0}" == 1 ]]; then
         bash "$(dirname "$0")/build-package-test-fixture.sh" \
             --workspace "$WORKSPACE" \
             --derived-data "$DERIVED_DATA_PATH" \

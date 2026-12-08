@@ -71,9 +71,6 @@ case "$SDKS" in
     *) IFS=',' read -r -a sdks <<< "$SDKS" ;;
 esac
 
-optimization="$(read_xcconfig_value_or_exit --key SWIFT_OPTIMIZATION_LEVEL_ReleaseV10 \
-    --file "$PACKAGE_PATH/Sources/Configuration/SDK.xcconfig")"
-
 version="$(read_xcconfig_value_or_exit \
     --key MARKETING_VERSION \
     --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
@@ -97,7 +94,7 @@ for sdk in "${sdks[@]}"; do
         --package-path "$PACKAGE_PATH" \
         --configuration Release \
         --output-dir "$work" \
-        --swift-optimization-level "$optimization"
+        --swift-optimization-level -Osize
     prepared="$work/prepared/$sdk"
     "$SCRIPT_DIR/prepare-sentry-framework-inputs.sh" \
         --product-type "$linkage" \

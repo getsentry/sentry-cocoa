@@ -49,7 +49,6 @@ let files = [
 // Files that only accept the format x.x.x in order to release an app using the framework.
 // This will enable publishing apps with SDK beta version.
 let restrictFiles = [
-    "./Sources/Configuration/SDK.xcconfig",
     "./Sources/Configuration/Versioning.xcconfig"
 ]
 

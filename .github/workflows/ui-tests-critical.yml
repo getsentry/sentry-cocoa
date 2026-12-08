@@ -51,14 +51,14 @@ jobs:
   run-tests:
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_ui_tests_critical_for_prs == 'true'
     needs: files-changed
-    name: Test ${{matrix.name}} V4 # Up the version with every change to keep track of flaky tests
+    name: Test ${{matrix.name}} V5 # Up the version with every change to keep track of flaky tests
     uses: ./.github/workflows/ui-tests-common.yml
     secrets:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
       GIT_SSH_KEY_PASSPHRASE: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
     with:
       fastlane_command: ui_critical_tests_ios_swiftui_envelope
-      build_with_make: true
+      test_app: SwiftUITestSample
       macos_version: ${{matrix.platform.runs-on}}
       files_suffix: _${{matrix.platform.xcode}}
       xcode_version: ${{matrix.platform.xcode}}
@@ -133,7 +133,7 @@ jobs:
         run: ./scripts/ci-boot-simulator.sh --device "iPhone 16 Pro" --os-version "$OS_VERSION"
 
       - run: make init-ci-build
-      - run: make xcode-ci
+      - run: make xcode-ci-SwiftUICrashTest
 
       - name: Wait for simulator readiness
         wait: boot-simulator
