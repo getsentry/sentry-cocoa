@@ -142,7 +142,7 @@ jobs:
       - name: Select base manifest
         if: matrix.manifest == 'base'
         run: rm Package@swift-*.swift
-      - name: Verify source-only manifest
+      - name: Check that the package declares no binary targets
         run: swift package dump-package | jq -e 'all(.targets[]; .type != "binary")'
       - name: Build source targets
         run: |
