@@ -151,7 +151,13 @@ jobs:
           done
       - name: Verify swift test works from the repo root
         if: matrix.manifest == 'default'
-        run: swift test --filter 'SentryIdTests/testInitFromString$' 2>&1 | tee -a spm-build.log
+        run: |
+          swift test --filter 'SentryIdTests/testInitFromString$' 2>&1 | tee -a spm-build.log
+          # swift test exits successfully even when its filter matches nothing.
+          if ! grep -Fq 'Executed 1 test, with 0 failures' spm-build.log; then
+            echo "::error::The SwiftPM smoke test did not run."
+            exit 1
+          fi
       - name: Upload build logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
