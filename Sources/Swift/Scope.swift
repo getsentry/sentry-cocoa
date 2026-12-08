@@ -49,9 +49,10 @@ open class Scope: NSObject {
     /// Context stored on the scope. Mutators lock this dictionary.
     @_spi(Private) @objc public var contextDictionary: NSMutableDictionary
 
-    /// The flags entry in the last context broadcast. Direct SPI writes can change the live
-    /// entry without notifying observers. Read and written under the `contextDictionary` lock.
-    var lastPublishedFlags: NSDictionary?
+    /// The flags entry in the last context broadcast, or `NSNull` when observers may disagree.
+    /// Direct SPI writes can change the live entry without notifying observers. Read and
+    /// written under the `contextDictionary` lock.
+    var lastPublishedFlags: AnyObject?
 
     /// User stored on the scope. `setUser` is what notifies observers.
     /// Reads and writes take `synchronized(self)`, the same lock as `setUser`.

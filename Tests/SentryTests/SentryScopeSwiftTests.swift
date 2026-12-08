@@ -1500,6 +1500,32 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(observer.setContextInvocations, 2, "Only the first evaluation after clear should republish")
     }
 
+    func testAddFeatureFlag_whenClearLeavesObserversWithDifferentFlags_shouldPublishRemovalOnce() {
+        // -- Arrange --
+        let scope = Scope(maxBreadcrumbs: 5, maxFeatureFlags: 0)
+        let first = fixture.observer
+        let second = fixture.observer
+        scope.add(first)
+        scope.add(second)
+        second.beforeClear = { [weak scope] in
+            // The first observer has already cleared; the second is about to clear.
+            scope?.setContext(value: ["custom": true], key: "flags")
+        }
+        scope.clear()
+        XCTAssertEqual(first.context?["flags"]?["custom"] as? Bool, true)
+        XCTAssertNil(second.context?["flags"])
+        scope.contextDictionary.removeObject(forKey: "flags")
+
+        // -- Act --
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertNil(first.context?["flags"])
+        XCTAssertEqual(first.setContextInvocations, 2)
+        XCTAssertEqual(second.setContextInvocations, 2)
+    }
+
     func testScopeObserver_addFeatureFlag_whenScopeCleared_shouldRestoreFlags() throws {
         // -- Arrange --
         let sut = Scope()

@@ -58,7 +58,7 @@ extension Scope {
     /// Must be called while synchronized on `contextDictionary`.
     func publishContextLocked() {
         // Capture the original object's identity before bridging or re-entering from a callback.
-        lastPublishedFlags = contextDictionary["flags"] as? NSDictionary
+        lastPublishedFlags = contextDictionary["flags"] as AnyObject?
         let contextCopy = contextDictionaryCopy()
         notifyObservers { $0.setContext(contextCopy) }
     }

@@ -208,9 +208,9 @@ extension Scope {
         }
         // Keep observer file I/O outside the context lock.
         notifyObservers { $0.clear() }
-        // An observer may have cleared a flag published during the callbacks. The next
-        // evaluation must resend that snapshot, not discard the flag from the scope.
-        synchronized(contextDictionary) { lastPublishedFlags = nil }
+        // A context published during the callbacks may have reached only some observers, or
+        // been cleared again. `nil` would claim they all saw no flags, so force a republish.
+        synchronized(contextDictionary) { lastPublishedFlags = NSNull() }
     }
 
     /// Attachments currently stored on the scope.
