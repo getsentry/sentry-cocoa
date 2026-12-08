@@ -42,21 +42,14 @@ jobs:
       - name: Wait for CoreSimulator warmup
         wait: warm-coresimulator
       - name: Build XCFramework (Static)
-        run: |
-          ./scripts/build-xcframework-v10.sh --mach-o-type staticlib --sdks iphonesimulator --slices-only
-          ./scripts/assemble-xcframework.sh \
-            --scheme SentryV10 --product-name Sentry --sdks iphonesimulator \
-            --archive-template "$PWD/XCFrameworkBuildPath/archive/SentryV10/SDK_NAME.xcarchive" \
-            --output Sentry.xcframework
-          ./scripts/validate-xcframework.sh --xcframework "Sentry.xcframework"
-          ./scripts/compress-xcframework.sh --xcframework "Sentry.xcframework"
+        run: make build-xcframework-static SDKS=iphonesimulator FOR_AGENTS=true
 
       # === Artifacts and diagnostics ===
       - name: Upload XCFramework
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: xcframework-for-hybrid-sdk-tests
-          path: "Sentry.xcframework.zip"
+          path: XCFrameworkBuildPath/Sentry.xcframework.zip
           retention-days: 1
 
   # Builds the sentry-dart Flutter example for iOS and runs its native tests. sentry_flutter

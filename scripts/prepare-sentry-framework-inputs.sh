@@ -88,7 +88,7 @@ prepare_modules() {
         # Swift 6.4 qualifies module types with ::; preserve either compiler spelling.
         sed -E 's/(^|[^[:alnum:]_])SentryHeaders([.]|::|$)/\1Sentry\2/g' \
             "$interface" > "$modules_dir/Sentry.swiftmodule/${interface##*/}"
-        if [[ "$linkage" == static && "$interface" != *.private.swiftinterface ]]; then
+        if [[ "$interface" != *.private.swiftinterface ]]; then
             # Quick Help uses the compiler-generated documentation for this target triple.
             doc="${interface%.swiftinterface}.swiftdoc"
             if [[ ! -s "$doc" ]]; then

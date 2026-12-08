@@ -144,18 +144,14 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - ".github/workflows/api-stability.yml"
   - ".github/file-filters.yml"
 
-  # Project files
-  - "Sentry.xcworkspace/**"
-  - "Sentry.xcodeproj/**"
+  # Package manifests
   - "Package*.swift"
 
   # Scripts
-  - "scripts/build-xcframework-slice.sh"
   - "scripts/assemble-xcframework.sh"
   - "scripts/xcframework-utils.sh"
   - "scripts/update-api.sh"
-  - "scripts/build-xcframework-v10.sh"
-  - "scripts/build-xcframework-sentry-spm.sh"
+  - "scripts/build-xcframework-sentry.sh"
   - "scripts/build-static-library.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
   - "scripts/prepare-private-headers.sh"
@@ -172,7 +168,6 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "sdk_api.json"
   - "sdk_api_objc.json"
   - "sdk_api_objc.diff.json"
-  - "sdk_api_spm.json"
 
   # Build configuration
   - "Makefile"
@@ -284,9 +279,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/resolve-test-destination.sh"
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
-  - "scripts/build-xcframework-slice.sh"
-  - "scripts/build-xcframework-variant.sh"
-  - "scripts/build-xcframework-sentry-spm.sh"
+  - "scripts/build-xcframework-sentry.sh"
   - "scripts/validate-xcframework*.sh"
   - "scripts/xcframework-utils.sh"
   - "scripts/assemble-xcframework.sh"
@@ -302,7 +295,6 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/generate_release_matrix.sh"
   - "scripts/xcframework-generated-run.sh"
   - "scripts/prepare-package.sh"
-  - "scripts/build-xcframework-v10.sh"
   - "scripts/remove-architectures.sh"
   - "scripts/resolve-sentryobjc-v10-headers.sh"
 
@@ -514,8 +506,7 @@ run_build_for_prs: &run_build_for_prs
   - "Tests/**"
   - ".github/actions/resolve-test-destination/**"
   - "scripts/resolve-test-destination.sh"
-  - "scripts/build-xcframework-slice.sh"
-  - "scripts/build-xcframework-v10.sh"
+  - "scripts/build-xcframework-sentry.sh"
   - "scripts/build-xcframework-sentryobjc.sh"
   - "scripts/build-static-library.sh"
   - "scripts/package-framework-slice.sh"
@@ -862,7 +853,6 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - "scripts/ci-utils.sh"
   - "scripts/ci-diagnostics.sh"
   - "scripts/prepare-package.sh"
-  - "scripts/build-xcframework-variant.sh"
 
   # Project files
   - "Package*.swift"

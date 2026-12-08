@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
     if [ "$1" = -scheme ]; then
         [ "$2" = "$EXPECTED_SCHEME" ] || exit 1
         echo 'Using precompiled fixture archive products.'
-        exit 0
+        exit "${ARCHIVE_STATUS:-0}"
     fi
     shift
 done
@@ -245,8 +245,9 @@ if ! awk '$1 == "cmd" { build = ($2 == "LC_BUILD_VERSION"); watch = 0 }
     exit 1
 fi
 
-for setting in 'ARCHS=arm64_32 arm64' 'ONLY_ACTIVE_ARCH=NO'; do
-    if ! grep -Fxq "$setting" "$WORK_DIR/matching-architectures/archive.args"; then
+# Archive the fixture as a Swift package; it deliberately has no .xcodeproj.
+for setting in '-workspace' "$WORK_DIR/package" 'ARCHS=arm64_32 arm64' 'ONLY_ACTIVE_ARCH=NO'; do
+    if ! grep -Fxq -- "$setting" "$WORK_DIR/matching-architectures/archive.args"; then
         log_error "xcodebuild archive did not receive '$setting'"
         exit 1
     fi
@@ -292,6 +293,11 @@ run_case \
     Sentry \
     Sentry \
     --swift-optimization-level -Osize
+
+if ! grep -Fxq 'ENABLE_NS_ASSERTIONS=NO' "$WORK_DIR/spm-v10/archive.args"; then
+    log_error 'The release archive must disable Objective-C assertions'
+    exit 1
+fi
 
 if ! grep -Fxq 'SWIFT_OPTIMIZATION_LEVEL=-Osize' "$WORK_DIR/spm-v10/archive.args" || \
     grep -q '^SWIFT_OPTIMIZATION_LEVEL=' "$WORK_DIR/spm-v9/archive.args"; then
@@ -356,30 +362,16 @@ for fault in nm-error nm-partial-error nm-verification-error strip-error strip-n
         SentrySwift
 done
 
-# The shared slice producer must propagate architectures without making package
-# object targets dynamic libraries. A successful formatter must not hide build failure.
-mkdir -p "$WORK_DIR/producer/tools"
-# shellcheck disable=SC2016
-printf '%s\n' '#!/bin/bash' 'printf "%s\n" "$@"' 'exit 42' > "$WORK_DIR/producer/tools/xcodebuild"
-printf '#!/bin/bash\ncat\n' > "$WORK_DIR/producer/tools/xcbeautify"
-chmod +x "$WORK_DIR/producer/tools/"*
-for sdk in iphoneos maccatalyst iphonesimulator; do
+# Capture the real producer's archive settings without compiling each SDK variant.
+for variant in Sentry Sentry-Dynamic Sentry-Dynamic-WithARM64e; do
     status=0
-    PATH="$WORK_DIR/producer/tools:$PATH" "$SCRIPT_DIR/build-xcframework-slice.sh" \
-        --sdk "$sdk" --scheme Sentry --build-path "$WORK_DIR/producer/$sdk" \
-        > "$WORK_DIR/producer/$sdk.log" 2>&1 || status=$?
-    if [[ "$status" != 42 ]]; then
-        log_error "$sdk: expected producer exit 42, got $status; see $WORK_DIR/producer/$sdk.log"
+    PATH="$WORK_DIR/tools:$PATH" EXPECTED_SCHEME=Sentry ARCHIVE_STATUS=42 ARCHIVE_ARGS="$WORK_DIR/$variant.args" \
+        "$SCRIPT_DIR/build-xcframework-sentry.sh" --variant "$variant" --sdks iphoneos --slices-only \
+        --output-dir "$WORK_DIR/producer" > "$WORK_DIR/$variant.log" 2>&1 || status=$?
+    if [[ "$status" != 42 ]] || ! grep -Fxq 'SWIFT_OPTIMIZATION_LEVEL=-Osize' "$WORK_DIR/$variant.args"; then
+        log_error "$variant did not archive with the SDK's release size optimization; see $WORK_DIR/$variant.log"
         exit 1
     fi
-    expected_archs="ARCHS=\$(ARCHS_STANDARD)"
-    if [[ "$sdk" != iphonesimulator ]]; then expected_archs+=' arm64e'; fi
-    if ! grep -Fxq "$expected_archs" "$WORK_DIR/producer/$sdk.log" || \
-        grep -q '^MACH_O_TYPE=' "$WORK_DIR/producer/$sdk.log"; then
-        log_error "$sdk: incorrect package architecture or dynamic-library override"
-        exit 1
-    fi
-    log_info "PASS $sdk producer settings and failure propagation"
 done
 
-log_info 'All archive architecture, debug-map, and producer regressions passed.'
+log_info 'All archive architecture, optimization and debug-map regressions passed.'

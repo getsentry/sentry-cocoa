@@ -9,8 +9,7 @@ source "$SCRIPT_DIR/ci-utils.sh"
 SOURCE_DIR="$SCRIPT_DIR/../Sources/Sentry/include"
 OUTPUT_DIR=""
 
-# Hybrid SDKs import these from the framework. Keep the list in sync with the Private headers of
-# the Xcode-built Sentry and Sentry-Dynamic release artifacts; removing one is a breaking change.
+# Hybrid SDKs import these from the shipped framework; removing one is a breaking change.
 PRIVATE_HEADERS=(
     SentryAsynchronousOperation.h
     SentryBreadcrumb+Private.h

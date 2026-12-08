@@ -48,6 +48,7 @@
 - [44. v9.x Branch](#44-v9x-branch)
 - [45. Use KSCrash RecordingCore for profiler memory checks](#45-use-kscrash-recordingcore-for-profiler-memory-checks)
 - [46. Do not namespace the KSCrash dependency](#46-do-not-namespace-the-kscrash-dependency)
+- [47. Build V10 XCFrameworks from the Swift package](#47-build-v10-xcframeworks-from-the-swift-package)
 
 ---
 
@@ -1137,3 +1138,10 @@ Contributors: @NinjaLikesCheez, @philprime, @supervacuus, @christophaigner
 We have decided not to pursue shipping a namespaced copy of KSCrash for now. Running two copies of KSCrash in the same process is an unsupported configuration; namespacing can avoid symbol collisions but does not isolate process-wide crash handlers. Given the low demand, we won't take on the cost of maintaining and testing a namespaced KSCrash package.
 
 This decision may be revisited if demand increases.
+
+## 47. Build V10 XCFrameworks from the Swift package
+
+Date: December 7, 2026
+Contributors: @denrase
+
+The [release workflow](RELEASE.md#release-workflow-steps) builds the static and dynamic V10 XCFrameworks from the Swift package. This preserves the V10 asset names and removes the separate [Xcode-project producer](https://github.com/getsentry/sentry-cocoa/issues/7925), including its V9 no-UI binaries. [API generation](BUILD.md#public-api-generation) uses the same package as the release. The [pre-switch checks](https://github.com/getsentry/sentry-cocoa/pull/10018) verified that existing static consumers can keep their imports and linker settings.
