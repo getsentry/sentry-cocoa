@@ -104,12 +104,8 @@ for sdk in "${sdks[@]}"; do
         --swift-archive "$work/archive/$scheme/$sdk.xcarchive" \
         --output-dir "$prepared"
     lib="$work/lib/$scheme/$sdk/lib$scheme-Debug.a"
-    mergeable=false
     if [[ "$linkage" == static ]]; then
         lib="$work/lib/$scheme/$sdk/lib$scheme.a"
-    elif [[ "$sdk" != watch* ]]; then
-        # The watchOS device and simulator linkers do not support -make_mergeable.
-        mergeable=true
     fi
     "$SCRIPT_DIR/package-framework-slice.sh" \
         --sdk "$sdk" \
@@ -118,7 +114,6 @@ for sdk in "${sdks[@]}"; do
         --output-dir "$work" \
         --product-type "$linkage" \
         --archs "$archs" \
-        --mergeable "$mergeable" \
         --static-lib "$lib" \
         --headers "$prepared/Headers" \
         --private-headers "$private_headers" \

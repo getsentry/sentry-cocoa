@@ -294,6 +294,11 @@ run_case \
     Sentry \
     --swift-optimization-level -Osize
 
+if ! grep -Fxq 'ENABLE_NS_ASSERTIONS=NO' "$WORK_DIR/spm-v10/archive.args"; then
+    log_error 'The release archive must disable Objective-C assertions'
+    exit 1
+fi
+
 if ! grep -Fxq 'SWIFT_OPTIMIZATION_LEVEL=-Osize' "$WORK_DIR/spm-v10/archive.args" || \
     grep -q '^SWIFT_OPTIMIZATION_LEVEL=' "$WORK_DIR/spm-v9/archive.args"; then
     log_error 'Only archives requesting size optimization should override the SwiftPM default'
