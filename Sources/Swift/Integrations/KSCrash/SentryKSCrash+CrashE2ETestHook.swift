@@ -120,9 +120,8 @@ extension SentryKSCrash {
             crashE2EViewHierarchyJSON = Data(
                 #"{"rendering_system":"UIKIT","windows":[]}"#.utf8
             )
-            let installer = SentryDependencyContainer.sharedInstance().getKSCrashInstaller()
-            installer.setScreenshotProvider(crashE2EWriteScreenshot)
-            installer.setViewHierarchyProvider(crashE2EWriteViewHierarchy)
+            Installer.setScreenshotProvider(crashE2EWriteScreenshot)
+            Installer.setViewHierarchyProvider(crashE2EWriteViewHierarchy)
         }
 
         /// Seeds session-replay sync state so `sentrykscrash_didWriteReport` can persist a
@@ -146,8 +145,7 @@ extension SentryKSCrash {
             guard argumentValue(after: "--scenario") == "crash-time-replay-attachment-crash" else {
                 return
             }
-            let installer = SentryDependencyContainer.sharedInstance().getKSCrashInstaller()
-            installer.setScreenshotProvider(crashE2EFatalScreenshotWriter)
+            Installer.setScreenshotProvider(crashE2EFatalScreenshotWriter)
         }
 
         private static func replayCheckpointPath() -> String? {

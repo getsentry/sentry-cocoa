@@ -1,12 +1,12 @@
 @_spi(Private) import SentryTestUtils
 @_spi(Private) @testable import Sentry
-internal import KSCrashRecording
 import _SentryPrivate
 
 final class MockKSCrashDependencies: SentryKSCrash.DependencyProvider {
     typealias Installing = MockKSCrashInstaller
 
     let kscrashInstaller: MockKSCrashInstaller
+    private(set) var installerConfigurations: [SentryKSCrash.Installer.Configuration] = []
     let testDispatchQueueWrapper: TestSentryDispatchQueueWrapper
     let fileManager: SentryFileManager?
     let dateProvider: SentryCurrentDateProvider
@@ -28,7 +28,8 @@ final class MockKSCrashDependencies: SentryKSCrash.DependencyProvider {
         self.currentRun = currentRun
     }
 
-    func getKSCrashInstaller() -> MockKSCrashInstaller {
+    func makeKSCrashInstaller(configuration: SentryKSCrash.Installer.Configuration) -> MockKSCrashInstaller {
+        installerConfigurations.append(configuration)
         return kscrashInstaller
     }
 
@@ -71,15 +72,7 @@ final class MockKSCrashDependencies: SentryKSCrash.DependencyProvider {
 }
 
 final class MockKSCrashInstaller: SentryKSCrash.Installing {
-    public var installCalls: [
-        (
-            installPath: String,
-            monitors: MonitorType,
-            enableMemoryIntrospection: Bool,
-            enableSwapCxaThrow: Bool,
-            enableSwiftAsyncStackTraces: Bool
-        )
-    ] = []
+    public private(set) var installCallCount = 0
     public var uninstallCallCount = 0
     public var shouldThrow: Error?
     public var crashedLastLaunch: Bool = false
@@ -90,30 +83,14 @@ final class MockKSCrashInstaller: SentryKSCrash.Installing {
     public var sendAllReportsProcessingSessions: [SentryKSCrash.ReportProcessingSession] = []
     public var onSendAllReports: (() -> Void)?
     public var setUserInfoInvocations: [[String: Any]] = []
-    public var screenshotProvider: SentryKSCrashAttachmentsScreenshotWriter?
-    public var viewHierarchyProvider: SentryKSCrashAttachmentsViewHierarchyWriter?
     #if os(macOS) && !SENTRY_NO_UI_FRAMEWORK
     public var uncaughtExceptionHandler: (@convention(c) (NSException) -> Void)?
     #endif
 
     public init() {}
 
-    public func install(
-        installPath: String,
-        monitors: MonitorType,
-        enableMemoryIntrospection: Bool,
-        enableSwapCxaThrow: Bool,
-        enableSwiftAsyncStackTraces: Bool
-    ) throws {
-        installCalls.append(
-            (
-                installPath: installPath,
-                monitors: monitors,
-                enableMemoryIntrospection: enableMemoryIntrospection,
-                enableSwapCxaThrow: enableSwapCxaThrow,
-                enableSwiftAsyncStackTraces: enableSwiftAsyncStackTraces
-            )
-        )
+    public func install() throws {
+        installCallCount += 1
         if let error = shouldThrow { throw error }
         installed = true
     }
@@ -125,14 +102,6 @@ final class MockKSCrashInstaller: SentryKSCrash.Installing {
 
     public func setUserInfo(_ userInfo: [String: Any]) {
         setUserInfoInvocations.append(userInfo)
-    }
-
-    public func setScreenshotProvider(_ provider: SentryKSCrashAttachmentsScreenshotWriter?) {
-        screenshotProvider = provider
-    }
-
-    public func setViewHierarchyProvider(_ provider: SentryKSCrashAttachmentsViewHierarchyWriter?) {
-        viewHierarchyProvider = provider
     }
 
     public func sendAllReports(

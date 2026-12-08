@@ -4,21 +4,9 @@ import Foundation
 
 extension SentryKSCrash {
     protocol Installing {
-        /// Install the crash handler.
-        /// - Parameters:
-        ///   - installPath: The base directory for crash report storage.
-        ///   - monitors: Monitor types to enable.
-        ///   - enableMemoryIntrospection: Whether to introspect memory contents during a crash.
-        ///   - enableSwapCxaThrow: Whether to swap `__cxa_throw` for better C++ stacks.
-        ///   - enableSwiftAsyncStackTraces: Whether to stitch Swift async frames into current-thread captures.
+        /// Install the crash handler with the configuration supplied at initialization.
         /// - Throws: Any error from `KSCrash.installWithConfiguration(_:error:)`.
-        func install(
-            installPath: String,
-            monitors: MonitorType,
-            enableMemoryIntrospection: Bool,
-            enableSwapCxaThrow: Bool,
-            enableSwiftAsyncStackTraces: Bool
-        ) throws
+        func install() throws
 
         /// Uninstall the crash handler for the current SDK lifecycle.
         func uninstall()
@@ -45,14 +33,6 @@ extension SentryKSCrash {
         /// Adds additional user information to the crash handler
         func setUserInfo(_ userInfo: [String: Any])
 
-        /// Registers the crash-time screenshot writer on the attachments monitor.
-        /// Pass `nil` to disable screenshot capture.
-        func setScreenshotProvider(_ provider: SentryKSCrashAttachmentsScreenshotWriter?)
-
-        /// Registers the crash-time view-hierarchy writer on the attachments monitor.
-        /// Pass `nil` to disable view-hierarchy capture.
-        func setViewHierarchyProvider(_ provider: SentryKSCrashAttachmentsViewHierarchyWriter?)
-
         #if os(macOS) && !SENTRY_NO_UI_FRAMEWORK
         /// The fatal NSException handler installed by the active crash backend.
         var uncaughtExceptionHandler: (@convention(c) (NSException) -> Void)? { get }
@@ -61,13 +41,46 @@ extension SentryKSCrash {
 
     /// Configures and installs a crash handler.
     final class Installer: SentryKSCrash.Installing {
-        private(set) var installed = false
-        private var installPath: URL?
-        private var reportMetadataReader: ReportMetadataReader?
+        struct Configuration {
+            let installPath: URL
+            let appName: String
+            let monitors: MonitorType
+            let enableMemoryIntrospection: Bool
+            let enableSwapCxaThrow: Bool
+            let enableSwiftAsyncStackTraces: Bool
+            let managedRuntimeBuild: Bool
+
+            // Match KSCrash's default layout so the metadata reader can prioritize reports
+            // without decoding the full JSON. KSCrash 3.x embeds timestamps in filenames.
+            var reportsPath: URL {
+                installPath.appendingPathComponent(CrashReportStore.defaultInstallSubfolder, isDirectory: true)
+            }
+
+            var runSidecarsPath: URL {
+                installPath.appendingPathComponent("RunSidecars", isDirectory: true)
+            }
+        }
+
+        private struct State {
+            var installed = false
+            var usesConfiguredReportStore = false
+        }
+
+        private let state = SentryMutex(State())
+        private let configuration: Configuration
+        private let reportMetadataReader: ReportMetadataReader
         private let startupCrashFlush: SentryStartupCrashFlush
 
-        init(startupCrashFlush: SentryStartupCrashFlush) {
+        var installed: Bool { state.withLock { $0.installed } }
+
+        init(configuration: Configuration, startupCrashFlush: SentryStartupCrashFlush) {
+            self.configuration = configuration
             self.startupCrashFlush = startupCrashFlush
+            self.reportMetadataReader = ReportMetadataReader(
+                reportsPath: configuration.reportsPath.path,
+                appName: configuration.appName,
+                runSidecarsPath: configuration.runSidecarsPath.path
+            )
         }
 
         /// KSCrash copies plugins only on the first process-lifetime install, so this monitor
@@ -109,29 +122,21 @@ extension SentryKSCrash {
             }
         }
 
-        func install(
-            installPath: String,
-            monitors: MonitorType,
-            enableMemoryIntrospection: Bool,
-            enableSwapCxaThrow: Bool,
-            enableSwiftAsyncStackTraces: Bool
-        ) throws {
+        static func buildKSCrashConfiguration(from configuration: Configuration) -> KSCrashConfiguration {
             let config = KSCrashConfiguration()
-            config.installPath = installPath
-            let appName = Bundle.main.infoDictionary?["CFBundleName"] as? String ?? "Unknown"
-            let reportsPath = (installPath as NSString).appendingPathComponent(CrashReportStore.defaultInstallSubfolder)
-            config.reportStoreConfiguration.appName = appName
-            config.reportStoreConfiguration.reportsPath = reportsPath
-            let managedRuntimeBuild = sentrykscrash_isManagedRuntimeBuild()
+
+            config.installPath = configuration.installPath.path
+            config.reportStoreConfiguration.appName = configuration.appName
+            config.reportStoreConfiguration.reportsPath = configuration.reportsPath.path
             config.monitors = Self.configuredMonitors(
-                monitors,
-                managedRuntimeBuild: managedRuntimeBuild
+                configuration.monitors,
+                managedRuntimeBuild: configuration.managedRuntimeBuild
             )
-            config.enableMemoryIntrospection = enableMemoryIntrospection
-            config.enableSwapCxaThrow = enableSwapCxaThrow
-            config.enableSwiftAsyncStackTraces = enableSwiftAsyncStackTraces
+            config.enableMemoryIntrospection = configuration.enableMemoryIntrospection
+            config.enableSwapCxaThrow = configuration.enableSwapCxaThrow
+            config.enableSwiftAsyncStackTraces = configuration.enableSwiftAsyncStackTraces
             config.reportStoreConfiguration.reportCleanupPolicy = .onSuccess
-            config.plugins = managedRuntimeBuild
+            config.plugins = configuration.managedRuntimeBuild
                 ? [Self.attachmentsMonitor, Self.managedSignalMonitor]
                 : [Self.attachmentsMonitor]
 
@@ -139,23 +144,22 @@ extension SentryKSCrash {
             config.isWritingReportCallback = sentrykscrash_isWritingReport
             config.didWriteReportCallback = sentrykscrash_didWriteReport
 
+            return config
+        }
+
+        func install() throws {
+            let config = Self.buildKSCrashConfiguration(from: configuration)
+
             sentryThreadInspectionWillInstallCrashHandler()
             var inspectionInstallationSucceeded = false
             defer { sentryThreadInspectionDidInstallCrashHandler(inspectionInstallationSucceeded) }
-            try Self.installCrashHandler {
+            try installCrashHandler(using: {
                 try KSCrash.shared.install(with: config)
-                // An already-installed KSCrash keeps its original store, which may have other paths.
-                reportMetadataReader = ReportMetadataReader(
-                    reportsPath: reportsPath,
-                    appName: appName,
-                    runSidecarsPath: (installPath as NSString).appendingPathComponent("RunSidecars")
-                )
-            }
-            // At readback, distinguish reports written with lifetime-aware C++ V2 capture from older reports.
-            KSCrash.shared.setUserInfo(enableSwapCxaThrow, forKey: "sentry_cpp_throw_stack")
-            self.installPath = URL(fileURLWithPath: installPath, isDirectory: true)
-            inspectionInstallationSucceeded = true
-            installed = true
+            }, onInstalled: {
+                // Distinguish reports written with lifetime-aware C++ V2 capture from older reports.
+                KSCrash.shared.setUserInfo(configuration.enableSwapCxaThrow, forKey: "sentry_cpp_throw_stack")
+                inspectionInstallationSucceeded = true
+            })
             #if SENTRY_CRASH_E2E
             SentryKSCrash.CrashE2ETestHook.installSyntheticAttachmentProviders()
             SentryKSCrash.CrashE2ETestHook.installReplayCheckpointIfNeeded()
@@ -163,10 +167,26 @@ extension SentryKSCrash {
             #endif
         }
 
+        func installCrashHandler(using operation: () throws -> Void, onInstalled: () -> Void = {}) throws {
+            var acceptedConfiguration = false
+            try Self.installCrashHandler {
+                try operation()
+                acceptedConfiguration = true
+            }
+            onInstalled()
+            state.withLock {
+                // An already-installed KSCrash keeps its original store, which may have other paths.
+                $0.usesConfiguredReportStore = $0.usesConfiguredReportStore || acceptedConfiguration
+                $0.installed = true
+            }
+        }
+
         func uninstall() {
-            guard installed else { return }
-            sentrykscrash_setReportPersistenceEnabled(false)
-            installed = false
+            state.withLock { state in
+                guard state.installed else { return }
+                sentrykscrash_setReportPersistenceEnabled(false)
+                state.installed = false
+            }
         }
 
         func sendAllReports(
@@ -194,9 +214,8 @@ extension SentryKSCrash {
             // Send one report per invocation so those decisions never retain an already captured
             // report, then continue with the remaining report IDs regardless of each result while
             // this integration's processing session remains active.
-            let installPath = self.installPath
+            let installPath = configuration.installPath
             let startupCrashFlush = self.startupCrashFlush
-            var reportMetadataReader = self.reportMetadataReader
             let reportStoreSender = SentryKSCrash.ReportStoreSender(
                 sendReport: { reportID, onCompletion in
                     reportStore.sendReport(
@@ -210,12 +229,10 @@ extension SentryKSCrash {
                     reportStore.cleanupOrphanedRunSidecars()
                     // KSCrash deletes reports and `.ksscr` markers, not Sentry-owned payload
                     // dirs. Remaining report IDs still need their attachments for a later retry.
-                    if let installPath {
-                        SentryKSCrash.AttachmentsMonitor.Layout.removeOrphanedPayloadDirectories(
-                            at: installPath,
-                            keeping: Set(reportStore.reportIDs.map { $0.int64Value })
-                        )
-                    }
+                    SentryKSCrash.AttachmentsMonitor.Layout.removeOrphanedPayloadDirectories(
+                        at: installPath,
+                        keeping: Set(reportStore.reportIDs.map { $0.int64Value })
+                    )
                     #if SENTRY_CRASH_E2E
                     SentryKSCrash.CrashE2ETestHook.markReportProcessingComplete()
                     #endif
@@ -226,18 +243,25 @@ extension SentryKSCrash {
             reportStoreSender.sendAllReports(
                 reportStore.reportIDs.map { $0.int64Value },
                 // Process startup crashes before regular reports can move delivery off-thread.
-                prioritizing: { reportID in
-                    if let isStartupCrash = reportMetadataReader?.isStartupCrash(reportID: reportID) {
-                        return isStartupCrash
-                    }
-                    return reportStore.report(for: reportID)
-                        .map { ReportFilterCore.isStartupCrash($0.value) } ?? false
+                prioritizing: startupCrashClassifier { reportID in
+                    reportStore.report(for: reportID)?.value
                 },
                 // Flush the completed startup phase once before regular delivery begins.
                 onPrioritizedReportsCompleted: {
                     startupCrashFlush.flushAfterReplayRecoveryIdle()
                 }
             )
+        }
+
+        func startupCrashClassifier(readReport: @escaping (Int64) -> [AnyHashable: Any]?) -> (Int64) -> Bool {
+            let usesConfiguredReportStore = state.withLock { $0.usesConfiguredReportStore }
+            var reportMetadataReader = self.reportMetadataReader
+            return { reportID in
+                if usesConfiguredReportStore, let isStartupCrash = reportMetadataReader.isStartupCrash(reportID: reportID) {
+                    return isStartupCrash
+                }
+                return readReport(reportID).map { ReportFilterCore.isStartupCrash($0) } ?? false
+            }
         }
 
         var crashedLastLaunch: Bool { KSCrash.shared.crashedLastLaunch }
@@ -275,11 +299,13 @@ extension SentryKSCrash {
             }
         }
 
-        func setScreenshotProvider(_ provider: SentryKSCrashAttachmentsScreenshotWriter?) {
+        /// Registers the crash-time screenshot writer. Pass `nil` to disable capture.
+        static func setScreenshotProvider(_ provider: SentryKSCrashAttachmentsScreenshotWriter?) {
             Self.attachmentsMonitor.setScreenshotWriter(provider)
         }
 
-        func setViewHierarchyProvider(_ provider: SentryKSCrashAttachmentsViewHierarchyWriter?) {
+        /// Registers the crash-time view-hierarchy writer. Pass `nil` to disable capture.
+        static func setViewHierarchyProvider(_ provider: SentryKSCrashAttachmentsViewHierarchyWriter?) {
             Self.attachmentsMonitor.setViewHierarchyWriter(provider)
         }
     }

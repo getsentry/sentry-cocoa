@@ -3,6 +3,39 @@ import Foundation
 import XCTest
 
 final class SentryKSCrashReportStoreSenderTests: XCTestCase {
+    func testSendAllReports_whenNoReportsArePrioritized_shouldDeferDelivery() throws {
+        // -- Arrange --
+        var sentReports: [Int64] = []
+        var didFinishPrioritizedReports = false
+        var scheduledSend: (() -> Void)?
+        let sut = SentryKSCrash.ReportStoreSender(
+            sendReport: { reportID, onCompletion in
+                sentReports.append(reportID)
+                onCompletion(1, nil)
+            },
+            cleanupOrphanedSidecars: {},
+            processingSession: SentryKSCrash.ReportProcessingSession(),
+            scheduleRegularReports: { scheduledSend = $0 }
+        )
+
+        // -- Act --
+        sut.sendAllReports(
+            [1, 2],
+            prioritizing: { _ in false },
+            onPrioritizedReportsCompleted: { didFinishPrioritizedReports = true }
+        )
+
+        // -- Assert --
+        XCTAssertTrue(sentReports.isEmpty)
+        XCTAssertFalse(didFinishPrioritizedReports)
+
+        // -- Act --
+        try XCTUnwrap(scheduledSend)()
+
+        // -- Assert --
+        XCTAssertEqual(sentReports, [1, 2])
+    }
+
     func testSendAllReports_whenReportIDsAreEmpty_shouldCleanupWithoutSending() {
         // -- Arrange --
         var sentReportIDs: [Int64] = []
