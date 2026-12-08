@@ -4,7 +4,7 @@ import Foundation
 /// Context of a transaction that the SDK uses to start a trace.
 @objc(SentryTransactionContext)
 @objcMembers
-open class TransactionContext: SpanContext {
+public class TransactionContext: SpanContext {
 
     /// Transaction name.
     public let name: String
