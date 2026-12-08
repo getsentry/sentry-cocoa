@@ -15,15 +15,18 @@ extension SentryKSCrash {
         private let sendReport: SendReport
         private let cleanupOrphanedSidecars: () -> Void
         private let processingSession: ReportProcessingSession
+        private let scheduleRegularReports: (@escaping () -> Void) -> Void
 
         init(
             sendReport: @escaping SendReport,
             cleanupOrphanedSidecars: @escaping () -> Void,
-            processingSession: ReportProcessingSession
+            processingSession: ReportProcessingSession,
+            scheduleRegularReports: @escaping (@escaping () -> Void) -> Void = { $0() }
         ) {
             self.sendReport = sendReport
             self.cleanupOrphanedSidecars = cleanupOrphanedSidecars
             self.processingSession = processingSession
+            self.scheduleRegularReports = scheduleRegularReports
         }
 
         func sendAllReports(
@@ -48,10 +51,7 @@ extension SentryKSCrash {
                 return
             }
             guard !prioritizedReportIDs.isEmpty else {
-                sendReports(
-                    remainingReportIDs[...],
-                    onCompletion: cleanupOrphanedSidecars
-                )
+                sendRegularReports(remainingReportIDs)
                 return
             }
 
@@ -61,10 +61,18 @@ extension SentryKSCrash {
                     return
                 }
                 onPrioritizedReportsCompleted()
-                sendReports(
-                    remainingReportIDs[...],
-                    onCompletion: cleanupOrphanedSidecars
-                )
+                sendRegularReports(remainingReportIDs)
+            }
+        }
+
+        private func sendRegularReports(_ reportIDs: [Int64]) {
+            guard !reportIDs.isEmpty else {
+                cleanupOrphanedSidecars()
+                return
+            }
+            // KSCrash reads the full report synchronously before invoking the filter.
+            scheduleRegularReports { [self] in
+                sendReports(reportIDs[...], onCompletion: cleanupOrphanedSidecars)
             }
         }
 

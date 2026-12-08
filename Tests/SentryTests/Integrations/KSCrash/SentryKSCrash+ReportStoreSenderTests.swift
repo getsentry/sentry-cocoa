@@ -232,10 +232,11 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
         XCTAssertEqual(cleanupInvocationCount, 0)
     }
 
-    func testSendAllReports_whenMultipleReportsArePrioritized_shouldCompletePhaseBeforeRemainingReports() {
+    func testSendAllReports_whenMultipleReportsArePrioritized_shouldCompletePhaseBeforeSchedulingRemainingReports() throws {
         // -- Arrange --
         var deliveryEvents: [String] = []
         var cleanupInvocationCount = 0
+        var sendRemainingReports: (() -> Void)?
         let processingSession = SentryKSCrash.ReportProcessingSession()
         let sut = SentryKSCrash.ReportStoreSender(
             sendReport: { reportID, onCompletion in
@@ -245,7 +246,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            scheduleRegularReports: { sendRemainingReports = $0 }
         )
 
         // -- Act --
@@ -256,6 +258,13 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
                 deliveryEvents.append("prioritized-completed")
             }
         )
+
+        // -- Assert --
+        XCTAssertEqual(deliveryEvents, ["report-2", "report-4", "prioritized-completed"])
+        XCTAssertEqual(cleanupInvocationCount, 0)
+
+        // -- Act --
+        try XCTUnwrap(sendRemainingReports)()
 
         // -- Assert --
         XCTAssertEqual(

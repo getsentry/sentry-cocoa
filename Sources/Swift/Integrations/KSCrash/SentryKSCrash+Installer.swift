@@ -63,6 +63,7 @@ extension SentryKSCrash {
     final class Installer: SentryKSCrash.Installing {
         private(set) var installed = false
         private var installPath: URL?
+        private var reportMetadataReader: ReportMetadataReader?
         private let startupCrashFlush: SentryStartupCrashFlush
 
         init(startupCrashFlush: SentryStartupCrashFlush) {
@@ -117,6 +118,10 @@ extension SentryKSCrash {
         ) throws {
             let config = KSCrashConfiguration()
             config.installPath = installPath
+            let appName = Bundle.main.infoDictionary?["CFBundleName"] as? String ?? "Unknown"
+            let reportsPath = (installPath as NSString).appendingPathComponent(CrashReportStore.defaultInstallSubfolder)
+            config.reportStoreConfiguration.appName = appName
+            config.reportStoreConfiguration.reportsPath = reportsPath
             let managedRuntimeBuild = sentrykscrash_isManagedRuntimeBuild()
             config.monitors = Self.configuredMonitors(
                 monitors,
@@ -139,6 +144,12 @@ extension SentryKSCrash {
             defer { sentryThreadInspectionDidInstallCrashHandler(inspectionInstallationSucceeded) }
             try Self.installCrashHandler {
                 try KSCrash.shared.install(with: config)
+                // An already-installed KSCrash keeps its original store, which may have other paths.
+                reportMetadataReader = ReportMetadataReader(
+                    reportsPath: reportsPath,
+                    appName: appName,
+                    runSidecarsPath: (installPath as NSString).appendingPathComponent("RunSidecars")
+                )
             }
             // At readback, distinguish reports written with lifetime-aware C++ V2 capture from older reports.
             KSCrash.shared.setUserInfo(enableSwapCxaThrow, forKey: "sentry_cpp_throw_stack")
@@ -185,6 +196,7 @@ extension SentryKSCrash {
             // this integration's processing session remains active.
             let installPath = self.installPath
             let startupCrashFlush = self.startupCrashFlush
+            var reportMetadataReader = self.reportMetadataReader
             let reportStoreSender = SentryKSCrash.ReportStoreSender(
                 sendReport: { reportID, onCompletion in
                     reportStore.sendReport(
@@ -208,16 +220,18 @@ extension SentryKSCrash {
                     SentryKSCrash.CrashE2ETestHook.markReportProcessingComplete()
                     #endif
                 },
-                processingSession: processingSession
+                processingSession: processingSession,
+                scheduleRegularReports: dispatchQueue.dispatchAsync
             )
             reportStoreSender.sendAllReports(
                 reportStore.reportIDs.map { $0.int64Value },
                 // Process startup crashes before regular reports can move delivery off-thread.
                 prioritizing: { reportID in
-                    guard let report = reportStore.report(for: reportID) else {
-                        return false
+                    if let isStartupCrash = reportMetadataReader?.isStartupCrash(reportID: reportID) {
+                        return isStartupCrash
                     }
-                    return SentryKSCrash.ReportFilterCore.isStartupCrash(report.value)
+                    return reportStore.report(for: reportID)
+                        .map { ReportFilterCore.isStartupCrash($0.value) } ?? false
                 },
                 // Flush the completed startup phase once before regular delivery begins.
                 onPrioritizedReportsCompleted: {

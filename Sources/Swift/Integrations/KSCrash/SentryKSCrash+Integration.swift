@@ -112,7 +112,7 @@ extension SentryKSCrash {
                 crashHandlerEventSource: dependencies.crashHandlerEventSource,
                 preserveCrashedSessionOnCaptureFailure: true
             )
-            // The report filter dispatches regular reports itself. Keep this call synchronous so
+            // The installer dispatches regular reports. Keep this call synchronous so
             // startup crashes can be captured and flushed before SDK initialization returns.
             installer.sendAllReports(
                 reportProcessor: reportProcessor,

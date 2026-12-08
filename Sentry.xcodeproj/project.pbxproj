@@ -84,6 +84,8 @@
 		3BDF23F2CE50D29CFE2BBD06 /* SentrySwizzle.m in Sources */ = {isa = PBXBuildFile; fileRef = 639889BA1EDED18400EA7442 /* SentrySwizzle.m */; };
 		3C0B2C89E044195F8220E78E /* SentrySamplingProfiler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 03F84D3027DD4191008FE43F /* SentrySamplingProfiler.cpp */; };
 		3CB64C903029D35800ED9B67 /* Recording in Frameworks */ = {isa = PBXBuildFile; productRef = 3CB64C8F3029D35800ED9B67 /* Recording */; };
+		74FE53C0312055BE00A7D601 /* SentryKSCrashReportMetadata.m in Sources */ = {isa = PBXBuildFile; fileRef = 74FE53C0312055BE00A7D600 /* SentryKSCrashReportMetadata.m */; };
+		74FE53C0312055BE00A7D602 /* SentryKSCrashReportMetadata.m in Sources */ = {isa = PBXBuildFile; fileRef = 74FE53C0312055BE00A7D600 /* SentryKSCrashReportMetadata.m */; };
 		3CBD19E23046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c in Sources */ = {isa = PBXBuildFile; fileRef = 3CBD19E03046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c */; };
 		3CBD19E33046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c in Sources */ = {isa = PBXBuildFile; fileRef = 3CBD19E03046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c */; };
 		3DC0F52DC65298EA3C0DDEA5 /* SentryOptionsObjC.h in Headers */ = {isa = PBXBuildFile; fileRef = FA24E0292EBBF6F500EFD92E /* SentryOptionsObjC.h */; };
@@ -676,6 +678,7 @@
 		37D207F61D348FDFC964BCE0 /* SentryV10.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = SentryV10.xcconfig; sourceTree = "<group>"; };
 		3A4F0BD857F7789790DE18EE /* SentryURLRequestWrapper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryURLRequestWrapper.m; sourceTree = "<group>"; };
 		3CBD19E03046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = SentryKSCrashReportWriterCallbacks.c; sourceTree = "<group>"; };
+		74FE53C0312055BE00A7D600 /* SentryKSCrashReportMetadata.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryKSCrashReportMetadata.m; sourceTree = "<group>"; };
 		4688371380F1360CC363010F /* SentryObjC.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SentryObjC.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		4BAD9EEF039B46468356FDDF /* SentryDefaultTelemetryProcessorTransport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryDefaultTelemetryProcessorTransport.m; sourceTree = "<group>"; };
 		4C9555891A245F345E6E9991 /* SentryURLRequestWrapper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryURLRequestWrapper.h; path = include/SentryURLRequestWrapper.h; sourceTree = "<group>"; };
@@ -1281,6 +1284,7 @@
 			isa = PBXGroup;
 			children = (
 				BCE05CEB1000000000000003 /* SentryKSCrashManagedSignal.c */,
+				74FE53C0312055BE00A7D600 /* SentryKSCrashReportMetadata.m */,
 				3CBD19E03046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c */,
 			);
 			path = KSCrash;
@@ -2627,6 +2631,7 @@
 				8454CF8D293EAF9A006AC140 /* SentryMetricProfiler.m in Sources */,
 				D43B26DA2D70A612007747FD /* SentrySpanDataKey.m in Sources */,
 				BCE05CEB1000000000000002 /* SentryKSCrashManagedSignal.c in Sources */,
+				74FE53C0312055BE00A7D602 /* SentryKSCrashReportMetadata.m in Sources */,
 				3CBD19E33046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c in Sources */,
 				03F84D3527DD4191008FE43F /* SentryThreadHandle.cpp in Sources */,
 				0A2D8DA9289BC905008720F6 /* SentryViewHierarchyProviderHelper.m in Sources */,
@@ -2665,6 +2670,7 @@
 				32232D58C9A6629EC064F913 /* SentryAppStartMeasurement.m in Sources */,
 				D431C8BB301251A000A2F0DE /* SentryObjCExceptionHelper.m in Sources */,
 				BCE05CEB1000000000000001 /* SentryKSCrashManagedSignal.c in Sources */,
+				74FE53C0312055BE00A7D601 /* SentryKSCrashReportMetadata.m in Sources */,
 				3CBD19E23046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c in Sources */,
 				EB14FC5AF814DA1F8A69E85F /* SentryEnvelopeRateLimit.m in Sources */,
 				960CC78F3C69CEE67F1A645F /* NSMutableDictionary+Sentry.m in Sources */,

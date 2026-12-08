@@ -12,6 +12,7 @@
 #import "SentryHub+SwiftPrivate.h"
 #import "SentryInternalSerializable.h"
 #import "SentryKSCrashManagedSignal.h"
+#import "SentryKSCrashReportMetadata.h"
 #import "SentryKSCrashReportWriterCallbacks.h"
 #import "SentryNSDataSwizzlingHelper.h"
 #import "SentryNSDataUtils.h"
