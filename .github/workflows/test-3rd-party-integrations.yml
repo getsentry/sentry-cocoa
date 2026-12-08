@@ -93,8 +93,6 @@ jobs:
         background: true
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
-      - name: Remove versioned Package files
-        run: rm -f Package@swift-*.swift
       - name: Use local sentry-cocoa
         working-directory: 3rd-party-integrations/${{matrix.integration_dir}}
         run: |
