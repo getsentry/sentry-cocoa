@@ -62,6 +62,8 @@ Keep the SDK implementation structurally close to the corresponding KSCrash Sign
 
 ## KSCrash upgrade procedure
 
+Renovate lists new commits on the fork's backport branch on the Dependency Dashboard. Approving one opens a PR that updates the revision in the package manifests and the Xcode project. Follow these steps on that PR, and update the revision mentioned in this document and in `Tests/ThreadInspectionHarness/README.md`.
+
 1. Note the old and new KSCrash revisions
 2. Review the revision range for changes to:
    - `KSCrashMonitor_Signal.c` and its header
