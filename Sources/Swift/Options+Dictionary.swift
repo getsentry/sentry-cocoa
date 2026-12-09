@@ -198,10 +198,6 @@ extension Options {
             self.enablePreWarmedAppStartTracing = enablePreWarmedAppStartTracing
         }
 
-        if let enableUIUpdateLinkFramesTracking = boolValue(dictionary["enableUIUpdateLinkFramesTracking"]) {
-            self.experimental.enableUIUpdateLinkFramesTracking = enableUIUpdateLinkFramesTracking
-        }
-
         #endif
 
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK

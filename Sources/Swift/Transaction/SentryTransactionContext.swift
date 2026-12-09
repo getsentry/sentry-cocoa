@@ -47,9 +47,9 @@ public class TransactionContext: SpanContext {
     /// `SpanContext` provides this initializer. The transaction name stays empty and
     /// the name source is custom.
     ///
-    /// These overrides stay `@nonobjc`. `SpanContext` calls its own initializers on
-    /// `self`, and an Objective-C override would replace that chain and clear `name`.
-    @nonobjc
+    /// Objective-C must see these overrides so `name` is `""` and `nameSource` is
+    /// `.custom`. `SpanContext` calls `NSObject.init` and does not re-enter the subclass.
+    @objc
     override public convenience init(operation: String) {
         self.init(name: "", operation: operation)
     }
@@ -58,7 +58,7 @@ public class TransactionContext: SpanContext {
     ///
     /// `SpanContext` provides this initializer. The transaction name stays empty and
     /// the name source is custom.
-    @nonobjc
+    @objc
     override public convenience init(operation: String, sampled: SentrySampleDecision) {
         self.init(
             name: "",
@@ -73,7 +73,7 @@ public class TransactionContext: SpanContext {
     ///
     /// `SpanContext` provides this initializer. The transaction name stays empty and
     /// the name source is custom.
-    @nonobjc
+    @objc
     override public convenience init(
         trace: SentryId,
         spanId: SpanId,
@@ -95,7 +95,7 @@ public class TransactionContext: SpanContext {
     ///
     /// `SpanContext` provides this initializer. The transaction name stays empty and
     /// the name source is custom.
-    @nonobjc
+    @objc
     override public convenience init(
         trace: SentryId,
         spanId: SpanId,
@@ -193,7 +193,7 @@ public class TransactionContext: SpanContext {
 
     private func captureThreadInfo() {
 #if !(os(watchOS) || os(tvOS) || os(visionOS))
-        threadInfo = sentry_currentThreadInfo()
+        threadInfo = SentryThread(threadId: NSNumber(value: sentry_currentMachThreadId()))
 #endif
     }
 }

@@ -57,10 +57,6 @@ Carthage/Build
 Carthage/Checkouts
 Carthage
 
-# CocoaPods
-Examples/**/Pods
-Pods
-
 # Fastlane
 fastlane/test_output/
 fastlane/test_results/
@@ -73,9 +69,6 @@ cobertura.xml
 DependencyManagerTests/*/*/Cartfile
 DependencyManagerTests/*/*/Cartfile.resolved
 DependencyManagerTests/*/*/Carthage/
-DependencyManagerTests/*/*/Podfile
-DependencyManagerTests/*/*/Podfile.lock
-DependencyManagerTests/*/*/Pods
 
 compile_commands.json
 xcodebuild.log
