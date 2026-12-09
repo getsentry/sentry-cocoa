@@ -1137,3 +1137,14 @@ Contributors: @NinjaLikesCheez, @philprime, @supervacuus, @christophaigner
 We have decided not to pursue shipping a namespaced copy of KSCrash for now. Running two copies of KSCrash in the same process is an unsupported configuration; namespacing can avoid symbol collisions but does not isolate process-wide crash handlers. Given the low demand, we won't take on the cost of maintaining and testing a namespaced KSCrash package.
 
 This decision may be revisited if demand increases.
+
+## 47. Use Renovate for dependency updates
+
+Date: December 7, 2026
+Contributors: @philprime
+
+Dependabot added the `dependencies` and `github_actions` labels immediately after opening [#10010](https://github.com/getsentry/sentry-cocoa/pull/10010), despite the `labels: []` opt-out from [#9710](https://github.com/getsentry/sentry-cocoa/pull/9710). The label events triggered competing CI runs. A Testflight run was canceled before it created any jobs, so it did not report the required `Testflight` check. The approved PR could not auto-merge until the workflow was rerun manually. The label behavior matches [an open Dependabot bug](https://github.com/dependabot/dependabot-core/issues/12345).
+
+We choose Renovate rather than adding another workaround for Dependabot's label behavior. Renovate lets us control update scope, scheduling, and approvals in [repository configuration](../renovate.json), without assigning routine labels when dependency PRs are opened. It also covers pre-commit hooks and follows the approach already used by [Sentry Python](https://github.com/getsentry/sentry-python/blob/master/renovate.json) and the [Sentry Android Gradle plugin](https://github.com/getsentry/sentry-android-gradle-plugin/blob/main/renovate.json).
+
+Renovate owns version and security update PRs after the cutover. GitHub's dependency graph and Dependabot alerts remain enabled as the source for vulnerability reports. The Homebrew tooling workflow remains responsible for versions tied to the installed macOS tools. The temporary KSCrash fork stays pinned manually until it can use versioned releases again.
