@@ -109,47 +109,69 @@ final class SentryKSCrashReportMetadataReaderTests: XCTestCase {
         XCTAssertEqual(sidecarReadCount, 1)
     }
 
-    func testStartupCrashClassifier_whenMetadataIsMissing_shouldDeferReportsWithoutReadingThem() throws {
+    func testStartupCrashClassifier_whenRecrashHeaderIsOutsidePrefix_shouldPrioritizeFromFullReport() throws {
         // -- Arrange --
-        let installer = try makeInstallerWithStoredReportMetadata()
+        let (installer, reportsPath) = try makeInstallerWithStoredReportMetadata()
+        let reportHeader = header(timestamp: #""2023-11-14T22:13:21Z""#)
+        let recrash = """
+            {"recrash_report":{"report":\(reportHeader),"padding":"\(String(repeating: "x", count: 512))"},
+             "report":\(reportHeader),"system":{"process_start_wall_clock_ns":1700000000000000000}}
+            """
+        try writeReport(reportID: 3, contents: recrash, in: reportsPath)
+        let decodedRecrash = try JSONSerialization.jsonObject(with: Data(recrash.utf8))
+        let fullReport = try XCTUnwrap(decodedRecrash as? [AnyHashable: Any])
         let wasPersistenceEnabled = sentrykscrash_isReportPersistenceEnabled()
         defer { sentrykscrash_setReportPersistenceEnabled(wasPersistenceEnabled) }
         try installer.installCrashHandler(using: {})
         var sidecarReadCount = 0
-        let classify = installer.startupCrashClassifier { [systemContext] _ in
-            sidecarReadCount += 1
-            return systemContext
-        }
+        var fullReportReads: [Int64] = []
+        let classify = installer.startupCrashClassifier(
+            readFullReport: { reportID in
+                fullReportReads.append(reportID)
+                return reportID == 3 ? fullReport : nil
+            },
+            readSystemContext: { [systemContext] _ in
+                sidecarReadCount += 1
+                return systemContext
+            }
+        )
 
         // -- Act --
         let classifications = [1, 2, 3, 4].map(classify)
 
         // -- Assert --
-        XCTAssertEqual(classifications, [true, false, false, false])
+        XCTAssertEqual(classifications, [true, false, true, false])
+        XCTAssertEqual(fullReportReads, [3, 4])
         XCTAssertEqual(sidecarReadCount, 1)
     }
 
-    func testStartupCrashClassifier_whenKSCrashKeepsItsOriginalStore_shouldIgnoreMetadataFromNewStore() throws {
+    func testStartupCrashClassifier_whenKSCrashKeepsItsOriginalStore_shouldClassifyFromFullReport() throws {
         // -- Arrange --
-        let installer = try makeInstallerWithStoredReportMetadata()
+        let (installer, _) = try makeInstallerWithStoredReportMetadata()
         let wasPersistenceEnabled = sentrykscrash_isReportPersistenceEnabled()
         defer { sentrykscrash_setReportPersistenceEnabled(wasPersistenceEnabled) }
         try installer.installCrashHandler(using: {
             throw NSError(domain: "KSCrashErrorDomain", code: 1)
         })
-        let classify = installer.startupCrashClassifier { [systemContext] _ in
-            XCTFail("The new store's sidecar should not be read")
-            return systemContext
-        }
+        let classify = installer.startupCrashClassifier(
+            readFullReport: { [systemContext] reportID in
+                XCTAssertEqual(reportID, 2)
+                return ["report": ["timestamp": "2023-11-14T22:13:21Z"], "system": systemContext]
+            },
+            readSystemContext: { _ in
+                XCTFail("The new store's sidecar should not be read")
+                return nil
+            }
+        )
 
         // -- Act --
-        let isStartupCrash = classify(1)
+        let isStartupCrash = classify(2)
 
         // -- Assert --
-        XCTAssertFalse(isStartupCrash)
+        XCTAssertTrue(isStartupCrash)
     }
 
-    private func makeInstallerWithStoredReportMetadata() throws -> SentryKSCrash.Installer {
+    private func makeInstallerWithStoredReportMetadata() throws -> (SentryKSCrash.Installer, URL) {
         let configuration = SentryKSCrash.Installer.Configuration(
             installPath: try makeDirectory(),
             appName: "Sentry",
@@ -166,7 +188,7 @@ final class SentryKSCrashReportMetadataReaderTests: XCTestCase {
         try FileManager.default.createDirectory(at: configuration.reportsPath, withIntermediateDirectories: false)
         try writeReport(reportID: 1, contents: "{\"report\":\(header(timestamp: "1700000001000000"))}", in: configuration.reportsPath)
         try writeReport(reportID: 2, contents: "{\"report\":\(header(timestamp: "1700000003000000"))}", in: configuration.reportsPath)
-        return installer
+        return (installer, configuration.reportsPath)
     }
 
     private func header(timestamp: String, version: String = "3.9.0") -> String {

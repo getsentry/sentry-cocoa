@@ -237,7 +237,7 @@ extension SentryKSCrash {
             reportStoreSender.sendAllReports(
                 reportStore.reportIDs.map { $0.int64Value },
                 // Process startup crashes before regular reports can move delivery off-thread.
-                prioritizing: startupCrashClassifier(),
+                prioritizing: startupCrashClassifier(readFullReport: { reportStore.report(for: $0)?.value }),
                 // Flush the completed startup phase once before regular delivery begins.
                 onPrioritizedReportsCompleted: {
                     startupCrashFlush.flushAfterReplayRecoveryIdle()
@@ -246,6 +246,7 @@ extension SentryKSCrash {
         }
 
         func startupCrashClassifier(
+            readFullReport: @escaping (Int64) -> [AnyHashable: Any]?,
             readSystemContext: @escaping (String) -> [AnyHashable: Any]? = ReportMetadataReader.stitchSystemSidecar
         ) -> (Int64) -> Bool {
             let usesConfiguredReportStore = state.withLock { $0.usesConfiguredReportStore }
@@ -256,8 +257,13 @@ extension SentryKSCrash {
                 readSystemContext: readSystemContext
             )
             return { reportID in
-                // Unclassified reports are loaded once, during background delivery.
-                usesConfiguredReportStore && reportMetadataReader.isStartupCrash(reportID: reportID) == true
+                if usesConfiguredReportStore, let isStartupCrash = reportMetadataReader.isStartupCrash(reportID: reportID) {
+                    return isStartupCrash
+                }
+
+                // Recrash reports can have a nested report before the outer header, and
+                // a retained store may use different paths. Classify them before the startup flush.
+                return readFullReport(reportID).map(ReportFilterCore.isStartupCrash) ?? false
             }
         }
 
