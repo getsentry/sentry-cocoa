@@ -20,6 +20,12 @@ public final class SentryFeedback: NSObject {
     var email: String?
     var message: String
     var source: SentryFeedbackSource
+
+    /// A free-form value to send as the feedback `source`, such as `"app.rating"`.
+    /// When set to a non-empty string, it is sent instead of the `source` enum value, so apps
+    /// can use the same value as other Sentry SDKs that accept any string.
+    public var customSource: String?
+
     @_spi(Private) public let eventId: SentryId
 
     /// Attachments for this feedback submission, like a screenshot.
@@ -65,7 +71,11 @@ extension SentryFeedback {
         if let associatedEventId = associatedEventId {
             dict["associated_event_id"] = associatedEventId.sentryIdString
         }
-        dict["source"] = source.serialize
+        if let customSource = customSource, !customSource.isEmpty {
+            dict["source"] = customSource
+        } else {
+            dict["source"] = source.serialize
+        }
         if let replayId = replayId {
             dict["replay_id"] = replayId.sentryIdString
         }

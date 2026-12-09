@@ -249,4 +249,39 @@
     XCTAssertNil(feedback.attachments);
 }
 
+#pragma mark - Custom source
+
+- (void)testCustomSource_whenNotSet_shouldReturnNil
+{
+    // -- Act --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"Feedback message"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+
+    // -- Assert --
+    XCTAssertNil(feedback.customSource);
+}
+
+- (void)testCustomSource_whenSet_shouldReturnValue
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"Feedback message"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+
+    // -- Act --
+    feedback.customSource = @"app.rating";
+
+    // -- Assert --
+    XCTAssertEqualObjects(feedback.customSource, @"app.rating");
+}
+
 @end

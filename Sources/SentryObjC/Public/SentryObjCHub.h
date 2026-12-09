@@ -165,6 +165,14 @@ SENTRY_NO_INIT
 - (void)captureFeedback:(SentryObjCFeedback *)feedback NS_SWIFT_NAME(capture(feedback:));
 
 /**
+ * Captures user feedback and sends it to Sentry.
+ * @param feedback The user feedback to send to Sentry.
+ * @param scope The scope containing feedback metadata, such as tags.
+ */
+- (void)captureFeedback:(SentryObjCFeedback *)feedback
+              withScope:(SentryObjCScope *)scope NS_SWIFT_NAME(capture(feedback:scope:));
+
+/**
  * Creates a transaction, binds it to the hub and returns the instance.
  * @param name The transaction name.
  * @param operation Short code identifying the type of operation the span is measuring.

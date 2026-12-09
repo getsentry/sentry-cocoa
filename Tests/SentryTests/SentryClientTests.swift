@@ -3322,6 +3322,53 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNil(event.context?["flags"])
     }
 
+    func testCaptureFeedback_whenScopeHasTags_shouldApplyTags() throws {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let scope = Scope()
+        scope.setTag(value: "thumbs_up", key: "rating")
+
+        // -- Act --
+        sut.capture(feedback: fixture.feedback, scope: scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
+        let event: Event = invocation.0
+        XCTAssertEqual(event.tags?["rating"], "thumbs_up")
+    }
+
+    func testCaptureFeedback_whenCustomSourceSet_shouldSendCustomSource() throws {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .custom)
+        feedback.customSource = "app.rating"
+
+        // -- Act --
+        sut.capture(feedback: feedback, scope: fixture.scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
+        let event: Event = invocation.0
+        let feedbackContext = try XCTUnwrap(contextEntry(event.context?["feedback"]))
+        XCTAssertEqual(feedbackContext["source"] as? String, "app.rating")
+    }
+
+    func testCaptureFeedback_whenCustomSourceEmpty_shouldSendSourceEnumValue() throws {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .custom)
+        feedback.customSource = ""
+
+        // -- Act --
+        sut.capture(feedback: feedback, scope: fixture.scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
+        let event: Event = invocation.0
+        let feedbackContext = try XCTUnwrap(contextEntry(event.context?["feedback"]))
+        XCTAssertEqual(feedbackContext["source"] as? String, "custom")
+    }
+
     func testDistIsSet() throws {
         let dist = "dist"
         let eventId = fixture.getSut(configureOptions: { options in

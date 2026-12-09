@@ -771,6 +771,18 @@ NS_ASSUME_NONNULL_BEGIN
                       attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
                                       feedbackAttachments
 {
+    [self captureSerializedFeedback:serializedFeedback
+                        withEventId:feedbackEventId
+                        attachments:feedbackAttachments
+                              scope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
+}
+
+- (void)captureSerializedFeedback:(NSDictionary *)serializedFeedback
+                      withEventId:(NSString *)feedbackEventId
+                      attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
+                                      feedbackAttachments
+                            scope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+{
     SentryClientInternal *client = self.client;
     if (client != nil) {
 #if SENTRY_TARGET_REPLAY_SUPPORTED
@@ -790,7 +802,7 @@ NS_ASSUME_NONNULL_BEGIN
             captureSerializedFeedback:serializedFeedback
                           withEventId:feedbackEventId
                           attachments:feedbackAttachments
-                                scope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
+                                scope:scope];
     }
 }
 

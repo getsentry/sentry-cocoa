@@ -176,6 +176,22 @@ class SentryHubTests: XCTestCase {
         assert(withScopeBreadcrumbsCount: 100, with: hub)
     }
 
+    func testCaptureFeedback_withScope_shouldPassScopeToClient() throws {
+        // -- Arrange --
+        let sut = SentryHub(client: SentryClient(helper: fixture.client), andScope: Scope())
+        let scope = Scope()
+        let feedback = SentryFeedback(message: "message", name: nil, email: nil)
+
+        // -- Act --
+        sut.capture(feedback: feedback, scope: scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.client.captureSerializedFeedbackInvocations.first)
+        XCTAssertEqual(1, fixture.client.captureSerializedFeedbackInvocations.count)
+        XCTAssertEqual(feedback.eventId.sentryIdString, invocation.0)
+        XCTAssertTrue(invocation.1 === scope)
+    }
+
     func testAddFeatureFlag_mutatesHubScope() throws {
         let scope = Scope()
         let hub = SentryHub(client: SentryClient(helper: fixture.client), andScope: scope)
