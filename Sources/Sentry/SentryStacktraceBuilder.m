@@ -25,7 +25,8 @@ NS_ASSUME_NONNULL_BEGIN
     return self;
 }
 
-- (id)buildStackTraceFromAddresses:(NSArray<NSNumber *> *)addresses
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryStacktrace))buildStackTraceFromAddresses:(NSArray<NSNumber *> *)addresses
 {
     NSMutableArray<SentryFrame *> *frames = [NSMutableArray arrayWithCapacity:addresses.count];
     for (NSNumber *address in addresses) {
@@ -37,20 +38,21 @@ NS_ASSUME_NONNULL_BEGIN
     return [SentryStacktraceBuilder buildStacktraceFromFrames:frames];
 }
 
-- (id)buildStacktraceForCurrentThread
+- (SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))buildStacktraceForCurrentThread
 {
     return
         [self buildStackTraceFromAddresses:[self.currentThreadStackProvider captureStackEntries]];
 }
 
-- (nullable id)buildStacktraceForCurrentThreadAsyncUnsafe
+- (nullable SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))buildStacktraceForCurrentThreadAsyncUnsafe
 {
     SENTRY_LOG_DEBUG(@"Building async-unsafe stack trace...");
     return
         [self buildStackTraceFromAddresses:[self.currentThreadStackProvider captureStackEntries]];
 }
 
-+ (id)buildStacktraceFromFrames:(NSArray<SentryFrame *> *)frames
++ (SENTRY_SWIFT_MIGRATION_ID(
+    SentryStacktrace))buildStacktraceFromFrames:(NSArray<SentryFrame *> *)frames
 {
     NSArray<SentryFrame *> *framesCleared = [SentryFrameRemover removeNonSdkFrames:frames];
 
