@@ -27,7 +27,6 @@ FOUNDATION_EXPORT const unsigned char SentryVersionString[];
 #    import <Sentry/SentrySpanId.h>
 #    import <Sentry/SentrySpanStatus.h>
 #    import <Sentry/SentryStacktrace.h>
-#    import <Sentry/SentryThread.h>
 #    import <Sentry/SentryUser.h>
 #    import <Sentry/SentryWithoutUIKit.h>
 
