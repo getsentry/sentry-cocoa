@@ -79674,7 +79674,6 @@
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry6SpanIdC",
         "moduleName": "Sentry",

@@ -2,7 +2,7 @@ import Foundation
 
 /// A 16 character id.
 @objc(SentrySpanId)
-open class SpanId: NSObject, NSCopying {
+public class SpanId: NSObject, NSCopying {
     private static let emptyValue = "0000000000000000"
     private static let sharedEmpty = SpanId(value: emptyValue)
 
