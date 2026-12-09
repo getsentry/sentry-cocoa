@@ -10,7 +10,6 @@
 #import "SentryMechanismContext.h"
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
-#import "SentryThread.h"
 #import <XCTest/XCTest.h>
 #import <stdint.h>
 #if !SWIFT_PACKAGE

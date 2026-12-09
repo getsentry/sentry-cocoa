@@ -102,49 +102,16 @@ final class SentryUIUpdateLinkObserverTests: XCTestCase {
         XCTAssertEqual(handlerCalls, 0)
     }
 
-    func testMakeFrameSource_whenOptionEnabled_shouldUseUIUpdateLinkWhenAvailable() {
-        // -- Arrange --
-        let options = Options()
-        options.experimental.enableUIUpdateLinkFramesTracking = true
-        let previousOptions = SentryDependencyContainer.sharedInstance().startOptions
-        SentryDependencyContainer.sharedInstance().startOptions = options
-        defer { SentryDependencyContainer.sharedInstance().startOptions = previousOptions }
-
+    func testMakeFrameSource_shouldUseUIUpdateLinkWhenAvailable() {
         // -- Act --
         let source = SentryDependencyContainer.sharedInstance().makeFrameSource()
 
         // -- Assert --
-        if #available(iOS 18.0, tvOS 18.0, *) {
+        if #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *) {
             XCTAssertTrue(source is SentryUpdateLinkFrameSource)
         } else {
             XCTAssertTrue(source is SentryDisplayLinkFrameSource)
         }
-    }
-
-    func testMakeFrameSource_whenOptionDisabled_shouldUseDisplayLink() {
-        // -- Arrange --
-        let previousOptions = SentryDependencyContainer.sharedInstance().startOptions
-        SentryDependencyContainer.sharedInstance().startOptions = Options()
-        defer { SentryDependencyContainer.sharedInstance().startOptions = previousOptions }
-
-        // -- Act --
-        let source = SentryDependencyContainer.sharedInstance().makeFrameSource()
-
-        // -- Assert --
-        XCTAssertTrue(source is SentryDisplayLinkFrameSource)
-    }
-
-    func testMakeFrameSource_whenNoStartOptions_shouldUseDisplayLink() {
-        // -- Arrange --
-        let previousOptions = SentryDependencyContainer.sharedInstance().startOptions
-        SentryDependencyContainer.sharedInstance().startOptions = nil
-        defer { SentryDependencyContainer.sharedInstance().startOptions = previousOptions }
-
-        // -- Act --
-        let source = SentryDependencyContainer.sharedInstance().makeFrameSource()
-
-        // -- Assert --
-        XCTAssertTrue(source is SentryDisplayLinkFrameSource)
     }
 }
 #endif

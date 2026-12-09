@@ -12,7 +12,6 @@
 #import "SentrySanitizerUtils.h"
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
-#import "SentryThread.h"
 #import <stdint.h>
 
 static NSString *const SentryCrashReportConverterErrorDomain

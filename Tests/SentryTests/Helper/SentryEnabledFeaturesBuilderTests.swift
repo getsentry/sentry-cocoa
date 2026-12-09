@@ -602,7 +602,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains("uiViewControllerInitSwizzling"))
     }
 
-    func testEnableUIUpdateLinkFramesTracking_isEnabled_shouldAddFeature() throws {
+    func testUIUpdateLinkFramesTracking_whenFramesTrackingEnabled_shouldAddFeature() throws {
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !targetEnvironment(macCatalyst)
         guard #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *) else {
             throw XCTSkip("UIUpdateLink is not available on this OS version")
@@ -610,7 +610,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 
         // -- Arrange --
         let options = Options()
-        options.experimental.enableUIUpdateLinkFramesTracking = true
+        options.tracesSampleRate = 1
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -622,7 +622,55 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 #endif
     }
 
-    func testEnableUIUpdateLinkFramesTracking_isEnabledWhereUnsupported_shouldNotAddFeature() throws {
+    func testUIUpdateLinkFramesTracking_whenHybridSDKMode_shouldAddFeature() throws {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !targetEnvironment(macCatalyst)
+        guard #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *) else {
+            throw XCTSkip("UIUpdateLink is not available on this OS version")
+        }
+
+        // -- Arrange --
+        let original = SentrySDK.internal.performance.framesTrackingHybridSDKMode
+        SentrySDK.internal.performance.framesTrackingHybridSDKMode = true
+        defer { SentrySDK.internal.performance.framesTrackingHybridSDKMode = original }
+        let options = Options()
+        options.enableAutoPerformanceTracing = false
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertTrue(features.contains("uiUpdateLinkFramesTracking"))
+#else
+        throw XCTSkip("Test not supported on this platform")
+#endif
+    }
+
+    func testUIUpdateLinkFramesTracking_whenTracingDisabled_shouldNotAddFeature() throws {
+        // -- Arrange --
+        let options = Options()
+        options.tracesSampleRate = 0
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains("uiUpdateLinkFramesTracking"))
+    }
+
+    func testUIUpdateLinkFramesTracking_whenAutoPerformanceTracingDisabled_shouldNotAddFeature() throws {
+        // -- Arrange --
+        let options = Options()
+        options.tracesSampleRate = 1
+        options.enableAutoPerformanceTracing = false
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains("uiUpdateLinkFramesTracking"))
+    }
+
+    func testUIUpdateLinkFramesTracking_whenFramesTrackingEnabledWhereUnsupported_shouldNotAddFeature() throws {
 #if os(iOS) || os(tvOS) || os(visionOS)
 #if !targetEnvironment(macCatalyst)
         if #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *) {
@@ -632,7 +680,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 
         // -- Arrange --
         let options = Options()
-        options.experimental.enableUIUpdateLinkFramesTracking = true
+        options.tracesSampleRate = 1
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -642,17 +690,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 #else
         throw XCTSkip("Test not supported on this platform")
 #endif
-    }
-
-    func testEnableUIUpdateLinkFramesTracking_whenDefault_shouldNotAddFeature() throws {
-        // -- Arrange --
-        let options = Options()
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertFalse(features.contains("uiUpdateLinkFramesTracking"))
     }
 
     func testAttachViewHierarchy_isEnabled_shouldAddFeature() throws {
