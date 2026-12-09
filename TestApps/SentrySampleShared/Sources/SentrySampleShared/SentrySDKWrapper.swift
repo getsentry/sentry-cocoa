@@ -121,9 +121,9 @@ public struct SentrySDKWrapper {
 #if !os(tvOS) && !os(watchOS)
         let enableMetricKit = !SentrySDKOverrides.MetricKit.disable.boolValue
         if enableMetricKit {
-            // Unlike enableMetricKit, the report set also captures app launch and memory exception
-            // diagnostics.
-            options.experimental.metrickit.enabledDiagnosticReports = [.cpuException, .diskWriteException, .hang, .appLaunch, .memoryException]
+            // Unlike enableMetricKit, the report set also captures crash, app launch and memory
+            // exception diagnostics.
+            options.experimental.metrickit.enabledDiagnosticReports = [.crash, .cpuException, .diskWriteException, .hang, .appLaunch, .memoryException]
         }
         options.experimental.metrickit.enabledMetricReports = enableMetricKit ? .all : []
         options.experimental.metrickit.hangReportingMode = .flamegraphAttachment

@@ -136,9 +136,22 @@ import Foundation
         }
 #endif // !targetEnvironment(macCatalyst)
 #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        if options.experimental.metrickit.hangReportingMode == .flamegraphAttachment {
+        // Matches where SentryMetricKitIntegration is installed, so the features are only reported
+        // where MetricKit reports are in use.
+#if os(iOS) || os(macOS) || os(visionOS)
+        // The effective diagnostics, because before v10 enableMetricKit also enables them.
+        let metricKitDiagnostics = options.enabledMetricKitDiagnostics
+        if !metricKitDiagnostics.isEmpty {
+            features.append("metricKitDiagnosticReports")
+        }
+        if !options.experimental.metrickit.enabledMetricReports.isEmpty {
+            features.append("metricKitMetricReports")
+        }
+        // The mode only affects hang diagnostics.
+        if metricKitDiagnostics.contains(.hang) && options.experimental.metrickit.hangReportingMode == .flamegraphAttachment {
             features.append("metricKitHangFlamegraphAttachment")
         }
+#endif // os(iOS) || os(macOS) || os(visionOS)
 
         return features
     }
