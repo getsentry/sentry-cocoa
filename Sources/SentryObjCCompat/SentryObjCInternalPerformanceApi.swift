@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@_spi(Private) internal import SentrySwift
+#else
 @_spi(Private) internal import Sentry
+#endif
 import Foundation
 
 #if canImport(UIKit) && !SENTRY_NO_UI_FRAMEWORK && (os(iOS) || os(tvOS) || os(visionOS))

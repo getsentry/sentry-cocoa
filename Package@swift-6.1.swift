@@ -57,8 +57,13 @@ products += [
     .library(name: "SentryProfiling", type: .static, targets: ["SentryProfiling"])
 ]
 
+// POC(COCOA-1427): in source builds the `Sentry` module name belongs to the umbrella that
+// re-exports the Swift SDK and, with the `ObjC` trait, the ObjC wrapper. The wrapper depends on
+// the Swift SDK, so the SDK's own Swift module needs a different name. Packaging keeps `Sentry`.
+let sentrySwiftModule = buildXCFramework ? "Sentry" : "SentrySwift"
+
 let sentrySwiftTarget: Target = .target(
-    name: "Sentry",
+    name: sentrySwiftModule,
     dependencies: [
         "_SentryPrivate",
         "SentryHeaders", "SentryNativeUtils", "SentryProfiling"
@@ -80,6 +85,7 @@ let sentryObjCInternalExcludes = [
     "SentryDistributionTests",
     "SentryObjC",
     "SentryObjCCompat",
+    "SentryUmbrella",
     "SentryTestUtils",
     "SentryTestUtilsObjC",
     "SentryTestUtilsObjCpp",
@@ -126,7 +132,7 @@ targets += [
     sentrySwiftTarget
 ]
 
-let sentryObjCInternalDependencies: [Target.Dependency] = [.target(name: "Sentry"), "SentryNativeUtils", "SentryProfiling"] + kscrashDependencies
+let sentryObjCInternalDependencies: [Target.Dependency] = [.target(name: sentrySwiftModule), "SentryNativeUtils", "SentryProfiling"] + kscrashDependencies
 
 targets += [
     // The SDK's ObjC/C sources use KSCrash in every source-build configuration.
@@ -166,7 +172,36 @@ targets += [
         ] + cSettings
     )
 ]
+// POC(COCOA-1427): `import Sentry` resolves to this umbrella. It re-exports the Swift SDK and,
+// with the `ObjC` trait, SentryObjC. The wrapper targets are only reachable through the
+// trait-conditional dependency, so they are not built without the trait.
+targets.append(
+    .target(
+        name: "Sentry",
+        dependencies: [
+            .target(name: sentrySwiftModule),
+            "SentryObjCInternal",
+            .target(name: "SentryObjC", condition: .when(traits: ["ObjC"]))
+        ],
+        path: "Sources/SentryUmbrella",
+        swiftSettings: [
+            .define("SENTRY_OBJC_TRAIT", .when(traits: ["ObjC"]))
+        ] + swiftSettings
+    )
+)
+if let sentryProductIndex = products.firstIndex(where: { $0.name == "Sentry" }) {
+    products[sentryProductIndex] = .library(name: "Sentry", targets: ["SentryObjCInternal", "Sentry"])
+}
 // END:OBJC_WRAPPER
+
+// POC(COCOA-1427): test-only Swift targets keep writing `import Sentry` and are pointed at the
+// SDK's Swift module by the compiler. Unsafe flags are fine here: no product contains these targets.
+let sentryTestSwiftSettings: [SwiftSetting] = buildXCFramework ? [] : [
+    .unsafeFlags(["-module-alias", "Sentry=SentrySwift"])
+]
+// Precomputed so Swift 6.1 can type-check the target declarations.
+let sentryTestBaseSwiftSettings: [SwiftSetting] = swiftSettings + sentryTestSwiftSettings
+let sentryObjCCompatTestSwiftSettings: [SwiftSetting] = sentryTestBaseSwiftSettings + objcCompatSwiftSettings
 
 // Swift 6.1 needs smaller expressions to type-check the test targets.
 targets += [
@@ -189,7 +224,7 @@ targets += [
 targets += [
     .target(
         name: "SentryTestUtilsObjC",
-        dependencies: ["SentryObjCInternal", .target(name: "Sentry"), "_SentryPrivate", "SentryHeaders", "SentryTestUtilsObjCpp"],
+        dependencies: ["SentryObjCInternal", .target(name: sentrySwiftModule), "_SentryPrivate", "SentryHeaders", "SentryTestUtilsObjCpp"],
         // One fixture bundle shared by Swift and Clang tests. Copy preserves nested paths.
         resources: [
             .copy("../../Tests/Fixtures"),
@@ -227,7 +262,7 @@ targets += [
         name: "SentryTestUtils",
         dependencies: [
             "SentryObjCInternal",
-            .target(name: "Sentry"),
+            .target(name: sentrySwiftModule),
             "_SentryPrivate",
             "SentryTestUtilsObjC",
             "SentryTestUtilsObjCpp"
@@ -243,21 +278,21 @@ targets += [
 targets += [
     .testTarget(
         name: "SentryTestUtilsTests",
-        dependencies: [.target(name: "Sentry"), "SentryTestUtils"],
+        dependencies: [.target(name: sentrySwiftModule), "SentryTestUtils"],
         exclude: ["Resources"],
         cSettings: cSettings,
         swiftSettings: [
             .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-        ] + swiftSettings
+        ] + sentryTestBaseSwiftSettings
     ),
     .testTarget(
         name: "SentryObjCCompatTests",
-        dependencies: ["SentryObjCCompat", .target(name: "Sentry"), "SentryTestUtils"],
+        dependencies: ["SentryObjCCompat", .target(name: sentrySwiftModule), "SentryTestUtils"],
         path: "Tests/SentryObjCCompatTests",
         cSettings: cSettings,
         swiftSettings: [
             .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-        ] + swiftSettings + objcCompatSwiftSettings
+        ] + sentryObjCCompatTestSwiftSettings
     )
 ]
 
@@ -269,7 +304,7 @@ targets += [
         dependencies: [
             .product(name: "Recording", package: "KSCrash"),
             .product(name: "RecordingCore", package: "KSCrash"),
-            .target(name: "Sentry"), "_SentryPrivate", "SentryNativeUtils", "SentryProfiling", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
+            .target(name: sentrySwiftModule), "_SentryPrivate", "SentryNativeUtils", "SentryProfiling", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
             .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .macCatalyst, .tvOS, .visionOS]))
         ],
         path: "Tests/SentryTests",
@@ -286,13 +321,13 @@ targets += [
         swiftSettings: [
             .enableUpcomingFeature("BareSlashRegexLiterals"),
             .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-        ] + swiftSettings
+        ] + sentryTestBaseSwiftSettings
     )
 ]
 targets += [
     .testTarget(
         name: "SentryTestsObjC",
-        dependencies: ["SentryObjCInternal", .target(name: "Sentry"), "_SentryPrivate", "SentryTestUtils", "SentryTestUtilsObjC"],
+        dependencies: ["SentryObjCInternal", .target(name: sentrySwiftModule), "_SentryPrivate", "SentryTestUtils", "SentryTestUtilsObjC"],
         path: "Tests/SentryTests/ObjC",
         cSettings: [
             .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
@@ -327,7 +362,7 @@ targets += [
         ] + cSettings,
         swiftSettings: [
             .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-        ] + swiftSettings
+        ] + sentryTestBaseSwiftSettings
     )
 ]
 
@@ -349,6 +384,7 @@ let package = Package(
     products: buildXCFramework ? xcframeworkProducts : products,
     traits: [
         .init(name: "NoUIFramework", description: "Build without UIKit/AppKit/SwiftUI framework linkage. Use for command-line tools or contexts where UI frameworks are unavailable."),
+        .init(name: "ObjC", description: "POC: also build and expose the pure Objective-C wrapper (SentryObjC) through the Sentry product."),
         .init(name: "_SentryInternalUITestSupport", description: "Internal support for Sentry's sample UI tests. Do not enable in production.")
     ],
     dependencies: packageDependencies,

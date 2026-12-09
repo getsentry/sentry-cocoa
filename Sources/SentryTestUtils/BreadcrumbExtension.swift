@@ -1,7 +1,15 @@
 #if SWIFT_PACKAGE
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@_spi(Private) import SentrySwift
+#else
 @_spi(Private) import Sentry
+#endif
+#else
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+import SentrySwift
 #else
 import Sentry
+#endif
 #endif
 public extension Breadcrumb {
     static func navigation(screen: String, date: Date? = nil) -> Breadcrumb {

@@ -10,7 +10,11 @@
 #if SWIFT_PACKAGE
 #    import "SentrySwift.h"
 #else
+#    if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@import SentrySwift;
+#    else
 @import Sentry;
+#    endif
 #endif
 
 @interface SentryTests : XCTestCase

@@ -1,4 +1,8 @@
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+internal import SentrySwift
+#else
 internal import Sentry
+#endif
 
 enum SentryObjCSDKTracking {
     private static let baseSDKName = "sentry.cocoa"

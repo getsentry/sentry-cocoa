@@ -1,4 +1,8 @@
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@_spi(Private) @testable import SentrySwift
+#else
 @_spi(Private) @testable import Sentry
+#endif
 import Foundation
 
 @_spi(Private) public class TestEventContextEnricher: SentryEventContextEnricher {
