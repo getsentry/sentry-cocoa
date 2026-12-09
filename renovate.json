@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "automerge": false,
+  "enabledManagers": [
+    "bundler",
+    "github-actions",
+    "pre-commit",
+    "swift"
+  ],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "schedule:weekly",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "includePaths": [
+    ".github/actions/**",
+    ".github/workflows/**",
+    ".pre-commit-config.yaml",
+    "Gemfile",
+    "Gemfile.lock",
+    "fastlane/Pluginfile",
+    "test-server/Package.swift",
+    "test-server/Package.resolved",
+    "TestApps/macOS-CLI/Package.swift"
+  ],
+  "keepUpdatedLabel": "renovate:keep-updated",
+  "major": {
+    "dependencyDashboardApproval": true
+  },
+  "packageRules": [
+    {
+      "enabled": false,
+      "matchDatasources": [
+        "github-runners"
+      ]
+    }
+  ],
+  "prBodyNotes": [
+    "#skip-changelog"
+  ],
+  "prConcurrentLimit": 4,
+  "pre-commit": {
+    "enabled": true
+  },
+  "rebaseLabel": "renovate:rebase",
+  "semanticCommits": "enabled",
+  "stopUpdatingLabel": "renovate:disabled",
+  "timezone": "Europe/Vienna"
+}
