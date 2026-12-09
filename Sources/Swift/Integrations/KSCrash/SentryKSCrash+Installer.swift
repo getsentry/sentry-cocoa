@@ -68,7 +68,6 @@ extension SentryKSCrash {
 
         private let state = SentryMutex(State())
         private let configuration: Configuration
-        private let reportMetadataReader: ReportMetadataReader
         private let startupCrashFlush: SentryStartupCrashFlush
 
         var installed: Bool { state.withLock { $0.installed } }
@@ -76,11 +75,6 @@ extension SentryKSCrash {
         init(configuration: Configuration, startupCrashFlush: SentryStartupCrashFlush) {
             self.configuration = configuration
             self.startupCrashFlush = startupCrashFlush
-            self.reportMetadataReader = ReportMetadataReader(
-                reportsPath: configuration.reportsPath.path,
-                appName: configuration.appName,
-                runSidecarsPath: configuration.runSidecarsPath.path
-            )
         }
 
         /// KSCrash copies plugins only on the first process-lifetime install, so this monitor
@@ -243,9 +237,7 @@ extension SentryKSCrash {
             reportStoreSender.sendAllReports(
                 reportStore.reportIDs.map { $0.int64Value },
                 // Process startup crashes before regular reports can move delivery off-thread.
-                prioritizing: startupCrashClassifier { reportID in
-                    reportStore.report(for: reportID)?.value
-                },
+                prioritizing: startupCrashClassifier(),
                 // Flush the completed startup phase once before regular delivery begins.
                 onPrioritizedReportsCompleted: {
                     startupCrashFlush.flushAfterReplayRecoveryIdle()
@@ -253,14 +245,19 @@ extension SentryKSCrash {
             )
         }
 
-        func startupCrashClassifier(readReport: @escaping (Int64) -> [AnyHashable: Any]?) -> (Int64) -> Bool {
+        func startupCrashClassifier(
+            readSystemContext: @escaping (String) -> [AnyHashable: Any]? = ReportMetadataReader.stitchSystemSidecar
+        ) -> (Int64) -> Bool {
             let usesConfiguredReportStore = state.withLock { $0.usesConfiguredReportStore }
-            var reportMetadataReader = self.reportMetadataReader
+            var reportMetadataReader = ReportMetadataReader(
+                reportsPath: configuration.reportsPath.path,
+                appName: configuration.appName,
+                runSidecarsPath: configuration.runSidecarsPath.path,
+                readSystemContext: readSystemContext
+            )
             return { reportID in
-                if usesConfiguredReportStore, let isStartupCrash = reportMetadataReader.isStartupCrash(reportID: reportID) {
-                    return isStartupCrash
-                }
-                return readReport(reportID).map { ReportFilterCore.isStartupCrash($0) } ?? false
+                // Unclassified reports are loaded once, during background delivery.
+                usesConfiguredReportStore && reportMetadataReader.isStartupCrash(reportID: reportID) == true
             }
         }
 

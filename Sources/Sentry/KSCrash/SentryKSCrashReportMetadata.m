@@ -13,8 +13,6 @@
 enum {
     ReportPrefixLength = 512,
     StopDecoding = 999, // A callback result outside the KSJSON error codes.
-    SystemSidecarSize = 2984,
-    SystemWallClockOffset = 2968,
 };
 
 typedef struct {
@@ -218,25 +216,5 @@ sentrykscrash_readReportMetadata(const char *reportsPath, const char *appName, i
     }
 
     *metadata = header.metadata;
-    return true;
-}
-
-bool
-sentrykscrash_readSystemStartTime(const char *path, double *startTime)
-{
-    // KSCrash 2.6.1 KSCrash_SystemData, version 1. Its binary layout is private to
-    // the recorder. A different version or a partial file uses the full report reader.
-    uint8_t bytes[SystemSidecarSize];
-    if (readPrefix(path, bytes, sizeof(bytes)) != SystemSidecarSize) {
-        return false;
-    }
-    uint32_t magic;
-    memcpy(&magic, bytes, sizeof(magic));
-    if (magic != 0x6B737973 || bytes[sizeof(magic)] != 1) {
-        return false;
-    }
-    uint64_t wallClock;
-    memcpy(&wallClock, bytes + SystemWallClockOffset, sizeof(wallClock));
-    *startTime = (double)wallClock / 1000000000.0;
     return true;
 }

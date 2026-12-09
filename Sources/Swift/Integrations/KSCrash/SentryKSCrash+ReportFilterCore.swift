@@ -195,7 +195,7 @@ extension SentryKSCrash {
             return duration >= 0 && duration <= startupCrashDurationThreshold
         }
 
-        private static func crashHandlerInitializationDate(
+        static func crashHandlerInitializationDate(
             from systemContext: [AnyHashable: Any]
         ) -> Date? {
             // KSCrash samples this wall-clock value alongside app_start_time, but preserves

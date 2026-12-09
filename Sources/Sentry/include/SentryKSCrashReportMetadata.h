@@ -13,7 +13,4 @@ typedef struct {
 bool sentrykscrash_readReportMetadata(const char *_Nonnull reportsPath,
     const char *_Nonnull appName, int64_t reportID, SentryKSCrashReportMetadata *_Nonnull metadata);
 
-/** Reads the System monitor initialization time in seconds since the Unix epoch. */
-bool sentrykscrash_readSystemStartTime(const char *_Nonnull path, double *_Nonnull startTime);
-
 #endif
