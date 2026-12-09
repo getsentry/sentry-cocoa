@@ -5,7 +5,6 @@
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
 #import "SentryNSError.h"
-#import "SentryStacktrace.h"
 #import "SentryUser.h"
 #if __has_include(<Sentry/SentryDefines.h>)
 #    import <Sentry/SentryDefines.h>
@@ -32,9 +31,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryUser () <SentryInternalSerializable>
-@end
-
-@interface SentryStacktrace () <SentryInternalSerializable>
 @end
 
 @interface SentryNSError () <SentryInternalSerializable>

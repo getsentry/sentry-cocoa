@@ -8,7 +8,6 @@
 #import "SentryFrame.h"
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
-#import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import "SentryUser.h"
 #import <XCTest/XCTest.h>

@@ -2,7 +2,6 @@
 #import "SentryCrashStackEntryMapper.h"
 #import "SentryFrame.h"
 #import "SentryLogC.h"
-#import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import <dlfcn.h>
 
@@ -26,7 +25,7 @@ NS_ASSUME_NONNULL_BEGIN
     return self;
 }
 
-- (SentryStacktrace *)buildStackTraceFromAddresses:(NSArray<NSNumber *> *)addresses
+- (id)buildStackTraceFromAddresses:(NSArray<NSNumber *> *)addresses
 {
     NSMutableArray<SentryFrame *> *frames = [NSMutableArray arrayWithCapacity:addresses.count];
     for (NSNumber *address in addresses) {
@@ -38,20 +37,20 @@ NS_ASSUME_NONNULL_BEGIN
     return [SentryStacktraceBuilder buildStacktraceFromFrames:frames];
 }
 
-- (SentryStacktrace *)buildStacktraceForCurrentThread
+- (id)buildStacktraceForCurrentThread
 {
     return
         [self buildStackTraceFromAddresses:[self.currentThreadStackProvider captureStackEntries]];
 }
 
-- (nullable SentryStacktrace *)buildStacktraceForCurrentThreadAsyncUnsafe
+- (nullable id)buildStacktraceForCurrentThreadAsyncUnsafe
 {
     SENTRY_LOG_DEBUG(@"Building async-unsafe stack trace...");
     return
         [self buildStackTraceFromAddresses:[self.currentThreadStackProvider captureStackEntries]];
 }
 
-+ (SentryStacktrace *_Nonnull)buildStacktraceFromFrames:(NSArray<SentryFrame *> *)frames
++ (id)buildStacktraceFromFrames:(NSArray<SentryFrame *> *)frames
 {
     NSArray<SentryFrame *> *framesCleared = [SentryFrameRemover removeNonSdkFrames:frames];
 

@@ -659,16 +659,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryStacktrace",
-        "printedName": "Sentry.SentryStacktrace"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryUser",
         "printedName": "Sentry.SentryUser"
       },
@@ -10068,7 +10058,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryStacktrace",
                         "printedName": "Sentry.SentryStacktrace",
-                        "usr": "c:objc(cs)SentryStacktrace"
+                        "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -10084,7 +10074,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC10stacktraceSo0A10StacktraceCSgvg",
+                "mangledName": "$s6Sentry5EventC10stacktraceAA0A10StacktraceCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -10099,7 +10089,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryStacktrace",
                         "printedName": "Sentry.SentryStacktrace",
-                        "usr": "c:objc(cs)SentryStacktrace"
+                        "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -10120,7 +10110,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC10stacktraceSo0A10StacktraceCSgvs",
+                "mangledName": "$s6Sentry5EventC10stacktraceAA0A10StacktraceCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -10134,7 +10124,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryStacktrace",
                     "printedName": "Sentry.SentryStacktrace",
-                    "usr": "c:objc(cs)SentryStacktrace"
+                    "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -10152,7 +10142,7 @@
             "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry5EventC10stacktraceSo0A10StacktraceCSgvp",
+            "mangledName": "$s6Sentry5EventC10stacktraceAA0A10StacktraceCSgvp",
             "moduleName": "Sentry",
             "name": "stacktrace",
             "printedName": "stacktrace",
@@ -11273,7 +11263,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryStacktrace",
                         "printedName": "Sentry.SentryStacktrace",
-                        "usr": "c:objc(cs)SentryStacktrace"
+                        "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -11289,7 +11279,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9ExceptionC10stacktraceSo0A10StacktraceCSgvg",
+                "mangledName": "$s6Sentry9ExceptionC10stacktraceAA0A10StacktraceCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -11304,7 +11294,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryStacktrace",
                         "printedName": "Sentry.SentryStacktrace",
-                        "usr": "c:objc(cs)SentryStacktrace"
+                        "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -11325,7 +11315,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9ExceptionC10stacktraceSo0A10StacktraceCSgvs",
+                "mangledName": "$s6Sentry9ExceptionC10stacktraceAA0A10StacktraceCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -11339,7 +11329,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryStacktrace",
                     "printedName": "Sentry.SentryStacktrace",
-                    "usr": "c:objc(cs)SentryStacktrace"
+                    "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -11357,7 +11347,7 @@
             "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9ExceptionC10stacktraceSo0A10StacktraceCSgvp",
+            "mangledName": "$s6Sentry9ExceptionC10stacktraceAA0A10StacktraceCSgvp",
             "moduleName": "Sentry",
             "name": "stacktrace",
             "printedName": "stacktrace",
@@ -66298,50 +66288,41 @@
                 "kind": "TypeNominal",
                 "name": "SentryStacktrace",
                 "printedName": "Sentry.SentryStacktrace",
-                "usr": "c:objc(cs)SentryStacktrace"
+                "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry0A10StacktraceC6frames9registersACSaySo0A5FrameCG_SDyS2SGtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithFrames:registers:",
             "printedName": "init(frames:registers:)",
-            "usr": "c:objc(cs)SentryStacktrace(im)initWithFrames:registers:"
+            "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(im)initWithFrames:registers:"
           },
           {
             "children": [
               {
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  }
-                ],
-                "kind": "TypeNameAlias",
+                "kind": "TypeNominal",
                 "name": "Void",
-                "printedName": "Swift.Void"
+                "printedName": "()"
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
+            "mangledName": "$s6Sentry0A10StacktraceC18fixDuplicateFramesyyF",
             "moduleName": "Sentry",
             "name": "fixDuplicateFrames",
-            "objc_name": "fixDuplicateFrames",
             "printedName": "fixDuplicateFrames()",
-            "usr": "c:objc(cs)SentryStacktrace(im)fixDuplicateFrames"
+            "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(im)fixDuplicateFrames"
           },
           {
             "accessors": [
@@ -66364,34 +66345,20 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A10StacktraceC6framesSaySo0A5FrameCGvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "frames",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryStacktrace(im)frames"
+                "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(im)frames"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -66405,20 +66372,24 @@
                     "name": "Array",
                     "printedName": "[Sentry.Frame]",
                     "usr": "s:Sa"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A10StacktraceC6framesSaySo0A5FrameCGvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setFrames:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryStacktrace(im)setFrames:"
+                "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(im)setFrames:"
               }
             ],
             "children": [
@@ -66438,17 +66409,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A10StacktraceC6framesSaySo0A5FrameCGvp",
             "moduleName": "Sentry",
             "name": "frames",
-            "objc_name": "frames",
             "printedName": "frames",
-            "usr": "c:objc(cs)SentryStacktrace(py)frames"
+            "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(py)frames"
           },
           {
             "accessors": [
@@ -66477,34 +66448,20 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A10StacktraceC9registersSDyS2SGvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "registers",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryStacktrace(im)registers"
+                "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(im)registers"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -66524,20 +66481,24 @@
                     "name": "Dictionary",
                     "printedName": "[Swift.String : Swift.String]",
                     "usr": "s:SD"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A10StacktraceC9registersSDyS2SGvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setRegisters:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryStacktrace(im)setRegisters:"
+                "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(im)setRegisters:"
               }
             ],
             "children": [
@@ -66563,17 +66524,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A10StacktraceC9registersSDyS2SGvp",
             "moduleName": "Sentry",
             "name": "registers",
-            "objc_name": "registers",
             "printedName": "registers",
-            "usr": "c:objc(cs)SentryStacktrace(py)registers"
+            "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(py)registers"
           },
           {
             "accessors": [
@@ -66596,34 +66557,20 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A10StacktraceC8snapshotSo8NSNumberCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "snapshot",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryStacktrace(im)snapshot"
+                "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(im)snapshot"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -66637,20 +66584,24 @@
                     "name": "Optional",
                     "printedName": "Foundation.NSNumber?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A10StacktraceC8snapshotSo8NSNumberCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setSnapshot:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryStacktrace(im)setSnapshot:"
+                "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(im)setSnapshot:"
               }
             ],
             "children": [
@@ -66670,18 +66621,19 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "NSCopying",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A10StacktraceC8snapshotSo8NSNumberCSgvp",
             "moduleName": "Sentry",
             "name": "snapshot",
-            "objc_name": "snapshot",
             "printedName": "snapshot",
-            "usr": "c:objc(cs)SentryStacktrace(py)snapshot"
+            "usr": "c:@M@Sentry@objc(cs)SentryStacktrace(py)snapshot"
           }
         ],
         "conformances": [
@@ -66742,13 +66694,12 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC"
+          "ObjC",
+          "ObjCMembers"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A10StacktraceC",
         "moduleName": "Sentry",
         "name": "SentryStacktrace",
         "objc_name": "SentryStacktrace",
@@ -66757,7 +66708,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryStacktrace"
+        "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
       },
       {
         "children": [
@@ -67203,7 +67154,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryStacktrace",
                         "printedName": "Sentry.SentryStacktrace",
-                        "usr": "c:objc(cs)SentryStacktrace"
+                        "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -67218,7 +67169,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A6ThreadC10stacktraceSo0A10StacktraceCSgvg",
+                "mangledName": "$s6Sentry0A6ThreadC10stacktraceAA0A10StacktraceCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -67233,7 +67184,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryStacktrace",
                         "printedName": "Sentry.SentryStacktrace",
-                        "usr": "c:objc(cs)SentryStacktrace"
+                        "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -67253,7 +67204,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A6ThreadC10stacktraceSo0A10StacktraceCSgvs",
+                "mangledName": "$s6Sentry0A6ThreadC10stacktraceAA0A10StacktraceCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -67267,7 +67218,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryStacktrace",
                     "printedName": "Sentry.SentryStacktrace",
-                    "usr": "c:objc(cs)SentryStacktrace"
+                    "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -67284,7 +67235,7 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A6ThreadC10stacktraceSo0A10StacktraceCSgvp",
+            "mangledName": "$s6Sentry0A6ThreadC10stacktraceAA0A10StacktraceCSgvp",
             "moduleName": "Sentry",
             "name": "stacktrace",
             "printedName": "stacktrace",
