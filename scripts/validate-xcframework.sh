@@ -8,20 +8,26 @@ source "$SCRIPT_DIR/ci-utils.sh"
 source "$SCRIPT_DIR/xcframework-utils.sh"
 
 XCFRAMEWORK_PATH=""
+EXPECTED_VERSION=""
 
 usage() {
-    log_info "Usage: $0 --xcframework <path>"
-    log_info "  --xcframework <path>    XCFramework bundle to validate (required)"
+    log_info "Usage: $0 --xcframework <path> [--expected-version <version>]"
+    log_info "  --xcframework <path>          XCFramework bundle to validate (required)"
+    log_info "  --expected-version <version>  SDK version to check in Swift interfaces (default: checkout version)"
     exit 1
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --xcframework)
+        --xcframework|--expected-version)
             if [ $# -lt 2 ]; then
                 usage
             fi
-            XCFRAMEWORK_PATH="$2"
+            if [ "$1" = --xcframework ]; then
+                XCFRAMEWORK_PATH="$2"
+            else
+                EXPECTED_VERSION="$2"
+            fi
             shift 2
             ;;
         -h|--help)
@@ -44,4 +50,4 @@ require_xcframework "$XCFRAMEWORK_PATH"
 "$SCRIPT_DIR/validate-xcframework-architectures.sh" --xcframework "$XCFRAMEWORK_PATH"
 "$SCRIPT_DIR/validate-xcframework-symbols.sh" --xcframework "$XCFRAMEWORK_PATH"
 "$SCRIPT_DIR/validate-xcframework-info-plist.sh" --xcframework "$XCFRAMEWORK_PATH"
-"$SCRIPT_DIR/validate-xcframework-swift-module-version.sh" --xcframework "$XCFRAMEWORK_PATH"
+"$SCRIPT_DIR/validate-xcframework-swift-module-version.sh" --xcframework "$XCFRAMEWORK_PATH" --expected-version "$EXPECTED_VERSION"
