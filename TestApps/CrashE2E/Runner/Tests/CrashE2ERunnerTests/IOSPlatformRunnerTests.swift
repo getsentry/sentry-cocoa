@@ -62,7 +62,7 @@ final class IOSPlatformRunnerTests: XCTestCase {
         XCTAssertEqual(launchCall.arguments, [
             "simctl", "launch", "--stdout=\(directory.appendingPathComponent("stdout.log").path)",
             "--stderr=\(directory.appendingPathComponent("stderr.log").path)", fixture.runner.deviceID,
-            Reporter.ksCrash.iOSBundleID, "--io.sentry.disable-http-transport", "--scenario", "drain"
+            Reporter.sentryCrash.iOSBundleID, "--io.sentry.disable-http-transport", "--scenario", "drain"
         ])
     }
 
@@ -77,7 +77,7 @@ final class IOSPlatformRunnerTests: XCTestCase {
 
         let directory = try XCTUnwrap(fixture.runner.launchArtifacts)
         let launch = try String(contentsOf: directory.appendingPathComponent("launch.log"), encoding: .utf8)
-        XCTAssertTrue(launch.contains("\(Reporter.ksCrash.iOSBundleID): 0"))
+        XCTAssertTrue(launch.contains("\(Reporter.sentryCrash.iOSBundleID): 0"))
     }
 
     func testLaunchApp_whenSimctlFails_shouldNotObservePID() throws {
@@ -154,7 +154,7 @@ final class IOSPlatformRunnerTests: XCTestCase {
 
         _ = try fixture.runner.dataContainer()
         let cache = fixture.directory.appendingPathComponent("Library/Caches")
-        let names = ["io.sentry", "KSCrash", "SentryCrash"]
+        let names = ["io.sentry", "SentryCrash"]
         for name in names {
             let source = cache.appendingPathComponent(name)
             try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
@@ -267,7 +267,7 @@ final class IOSPlatformRunnerTests: XCTestCase {
 
         fixture.commands.handler = { call in
             XCTAssertTrue(call.isCommand("xcrun", ["simctl", "launch"]))
-            return call.result(stdout: "\(Reporter.ksCrash.iOSBundleID): \(ProcessInfo.processInfo.processIdentifier)", timedOut: true)
+            return call.result(stdout: "\(Reporter.sentryCrash.iOSBundleID): \(ProcessInfo.processInfo.processIdentifier)", timedOut: true)
         }
 
         // -- Act --
@@ -340,26 +340,6 @@ extension IOSPlatformRunnerTests {
         ])
         XCTAssertEqual(installationCalls.map(\.allowFailure), [true, true, false])
         XCTAssertEqual(installationCalls.map(\.captureOutput), [true, true, false])
-    }
-
-    func testRunScenarios_whenRetryLaunchFails_shouldUseOnlySharedTerminationAndCleanup() throws {
-        // -- Arrange --
-        let fixture = try IOSRunnerFixture(pid: 0, launchStatus: 1, scenarios: [.ksCrashPerReportRetry])
-        defer { fixture.remove() }
-
-        // -- Act --
-        XCTAssertThrowsError(try fixture.runner.runScenarios()) { error in
-            XCTAssertTrue(String(describing: error).contains("simctl launch failed"))
-        }
-
-        // -- Assert --
-        XCTAssertEqual(fixture.commands.calls.map { Array($0.arguments.prefix(2)) }, [
-            ["simctl", "terminate"], ["simctl", "uninstall"], ["simctl", "install"],
-            ["simctl", "get_app_container"], ["simctl", "launch"], ["simctl", "terminate"]
-        ])
-
-        let terminations = fixture.commands.calls.filter { $0.isCommand("xcrun", ["simctl", "terminate"]) }
-        XCTAssertTrue(terminations.allSatisfy { $0.timeout == 10 && $0.captureOutput && $0.allowFailure })
     }
 
     func testPrepareSimulator_whenShutdown_shouldRequestBootThenWaitForReadiness() throws {

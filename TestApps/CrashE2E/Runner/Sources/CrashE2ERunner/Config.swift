@@ -34,7 +34,6 @@ enum Platform: String {
 
 enum Reporter: String, CaseIterable {
     case sentryCrash = "SentryCrash"
-    case ksCrash = "KSCrash"
 
     init?(caseInsensitive value: String) {
         guard let reporter = Self.allCases.first(where: { $0.rawValue.caseInsensitiveCompare(value) == .orderedSame }) else {
@@ -47,8 +46,6 @@ enum Reporter: String, CaseIterable {
         switch self {
         case .sentryCrash:
             return "CrashE2E-iOS"
-        case .ksCrash:
-            return "CrashE2E-iOS-KSCrash"
         }
     }
 
@@ -56,8 +53,6 @@ enum Reporter: String, CaseIterable {
         switch self {
         case .sentryCrash:
             return "CrashE2E-macOS"
-        case .ksCrash:
-            return "CrashE2E-macOS-KSCrash"
         }
     }
 
@@ -65,8 +60,6 @@ enum Reporter: String, CaseIterable {
         switch self {
         case .sentryCrash:
             return "io.sentry.tests.CrashE2E.iOS"
-        case .ksCrash:
-            return "io.sentry.tests.CrashE2E.KSCrash.iOS"
         }
     }
 
@@ -108,12 +101,8 @@ enum Scenario: String, CaseIterable {
     case managedRuntimeReinitSignal = "managed-runtime-reinit-signal"
     case swiftAsyncCPPExceptionV2Off = "swift-async-cpp-exception-v2-off"
     case swiftAsyncCPPExceptionV2On = "swift-async-cpp-exception-v2-on"
-    case ksCrashPerReportRetry = "kscrash-per-report-retry"
     case mallocZoneLockedSignal = "malloc-zone-locked-signal"
     case crashTimeScope = "crash-time-scope"
-    case crashTimeAttachments = "crash-time-attachments"
-    case crashTimeReplay = "crash-time-replay"
-    case crashTimeReplayAttachmentCrash = "crash-time-replay-attachment-crash"
     case memoryIntrospectionEnabled = "memory-introspection-enabled"
     case memoryIntrospectionDisabled = "memory-introspection-disabled"
     case memoryIntrospectionDefault = "memory-introspection-default"
@@ -123,13 +112,14 @@ enum Scenario: String, CaseIterable {
         .nsException,
         .nsExceptionRethrow,
         .nsExceptionSubclass,
-        // Keep the public option-off path reporter-neutral. KSCrash should continue reporting an
-        // uncaught C++ exception without throw-site swapping even though it has no "V1" backend.
+        // Exercise uncaught C++ reporting with throw-site swapping disabled.
         .cppExceptionV1,
         .cppExceptionV2,
+        .cppExceptionV2DynamicImage,
         // Current Sentry Unity does not enable C++ V2, so this exercises the named-symbol
         // compatibility shim in V1/fallback context. Preserve the shim, not V1's weak report shape.
         .unityCxaThrow,
+        .unityCxaThrowV2,
         // Runs with C++ V2 enabled and strict modern-backend assertions.
         .objcObject,
         // SentryCrash is still expected to fail after a caught C++ exception;
@@ -137,9 +127,9 @@ enum Scenario: String, CaseIterable {
         .objcObjectAfterCaughtCPP,
         .binaryImages,
         .ignoredSignal,
-        // SIGTERM is a graceful-shutdown request, not a crash. Both reporters must let the process
+        // SIGTERM is a graceful-shutdown request, not a crash. SentryCrash must let the process
         // terminate without writing a report or an event, and the next launch must not be
-        // classified as crashed. V9 honors enableSigtermReporting (off here); V10 has no option.
+        // classified as crashed. enableSigtermReporting is off here.
         .sigterm,
         .closedSignal,
         .reinitSignal,
@@ -153,22 +143,13 @@ enum Scenario: String, CaseIterable {
         .managedRuntimeReinitSignal,
         .swiftAsyncCPPExceptionV2Off,
         .swiftAsyncCPPExceptionV2On,
-        // enableMemoryIntrospection must reach the crash-time writer of both reporters. A marker
+        .crashTimeScope,
+        // enableMemoryIntrospection must reach the SentryCrash crash-time writer. A marker
         // string that only memory introspection can discover must appear in the stored report and
         // event when enabled, and be absent when disabled or left at the default.
         .memoryIntrospectionEnabled,
         .memoryIntrospectionDisabled,
         .memoryIntrospectionDefault
-    ]
-
-    static let ksCrashDefaultScenarios = defaultScenarios + [
-        .cppExceptionV2DynamicImage,
-        .unityCxaThrowV2,
-        .ksCrashPerReportRetry,
-        .crashTimeScope,
-        .crashTimeAttachments,
-        .crashTimeReplay,
-        .crashTimeReplayAttachmentCrash
     ]
 
     var requiresManagedRuntimeBuild: Bool {
@@ -207,18 +188,16 @@ enum Scenario: String, CaseIterable {
     /// the two paths apart.
     var expectsMachExceptionMechanism: Bool {
         switch self {
-        case .signal, .reinitSignal, .binaryImages, .crashTimeScope, .crashTimeAttachments,
-             .crashTimeReplay, .memoryIntrospectionEnabled, .memoryIntrospectionDisabled,
-             .memoryIntrospectionDefault:
+        case .signal, .reinitSignal, .binaryImages, .crashTimeScope,
+             .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             return true
         case .managedRuntimeSignalChain, .managedRuntimeHandledSignal,
              .managedRuntimeIgnoreNextSignalSwift, .managedRuntimeIgnoreNextSignalObjC,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal:
             // Managed-runtime builds don't register Mach handlers for exception types the
-            // .NET runtime handles via signals (SentryCrash masks them; KSCrash drops the
-            // Mach monitor). Which handler reports here is incidental, not a contract,
-            // so don't assert either.
+            // .NET runtime handles via signals. Which handler reports here is incidental,
+            // not a contract, so don't assert either.
             return false
         case .mallocZoneLockedSignal:
             // pthread_kill delivers a plain signal; no Mach exception is raised.
@@ -227,22 +206,10 @@ enum Scenario: String, CaseIterable {
              .cppExceptionV1, .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrow,
              .unityCxaThrowV2, .objcObject, .objcObjectAfterCaughtCPP, .ignoredSignal, .sigterm,
              .closedSignal, .closedNSException, .swiftAsyncCPPExceptionV2Off,
-             .swiftAsyncCPPExceptionV2On, .ksCrashPerReportRetry, .crashTimeReplayAttachmentCrash:
+             .swiftAsyncCPPExceptionV2On:
             // Not a bad-access crash, or no event is asserted.
             return false
         }
-    }
-
-    var requiresKSCrash: Bool {
-        self == .cppExceptionV2DynamicImage || self == .unityCxaThrowV2
-            || self == .ksCrashPerReportRetry
-            || self == .crashTimeAttachments || self == .crashTimeReplay
-            || self == .crashTimeReplayAttachmentCrash
-    }
-
-    var requiresCrashE2ETestHook: Bool {
-        self == .ksCrashPerReportRetry || self == .crashTimeAttachments || self == .crashTimeReplay
-            || self == .crashTimeReplayAttachmentCrash
     }
 }
 
@@ -285,10 +252,9 @@ func usage(defaults: Config) -> String {
     return """
     Usage: run-crash-e2e.sh [options]
       --platform <all|ios|macos>          Platforms to run (default: all)
-      --reporter <SentryCrash|KSCrash>    Crash reporter to test (default: SentryCrash)
-      --scenarios <space/comma list>      Scenarios to run (uses reporter-specific defaults).
-                                          Default sets: Scenario.defaultScenarios and
-                                          Scenario.ksCrashDefaultScenarios in Config.swift.
+      --reporter <SentryCrash>            Crash reporter to test (default: SentryCrash)
+      --scenarios <space/comma list>      Scenarios to run (defaults: Scenario.defaultScenarios
+                                          in Config.swift).
                                           Known scenarios: \(knownScenarios)
       --ios-destination <destination>     xcodebuild iOS destination (default: auto-selected simulator id)
       --ios-device-id <device-id>         simctl device id (default: auto-select booted/preferred iPhone simulator)

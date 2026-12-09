@@ -35,11 +35,6 @@ final class CrashE2ERunner {
         if shouldRunIOS {
             try processRunner.requireTool("xcrun")
         }
-
-        if config.reporter != .ksCrash,
-           config.scenarios.contains(where: \.requiresKSCrash) {
-            try fail("The selected scenario requires --reporter KSCrash.")
-        }
     }
 
     private func preparePlatforms() throws {
@@ -65,16 +60,16 @@ final class CrashE2ERunner {
             try buildVariant(
                 derivedDataPath: config.derivedDataPath,
                 label: "default",
-                extraBuildSettings: crashE2ETestHookBuildSettings + reporterBuildSettings()
+                extraBuildSettings: []
             )
         }
         if shouldBuildManagedRuntimeVariant {
-            // Both reporters preload their signal handler before the fake managed runtime installs
+            // SentryCrash preloads its signal handler before the fake managed runtime installs
             // its own. Normal SDK initialization would reverse the required handler order.
             try buildVariant(
                 derivedDataPath: config.managedRuntimeDerivedDataPath,
                 label: "managed runtime",
-                extraBuildSettings: reporterBuildSettings(managedRuntime: true)
+                extraBuildSettings: ["GCC_PREPROCESSOR_DEFINITIONS=$(inherited) SENTRY_CRASH_MANAGED_RUNTIME=1"]
             )
         }
     }
@@ -172,31 +167,6 @@ final class CrashE2ERunner {
         } catch {
             log("Failed to remove artifacts directory \(config.artifactsDir.path): \(error)")
         }
-    }
-
-    private var crashE2ETestHookBuildSettings: [String] {
-        guard config.scenarios.contains(where: \.requiresCrashE2ETestHook) else {
-            return []
-        }
-        return ["OTHER_SWIFT_FLAGS=$(inherited) -DSENTRY_CRASH_E2E"]
-    }
-
-    private func reporterBuildSettings(managedRuntime: Bool = false) -> [String] {
-        var cConditions = ["$(inherited)"]
-        var settings: [String] = []
-        if config.reporter == .ksCrash {
-            // Command-line settings reach project-reference dependencies. The app target's settings
-            // alone would leave the SentryObjC V10 wrapper compiling against V9 declarations.
-            cConditions.append("SDK_V10=1")
-            settings.append("SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) SDK_V10")
-        }
-        if managedRuntime {
-            cConditions.append("SENTRY_CRASH_MANAGED_RUNTIME=1")
-        }
-        if cConditions.count > 1 {
-            settings.append("GCC_PREPROCESSOR_DEFINITIONS=\(cConditions.joined(separator: " "))")
-        }
-        return settings
     }
 
     private var shouldBuildNormalVariant: Bool {

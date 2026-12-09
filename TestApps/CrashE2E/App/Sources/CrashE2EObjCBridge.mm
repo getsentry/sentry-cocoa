@@ -287,9 +287,8 @@ CrashE2ETriggerUnitySentryCxaThrow(void)
     // that chaining contract without asserting crash-backend internals.
     //
     // The option-off scenario matches Sentry Unity, which does not enable Sentry Cocoa's C++ V2
-    // option today. Its KSCrash-only companion enables V2 to verify that the same handoff does not
-    // recurse when throw-site swapping is active. Legacy V1 missing-crashed-thread behavior is not
-    // a KSCrash parity requirement; the migration must preserve the named symbols, not that shape.
+    // option today. The option-on scenario verifies that the same handoff does not recurse when
+    // throw-site swapping is active.
     auto sentryCxaThrow
         = reinterpret_cast<sentry_cxa_throw_type>(dlsym(RTLD_DEFAULT, "__sentry_cxa_throw"));
     if (sentryCxaThrow == nullptr) {

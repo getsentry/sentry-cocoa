@@ -5,11 +5,9 @@ int
 main(void)
 {
     @autoreleasepool {
-        // Exercise either producer's binary without starting integrations or sending network
+        // Exercise the SDK binary without starting integrations or sending network
         // requests.
-#if !SENTRY_TEST_V10
         [SentrySDK close];
-#endif
         if (!(SentryVersionNumber > 0 && SentryVersionString[0] != '\0' &&
                 [SentrySDKLog willLogAtLevel:kSentryLevelFatal] &&
                 [[SentryId alloc] init].sentryIdString.length == 32)) {
