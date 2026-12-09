@@ -5,7 +5,11 @@
 #if SWIFT_PACKAGE
 #    import "SentrySwift.h"
 #else
+#    if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@import SentrySwift;
+#    else
 @import Sentry;
+#    endif
 #endif
 
 // V10 keeps serialize off the public interface. The method is still @objc, so tests can call it.

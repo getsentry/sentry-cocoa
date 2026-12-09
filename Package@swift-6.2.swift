@@ -270,7 +270,7 @@ targets += [
         cSettings: cSettings,
         swiftSettings: [
             .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-        ] + sentryTestBaseSwiftSettings
+        ] + swiftSettings
     ),
     .testTarget(
         name: "SentryTestUtilsTests",

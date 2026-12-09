@@ -251,7 +251,7 @@ targets += [
             "SentryTestUtilsObjCpp"
         ],
         cSettings: cSettings,
-        swiftSettings: sentryTestBaseSwiftSettings
+        swiftSettings: swiftSettings
     ),
     .testTarget(
         name: "SentryTestUtilsTests",

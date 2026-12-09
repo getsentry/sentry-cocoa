@@ -1,4 +1,8 @@
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@testable import SentrySwift
+#else
 @testable import Sentry
+#endif
 import Foundation
 
 @objc(SentryDictionaryDecoderObjCHelper)

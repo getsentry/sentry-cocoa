@@ -1,7 +1,11 @@
 #if canImport(UIKit) && !SENTRY_NO_UI_FRAMEWORK
 #if os(iOS) || os(tvOS) || os(visionOS)
 
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@_spi(Private) @testable import SentrySwift
+#else
 @_spi(Private) @testable import Sentry
+#endif
 import UIKit
 
 @_spi(Private) public class TestSentryViewRenderer: NSObject, SentryViewRenderer {

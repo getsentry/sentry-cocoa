@@ -15,7 +15,11 @@
 #import <XCTest/XCTest.h>
 #import <stdint.h>
 #if !SWIFT_PACKAGE
+#    if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@import SentrySwift;
+#    else
 @import Sentry;
+#    endif
 #endif
 
 @interface SentryCrashReportConverterTests : XCTestCase

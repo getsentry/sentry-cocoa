@@ -1,4 +1,8 @@
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+@_spi(Private) import SentrySwift
+#else
 @_spi(Private) import Sentry
+#endif
 import _SentryPrivate
 import SentryTestUtilsObjC
 import XCTest
