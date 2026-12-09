@@ -1,8 +1,9 @@
 name: Schedule Nightly Test
 
 # Scheduled workflows only run on the default branch, so this workflow
-# dispatches the Nightly Test workflow on each maintained branch. Each
-# dispatched run uses the nightly-test.yml of its own branch.
+# dispatches the Nightly Test workflow on each branch in the matrix. Each
+# dispatched run uses the nightly-test.yml of its own branch. main is left
+# out while its hybrid SDK tests fail against v10.
 on:
   schedule:
     # Run nightly at 2:00 AM UTC, offset from other scheduled workflows

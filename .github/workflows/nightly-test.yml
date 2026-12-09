@@ -1,16 +1,16 @@
 name: Nightly Test
 
 # The nightly schedule lives in nightly-test-schedule.yml, which dispatches
-# this workflow on each maintained branch. Scheduled workflows only run on
-# the default branch, so this workflow cannot schedule itself on v9.x.
+# this workflow on the branches in its matrix. Scheduled workflows only run
+# on the default branch, so this workflow cannot schedule itself on v9.x.
 on:
   workflow_dispatch:
 
 # Concurrency configuration:
 # - Nightly tests should never be cancelled to ensure complete validation
 #   of additional platform/device coverage beyond our regular CI matrix.
-# - Each branch gets its own group via github.ref, so the nightly runs on
-#   main and v9.x run in parallel, while runs on the same branch queue.
+# - Each branch gets its own group via github.ref, so runs on different
+#   branches run in parallel, while runs on the same branch queue.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
