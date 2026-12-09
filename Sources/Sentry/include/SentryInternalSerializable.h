@@ -5,7 +5,6 @@
 #import "SentryMechanismContext.h"
 #import "SentryMessage.h"
 #import "SentryNSError.h"
-#import "SentryRequest.h"
 #import "SentryStacktrace.h"
 #import "SentryThread.h"
 #import "SentryUser.h"
@@ -28,9 +27,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryGeo () <SentryInternalSerializable>
-@end
-
-@interface SentryRequest () <SentryInternalSerializable>
 @end
 
 @interface SentryUser () <SentryInternalSerializable>
