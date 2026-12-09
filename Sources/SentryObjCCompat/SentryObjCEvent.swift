@@ -148,6 +148,10 @@ import Foundation
         set { wrapped.exceptions = newValue?.map(\.wrapped) }
     }
 
+    @objc public var isCrashed: Bool {
+        wrapped.isCrashed
+    }
+
     @objc public var stacktrace: SentryObjCStacktrace? {
         get {
             guard let st = wrapped.stacktrace else { return nil }

@@ -93,6 +93,61 @@ class SentryEventTests: XCTestCase {
         XCTAssertNil(actual["breadcrumbs"])
     }
     
+    func testIsCrashed_whenNoExceptions_shouldBeFalse() {
+        // -- Arrange --
+        let event = Event(level: .fatal)
+
+        // -- Act & Assert --
+        XCTAssertFalse(event.isCrashed)
+    }
+
+    func testIsCrashed_whenExceptionHasNoMechanism_shouldBeFalse() {
+        // -- Arrange --
+        let event = Event()
+        event.exceptions = [Exception(value: "value", type: "type")]
+
+        // -- Act & Assert --
+        XCTAssertFalse(event.isCrashed)
+    }
+
+    func testIsCrashed_whenMechanismHasNoHandledValue_shouldBeFalse() {
+        // -- Arrange --
+        let exception = Exception(value: "value", type: "type")
+        exception.mechanism = Mechanism(type: "NSError")
+        let event = Event()
+        event.exceptions = [exception]
+
+        // -- Act & Assert --
+        XCTAssertFalse(event.isCrashed)
+    }
+
+    func testIsCrashed_whenExceptionIsHandled_shouldBeFalse() {
+        // -- Arrange --
+        let exception = Exception(value: "value", type: "type")
+        exception.mechanism = Mechanism(type: "NSError")
+        exception.mechanism?.handled = true
+        let event = Event()
+        event.exceptions = [exception]
+
+        // -- Act & Assert --
+        XCTAssertFalse(event.isCrashed)
+    }
+
+    func testIsCrashed_whenAnyExceptionIsUnhandled_shouldBeTrue() {
+        // -- Arrange --
+        let handled = Exception(value: "handled", type: "type")
+        handled.mechanism = Mechanism(type: "NSError")
+        handled.mechanism?.handled = true
+        let unhandled = Exception(value: "unhandled", type: "type")
+        unhandled.mechanism = Mechanism(type: "mach")
+        unhandled.mechanism?.handled = false
+        let event = Event()
+        event.exceptions = [handled, unhandled]
+
+        // -- Act & Assert --
+        XCTAssertTrue(event.isCrashed)
+    }
+
     func testInitWithError() {
         let error = CocoaError(CocoaError.coderInvalidValue)
         let event = Event(error: error)
