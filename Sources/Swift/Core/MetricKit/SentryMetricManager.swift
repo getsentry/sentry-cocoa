@@ -149,6 +149,7 @@ extension SentryMXDiagnostic {
         _ diagnosticReport: SentryMetricKit.DiagnosticReport,
         exceptionValue: @autoclosure @escaping () -> String,
         terminationReason: String? = nil,
+        hasWatchdogTerminationCategory: Bool = false,
         level: SentryLevel? = nil,
         callStackTree: MetricKit.CallStackTree,
         in report: MetricKit.DiagnosticReport
@@ -157,6 +158,7 @@ extension SentryMXDiagnostic {
             report: diagnosticReport,
             exceptionValue: exceptionValue,
             terminationReason: terminationReason,
+            hasWatchdogTerminationCategory: hasWatchdogTerminationCategory,
             level: level,
             timestamp: report.timeRange.start,
             metadata: Metadata(report.environment),
