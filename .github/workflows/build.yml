@@ -281,15 +281,6 @@ jobs:
         with:
           ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
           ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-      # As the DistributionSample project uses local SPM, xcodebuild resolves SPM dependencies for all
-      # test app projects. The Package.swift references binary targets, which in release branch commits points
-      # to non-existent download URLs. This creates chicken-egg failures when building these test apps for
-      # a release commit build. When building these test apps for a release commit, xcodebuild tries to
-      # resolve all SPM dependencies, including the binary targets pointing to these non-existent URLs.  The
-      # test app projects don't use SPM for including Sentry. Only the DistributionSample uses local SPM.
-      # Therefore, we only keep the local DistributionSample reference in the Package.swift as a workaround.
-      - name: Only keep distribution lib and target in Package.swift
-        run: ./scripts/prepare-package.sh --remove-binary-targets true
 
       # === Toolchain and simulator preparation ===
       - name: Setup Xcode
@@ -442,12 +433,6 @@ jobs:
         with:
           ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
           ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-      # Some test app projects use local SPM references. xcodebuild resolves SPM dependencies for the
-      # workspace, so Package.swift binary targets can be resolved even when building another scheme.
-      # On release branches these binary target URLs point to artifacts that do not exist yet, causing
-      # release commit builds to fail before the artifacts are published.
-      - name: Remove binary targets from Package.swift
-        run: ./scripts/prepare-package.sh --remove-binary-targets true
 
       # === Toolchain and simulator preparation ===
       - name: Wait for CoreSimulator warmup

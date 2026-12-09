@@ -101,9 +101,6 @@ jobs:
       - name: Remove versioned Package files
         working-directory: sentry-cocoa
         run: rm -f Package@swift-*.swift
-      - name: Modify Package.swift to use local xcframework
-        working-directory: sentry-cocoa
-        run: ./scripts/prepare-package.sh --package-file Package.swift --is-pr true --remove-duplicate true --change-path true
       # sentry_flutter declares its Sentry dependency and product between BEGIN/END:SENTRY-COCOA
       # markers in Package.swift, so replace that block instead of parsing the manifest.
       # Flutter links plugin packages through symlinks, so use an absolute path.
