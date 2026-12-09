@@ -58,7 +58,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "scripts/ci-boot-simulator.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
   - "scripts/ci-collect-sentrytests-metadata.sh"
-  - "scripts/prepare-package.sh"
 
   # Test infrastructure
   - "test-server/**"
@@ -118,7 +117,6 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
   - "scripts/resolve-test-destination.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
   - "scripts/ci-utils.sh"
-  - "scripts/prepare-package.sh"
   - "scripts/sentry-xcodebuild.sh"
   - "scripts/build-package-test-fixture.sh"
 
@@ -314,7 +312,7 @@ run_release_for_prs: &run_release_for_prs
 
   # Test Apps
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
-  - "TestApps/macOS-SPM-CommandLine/**"
+  - "TestApps/SPM-Swift-Static/**"
   - "TestApps/SPM-ObjC-Static/**"
   - "TestApps/visionOS-SPM/**"
 
@@ -369,6 +367,11 @@ run_lint_dprint_for_prs: &run_lint_dprint_for_prs
 
   # Formatting
   - "dprint.json"
+
+run_validate_renovate_for_prs:
+  - "renovate.json"
+  - ".github/workflows/validate-renovate.yml"
+  - ".github/file-filters.yml"
 
 run_lint_changelog_for_prs: &run_lint_changelog_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
@@ -497,7 +500,6 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/prepare-package-coverage-xctestrun.py"
   - "scripts/check-ui-framework-linkage.sh"
   - "scripts/ci-utils.sh"
-  - "scripts/prepare-package.sh"
 
   # Tool configuration
   - "scripts/.xcodegen-version"
@@ -861,7 +863,6 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - ".github/actions/setup-git-access/**"
   - "scripts/ci-utils.sh"
   - "scripts/ci-diagnostics.sh"
-  - "scripts/prepare-package.sh"
   - "scripts/build-xcframework-variant.sh"
 
   # Project files
