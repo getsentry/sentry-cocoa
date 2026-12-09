@@ -332,4 +332,47 @@ class SentryEventTests: XCTestCase {
         XCTAssertNil(decoded.breadcrumbs)
         XCTAssertNil(decoded.request)
     }
+
+    func testSerialize_whenThreadIdIsNil_shouldKeepValues() throws {
+        // -- Arrange --
+        let event = Event()
+        let thread = SentryThread(threadId: nil)
+        thread.current = false
+        event.threads = [thread]
+
+        // -- Act --
+        let serialized = event.serialize()
+
+        // -- Assert --
+        let value = try serializedThread(serialized)
+        XCTAssertEqual(value["id"] as? NSNumber, NSNumber(value: 99))
+        XCTAssertEqual(value["current"] as? Bool, false)
+    }
+
+    func testSerialize_whenThreadDecoded_shouldKeepValues() throws {
+        // -- Arrange --
+        let thread = SentryThread(threadId: 7)
+        thread.name = "worker"
+        thread.crashed = false
+        let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: thread.serialize()))
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as SentryThreadDecodable?)
+        let event = Event()
+        event.threads = [decoded]
+
+        // -- Act --
+        let serialized = event.serialize()
+
+        // -- Assert --
+        let value = try serializedThread(serialized)
+        XCTAssertEqual(value["id"] as? NSNumber, NSNumber(value: 7))
+        XCTAssertEqual(value["name"] as? String, "worker")
+        XCTAssertEqual(value["crashed"] as? Bool, false)
+    }
+
+    private func serializedThread(_ serialized: [String: Any]) throws -> [String: Any] {
+        let threads = try XCTUnwrap(serialized["threads"] as? [String: Any])
+        let values = try XCTUnwrap(threads["values"] as? [[String: Any]])
+        XCTAssertEqual(values.count, 1)
+        return try XCTUnwrap(values.first)
+    }
 }

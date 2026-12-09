@@ -4,7 +4,7 @@
 
 ## Workflow Naming
 
-- Use concise action-oriented workflow names such as `Release`, `UI Tests`, or `Test CocoaPods`
+- Use concise action-oriented workflow names such as `Release`, `UI Tests`, or `Test Hybrid SDKs`
 - Use action verbs for job names, avoid redundant workflow prefixes, and omit tool versions
 - Keep job names to three or four words when practical
 - Increment flaky-test tracking versions in both the job name and its adjacent comment
