@@ -255,4 +255,10 @@ namespace profiling {
 } // namespace profiling
 } // namespace sentry
 
+extern "C" uint64_t
+sentry_currentMachThreadId(void)
+{
+    return sentry::profiling::ThreadHandle::current()->tid();
+}
+
 #endif
