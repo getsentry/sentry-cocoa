@@ -120,7 +120,9 @@ public class User: NSObject, NSCopying {
 
     /// Serializes the user into the Sentry payload dictionary.
     ///
-    /// This stays a method. Conforming to `SentryInternalSerializable` would require `init()`.
+    /// SPI keeps this out of the public snapshot. The method stays in the
+    /// generated header so the Objective-C serializable category can see it.
+    /// Conforming to `SentryInternalSerializable` in Swift would require `init()`.
     @_spi(Private)
     @discardableResult
     @objc

@@ -266,10 +266,6 @@ private func set<Value>(_ key: String, _ value: Value?, on data: inout [String: 
 
 private func serializedObject(_ object: AnyObject?) -> Any? {
     guard let object else { return nil }
-    // `User` stays off `SentryInternalSerializable`. Conformance would require `required init()`.
-    if let user = object as? User {
-        return user.serialize()
-    }
     guard let serializable = object as? SentryInternalSerializable else {
         SentrySDKLog.error("Failed to serialize \(type(of: object)) while serializing an event.")
         return nil
