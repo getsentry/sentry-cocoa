@@ -81721,7 +81721,7 @@
             "objc_name": "initWithOperation:sampled:",
             "overriding": true,
             "printedName": "init(operation:sampled:)",
-            "usr": "s:6Sentry18TransactionContextC9operation7sampledACSS_AA0A14SampleDecisionOtcfc"
+            "usr": "c:@M@Sentry@objc(cs)SentryTransactionContext(im)initWithOperation:sampled:"
           },
           {
             "children": [
@@ -81783,7 +81783,7 @@
             "objc_name": "initWithTraceId:spanId:parentId:operation:sampled:",
             "overriding": true,
             "printedName": "init(trace:spanId:parentId:operation:sampled:)",
-            "usr": "s:6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_So0a4SpanF0CALSgSSAA0A14SampleDecisionOtcfc"
+            "usr": "c:@M@Sentry@objc(cs)SentryTransactionContext(im)initWithTraceId:spanId:parentId:operation:sampled:"
           },
           {
             "children": [
@@ -81859,7 +81859,7 @@
             "objc_name": "initWithTraceId:spanId:parentId:operation:spanDescription:sampled:",
             "overriding": true,
             "printedName": "init(trace:spanId:parentId:operation:spanDescription:sampled:)",
-            "usr": "s:6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_So0a4SpanF0CAMSgS2SSgAA0A14SampleDecisionOtcfc"
+            "usr": "c:@M@Sentry@objc(cs)SentryTransactionContext(im)initWithTraceId:spanId:parentId:operation:spanDescription:sampled:"
           },
           {
             "accessors": [
