@@ -78,6 +78,8 @@ jobs:
       - name: Build SentryObjC static library for ${{ matrix.sdk }}
         env:
           SDK: ${{ matrix.sdk }}
+          # The trait-aware manifests only declare the SentryObjC product for packaging.
+          SENTRY_BUILD_OBJC_XCFRAMEWORK: "1"
         run: |
           ./scripts/build-static-library.sh \
             --sdk "$SDK" \

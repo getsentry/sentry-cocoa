@@ -151,7 +151,12 @@ let xcframeworkProducts = products
 let xcframeworkTargets = targets
 
 // BEGIN:OBJC_WRAPPER
-products.append(.library(name: "SentryObjC", targets: ["SentryObjC"]))
+// POC(COCOA-1427): with package traits, consumers get the wrapper by enabling the `ObjC` trait
+// on the `Sentry` product. The standalone product only remains for packaging the
+// SentryObjC XCFrameworks, which build from its scheme.
+if envFlag("SENTRY_BUILD_OBJC_XCFRAMEWORK") {
+    products.append(.library(name: "SentryObjC", targets: ["SentryObjC"]))
+}
 targets += [
     .target(
         name: "SentryObjCCompat",

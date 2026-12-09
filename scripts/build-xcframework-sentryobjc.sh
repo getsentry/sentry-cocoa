@@ -98,6 +98,9 @@ trap 'for f in "${PACKAGE_FILES[@]}"; do mv "$f.bak" "$f"; done' EXIT
 
 "$SCRIPT_DIR/prepare-package.sh" --strip-binary-targets true
 
+# The trait-aware manifests only declare the SentryObjC product, and its scheme, for packaging.
+export SENTRY_BUILD_OBJC_XCFRAMEWORK=1
+
 IFS=',' read -r -a sdk_list <<< "$SDKS"
 
 for sdk in "${sdk_list[@]}"; do

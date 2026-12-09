@@ -20,15 +20,15 @@ let package = Package(
         .package(
             name: "Sentry",
             path: "../..",
-            traits: ["_SentryInternalUITestSupport"]
+            traits: ["_SentryInternalUITestSupport", "ObjC"]
         )
     ],
     targets: [
         .target(
             name: "SentrySampleShared",
             dependencies: [
-                .product(name: "Sentry", package: "Sentry"),
-                .product(name: "SentryObjC", package: "Sentry")
+                // The ObjC trait on the Sentry dependency adds the SentryObjC wrapper to this product.
+                .product(name: "Sentry", package: "Sentry")
             ],
             path: "Sources/SentrySampleShared",
             resources: [
