@@ -45,6 +45,9 @@
 - [41. Select SwiftPM V10 through the environment only](#41-select-swiftpm-v10-through-the-environment-only)
 - [42. Crash handler and MetricKit as parallel event sources](#42-crash-handler-and-metrickit-as-parallel-event-sources)
 - [43. Compile SDK test support under `DEBUG`](#43-compile-sdk-test-support-under-debug)
+- [44. v9.x Branch](#44-v9x-branch)
+- [45. Use KSCrash RecordingCore for profiler memory checks](#45-use-kscrash-recordingcore-for-profiler-memory-checks)
+- [46. Do not namespace the KSCrash dependency](#46-do-not-namespace-the-kscrash-dependency)
 
 ---
 
@@ -1115,7 +1118,27 @@ Related links:
 - [Remove V10 workflows from v9.x (#9776)](https://github.com/getsentry/sentry-cocoa/pull/9776)
 - [Retire V10 build and CI selection on v9.x (#9973)](https://github.com/getsentry/sentry-cocoa/pull/9973)
 
-## 45. Use Renovate for dependency updates
+## 45. Use KSCrash RecordingCore for profiler memory checks
+
+Date: December 3, 2026
+Contributors: @philprime
+
+`SentryProfiling` depends directly on KSCrash `RecordingCore` for the stack walker's existing memory-readability check. This preserves the check without routing calls through the SDK while another thread may be suspended. We accept the dependency for standalone profiling consumers rather than injecting an SDK callback or reimplementing the check. The SDK owns crash-handler setup, and `SentryNativeUtils` remains independent of KSCrash.
+
+Related links:
+
+- [Native library boundaries](ARCHITECTURE.md#native-library-boundaries)
+
+## 46. Do not namespace the KSCrash dependency
+
+Date: December 7, 2026
+Contributors: @NinjaLikesCheez, @philprime, @supervacuus, @christophaigner
+
+We have decided not to pursue shipping a namespaced copy of KSCrash for now. Running two copies of KSCrash in the same process is an unsupported configuration; namespacing can avoid symbol collisions but does not isolate process-wide crash handlers. Given the low demand, we won't take on the cost of maintaining and testing a namespaced KSCrash package.
+
+This decision may be revisited if demand increases.
+
+## 47. Use Renovate for dependency updates
 
 Date: December 7, 2026
 Contributors: @philprime

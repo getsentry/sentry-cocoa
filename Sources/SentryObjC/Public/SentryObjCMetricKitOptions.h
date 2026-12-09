@@ -28,7 +28,8 @@ typedef NS_ENUM(NSInteger, SentryObjCMetricKitHangReportingMode) {
  * The MetricKit diagnostic reports the SDK captures as events.
  *
  * @c SentryObjCMetricKitDiagnosticReportNone disables the MetricKit integration.
- * @note Defaults to @c SentryObjCMetricKitDiagnosticReportCPUException,
+ * @note Defaults to @c SentryObjCMetricKitDiagnosticReportCrash,
+ * @c SentryObjCMetricKitDiagnosticReportCPUException,
  * @c SentryObjCMetricKitDiagnosticReportDiskWriteException,
  * @c SentryObjCMetricKitDiagnosticReportHang and
  * @c SentryObjCMetricKitDiagnosticReportAppLaunch.

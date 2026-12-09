@@ -75,7 +75,7 @@ prepare_headers() {
 }
 
 prepare_modules() {
-    local interface has_interface=false
+    local interface doc has_interface=false
     for interface in "$swift_products/Sentry.swiftmodule"/*.swiftinterface; do
         [ -f "$interface" ] || continue
         [[ "$interface" != *.package.swiftinterface ]] || continue
@@ -88,6 +88,15 @@ prepare_modules() {
         # Swift 6.4 qualifies module types with ::; preserve either compiler spelling.
         sed -E 's/(^|[^[:alnum:]_])SentryHeaders([.]|::|$)/\1Sentry\2/g' \
             "$interface" > "$modules_dir/Sentry.swiftmodule/${interface##*/}"
+        if [[ "$linkage" == static && "$interface" != *.private.swiftinterface ]]; then
+            # Quick Help uses the compiler-generated documentation for this target triple.
+            doc="${interface%.swiftinterface}.swiftdoc"
+            if [[ ! -s "$doc" ]]; then
+                log_error "Missing Swift documentation for $interface: $doc"
+                exit 1
+            fi
+            cp "$doc" "$modules_dir/Sentry.swiftmodule/"
+        fi
         has_interface=true
     done
     if [ "$has_interface" = false ]; then
@@ -107,8 +116,9 @@ prepare_modules() {
 }
 
 copy_resources() {
+    # KSCrash is linked into the framework, so the SDK's manifest is the only one. SwiftPM's
+    # per-target KSCrash bundles hold just their own manifests and are never loaded.
     cp "$SCRIPT_DIR/../Sources/Resources/PrivacyInfo.xcprivacy" "$resources_dir/"
-    cp -R "$SWIFT_ARCHIVE/Products/Resources"/. "$resources_dir/"
 }
 
 validate_output_location

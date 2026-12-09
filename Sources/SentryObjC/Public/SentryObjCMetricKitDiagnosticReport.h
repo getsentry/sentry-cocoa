@@ -7,8 +7,10 @@ typedef NS_OPTIONS(NSUInteger, SentryObjCMetricKitDiagnosticReport) {
     /// No diagnostic report. Disables the MetricKit integration.
     SentryObjCMetricKitDiagnosticReportNone = 0,
     /// A crash of the app, reported by @c MXCrashDiagnostic.
-    /// @warning The SDK's crash handler already reports crashes. Enabling this report sends the
-    /// crashes MetricKit reports in addition, so the same crash can show up twice.
+    /// @note The SDK's crash handler already reports crashes. A crash diagnostic of a run the crash
+    /// handler reported isn't sent again, so this report adds the crashes the crash handler missed.
+    /// While it is enabled, a watchdog termination event is held for up to 30 seconds to merge it
+    /// with the diagnostic of the same run.
     SentryObjCMetricKitDiagnosticReportCrash = 1 << 0,
     /// A hang of the main thread, reported by @c MXHangDiagnostic.
     SentryObjCMetricKitDiagnosticReportHang = 1 << 1,

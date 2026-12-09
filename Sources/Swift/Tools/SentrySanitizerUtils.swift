@@ -16,22 +16,31 @@ public func sentry_sanitize_dictionary(_ dictionary: NSDictionary?) -> NSDiction
 }
 
 private func sanitizeValue(_ rawValue: Any, depth: UInt) -> Any? {
-    switch rawValue {
-    case is NSNull:
+    // The values come from Foundation collections, so they are objects. When casting an `Any` to
+    // a class fails, the Swift runtime looks up whether the type of the value conforms to `Error`,
+    // to try bridging it to `NSError`. Without the dyld closure cache, for example on simulators
+    // or when launching with Instruments, every first lookup for a type scans the conformances of
+    // all loaded images. Casting from `AnyObject` only checks the class of the object.
+    let object = rawValue as AnyObject
+    if object is NSNull {
         return rawValue
-    case let string as String:
-        return string
-    case let number as NSNumber:
-        return number
-    case let dict as NSDictionary:
-        return sanitizeDictionary(dict, depth: depth)
-    case let array as NSArray:
-        return sanitizeArray(array, depth: depth)
-    case let date as NSDate:
-        return sentry_toIso8601String(date as Date)
-    default:
-        return String(describing: rawValue)
     }
+    if let string = object as? NSString {
+        return string as String
+    }
+    if object is NSNumber {
+        return object
+    }
+    if let dict = object as? NSDictionary {
+        return sanitizeDictionary(dict, depth: depth)
+    }
+    if let array = object as? NSArray {
+        return sanitizeArray(array, depth: depth)
+    }
+    if let date = object as? NSDate {
+        return sentry_toIso8601String(date as Date)
+    }
+    return String(describing: rawValue)
 }
 
 private func sanitizeDictionary(_ dictionary: NSDictionary?, depth: UInt) -> NSDictionary? {

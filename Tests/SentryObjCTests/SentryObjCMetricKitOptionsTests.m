@@ -15,7 +15,7 @@
 
     // -- Assert --
     XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports,
-        SentryObjCMetricKitDiagnosticReportCPUException
+        SentryObjCMetricKitDiagnosticReportCrash | SentryObjCMetricKitDiagnosticReportCPUException
             | SentryObjCMetricKitDiagnosticReportDiskWriteException
             | SentryObjCMetricKitDiagnosticReportHang
             | SentryObjCMetricKitDiagnosticReportAppLaunch);
