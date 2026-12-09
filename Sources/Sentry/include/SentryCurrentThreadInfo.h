@@ -1,11 +1,17 @@
 #import "SentryProfilingConditionals.h"
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
-#    import <Foundation/Foundation.h>
+#    include <stdint.h>
 
-@class SentryThread;
+// Mach port name of the current thread. TransactionContext wraps this value in a
+// SentryThread. The profiler matches sampled threads by this same port name.
+#    ifdef __cplusplus
+extern "C" {
+#    endif
 
-// +[SentryThread threadInfo] lives on a class extension whose header imports the
-// public thread type, so Swift calls this instead.
-FOUNDATION_EXPORT SentryThread *_Nonnull sentry_currentThreadInfo(void);
+uint64_t sentry_currentMachThreadId(void);
+
+#    ifdef __cplusplus
+}
+#    endif
 #endif

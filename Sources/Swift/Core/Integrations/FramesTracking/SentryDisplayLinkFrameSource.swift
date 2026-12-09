@@ -2,7 +2,8 @@
 
 import Foundation
 
-/// Observes frames with a `CADisplayLink`.
+/// The frame source for OS versions that don't have `UIUpdateLink`, and for Mac Catalyst. Observes
+/// frames with a `CADisplayLink`.
 ///
 /// A `CADisplayLink` calls back for every frame of the display for as long as it's linked, even when
 /// nothing on screen changes. The time between two callbacks is the duration of a frame.
