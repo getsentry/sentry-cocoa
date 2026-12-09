@@ -53,12 +53,12 @@ NS_ASSUME_NONNULL_BEGIN
 {
 }
 
-- (NSInteger)sampled
+- (SENTRY_SWIFT_MIGRATION_VALUE(SentrySampleDecision))sampled
 {
     return kSentrySampleDecisionUndecided;
 }
 
-- (void)setSampled:(NSInteger)sampled
+- (void)setSampled:(SENTRY_SWIFT_MIGRATION_VALUE(SentrySampleDecision))sampled
 {
 }
 

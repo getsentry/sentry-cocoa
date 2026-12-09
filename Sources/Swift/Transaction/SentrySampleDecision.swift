@@ -1,5 +1,3 @@
-import Foundation
-
 /// Trace sample decision flag.
 @objc(SentrySampleDecision)
 public enum SentrySampleDecision: UInt, Sendable {
