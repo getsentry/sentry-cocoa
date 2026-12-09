@@ -70,18 +70,20 @@ public class DebugMeta: NSObject {
     /// Objective-C serializable category can see it. Raw address fields stay off the payload.
     @_spi(Private) @objc public func serialize() -> [String: Any] {
         var serializedData: [String: Any] = [:]
-        set("debug_id", debugID, on: &serializedData)
-        set("type", type, on: &serializedData)
-        set("image_addr", imageAddress, on: &serializedData)
-        set("image_size", imageSize, on: &serializedData)
-        set("code_file", codeFile, on: &serializedData)
-        set("image_vmaddr", imageVmAddress, on: &serializedData)
+        serializedData.setIfNotNil("debug_id", debugID)
+        serializedData.setIfNotNil("type", type)
+        serializedData.setIfNotNil("image_addr", imageAddress)
+        serializedData.setIfNotNil("image_size", imageSize)
+        serializedData.setIfNotNil("code_file", codeFile)
+        serializedData.setIfNotNil("image_vmaddr", imageVmAddress)
         return serializedData
     }
 }
 
-private func set(_ key: String, _ value: Any?, on data: inout [String: Any]) {
-    if let value {
-        data[key] = value
+private extension Dictionary where Key == String, Value == Any {
+    mutating func setIfNotNil(_ key: String, _ value: Any?) {
+        if let value {
+            self[key] = value
+        }
     }
 }
