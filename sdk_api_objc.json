@@ -1150,6 +1150,12 @@
   },
   {
     "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCPropagationContext",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
     "name": "SentryObjCReplayApi",
     "super": "NSObject",
     "has_inner": true
@@ -3997,6 +4003,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "init",
+    "parent": "SentryObjCPropagationContext",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
     "parent": "SentryObjCReplayApi",
     "returnType": "instancetype _Nonnull",
     "instance": true
@@ -5523,6 +5536,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "new",
+    "parent": "SentryObjCPropagationContext",
+    "returnType": "instancetype _Nonnull",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "new",
     "parent": "SentryObjCReplayApi",
     "returnType": "instancetype _Nonnull",
     "instance": false
@@ -5959,6 +5979,13 @@
     "name": "profiling",
     "parent": "SentryObjCInternalApi",
     "returnType": "SentryObjCInternalProfilingApi * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "propagationContext",
+    "parent": "SentryObjCScope",
+    "returnType": "SentryObjCPropagationContext * _Nonnull",
     "instance": true
   },
   {
@@ -9002,6 +9029,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "spanId",
+    "parent": "SentryObjCPropagationContext",
+    "returnType": "SentryObjCSpanId * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "spanId",
     "parent": "SentryObjCSpan",
     "returnType": "SentryObjCSpanId * _Nonnull",
     "instance": true
@@ -9535,6 +9569,13 @@
     "kind": "ObjCMethodDecl",
     "name": "traceId",
     "parent": "SentryObjCMetric",
+    "returnType": "SentryObjCId * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "traceId",
+    "parent": "SentryObjCPropagationContext",
     "returnType": "SentryObjCId * _Nonnull",
     "instance": true
   },
@@ -11834,6 +11875,12 @@
   },
   {
     "kind": "ObjCPropertyDecl",
+    "name": "propagationContext",
+    "parent": "SentryObjCScope",
+    "type": "SentryObjCPropagationContext * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
     "name": "publicKey",
     "parent": "SentryObjCTraceContext",
     "type": "NSString * _Nonnull"
@@ -12243,6 +12290,12 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "spanId",
+    "parent": "SentryObjCPropagationContext",
+    "type": "SentryObjCSpanId * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "spanId",
     "parent": "SentryObjCSpan",
     "type": "SentryObjCSpanId * _Nonnull"
   },
@@ -12496,6 +12549,12 @@
     "kind": "ObjCPropertyDecl",
     "name": "traceId",
     "parent": "SentryObjCMetric",
+    "type": "SentryObjCId * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "traceId",
+    "parent": "SentryObjCPropagationContext",
     "type": "SentryObjCId * _Nonnull"
   },
   {

@@ -7,6 +7,7 @@
 
 @class SentryObjCAttachment;
 @class SentryObjCBreadcrumb;
+@class SentryObjCPropagationContext;
 @class SentryObjCSpan;
 @class SentryObjCUser;
 
@@ -27,6 +28,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Gets the dictionary of currently set attributes.
 @property (nonatomic, readonly, copy) NSDictionary<NSString *, id> *attributes;
+
+/**
+ * The trace the SDK continues when no span is bound to the scope.
+ * @note When a span is bound to the scope, the SDK uses the trace of that span instead.
+ */
+@property (nonatomic, readonly, strong) SentryObjCPropagationContext *propagationContext;
 
 - (instancetype)init;
 
