@@ -12,13 +12,13 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "Sentry-Static",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.36.1/Sentry.xcframework.zip",
-            checksum: "feb1eb5c335015ad2011c9ea83ef5a9efb53ed2e6b2fcc02170005d9b2cec1ac" //Sentry-Static
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry.xcframework.zip",
+            checksum: "93ce95ade665fa27cc05c9b3e644cc4c9c599b39aaa49dae5b9b79041db30126" //Sentry-Static
         ),
         .binaryTarget(
             name: "SentryObjC-Static",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.36.1/SentryObjC-Static.xcframework.zip",
-            checksum: "a6107e77bdf82e77975533970c271775316d238a46e8af7f82e724af1ef97423" //SentryObjC-Static
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/SentryObjC-Static.xcframework.zip",
+            checksum: "886a2f900bff3321997346263080ee54c660975cf3f1e98c8b5f417ade3075ca" //SentryObjC-Static
         ),
         .target(
             name: "SentryCppHelper",
