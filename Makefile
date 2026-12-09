@@ -830,9 +830,6 @@ prepare-test-package:
 				mv "$$plan.tmp" "$$plan" || exit $$?; \
 		done; \
 	fi
-	@for manifest in "$(TEST_WORKSPACE)"/Package*.swift; do \
-		./scripts/prepare-package.sh --package-file "$$manifest" --remove-binary-targets true || exit $$?; \
-	done > raw-prepare-package-output.log
 
 
 ## Run all platform tests with SDK_V10 flag

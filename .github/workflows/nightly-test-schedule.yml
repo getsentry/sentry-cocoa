@@ -1,0 +1,39 @@
+name: Schedule Nightly Test
+
+# Scheduled workflows only run on the default branch, so this workflow
+# dispatches the Nightly Test workflow on each branch in the matrix. Each
+# dispatched run uses the nightly-test.yml of its own branch. main is left
+# out while its hybrid SDK tests fail against v10.
+on:
+  schedule:
+    # Run nightly at 2:00 AM UTC, offset from other scheduled workflows
+    # (auto-update-tools runs at 0:00 UTC, CodeQL at 4:40 UTC Saturday)
+    - cron: "0 2 * * *"
+
+# Concurrency configuration:
+# - This workflow only runs on schedule, so it never cancels a run in
+#   progress. The dispatched Nightly Test runs have their own groups.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  dispatch:
+    name: Dispatch ${{ matrix.ref }}
+    runs-on: ubuntu-latest
+    # 'actions: write' is required to dispatch workflow runs. Runs created
+    # with GITHUB_TOKEN don't trigger workflows, except workflow_dispatch.
+    permissions:
+      actions: write
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [v9.x]
+    steps:
+      - name: Dispatch Nightly Test
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ matrix.ref }}
+        run: gh workflow run nightly-test.yml --repo "$GITHUB_REPOSITORY" --ref "$REF"

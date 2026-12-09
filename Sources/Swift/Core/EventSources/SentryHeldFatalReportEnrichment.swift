@@ -40,7 +40,7 @@ enum SentryHeldFatalReportEnrichment {
         exception.threadId = diagnosticException.threadId
         let terminationReason: String?
         switch runEnd {
-        case let .crash(reason):
+        case let .crash(reason, _):
             terminationReason = reason
         case .memoryTermination:
             terminationReason = diagnosticException.value

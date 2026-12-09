@@ -7,13 +7,6 @@ final class DebugMetaDecodable: DebugMeta {
     }
 }
 
-// Here only to satisfy the cocoapods compiler, which throws an
-// error about SentrySerializable not being found if we don't extend
-// an ObjC class here.
-#if COCOAPODS
-extension DebugMeta { }
-#endif
-
 extension DebugMetaDecodable: Decodable {
     
     private enum CodingKeys: String, CodingKey {

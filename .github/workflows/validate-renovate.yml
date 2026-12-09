@@ -1,0 +1,31 @@
+name: Validate Renovate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# Only the latest revision of a pull request needs validation.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Renovate Config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get changed files
+        id: changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: .github/file-filters.yml
+      - name: Validate Renovate configuration
+        if: steps.changes.outputs.run_validate_renovate_for_prs == 'true'
+        uses: philprime/renovate-validator-action@d3f73f8f7bc7df0e9380239c30c2c55e44136cea # v0.0.1
+        timeout-minutes: 5

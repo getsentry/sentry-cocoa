@@ -109,7 +109,7 @@ Build `SentryObjC` and `SentryObjCCompat`. When the type is mirrored, the wrappe
 
 - Objective-C can no longer subclass a converted class, because Objective-C cannot subclass a Swift class. Swift subclassing still works because the class is `open`. `SentryCrashExceptionApplication` stays Objective-C so Objective-C apps can keep subclassing it.
 - Public C functions and constants get Swift equivalents and are deprecated, so callers see a warning. Removing the deprecated C API is a follow-up. A plain type conversion has no changelog entry. Deprecating a C function or constant, or adding a renamed typealias, does.
-- Block typedefs in `SentryDefines.h` get new Swift names. The old names stay as deprecated aliases. Both names must build under Xcode, SwiftPM, and CocoaPods.
+- Block typedefs in `SentryDefines.h` get new Swift names. The old names stay as deprecated aliases. Both names must build under Xcode and SwiftPM.
 
 ### Out of scope
 

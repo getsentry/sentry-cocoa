@@ -12,7 +12,6 @@
 #    import "SentryProfilerState+ObjCpp.h"
 #    import "SentryProfilingSample.h"
 #    import "SentrySwift.h"
-#    import "SentryThread.h"
 
 using namespace sentry::profiling;
 
