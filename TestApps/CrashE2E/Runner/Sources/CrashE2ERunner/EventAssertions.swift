@@ -52,7 +52,8 @@ enum EventAssertions {
             try assert(exceptionThreadID != nil,
                        "Expected exception thread id for \(platform)/\(scenario.rawValue)")
             try assert(!threadValues.isEmpty, "Expected threads for \(platform)/\(scenario.rawValue)")
-        case .cppExceptionV2, .swiftAsyncCPPExceptionV2Off, .swiftAsyncCPPExceptionV2On, .objcObject,
+        case .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrowV2,
+             .swiftAsyncCPPExceptionV2Off, .swiftAsyncCPPExceptionV2On, .objcObject,
              .objcObjectAfterCaughtCPP:
             try assert(exceptionThreadID != nil,
                        "Expected exception thread id for \(platform)/\(scenario.rawValue)")
@@ -61,8 +62,8 @@ enum EventAssertions {
         case .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass,
-             .mallocZoneLockedSignal, .memoryIntrospectionEnabled, .memoryIntrospectionDisabled,
-             .memoryIntrospectionDefault:
+             .mallocZoneLockedSignal, .crashTimeScope, .memoryIntrospectionEnabled,
+             .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             try assertCrashedThread(threadValues, expectedThreadID: exceptionThreadID,
                                     platform: platform, scenario: scenario)
         case .ignoredSignal, .closedSignal, .closedNSException, .managedRuntimeHandledSignal,
@@ -110,8 +111,8 @@ enum EventAssertions {
             try fail("harness-timeout must time out before event validation")
         case .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
-             .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .memoryIntrospectionEnabled,
-             .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
+             .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .crashTimeScope,
+             .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             try assertSignalScenario(
                 scenario, firstException: firstException,
                 mechanism: mechanism,
@@ -119,6 +120,9 @@ enum EventAssertions {
                 platform: platform,
                 cacheRoot: cacheRoot
             )
+            if scenario == .crashTimeScope {
+                try CrashTimeScopeAssertions.assert(event, platform: platform, scenario: scenario)
+            }
             try MemoryIntrospectionAsserter.assertEventIfNeeded(
                 scenario: scenario, event: event, firstException: firstException, platform: platform)
 
@@ -132,11 +136,16 @@ enum EventAssertions {
             )
 
         case .cppExceptionV1, .cppExceptionV2, .swiftAsyncCPPExceptionV2Off,
-             .swiftAsyncCPPExceptionV2On, .unityCxaThrow:
+             .swiftAsyncCPPExceptionV2On, .unityCxaThrow, .unityCxaThrowV2:
             try assertCPPExceptionScenario(
                 scenario, firstException: firstException,
                 mechanism: mechanism, platform: platform
             )
+
+        case .cppExceptionV2DynamicImage:
+            try assertDynamicCPPException(firstException, mechanism: mechanism,
+                                          debugImages: debugImages, platform: platform,
+                                          scenario: scenario)
 
         case .objcObject, .objcObjectAfterCaughtCPP:
             try assertObjCObjectThrow(firstException, mechanism: mechanism,
@@ -184,7 +193,7 @@ enum EventAssertions {
         mechanism: [String: Any],
         platform: String
     ) throws {
-        let expectedValue = scenario == .unityCxaThrow
+        let expectedValue = (scenario == .unityCxaThrow || scenario == .unityCxaThrowV2)
             ? "CrashE2EUnitySentryCxaThrowException"
             : "CrashE2ECPPException"
         try assertCPPException(
@@ -342,6 +351,36 @@ enum EventAssertions {
         let value = string(firstException["value"]) ?? ""
         try assert(value.contains("runtime_error") && value.contains(expectedValue),
                    "Expected runtime_error value for \(platform)/\(scenario.rawValue)")
+    }
+
+    private static func assertDynamicCPPException(_ firstException: [String: Any],
+                                                  mechanism: [String: Any],
+                                                  debugImages: [[String: Any]],
+                                                  platform: String,
+                                                  scenario: Scenario) throws {
+        try assertCPPException(
+            firstException,
+            mechanism: mechanism,
+            platform: platform,
+            scenario: scenario,
+            expectedValue: "CrashE2EDynamicImageCPPException"
+        )
+
+        let imageName = "CrashE2EDynamicImageAfter.dylib"
+        try assert(debugImagesContainPath(debugImages, expectedPath: imageName),
+                   "Expected dynamically loaded C++ image for \(platform)/\(scenario.rawValue)")
+
+        let frames = valuesArray(firstException["stacktrace"], key: "frames")
+        let dynamicFrames = frames.filter {
+            guard let package = string($0["package"]) else { return false }
+            return URL(fileURLWithPath: package).lastPathComponent == imageName
+        }
+        try assert(!dynamicFrames.isEmpty,
+                   "Expected dynamic C++ throw-site frame for \(platform)/\(scenario.rawValue)")
+
+        let symbols = try symbolicatedFrameNames(dynamicFrames)
+        try assert(symbols.contains { $0.contains("CrashE2EDynamicImageThrowCPPException") },
+                   "Expected dynamic C++ throw symbol for \(platform)/\(scenario.rawValue): \(symbols)")
     }
 
     private static func debugImagesContainPath(_ debugImages: [[String: Any]], expectedPath: String) -> Bool {

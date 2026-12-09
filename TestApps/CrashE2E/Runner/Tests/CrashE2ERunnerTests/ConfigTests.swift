@@ -46,12 +46,25 @@ final class ConfigTests: XCTestCase {
         }
     }
 
+    func testParse_whenUsingSentryCrashDefaults_shouldIncludeReporterAgnosticScenarios() throws {
+        // -- Arrange --
+        let directories = Directories.discover()
+
+        // -- Act --
+        let config = try Config.parse(arguments: ["--reporter", "SentryCrash"], directories: directories)
+
+        // -- Assert --
+        let names = config.scenarios.map(\.rawValue)
+        XCTAssertTrue(names.contains("cpp-exception-v2-dynamic-image"))
+        XCTAssertTrue(names.contains("unity-cxa-throw-v2"))
+        XCTAssertTrue(names.contains("crash-time-scope"))
+    }
+
     func testParse_whenScenarioWasRemoved_shouldRejectName() {
         // -- Arrange --
         let directories = Directories.discover()
         let names = [
-            "cpp-exception-v2-dynamic-image", "unity-cxa-throw-v2", "kscrash-per-report-retry",
-            "crash-time-scope", "crash-time-attachments", "crash-time-replay",
+            "kscrash-per-report-retry", "crash-time-attachments", "crash-time-replay",
             "crash-time-replay-attachment-crash"
         ]
 

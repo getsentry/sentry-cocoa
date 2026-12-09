@@ -8,7 +8,7 @@ enum CrashE2ECrashTriggers {
 
         switch scenario {
         case .signal, .closedSignal, .reinitSignal, .managedRuntimeSignalChain,
-             .managedRuntimeClosedSignal, .managedRuntimeReinitSignal:
+             .managedRuntimeClosedSignal, .managedRuntimeReinitSignal, .crashTimeScope:
             SentrySDK.crash()
             abortBecauseScenarioReturned(scenario)
         case .binaryImages:
@@ -16,6 +16,12 @@ enum CrashE2ECrashTriggers {
             CrashE2ERuntime.loadBinaryImageAfterSDKForCrashScenario()
             Thread.sleep(forTimeInterval: 0.5)
             CrashE2ETriggerDynamicBinaryImageCrash()
+            abortBecauseScenarioReturned(scenario)
+        case .cppExceptionV2DynamicImage:
+            Thread.sleep(forTimeInterval: 2.0)
+            CrashE2ERuntime.loadCPPExceptionImageAfterSDK()
+            Thread.sleep(forTimeInterval: 0.5)
+            CrashE2ETriggerDynamicCPPException()
             abortBecauseScenarioReturned(scenario)
         case .ignoredSignal:
             triggerIgnoredSignal()
@@ -31,7 +37,7 @@ enum CrashE2ECrashTriggers {
             abortBecauseScenarioReturned(scenario)
         case .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .closedNSException,
              .cppExceptionV1, .cppExceptionV2, .swiftAsyncCPPExceptionV2Off,
-             .swiftAsyncCPPExceptionV2On, .unityCxaThrow,
+             .swiftAsyncCPPExceptionV2On, .unityCxaThrow, .unityCxaThrowV2,
              .objcObject, .objcObjectAfterCaughtCPP, .idle, .drain, .managedRuntimePreSDKSignal, .sigterm,
              .harnessTimeout:
             triggerExceptionScenario(scenario)
@@ -58,7 +64,7 @@ enum CrashE2ECrashTriggers {
             abortBecauseScenarioReturned(scenario)
         case .swiftAsyncCPPExceptionV2Off, .swiftAsyncCPPExceptionV2On:
             triggerSwiftAsyncCPPException(scenario)
-        case .unityCxaThrow:
+        case .unityCxaThrow, .unityCxaThrowV2:
             CrashE2ETriggerUnitySentryCxaThrow()
             abortBecauseScenarioReturned(scenario)
         case .objcObject:
@@ -75,12 +81,12 @@ enum CrashE2ECrashTriggers {
         case .idle, .drain, .managedRuntimePreSDKSignal, .sigterm, .harnessTimeout:
             // These scenarios never trigger a crash from inside the app.
             abortBecauseScenarioReturned(scenario)
-        case .signal, .binaryImages, .ignoredSignal,
+        case .signal, .cppExceptionV2DynamicImage, .binaryImages, .ignoredSignal,
              .closedSignal, .reinitSignal, .managedRuntimeSignalChain,
              .managedRuntimeHandledSignal, .managedRuntimeIgnoreNextSignalSwift,
              .managedRuntimeIgnoreNextSignalObjC, .managedRuntimeClosedSignal,
-             .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .memoryIntrospectionEnabled,
-             .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
+             .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .crashTimeScope,
+             .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             abortBecauseScenarioReturned(scenario)
         }
     }

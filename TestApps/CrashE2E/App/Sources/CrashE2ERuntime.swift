@@ -14,7 +14,9 @@ enum CrashE2EScenario: String {
     case nsExceptionSubclass = "ns-exception-subclass"
     case cppExceptionV1 = "cpp-exception-v1"
     case cppExceptionV2 = "cpp-exception-v2"
+    case cppExceptionV2DynamicImage = "cpp-exception-v2-dynamic-image"
     case unityCxaThrow = "unity-cxa-throw"
+    case unityCxaThrowV2 = "unity-cxa-throw-v2"
     case objcObject = "objc-object"
     case objcObjectAfterCaughtCPP = "objc-object-after-caught-cpp"
     case binaryImages = "binary-images"
@@ -33,6 +35,7 @@ enum CrashE2EScenario: String {
     case swiftAsyncCPPExceptionV2Off = "swift-async-cpp-exception-v2-off"
     case swiftAsyncCPPExceptionV2On = "swift-async-cpp-exception-v2-on"
     case mallocZoneLockedSignal = "malloc-zone-locked-signal"
+    case crashTimeScope = "crash-time-scope"
     case memoryIntrospectionEnabled = "memory-introspection-enabled"
     case memoryIntrospectionDisabled = "memory-introspection-disabled"
     case memoryIntrospectionDefault = "memory-introspection-default"
@@ -93,6 +96,7 @@ enum CrashE2ERuntime {
         loadBinaryImageBeforeSDKIfNeeded()
         startConfiguredSDK()
         writeLastRunMarkerIfNeeded()
+        CrashE2EScopePopulation.populateLiveIfNeeded()
         NSLog("CrashE2E - SDK started")
     }
 
@@ -114,14 +118,14 @@ enum CrashE2ERuntime {
                 crashE2EHarnessTimeoutWait()
             }
         case .signal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .cppExceptionV1,
-             .cppExceptionV2, .unityCxaThrow, .objcObject, .objcObjectAfterCaughtCPP, .binaryImages,
-             .ignoredSignal,
+             .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrow, .unityCxaThrowV2,
+             .objcObject, .objcObjectAfterCaughtCPP, .binaryImages, .ignoredSignal,
              .closedSignal, .reinitSignal, .closedNSException, .managedRuntimeSignalChain,
              .managedRuntimeHandledSignal, .managedRuntimeIgnoreNextSignalSwift,
              .managedRuntimeIgnoreNextSignalObjC, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .swiftAsyncCPPExceptionV2Off,
-             .swiftAsyncCPPExceptionV2On, .mallocZoneLockedSignal, .memoryIntrospectionEnabled,
-             .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
+             .swiftAsyncCPPExceptionV2On, .mallocZoneLockedSignal, .crashTimeScope,
+             .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             NSLog("CrashE2E - will trigger scenario: \(configuration.scenario.rawValue)")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 CrashE2ECrashTriggers.trigger(configuration.scenario)
@@ -144,14 +148,14 @@ enum CrashE2ERuntime {
         case .harnessTimeout:
             crashE2EHarnessTimeoutWait()
         case .signal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .cppExceptionV1,
-             .cppExceptionV2, .unityCxaThrow, .objcObject, .objcObjectAfterCaughtCPP, .binaryImages,
-             .ignoredSignal,
+             .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrow, .unityCxaThrowV2,
+             .objcObject, .objcObjectAfterCaughtCPP, .binaryImages, .ignoredSignal,
              .closedSignal, .reinitSignal, .closedNSException, .managedRuntimeSignalChain,
              .managedRuntimeHandledSignal, .managedRuntimeIgnoreNextSignalSwift,
              .managedRuntimeIgnoreNextSignalObjC, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .swiftAsyncCPPExceptionV2Off,
-             .swiftAsyncCPPExceptionV2On, .mallocZoneLockedSignal, .memoryIntrospectionEnabled,
-             .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
+             .swiftAsyncCPPExceptionV2On, .mallocZoneLockedSignal, .crashTimeScope,
+             .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             NSLog("CrashE2E - will trigger scenario synchronously: \(configuration.scenario.rawValue)")
             Thread.sleep(forTimeInterval: 0.5)
             CrashE2ECrashTriggers.trigger(configuration.scenario)
@@ -162,6 +166,7 @@ enum CrashE2ERuntime {
         NSLog("CrashE2E - closing and restarting SDK")
         SentrySDK.close()
         startConfiguredSDK()
+        CrashE2EScopePopulation.populateLiveIfNeeded()
         NSLog("CrashE2E - SDK restarted")
     }
 
@@ -177,7 +182,18 @@ enum CrashE2ERuntime {
             #endif
             options.maxCacheItems = 100
 
+            if configuration.scenario == .crashTimeScope {
+                options.environment = "crash-e2e-environment"
+                options.dist = "crash-e2e-dist"
+                options.initialScope = { scope in
+                    CrashE2EScopePopulation.applyInitial(to: scope)
+                    return scope
+                }
+            }
+
             if configuration.scenario == .cppExceptionV2
+                || configuration.scenario == .cppExceptionV2DynamicImage
+                || configuration.scenario == .unityCxaThrowV2
                 || configuration.scenario == .objcObject
                 || configuration.scenario == .objcObjectAfterCaughtCPP
                 || configuration.scenario == .swiftAsyncCPPExceptionV2Off
@@ -242,6 +258,15 @@ enum CrashE2ERuntime {
             installFakeManagedRuntimeHandler()
         default:
             return
+        }
+    }
+
+    static func loadCPPExceptionImageAfterSDK() {
+        guard configuration.scenario == .cppExceptionV2DynamicImage else { return }
+        let requestedPath = dynamicBinaryImagePath(named: "After")
+        guard requestedPath.withCString({ CrashE2ELoadDynamicBinaryImage($0, 1) }) != nil else {
+            NSLog("CrashE2E - failed to load C++ exception image after SDK start")
+            Darwin.abort()
         }
     }
 

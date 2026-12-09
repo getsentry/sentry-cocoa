@@ -81,7 +81,9 @@ enum Scenario: String, CaseIterable {
     case nsExceptionSubclass = "ns-exception-subclass"
     case cppExceptionV1 = "cpp-exception-v1"
     case cppExceptionV2 = "cpp-exception-v2"
+    case cppExceptionV2DynamicImage = "cpp-exception-v2-dynamic-image"
     case unityCxaThrow = "unity-cxa-throw"
+    case unityCxaThrowV2 = "unity-cxa-throw-v2"
     case objcObject = "objc-object"
     case objcObjectAfterCaughtCPP = "objc-object-after-caught-cpp"
     case binaryImages = "binary-images"
@@ -100,6 +102,7 @@ enum Scenario: String, CaseIterable {
     case swiftAsyncCPPExceptionV2Off = "swift-async-cpp-exception-v2-off"
     case swiftAsyncCPPExceptionV2On = "swift-async-cpp-exception-v2-on"
     case mallocZoneLockedSignal = "malloc-zone-locked-signal"
+    case crashTimeScope = "crash-time-scope"
     case memoryIntrospectionEnabled = "memory-introspection-enabled"
     case memoryIntrospectionDisabled = "memory-introspection-disabled"
     case memoryIntrospectionDefault = "memory-introspection-default"
@@ -112,9 +115,11 @@ enum Scenario: String, CaseIterable {
         // Exercise uncaught C++ reporting with throw-site swapping disabled.
         .cppExceptionV1,
         .cppExceptionV2,
+        .cppExceptionV2DynamicImage,
         // Current Sentry Unity does not enable C++ V2, so this exercises the named-symbol
         // compatibility shim in V1/fallback context. Preserve the shim, not V1's weak report shape.
         .unityCxaThrow,
+        .unityCxaThrowV2,
         // Runs with C++ V2 enabled and strict modern-backend assertions.
         .objcObject,
         // SentryCrash is still expected to fail after a caught C++ exception;
@@ -138,6 +143,7 @@ enum Scenario: String, CaseIterable {
         .managedRuntimeReinitSignal,
         .swiftAsyncCPPExceptionV2Off,
         .swiftAsyncCPPExceptionV2On,
+        .crashTimeScope,
         // enableMemoryIntrospection must reach the SentryCrash crash-time writer. A marker
         // string that only memory introspection can discover must appear in the stored report and
         // event when enabled, and be absent when disabled or left at the default.
@@ -182,8 +188,8 @@ enum Scenario: String, CaseIterable {
     /// the two paths apart.
     var expectsMachExceptionMechanism: Bool {
         switch self {
-        case .signal, .reinitSignal, .binaryImages, .memoryIntrospectionEnabled, .memoryIntrospectionDisabled,
-             .memoryIntrospectionDefault:
+        case .signal, .reinitSignal, .binaryImages, .crashTimeScope,
+             .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             return true
         case .managedRuntimeSignalChain, .managedRuntimeHandledSignal,
              .managedRuntimeIgnoreNextSignalSwift, .managedRuntimeIgnoreNextSignalObjC,
@@ -197,8 +203,8 @@ enum Scenario: String, CaseIterable {
             // pthread_kill delivers a plain signal; no Mach exception is raised.
             return false
         case .harnessTimeout, .nsException, .nsExceptionRethrow, .nsExceptionSubclass,
-             .cppExceptionV1, .cppExceptionV2, .unityCxaThrow,
-             .objcObject, .objcObjectAfterCaughtCPP, .ignoredSignal, .sigterm,
+             .cppExceptionV1, .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrow,
+             .unityCxaThrowV2, .objcObject, .objcObjectAfterCaughtCPP, .ignoredSignal, .sigterm,
              .closedSignal, .closedNSException, .swiftAsyncCPPExceptionV2Off,
              .swiftAsyncCPPExceptionV2On:
             // Not a bad-access crash, or no event is asserted.
