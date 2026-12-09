@@ -71,6 +71,8 @@
 - Remove the `SentryEvent.h` public header. `Event` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9574)
 - Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
 - Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
+- Remove the `SentryRequest.h` public header. `SentryRequest` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it or override its members (#9982)
+- Remove the `SentryMeasurementUnit.h` public header. `MeasurementUnit` and its subclasses are implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass them (#9909)
 
 ### Improvements
 
@@ -113,6 +115,7 @@
 - The shared no-op span returned for children of finished transactions now ignores writes instead of storing values from concurrent callers (#9891)
 - Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
 - Report an unknown attachment type from Objective-C as an event attachment instead of crashing (#9695)
+- Objective-C `SentryTransactionContext` built with a `SpanContext` initializer now has an empty name, so transaction serialization stays valid JSON (#9984)
 
 ## 9.36.0
 

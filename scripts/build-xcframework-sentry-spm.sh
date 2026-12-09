@@ -64,6 +64,13 @@ case "$SDKS" in
     *) IFS=',' read -r -a sdks <<< "$SDKS" ;;
 esac
 
+archive_options=()
+if [[ "$linkage" == static ]]; then
+    optimization="$(read_xcconfig_value_or_exit --key SWIFT_OPTIMIZATION_LEVEL_ReleaseV10 \
+        --file "$PACKAGE_PATH/Sources/Configuration/SDK.xcconfig")"
+    archive_options+=(--swift-optimization-level "$optimization")
+fi
+
 version="$(read_xcconfig_value_or_exit \
     --key MARKETING_VERSION \
     --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
@@ -86,7 +93,8 @@ for sdk in "${sdks[@]}"; do
         --archs "$archs" \
         --package-path "$PACKAGE_PATH" \
         --configuration Release \
-        --output-dir "$work"
+        --output-dir "$work" \
+        "${archive_options[@]+"${archive_options[@]}"}"
     prepared="$work/prepared/$sdk"
     "$SCRIPT_DIR/prepare-sentry-framework-inputs.sh" \
         --product-type "$linkage" \

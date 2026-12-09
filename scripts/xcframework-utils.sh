@@ -1,6 +1,22 @@
 #!/bin/bash
 # Shared XCFramework metadata and binary lookup helpers. Source after ci-utils.sh.
 
+destination_for_sdk() {
+    case "$1" in
+        iphoneos)           echo "generic/platform=iOS" ;;
+        iphonesimulator)    echo "generic/platform=iOS Simulator" ;;
+        macosx)             echo "generic/platform=macOS" ;;
+        maccatalyst)        echo "generic/platform=macOS,variant=Mac Catalyst" ;;
+        appletvos)          echo "generic/platform=tvOS" ;;
+        appletvsimulator)   echo "generic/platform=tvOS Simulator" ;;
+        watchos)            echo "generic/platform=watchOS" ;;
+        watchsimulator)     echo "generic/platform=watchOS Simulator" ;;
+        xros)               echo "generic/platform=visionOS" ;;
+        xrsimulator)        echo "generic/platform=visionOS Simulator" ;;
+        *)                  log_error "Unknown SDK: $1" >&2; return 1 ;;
+    esac
+}
+
 sdk_base_architectures() {
     case "$1" in
         iphoneos|appletvos|xros|xrsimulator) echo arm64 ;;
