@@ -19,7 +19,7 @@ indent_size = 4
 indent_size = 4
 
 # Ruby — standard Ruby convention
-[*.{rb,podspec}]
+[*.rb]
 indent_size = 2
 
 [{Gemfile,Fastfile,Matchfile,Appfile}]
