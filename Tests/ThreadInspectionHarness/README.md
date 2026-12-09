@@ -1,6 +1,6 @@
 # Thread Inspection Harness
 
-This macOS Swift package tests the C capture path used by the V10 `SentryDefaultThreadInspector`. It compiles the snapshot sources through relative symlinks into `Sources/Sentry` and links the local `SentryNativeUtils` SwiftPM product for suspension admission.
+This macOS Swift package tests the C capture path used by the V10 `SentryDefaultThreadInspector`. It compiles the snapshot sources through relative symlinks into `Sources/Sentry` and compiles `SentryNativeUtils` through a symlink to `Sources/SentryNativeUtils` for suspension admission. It does not depend on the SDK package.
 
 This is a nonfatal inspection path. Fatal reports use KSCrash's own thread capture pipeline.
 
@@ -15,13 +15,13 @@ KSCrash `develop` has report APIs that are incompatible with the SDK's 2.6 integ
 
 ## Run the Tests
 
-From the sentry-cocoa worktree root, use `SDK_V10=1` to avoid resolving unrelated release binaries from the SDK package:
+From the sentry-cocoa worktree root:
 
 ```sh
-SDK_V10=1 swift test --package-path Tests/ThreadInspectionHarness
-SDK_V10=1 swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-asan --sanitize address
-SDK_V10=1 swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-ubsan --sanitize undefined
-SDK_V10=1 swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-tsan --sanitize thread --filter 'ReservedThreadContractTests|SentryThreadSnapshotTests|SentryThreadInspectionLifecycleTests'
+swift test --package-path Tests/ThreadInspectionHarness
+swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-asan --sanitize address
+swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-ubsan --sanitize undefined
+swift test --package-path Tests/ThreadInspectionHarness --scratch-path /tmp/thread-inspection-tsan --sanitize thread --filter 'ReservedThreadContractTests|SentryThreadSnapshotTests|SentryThreadInspectionLifecycleTests'
 ```
 
 Run each command in a fresh process. KSCrash reserved-thread registration and successful SDK installation readiness last for the life of the process.
@@ -31,7 +31,7 @@ The TSan selection excludes tests that suspend real threads. TSan runtime synchr
 To use another SDK-compatible KSCrash checkout, set `KSCRASH_PATH` to its absolute path. The checkout must contain `ksmc_isReservedThread` and remain compatible with the 2.6 report APIs:
 
 ```sh
-SDK_V10=1 KSCRASH_PATH=/absolute/path/to/KSCrash \
+KSCRASH_PATH=/absolute/path/to/KSCrash \
   swift test --package-path Tests/ThreadInspectionHarness
 ```
 
@@ -42,7 +42,7 @@ Unset `KSCRASH_PATH` for final validation of the pinned dependency. SDK SwiftPM 
 `ThreadSnapshotBenchmark` measures the production driver and KSCrash adapter while real pthread workers wait at configured recursive stack depths. It writes CSV output and environment details; it does not enforce a hardware-dependent test threshold.
 
 ```sh
-SDK_V10=1 env -u KSCRASH_PATH swift run -c release \
+env -u KSCRASH_PATH swift run -c release \
   --package-path Tests/ThreadInspectionHarness ThreadSnapshotBenchmark \
   | tee /tmp/thread-snapshot-benchmark.csv
 ```
