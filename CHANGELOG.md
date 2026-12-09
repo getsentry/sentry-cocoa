@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 9.37.0
 
 ### Features
 
