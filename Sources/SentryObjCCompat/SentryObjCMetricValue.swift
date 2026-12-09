@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+internal import SentrySwift
+#else
 internal import Sentry
+#endif
 import Foundation
 
 // See Box.swift for why resilient value types are boxed in ObjC wrapper classes.

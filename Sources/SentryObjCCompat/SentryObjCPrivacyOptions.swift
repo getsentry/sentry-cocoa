@@ -1,6 +1,10 @@
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 // swiftlint:disable missing_docs
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+internal import SentrySwift
+#else
 internal import Sentry
+#endif
 import Foundation
 
 @objc(SentryObjCPrivacyOptions) public final class SentryObjCPrivacyOptions: NSObject {

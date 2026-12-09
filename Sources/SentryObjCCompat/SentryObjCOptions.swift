@@ -1,5 +1,9 @@
 // swiftlint:disable file_length missing_docs type_body_length
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+internal import SentrySwift
+#else
 internal import Sentry
+#endif
 import Foundation
 
 @objc(SentryObjCOptions) public final class SentryObjCOptions: NSObject {

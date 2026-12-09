@@ -31,6 +31,7 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
   - "Sources/SentryTestUtils/**"
   - "Sources/SentryTestUtilsObjC/**"
@@ -90,6 +91,7 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
   - "Sources/Swift/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/include/**"
   - "Tests/SentryObjCCompatTests/**"
   - "Tests/SentryObjCTests/**"
@@ -138,6 +140,7 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
 
   # Source-backed crash adapter and configuration
@@ -264,6 +267,7 @@ run_release_for_prs: &run_release_for_prs
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
 
   # GH Actions
@@ -402,6 +406,7 @@ run_lint_xcode_analyze_for_prs: &run_lint_xcode_analyze_for_prs
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
   - "Tests/**"
   - "TestApps/**"
@@ -565,6 +570,7 @@ run_testflight_for_pushes: &run_testflight_for_pushes
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
   - "TestApps/iOS-Swift/**"
 
@@ -594,6 +600,7 @@ run_codeql_analysis_for_prs: &run_codeql_analysis_for_prs
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
 
   # GH Actions
@@ -673,6 +680,7 @@ run_ui_tests_for_prs: &run_ui_tests_for_prs
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
   - "Tests/**"
 
@@ -721,6 +729,7 @@ run_ui_tests_critical_for_prs: &run_ui_tests_critical_for_prs
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
   - "TestApps/CrashE2E/**"
   - "TestApps/SwiftUICrashTest/**"
@@ -766,6 +775,7 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
   - "Sources/SentryDistributionTests/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
   - "Tests/**"
   - "TestApps/**"
@@ -828,6 +838,7 @@ run_size_analysis_for_prs: &run_size_analysis_for_prs
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
   - "TestApps/**"
 
@@ -859,6 +870,7 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
+  - "Sources/SentryUmbrella/**"
   - "Sources/Swift/**"
   - "3rd-party-integrations/**"
   - "Package*.swift"

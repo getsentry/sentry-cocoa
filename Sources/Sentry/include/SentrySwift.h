@@ -33,7 +33,10 @@
 // Select package imports from the SDK configuration, not generated-header availability:
 // dependency scanning can run before header generation, and cached headers can outlive a mode
 // switch.
-#    if SWIFT_PACKAGE
+#    if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+// POC(COCOA-1427): source builds name the SDK's Swift module SentrySwift; `Sentry` is the umbrella.
+@import SentrySwift;
+#    elif SWIFT_PACKAGE
 @import Sentry;
 #    elif __has_include("Sentry-Swift.h")
 #        import "Sentry-Swift.h"

@@ -1,6 +1,10 @@
 #if canImport(MetricKit) && !os(tvOS)
 // swiftlint:disable missing_docs
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+internal import SentrySwift
+#else
 internal import Sentry
+#endif
 
 public typealias SentryObjCMetricKitMetricReport = UInt64
 
