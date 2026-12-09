@@ -276,7 +276,7 @@ jobs:
           - name: tvOS
             make-target: build-testapp-tvOS-SwiftUI-SPM
           - name: macOS
-            make-target: build-testapp-macOS-SwiftUI-SPM
+            make-target: test-macos-spm-privacy-manifest
           - name: visionOS
             make-target: build-testapp-visionOS-SwiftUI-SPM
     steps:

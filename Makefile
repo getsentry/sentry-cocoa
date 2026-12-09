@@ -608,6 +608,23 @@ build-testapp-macOS-SwiftUI-SPM:
 		-scheme macOS-SwiftUI-SPM \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
+## Verify the SDK privacy manifest ships in a source-built macOS app archive
+MACOS_SPM_ARCHIVE_PATH ?= $(CURDIR)/.build/macOS-SwiftUI-SPM.xcarchive
+.PHONY: test-macos-spm-privacy-manifest
+test-macos-spm-privacy-manifest: xcode-ci-macOS-SwiftUI-SPM
+	set -o pipefail && xcodebuild \
+		-project "TestApps/macOS-SwiftUI-SPM/macOS-SwiftUI-SPM.xcodeproj" \
+		-scheme macOS-SwiftUI-SPM \
+		-destination 'generic/platform=macOS' \
+		-archivePath "$(MACOS_SPM_ARCHIVE_PATH)" \
+		CODE_SIGNING_ALLOWED=NO archive 2>&1 | tee raw-macos-spm-archive-output.log | xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS)
+	@manifest=$$(find "$(MACOS_SPM_ARCHIVE_PATH)/Products/Applications/macOS-SwiftUI-SPM.app" \
+		-type f -name PrivacyInfo.xcprivacy -exec cmp -s {} Sources/Resources/PrivacyInfo.xcprivacy \; -print); \
+		if [ -z "$$manifest" ]; then \
+			echo "Sentry's PrivacyInfo.xcprivacy is missing from the macOS test app archive." >&2; \
+			exit 1; \
+		fi
+
 ## Build the macOS-CLI-Xcode testapp (command-line tool, SentrySPM with NoUIFramework)
 #
 # Builds the macOS CLI testapp that uses SentrySPM without UIKit/AppKit linkage.
