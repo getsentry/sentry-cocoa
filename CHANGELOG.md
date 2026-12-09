@@ -73,7 +73,7 @@
 - Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
 - Remove the `SentryRequest.h` public header. `SentryRequest` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it or override its members (#9982)
 - Remove the `SentryMeasurementUnit.h` public header. `MeasurementUnit` and its subclasses are implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass them (#9909)
-- Remove the `SentryBaggage.h` public header. `Baggage` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Swift and Objective-C code outside the SDK can no longer subclass it or override its members (#10027)
+- Remove the `SentryBaggage.h` public header. `Baggage` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Swift and Objective-C code outside the SDK can no longer subclass it or override its members (#10038)
 
 ### Improvements
 
