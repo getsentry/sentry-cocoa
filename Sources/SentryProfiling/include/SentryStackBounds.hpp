@@ -1,15 +1,17 @@
 #pragma once
 
-#include "SentryCPU.h"
-#include "SentryStackFrame.hpp"
+#ifdef __cplusplus
 
-#include <cstdint>
+#    include "SentryCPU.h"
+#    include "SentryStackFrame.hpp"
+
+#    include <cstdint>
 
 // These architectures have a downward-growing stack, in order to support other
 // architectures, support for upward growing stacks may need to be added.
-#if !(CPU(X86) || CPU(X86_64) || CPU(ARM) || CPU(ARM64))
-#    error Unsupported architecture!
-#endif
+#    if !(CPU(X86) || CPU(X86_64) || CPU(ARM) || CPU(ARM64))
+#        error Unsupported architecture!
+#    endif
 
 namespace sentry {
 namespace profiling {
@@ -46,3 +48,5 @@ namespace profiling {
     };
 } // namespace profiling
 } // namespace sentry
+
+#endif // __cplusplus

@@ -28,7 +28,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -59,7 +58,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - "scripts/ci-boot-simulator.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
   - "scripts/ci-collect-sentrytests-metadata.sh"
-  - "scripts/prepare-package.sh"
 
   # Test infrastructure
   - "test-server/**"
@@ -119,7 +117,6 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
   - "scripts/resolve-test-destination.sh"
   - "scripts/ci-ensure-runtime-loaded.sh"
   - "scripts/ci-utils.sh"
-  - "scripts/prepare-package.sh"
   - "scripts/sentry-xcodebuild.sh"
   - "scripts/build-package-test-fixture.sh"
 
@@ -135,7 +132,6 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -261,7 +257,6 @@ run_release_for_prs: &run_release_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -317,7 +312,7 @@ run_release_for_prs: &run_release_for_prs
 
   # Test Apps
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
-  - "TestApps/macOS-SPM-CommandLine/**"
+  - "TestApps/SPM-Swift-Static/**"
   - "TestApps/SPM-ObjC-Static/**"
   - "TestApps/visionOS-SPM/**"
 
@@ -399,7 +394,6 @@ run_lint_xcode_analyze_for_prs: &run_lint_xcode_analyze_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -432,7 +426,6 @@ run_crash_e2e_for_prs:
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/Swift/**"
   # Includes the app, Swift runner, and regression/live harness tests.
   - "TestApps/CrashE2E/**"
@@ -502,7 +495,6 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/prepare-package-coverage-xctestrun.py"
   - "scripts/check-ui-framework-linkage.sh"
   - "scripts/ci-utils.sh"
-  - "scripts/prepare-package.sh"
 
   # Tool configuration
   - "scripts/.xcodegen-version"
@@ -562,7 +554,6 @@ run_testflight_for_pushes: &run_testflight_for_pushes
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -591,7 +582,6 @@ run_codeql_analysis_for_prs: &run_codeql_analysis_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -670,7 +660,6 @@ run_ui_tests_for_prs: &run_ui_tests_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -718,7 +707,6 @@ run_ui_tests_critical_for_prs: &run_ui_tests_critical_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -761,7 +749,6 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryDistribution/**"
   - "Sources/SentryDistributionTests/**"
   - "Sources/SentryObjC/**"
@@ -825,7 +812,6 @@ run_size_analysis_for_prs: &run_size_analysis_for_prs
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -856,7 +842,6 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
-  - "Sources/SentryCppHelper/**"
   - "Sources/SentryObjC/**"
   - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
@@ -873,7 +858,6 @@ run_3rd_party_integrations_tests_for_prs: &run_3rd_party_integrations_tests_for_
   - ".github/actions/setup-git-access/**"
   - "scripts/ci-utils.sh"
   - "scripts/ci-diagnostics.sh"
-  - "scripts/prepare-package.sh"
   - "scripts/build-xcframework-variant.sh"
 
   # Project files

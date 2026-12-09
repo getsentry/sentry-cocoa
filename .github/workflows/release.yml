@@ -198,13 +198,15 @@ jobs:
           find XCFrameworkBuildPath -name "*.xcframework.zip" -print0 | xargs -t0I @ unzip @ -d XCFrameworkBuildPath
       - name: Validate all XCFrameworks
         shell: bash
+        env:
+          RELEASE_VERSION: ${{ github.event.inputs.version }}
         run: |
           set -euo pipefail
 
           found=0
           while IFS= read -r -d '' xcframework; do
             found=1
-            ./scripts/validate-xcframework.sh --xcframework "$xcframework"
+            ./scripts/validate-xcframework.sh --xcframework "$xcframework" --expected-version "$RELEASE_VERSION"
             if [[ "$(basename "$xcframework")" == "SentryObjC-Static.xcframework" ]]; then
               ./scripts/validate-xcframework-sentryobjc-static.sh --xcframework "$xcframework"
             fi
@@ -227,32 +229,21 @@ jobs:
         uses: ./.github/actions/ci-diagnostics
         if: failure()
 
-  # Use github.event.pull_request.head.sha instead of github.sha when available as
-  # the github.sha is be the pre merge commit id for PRs.
-  # See https://github.community/t/github-sha-isnt-the-value-expected/17903/17906.
   validate-spm:
     name: Validate SPM Static
     runs-on: macos-26
-    needs: [
-      files-changed,
-      build-xcframework-variant,
-      assemble-sentryobjc-static-xcframework,
-      assemble-sentryobjc-dynamic-xcframework,
-    ]
+    needs: [files-changed, setup-matrix, build-xcframework-variant]
     # Run the job only for PRs with related changes or non-PR events.
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
     steps:
       # === Checkout and independent preparation ===
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        id: download-xcframeworks
+        id: download-static-sdk
         background: true
         with:
-          pattern: xcframework-${{github.sha}}-*
-          merge-multiple: true
-          path: distribution/apple-binaries
-      - name: Prepare Package.swift
-        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
+          name: xcframework-${{ github.sha }}-sentry-static
+          path: ${{ runner.temp }}/xcode-static-sdk
 
       # === Toolchain preparation ===
       - name: Setup Xcode
@@ -261,12 +252,14 @@ jobs:
           version: "26"
           resolve-simulators: "false"
 
-      - name: Wait for XCFramework downloads
-        wait: download-xcframeworks
+      - name: Wait for static SDK
+        wait: download-static-sdk
 
       # === Build and validation ===
-      - run: swift build
-        working-directory: TestApps/macOS-SPM-CommandLine
+      - name: Link static Swift consumer
+        env:
+          SDKS: ${{ needs.setup-matrix.outputs.sdk-list-string }}
+        run: ./scripts/validate-xcframework-static-consumer.sh --zip "$RUNNER_TEMP/xcode-static-sdk/Sentry.xcframework.zip" --sdks "$SDKS"
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
         if: failure()
@@ -276,7 +269,7 @@ jobs:
   build-sdk-spm-built:
     name: Build ${{ matrix.artifact }} (SPM-built, advisory)
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true'
-    needs: files-changed
+    needs: [files-changed, setup-matrix]
     continue-on-error: true
     runs-on: macos-26
     timeout-minutes: 60
@@ -296,12 +289,23 @@ jobs:
         with:
           version: "26"
           resolve-simulators: "false"
+      - name: Stamp the static SDK version
+        if: matrix.artifact == 'Sentry'
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          # Pushes and PRs have no version input. Match the Xcode slice job's version stamp.
+          if [[ -z "$VERSION" ]]; then
+            source scripts/ci-utils.sh
+            source scripts/tools.sh
+            VERSION="$(read_xcconfig_value_or_exit --key MARKETING_VERSION --file Sources/Configuration/Versioning.xcconfig)+$GITHUB_SHA"
+          fi
+          ./scripts/bump-version.sh --version "$VERSION"
       - name: Package and validate SDK
         env:
           SPM_XCFRAMEWORK_VARIANT: ${{ matrix.artifact }}
-        # macOS is enough for the advisory consumer tests. Before publishing SwiftPM-built
-        # artifacts, build with SDKS=AllSDKs so each ZIP contains every supported slice.
-        run: make build-xcframework-spm SDKS=macosx FOR_AGENTS=true
+          SDKS: ${{ matrix.artifact == 'Sentry' && needs.setup-matrix.outputs.sdk-list-string || 'macosx' }}
+        run: make build-xcframework-spm FOR_AGENTS=true
       # Only the distributable crosses the job boundary, never headers or build caches.
       # These validation artifacts are intentionally excluded from release-upload patterns.
       - name: Upload SPM framework
@@ -331,7 +335,7 @@ jobs:
     if: >-
       always() && !cancelled() && needs.files-changed.result == 'success' &&
       (github.event_name != 'pull_request' || needs.files-changed.outputs.run_release_for_prs == 'true')
-    needs: [files-changed, build-sdk-spm-built]
+    needs: [files-changed, setup-matrix, build-sdk-spm-built]
     continue-on-error: true
     runs-on: macos-26
     timeout-minutes: 30
@@ -358,11 +362,21 @@ jobs:
       - name: Validate downloaded framework
         env:
           FRAMEWORK: ${{ matrix.artifact }}
+          # The advisory dynamic producer builds the checkout version even on manual releases.
+          RELEASE_VERSION: ${{ matrix.artifact == 'Sentry' && github.event.inputs.version || '' }}
         run: |
           ditto -x -k "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework.zip" "$RUNNER_TEMP/spm-sdk"
-          ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework"
+          ./scripts/validate-xcframework.sh --xcframework "$RUNNER_TEMP/spm-sdk/$FRAMEWORK.xcframework" --expected-version "$RELEASE_VERSION"
 
       # === Build and validation ===
+      - name: Link static Swift consumer
+        if: matrix.artifact == 'Sentry'
+        env:
+          SDKS: ${{ needs.setup-matrix.outputs.sdk-list-string }}
+        shell: bash
+        run: |
+          ./scripts/validate-xcframework-static-consumer.sh --zip "$RUNNER_TEMP/spm-sdk/Sentry.xcframework.zip" --sdks "$SDKS" \
+            2>&1 | tee "$RUNNER_TEMP/spm-sdk/SPM-static-consumer.log"
       - name: Run Objective-C static consumer through the Sentry-Static package product
         if: ${{ !endsWith(matrix.artifact, '-Dynamic') }}
         env:
@@ -374,13 +388,6 @@ jobs:
             --remove-duplicate true --change-path true
           swift run --build-system xcode --package-path TestApps/SPM-ObjC-Static --configuration release \
             SPM-ObjC-Static 2>&1 | tee "$RUNNER_TEMP/spm-sdk/SPM-ObjC-Static.log"
-        shell: bash
-      # Reuses the Package.swift prepared above, matching the Xcode-built validate-spm job.
-      - name: Build Swift static consumer through the Sentry-Static package product
-        if: ${{ !endsWith(matrix.artifact, '-Dynamic') }}
-        run: |
-          swift build --package-path TestApps/macOS-SPM-CommandLine 2>&1 \
-            | tee "$RUNNER_TEMP/spm-sdk/SPM-macOS-CommandLine.log"
         shell: bash
       - name: Upload consumer logs
         if: failure()
@@ -567,7 +574,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
 
       - name: Prepare release
-        uses: getsentry/craft@229e7c8d3d42775e21015b494fa070b6f2cad7e0 # 3.14.0
+        uses: getsentry/craft@8a44f9201773f8c162ba046c9ac1b068de2a5386 # 3.14.1
         env:
           GITHUB_TOKEN: ${{ steps.token.outputs.token }}
         with:
