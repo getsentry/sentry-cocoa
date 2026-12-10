@@ -38,17 +38,17 @@
     XCTAssertTrue([NSJSONSerialization isValidJSONObject:serialized]);
 }
 
-- (void)testSerializeDebugMeta_whenDebugMetaContainsData_shouldReturnWireFormat
+- (void)testSerializeDebugImage_whenDebugImageContainsData_shouldReturnWireFormat
 {
     // -- Arrange --
-    SentryObjCDebugMeta *debugMeta = [[SentryObjCDebugMeta alloc] init];
-    debugMeta.debugID = @"debug-id";
-    debugMeta.type = @"macho";
-    debugMeta.imageAddress = @"0x1000";
+    SentryObjCDebugImage *debugImage = [[SentryObjCDebugImage alloc] init];
+    debugImage.debugID = @"debug-id";
+    debugImage.type = @"macho";
+    debugImage.imageAddress = @"0x1000";
 
     // -- Act --
     NSDictionary<NSString *, id> *serialized =
-        [SentryObjCSDK.internal.serializer serializeDebugMeta:debugMeta];
+        [SentryObjCSDK.internal.serializer serializeDebugImage:debugImage];
 
     // -- Assert --
     XCTAssertEqualObjects(serialized[@"debug_id"], @"debug-id");

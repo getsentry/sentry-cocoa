@@ -273,9 +273,9 @@ final class SentryContinuousProfilerTests: XCTestCase {
     // then that chunk is captured, proving one serialization failure does not disable delivery.
     func testTransmitChunk_whenSerializationFails_shouldKeepProfilingAndCaptureNextChunk() throws {
         // -- Arrange --
-        // DebugMeta is public, so tests cannot subclass it. Swap serialize for this chunk.
-        let selector = #selector(DebugMeta.serialize)
-        let method = try XCTUnwrap(class_getInstanceMethod(DebugMeta.self, selector))
+        // DebugImage is public, so tests cannot subclass it. Swap serialize for this chunk.
+        let selector = #selector(DebugImage.serialize)
+        let method = try XCTUnwrap(class_getInstanceMethod(DebugImage.self, selector))
         let original = method_getImplementation(method)
         let replacement: @convention(block) (AnyObject) -> NSDictionary = { _ in
             ["image_addr": NSObject()]
@@ -283,7 +283,7 @@ final class SentryContinuousProfilerTests: XCTestCase {
         method_setImplementation(method, imp_implementationWithBlock(replacement))
         defer { method_setImplementation(method, original) }
         let debugImageProvider = TestDebugImageProvider()
-        debugImageProvider.debugImages = [DebugMeta()]
+        debugImageProvider.debugImages = [DebugImage()]
         let container = SentryDependencyContainer.sharedInstance()
         let originalDebugImageProvider = container.debugImageProvider
         container.debugImageProvider = debugImageProvider

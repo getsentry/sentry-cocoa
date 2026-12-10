@@ -862,7 +862,7 @@
   },
   {
     "kind": "ObjCInterfaceDecl",
-    "name": "SentryObjCDebugMeta",
+    "name": "SentryObjCDebugImage",
     "super": "NSObject",
     "has_inner": true
   },
@@ -2219,7 +2219,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "codeFile",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "NSString * _Nullable",
     "instance": true
   },
@@ -2506,7 +2506,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "debugID",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "NSString * _Nullable",
     "instance": true
   },
@@ -2514,7 +2514,7 @@
     "kind": "ObjCMethodDecl",
     "name": "debugMeta",
     "parent": "SentryObjCEvent",
-    "returnType": "NSArray<SentryObjCDebugMeta *> * _Nullable",
+    "returnType": "NSArray<SentryObjCDebugImage *> * _Nullable",
     "instance": true
   },
   {
@@ -3514,7 +3514,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "imageAddress",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "NSString * _Nullable",
     "instance": true
   },
@@ -3528,28 +3528,28 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "imageAddressRaw",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "uint64_t",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "imageSize",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "NSNumber * _Nullable",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "imageVmAddress",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "NSString * _Nullable",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "imageVmAddressRaw",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "uint64_t",
     "instance": true
   },
@@ -3557,14 +3557,14 @@
     "kind": "ObjCMethodDecl",
     "name": "images",
     "parent": "SentryObjCInternalDebugApi",
-    "returnType": "NSArray<SentryObjCDebugMeta *> * _Nonnull",
+    "returnType": "NSArray<SentryObjCDebugImage *> * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "imagesForAddresses:",
     "parent": "SentryObjCInternalDebugApi",
-    "returnType": "NSArray<SentryObjCDebugMeta *> * _Nonnull",
+    "returnType": "NSArray<SentryObjCDebugImage *> * _Nonnull",
     "instance": true
   },
   {
@@ -3675,7 +3675,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "init",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "instancetype _Nonnull",
     "instance": true
   },
@@ -6383,7 +6383,7 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "serializeDebugMeta:",
+    "name": "serializeDebugImage:",
     "parent": "SentryObjCInternalSerializerApi",
     "returnType": "NSDictionary<NSString *,id> * _Nonnull",
     "instance": true
@@ -6713,7 +6713,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setCodeFile:",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "void",
     "instance": true
   },
@@ -6874,7 +6874,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setDebugID:",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "void",
     "instance": true
   },
@@ -7455,7 +7455,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setImageAddress:",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "void",
     "instance": true
   },
@@ -7469,28 +7469,28 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setImageAddressRaw:",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setImageSize:",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setImageVmAddress:",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setImageVmAddressRaw:",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "void",
     "instance": true
   },
@@ -8645,7 +8645,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setType:",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "void",
     "instance": true
   },
@@ -9618,7 +9618,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "type",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "returnType": "NSString * _Nullable",
     "instance": true
   },
@@ -10189,7 +10189,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "codeFile",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "type": "NSString * _Nullable"
   },
   {
@@ -10369,14 +10369,14 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "debugID",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "type": "NSString * _Nullable"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "debugMeta",
     "parent": "SentryObjCEvent",
-    "type": "NSArray<SentryObjCDebugMeta *> * _Nullable"
+    "type": "NSArray<SentryObjCDebugImage *> * _Nullable"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10993,7 +10993,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "imageAddress",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "type": "NSString * _Nullable"
   },
   {
@@ -11005,32 +11005,32 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "imageAddressRaw",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "type": "uint64_t"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "imageSize",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "type": "NSNumber * _Nullable"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "imageVmAddress",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "type": "NSString * _Nullable"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "imageVmAddressRaw",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "type": "uint64_t"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "images",
     "parent": "SentryObjCInternalDebugApi",
-    "type": "NSArray<SentryObjCDebugMeta *> * _Nonnull"
+    "type": "NSArray<SentryObjCDebugImage *> * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -12559,7 +12559,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "type",
-    "parent": "SentryObjCDebugMeta",
+    "parent": "SentryObjCDebugImage",
     "type": "NSString * _Nullable"
   },
   {

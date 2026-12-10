@@ -4201,7 +4201,7 @@ extension SentryClientTests {
 
     private func givenEventWithDebugMeta() -> Event {
         let event = Event(level: SentryLevel.fatal)
-        let debugMeta = DebugMeta()
+        let debugMeta = DebugImage()
         debugMeta.codeFile = "Me"
         let debugMetas = [debugMeta]
         event.debugMeta = debugMetas
@@ -4314,7 +4314,7 @@ extension SentryClientTests {
         assertValidThreads(actual: event.threads)
     }
 
-    private func assertValidDebugMeta(actual: [DebugMeta]?, forThreads threads: [SentryThread]?) {
+    private func assertValidDebugMeta(actual: [DebugImage]?, forThreads threads: [SentryThread]?) {
         let debugMetas = fixture.debugImageProvider.getDebugImagesFromCacheForThreads(threads: threads ?? [])
 
         XCTAssertEqual(debugMetas.count, actual?.count)

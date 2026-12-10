@@ -1,7 +1,7 @@
 @_spi(Private) @testable import Sentry
 import XCTest
 
-class SentryDebugMetaTests: XCTestCase {
+class SentryDebugImageTests: XCTestCase {
 
     func testSerialize() {
         // Arrange
@@ -26,7 +26,7 @@ class SentryDebugMetaTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: actual))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugMetaDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImageDecodable?)
 
         // Assert
         XCTAssertEqual(debugMeta.debugID, decoded.debugID)
@@ -39,12 +39,12 @@ class SentryDebugMetaTests: XCTestCase {
 
     func testDecode_WithAllPropertiesNil() throws {
         // Arrange
-        let debugMeta = DebugMeta()
+        let debugMeta = DebugImage()
         let actual = debugMeta.serialize()
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: actual))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugMetaDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImageDecodable?)
 
         // Assert
         XCTAssertNil(decoded.debugID)
@@ -56,13 +56,13 @@ class SentryDebugMetaTests: XCTestCase {
     }
 
     func testImageAddressRaw_defaultsToZero() {
-        let debugMeta = DebugMeta()
+        let debugMeta = DebugImage()
         XCTAssertEqual(debugMeta.imageAddressRaw, 0)
         XCTAssertEqual(debugMeta.imageVmAddressRaw, 0)
     }
 
     func testImageAddressRaw_canBeSetAndRead() {
-        let debugMeta = DebugMeta()
+        let debugMeta = DebugImage()
         debugMeta.imageAddressRaw = 0x0000000105705000
         debugMeta.imageVmAddressRaw = 0x0000000100000000
 
@@ -72,13 +72,13 @@ class SentryDebugMetaTests: XCTestCase {
 
     func testDecode_WithOnlyDebugID() throws {
         // Arrange
-        let debugMeta = DebugMeta()
+        let debugMeta = DebugImage()
         debugMeta.debugID = "123"
         let actual = debugMeta.serialize()
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: actual))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugMetaDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImageDecodable?)
 
         // Assert
         XCTAssertEqual(debugMeta.debugID, decoded.debugID)

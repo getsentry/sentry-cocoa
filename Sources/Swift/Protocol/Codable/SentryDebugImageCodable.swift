@@ -1,7 +1,7 @@
 internal import _SentryPrivate
 import Foundation
 
-final class DebugMetaDecodable: DebugMeta {
+final class DebugImageDecodable: DebugImage {
     convenience public init(from decoder: any Decoder) throws {
         try self.init(decodedFrom: decoder)
     }
@@ -9,12 +9,12 @@ final class DebugMetaDecodable: DebugMeta {
 
 // Here only to satisfy the cocoapods compiler, which throws an
 // error about SentrySerializable not being found if we don't extend
-// an ObjC class here. DebugMeta is Swift, so this extends Breadcrumb.
+// an ObjC class here. DebugImage is Swift, so this extends Breadcrumb.
 #if COCOAPODS
 extension Breadcrumb { }
 #endif
 
-extension DebugMetaDecodable: Decodable {
+extension DebugImageDecodable: Decodable {
     
     private enum CodingKeys: String, CodingKey {
         case debugID = "debug_id"

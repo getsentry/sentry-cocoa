@@ -7,7 +7,7 @@
 
 @class SentryObjCEvent;
 @class SentryObjCScope;
-@class SentryObjCDebugMeta;
+@class SentryObjCDebugImage;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -21,7 +21,7 @@ SENTRY_NO_INIT
 - (NSDictionary<NSString *, id> *)serializeScope:(SentryObjCScope *)scope;
 
 /// Returns a debug image's Sentry wire-format dictionary.
-- (NSDictionary<NSString *, id> *)serializeDebugMeta:(SentryObjCDebugMeta *)debugMeta;
+- (NSDictionary<NSString *, id> *)serializeDebugImage:(SentryObjCDebugImage *)debugImage;
 
 /// Returns an event's Sentry wire-format dictionary.
 - (NSDictionary<NSString *, id> *)serializeEvent:(SentryObjCEvent *)event;

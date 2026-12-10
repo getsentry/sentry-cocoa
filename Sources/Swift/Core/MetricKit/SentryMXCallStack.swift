@@ -11,7 +11,7 @@ struct SentryMXCallStack: Decodable {
 }
 
 extension SentryMXCallStack {
-    func toDebugMeta() -> [DebugMeta] {
+    func toDebugMeta() -> [DebugImage] {
         callStackRootFrames.flatMap { frame in
             frame.toDebugMeta()
         }

@@ -24,18 +24,18 @@ final class SentryInternalSerializerApiTests: XCTestCase {
         XCTAssertTrue(JSONSerialization.isValidJSONObject(serialized))
     }
 
-    func testSerialize_whenDebugMetaContainsData_shouldReturnWireFormat() {
+    func testSerialize_whenDebugImageContainsData_shouldReturnWireFormat() {
         // -- Arrange --
-        let debugMeta = DebugMeta()
-        debugMeta.debugID = "debug-id"
-        debugMeta.type = "macho"
-        debugMeta.codeFile = "/app/binary"
-        debugMeta.imageAddress = "0x1000"
-        debugMeta.imageSize = 4_096
+        let debugImage = DebugImage()
+        debugImage.debugID = "debug-id"
+        debugImage.type = "macho"
+        debugImage.codeFile = "/app/binary"
+        debugImage.imageAddress = "0x1000"
+        debugImage.imageSize = 4_096
         let sut = SentryInternalSerializerApi()
 
         // -- Act --
-        let serialized = sut.serialize(debugMeta: debugMeta)
+        let serialized = sut.serialize(debugImage: debugImage)
 
         // -- Assert --
         XCTAssertEqual(serialized["debug_id"] as? String, "debug-id")

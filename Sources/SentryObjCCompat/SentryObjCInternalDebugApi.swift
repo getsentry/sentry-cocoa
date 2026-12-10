@@ -9,13 +9,13 @@ import Foundation
         self.wrapped = Box(wrapped)
     }
 
-    @objc public var images: [SentryObjCDebugMeta] {
-        wrapped.value.images.map { SentryObjCDebugMeta($0) }
+    @objc public var images: [SentryObjCDebugImage] {
+        wrapped.value.images.map { SentryObjCDebugImage($0) }
     }
 
-    @objc public func imagesForAddresses(_ addresses: [NSNumber]) -> [SentryObjCDebugMeta] {
+    @objc public func imagesForAddresses(_ addresses: [NSNumber]) -> [SentryObjCDebugImage] {
         let uint64Addresses = addresses.map { $0.uint64Value }
-        return wrapped.value.images(forAddresses: uint64Addresses).map { SentryObjCDebugMeta($0) }
+        return wrapped.value.images(forAddresses: uint64Addresses).map { SentryObjCDebugImage($0) }
     }
 }
 // swiftlint:enable missing_docs

@@ -12,7 +12,7 @@ internal import _SentryPrivate
      * This function uses the @c SentryBinaryImageCache which is significantly faster than @c
      * SentryCrashDefaultBinaryImageProvider for retrieving binary image information.
      */
-    @objc(getDebugImagesFromCacheForFrames:) public func getDebugImagesFromCacheForFrames(frames: [Frame]) -> [DebugMeta] {
+    @objc(getDebugImagesFromCacheForFrames:) public func getDebugImagesFromCacheForFrames(frames: [Frame]) -> [DebugImage] {
         var imageAddresses = Set<String>()
         extractDebugImageAddresses(from: frames, into: &imageAddresses)
         return getDebugImagesForImageAddressesFromCache(imageAddresses: imageAddresses)
@@ -23,7 +23,7 @@ internal import _SentryPrivate
      * This function uses the @c SentryBinaryImageCache which is significantly faster than @c
      * SentryCrashDefaultBinaryImageProvider for retrieving binary image information.
      */
-    @objc(getDebugImagesFromCacheForThreads:) public func getDebugImagesFromCacheForThreads(threads: [SentryThread]) -> [DebugMeta] {
+    @objc(getDebugImagesFromCacheForThreads:) public func getDebugImagesFromCacheForThreads(threads: [SentryThread]) -> [DebugImage] {
         var imageAddresses = Set<String>()
 
         threads.forEach { thread in
@@ -40,7 +40,7 @@ internal import _SentryPrivate
      * This function uses the @c SentryBinaryImageCache which is significantly faster than @c
      * SentryCrashDefaultBinaryImageProvider for retrieving binary image information.
      */
-    @objc(getDebugImagesForImageAddressesFromCache:) public func getDebugImagesForImageAddressesFromCache(imageAddresses: Set<String>) -> [DebugMeta] {
+    @objc(getDebugImagesForImageAddressesFromCache:) public func getDebugImagesForImageAddressesFromCache(imageAddresses: Set<String>) -> [DebugImage] {
         var infos = [SentryBinaryImageInfo]()
 
         imageAddresses.forEach { imageAddress in
@@ -56,7 +56,7 @@ internal import _SentryPrivate
         return infos.map { debugMeta(from: $0) }
     }
 
-    @objc public func getDebugImagesFromCache() -> [DebugMeta] {
+    @objc public func getDebugImagesFromCache() -> [DebugImage] {
         let infos = binaryImageCache.getAllBinaryImages()
         return infos.map { debugMeta(from: $0) }
     }
@@ -65,8 +65,8 @@ internal import _SentryPrivate
         set.formUnion(frames.compactMap { $0.imageAddress })
     }
 
-    private func debugMeta(from info: SentryBinaryImageInfo) -> DebugMeta {
-        let debugMeta = DebugMeta()
+    private func debugMeta(from info: SentryBinaryImageInfo) -> DebugImage {
+        let debugMeta = DebugImage()
         debugMeta.debugID = info.uuid
         debugMeta.type = Self.debugImageType
 
