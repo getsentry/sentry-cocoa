@@ -608,10 +608,12 @@ build-testapp-macOS-SwiftUI-SPM:
 		-scheme macOS-SwiftUI-SPM \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
-## Verify the SDK privacy manifest ships in a source-built macOS app archive
+## Validate the source-built macOS SwiftPM integration
+#
+# Archives the test app and verifies it bundles the SDK privacy manifest.
 MACOS_SPM_ARCHIVE_PATH ?= $(CURDIR)/.build/macOS-SwiftUI-SPM.xcarchive
-.PHONY: test-macos-spm-privacy-manifest
-test-macos-spm-privacy-manifest: xcode-ci-macOS-SwiftUI-SPM
+.PHONY: validate-macos-spm
+validate-macos-spm: xcode-ci-macOS-SwiftUI-SPM
 	set -o pipefail && xcodebuild \
 		-project "TestApps/macOS-SwiftUI-SPM/macOS-SwiftUI-SPM.xcodeproj" \
 		-scheme macOS-SwiftUI-SPM \
