@@ -2,16 +2,10 @@ internal import _SentryPrivate
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
-/// Determines how a completed app start measurement is reported to Sentry.
-protocol AppStartReportingStrategy {
-    func report(_ measurement: SentryAppStartMeasurement, traceId: SentryId)
-    func shouldSkipMaxAppStartDurationLimit() -> Bool
-}
-
 /// Sends a standalone app start transaction by passing the measurement directly via the tracer
 /// configuration. The existing tracer pipeline then handles span building, measurements, context,
 /// debug images, and profiling.
-struct StandaloneTransactionStrategy: AppStartReportingStrategy {
+struct StandaloneTransactionStrategy {
 
     private enum Constants {
         static let appStartTransactionName = "App Start"
@@ -64,10 +58,6 @@ struct StandaloneTransactionStrategy: AppStartReportingStrategy {
 
         let tracer = Self.createTracer(traceId: traceId, configuration: configuration)
         tracer.finish()
-    }
-
-    func shouldSkipMaxAppStartDurationLimit() -> Bool {
-        return true
     }
 }
 
