@@ -94,7 +94,6 @@ final class SentryExtendedAppLaunchManager {
         let tracerToFinish: (any Span)? = state.withLock {
             $0.tracerConfiguration?.appStartMeasurement = measurement
             measurement.extendedAppStartSpan = $0.extendedSpan
-            SentryAppStartMeasurementProvider.markAsRead()
             return $0.tracer
         }
         if tracerToFinish != nil {
