@@ -13,13 +13,12 @@ extension SentryKSCrash {
     ///
     /// The caller provides the boundary between its report representation and the dictionary
     /// consumed by `SentryStoredCrashReportProcessor`. Each invocation accepts at most one report
-    /// so KSCrash can apply cleanup and retry decisions to that report independently.
+    /// so the caller can apply cleanup and retry decisions to that report independently.
     ///
-    /// Completion contract used with KSCrash's `.onSuccess` cleanup policy:
-    /// - Captured report: return `.success` containing the report; KSCrash deletes it.
-    /// - Unsupported or permanently invalid report: return `.success` with no reports; KSCrash
-    ///   consumes it so it cannot permanently block delivery.
-    /// - Retryable failure: return `.failure`; KSCrash retains the report for a later launch.
+    /// - Captured report: return `.success` containing the report so the caller can delete it.
+    /// - Unsupported or permanently invalid report: return `.success` with no reports so the
+    ///   caller can delete it without blocking delivery.
+    /// - Retryable failure: return `.failure` so the caller retains the report for a later launch.
     final class ReportFilterCore {
         private static let startupCrashDurationThreshold: TimeInterval = 2
         private static let nanosecondsPerSecond: TimeInterval = 1_000_000_000

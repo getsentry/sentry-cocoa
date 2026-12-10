@@ -61,6 +61,20 @@ extension SentryKSCrash {
             }
         }
 
+        private enum ReportDeliveryError: LocalizedError {
+            case reportNotFound
+            case reportFromCurrentRun
+
+            var errorDescription: String? {
+                switch self {
+                case .reportNotFound:
+                    return "Report not found."
+                case .reportFromCurrentRun:
+                    return "Report belongs to the current run and may still be updated."
+                }
+            }
+        }
+
         private struct State {
             var installed = false
             var usesConfiguredReportStore = false
@@ -69,12 +83,18 @@ extension SentryKSCrash {
         private let state = SentryMutex(State())
         private let configuration: Configuration
         private let startupCrashFlush: SentryStartupCrashFlush
+        private let getReportStore: () -> CrashReportStore?
 
         var installed: Bool { state.withLock { $0.installed } }
 
-        init(configuration: Configuration, startupCrashFlush: SentryStartupCrashFlush) {
+        init(
+            configuration: Configuration,
+            startupCrashFlush: SentryStartupCrashFlush,
+            getReportStore: @escaping () -> CrashReportStore? = { KSCrash.shared.reportStore }
+        ) {
             self.configuration = configuration
             self.startupCrashFlush = startupCrashFlush
+            self.getReportStore = getReportStore
         }
 
         /// KSCrash copies plugins only on the first process-lifetime install, so this monitor
@@ -188,34 +208,37 @@ extension SentryKSCrash {
             dispatchQueue: SentryDispatchQueueWrapper,
             processingSession: ReportProcessingSession
         ) {
-            guard let reportStore = KSCrash.shared.reportStore else {
+            guard let reportStore = getReportStore() else {
                 SentrySDKLog.error("KSCrash report store is unavailable; retaining crash reports.")
                 return
             }
 
-            reportStore.sink = SentryKSCrash.ReportFilter(
+            // KSCrash's sendReport reads from its shared sink after decoding. Keep this
+            // filter local so a deferred send can't move to a new SDK lifecycle on restart.
+            let reportFilter = SentryKSCrash.ReportFilter(
                 reportProcessor: reportProcessor,
                 dispatchQueue: dispatchQueue,
                 processingSession: processingSession
             )
-            reportStore.reportCleanupPolicy = .onSuccess
-
-            // Delivery policy:
-            // - KSCrash applies .onSuccess cleanup to an entire send invocation.
-            // - ReportFilterCore returns nil errors for captured or permanently invalid reports,
-            //   allowing KSCrash to delete them.
-            // - ReportFilterCore returns retryable errors for reports that must remain on disk.
-            // Send one report per invocation so those decisions never retain an already captured
-            // report, then continue with the remaining report IDs regardless of each result while
-            // this integration's processing session remains active.
+            let currentRunID = String(cString: kscrash_getRunID())
             let installPath = configuration.installPath
             let startupCrashFlush = self.startupCrashFlush
             let reportStoreSender = SentryKSCrash.ReportStoreSender(
                 sendReport: { reportID, onCompletion in
-                    reportStore.sendReport(
-                        withID: reportID,
-                        includeCurrentRun: false
-                    ) { filteredReports, error in
+                    guard let report = reportStore.report(for: reportID) else {
+                        onCompletion(0, ReportDeliveryError.reportNotFound)
+                        return
+                    }
+                    let reportHeader = report.value["report"] as? [AnyHashable: Any]
+                    guard reportHeader?["run_id"] as? String != currentRunID else {
+                        onCompletion(0, ReportDeliveryError.reportFromCurrentRun)
+                        return
+                    }
+                    reportFilter.filterReports([report]) { filteredReports, error in
+                        // A nil error consumes captured and permanently invalid reports alike.
+                        if error == nil {
+                            reportStore.deleteReport(with: reportID)
+                        }
                         onCompletion(filteredReports?.count ?? 0, error)
                     }
                 },

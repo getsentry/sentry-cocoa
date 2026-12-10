@@ -209,6 +209,74 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         XCTAssertEqual(deps.testDispatchQueueWrapper.dispatchAsyncCalled, 0)
     }
 
+    func testSendAllReports_whenAnotherLifecycleSchedulesDelivery_shouldKeepDeferredReportOnOriginalQueue() throws {
+        // -- Arrange --
+        let configuration = SentryKSCrash.Installer.Configuration(
+            installPath: URL(fileURLWithPath: cacheDirectoryPath, isDirectory: true),
+            appName: "TestApp",
+            monitors: [],
+            enableMemoryIntrospection: false,
+            enableSwapCxaThrow: false,
+            enableSwiftAsyncStackTraces: false,
+            managedRuntimeBuild: false
+        )
+        let storeConfiguration = SentryKSCrash.Installer.buildKSCrashConfiguration(from: configuration).reportStoreConfiguration
+        let store = try CrashReportStore(configuration: storeConfiguration)
+        let reportURL = configuration.reportsPath.appendingPathComponent("TestApp-report-0000000000000001.json")
+        let report = try getCrashReport(resource: "Fixtures/crash-report-1")
+        try JSONSerialization.data(withJSONObject: report).write(to: reportURL)
+        let flush = SentryStartupCrashFlush(idleGate: SentryReplayRecoveryIdleGate())
+        let originalInstaller = SentryKSCrash.Installer(configuration: configuration, startupCrashFlush: flush, getReportStore: { store })
+        let replacementInstaller = SentryKSCrash.Installer(configuration: configuration, startupCrashFlush: flush, getReportStore: { store })
+        let originalQueue = TestSentryDispatchQueueWrapper()
+        originalQueue.dispatchAsyncExecutesBlock = false
+        let replacementQueue = TestSentryDispatchQueueWrapper()
+        replacementQueue.dispatchAsyncExecutesBlock = false
+        let originalSession = SentryKSCrash.ReportProcessingSession()
+        let replacementSession = SentryKSCrash.ReportProcessingSession()
+        let eventSink = TestEventSourceSink()
+        let processor = SentryStoredCrashReportProcessor(
+            inAppLogic: SentryInAppLogic(inAppIncludes: []),
+            crashHandlerEventSource: SentryCrashHandlerEventSource(sink: eventSink),
+            preserveCrashedSessionOnCaptureFailure: true
+        )
+        defer {
+            originalSession.cancel()
+            replacementSession.cancel()
+            originalQueue.dispatchAsyncInvocations.removeAll()
+            replacementQueue.dispatchAsyncInvocations.removeAll()
+        }
+        originalInstaller.sendAllReports(reportProcessor: processor, dispatchQueue: originalQueue, processingSession: originalSession)
+        replacementInstaller.sendAllReports(reportProcessor: processor, dispatchQueue: replacementQueue, processingSession: replacementSession)
+        XCTAssertEqual(store.reportIDs.map(\.int64Value), [1])
+        XCTAssertEqual(originalQueue.dispatchAsyncCalled, 1)
+        XCTAssertEqual(replacementQueue.dispatchAsyncCalled, 1)
+
+        // -- Act --
+        // Let the old sender reach filter selection, without timing a cancellation during decoding.
+        originalQueue.invokeLastDispatchAsync()
+
+        // -- Assert --
+        XCTAssertEqual(originalQueue.dispatchAsyncCalled, 2)
+        XCTAssertEqual(replacementQueue.dispatchAsyncCalled, 1)
+
+        // -- Act --
+        originalSession.cancel()
+        originalQueue.invokeLastDispatchAsync()
+
+        // -- Assert --
+        XCTAssertTrue(eventSink.submittedReports.isEmpty)
+        XCTAssertEqual(store.reportIDs.map(\.int64Value), [1])
+
+        // -- Act --
+        replacementQueue.invokeLastDispatchAsync() // Read the stored report.
+        replacementQueue.invokeLastDispatchAsync() // Process it with the replacement session.
+
+        // -- Assert --
+        XCTAssertEqual(eventSink.submittedReports.count, 1)
+        XCTAssertTrue(store.reportIDs.isEmpty)
+    }
+
     func testInstall_whenCPPExceptionsV2IsDefault_shouldKeepCPPMonitorWithoutThrowHook() throws {
         // -- Arrange --
         let installer = MockKSCrashInstaller()
