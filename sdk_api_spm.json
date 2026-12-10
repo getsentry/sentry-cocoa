@@ -489,16 +489,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryBaggage",
-        "printedName": "Sentry.SentryBaggage"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryBreadcrumb",
         "printedName": "Sentry.SentryBreadcrumb"
       },
@@ -3309,7 +3299,7 @@
                 "kind": "TypeNominal",
                 "name": "Baggage",
                 "printedName": "Sentry.Baggage",
-                "usr": "c:objc(cs)SentryBaggage"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage"
               }
             ],
             "declAttributes": [
@@ -3318,15 +3308,15 @@
               "Override"
             ],
             "declKind": "Constructor",
-            "implicit": true,
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry7BaggageCACycfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "init",
             "overriding": true,
             "printedName": "init()",
-            "usr": "c:objc(cs)NSObject(im)init"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)init"
           },
           {
             "children": [
@@ -3334,7 +3324,7 @@
                 "kind": "TypeNominal",
                 "name": "Baggage",
                 "printedName": "Sentry.Baggage",
-                "usr": "c:objc(cs)SentryBaggage"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage"
               },
               {
                 "children": [
@@ -3448,17 +3438,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate0J4Rand7sampled8replayIdACSo0aO0C_S2SSgA6Otcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:",
             "printedName": "init(trace:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:)",
-            "usr": "c:objc(cs)SentryBaggage(im)initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:"
           },
           {
             "children": [
@@ -3466,7 +3456,7 @@
                 "kind": "TypeNominal",
                 "name": "Baggage",
                 "printedName": "Sentry.Baggage",
-                "usr": "c:objc(cs)SentryBaggage"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage"
               },
               {
                 "children": [
@@ -3594,17 +3584,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate0J4Rand7sampled8replayId03orgO0ACSo0aO0C_S2SSgA7Ptcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:orgId:",
             "printedName": "init(trace:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:orgId:)",
-            "usr": "c:objc(cs)SentryBaggage(im)initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:orgId:"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:orgId:"
           },
           {
             "children": [
@@ -3612,7 +3602,7 @@
                 "kind": "TypeNominal",
                 "name": "Baggage",
                 "printedName": "Sentry.Baggage",
-                "usr": "c:objc(cs)SentryBaggage"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage"
               },
               {
                 "children": [
@@ -3712,17 +3702,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate7sampled8replayIdACSo0aN0C_S2SSgA5Ntcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampled:replayId:",
             "printedName": "init(trace:publicKey:releaseName:environment:transaction:sampleRate:sampled:replayId:)",
-            "usr": "c:objc(cs)SentryBaggage(im)initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampled:replayId:"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampled:replayId:"
           },
           {
             "children": [
@@ -3762,18 +3752,17 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
+            "mangledName": "$s6Sentry7BaggageC12toHTTPHeader012withOriginalB0SSSDys11AnyHashableVypGSg_tF",
             "moduleName": "Sentry",
             "name": "toHTTPHeader",
             "objc_name": "toHTTPHeaderWithOriginalBaggage:",
             "printedName": "toHTTPHeader(withOriginalBaggage:)",
-            "usr": "c:objc(cs)SentryBaggage(im)toHTTPHeaderWithOriginalBaggage:"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)toHTTPHeaderWithOriginalBaggage:"
           },
           {
             "accessors": [
@@ -3796,18 +3785,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC11environmentSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "environment",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)environment"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)environment"
               }
             ],
             "children": [
@@ -3827,17 +3813,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC11environmentSSSgvp",
             "moduleName": "Sentry",
             "name": "environment",
-            "objc_name": "environment",
             "printedName": "environment",
-            "usr": "c:objc(cs)SentryBaggage(py)environment"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)environment"
           },
           {
             "accessors": [
@@ -3856,14 +3840,13 @@
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
-                "isFromExtension": true,
                 "kind": "Accessor",
-                "mangledName": "$sSo13SentryBaggageC0A0E15httpHeaderFieldSSvgZ",
+                "mangledName": "$s6Sentry7BaggageC15httpHeaderFieldSSvgZ",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
                 "static": true,
-                "usr": "s:So13SentryBaggageC0A0E15httpHeaderFieldSSvgZ"
+                "usr": "s:6Sentry7BaggageC15httpHeaderFieldSSvgZ"
               }
             ],
             "children": [
@@ -3880,15 +3863,14 @@
             ],
             "declKind": "Var",
             "hasStorage": true,
-            "isFromExtension": true,
             "isLet": true,
             "kind": "Var",
-            "mangledName": "$sSo13SentryBaggageC0A0E15httpHeaderFieldSSvpZ",
+            "mangledName": "$s6Sentry7BaggageC15httpHeaderFieldSSvpZ",
             "moduleName": "Sentry",
             "name": "httpHeaderField",
             "printedName": "httpHeaderField",
             "static": true,
-            "usr": "s:So13SentryBaggageC0A0E15httpHeaderFieldSSvpZ"
+            "usr": "s:6Sentry7BaggageC15httpHeaderFieldSSvpZ"
           },
           {
             "accessors": [
@@ -3911,18 +3893,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC5orgIdSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "orgId",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)orgId"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)orgId"
               }
             ],
             "children": [
@@ -3942,17 +3921,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC5orgIdSSSgvp",
             "moduleName": "Sentry",
             "name": "orgId",
-            "objc_name": "orgId",
             "printedName": "orgId",
-            "usr": "c:objc(cs)SentryBaggage(py)orgId"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)orgId"
           },
           {
             "accessors": [
@@ -3967,18 +3944,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC9publicKeySSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "publicKey",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)publicKey"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)publicKey"
               }
             ],
             "children": [
@@ -3990,17 +3964,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC9publicKeySSvp",
             "moduleName": "Sentry",
             "name": "publicKey",
-            "objc_name": "publicKey",
             "printedName": "publicKey",
-            "usr": "c:objc(cs)SentryBaggage(py)publicKey"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)publicKey"
           },
           {
             "accessors": [
@@ -4023,18 +3995,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC11releaseNameSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "releaseName",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)releaseName"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)releaseName"
               }
             ],
             "children": [
@@ -4054,17 +4023,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC11releaseNameSSSgvp",
             "moduleName": "Sentry",
             "name": "releaseName",
-            "objc_name": "releaseName",
             "printedName": "releaseName",
-            "usr": "c:objc(cs)SentryBaggage(py)releaseName"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)releaseName"
           },
           {
             "accessors": [
@@ -4087,34 +4054,20 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC8replayIdSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "replayId",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)replayId"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)replayId"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -4128,20 +4081,24 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC8replayIdSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setReplayId:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryBaggage(im)setReplayId:"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)setReplayId:"
               }
             ],
             "children": [
@@ -4161,17 +4118,18 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC8replayIdSSSgvp",
             "moduleName": "Sentry",
             "name": "replayId",
-            "objc_name": "replayId",
             "printedName": "replayId",
-            "usr": "c:objc(cs)SentryBaggage(py)replayId"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)replayId"
           },
           {
             "accessors": [
@@ -4194,18 +4152,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC10sampleRandSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "sampleRand",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)sampleRand"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)sampleRand"
               }
             ],
             "children": [
@@ -4225,17 +4180,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC10sampleRandSSSgvp",
             "moduleName": "Sentry",
             "name": "sampleRand",
-            "objc_name": "sampleRand",
             "printedName": "sampleRand",
-            "usr": "c:objc(cs)SentryBaggage(py)sampleRand"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)sampleRand"
           },
           {
             "accessors": [
@@ -4258,18 +4211,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC10sampleRateSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "sampleRate",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)sampleRate"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)sampleRate"
               }
             ],
             "children": [
@@ -4289,17 +4239,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC10sampleRateSSSgvp",
             "moduleName": "Sentry",
             "name": "sampleRate",
-            "objc_name": "sampleRate",
             "printedName": "sampleRate",
-            "usr": "c:objc(cs)SentryBaggage(py)sampleRate"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)sampleRate"
           },
           {
             "accessors": [
@@ -4322,18 +4270,16 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC7sampledSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "sampled",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)sampled"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)sampled"
               },
               {
                 "accessorKind": "set",
@@ -4342,18 +4288,6 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
                         "name": "String",
                         "printedName": "Swift.String",
                         "usr": "s:SS"
@@ -4363,20 +4297,24 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC7sampledSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setSampled:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryBaggage(im)setSampled:"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)setSampled:"
               }
             ],
             "children": [
@@ -4396,17 +4334,18 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC7sampledSSSgvp",
             "moduleName": "Sentry",
             "name": "sampled",
-            "objc_name": "sampled",
             "printedName": "sampled",
-            "usr": "c:objc(cs)SentryBaggage(py)sampled"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)sampled"
           },
           {
             "accessors": [
@@ -4421,18 +4360,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC7traceIdSo0aD0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "traceId",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)traceId"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)traceId"
               }
             ],
             "children": [
@@ -4444,17 +4380,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC7traceIdSo0aD0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
-            "objc_name": "traceId",
             "printedName": "traceId",
-            "usr": "c:objc(cs)SentryBaggage(py)traceId"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)traceId"
           },
           {
             "accessors": [
@@ -4477,18 +4411,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC11transactionSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "transaction",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)transaction"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)transaction"
               }
             ],
             "children": [
@@ -4508,17 +4439,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC11transactionSSSgvp",
             "moduleName": "Sentry",
             "name": "transaction",
-            "objc_name": "transaction",
             "printedName": "transaction",
-            "usr": "c:objc(cs)SentryBaggage(py)transaction"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)transaction"
           },
           {
             "accessors": [
@@ -4541,18 +4470,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry7BaggageC6userIdSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "userId",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryBaggage(im)userId"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage(im)userId"
               }
             ],
             "children": [
@@ -4572,17 +4498,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry7BaggageC6userIdSSSgvp",
             "moduleName": "Sentry",
             "name": "userId",
-            "objc_name": "userId",
             "printedName": "userId",
-            "usr": "c:objc(cs)SentryBaggage(py)userId"
+            "usr": "c:@M@Sentry@objc(cs)SentryBaggage(py)userId"
           }
         ],
         "conformances": [
@@ -4643,13 +4567,12 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
           "ObjC"
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry7BaggageC",
         "moduleName": "Sentry",
         "name": "Baggage",
         "objc_name": "SentryBaggage",
@@ -4658,7 +4581,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryBaggage"
+        "usr": "c:@M@Sentry@objc(cs)SentryBaggage"
       },
       {
         "children": [
@@ -80223,7 +80146,7 @@
                 "kind": "TypeNominal",
                 "name": "Baggage",
                 "printedName": "Sentry.Baggage",
-                "usr": "c:objc(cs)SentryBaggage"
+                "usr": "c:@M@Sentry@objc(cs)SentryBaggage"
               }
             ],
             "declAttributes": [
@@ -80234,7 +80157,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry12TraceContextC9toBaggageSo0aE0CyF",
+            "mangledName": "$s6Sentry12TraceContextC9toBaggageAA0E0CyF",
             "moduleName": "Sentry",
             "name": "toBaggage",
             "printedName": "toBaggage()",
