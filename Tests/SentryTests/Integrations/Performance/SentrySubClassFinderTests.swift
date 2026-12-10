@@ -121,7 +121,9 @@ class SentrySubClassFinderTests: XCTestCase {
             expect.fulfill()
         }
         
-        wait(for: [expect], timeout: 1)
+        // The test dispatch queue runs its blocks synchronously, so an unexpected callback has
+        // already happened by now. The inverted expectation doesn't need a long timeout.
+        wait(for: [expect], timeout: expected.isEmpty ? 0.1 : 1)
 
         let count = actual.filter { element in
             return expected.contains { ex in
