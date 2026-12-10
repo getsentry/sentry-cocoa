@@ -1,5 +1,5 @@
 // swiftlint:disable missing_docs
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 internal import SentrySwift
 #else
 internal import Sentry
@@ -123,11 +123,9 @@ import Foundation
         set { wrapped.span = newValue?.wrapped }
     }
 
-    #if !SDK_V10
     @objc public func serialize() -> [String: Any] {
         wrapped.serialize()
     }
-    #endif
 
     @objc public func clear() {
         wrapped.clear()

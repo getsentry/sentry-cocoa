@@ -1,14 +1,11 @@
 #import "SentryDefaultThreadInspector.h"
-#if !SDK_V10
-#    import "SentryCrashMachineContext.h"
-#    include "SentryCrashStackCursor_MachineContext.h"
-#endif
+#import "SentryCrashMachineContext.h"
+#include "SentryCrashStackCursor_MachineContext.h"
 #import "SentryCrashStackEntryMapper.h"
 #import "SentryStacktraceBuilder.h"
 #import "SentrySwift.h"
 #include <stdlib.h>
 
-#if !SDK_V10
 // V9-only compatibility limits. Remove this helper when V9 is retired.
 static const unsigned int maxSupportedThreads = 70;
 
@@ -24,8 +21,6 @@ struct SentryDefaultThreadInspectorThreadInfoBuffer {
     SentryDefaultThreadInspectorThreadInfo threadInfos[70];
 };
 
-#endif
-
 // Model construction is always outside the C capture suspension window.
 SentryStacktraceBuilder *_Nonnull sentryDefaultThreadInspectorCreateStacktraceBuilder(
     NSArray<NSString *> *_Nonnull inAppIncludes)
@@ -36,7 +31,6 @@ SentryStacktraceBuilder *_Nonnull sentryDefaultThreadInspectorCreateStacktraceBu
     return [[SentryStacktraceBuilder alloc] initWithCrashStackEntryMapper:crashStackEntryMapper];
 }
 
-#if !SDK_V10
 static unsigned int
 getStackEntriesFromThread(SentryCrashThread thread, struct SentryCrashMachineContext *context,
     SentryCrashStackEntry *buffer, unsigned int maxEntries)
@@ -137,4 +131,3 @@ sentryDefaultThreadInspectorGetStackLength(
 {
     return buffer->threadInfos[index].stackLength;
 }
-#endif

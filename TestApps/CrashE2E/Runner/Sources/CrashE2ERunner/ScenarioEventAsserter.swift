@@ -3,13 +3,6 @@ import Foundation
 enum ScenarioEventAsserter {
     static func assertScenarioEvent(_ scenario: Scenario, cacheRoot: URL,
                                     platform: String, artifactsDir: URL) throws {
-        if scenario == .crashTimeReplayAttachmentCrash {
-            // Recrash after writeInfo() is the point of this scenario. The checkpoint is
-            // asserted before drain; the converted event is not a happy-path SIGSEGV.
-            log("Skipping drain event assertions for \(platform)/\(scenario.rawValue).")
-            return
-        }
-
         let events = try EnvelopeReader.exceptionEvents(in: cacheRoot)
         if !scenario.expectsEvent {
             guard events.isEmpty else {
@@ -24,18 +17,12 @@ enum ScenarioEventAsserter {
         }
 
         let eventPath = artifactsDir.appendingPathComponent("\(platform)-\(scenario.rawValue)-event.json")
-        let event = events[0].event
+        let event = events[0]
         try EnvelopeReader.writeEvent(event, to: eventPath)
         log("Extracted event: \(eventPath.path)")
 
         do {
             try EventAssertions.assertScenario(scenario, platform: platform, event: event, cacheRoot: cacheRoot)
-            if scenario == .crashTimeAttachments {
-                try CrashTimeAttachmentsAsserter.assertEnvelope(
-                    attachments: events[0].attachments,
-                    platform: platform
-                )
-            }
         } catch {
             log("Event JSON:")
             print(prettyJSON(event))

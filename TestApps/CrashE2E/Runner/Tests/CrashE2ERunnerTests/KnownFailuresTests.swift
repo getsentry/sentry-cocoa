@@ -3,7 +3,7 @@ import Foundation
 import XCTest
 
 final class KnownFailuresTests: XCTestCase {
-    func testRunAllowingKnownFailure_whenHarnessTimeoutFails_shouldNeverExemptEitherReporter() {
+    func testRunAllowingKnownFailure_whenHarnessTimeoutFails_shouldNeverExemptReporter() {
         // -- Arrange --
         let failures: [Error] = [
             CrashE2EFailure(message: "iOS app did not terminate for scenario: harness-timeout"),
@@ -56,18 +56,6 @@ final class KnownFailuresTests: XCTestCase {
         XCTAssertNoThrow(try runAllowingKnownFailure(scenario, reporter: .sentryCrash, platform: "ios") {
             try EventAssertions.assert(false, "Expected Objective-C object class in value")
         })
-    }
-
-    func testRunAllowingKnownFailure_whenOtherReporterHasReportFailure_shouldThrow() {
-        // -- Arrange --
-        let scenario = Scenario.objcObject
-
-        // -- Act & Assert --
-        XCTAssertThrowsError(try runAllowingKnownFailure(scenario, reporter: .ksCrash, platform: "ios") {
-            try EventAssertions.assert(false, "Expected Objective-C object class in value")
-        }) { error in
-            XCTAssertTrue(error is ReportAssertionFailure)
-        }
     }
 
     func testRunAllowingKnownFailure_whenOtherScenarioHasReportFailure_shouldThrow() {

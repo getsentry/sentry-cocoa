@@ -1,6 +1,4 @@
-#if !SDK_V10
-// V9 compatibility coverage. V10 exercises the neutral provider in its own suite.
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -332,4 +330,3 @@ private class TestMachineContextWrapper: NSObject, SentryCrashMachineContextWrap
         return thread == mainThread
     }
 }
-#endif

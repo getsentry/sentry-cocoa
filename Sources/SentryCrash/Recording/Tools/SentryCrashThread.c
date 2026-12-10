@@ -25,19 +25,17 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#include "SentryCrashThread.h"
 
-#    include "SentryCrashThread.h"
+#include "SentryCrashMemory.h"
+#include "SentryInternalCDefines.h"
 
-#    include "SentryCrashMemory.h"
-#    include "SentryInternalCDefines.h"
+#include "SentryAsyncSafeLog.h"
 
-#    include "SentryAsyncSafeLog.h"
-
-#    include <dispatch/dispatch.h>
-#    include <mach/mach.h>
-#    include <pthread.h>
-#    include <sys/sysctl.h>
+#include <dispatch/dispatch.h>
+#include <mach/mach.h>
+#include <pthread.h>
+#include <sys/sysctl.h>
 
 SentryCrashThread
 sentrycrashthread_self(void)
@@ -55,5 +53,3 @@ sentrycrashthread_getThreadName(const SentryCrashThread thread, char *const buff
     const pthread_t pthread = pthread_from_mach_thread_np((thread_t)thread);
     return pthread_getname_np(pthread, buffer, (unsigned)bufLength) == 0;
 }
-
-#endif // !SDK_V10

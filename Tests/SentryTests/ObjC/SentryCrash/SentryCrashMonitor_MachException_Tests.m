@@ -1,13 +1,12 @@
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
-#    import "SentryCrashDebug.h"
-#    import "SentryCrashMonitor_MachException.h"
-#    import "SentryInternalCDefines.h"
+#import "SentryCrashDebug.h"
+#import "SentryCrashMonitor_MachException.h"
+#import "SentryInternalCDefines.h"
 
-#    if SENTRY_HAS_MACH
-#        import <mach/mach.h>
-#        import <sys/sysctl.h>
+#if SENTRY_HAS_MACH
+#    import <mach/mach.h>
+#    import <sys/sysctl.h>
 
 @interface SentryCrashMonitor_MachException_Tests : XCTestCase
 @end
@@ -58,6 +57,4 @@
 }
 
 @end
-#    endif // SENTRY_HAS_MACH
-
-#endif // !SDK_V10
+#endif // SENTRY_HAS_MACH

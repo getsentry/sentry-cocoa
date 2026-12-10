@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -134,7 +134,6 @@ final class SentryEventSourceOrchestratorTests: XCTestCase {
         XCTAssertNil(sut.rule(holding: .watchdogTermination))
     }
 
-    #if !SDK_V10
     func testStart_whenOnlyEnableMetricKitIsSet_shouldApplyNoRule() {
         // -- Arrange --
         let options = Options()
@@ -149,7 +148,6 @@ final class SentryEventSourceOrchestratorTests: XCTestCase {
         // how a run ended.
         XCTAssertNil(sut.rule(holding: .watchdogTermination))
     }
-    #endif // !SDK_V10
 
     func testStart_whenStartedAgainWithoutTheDiagnostics_shouldStopHolding() {
         // -- Arrange --

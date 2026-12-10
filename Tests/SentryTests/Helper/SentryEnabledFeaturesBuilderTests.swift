@@ -1,4 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -15,23 +15,11 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
-#if SDK_V10
-    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        var expected = ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "watchdogTerminationsV2"]
-    #else
-        var expected = ["swiftAsyncStacktraces", "scopePersistence", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics"]
-    #endif
-    #if os(iOS) || os(macOS) || os(visionOS)
-        expected.append("metricKitDiagnosticReports")
-    #endif
-        XCTAssertEqual(features, expected)
-#else
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         XCTAssertEqual(features, ["dataSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer"])
     #else
         XCTAssertEqual(features, ["dataSwizzling", "captureFailedRequests", "metrics"])
     #endif
-#endif
     }
 
     func testEnableScopePersistence_whenEnabled_shouldAddFeature() {
@@ -324,11 +312,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testEnableUnhandledCPPExceptionsV2_shouldAddFeature() throws {
         // -- Arrange --
         let options = Options()
-        #if SDK_V10
-        options.enableUnhandledCPPExceptionsV2 = true
-        #else
         options.experimental.enableUnhandledCPPExceptionsV2 = true
-        #endif // SDK_V10
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -340,11 +324,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testEnableUnhandledCPPExceptionsV2_isDisabled_shouldNotAddFeature() throws {
         // -- Arrange --
         let options = Options()
-        #if SDK_V10
-        options.enableUnhandledCPPExceptionsV2 = false
-        #else
         options.experimental.enableUnhandledCPPExceptionsV2 = false
-        #endif // SDK_V10
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -379,7 +359,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains("metricKitDiagnosticReports"))
     }
 
-    #if !SDK_V10
     func testMetricKitDiagnosticReports_whenEnableMetricKit_shouldAddFeature() {
         // -- Arrange --
         let options = Options()
@@ -391,7 +370,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         // -- Assert --
         XCTAssertTrue(features.contains("metricKitDiagnosticReports"))
     }
-    #endif // !SDK_V10
 
     func testMetricKitMetricReports_whenNotEmpty_shouldAddFeature() {
         // -- Arrange --
@@ -470,7 +448,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains("metricKitHangFlamegraphAttachment"))
     }
 
-    #if !SDK_V10
     func testEnableMetrics_isEnabled_shouldAddFeature() throws {
         // -- Arrange --
         let options = Options()
@@ -494,8 +471,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         // -- Assert --
         XCTAssertFalse(features.contains("metrics"))
     }
-
-    #endif // !SDK_V10
 
     func testEnableGraphQLOperationTracking_whenEnabled_shouldAddFeature() {
         // -- Arrange --
@@ -556,30 +531,18 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
-        #if SDK_V10
-        XCTAssertFalse(options.enableUnhandledCPPExceptionsV2)
-        #else
         XCTAssertFalse(options.experimental.enableUnhandledCPPExceptionsV2)
-        #endif // SDK_V10
         XCTAssertFalse(features.contains("unhandledCPPExceptionsV2"))
     }
 
     func testEnableUnhandledCPPExceptionsV2_whenOptionIsDisabled_shouldRemoveFeature() {
         // -- Arrange --
         let options = Options()
-        #if SDK_V10
-        options.enableUnhandledCPPExceptionsV2 = true
-        #else
         options.experimental.enableUnhandledCPPExceptionsV2 = true
-        #endif // SDK_V10
         XCTAssertTrue(SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options).contains("unhandledCPPExceptionsV2"))
 
         // -- Act --
-        #if SDK_V10
-        options.enableUnhandledCPPExceptionsV2 = false
-        #else
         options.experimental.enableUnhandledCPPExceptionsV2 = false
-        #endif // SDK_V10
 
         // -- Assert --
         XCTAssertFalse(SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options).contains("unhandledCPPExceptionsV2"))
@@ -612,9 +575,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let options = Options()
-        #if !SDK_V10
         options.enableStandaloneAppStartTracing = true
-        #endif // !SDK_V10
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -626,7 +587,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 #endif
     }
 
-    #if !SDK_V10
     func testEnableStandaloneAppStartTracing_isDisabled_shouldNotAddFeature() throws {
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
@@ -657,28 +617,20 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         throw XCTSkip("Test not supported on this platform")
 #endif
     }
-    #endif // !SDK_V10
 
     @available(*, deprecated, message: "Testing deprecated watchdog terminations V2 option")
     func testWatchdogTerminationsV2_shouldAddFeature() throws {
-#if !SDK_V10 || ((os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK)
         // -- Arrange --
         let options = Options()
-    #if !SDK_V10
         options.experimental.enableWatchdogTerminationsV2 = true
-    #endif
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
         XCTAssertTrue(features.contains("watchdogTerminationsV2"))
-#else
-        throw XCTSkip("Test not supported on this platform")
-#endif
     }
 
-#if !SDK_V10
     @available(*, deprecated, message: "Testing deprecated watchdog terminations V2 option")
     func testEnableWatchdogTerminationsV2_isDisabled_shouldNotAddFeature() throws {
         // -- Arrange --
@@ -691,7 +643,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         // -- Assert --
         XCTAssertFalse(features.contains("watchdogTerminationsV2"))
     }
-#endif
 
     func testEnableUIViewControllerInitSwizzling_isEnabled_shouldAddFeature() throws {
         // -- Arrange --

@@ -1,4 +1,3 @@
-#if !SDK_V10
 // swiftlint:disable missing_docs
 
 @objc @_spi(Private) public enum SentryANRType: Int {
@@ -9,4 +8,3 @@
     case unknown
 }
 // swiftlint:enable missing_docs
-#endif // !SDK_V10

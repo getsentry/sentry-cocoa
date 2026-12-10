@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -94,9 +94,7 @@ class SentryHubTests: XCTestCase {
         fixture = try Fixture()
         fixture.fileManager.deleteCurrentSession()
         fixture.fileManager.deleteCrashedSession()
-        #if !SDK_V10
         fixture.fileManager.deleteAbnormalSession()
-        #endif // !SDK_V10
         fixture.fileManager.deleteAppState()
         fixture.fileManager.deleteTimestampLastInForeground()
         fixture.fileManager.deleteAllEnvelopes()
@@ -106,9 +104,7 @@ class SentryHubTests: XCTestCase {
         super.tearDown()
         fixture.fileManager.deleteCurrentSession()
         fixture.fileManager.deleteCrashedSession()
-        #if !SDK_V10
         fixture.fileManager.deleteAbnormalSession()
-        #endif // !SDK_V10
         fixture.fileManager.deleteAppState()
         fixture.fileManager.deleteTimestampLastInForeground()
         fixture.fileManager.deleteAllEnvelopes()
@@ -1372,7 +1368,7 @@ class SentryHubTests: XCTestCase {
         assertNoEventsSent()
     }
     
-#if (os(iOS) || os(tvOS)) && !SDK_V10
+#if (os(iOS) || os(tvOS))
     func testCaptureFatalAppHangEvent_AbnormalSessionExists() {
         // Arrange
         sut = fixture.getSut(fixture.options, fixture.scope)
@@ -1468,7 +1464,7 @@ class SentryHubTests: XCTestCase {
         // Assert
         assertNoEventsSent()
     }
-#endif // (os(iOS) || os(tvOS)) && !SDK_V10
+#endif
 
     func testCaptureEnvelope_WithEventWithError() throws {
         sut.startSession()
@@ -2054,14 +2050,12 @@ class SentryHubTests: XCTestCase {
         XCTAssertIdentical(integration, installedIntegration)
     }
     
-#if !SDK_V10
     func testGetInstalledIntegration_ReturnsNilIfNotFound() {
         let integration = EmptyIntegration()
         sut.addInstalledIntegration(integration, name: "EmptyIntegration")
         
         XCTAssertNil(sut.getInstalledIntegration(SentryHangTrackerIntegrationObjC.self))
     }
-#endif
     
     func testEventContainsOnlyHandledErrors() {
         let sut = fixture.getSut()
@@ -2148,13 +2142,11 @@ class SentryHubTests: XCTestCase {
         sut.startSession()
     }
     
-    #if !SDK_V10
     private func givenAbnormalSession() {
         fixture.fileManager.storeAbnormalSession(fixture.abnormalSession)
         sut.closeCachedSession(withTimestamp: fixture.currentDateProvider.date())
         sut.startSession()
     }
-    #endif // !SDK_V10
     
     private func givenAutoSessionTrackingDisabled() {
         let options = fixture.options

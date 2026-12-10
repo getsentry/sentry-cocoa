@@ -70,7 +70,7 @@ The crash handler, the watchdog termination integration and MetricKit each learn
 
 ```mermaid
 flowchart LR
-    Crash["Crash handler: SentryCrash before V10, KSCrash from V10 on"]
+    Crash["Crash handler: SentryCrash"]
     CrashSource["SentryCrashHandlerEventSource"]
     Watchdog["Watchdog termination integration"]
     MetricKit["MetricKit"]

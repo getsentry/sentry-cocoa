@@ -1,7 +1,5 @@
 #import <Foundation/Foundation.h>
 
-#if !SDK_V10
-
 NS_ASSUME_NONNULL_BEGIN
 
 @interface SentryCrashScopeHelper : NSObject
@@ -13,5 +11,3 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 NS_ASSUME_NONNULL_END
-
-#endif

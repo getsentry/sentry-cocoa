@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -8,13 +8,12 @@ import _SentryPrivate
 import Foundation
 import XCTest
 
-#if !SDK_V10
 /// End-to-end tests for the SentryMetricsApi. These tests use the public API
 /// (`SentrySDK.metrics.count/distribution/gauge`) and assert that the correct
 /// `SentryMetric` structs arrive in the telemetry processor's metrics buffer.
 ///
 /// Covers the deprecated key-based metrics API (`count(key:value:attributes:)` and friends), which
-/// stays available until v10. ``SentryMetricsApiE2ETests`` covers the options-based API.
+/// stays available in V9. ``SentryMetricsApiE2ETests`` covers the options-based API.
 @available(*, deprecated, message: "Testing the deprecated key-based metrics API")
 class SentryMetricsApiDeprecatedE2ETests: XCTestCase {
     override func tearDown() {
@@ -280,9 +279,7 @@ class SentryMetricsApiDeprecatedE2ETests: XCTestCase {
         let options = Options()
         options.dsn = TestConstants.dsnForTestCase(type: Self.self)
         options.removeAllIntegrations()
-        #if !SDK_V10
         options.enableMetrics = isMetricsEnabled
-        #endif // !SDK_V10
 
         let client = try XCTUnwrap(E2EMetricsTestClient(options: options))
         let hub = SentryHubInternal(
@@ -343,4 +340,3 @@ private final class E2ENoOpLogTelemetryBuffer: TelemetryBuffer {
     func add(_ item: SentryLog) {}
     @discardableResult func capture() -> TimeInterval { 0.0 }
 }
-#endif // !SDK_V10

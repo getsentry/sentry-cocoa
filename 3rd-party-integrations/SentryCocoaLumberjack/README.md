@@ -94,4 +94,4 @@ The logger automatically includes the following attributes with every log entry:
 
 ## License
 
-This integration follows the same license as the Sentry Cocoa SDK. See the [LICENSE](https://github.com/getsentry/sentry-cocoa/blob/main/LICENSE.md) file for details.
+This integration follows the same license as the Sentry Cocoa SDK. See the [LICENSE](https://github.com/getsentry/sentry-cocoa/blob/v9.x/LICENSE.md) file for details.

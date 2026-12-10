@@ -139,7 +139,6 @@ final class SentryObjCMetricsApiTests: XCTestCase {
         XCTAssertNil(inv["timestamp"])
     }
 
-    #if !SDK_V10
     // MARK: - Deprecated count
 
     @available(*, deprecated, message: "Testing the deprecated key-based API")
@@ -260,5 +259,4 @@ final class SentryObjCMetricsApiTests: XCTestCase {
         XCTAssertEqual(mock.gaugeInvocations.first?["value"] as? Double, 256.0)
         XCTAssertNil(mock.gaugeInvocations.first?["unit"])
     }
-    #endif // !SDK_V10
 }

@@ -1,7 +1,7 @@
 #if os(iOS) || os(tvOS)
 
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -85,9 +85,7 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
 
         @available(*, deprecated, message: "Testing deprecated watchdog terminations V2 option")
         func getSutUsingNewHangTracker() -> SentryWatchdogTerminationTrackingIntegration<SentryDependencyContainer>? {
-#if !SDK_V10
             options.experimental.enableWatchdogTerminationsV2 = true
-#endif
             return getSut()
         }
     }
@@ -351,7 +349,6 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         XCTAssertEqual(fixture.watchdogTerminationAttributesProcessor.setFingerprintInvocations.count, 1)
     }
 
-    #if !SDK_V10
     func testANRDetected_UpdatesAppStateToTrue() throws {
         // -- Arrange --
         fixture.sysctl.internalIsBeingTraced = false
@@ -417,9 +414,7 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         let timeoutInterval: TimeInterval = 2.0
         let options = fixture.options
         options.appHangTimeoutInterval = timeoutInterval
-        #if !SDK_V10
         options.experimental.enableWatchdogTerminationsV2 = true
-        #endif
 
         // -- Act --
         let integration = SentryWatchdogTerminationTrackingIntegration(with: options, dependencies: dependencies)
@@ -443,9 +438,7 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         let timeoutInterval: TimeInterval = 2.0
         let options = fixture.options
         options.appHangTimeoutInterval = timeoutInterval
-#if !SDK_V10
         options.experimental.enableWatchdogTerminationsV2 = true
-#endif
 
         // -- Act --
         let integration = SentryWatchdogTerminationTrackingIntegration(with: options, dependencies: dependencies)
@@ -468,9 +461,7 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         let timeoutInterval: TimeInterval = 2.0
         let options = fixture.options
         options.appHangTimeoutInterval = timeoutInterval
-#if !SDK_V10
         options.experimental.enableWatchdogTerminationsV2 = true
-#endif
 
         // -- Act --
         let integration = SentryWatchdogTerminationTrackingIntegration(with: options, dependencies: dependencies)
@@ -494,9 +485,7 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         let options = fixture.options
         // 0 is invalid; the SDK resets it to the default of 2 seconds.
         options.appHangTimeoutInterval = 0
-#if !SDK_V10
         options.experimental.enableWatchdogTerminationsV2 = true
-#endif
 
         // -- Act --
         let integration = SentryWatchdogTerminationTrackingIntegration(with: options, dependencies: dependencies)
@@ -509,8 +498,6 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         XCTAssertFalse(appState.isANROngoing)
         XCTAssertNotNil(integration)
     }
-
-    #endif // !SDK_V10
 
     func testUninstall_shouldFlushAndCloseBreadcrumbProcessor() throws {
         // -- Arrange --
@@ -528,11 +515,7 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
     }
 }
 
-#if !SDK_V10
 typealias MockDependenciesProtocol = ANRTrackerBuilder & ProcessInfoProvider & AppHangTrackerProvider & AppStateManagerProvider & WatchdogTerminationTrackerBuilder & ExtensionDetectorProvider & DateProviderProvider & ApplicationProvider & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
-#else
-typealias MockDependenciesProtocol = ProcessInfoProvider & AppStateManagerProvider & WatchdogTerminationTrackerBuilder & ExtensionDetectorProvider & DateProviderProvider & ApplicationProvider & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
-#endif
 private class MockDependencies: MockDependenciesProtocol {
 
     private let injectedBreadcrumbProcessor: SentryWatchdogTerminationBreadcrumbProcessor?
@@ -541,17 +524,14 @@ private class MockDependencies: MockDependenciesProtocol {
         injectedBreadcrumbProcessor = breadcrumbProcessor
     }
 
-    #if !SDK_V10
     func getANRTracker(_ interval: TimeInterval) -> SentryANRTracker {
         SentryDependencyContainer.sharedInstance().getANRTracker(interval)
     }
-    #endif
 
     var dateProvider: SentryCurrentDateProvider { TestCurrentDateProvider() }
 
     func application() -> SentryApplication? { nil }
 
-    #if !SDK_V10
     struct TestRunLoopObserver: SentryRunLoopObserver { }
 
     private func createObserver(_ allocator: CFAllocator?, _ activities: CFOptionFlags, _ repeats: Bool, _ order: CFIndex, _ block: ((TestRunLoopObserver?, CFRunLoopActivity) -> Void)?) -> TestRunLoopObserver {
@@ -572,7 +552,6 @@ private class MockDependencies: MockDependenciesProtocol {
         )
         return SentryDefaultAppHangTracker(runLoopDelayTracker: runLoopDelayTracker)
     }()
-    #endif
 
     var processInfoWrapper: any SentryProcessInfoSource {
         SentryDependencyContainer.sharedInstance().processInfoWrapper
@@ -606,7 +585,6 @@ private class MockDependencies: MockDependenciesProtocol {
     }
 }
 
-#if !SDK_V10
 /// A mock run loop delay tracker that allows manual triggering of delay events
 private class MockRunLoopDelayTracker: SentryRunLoopDelayTracker {
     private var observers: [SentryRunLoopDelayTrackerObserverToken: SentryRunLoopDelayTrackerHandler] = [:]
@@ -633,11 +611,9 @@ private class MockRunLoopDelayTracker: SentryRunLoopDelayTracker {
 typealias ControllableDelayTrackerMockDependenciesProtocol = ANRTrackerBuilder & ProcessInfoProvider & AppHangTrackerProvider & AppStateManagerProvider & WatchdogTerminationTrackerBuilder & ExtensionDetectorProvider & WatchdogTerminationAttributesProcessorProvider & WatchdogTerminationBreadcrumbProcessorProvider
 private class MockDependenciesWithControllableDelayTracker: ControllableDelayTrackerMockDependenciesProtocol {
 
-#if !SDK_V10
     func getANRTracker(_ interval: TimeInterval) -> SentryANRTracker {
         SentryDependencyContainer.sharedInstance().getANRTracker(interval)
     }
-#endif
 
     let appHangTracker: SentryAppHangTracker
 
@@ -670,5 +646,4 @@ private class MockDependenciesWithControllableDelayTracker: ControllableDelayTra
     }
 }
 
-#endif // !SDK_V10
 #endif // os(iOS) || os(tvOS)

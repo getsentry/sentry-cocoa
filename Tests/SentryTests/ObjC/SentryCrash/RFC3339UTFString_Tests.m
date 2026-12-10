@@ -23,9 +23,8 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
 @import SentryTestUtilsObjC;
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
 @interface RFC3339DateTool_Tests : XCTestCase
 @end
@@ -71,5 +70,3 @@ stringFromDate(NSDate *date)
 }
 
 @end
-
-#endif // !SDK_V10

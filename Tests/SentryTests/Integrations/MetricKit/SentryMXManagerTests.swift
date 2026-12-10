@@ -1,4 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -9,59 +9,6 @@ import XCTest
 #if os(iOS) || os(macOS) || os(visionOS)
 
 import MetricKit
-
-final class SentryMXManagerTests: XCTestCase {
-    
-    override func tearDown() {
-        super.tearDown()
-        // swiftlint:disable:next avoid_clear_test_state - just disabled to allow adding the SwiftLint rule. Please double check if you can remove this when touching this.
-        clearTestState()
-    }
-    
-    private func givenSut(disableCrashDiagnostics: Bool = true) -> SentryMXManager {
-        let sut = SentryMXManager(
-            diagnosticCapturer: SentryMXDiagnosticCapturer(
-                inAppLogic: SentryInAppLogic(inAppIncludes: []),
-                attachDiagnosticAsAttachment: false,
-                enabledDiagnostics: SentryMXManager.Diagnostic.all
-                    .subtracting(disableCrashDiagnostics ? [.crash] : []),
-                // Every payload counts as recorded by this process.
-                processStartDate: .distantPast,
-                eventSourceSink: TestEventSources.hubSink()
-            )
-        )
-
-        return sut
-    }
-    
-    private func givenPayloads(withCallStackJSON: Bool = true) throws -> TestMXDiagnosticPayload {
-        let payload = TestMXDiagnosticPayload()
-        
-        let callStackTree = TestMXCallStackTree()
-        if withCallStackJSON {
-            callStackTree.overrides.jsonRepresentation = try contentsOfResource("MetricKitCallstacks/per-thread")
-        }
-        
-        let crashDiagnostic = TestMXCrashDiagnostic()
-        crashDiagnostic.overrides.callStackTree = callStackTree
-        
-        let cpuDiagnostic = TestMXCPUExceptionDiagnostic()
-        cpuDiagnostic.overrides.callStackTree = callStackTree
-        
-        let diskWriteDiagnostic = TestMXDiskWriteExceptionDiagnostic()
-        diskWriteDiagnostic.overrides.callStackTree = callStackTree
-        
-        let hangDiagnostic = TestMXHangDiagnostic()
-        hangDiagnostic.overrides.callStackTree = callStackTree
-        
-        payload.overrides.crashDiagnostics = [crashDiagnostic]
-        payload.overrides.cpuDiagnostic = [cpuDiagnostic]
-        payload.overrides.diskWriteDiagnostic = [diskWriteDiagnostic]
-        payload.overrides.hangDiagnostic = [hangDiagnostic]
-        
-        return payload
-    }
-}
 
 class TestMXDiagnosticPayload: MXDiagnosticPayload {
     struct Override {

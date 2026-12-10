@@ -1,6 +1,5 @@
-#if !SDK_V10
 @import SentryTestUtilsObjC;
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
 @interface SentryCrashReportFixer_Tests : XCTestCase
 
@@ -131,5 +130,3 @@
 }
 
 @end
-
-#endif // !SDK_V10

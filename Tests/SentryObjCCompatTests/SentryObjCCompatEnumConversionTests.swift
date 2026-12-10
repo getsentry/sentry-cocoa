@@ -1,6 +1,6 @@
 import Foundation
 
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -379,103 +379,6 @@ final class SentryObjCCompatEnumConversionTests: XCTestCase {
             // -- Assert --
             XCTAssertEqual(result, expected, "Expected \(expected) for ObjC case \(objcCase)")
         }
-    }
-
-    // MARK: - SentryObjCDataCollectionKeyValueCollectionMode
-
-    func testKeyValueCollectionModeInit_whenEachBehavior_shouldMapCorrectly() throws {
-        #if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-        #else
-        // -- Arrange --
-        let cases: [(SentryDataCollection.KeyValueCollectionBehavior, SentryObjCDataCollectionKeyValueCollectionMode)] = [
-            (.off, .off),
-            (.denyList(), .denyList),
-            (.denyList(terms: ["test"]), .denyList),
-            (.allowList(terms: ["key"]), .allowList)
-        ]
-
-        for (underlying, expected) in cases {
-            // -- Act --
-            let wrapper = SentryObjCDataCollectionKeyValueCollectionBehavior(underlying)
-
-            // -- Assert --
-            XCTAssertEqual(wrapper.mode, expected, "Expected \(expected) for underlying \(underlying)")
-        }
-        #endif
-    }
-
-    func testKeyValueCollectionBehaviorWrapped_whenEachMode_shouldRoundTrip() throws {
-        #if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-        #else
-        // -- Arrange --
-        let cases: [SentryDataCollection.KeyValueCollectionBehavior] = [
-            .off,
-            .denyList(),
-            .denyList(terms: ["secret"]),
-            .allowList(terms: ["content-type"])
-        ]
-
-        for original in cases {
-            // -- Act --
-            let wrapper = SentryObjCDataCollectionKeyValueCollectionBehavior(original)
-            let result = wrapper.wrapped
-
-            // -- Assert --
-            XCTAssertEqual(result, original, "Expected roundtrip for \(original)")
-        }
-        #endif
-    }
-
-    // MARK: - SentryObjCDataCollectionHttpBodyType
-
-    func testHttpBodyTypeConversion_whenAll_shouldRoundTrip() throws {
-        #if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-        #else
-        // -- Arrange --
-        let underlying: SentryDataCollection.HttpBodyType = .all
-
-        // -- Act --
-        let objcValue = SentryObjCDataCollectionHttpBodyType(underlying)
-        let result = objcValue.underlying
-
-        // -- Assert --
-        XCTAssertEqual(result, underlying)
-        #endif
-    }
-
-    func testHttpBodyTypeConversion_whenSubset_shouldRoundTrip() throws {
-        #if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-        #else
-        // -- Arrange --
-        let underlying: SentryDataCollection.HttpBodyType = [.outgoingRequest, .incomingResponse]
-
-        // -- Act --
-        let objcValue = SentryObjCDataCollectionHttpBodyType(underlying)
-        let result = objcValue.underlying
-
-        // -- Assert --
-        XCTAssertEqual(result, underlying)
-        #endif
-    }
-
-    func testHttpBodyTypeConversion_whenEmpty_shouldRoundTrip() throws {
-        #if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-        #else
-        // -- Arrange --
-        let underlying: SentryDataCollection.HttpBodyType = []
-
-        // -- Act --
-        let objcValue = SentryObjCDataCollectionHttpBodyType(underlying)
-        let result = objcValue.underlying
-
-        // -- Assert --
-        XCTAssertEqual(result, underlying)
-        #endif
     }
 
     // MARK: - SentryObjCRedactRegionType

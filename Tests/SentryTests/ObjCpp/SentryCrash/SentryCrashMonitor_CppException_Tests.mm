@@ -1,15 +1,14 @@
-#if !SDK_V10
-#    import "SentryCrashMonitor_CPPException.h"
-#    include "SentryTestUtilsObjCpp-SDKHeaders.h"
-#    import <XCTest/XCTest.h>
+#import "SentryCrashMonitor_CPPException.h"
+#include "SentryTestUtilsObjCpp-SDKHeaders.h"
+#import <XCTest/XCTest.h>
 
-#    include <atomic>
-#    include <mach/mach.h>
-#    include <mach/mach_time.h>
-#    include <pthread.h>
-#    include <stdexcept>
-#    include <thread>
-#    include <unistd.h>
+#include <atomic>
+#include <mach/mach.h>
+#include <mach/mach_time.h>
+#include <pthread.h>
+#include <stdexcept>
+#include <thread>
+#include <unistd.h>
 
 static uint64_t
 spinTimeoutTicks()
@@ -576,5 +575,3 @@ mockHandleExceptionHandler(struct SentryCrash_MonitorContext *context)
     XCTAssertEqualObjects(capturedExceptionContextCrashReason, truncatedErrorMessage);
 }
 @end
-
-#endif // !SDK_V10
