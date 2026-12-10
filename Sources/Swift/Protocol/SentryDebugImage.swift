@@ -6,18 +6,17 @@ import Foundation
 /// the SDK now sends `debugID` instead of `uuid`, and `codeFile` instead of `name`. For more
 /// information check https://develop.sentry.dev/sdk/event-payloads/debugmeta/#mach-o-images.
 ///
-/// This class is actually a debug image and should be renamed to `SentryDebugImage`.
-/// https://develop.sentry.dev/sdk/event-payloads/debugmeta/#debug-images
-@objc(SentryDebugMeta)
+/// See https://develop.sentry.dev/sdk/event-payloads/debugmeta/#debug-images.
+@objc(SentryDebugImage)
 @objcMembers
-public class DebugMeta: NSObject {
+public class DebugImage: NSObject {
 
     /// Identifier of the dynamic library or executable.
     ///
     /// It is the value of the `LC_UUID` load command in the Mach header, formatted as UUID.
     public var debugID: String?
 
-    /// Type of debug meta. Prefer `"macho"`. The previous value was `"apple"`.
+    /// Type of the debug image. Prefer `"macho"`. The previous value was `"apple"`.
     public var type: String?
 
     /// The size of the image in virtual memory.
@@ -51,7 +50,7 @@ public class DebugMeta: NSObject {
     /// Path to the binary image on disk.
     public var codeFile: String?
 
-    /// Creates an empty debug meta value.
+    /// Creates an empty debug image.
     ///
     /// This stays non-required. A `required` initializer would leave `NSObject`'s `+new` callable.
     @objc public override init() {
@@ -87,3 +86,7 @@ private extension Dictionary where Key == String, Value == Any {
         }
     }
 }
+
+/// Deprecated name of ``DebugImage``.
+@available(*, deprecated, renamed: "DebugImage")
+public typealias DebugMeta = DebugImage

@@ -11,8 +11,8 @@ public struct SentryInternalSerializerApi {
     }
 
     /// Returns a debug image's Sentry wire-format dictionary.
-    public func serialize(debugMeta: DebugMeta) -> [String: Any] {
-        debugMeta.serialize()
+    public func serialize(debugImage: DebugImage) -> [String: Any] {
+        debugImage.serialize()
     }
 
     /// Returns an event's Sentry wire-format dictionary.

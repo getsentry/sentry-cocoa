@@ -76,6 +76,7 @@
 - Remove the `SentryRequest.h` public header. `SentryRequest` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it or override its members (#9982)
 - Remove the `SentryMeasurementUnit.h` public header. `MeasurementUnit` and its subclasses are implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass them (#9909)
 - Track slow and frozen frames, frames delay, and time to display with the main run loop and a `UIUpdateLink` by default on iOS 18, tvOS 18 and visionOS 2 and later, so the SDK no longer wakes up an idle app for every frame. Remove the experimental option `options.experimental.enableUIUpdateLinkFramesTracking`, which is no longer needed. Older OS versions and Mac Catalyst keep using a `CADisplayLink` (#10003)
+- Rename `DebugMeta` to `DebugImage` (Objective-C: `SentryDebugMeta` to `SentryDebugImage`, SentryObjC: `SentryObjCDebugMeta` to `SentryObjCDebugImage`), and rename the hybrid SDK serializer methods `serialize(debugMeta:)` and `serializeDebugMeta:` to `serialize(debugImage:)` and `serializeDebugImage:`. Swift code can keep using `DebugMeta`, which is now a deprecated type alias (#10071)
 
 ### Improvements
 

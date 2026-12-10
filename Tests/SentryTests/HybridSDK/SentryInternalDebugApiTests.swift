@@ -8,7 +8,7 @@ class SentryInternalDebugApiTests: XCTestCase {
 
     func testImages_whenProviderHasImages_shouldReturnThem() {
         // -- Arrange --
-        let image = DebugMeta()
+        let image = DebugImage()
         image.imageAddress = "0x0000000105705000"
         image.imageVmAddress = "0x0000000105705000"
         image.codeFile = "codeFile"

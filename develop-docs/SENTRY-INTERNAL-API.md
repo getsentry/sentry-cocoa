@@ -41,7 +41,7 @@ Platform-specific APIs must keep their Swift compilation guards, Objective-C ava
 
 ## Serialization
 
-Hybrid SDKs use `SentrySDK.internal.serializer` to obtain wire-format dictionaries for events, scopes, and debug images. Objective-C consumers use `SentryObjCSDK.internal.serializer` with `serializeEvent:`, `serializeScope:`, and `serializeDebugMeta:`.
+Hybrid SDKs use `SentrySDK.internal.serializer` to obtain wire-format dictionaries for events, scopes, and debug images. Objective-C consumers use `SentryObjCSDK.internal.serializer` with `serializeEvent:`, `serializeScope:`, and `serializeDebugImage:`.
 
 Scope serialization accepts an explicit scope instance and preserves the singular `context` key. Use `SentrySDK.internal.scope.serializedContexts()` when only the current scope's event contexts, including trace context, are needed.
 

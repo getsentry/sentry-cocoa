@@ -109,7 +109,7 @@ open class Event: NSObject {
     open var stacktrace: SentryStacktrace?
 
     /// Images loaded during runtime.
-    open var debugMeta: [DebugMeta]?
+    open var debugMeta: [DebugImage]?
 
     /// Breadcrumbs available when the event occurred.
     open var breadcrumbs: [Breadcrumb]?

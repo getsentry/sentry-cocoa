@@ -50,7 +50,7 @@ extension SentryMXCallStackTree {
         }
     }
 
-    func toDebugMeta() -> [DebugMeta] {
+    func toDebugMeta() -> [DebugImage] {
         callStacks.flatMap { frame in
             frame.toDebugMeta()
         }.unique { $0.debugID }

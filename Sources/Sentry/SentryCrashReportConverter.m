@@ -394,9 +394,9 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
     return [self threadAtIndex:self.crashedThreadIndex];
 }
 
-- (SentryDebugMeta *)debugMetaFromBinaryImageDictionary:(NSDictionary *)sourceImage
+- (SentryDebugImage *)debugMetaFromBinaryImageDictionary:(NSDictionary *)sourceImage
 {
-    SentryDebugMeta *debugMeta = [[SentryDebugMeta alloc] init];
+    SentryDebugImage *debugMeta = [[SentryDebugImage alloc] init];
     debugMeta.debugID = sourceImage[@"uuid"];
     debugMeta.type = SentryDebugImageType;
     // We default to 0 on the server if not sent
@@ -420,8 +420,8 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
     }
 }
 
-- (NSArray<SentryDebugMeta *> *)debugMetaForThreads:(NSArray<SentryThread *> *)threads
-                                         exceptions:(NSArray<SentryException *> *)exceptions
+- (NSArray<SentryDebugImage *> *)debugMetaForThreads:(NSArray<SentryThread *> *)threads
+                                          exceptions:(NSArray<SentryException *> *)exceptions
 {
     NSMutableSet<NSString *> *imageNames = [[NSMutableSet alloc] init];
     for (SentryThread *thread in threads) {
@@ -432,7 +432,7 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         [self addImageAddressesFromStacktrace:exception.stacktrace toSet:imageNames];
     }
 
-    NSMutableArray<SentryDebugMeta *> *result = [[NSMutableArray alloc] init];
+    NSMutableArray<SentryDebugImage *> *result = [[NSMutableArray alloc] init];
 
     for (NSDictionary *sourceImage in self.binaryImages) {
         if ([imageNames containsObject:sentry_formatHexAddress(sourceImage[@"image_addr"])]) {
