@@ -78,6 +78,7 @@
 - Remove the `SentrySampleDecision.h` public header. `SentrySampleDecision` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#10040)
 - Remove the `SentryBaggage.h` public header. `Baggage` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Swift and Objective-C code outside the SDK can no longer subclass it or override its members (#10038)
 - Track slow and frozen frames, frames delay, and time to display with the main run loop and a `UIUpdateLink` by default on iOS 18, tvOS 18 and visionOS 2 and later, so the SDK no longer wakes up an idle app for every frame. Remove the experimental option `options.experimental.enableUIUpdateLinkFramesTracking`, which is no longer needed. Older OS versions and Mac Catalyst keep using a `CADisplayLink` (#10003)
+- Add the `Hint` parameter to `beforeSend` and `beforeBreadcrumb`, and remove the transitional `beforeSendWithHint` and `beforeBreadcrumbWithHint` options. Add a second closure parameter to existing callbacks, for example `options.beforeSend = { event, _ in event }`. `SentryObjC` changes the same way with `SentryObjCHint` (#10061)
 
 ### Improvements
 

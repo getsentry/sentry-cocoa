@@ -2660,10 +2660,9 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(httpResponse.statusCode, 500)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeBreadcrumbWithHint API")
     func testNetworkBreadcrumb_hintContainsRequestAndResponse() throws {
         var receivedHint: Hint?
-        fixture.options.beforeBreadcrumbWithHint = { breadcrumb, hint in
+        fixture.options.beforeBreadcrumb = { breadcrumb, hint in
             receivedHint = hint
             return breadcrumb
         }
