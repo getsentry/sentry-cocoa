@@ -53,11 +53,6 @@ var targets: [Target] = buildXCFramework ? [] : [
 
 products.append(.library(name: "Sentry", targets: ["SentryObjCInternal"]))
 
-products += [
-    .library(name: "SentryNativeUtils", type: .static, targets: ["SentryNativeUtils"]),
-    .library(name: "SentryProfiling", type: .static, targets: ["SentryProfiling"])
-]
-
 let sentrySwiftTarget: Target = .target(
     name: "Sentry",
     dependencies: ["_SentryPrivate", "SentryHeaders", "SentryNativeUtils", "SentryProfiling"] + kscrashSwiftDependencies,

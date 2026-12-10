@@ -629,16 +629,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentrySampleDecision",
-        "printedName": "Sentry.SentrySampleDecision"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentrySerializable",
         "printedName": "Sentry.SentrySerializable"
       },
@@ -64058,7 +64048,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -64074,14 +64064,13 @@
               }
             ],
             "declKind": "Constructor",
-            "implicit": true,
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$sSo20SentrySampleDecisionV8rawValueABSgSu_tcfc",
+            "mangledName": "$s6Sentry0A14SampleDecisionO8rawValueACSgSu_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "printedName": "init(rawValue:)",
-            "usr": "s:So20SentrySampleDecisionV8rawValueABSgSu_tcfc"
+            "usr": "s:6Sentry0A14SampleDecisionO8rawValueACSgSu_tcfc"
           },
           {
             "children": [
@@ -64093,13 +64082,12 @@
               }
             ],
             "declKind": "TypeAlias",
-            "implicit": true,
             "kind": "TypeAlias",
-            "mangledName": "$sSo20SentrySampleDecisionV8RawValuea",
+            "mangledName": "$s6Sentry0A14SampleDecisionO8RawValuea",
             "moduleName": "Sentry",
             "name": "RawValue",
             "printedName": "RawValue",
-            "usr": "s:So20SentrySampleDecisionV8RawValuea"
+            "usr": "s:6Sentry0A14SampleDecisionO8RawValuea"
           },
           {
             "children": [
@@ -64111,7 +64099,7 @@
                         "kind": "TypeNominal",
                         "name": "SentrySampleDecision",
                         "printedName": "Sentry.SentrySampleDecision",
-                        "usr": "c:@E@SentrySampleDecision"
+                        "usr": "c:@M@Sentry@E@SentrySampleDecision"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -64122,7 +64110,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -64135,10 +64123,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A14SampleDecisionO2noyA2CmF",
             "moduleName": "Sentry",
             "name": "no",
+            "objc_name": "kSentrySampleDecisionNo",
             "printedName": "no",
-            "usr": "c:@E@SentrySampleDecision@kSentrySampleDecisionNo"
+            "usr": "c:@M@Sentry@E@SentrySampleDecision@kSentrySampleDecisionNo"
           },
           {
             "accessors": [
@@ -64153,13 +64143,12 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$sSo20SentrySampleDecisionV8rawValueSuvg",
+                "mangledName": "$s6Sentry0A14SampleDecisionO8rawValueSuvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:So20SentrySampleDecisionV8rawValueSuvg"
+                "usr": "s:6Sentry0A14SampleDecisionO8rawValueSuvg"
               }
             ],
             "children": [
@@ -64171,13 +64160,12 @@
               }
             ],
             "declKind": "Var",
-            "implicit": true,
             "kind": "Var",
-            "mangledName": "$sSo20SentrySampleDecisionV8rawValueSuvp",
+            "mangledName": "$s6Sentry0A14SampleDecisionO8rawValueSuvp",
             "moduleName": "Sentry",
             "name": "rawValue",
             "printedName": "rawValue",
-            "usr": "s:So20SentrySampleDecisionV8rawValueSuvp"
+            "usr": "s:6Sentry0A14SampleDecisionO8rawValueSuvp"
           },
           {
             "children": [
@@ -64189,7 +64177,7 @@
                         "kind": "TypeNominal",
                         "name": "SentrySampleDecision",
                         "printedName": "Sentry.SentrySampleDecision",
-                        "usr": "c:@E@SentrySampleDecision"
+                        "usr": "c:@M@Sentry@E@SentrySampleDecision"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -64200,7 +64188,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -64213,10 +64201,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A14SampleDecisionO9undecidedyA2CmF",
             "moduleName": "Sentry",
             "name": "undecided",
+            "objc_name": "kSentrySampleDecisionUndecided",
             "printedName": "undecided",
-            "usr": "c:@E@SentrySampleDecision@kSentrySampleDecisionUndecided"
+            "usr": "c:@M@Sentry@E@SentrySampleDecision@kSentrySampleDecisionUndecided"
           },
           {
             "children": [
@@ -64228,7 +64218,7 @@
                         "kind": "TypeNominal",
                         "name": "SentrySampleDecision",
                         "printedName": "Sentry.SentrySampleDecision",
-                        "usr": "c:@E@SentrySampleDecision"
+                        "usr": "c:@M@Sentry@E@SentrySampleDecision"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -64239,7 +64229,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -64252,10 +64242,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A14SampleDecisionO3yesyA2CmF",
             "moduleName": "Sentry",
             "name": "yes",
+            "objc_name": "kSentrySampleDecisionYes",
             "printedName": "yes",
-            "usr": "c:@E@SentrySampleDecision@kSentrySampleDecisionYes"
+            "usr": "c:@M@Sentry@E@SentrySampleDecision@kSentrySampleDecisionYes"
           }
         ],
         "conformances": [
@@ -64325,20 +64317,17 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC",
-          "Sendable",
-          "SynthesizedProtocol",
-          "SynthesizedProtocol"
+          "ObjC"
         ],
         "declKind": "Enum",
         "enumRawTypeName": "UInt",
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A14SampleDecisionO",
         "moduleName": "Sentry",
         "name": "SentrySampleDecision",
         "objc_name": "SentrySampleDecision",
         "printedName": "SentrySampleDecision",
-        "usr": "c:@E@SentrySampleDecision"
+        "usr": "c:@M@Sentry@E@SentrySampleDecision"
       },
       {
         "children": [
@@ -64376,7 +64365,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -64391,7 +64380,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry0A15SamplerDecisionC8decision13forSampleRate04withF4RandACSo0afC0V_So8NSNumberCSgAKtcfc",
+            "mangledName": "$s6Sentry0A15SamplerDecisionC8decision13forSampleRate04withF4RandAcA0afC0O_So8NSNumberCSgAKtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithDecision:forSampleRate:withSampleRand:",
@@ -64407,7 +64396,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "declAttributes": [
@@ -64417,7 +64406,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A15SamplerDecisionC8decisionSo0a6SampleC0Vvg",
+                "mangledName": "$s6Sentry0A15SamplerDecisionC8decisionAA0a6SampleC0Ovg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -64429,7 +64418,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               }
             ],
             "declAttributes": [
@@ -64441,7 +64430,7 @@
             "hasStorage": true,
             "isLet": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A15SamplerDecisionC8decisionSo0a6SampleC0Vvp",
+            "mangledName": "$s6Sentry0A15SamplerDecisionC8decisionAA0a6SampleC0Ovp",
             "moduleName": "Sentry",
             "name": "decision",
             "printedName": "decision",
@@ -77509,7 +77498,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "declAttributes": [
@@ -77518,7 +77507,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP7sampledSo0A14SampleDecisionVvg",
+                "mangledName": "$s6Sentry4SpanP7sampledAA0A14SampleDecisionOvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -77533,7 +77522,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   },
                   {
                     "kind": "TypeNominal",
@@ -77547,7 +77536,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP7sampledSo0A14SampleDecisionVvs",
+                "mangledName": "$s6Sentry4SpanP7sampledAA0A14SampleDecisionOvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -77561,7 +77550,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               }
             ],
             "declAttributes": [
@@ -77569,7 +77558,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry4SpanP7sampledSo0A14SampleDecisionVvp",
+            "mangledName": "$s6Sentry4SpanP7sampledAA0A14SampleDecisionOvp",
             "moduleName": "Sentry",
             "name": "sampled",
             "printedName": "sampled",
@@ -78314,7 +78303,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -78335,7 +78324,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11SpanContextC9operation7sampledACSS_So0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry11SpanContextC9operation7sampledACSS_AA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithOperation:sampled:",
@@ -78368,7 +78357,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -78395,7 +78384,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_So0abF0CALSgSSSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_So0abF0CALSgSSAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:sampled:",
@@ -78442,7 +78431,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -78469,7 +78458,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_So0abF0CAMSgS2SSgSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_So0abF0CAMSgS2SSgAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:spanDescription:sampled:",
@@ -78667,7 +78656,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "declAttributes": [
@@ -78676,7 +78665,7 @@
                 "declKind": "Accessor",
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry11SpanContextC7sampledSo0A14SampleDecisionVvg",
+                "mangledName": "$s6Sentry11SpanContextC7sampledAA0A14SampleDecisionOvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -78688,7 +78677,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               }
             ],
             "declAttributes": [
@@ -78697,7 +78686,7 @@
             "declKind": "Var",
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry11SpanContextC7sampledSo0A14SampleDecisionVvp",
+            "mangledName": "$s6Sentry11SpanContextC7sampledAA0A14SampleDecisionOvp",
             "moduleName": "Sentry",
             "name": "sampled",
             "printedName": "sampled",
@@ -80624,7 +80613,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -80645,7 +80634,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11TraceHeaderC5trace6spanId7sampledACSo0aF0C_So0a4SpanF0CSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry11TraceHeaderC5trace6spanId7sampledACSo0aF0C_So0a4SpanF0CAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:sampled:",
@@ -80732,7 +80721,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "declAttributes": [
@@ -80740,7 +80729,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry11TraceHeaderC7sampledSo0A14SampleDecisionVvg",
+                "mangledName": "$s6Sentry11TraceHeaderC7sampledAA0A14SampleDecisionOvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -80752,7 +80741,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               }
             ],
             "declAttributes": [
@@ -80760,7 +80749,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry11TraceHeaderC7sampledSo0A14SampleDecisionVvp",
+            "mangledName": "$s6Sentry11TraceHeaderC7sampledAA0A14SampleDecisionOvp",
             "moduleName": "Sentry",
             "name": "sampled",
             "printedName": "sampled",
@@ -81318,7 +81307,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -81347,7 +81336,7 @@
             "init_kind": "Convenience",
             "isFromExtension": true,
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC4name9operation7sampled10sampleRate0G4RandACSS_SSSo0A14SampleDecisionVSo8NSNumberCSgAMtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC4name9operation7sampled10sampleRate0G4RandACSS_SSAA0A14SampleDecisionOSo8NSNumberCSgAMtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithName:operation:sampled:sampleRate:sampleRand:",
@@ -81408,7 +81397,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -81443,7 +81432,7 @@
             "init_kind": "Convenience",
             "isFromExtension": true,
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC4name9operation5trace6spanId010parentSpanH00I7Sampled0I10SampleRate0iL4RandACSS_SSSo0aH0CSo0ajH0CAOSgSo0aL8DecisionVSo8NSNumberCSgAUtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC4name9operation5trace6spanId010parentSpanH00I7Sampled0I10SampleRate0iL4RandACSS_SSSo0aH0CSo0ajH0CAOSgAA0aL8DecisionOSo8NSNumberCSgAUtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithName:operation:traceId:spanId:parentSpanId:parentSampled:parentSampleRate:parentSampleRand:",
@@ -81486,7 +81475,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -81508,7 +81497,7 @@
             "declKind": "Constructor",
             "init_kind": "Convenience",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC9operation7sampledACSS_So0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC9operation7sampledACSS_AA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithOperation:sampled:",
@@ -81542,7 +81531,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -81570,7 +81559,7 @@
             "declKind": "Constructor",
             "init_kind": "Convenience",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_So0a4SpanF0CALSgSSSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_So0a4SpanF0CALSgSSAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:sampled:",
@@ -81618,7 +81607,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               },
               {
                 "kind": "TypeNominal",
@@ -81646,7 +81635,7 @@
             "declKind": "Constructor",
             "init_kind": "Convenience",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_So0a4SpanF0CAMSgS2SSgSo0A14SampleDecisionVtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_So0a4SpanF0CAMSgS2SSgAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:spanDescription:sampled:",
@@ -82030,7 +82019,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   }
                 ],
                 "declAttributes": [
@@ -82039,7 +82028,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry18TransactionContextC13parentSampledSo0A14SampleDecisionVvg",
+                "mangledName": "$s6Sentry18TransactionContextC13parentSampledAA0A14SampleDecisionOvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -82052,7 +82041,7 @@
                     "kind": "TypeNominal",
                     "name": "SentrySampleDecision",
                     "printedName": "Sentry.SentrySampleDecision",
-                    "usr": "c:@E@SentrySampleDecision"
+                    "usr": "c:@M@Sentry@E@SentrySampleDecision"
                   },
                   {
                     "kind": "TypeNominal",
@@ -82066,7 +82055,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry18TransactionContextC13parentSampledSo0A14SampleDecisionVvs",
+                "mangledName": "$s6Sentry18TransactionContextC13parentSampledAA0A14SampleDecisionOvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -82078,7 +82067,7 @@
                 "kind": "TypeNominal",
                 "name": "SentrySampleDecision",
                 "printedName": "Sentry.SentrySampleDecision",
-                "usr": "c:@E@SentrySampleDecision"
+                "usr": "c:@M@Sentry@E@SentrySampleDecision"
               }
             ],
             "declAttributes": [
@@ -82088,7 +82077,7 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry18TransactionContextC13parentSampledSo0A14SampleDecisionVvp",
+            "mangledName": "$s6Sentry18TransactionContextC13parentSampledAA0A14SampleDecisionOvp",
             "moduleName": "Sentry",
             "name": "parentSampled",
             "printedName": "parentSampled",

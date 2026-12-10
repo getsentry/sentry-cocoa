@@ -45,13 +45,6 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         XCTAssertEqual(SentryHybridSdkDidBecomeActiveNotificationName, "SentryHybridSdkDidBecomeActive")
     }
 
-    func testSampleDecisionHeader_whenImported_shouldExposeConversion() {
-        // -- Act & Assert --
-        XCTAssertNil(valueForSentrySampleDecision(.undecided))
-        XCTAssertEqual(valueForSentrySampleDecision(.yes), NSNumber(value: true))
-        XCTAssertEqual(valueForSentrySampleDecision(.no), NSNumber(value: false))
-    }
-
     func testWeakMapHeader_whenImported_shouldExposeGenericMap() {
         // -- Arrange --
         let map = SentryWeakMap<NSObject, NSObject>()

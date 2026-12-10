@@ -34,7 +34,9 @@ struct SentryEventSourceReport {
         /// - Parameter terminationReason: Why the OS ended the process, as MetricKit words it, such
         ///   as `Namespace SPRINGBOARD, Code 0x8badf00d` for a watchdog termination, or `nil` when
         ///   the diagnostic doesn't say.
-        case crash(terminationReason: String?)
+        /// - Parameter hasWatchdogTerminationCategory: Whether MetricKit categorizes the crash as
+        ///   a watchdog termination, which only the reports of xOS 27 say.
+        case crash(terminationReason: String?, hasWatchdogTerminationCategory: Bool = false)
         /// The OS ended the run for its memory use, which the watchdog termination integration
         /// reports as its fatal event when it detected it.
         case memoryTermination
@@ -43,10 +45,11 @@ struct SentryEventSourceReport {
         /// `WatchdogTermination`: a termination by the watchdog itself or for memory use.
         var isWatchdogTermination: Bool {
             switch self {
-            case let .crash(terminationReason):
-                // The watchdog's exception code, which the termination reason spells in either
-                // case.
-                return terminationReason?.lowercased().contains("0x8badf00d") == true
+            case let .crash(terminationReason, hasWatchdogTerminationCategory):
+                // Diagnostics without a category only spell the watchdog's exception code in the
+                // termination reason, in either case.
+                return hasWatchdogTerminationCategory
+                    || terminationReason?.lowercased().contains("0x8badf00d") == true
             case .memoryTermination:
                 return true
             }
