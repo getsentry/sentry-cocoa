@@ -1,10 +1,18 @@
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
 
-@_spi(Private) @objc public final class SentryPropagationContext: NSObject {
+/// The trace the SDK continues when no span is bound to the scope.
+///
+/// Events, logs, and outgoing requests captured without an active span use this trace, so they
+/// stay connected to each other. Read it from ``Scope/propagationContext``.
+@objc public final class SentryPropagationContext: NSObject {
+    /// The id of the trace.
     @objc public let traceId: SentryId
-    let spanId: SpanId
-    @objc public var traceHeader: TraceHeader {
+
+    /// The id of the span that acts as the parent of data captured without an active span.
+    @objc public let spanId: SpanId
+
+    @_spi(Private) @objc public var traceHeader: TraceHeader {
         TraceHeader(trace: traceId, spanId: spanId, sampled: .no)
     }
 
