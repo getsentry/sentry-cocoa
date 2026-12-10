@@ -141,11 +141,11 @@ final class SentryAttributeTests: XCTestCase {
     }
     
     func testInitializer_BooleanValue() {
-        let trueAttribute = SentryLog.Attribute(boolean: true)
+        let trueAttribute = SentryAttribute(boolean: true)
         XCTAssertEqual(trueAttribute.type, "boolean")
         XCTAssertEqual(trueAttribute.value as? Bool, true)
         
-        let falseAttribute = SentryLog.Attribute(boolean: false)
+        let falseAttribute = SentryAttribute(boolean: false)
         XCTAssertEqual(falseAttribute.type, "boolean")
         XCTAssertEqual(falseAttribute.value as? Bool, false)
     }
@@ -381,7 +381,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for String through init(value: Any)
     func testInitializer_ProtocolBasedConversion_String() {
         let stringValue: String = "protocol string"
-        let attribute = SentryLog.Attribute(value: stringValue)
+        let attribute = SentryAttribute(value: stringValue)
         XCTAssertEqual(attribute.type, "string")
         XCTAssertEqual(attribute.value as? String, "protocol string")
     }
@@ -389,7 +389,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for Bool through init(value: Any)
     func testInitializer_ProtocolBasedConversion_Bool() {
         let boolValue: Bool = true
-        let attribute = SentryLog.Attribute(value: boolValue)
+        let attribute = SentryAttribute(value: boolValue)
         XCTAssertEqual(attribute.type, "boolean")
         XCTAssertEqual(attribute.value as? Bool, true)
     }
@@ -397,7 +397,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for Int through init(value: Any)
     func testInitializer_ProtocolBasedConversion_Int() {
         let intValue: Int = 42
-        let attribute = SentryLog.Attribute(value: intValue)
+        let attribute = SentryAttribute(value: intValue)
         XCTAssertEqual(attribute.type, "integer")
         XCTAssertEqual(attribute.value as? Int, 42)
     }
@@ -405,7 +405,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for Double through init(value: Any)
     func testInitializer_ProtocolBasedConversion_Double() {
         let doubleValue: Double = 3.14159
-        let attribute = SentryLog.Attribute(value: doubleValue)
+        let attribute = SentryAttribute(value: doubleValue)
         XCTAssertEqual(attribute.type, "double")
         XCTAssertEqual(attribute.value as? Double, 3.14159)
     }
@@ -413,7 +413,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for Float through init(value: Any)
     func testInitializer_ProtocolBasedConversion_Float() {
         let floatValue: Float = 2.71828
-        let attribute = SentryLog.Attribute(value: floatValue)
+        let attribute = SentryAttribute(value: floatValue)
         XCTAssertEqual(attribute.type, "double")
         let doubleValue = attribute.value as? Double
         XCTAssertNotNil(doubleValue)
@@ -423,7 +423,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for String arrays through init(value: Any)
     func testInitializer_ProtocolBasedConversion_StringArray() {
         let stringArray: [String] = ["a", "b", "c"]
-        let attribute = SentryLog.Attribute(value: stringArray)
+        let attribute = SentryAttribute(value: stringArray)
         XCTAssertEqual(attribute.type, "string[]")
         XCTAssertEqual(attribute.value as? [String], ["a", "b", "c"])
     }
@@ -431,7 +431,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for Bool arrays through init(value: Any)
     func testInitializer_ProtocolBasedConversion_BoolArray() {
         let boolArray: [Bool] = [true, false, true]
-        let attribute = SentryLog.Attribute(value: boolArray)
+        let attribute = SentryAttribute(value: boolArray)
         XCTAssertEqual(attribute.type, "boolean[]")
         XCTAssertEqual(attribute.value as? [Bool], [true, false, true])
     }
@@ -439,7 +439,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for Int arrays through init(value: Any)
     func testInitializer_ProtocolBasedConversion_IntArray() {
         let intArray: [Int] = [1, 2, 3]
-        let attribute = SentryLog.Attribute(value: intArray)
+        let attribute = SentryAttribute(value: intArray)
         XCTAssertEqual(attribute.type, "integer[]")
         XCTAssertEqual(attribute.value as? [Int], [1, 2, 3])
     }
@@ -447,7 +447,7 @@ final class SentryAttributeTests: XCTestCase {
     /// Verifies that protocol-based conversion works for Double arrays through init(value: Any)
     func testInitializer_ProtocolBasedConversion_DoubleArray() {
         let doubleArray: [Double] = [1.1, 2.2, 3.3]
-        let attribute = SentryLog.Attribute(value: doubleArray)
+        let attribute = SentryAttribute(value: doubleArray)
         XCTAssertEqual(attribute.type, "double[]")
         XCTAssertEqual(attribute.value as? [Double], [1.1, 2.2, 3.3])
     }
@@ -463,7 +463,7 @@ final class SentryAttributeTests: XCTestCase {
         let floatArray: [Float] = [1.1, 2.2, 3.3]
 
         // -- Act --
-        let attribute = SentryLog.Attribute(value: floatArray)
+        let attribute = SentryAttribute(value: floatArray)
 
         // -- Assert --
         XCTAssertEqual(attribute.type, "double[]")
@@ -480,7 +480,7 @@ final class SentryAttributeTests: XCTestCase {
             let value = "test"
         }
         let unsupported = UnsupportedType()
-        let attribute = SentryLog.Attribute(value: unsupported)
+        let attribute = SentryAttribute(value: unsupported)
         XCTAssertEqual(attribute.type, "string")
         let stringValue = attribute.value as? String
         XCTAssertNotNil(stringValue)
