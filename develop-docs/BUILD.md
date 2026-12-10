@@ -109,7 +109,6 @@ Both builds declare the Swift sampler callback alias. SwiftPM packaging reuses X
 ### SPM Limitations
 
 - This package builds the SDK from source. Pre-built binaries are published as GitHub release assets and distributed through SPM by [sentry-apple-binaries](https://github.com/getsentry/sentry-apple-binaries)
-- Source-built `Sentry` and `SentryObjC` include the SDK's `PrivacyInfo.xcprivacy` as a SwiftPM resource. `make test-macos-spm-privacy-manifest` checks that the manifest reaches a consuming app archive
 - Use the `NoUIFramework` trait for source builds without UIKit/AppKit linkage
 
 ## Crash Handling
