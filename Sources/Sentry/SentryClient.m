@@ -19,7 +19,6 @@
 #import "SentryLogC.h"
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
-#import "SentryMessage.h"
 #import "SentryMsgPackSerializer.h"
 #import "SentryNSError.h"
 #import "SentrySDK+Private.h"
@@ -555,8 +554,9 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
 @end
 
-// Event, Exception, Thread, and Request are Swift classes. The internal serializable conformance
-// stays in Objective-C so the public Swift interfaces do not expose the private protocol.
+// Event, Exception, Message, Thread, and Request are Swift classes. The internal
+// serializable conformance stays in Objective-C so the public Swift interfaces do not
+// expose the private protocol.
 @interface SentryEvent (SentryInternalSerializableConformance) <SentryInternalSerializable>
 @end
 
@@ -567,6 +567,20 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 @end
 
 @implementation SentryException (SentryInternalSerializableConformance)
+@end
+
+@interface SentryMessage (SentryInternalSerializableConformance) <SentryInternalSerializable>
+@end
+
+@implementation SentryMessage (SentryInternalSerializableConformance)
+
+// The public header never declared this override. Keeping it in Objective-C preserves
+// NSDictionary's description format without adding a Swift API member.
+- (NSString *)description
+{
+    return [NSString stringWithFormat:@"<%@: %p, %@>", [self class], self, [self serialize]];
+}
+
 @end
 
 @interface SentryThread (SentryInternalSerializableConformance) <SentryInternalSerializable>
