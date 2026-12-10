@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 @interface SentryObjCHubTests : XCTestCase
 @property (nonatomic, strong) SentryObjCHub *sut;
 @end
@@ -20,6 +22,7 @@
     [super setUp];
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
     options.dsn = @"https://key@sentry.io/123";
+    options.urlSession = SentryObjCTestURLSession.session;
     options.enableCrashHandler = NO;
     SentryObjCClient *client = [[SentryObjCClient alloc] initWithOptions:options];
     self.sut = [[SentryObjCHub alloc] initWithClient:client
