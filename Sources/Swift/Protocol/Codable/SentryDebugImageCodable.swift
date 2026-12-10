@@ -1,13 +1,13 @@
 internal import _SentryPrivate
 import Foundation
 
-final class DebugMetaDecodable: DebugMeta {
+final class DebugImageDecodable: DebugImage {
     convenience public init(from decoder: any Decoder) throws {
         try self.init(decodedFrom: decoder)
     }
 }
 
-extension DebugMetaDecodable: Decodable {
+extension DebugImageDecodable: Decodable {
     
     private enum CodingKeys: String, CodingKey {
         case debugID = "debug_id"
