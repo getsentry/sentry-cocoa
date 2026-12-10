@@ -25,6 +25,7 @@
 - Record the SDK version in the XCFramework Swift module interfaces, so apps can check it with `#if canImport(Sentry, _version: ...)` (#9808)
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged. A MetricKit crash event that is sent on its own also has the termination reason in its mechanism data (#9599, #10024)
+- Add `Event.isCrashed` to check in `beforeSend` whether an event contains an unhandled exception (#10041)
 
 ### Breaking Changes
 

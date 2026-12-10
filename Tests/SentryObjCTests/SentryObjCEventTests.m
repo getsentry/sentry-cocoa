@@ -592,6 +592,45 @@
     XCTAssertEqualObjects(event.exceptions[0].type, @"Error");
 }
 
+- (void)testIsCrashed_whenNoExceptions_shouldBeFalse
+{
+    // -- Arrange --
+    SentryObjCEvent *event = [[SentryObjCEvent alloc] init];
+
+    // -- Act & Assert --
+    XCTAssertFalse(event.isCrashed);
+}
+
+- (void)testIsCrashed_whenExceptionIsHandled_shouldBeFalse
+{
+    // -- Arrange --
+    SentryObjCMechanism *mechanism = [[SentryObjCMechanism alloc] initWithType:@"NSError"];
+    mechanism.handled = @YES;
+    SentryObjCException *exception = [[SentryObjCException alloc] initWithValue:@"bad"
+                                                                           type:@"Error"];
+    exception.mechanism = mechanism;
+    SentryObjCEvent *event = [[SentryObjCEvent alloc] init];
+    event.exceptions = @[ exception ];
+
+    // -- Act & Assert --
+    XCTAssertFalse(event.isCrashed);
+}
+
+- (void)testIsCrashed_whenExceptionIsUnhandled_shouldBeTrue
+{
+    // -- Arrange --
+    SentryObjCMechanism *mechanism = [[SentryObjCMechanism alloc] initWithType:@"mach"];
+    mechanism.handled = @NO;
+    SentryObjCException *exception = [[SentryObjCException alloc] initWithValue:@"bad"
+                                                                           type:@"Error"];
+    exception.mechanism = mechanism;
+    SentryObjCEvent *event = [[SentryObjCEvent alloc] init];
+    event.exceptions = @[ exception ];
+
+    // -- Act & Assert --
+    XCTAssertTrue(event.isCrashed);
+}
+
 - (void)testExceptions_whenSetToNil_shouldReturnNil
 {
     // -- Arrange --

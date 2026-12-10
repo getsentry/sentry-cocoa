@@ -117,6 +117,18 @@ open class Event: NSObject {
     /// HTTP request information.
     open var request: SentryRequest?
 
+    /// Whether this event contains an unhandled exception.
+    ///
+    /// An exception is unhandled when its mechanism has `handled` set to `false`. This is the case
+    /// for crashes, and for other fatal app terminations the SDK reports, such as watchdog
+    /// terminations. Use it in `beforeSend` to tell such events apart from handled errors and
+    /// messages.
+    ///
+    /// The value is derived from ``exceptions``, so changing the exceptions changes it too.
+    public var isCrashed: Bool {
+        exceptions?.contains { $0.mechanism?.handled?.boolValue == false } ?? false
+    }
+
     /// Whether this event is a fatal app termination, such as a crash, watchdog termination, or
     /// fatal app hang.
     @_spi(Private) @objc public var isFatalEvent = false

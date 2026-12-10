@@ -111,6 +111,14 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, strong, nullable) NSArray<SentryObjCException *> *exceptions;
 
+/**
+ * Whether this event contains an unhandled exception.
+ * @discussion An exception is unhandled when its mechanism has @c handled set to @c NO. This is
+ * the case for crashes, and for other fatal app terminations the SDK reports, such as watchdog
+ * terminations. The value is derived from @c exceptions.
+ */
+@property (nonatomic, readonly) BOOL isCrashed;
+
 /// Separate stacktrace that can be sent with the event, besides threads.
 @property (nonatomic, strong, nullable) SentryObjCStacktrace *stacktrace;
 

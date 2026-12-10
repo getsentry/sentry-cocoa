@@ -4689,6 +4689,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "isCrashed",
+    "parent": "SentryObjCEvent",
+    "returnType": "BOOL",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "isDistribution",
     "parent": "SentryObjCMetricValue",
     "returnType": "BOOL",
@@ -11096,6 +11103,12 @@
     "kind": "ObjCPropertyDecl",
     "name": "isCounter",
     "parent": "SentryObjCMetricValue",
+    "type": "BOOL"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "isCrashed",
+    "parent": "SentryObjCEvent",
     "type": "BOOL"
   },
   {
