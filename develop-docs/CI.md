@@ -8,6 +8,7 @@ PR-triggered workflows use a shared gate to conserve runner capacity:
 - Ready-for-review PRs run CI unless labeled `run-no-ci`.
 - If both labels are present, draft PRs run CI and ready-for-review PRs skip it.
 - Non-PR events proceed with their existing conditions.
+- Workflows that pass `run_on_drafts: true` to the gate also run on unlabeled draft PRs, unless labeled `run-no-ci` without `run-full-ci`. Only Fast PR Checks opts in.
 
 The gate reads current PR state for pull request, pull request target, and PR review events. Skipping CI succeeds, and existing changed-file filters still apply when CI is enabled. The Label PR workflow also runs on draft conversion to remove stale review-status labels.
 

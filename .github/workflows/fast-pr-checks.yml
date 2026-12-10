@@ -23,6 +23,9 @@ jobs:
   run-full-ci-gate:
     name: CI eligibility
     uses: ./.github/workflows/run-full-ci-workflow.yml
+    # Give draft PRs fast feedback without opting in to the full CI.
+    with:
+      run_on_drafts: true
 
   files-changed:
     needs: run-full-ci-gate
