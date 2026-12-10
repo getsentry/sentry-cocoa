@@ -21,17 +21,6 @@ public enum SentryMetricKitHangReportingMode {
 /// Experimental options for the MetricKit integration.
 public final class SentryMetricKitOptions {
     #if canImport(MetricKit) && !os(tvOS)
-    #if SDK_V10
-    /// The MetricKit diagnostic reports the SDK captures as events.
-    ///
-    /// An empty set disables the MetricKit integration.
-    ///
-    /// - Note: Defaults to ``SentryMetricKit/DiagnosticReport/cpuException``,
-    ///   ``SentryMetricKit/DiagnosticReport/diskWriteException``,
-    ///   ``SentryMetricKit/DiagnosticReport/hang`` and
-    ///   ``SentryMetricKit/DiagnosticReport/appLaunch``.
-    public var enabledDiagnosticReports: Set<SentryMetricKit.DiagnosticReport> = [.cpuException, .diskWriteException, .hang, .appLaunch]
-    #else
     /// The MetricKit diagnostic reports the SDK captures as events.
     ///
     /// A non-empty set enables the MetricKit integration and captures exactly these reports,
@@ -40,7 +29,6 @@ public final class SentryMetricKitOptions {
     ///
     /// - Note: Defaults to an empty set.
     public var enabledDiagnosticReports: Set<SentryMetricKit.DiagnosticReport> = []
-    #endif // SDK_V10
 
     /// The MetricKit metric reports the SDK sends as Sentry metrics.
     ///
@@ -97,16 +85,12 @@ extension Options {
     /// each other.
     var enabledMetricKitDiagnostics: Set<SentryMetricKit.DiagnosticReport> {
         let enabledDiagnosticReports = experimental.metrickit.enabledDiagnosticReports
-        #if SDK_V10
-        return enabledDiagnosticReports
-        #else
-        // Before v10 the integration is opt-in, and enableMetricKit keeps capturing the
+        // The integration is opt-in, and enableMetricKit keeps capturing the
         // diagnostics it always captured unless the app chooses its own set.
         guard enabledDiagnosticReports.isEmpty else {
             return enabledDiagnosticReports
         }
         return enableMetricKit ? [.cpuException, .diskWriteException, .hang] : []
-        #endif // SDK_V10
     }
 }
 #endif // os(iOS) || os(macOS) || os(visionOS)

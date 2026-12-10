@@ -4,18 +4,13 @@
 #    import "SentryObjCDefines.h"
 #    import "SentryObjCLastRunStatus.h"
 #    import "SentryObjCLevel.h"
-#    import "SentryObjCTransaction.h"
 #else
 #    import <SentryObjC/SentryObjCDefines.h>
 #    import <SentryObjC/SentryObjCLastRunStatus.h>
 #    import <SentryObjC/SentryObjCLevel.h>
-#    import <SentryObjC/SentryObjCTransaction.h>
 #endif
 
 @class SentryObjCBreadcrumb;
-#if SDK_V10
-@class SentryObjCDataCollectionOptions;
-#endif
 @class SentryObjCEvent;
 @class SentryObjCHint;
 @class SentryObjCExperimentalOptions;
@@ -24,9 +19,6 @@
 @class SentryObjCMetric;
 @class SentryObjCProfileOptions;
 @class SentryObjCReplayOptions;
-#if SDK_V10
-@class SentryObjCPrivacyOptions;
-#endif // SDK_V10
 @class SentryObjCSamplingContext;
 @class SentryObjCScope;
 @class SentryObjCSpan;
@@ -53,17 +45,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic) BOOL debug;
 
-#if SDK_V10
-/**
- * Minimum log level to be used if debug is enabled.
- * @note Default is @c SentryObjCLevelWarning.
- */
-#else
 /**
  * Minimum log level to be used if debug is enabled.
  * @note Default is @c SentryObjCLevelDebug.
  */
-#endif // SDK_V10
 @property (nonatomic) SentryObjCLevel diagnosticLevel;
 
 /**
@@ -95,18 +80,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Controls the flush duration when calling @c SentryObjCSDK.close.
 @property (nonatomic) NSTimeInterval shutdownTimeInterval;
 
-#if SDK_V10
-/**
- * When enabled, the SDK sends crashes to Sentry.
- * @note Disabling this feature disables watchdog termination tracking, because it would falsely
- * report every crash as watchdog termination.
- * @note Default value is @c YES.
- * @note Crash reporting is automatically disabled if a debugger is attached.
- * @note @c SIGTERM is not a crash. The crash handler catches and re-raises it so the process
- * still terminates, but it writes no crash report, sends no event, and does not classify the
- * next launch as crashed.
- */
-#else
 /**
  * When enabled, the SDK sends crashes to Sentry.
  * @note Disabling this feature disables watchdog termination tracking, because it would falsely
@@ -114,18 +87,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @note Default value is @c YES.
  * @note Crash reporting is automatically disabled if a debugger is attached.
  */
-#endif // SDK_V10
 @property (nonatomic) BOOL enableCrashHandler;
-
-#if SDK_V10
-/**
- * Captures C++ exception stack traces at the throw site by hooking @c __cxa_throw.
- * When @c NO, unhandled C++ exceptions are still captured through @c std::terminate when crash
- * handling is enabled, but their stacks may not identify the original throw site.
- * @note Defaults to @c NO to preserve the existing capture mode.
- */
-@property (nonatomic) BOOL enableUnhandledCPPExceptionsV2;
-#endif // SDK_V10
 
 /**
  * When enabled, the SDK introspects memory contents during a crash.
@@ -182,23 +144,12 @@ NS_ASSUME_NONNULL_BEGIN
         "beforeSend directly and this callback will be removed. Use this only "
         "to adopt hints ahead of the next major version.");
 
-#if SDK_V10
-/// This block can be used to modify a transaction before it will be serialized and sent.
-/// Return @c nil to drop the transaction.
-/// The hint carries the attachments that will be sent with the transaction and any values passed
-/// at capture time. The list left in the hint when the callback returns is what the SDK sends.
-@property (nonatomic, copy, nullable) SentryObjCTransaction *_Nullable (^beforeSendTransaction)
-    (SentryObjCTransaction *, SentryObjCHint *);
-
-#endif // SDK_V10
-
 /**
  * Use this callback to drop or modify a span before the SDK sends it to Sentry.
  * Return @c nil to drop the span.
  */
 @property (nonatomic, copy, nullable) SentryObjCSpan *_Nullable (^beforeSendSpan)(SentryObjCSpan *);
 
-#if !SDK_V10
 /**
  * When enabled, the SDK sends logs to Sentry. Logs can be captured using the
  * @c SentryObjCSDK.logger API, which provides structured logging with attributes.
@@ -206,7 +157,6 @@ NS_ASSUME_NONNULL_BEGIN
  * @note In v10 and later, logs are always enabled. Remove this option when upgrading.
  */
 @property (nonatomic) BOOL enableLogs;
-#endif // !SDK_V10
 
 /// This block can be used to modify the breadcrumb before it will be serialized and sent.
 @property (nonatomic, copy, nullable) SentryObjCBreadcrumb *_Nullable (^beforeBreadcrumb)
@@ -245,7 +195,6 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) BOOL (^beforeCaptureViewHierarchy)(SentryObjCEvent *);
 
-#if !SDK_V10
 /**
  * A block called shortly after the initialization of the SDK when the last program execution
  * terminated with a crash.
@@ -255,7 +204,6 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) void (^onCrashedLastRun)(SentryObjCEvent *)
     __attribute__((deprecated("Use onLastRunStatusDetermined instead.")));
-#endif
 
 /**
  * A block called shortly after the initialization of the SDK when the crash status of the
@@ -329,13 +277,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic) NSUInteger maxAttachmentSize;
 
-#if !SDK_V10
 /**
  * When enabled, the SDK sends personal identifiable information along with events.
  * @note The default is @c NO.
  */
 @property (nonatomic) BOOL sendDefaultPii;
-#endif // !SDK_V10
 
 /**
  * When enabled, the SDK tracks performance for UIViewController subclasses and HTTP requests
@@ -378,7 +324,7 @@ NS_ASSUME_NONNULL_BEGIN
  * not contain the persisted user. Explicit user changes, including in initialScope, take
  * precedence. Call +[SentryObjCSDK setUser:] with nil on logout to remove the persisted identity.
  * This option does not depend on automatic user collection settings.
- * @note The default is YES in V10 and NO in V9. Configure this option before starting the SDK.
+ * @note The default is NO. Configure this option before starting the SDK.
  */
 @property (nonatomic) BOOL enableScopePersistence;
 
@@ -431,19 +377,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic) BOOL enableDataSwizzling;
 
-#if SDK_V10
-/**
- * When enabled, the SDK tracks performance for file IO operations with NSFileManager if auto
- * performance tracking and @c enableSwizzling are enabled.
- * @note The default is @c YES.
- */
-#else
 /**
  * When enabled, the SDK tracks performance for file IO operations with NSFileManager if auto
  * performance tracking and @c enableSwizzling are enabled.
  * @note The default is @c NO.
  */
-#endif // SDK_V10
 @property (nonatomic) BOOL enableFileManagerSwizzling;
 
 /**
@@ -522,7 +460,6 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic) BOOL sendClientReports;
 
-#if !SDK_V10
 /**
  * When enabled, the SDK tracks when the application stops responding for a specific amount of
  * time defined by the @c appHangTimeoutInterval option.
@@ -533,7 +470,6 @@ NS_ASSUME_NONNULL_BEGIN
  * Enable the MetricKit integration for system-provided hang diagnostics.
  */
 @property (nonatomic) BOOL enableAppHangTracking;
-#endif // !SDK_V10
 
 /**
  * The minimum amount of time the app must be unresponsive before the SDK considers it hung.
@@ -600,17 +536,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic) BOOL enableTimeToFullDisplayTracing;
 
-#if SDK_V10
-/**
- * Stitches the call to Swift Async functions in one consecutive stack trace.
- * @note Default value is @c YES.
- */
-#else
 /**
  * Stitches the call to Swift Async functions in one consecutive stack trace.
  * @note Default value is @c NO.
  */
-#endif // SDK_V10
 @property (nonatomic) BOOL swiftAsyncStacktraces;
 
 /**
@@ -648,21 +577,14 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) NSString *orgId;
 
-#if SDK_V10
-/// Configuration for what data the SDK collects automatically.
-@property (nonatomic, strong) SentryObjCDataCollectionOptions *dataCollection;
-#endif // SDK_V10
-
 /// Options for experimental features that are subject to change.
 @property (nonatomic, strong) SentryObjCExperimentalOptions *experimental;
 
-#if !SDK_V10
 /**
  * Legacy compatibility option. Manual metric capture is not gated by this flag.
  * @note Default value is @c YES. Removed in v10, where metrics are always enabled.
  */
 @property (nonatomic) BOOL enableMetrics;
-#endif // !SDK_V10
 
 #if (TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION) && SENTRY_OBJC_HAS_UIKIT
 
@@ -714,16 +636,13 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic) BOOL enablePreWarmedAppStartTracing;
 
-#    if !SDK_V10
 /**
  * When enabled, the SDK sends a standalone app start transaction instead of attaching app
  * start data to the first UIViewController transaction.
  * @note Default value is @c NO.
  */
 @property (nonatomic) BOOL enableStandaloneAppStartTracing;
-#    endif // !SDK_V10
 
-#    if !SDK_V10
 /**
  * When enabled, the SDK reports non-fully-blocking app hangs. A non-fully-blocking app hang is
  * when the app appears stuck to the user but can still render a few frames.
@@ -737,16 +656,10 @@ NS_ASSUME_NONNULL_BEGIN
                "Enable the MetricKit integration using ``SentrySDKOptions/enableMetricKit`` for "
                "system-provided hang diagnostics.",
         "enableMetricKit")));
-#    endif // !SDK_V10
 
 #endif
 
 #if (TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION) && SENTRY_OBJC_HAS_UIKIT
-
-#    if SDK_V10
-/// Shared masking and traversal settings for replay and screenshot attachments.
-@property (nonatomic, strong) SentryObjCPrivacyOptions *privacy;
-#    endif // SDK_V10
 
 /// Configuration options for Session Replay.
 @property (nonatomic, strong) SentryObjCReplayOptions *sessionReplay;
@@ -763,7 +676,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 #endif
 
-#if !TARGET_OS_WATCH && !SDK_V10
+#if !TARGET_OS_WATCH
 
 /**
  * When enabled, the SDK reports SIGTERM signals.
@@ -776,18 +689,16 @@ NS_ASSUME_NONNULL_BEGIN
                               "SIGTERM, records a clean exit, and never writes a crash report "
                               "for it.")));
 
-#endif // !TARGET_OS_WATCH && !SDK_V10
+#endif
 
 #if __has_include(<MetricKit/MetricKit.h>) && !TARGET_OS_TV
 
-#    if !SDK_V10
 /**
  * When enabled, the SDK collects @c MXDiskWriteExceptionDiagnostic, @c MXCPUExceptionDiagnostic,
  * and @c MXHangDiagnostic from MetricKit and converts them to Sentry events.
  * @note Default value is @c NO.
  */
 @property (nonatomic) BOOL enableMetricKit;
-#    endif // !SDK_V10
 
 /**
  * When enabled, the SDK sends the raw MXDiagnosticPayload as an attachment to Sentry.
