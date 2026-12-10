@@ -25,21 +25,19 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#import "SentryCrashMonitor_NSException_StackCursor.h"
+#import "SentryCrashStackCursor_Backtrace.h"
+#import "SentryCrashStackCursor_SelfThread.h"
 
-#    import "SentryCrashMonitor_NSException_StackCursor.h"
-#    import "SentryCrashStackCursor_Backtrace.h"
-#    import "SentryCrashStackCursor_SelfThread.h"
+#include "SentryAsyncSafeLog.h"
+#import <Foundation/Foundation.h>
+#include <limits.h>
 
-#    include "SentryAsyncSafeLog.h"
-#    import <Foundation/Foundation.h>
-#    include <limits.h>
-
-#    if defined(DEBUG) // Test support.
+#if defined(DEBUG) // Test support.
 bool
-#    else
+#else
 static bool
-#    endif
+#endif
 sentrycrashcm_nsexception_isValidFrameCount(size_t numFrames)
 {
     return numFrames <= INT_MAX && numFrames <= SIZE_MAX / sizeof(uintptr_t);
@@ -79,5 +77,3 @@ sentrycrashcm_nsexception_initStackCursor(SentryCrashStackCursor *cursor, NSExce
     sentrycrashsc_initWithBacktrace(cursor, callstack, (int)numFrames, 0);
     return callstack;
 }
-
-#endif // !SDK_V10

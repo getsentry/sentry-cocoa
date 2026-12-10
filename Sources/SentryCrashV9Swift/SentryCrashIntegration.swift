@@ -1,4 +1,3 @@
-#if !SDK_V10
 #if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
 @_spi(Private) import SentrySwift
 #endif
@@ -81,13 +80,11 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
 
         sentrycrash_setSaveTransaction(nil)
 
-    #if !SDK_V10
         NotificationCenter.default.removeObserver(
             self,
             name: NSLocale.currentLocaleDidChangeNotification,
             object: nil
         )
-    #endif
 
         NotificationCenter.default.removeObserver(
             self,
@@ -216,14 +213,12 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
             }
         }
 
-#if !SDK_V10
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(currentLocaleDidChange),
             name: NSLocale.currentLocaleDidChangeNotification,
             object: nil
         )
-#endif
 
         updateLowPowerModeContext(ProcessInfo.processInfo)
         NotificationCenter.default.addObserver(
@@ -234,7 +229,6 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
         )
     }
 
-#if !SDK_V10
     // Exposed to objc for the NotificationCenter in configureScope()
     @objc private func currentLocaleDidChange() {
         SentrySDKInternal.currentHub().configureScope { scope in
@@ -252,7 +246,6 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
             scope.setContext(value: device, key: SENTRY_CONTEXT_DEVICE_KEY)
         }
     }
-#endif
 
     @objc private func powerStateDidChange(notification: Notification) {
         let processInfo = if let notificationProcessInfo = notification.object as? ProcessInfo {
@@ -297,4 +290,3 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
 #if !SWIFT_PACKAGE || SENTRY_BUILD_XCFRAMEWORK
 extension SentryCrashIntegration: SwiftIntegration {}
 #endif
-#endif // !SDK_V10

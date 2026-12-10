@@ -23,39 +23,37 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#include "SentryCrashMonitor_CPPException.h"
+#include "SentryCompiler.h"
+#include "SentryCrashCxaThrowSwapper.h"
+#include "SentryCrashID.h"
+#include "SentryCrashMachineContext.h"
+#include "SentryCrashMonitorContext.h"
+#include "SentryCrashStackCursor_SelfThread.h"
+#include "SentryCrashThread.h"
 
-#    include "SentryCrashMonitor_CPPException.h"
-#    include "SentryCompiler.h"
-#    include "SentryCrashCxaThrowSwapper.h"
-#    include "SentryCrashID.h"
-#    include "SentryCrashMachineContext.h"
-#    include "SentryCrashMonitorContext.h"
-#    include "SentryCrashStackCursor_SelfThread.h"
-#    include "SentryCrashThread.h"
+#include "SentryAsyncSafeLog.h"
 
-#    include "SentryAsyncSafeLog.h"
+#include <atomic>
+#include <cxxabi.h>
+#include <dlfcn.h>
+#include <exception>
+#include <objc/runtime.h>
+#include <ptrauth.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <typeinfo>
 
-#    include <atomic>
-#    include <cxxabi.h>
-#    include <dlfcn.h>
-#    include <exception>
-#    include <objc/runtime.h>
-#    include <ptrauth.h>
-#    include <stdio.h>
-#    include <stdlib.h>
-#    include <string.h>
-#    include <typeinfo>
-
-#    define STACKTRACE_BUFFER_LENGTH 30
-#    define DESCRIPTION_BUFFER_LENGTH 1000
+#define STACKTRACE_BUFFER_LENGTH 30
+#define DESCRIPTION_BUFFER_LENGTH 1000
 
 // Compiler hints for "if" statements
-#    define likely_if(x) if (__builtin_expect(x, 1))
-#    define unlikely_if(x) if (__builtin_expect(x, 0))
+#define likely_if(x) if (__builtin_expect(x, 1))
+#define unlikely_if(x) if (__builtin_expect(x, 0))
 
 // ============================================================================
-#    pragma mark - Globals -
+#pragma mark - Globals -
 // ============================================================================
 
 /** True if this handler has been installed. */
@@ -82,7 +80,7 @@ static thread_local unsigned g_stackCursorGeneration = 0;
 static thread_local bool g_stackCursorValid = false;
 
 // ============================================================================
-#    pragma mark - Helpers -
+#pragma mark - Helpers -
 // ============================================================================
 
 static SentryCrashStackCursor *
@@ -169,7 +167,7 @@ isNSException(const std::type_info *tinfo)
 }
 
 // ============================================================================
-#    pragma mark - Callbacks -
+#pragma mark - Callbacks -
 // ============================================================================
 
 static NEVER_INLINE void
@@ -283,8 +281,8 @@ cpp_discoverDescription(
     } catch (std::exception &exc) {
         strlcpy(buffer, exc.what(), bufferLength);
     }
-#    define CATCH_VALUE(TYPE, PRINTFTYPE)                                                          \
-        catch (TYPE value) { snprintf(buffer, bufferLength, "%" #PRINTFTYPE, value); }
+#define CATCH_VALUE(TYPE, PRINTFTYPE)                                                              \
+    catch (TYPE value) { snprintf(buffer, bufferLength, "%" #PRINTFTYPE, value); }
     CATCH_VALUE(char, d)
     CATCH_VALUE(short, d)
     CATCH_VALUE(int, d)
@@ -376,7 +374,7 @@ CPPExceptionTerminate(void)
 }
 
 // ============================================================================
-#    pragma mark - Public API -
+#pragma mark - Public API -
 // ============================================================================
 
 static void
@@ -422,5 +420,3 @@ sentrycrashcm_cppexception_getAPI(void)
     static SentryCrashMonitorAPI api = { .setEnabled = setEnabled, .isEnabled = isEnabled };
     return &api;
 }
-
-#endif // !SDK_V10

@@ -44,12 +44,10 @@ struct AnyIntegration {
         self.install = install
     }
 
-#if !SDK_V10
     static let sentryCrashV9 = AnyIntegration(
         name: "SentryCrashIntegration",
         install: SentryCrashV9Backend.installIntegration
     )
-#endif
 }
 
 // Bridges to ObjC code to trigger installing the integrations
@@ -100,20 +98,14 @@ struct AnyIntegration {
         integrations.append(.init(SentrySessionReplayIntegration.self))
         #endif
 
-        #if SDK_V10
-        integrations.append(.init(SentryKSCrash.Integration.self))
-        #else
         integrations.append(.sentryCrashV9)
-        #endif
 
         integrations.append(contentsOf: [
             .init(SentryAutoSessionTrackingIntegration.self),
             .init(SentryNetworkTrackingIntegration.self)
         ])
 
-        #if !SDK_V10
         integrations.append(.init(SentryHangTrackerIntegrationObjC.self))
-        #endif
 
         integrations.append(contentsOf: [
             .init(SentryAutoBreadcrumbTrackingIntegration.self),

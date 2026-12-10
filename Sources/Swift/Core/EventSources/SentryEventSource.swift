@@ -7,8 +7,7 @@
 /// its pipeline needs, and the run ID of the report to find the reports of other pipelines that
 /// describe the same run.
 enum SentryEventSource: String {
-    /// The crash handler, which is SentryCrash before V10 and KSCrash from V10 on. It reports the
-    /// crashes it recorded in a previous run.
+    /// SentryCrash, which reports the crashes it recorded in a previous run.
     case crashHandler
     /// The watchdog termination integration, which reports a previous run that ended without any
     /// other explanation. (This will be killed when metrickit watchdog events are fully implemented)

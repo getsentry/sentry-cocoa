@@ -1,4 +1,3 @@
-#if !SDK_V10
 #if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
 @_spi(Private) import SentrySwift
 #endif
@@ -165,4 +164,3 @@ func sentrycrash_v9_registerSwiftBackend() {
         }
     )
 }
-#endif // !SDK_V10

@@ -1,9 +1,7 @@
+#import "SentryCrashMachineContext.h"
+#import "SentryCrashStackCursor.h"
+#include "SentryCrashThread.h"
 #import "SentryDefines.h"
-#if !SDK_V10
-#    import "SentryCrashMachineContext.h"
-#    import "SentryCrashStackCursor.h"
-#    include "SentryCrashThread.h"
-#endif
 #import <Foundation/Foundation.h>
 
 @class SentryCrashStackEntryMapper;
@@ -37,10 +35,6 @@ SENTRY_NO_INIT
  */
 - (nullable SentryStacktrace *)buildStacktraceForCurrentThreadAsyncUnsafe;
 
-#if SDK_V10
-/** Maps youngest-to-oldest instruction addresses after all target threads have resumed. */
-- (SentryStacktrace *)buildStackTraceFromAddresses:(NSArray<NSNumber *> *)addresses;
-#else
 /**
  * Builds the stacktrace for given thread removing frames from the SentrySDK until frames from
  * a different package are found. When including Sentry via the Swift Package Manager the package is
@@ -52,7 +46,6 @@ SENTRY_NO_INIT
 
 - (SentryStacktrace *)buildStackTraceFromStackEntries:(SentryCrashStackEntry *)entries
                                                amount:(unsigned int)amount;
-#endif
 /**
  * Builds a stacktrace with the provided frames
  */

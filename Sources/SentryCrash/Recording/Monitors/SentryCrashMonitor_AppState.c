@@ -25,41 +25,39 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#include "SentryCrashMonitor_AppState.h"
 
-#    include "SentryCrashMonitor_AppState.h"
+#include "SentryCrashFileUtils.h"
+#include "SentryCrashJSONCodec.h"
+#include "SentryCrashMonitorContext.h"
 
-#    include "SentryCrashFileUtils.h"
-#    include "SentryCrashJSONCodec.h"
-#    include "SentryCrashMonitorContext.h"
+#include "SentryAsyncSafeLog.h"
 
-#    include "SentryAsyncSafeLog.h"
-
-#    include <errno.h>
-#    include <fcntl.h>
-#    include <inttypes.h>
-#    include <stdlib.h>
-#    include <string.h>
-#    include <sys/time.h>
-#    include <unistd.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <inttypes.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/time.h>
+#include <unistd.h>
 
 // ============================================================================
-#    pragma mark - Constants -
+#pragma mark - Constants -
 // ============================================================================
 
-#    define kFormatVersion 1
+#define kFormatVersion 1
 
-#    define kKeyFormatVersion "version"
-#    define kKeyCrashedLastLaunch "crashedLastLaunch"
-#    define kKeyDurationFromCrashStateInitToLastCrash "durationFromCrashStateInitToLastCrash"
-#    define kKeyActiveDurationSinceLastCrash "activeDurationSinceLastCrash"
-#    define kKeyBackgroundDurationSinceLastCrash "backgroundDurationSinceLastCrash"
-#    define kKeyLaunchesSinceLastCrash "launchesSinceLastCrash"
-#    define kKeySessionsSinceLastCrash "sessionsSinceLastCrash"
-#    define kKeySessionsSinceLaunch "sessionsSinceLaunch"
+#define kKeyFormatVersion "version"
+#define kKeyCrashedLastLaunch "crashedLastLaunch"
+#define kKeyDurationFromCrashStateInitToLastCrash "durationFromCrashStateInitToLastCrash"
+#define kKeyActiveDurationSinceLastCrash "activeDurationSinceLastCrash"
+#define kKeyBackgroundDurationSinceLastCrash "backgroundDurationSinceLastCrash"
+#define kKeyLaunchesSinceLastCrash "launchesSinceLastCrash"
+#define kKeySessionsSinceLastCrash "sessionsSinceLastCrash"
+#define kKeySessionsSinceLaunch "sessionsSinceLaunch"
 
 // ============================================================================
-#    pragma mark - Globals -
+#pragma mark - Globals -
 // ============================================================================
 
 /** Location where stat file is stored. */
@@ -73,7 +71,7 @@ static double g_crashstate_initialize_time;
 static volatile bool g_isEnabled = false;
 
 // ============================================================================
-#    pragma mark - JSON Encoding -
+#pragma mark - JSON Encoding -
 // ============================================================================
 
 static int
@@ -194,7 +192,7 @@ addJSONData(const char *const data, const int length, void *const userData)
 }
 
 // ============================================================================
-#    pragma mark - Utility -
+#pragma mark - Utility -
 // ============================================================================
 
 static double
@@ -352,7 +350,7 @@ done:
 }
 
 // ============================================================================
-#    pragma mark - API -
+#pragma mark - API -
 // ============================================================================
 
 void
@@ -513,5 +511,3 @@ sentrycrashcm_appstate_getAPI(void)
         .addContextualInfoToEvent = addContextualInfoToEvent };
     return &api;
 }
-
-#endif // !SDK_V10

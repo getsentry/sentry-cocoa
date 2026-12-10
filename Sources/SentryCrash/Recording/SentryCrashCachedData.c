@@ -23,20 +23,18 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#include "SentryCrashCachedData.h"
 
-#    include "SentryCrashCachedData.h"
+#include "SentryAsyncSafeLog.h"
 
-#    include "SentryAsyncSafeLog.h"
-
-#    include <errno.h>
-#    include <mach/mach.h>
-#    include <memory.h>
-#    include <pthread.h>
-#    include <stdatomic.h>
-#    include <stdlib.h>
-#    include <string.h>
-#    include <unistd.h>
+#include <errno.h>
+#include <mach/mach.h>
+#include <memory.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 // MARK: - Types
 
@@ -355,7 +353,7 @@ sentrycrashccd_hasThreadStarted(void)
 
 // MARK: - Testing
 
-#    if defined(DEBUG) // Test support.
+#if defined(DEBUG) // Test support.
 
 void
 sentrycrashccd_test_clearActiveCache(void)
@@ -366,6 +364,4 @@ sentrycrashccd_test_clearActiveCache(void)
     atomic_store(&g_cacheEverCreated, false);
 }
 
-#    endif // defined(DEBUG)
-
-#endif // !SDK_V10
+#endif // defined(DEBUG)
