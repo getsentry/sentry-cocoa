@@ -1,6 +1,6 @@
 #if os(iOS) || os(tvOS) || os(visionOS)
 
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -16,11 +16,7 @@ class SentryScreenshotIntegrationTests: XCTestCase {
         let defaultOptions: Options
 
         init() {
-            #if SDK_V10
-            let redactOptions = SentryPrivacyOptions()
-            #else
             let redactOptions = SentryViewScreenshotOptions()
-            #endif // SDK_V10
             let renderer = TestSentryViewRenderer()
             let photographer = TestSentryViewPhotographer(
                 renderer: renderer,
@@ -45,9 +41,6 @@ class SentryScreenshotIntegrationTests: XCTestCase {
     override func setUp() {
         super.setUp()
         fixture = Fixture()
-#if SDK_V10
-        sentrykscrash_attachments_setScreenshotWriter(nil)
-#endif
     }
     
     override func tearDown() {
@@ -62,11 +55,7 @@ class SentryScreenshotIntegrationTests: XCTestCase {
             $0.attachScreenshot = false
         }
         XCTAssertEqual(SentrySDKInternal.currentHub().getClient()?.attachmentProcessors.count, 0)
-#if SDK_V10
-        XCTAssertFalse(sentrykscrash_attachments_hasScreenshotWriter())
-#else
         XCTAssertFalse(sentrycrash_hasSaveScreenshotCallback())
-#endif
     }
     
     func test_attachScreenshot_enabled() {
@@ -75,11 +64,7 @@ class SentryScreenshotIntegrationTests: XCTestCase {
             $0.attachScreenshot = true
         }
         XCTAssertEqual(SentrySDKInternal.currentHub().getClient()?.attachmentProcessors.count, 1)
-#if SDK_V10
-        XCTAssertTrue(sentrykscrash_attachments_hasScreenshotWriter())
-#else
         XCTAssertTrue(sentrycrash_hasSaveScreenshotCallback())
-#endif
     }
     
     func test_uninstall() {
@@ -90,11 +75,7 @@ class SentryScreenshotIntegrationTests: XCTestCase {
         SentrySDK.close()
         
         XCTAssertNil(SentrySDKInternal.currentHub().getClient()?.attachmentProcessors)
-#if SDK_V10
-        XCTAssertFalse(sentrykscrash_attachments_hasScreenshotWriter())
-#else
         XCTAssertFalse(sentrycrash_hasSaveScreenshotCallback())
-#endif
     }
     
     func test_attachScreenShot_withError() throws {
@@ -255,7 +236,6 @@ class SentryScreenshotIntegrationTests: XCTestCase {
         
     }
     
-    #if !SDK_V10
     func test_backgroundForAppHangs() throws {
         let sut = try fixture.getSut()
         defer {
@@ -278,7 +258,6 @@ class SentryScreenshotIntegrationTests: XCTestCase {
         
         wait(for: [ex], timeout: 1)
     }
-    #endif // !SDK_V10
     
 }
 

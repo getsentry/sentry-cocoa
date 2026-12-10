@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -121,9 +121,7 @@ final class SentryClientTests: XCTestCase {
             let options = Options()
             options.dsn = SentryClientTests.dsn
             options.removeAllIntegrations()
-            #if !SDK_V10
             options.enableLogs = true
-            #endif // !SDK_V10
             configureOptions(options)
 
             return SentryClientInternal(
@@ -226,14 +224,10 @@ final class SentryClientTests: XCTestCase {
 
     func testInit_WhenUsingStandaloneClient_shouldStartBinaryImageCache() throws {
         SentryDependencyContainer.sharedInstance().binaryImageCache.stop()
-#if !SDK_V10
         sentrycrashbic_useFreshTestCacheState()
-#endif
         defer {
             SentryDependencyContainer.sharedInstance().binaryImageCache.stop()
-#if !SDK_V10
             sentrycrashbic_useDefaultCacheState()
-#endif
         }
 
         XCTAssertNil(SentryDependencyContainer.sharedInstance().binaryImageCache.cache)
@@ -1533,7 +1527,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(fixture.transportAdapter.sendEventWithTraceStateInvocations.count, 1)
     }
 
-#if !SDK_V10
     func testCaptureEvent_whenEventIsAppHang_shouldNotIncrementSessionErrors() throws {
         // -- Arrange --
         let sut = fixture.getSut()
@@ -1553,7 +1546,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(incrementCount, 0)
         XCTAssertEqual(fixture.transportAdapter.sendEventWithTraceStateInvocations.count, 1)
     }
-#endif // !SDK_V10
 
     func testCaptureEvent_whenBeforeSendReturnsNil_shouldNotIncrementSessionErrors() {
         // -- Arrange --
@@ -2058,40 +2050,7 @@ final class SentryClientTests: XCTestCase {
         assertLostEventRecorded(category: .transaction, reason: .beforeSend)
     }
 
-    func testCaptureTransaction_whenTracerIsUnbound_shouldAllowFilteringByTraceOperation() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        let scope = Scope()
-        let tracer = SentryTracer(transactionContext: TransactionContext(name: "Tap", operation: "ui.action.click"), hub: nil)
-        tracer.finish()
-        let transaction = Transaction(trace: tracer, children: [])
-        scope.span = tracer
-        scope.span = nil
-        var callbackCalled = false
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendTransaction = { event, _ in
-                callbackCalled = true
-                return event.context?["trace"]?["op"] as? String == "ui.action.click" ? nil : event
-            }
-        })
-
-        // -- Act --
-        let eventId = sut.capture(event: transaction, scope: scope)
-
-        // -- Assert --
-        XCTAssertTrue(callbackCalled)
-        XCTAssertEqual(eventId, SentryId.empty)
-        assertNoEventSent()
-        assertLostEventRecorded(category: .transaction, reason: .beforeSend)
-#endif // !SDK_V10
-    }
-
     func testCaptureTransaction_whenTracerIsUnbound_shouldPreserveLegacyBeforeSendContext() throws {
-#if SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
         // -- Arrange --
         let scope = Scope()
         let tracer = SentryTracer(transactionContext: TransactionContext(name: "Tap", operation: "ui.action.click"), hub: nil)
@@ -2116,67 +2075,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(trace["trace_id"] as? String, scope.propagationContext.traceId.sentryIdString)
         XCTAssertEqual(trace["span_id"] as? String, scope.propagationContext.spanId.sentrySpanIdString)
         XCTAssertIdentical(transaction, try lastSentEvent())
-#endif // SDK_V10
-    }
-
-    func testCaptureTransaction_whenBeforeSendIsSet_shouldNotInvokeBeforeSend() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        var beforeSendCalled = false
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSend = { event in
-                beforeSendCalled = true
-                return event
-            }
-        })
-
-        // -- Act --
-        sut.capture(event: fixture.transaction)
-
-        // -- Assert --
-        XCTAssertFalse(beforeSendCalled)
-#endif // !SDK_V10
-    }
-
-    func testCaptureMessage_whenBeforeSendTransactionIsSet_shouldNotInvokeBeforeSendTransaction() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        var beforeSendTransactionCalled = false
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendTransaction = { event, _ in
-                beforeSendTransactionCalled = true
-                return event
-            }
-        })
-
-        // -- Act --
-        sut.capture(message: fixture.messageAsString)
-
-        // -- Assert --
-        XCTAssertFalse(beforeSendTransactionCalled)
-#endif // !SDK_V10
-    }
-
-    func testCaptureTransaction_whenBeforeSendTransactionReturnsTransaction_shouldSendTransaction() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        let returnedTransaction = Transaction(trace: fixture.trace, children: [])
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendTransaction = { (_: Transaction, _: Hint) -> Transaction? in returnedTransaction }
-        })
-
-        // -- Act --
-        sut.capture(event: fixture.transaction)
-
-        // -- Assert --
-        XCTAssertIdentical(returnedTransaction, try lastSentEvent())
-#endif // !SDK_V10
     }
 
     func testBeforeSendReturnsNewEvent_NewEventSent() throws {
@@ -2211,187 +2109,6 @@ final class SentryClientTests: XCTestCase {
     }
 
     // MARK: - beforeSendTransaction hint
-
-    func testCaptureTransaction_whenScopeHasAttachments_shouldReceiveThemInBeforeSendTransactionHint() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        let scopeAttachment = Attachment(data: Data("scope-data".utf8), filename: "scope.txt")
-        let scope = Scope()
-        scope.addAttachment(scopeAttachment)
-        var receivedAttachments = [Attachment]()
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendTransaction = { transaction, hint in
-                receivedAttachments = hint.attachments
-                return transaction
-            }
-        })
-
-        // -- Act --
-        sut.capture(event: fixture.transaction, scope: scope)
-
-        // -- Assert --
-        XCTAssertTrue(receivedAttachments.contains(scopeAttachment))
-#endif // !SDK_V10
-    }
-
-    func testCaptureTransaction_whenBeforeSendTransactionAddsAttachment_shouldIncludeInSentEnvelope() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        let scopeAttachment = Attachment(data: Data("scope-data".utf8), filename: "scope.txt")
-        let scope = Scope()
-        scope.addAttachment(scopeAttachment)
-        let hintAttachment = Attachment(data: Data("hint-data".utf8), filename: "hint.txt")
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendTransaction = { transaction, hint in
-                hint.attachments.append(hintAttachment)
-                return transaction
-            }
-        })
-
-        // -- Act --
-        sut.capture(event: fixture.transaction, scope: scope)
-
-        // -- Assert --
-        let sentAttachments = fixture.transportAdapter.sendEventWithTraceStateInvocations.first?.attachments ?? []
-        XCTAssertTrue(sentAttachments.contains(hintAttachment))
-        XCTAssertTrue(sentAttachments.contains(scopeAttachment))
-#endif // !SDK_V10
-    }
-
-    func testCaptureTransaction_whenBeforeSendTransactionRemovesAttachment_shouldNotIncludeInSentEnvelope() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        let scopeAttachment = Attachment(data: Data("scope-data".utf8), filename: "scope.txt")
-        let scope = Scope()
-        scope.addAttachment(scopeAttachment)
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendTransaction = { transaction, hint in
-                hint.attachments.removeAll { $0 === scopeAttachment }
-                return transaction
-            }
-        })
-
-        // -- Act --
-        sut.capture(event: fixture.transaction, scope: scope)
-
-        // -- Assert --
-        let sentAttachments = fixture.transportAdapter.sendEventWithTraceStateInvocations.first?.attachments ?? []
-        XCTAssertTrue(sentAttachments.isEmpty)
-#endif // !SDK_V10
-    }
-
-    func testCaptureTransaction_whenHintPassed_shouldFlowToBeforeSendTransaction() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        var receivedHint: Hint?
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendTransaction = { transaction, hint in
-                receivedHint = hint
-                return transaction
-            }
-        })
-        let hint = Hint()
-        hint.setHintValue("user-value", forKey: "custom-key")
-
-        // -- Act --
-        sut.capture(event: fixture.transaction, scope: Scope(), hint: hint)
-
-        // -- Assert --
-        let received = try XCTUnwrap(receivedHint)
-        XCTAssertIdentical(received, hint)
-        XCTAssertEqual(received.hintValue(forKey: "custom-key") as? String, "user-value")
-#endif // !SDK_V10
-    }
-
-    func testFinishTracer_whenBeforeSendTransactionIsSet_shouldReceiveHintWithScopeAttachments() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        let scopeAttachment = Attachment(data: Data("scope-data".utf8), filename: "scope.txt")
-        let scope = Scope()
-        scope.addAttachment(scopeAttachment)
-        var receivedAttachments: [Attachment]?
-        let sut = fixture.getSut(configureOptions: { options in
-            options.tracesSampleRate = 1.0
-            options.beforeSendTransaction = { transaction, hint in
-                receivedAttachments = hint.attachments
-                return transaction
-            }
-        })
-        let hub = SentryHubInternal(
-            client: sut,
-            andScope: scope,
-            activeCrashReporterState: TestSentryCrashReporterState(),
-            scopeContextEnricher: TestSentryScopeContextEnricher(),
-            andDispatchQueue: fixture.dispatchQueue
-        )
-        let tracer = hub.startTransaction(transactionContext: TransactionContext(
-            name: "Tap",
-            operation: "ui.action.click",
-            sampled: .yes,
-            sampleRate: nil,
-            sampleRand: nil
-        ))
-
-        // -- Act --
-        tracer.finish()
-
-        // -- Assert --
-        XCTAssertEqual(try XCTUnwrap(receivedAttachments), [scopeAttachment])
-        XCTAssertEqual(fixture.transportAdapter.sendEventWithTraceStateInvocations.count, 1)
-        let sentAttachments = fixture.transportAdapter.sendEventWithTraceStateInvocations.first?.attachments ?? []
-        XCTAssertEqual(sentAttachments, [scopeAttachment])
-#endif // !SDK_V10
-    }
-
-    func testFinishTracer_whenBeforeSendTransactionReturnsNil_shouldNotSendTransactionOrAttachments() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        let scope = Scope()
-        scope.addAttachment(Attachment(data: Data("scope-data".utf8), filename: "scope.txt"))
-        var callbackCalled = false
-        let sut = fixture.getSut(configureOptions: { options in
-            options.tracesSampleRate = 1.0
-            options.beforeSendTransaction = { _, _ in
-                callbackCalled = true
-                return nil
-            }
-        })
-        let hub = SentryHubInternal(
-            client: sut,
-            andScope: scope,
-            activeCrashReporterState: TestSentryCrashReporterState(),
-            scopeContextEnricher: TestSentryScopeContextEnricher(),
-            andDispatchQueue: fixture.dispatchQueue
-        )
-        let tracer = hub.startTransaction(transactionContext: TransactionContext(
-            name: "Tap",
-            operation: "ui.action.click",
-            sampled: .yes,
-            sampleRate: nil,
-            sampleRand: nil
-        ))
-
-        // -- Act --
-        tracer.finish()
-
-        // -- Assert --
-        XCTAssertTrue(callbackCalled)
-        assertNoEventSent()
-        assertLostEventRecorded(category: .transaction, reason: .beforeSend)
-#endif // !SDK_V10
-    }
 
     // MARK: - beforeSendWithHint
 
@@ -3494,27 +3211,15 @@ final class SentryClientTests: XCTestCase {
         eventId.assertIsNotEmpty()
 
         var expectedIntegrations = ["AutoBreadcrumbTracking", "AutoSessionTracking", "Metrics", "NetworkTracking"]
-        #if !SDK_V10
         if !SentryDependencyContainer.sharedInstance().debuggerStatusProvider.isBeingTraced {
             expectedIntegrations = ["ANRTracking"] + expectedIntegrations
         }
-        #endif
-        #if SDK_V10
-        expectedIntegrations.append("KSCrash")
-        #else
         expectedIntegrations.append("Crash")
-        #endif
-#if (os(iOS) || os(tvOS) || os(visionOS)) && !SDK_V10
+#if (os(iOS) || os(tvOS) || os(visionOS))
         expectedIntegrations.append("FramesTracking")
 #endif // os(iOS) || os(tvOS)
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         expectedIntegrations.append("SessionReplay")
-#endif
-        #if SDK_V10
-        expectedIntegrations.append("SwiftAsync")
-        #endif
-#if canImport(MetricKit) && !os(tvOS) && SDK_V10
-        expectedIntegrations.append("MetricKit")
 #endif
 
         let actual = try lastSentEvent()
@@ -3562,62 +3267,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(SentryInstallation.id(withCacheDirectoryPath: options.cacheDirectoryPath), actual.user?.userId)
     }
 
-    func testInstallationIdNotSetWhenDataCollectionUserInfoDisabled() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
-        fixture.getSut(configureOptions: { options in
-            options.dataCollection.userInfo = false
-        }).capture(message: "any message")
-
-        let actual = try lastSentEvent()
-        XCTAssertNil(actual.user)
-#endif
-    }
-
-    func testExplicitUserIsSetWhenDataCollectionUserInfoDisabled() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
-        let scope = Scope()
-        let user = User()
-        user.email = "jane@example.com"
-        scope.setUser(user)
-
-        fixture.getSut(configureOptions: { options in
-            options.dataCollection.userInfo = false
-        }).capture(message: "any message", scope: scope)
-
-        let actual = try lastSentEvent()
-        XCTAssertEqual(actual.user?.email, "jane@example.com")
-#endif
-    }
-
-    func testCapture_whenRequestHeadersAreExplicitAndCollectionIsOff_shouldNotFilterHeaders() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
-        // -- Arrange --
-        let event = Event()
-        let request = SentryRequest()
-        request.headers = ["Authorization": "Bearer user-provided-token"]
-        event.request = request
-        let sut = fixture.getSut { options in
-            options.dataCollection.httpHeaders = .init(request: .off, response: .off)
-        }
-
-        // -- Act --
-        sut.capture(event: event)
-
-        // -- Assert --
-        let capturedEvent = try lastSentEvent()
-        XCTAssertEqual(capturedEvent.request?.headers, [
-            "Authorization": "Bearer user-provided-token"
-        ])
-#endif // SDK_V10
-    }
-
-#if !SDK_V10
     func testInstallationIdNotSetWhenUserIsSetWithoutId() throws {
         let scope = fixture.scope
         scope.setUser(fixture.user)
@@ -3627,65 +3276,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(fixture.user.userId, actual.user?.userId)
         XCTAssertEqual(fixture.user.email, actual.user?.email)
     }
-#endif // !SDK_V10
-
-#if SDK_V10
-    func testCapture_whenUserHasNoId_shouldApplyInstallationIdFallback() throws {
-        // -- Arrange --
-        let scope = fixture.scope
-        let user = fixture.user
-        user.username = "jane"
-        scope.setUser(user)
-        let sut = fixture.getSut()
-
-        // -- Act --
-        sut.capture(message: "any message", scope: scope)
-
-        // -- Assert --
-        let actual = try lastSentEventWithAttachment()
-        XCTAssertEqual(SentryInstallation.id(withCacheDirectoryPath: sut.options.cacheDirectoryPath), actual.user?.userId)
-        XCTAssertEqual(actual.user?.email, user.email)
-        XCTAssertEqual(actual.user?.username, "jane")
-        XCTAssertNil(user.userId)
-    }
-
-    func testCapture_whenEventUserHasEmptyId_shouldApplyInstallationIdFallback() throws {
-        // -- Arrange --
-        let event = Event()
-        let user = User()
-        user.userId = ""
-        user.username = "jane"
-        event.user = user
-        let sut = fixture.getSut()
-
-        // -- Act --
-        sut.capture(event: event)
-
-        // -- Assert --
-        let actual = try lastSentEvent()
-        XCTAssertEqual(SentryInstallation.id(withCacheDirectoryPath: sut.options.cacheDirectoryPath), actual.user?.userId)
-        XCTAssertEqual(actual.user?.username, "jane")
-    }
-
-    func testCapture_whenUserInfoCollectionIsDisabled_shouldNotApplyInstallationIdFallback() throws {
-        // -- Arrange --
-        let scope = Scope()
-        let user = User()
-        user.username = "jane"
-        scope.setUser(user)
-        let sut = fixture.getSut { options in
-            options.dataCollection.userInfo = false
-        }
-
-        // -- Act --
-        sut.capture(message: "any message", scope: scope)
-
-        // -- Assert --
-        let actual = try lastSentEvent()
-        XCTAssertNil(actual.user?.userId)
-        XCTAssertEqual(actual.user?.username, "jane")
-    }
-#endif // SDK_V10
 
     func testInstallationIdNotSetWhenUserIsSetWithId() throws {
         let scope = Scope()
@@ -3700,9 +3290,6 @@ final class SentryClientTests: XCTestCase {
     }
 
     func testSendDefaultPiiEnabled_GivenNoIP_sdkIPIsAuto() throws {
-#if SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
         fixture.getSut(configureOptions: { options in
             options.sendDefaultPii = true
         }).capture(message: "any")
@@ -3713,41 +3300,9 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNotNil(sdk["settings"])
         let settings = try XCTUnwrap(sdk["settings"] as? [String: Any])
         XCTAssertEqual(settings["infer_ip"] as? String, "auto")
-#endif
-    }
-
-    func testDataCollectionUserInfoEnabledByDefault_GivenNoIP_sdkIPIsAuto() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
-        fixture.getSut().capture(message: "any")
-
-        let actual = try lastSentEvent()
-        let sdk = try XCTUnwrap(actual.sdk)
-        let settings = try XCTUnwrap(sdk["settings"] as? [String: Any])
-        XCTAssertEqual(settings["infer_ip"] as? String, "auto")
-#endif
-    }
-
-    func testDataCollectionUserInfoDisabled_GivenNoIP_sdkIPIsNever() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
-        fixture.getSut(configureOptions: { options in
-            options.dataCollection.userInfo = false
-        }).capture(message: "any")
-
-        let actual = try lastSentEvent()
-        let sdk = try XCTUnwrap(actual.sdk)
-        let settings = try XCTUnwrap(sdk["settings"] as? [String: Any])
-        XCTAssertEqual(settings["infer_ip"] as? String, "never")
-#endif
     }
 
     func testSendDefaultPiiEnabled_GivenIP_IPAddressNotChanged() throws {
-#if SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
         let scope = Scope()
         scope.setUser(fixture.user)
 
@@ -3757,7 +3312,6 @@ final class SentryClientTests: XCTestCase {
 
         let actual = try lastSentEvent()
         XCTAssertEqual(fixture.user.ipAddress, actual.user?.ipAddress)
-#endif
     }
 
     func testSendDefaultPiiDisabled_GivenIP_IPAddressNotChanged() throws {
@@ -3775,7 +3329,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(1, fixture.fileManager.getAllEnvelopes().count)
     }
 
-    #if !SDK_V10
     @available(*, deprecated, message: "Testing deprecated onCrashedLastRun API")
     func testOnCrashedLastRun_OnCaptureCrashWithSession() {
         let event = TestData.event
@@ -3824,14 +3377,12 @@ final class SentryClientTests: XCTestCase {
 
         XCTAssertTrue(onCrashedLastRunCalled)
     }
-    #endif
 
     func testOnCrashedLastRun_WithoutCallback_DoesNothing() {
         let client = fixture.getSut()
         client.captureFatalEvent(TestData.event, with: fixture.scope)
     }
 
-    #if !SDK_V10
     @available(*, deprecated, message: "Testing deprecated onCrashedLastRun API")
     func testOnCrashedLastRun_CallingCaptureCrash_OnlyInvokeCallbackOnce() {
         let event = TestData.event
@@ -3852,7 +3403,6 @@ final class SentryClientTests: XCTestCase {
 
         wait(for: [callbackExpectation], timeout: 0.1)
     }
-    #endif
 
     // MARK: - onLastRunStatusDetermined
 
@@ -3921,7 +3471,6 @@ final class SentryClientTests: XCTestCase {
         client.captureFatalEvent(TestData.event, with: fixture.scope)
     }
 
-    #if !SDK_V10
     @available(*, deprecated, message: "Testing deprecated onCrashedLastRun alongside onLastRunStatusDetermined")
     func testOnLastRunStatus_whenBothCallbacksSet_shouldCallBoth() {
         // -- Arrange --
@@ -3946,7 +3495,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertTrue(onCrashedLastRunCalled)
         XCTAssertTrue(onLastRunStatusDeterminedCalled)
     }
-    #endif
 
     func testSaveCrashTransaction_StoresEventWithTraceContext() throws {
         let transaction = fixture.transaction
@@ -3964,31 +3512,6 @@ final class SentryClientTests: XCTestCase {
         let savedEvent = try XCTUnwrap(fixture.transportAdapter.storeEventInvocations.first?.event)
 
         XCTAssertEqual(["key": "value"], savedEvent.tags)
-    }
-
-    func testSaveCrashTransaction_whenScopeHasAttachments_shouldReceiveThemInBeforeSendTransactionHint() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for non SDK_V10")
-#else
-        // -- Arrange --
-        let scopeAttachment = Attachment(data: Data("scope-data".utf8), filename: "scope.txt")
-        let scope = Scope()
-        scope.addAttachment(scopeAttachment)
-        var receivedAttachments: [Attachment]?
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendTransaction = { transaction, hint in
-                receivedAttachments = hint.attachments
-                return transaction
-            }
-        })
-
-        // -- Act --
-        sut.saveCrashTransaction(transaction: fixture.transaction, scope: scope)
-
-        // -- Assert --
-        XCTAssertEqual(try XCTUnwrap(receivedAttachments), [scopeAttachment])
-        XCTAssertEqual(fixture.transportAdapter.storeEventInvocations.count, 1)
-#endif // !SDK_V10
     }
 
     func testSaveCrashTransaction_DisabledClient_StoresNothing() throws {
@@ -4456,7 +3979,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(testProcessor.forwardTelemetryDataInvocations.count, 1)
     }
 
-    #if !SDK_V10
     func testCaptureLog_withLogsDisabled_logStillCaptured() {
         // -- Arrange --
         // enableLogs is a legacy compatibility option and must not gate manual log APIs.
@@ -4476,7 +3998,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(testProcessor.addLogInvocations.count, 1, "Manual logs must not be gated by enableLogs")
         XCTAssertEqual(testProcessor.addLogInvocations.first?.body, "This log should still be captured")
     }
-    #endif // !SDK_V10
 
     func testCaptureLog_whenClientDisabled_logDropped() {
         // The full isDisabled logic is covered elsewhere; this just verifies _swiftCaptureLog
@@ -4557,16 +4078,12 @@ extension SentryClientTests {
         _ options: Options,
         callback: @escaping (Transaction) -> Transaction?
     ) {
-#if SDK_V10
-        options.beforeSendTransaction = { transaction, _ in callback(transaction) }
-#else
         options.beforeSend = { event in
             guard let transaction = event as? Transaction else {
                 return event
             }
             return callback(transaction)
         }
-#endif // SDK_V10
     }
 
     private func assertNoEventSent() {

@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -556,7 +556,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         let headers = try XCTUnwrap(response["headers"] as? [String: String], file: file, line: line)
         XCTAssertEqual(headers["Content-Type"], "text/plain; charset=utf-8", file: file, line: line)
         let body = try XCTUnwrap(response["body"] as? [String: Any], file: file, line: line)
-        XCTAssertEqual(body["body"] as? String, SentryTestSetup.isV10 ? "[Filtered]" : "(NO-HEADER)", file: file, line: line)
+        XCTAssertEqual(body["body"] as? String, "(NO-HEADER)", file: file, line: line)
     }
 #endif
 

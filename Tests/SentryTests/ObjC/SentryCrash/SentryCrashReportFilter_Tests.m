@@ -25,8 +25,7 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
 @import _SentryPrivate;
 @import SentryTestUtilsObjC;
@@ -115,7 +114,7 @@
 
 @implementation SentryCrashReportFilter_Tests
 
-#    if __has_feature(objc_arc)
+#if __has_feature(objc_arc)
 
 - (void)testPassthroughLeak
 {
@@ -258,7 +257,7 @@
                }];
 }
 
-#    endif
+#endif
 
 - (void)testFilterPassthrough
 {
@@ -634,5 +633,3 @@
 }
 
 @end
-
-#endif // !SDK_V10
