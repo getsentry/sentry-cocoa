@@ -4,7 +4,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// Swift can see this header. `transactionId` stays untyped so Swift does not import `SpanId` twice.
 @interface SentryDefaultUIViewControllerPerformanceTracker ()
 
 - (SentryObjCSwiftUISpanHelper *)startTimeToDisplayTrackerForScreen:(NSString *)screenName

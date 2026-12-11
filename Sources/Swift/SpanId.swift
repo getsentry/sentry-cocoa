@@ -14,7 +14,7 @@ public class SpanId: NSObject, NSCopying {
         self.init(uuid: UUID())
     }
 
-    /// Creates a span id with the first 16 characters of the given UUID.
+    /// Creates a span id from the first 16 hexadecimal digits of the UUID, after dashes are removed.
     @objc(initWithUUID:)
     public convenience init(uuid: UUID) {
         let hex = uuid.uuidString.lowercased().replacingOccurrences(of: "-", with: "")
@@ -62,7 +62,6 @@ public class SpanId: NSObject, NSCopying {
         (value as NSString).hash
     }
 
-    /// nodoc
     public func copy(with zone: NSZone? = nil) -> Any {
         SpanId(value: value)
     }

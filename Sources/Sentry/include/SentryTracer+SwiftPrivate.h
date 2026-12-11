@@ -2,7 +2,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// Swift can see this header. `parentId` stays untyped so Swift does not import `SpanId` twice.
 @interface SentryTracer ()
 
 - (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startChildWithParentId:(SENTRY_SWIFT_MIGRATION_ID(
