@@ -35,6 +35,7 @@ struct SentryAppHangFlameGraph {
         var children: [Int: Int] = [:]
     }
 
+    /// - SeeAlso: https://develop.sentry.dev/sdk/telemetry/attachments/#flame-graph-validation-and-limits
     static let byteLimit = 10 * 1_024 * 1_024
 
     private let byteLimit: Int
