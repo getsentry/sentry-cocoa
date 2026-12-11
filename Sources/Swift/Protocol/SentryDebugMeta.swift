@@ -51,9 +51,7 @@ public class DebugMeta: NSObject {
     /// Path to the binary image on disk.
     public var codeFile: String?
 
-    /// Creates an empty debug meta value.
-    ///
-    /// This stays non-required. A `required` initializer would leave `NSObject`'s `+new` callable.
+    /// Creates a debug image with no fields set. Initializer isn't `required` since that would leave Objective-C's `+new` callable.
     @objc public override init() {
         super.init()
     }
@@ -66,8 +64,7 @@ public class DebugMeta: NSObject {
 
     /// Serializes the debug image into the Sentry payload dictionary.
     ///
-    /// SPI keeps this out of the public snapshot. The method stays in the generated header so the
-    /// Objective-C serializable category can see it. Raw address fields stay off the payload.
+    /// `@_spi(Private)` keeps `serialize()` out of the published API dump, and `@objc` leaves it visible to the Objective-C category that calls it. `imageAddressRaw` and `imageVmAddressRaw` are not written into the payload.
     @_spi(Private) @objc public func serialize() -> [String: Any] {
         var serializedData: [String: Any] = [:]
         serializedData.setIfNotNil("debug_id", debugID)
