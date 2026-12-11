@@ -1,11 +1,6 @@
 name: Run Full CI Workflow
 on:
   workflow_call:
-    inputs:
-      run_on_drafts:
-        description: Whether draft PRs run CI without the run-full-ci label
-        type: boolean
-        default: false
     outputs:
       run_ci:
         description: Whether CI should run for this event
@@ -21,8 +16,6 @@ jobs:
       - name: Check PR state and CI labels
         id: check-ci
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          RUN_ON_DRAFTS: ${{ inputs.run_on_drafts }}
         with:
           script: |
             const pullRequestEvents = ['pull_request', 'pull_request_review'];
@@ -39,11 +32,8 @@ jobs:
               pull_number: context.issue.number
             });
             const labels = pullRequest.labels.map(label => label.name);
-            // Workflows that opt in with run_on_drafts also run on unlabeled
-            // drafts. run-full-ci still wins over run-no-ci on drafts.
-            const runOnDrafts = process.env.RUN_ON_DRAFTS === 'true';
             const runCI = pullRequest.draft
-              ? labels.includes('run-full-ci') || (runOnDrafts && !labels.includes('run-no-ci'))
+              ? labels.includes('run-full-ci')
               : !labels.includes('run-no-ci');
 
             core.setOutput('run_ci', runCI.toString());
