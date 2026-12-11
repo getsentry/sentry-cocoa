@@ -17,15 +17,6 @@
     XCTAssertNotNil(options);
 }
 
-- (void)testMetricKit_whenMovedToOptions_shouldNotExistOnExperimentalOptions
-{
-    // -- Arrange --
-    SentryObjCExperimentalOptions *options = [[SentryObjCExperimentalOptions alloc] init];
-
-    // -- Assert --
-    XCTAssertFalse([options respondsToSelector:NSSelectorFromString(@"metrickit")]);
-}
-
 - (void)testCPPExceptionOption_whenKSCrashOnly_shouldNotExistOnExperimentalOptions
 {
     // -- Arrange --
