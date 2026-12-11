@@ -10,22 +10,19 @@ NS_ASSUME_NONNULL_BEGIN
 - (SentryCurrentScopeStorage *)currentScopeStorage;
 - (SentryTransportAdapter *)transportAdapter;
 
-- (nullable SENTRY_SWIFT_MIGRATION_ID(
-    SentryEvent))prepareEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-       alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace;
+- (nullable SentryEvent *)prepareEvent:(SentryEvent *)event
+                             withScope:(SentryScope *)scope
+                alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace;
 
-- (nullable SENTRY_SWIFT_MIGRATION_ID(
-    SentryEvent))prepareEvent:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-       alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
-                 isFatalEvent:(BOOL)isFatalEvent
-                 currentScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))currentScope;
+- (nullable SentryEvent *)prepareEvent:(nullable SentryEvent *)event
+                             withScope:(SentryScope *)scope
+                alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+                          isFatalEvent:(BOOL)isFatalEvent
+                          currentScope:(nullable SentryScope *)currentScope;
 
-- (nullable SentryTraceContext *)
-    getTraceStateWithEvent:(SentryEvent *)event
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-              currentScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))currentScope;
+- (nullable SentryTraceContext *)getTraceStateWithEvent:(SentryEvent *)event
+                                              withScope:(SentryScope *)scope
+                                           currentScope:(nullable SentryScope *)currentScope;
 
 - (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
     processAttachmentsForEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
