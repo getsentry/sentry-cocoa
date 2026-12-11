@@ -552,7 +552,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         let headers = try XCTUnwrap(response["headers"] as? [String: String], file: file, line: line)
         XCTAssertEqual(headers["Content-Type"], "text/plain; charset=utf-8", file: file, line: line)
         let body = try XCTUnwrap(response["body"] as? [String: Any], file: file, line: line)
-        XCTAssertEqual(body["body"] as? String, SentryTestSetup.isV10 ? "[Filtered]" : "(NO-HEADER)", file: file, line: line)
+        XCTAssertEqual(body["body"] as? String, "[Filtered]", file: file, line: line)
     }
 #endif
 
