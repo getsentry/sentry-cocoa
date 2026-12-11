@@ -16,39 +16,32 @@ final class SentryAppHangFlameGraphTests: XCTestCase {
         // -- Act --
         XCTAssertTrue(graph.append(threads: [worker, main], images: []))
         XCTAssertTrue(graph.append(threads: [otherMainStack], images: []))
-        let data = try graph.encode()
-        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let payload = try XCTUnwrap(graph.makePayload())
 
         // -- Assert --
-        XCTAssertEqual(payload["version"] as? String, "1")
-        XCTAssertEqual(payload["platform"] as? String, "cocoa")
-        let frames = try XCTUnwrap(payload["frames"] as? [[String: Any]])
-        XCTAssertEqual(frames.compactMap { $0["instruction_addr"] as? String }, ["0x1000", "0x1001", "0x1002"])
-        let trees = try XCTUnwrap(payload["trees"] as? [[String: Any]])
-        let nodes = try XCTUnwrap(payload["nodes"] as? [[String: Any]])
-        XCTAssertEqual(trees.compactMap { $0["thread_attributed"] as? Bool }, [true, false])
-        XCTAssertEqual(trees.compactMap { $0["roots"] as? [Int] }, [[0], [2]])
-        XCTAssertEqual(nodes.compactMap { $0["sample_count"] as? Int }, [2, 1, 1, 1])
-        XCTAssertEqual(nodes.first?["children"] as? [Int], [1, 3])
+        XCTAssertEqual(payload.version, "1")
+        XCTAssertEqual(payload.platform, "cocoa")
+        XCTAssertEqual(payload.frames.map(\.instructionAddress), ["0x1000", "0x1001", "0x1002"])
+        XCTAssertEqual(payload.trees.map(\.threadAttributed), [true, false])
+        XCTAssertEqual(payload.trees.map { $0.roots.map(\.value) }, [[0], [2]])
+        XCTAssertEqual(payload.nodes.map(\.sampleCount), [2, 1, 1, 1])
+        XCTAssertEqual(payload.nodes.first?.children?.map(\.value), [1, 3])
     }
 
-    func testAppend_whenBudgetIsReached_shouldRetainValidPartialGraph() throws {
+    func testMakePayload_whenMoreSamplesAreAdded_shouldKeepEarlierSnapshotUnchanged() throws {
         // -- Arrange --
-        let limit = 512
-        var graph = SentryAppHangFlameGraph(byteLimit: limit)
-        XCTAssertTrue(graph.append(threads: [makeThread(id: 0, main: true, addresses: ["0x1000"])], images: []))
-        let before = try graph.encode()
-        let oversized = makeThread(id: 0, main: true, addresses: ["0x1001"])
-        oversized.stacktrace?.frames.first?.package = String(repeating: "\"\\\n", count: 1_000)
+        var graph = SentryAppHangFlameGraph()
+        let main = makeThread(id: 0, main: true, addresses: ["0x1000"])
+        XCTAssertTrue(graph.append(threads: [main], images: []))
+        let first = try XCTUnwrap(graph.makePayload())
 
         // -- Act --
-        XCTAssertFalse(graph.append(threads: [oversized], images: []))
-        let after = try graph.encode()
+        XCTAssertTrue(graph.append(threads: [main], images: []))
+        let updated = try XCTUnwrap(graph.makePayload())
 
         // -- Assert --
-        XCTAssertLessThanOrEqual(after.count, limit)
-        XCTAssertEqual(try JSONSerialization.jsonObject(with: after) as? NSDictionary,
-                       try JSONSerialization.jsonObject(with: before) as? NSDictionary)
+        XCTAssertEqual(first.nodes.map(\.sampleCount), [1])
+        XCTAssertEqual(updated.nodes.map(\.sampleCount), [2])
     }
 
     func testAppend_whenFramesReferenceAnImage_shouldPreserveOriginalDebugMetadata() throws {
@@ -66,18 +59,17 @@ final class SentryAppHangFlameGraphTests: XCTestCase {
         // -- Act --
         XCTAssertTrue(graph.append(threads: [main], images: [image]))
         XCTAssertTrue(graph.append(threads: [main], images: [image]))
-        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: graph.encode()) as? [String: Any])
+        let payload = try XCTUnwrap(graph.makePayload())
 
         // -- Assert --
-        let debugMeta = try XCTUnwrap(payload["debug_meta"] as? [String: Any])
-        let images = try XCTUnwrap(debugMeta["images"] as? [[String: Any]])
+        let images = payload.debugMeta.images
         XCTAssertEqual(images.count, 1)
-        XCTAssertEqual(images.first?["debug_id"] as? String, image.debugID)
-        XCTAssertEqual(images.first?["image_addr"] as? String, "0x1000")
-        XCTAssertEqual(images.first?["image_size"] as? Int, 4_096)
+        XCTAssertEqual(images.first?.debugID, image.debugID)
+        XCTAssertEqual(images.first?.imageAddress, "0x1000")
+        XCTAssertEqual(images.first?.imageSize, 4_096)
     }
 
-    func testEncode_whenNoMainThreadFramesWereCaptured_shouldFail() {
+    func testMakePayload_whenNoMainThreadFramesWereCaptured_shouldReturnNil() {
         // -- Arrange --
         var graph = SentryAppHangFlameGraph()
         let worker = makeThread(id: 1, main: false, addresses: ["0x1000"])
@@ -86,9 +78,7 @@ final class SentryAppHangFlameGraphTests: XCTestCase {
         XCTAssertTrue(graph.append(threads: [worker], images: []))
 
         // -- Assert --
-        XCTAssertThrowsError(try graph.encode()) { error in
-            XCTAssertEqual(error as? SentryAppHangFlameGraph.Failure, .missingMainThread)
-        }
+        XCTAssertNil(graph.makePayload())
     }
 
     private func makeThread(id: Int, main: Bool, addresses: [String]) -> SentryThread {
