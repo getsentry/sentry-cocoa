@@ -15,10 +15,10 @@ final class SentryLogTests: XCTestCase {
         level: SentryLog.Level.info,
         body: "Test log message",
         attributes: [
-            "user_id": SentryLog.Attribute(string: "12345"),
-            "is_active": SentryLog.Attribute(boolean: true),
-            "count": SentryLog.Attribute(integer: 42),
-            "score": SentryLog.Attribute(double: 3.14159)
+            "user_id": SentryAttribute(string: "12345"),
+            "is_active": SentryAttribute(boolean: true),
+            "count": SentryAttribute(integer: 42),
+            "score": SentryAttribute(double: 3.14159)
         ],
         severityNumber: NSNumber(value: 21)
     )
@@ -144,13 +144,13 @@ final class SentryLogTests: XCTestCase {
             attributes: [:]
         )
         
-        log.setAttribute(SentryLog.Attribute(string: "test_value"), forKey: "test_key")
+        log.setAttribute(SentryAttribute(string: "test_value"), forKey: "test_key")
         
         XCTAssertEqual(log.attributes.count, 1)
         XCTAssertEqual(log.attributes["test_key"]?.type, "string")
         XCTAssertEqual(log.attributes["test_key"]?.value as? String, "test_value")
 
-        log.setAttribute(SentryLog.Attribute(string: "test_value_2"), forKey: "test_key")
+        log.setAttribute(SentryAttribute(string: "test_value_2"), forKey: "test_key")
 
         XCTAssertEqual(log.attributes.count, 1)
         XCTAssertEqual(log.attributes["test_key"]?.type, "string")

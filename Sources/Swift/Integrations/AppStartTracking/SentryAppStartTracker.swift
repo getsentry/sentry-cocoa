@@ -17,22 +17,13 @@ extension SentryAppStartTrackerHelper: AppStartInfoProvider {}
 @_spi(Private) @objc
 public final class SentryAppStartTracker: NSObject {
 
-    // MARK: - Static Properties
-
-    /// The watchdog usually kicks in after an app hanging for 30 seconds. As the app could hang in
-    /// multiple stages during the launch we pick a higher threshold. This threshold also prevents
-    /// reporting way too long app starts, since we can't always reliably detect prewarming, for example.
-    /// It is a safety guard to discard suspiciously long app starts to avoid reporting false app starts.
-    /// When using standalone app start tracing, this limit is not applied.
-    private static let maxAppStartDuration: TimeInterval = 180.0
-
     // MARK: - Instance Properties
     // swiftlint:disable:next missing_docs
     @objc public private(set) var isRunning = false
 
     let appStateManager: SentryAppStateManager
     private let enablePreWarmedAppStartTracing: Bool
-    private let reportingStrategy: AppStartReportingStrategy
+    private let reportingStrategy: StandaloneTransactionStrategy
     let extendedAppLaunchManager: SentryExtendedAppLaunchManager
 
     private var previousAppState: SentryAppState?
@@ -103,11 +94,9 @@ public final class SentryAppStartTracker: NSObject {
         // measured. 
         // There is no reliable way to detect if the notification was already posted.
         // UIApplication.applicationState may be .active in SwiftUI apps during App.init(),
-        if reportingStrategy is StandaloneTransactionStrategy {
-            let traceId = SentryId()
-            appStartTraceId = traceId
-            SentryAppStartMeasurementProvider.setAppStartTrace(traceId)
-        }
+        let traceId = SentryId()
+        appStartTraceId = traceId
+        SentryAppStartMeasurementProvider.setAppStartTrace(traceId)
 
         if SentrySDKInternal.appStartMeasurementHybridSDKMode {
             buildAppStartMeasurement(dateProvider.date())
@@ -185,9 +174,9 @@ public final class SentryAppStartTracker: NSObject {
         // Prewarming can stop at any of the app launch steps. Our findings show that most of
         // the prewarmed app starts don't call the main method. Therefore we subtract the
         // time before the module initialization / main method to calculate the app start
-        // duration. If the app start stopped during a later launch step, we drop it below with
-        // checking the SENTRY_APP_START_MAX_DURATION. With this approach, we will
-        // lose some warm app starts, but we accept this tradeoff. Useful resources:
+        // duration. If prewarming stopped during a later launch step, the reported duration
+        // includes the time the process stayed prewarmed, because no maximum duration is
+        // applied to app starts. Useful resources:
         // https://developer.apple.com/documentation/uikit/app_and_environment/responding_to_the_launch_of_your_app/about_the_app_launch_sequence#3894431
         // https://developer.apple.com/documentation/metrickit/mxapplaunchmetric,
         // https://twitter.com/steipete/status/1466013492180312068,
@@ -203,11 +192,6 @@ public final class SentryAppStartTracker: NSObject {
         } else {
             appStartDuration = appStartEnd.timeIntervalSince(sysctl.processStartTimestamp)
             appStartTimestamp = sysctl.processStartTimestamp
-        }
-
-        if !self.reportingStrategy.shouldSkipMaxAppStartDurationLimit() && appStartDuration >= Self.maxAppStartDuration {
-            SentrySDKLog.info("The app start exceeded the max duration of \(Self.maxAppStartDuration) seconds. Not measuring app start.")
-            return
         }
 
         var finalAppStartDuration = appStartDuration
@@ -290,9 +274,7 @@ public final class SentryAppStartTracker: NSObject {
     @objc
     private func didFinishLaunching() {
         didFinishLaunchingTimestamp = dateProvider.date()
-        if reportingStrategy is StandaloneTransactionStrategy {
-            buildAppStartMeasurement(didFinishLaunchingTimestamp)
-        }
+        buildAppStartMeasurement(didFinishLaunchingTimestamp)
     }
 
     @objc

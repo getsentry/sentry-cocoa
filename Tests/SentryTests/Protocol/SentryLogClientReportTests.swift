@@ -3,7 +3,7 @@ import XCTest
 
 final class SentryLogClientReportTests: XCTestCase {
 
-    private func makeLog(body: String, attributes: [String: SentryLog.Attribute] = [:]) -> SentryLog {
+    private func makeLog(body: String, attributes: [String: SentryAttribute] = [:]) -> SentryLog {
         SentryLog(
             timestamp: Date(timeIntervalSince1970: 1_234_567_890),
             traceId: SentryId.empty,
@@ -17,7 +17,7 @@ final class SentryLogClientReportTests: XCTestCase {
         // -- Arrange --
         let log = makeLog(
             body: "Test log message",
-            attributes: ["user_id": SentryLog.Attribute(string: "12345")]
+            attributes: ["user_id": SentryAttribute(string: "12345")]
         )
         let expected = try encodeToJSONData(data: log).count
 
@@ -57,7 +57,7 @@ final class SentryLogClientReportTests: XCTestCase {
         let withoutAttributes = makeLog(body: "same body")
         let withAttributes = makeLog(
             body: "same body",
-            attributes: ["key": SentryLog.Attribute(string: "some value")]
+            attributes: ["key": SentryAttribute(string: "some value")]
         )
 
         // -- Act --
@@ -73,7 +73,7 @@ final class SentryLogClientReportTests: XCTestCase {
         // `Double.infinity` has no JSON representation, so JSONEncoder (with its default
         // non-conforming-float strategy) throws while encoding the attribute. This drives
         // serializedByteCount into its error path, where it logs and returns the default byte count.
-        let log = makeLog(body: "log", attributes: ["value": SentryLog.Attribute(double: .infinity)])
+        let log = makeLog(body: "log", attributes: ["value": SentryAttribute(double: .infinity)])
 
         // -- Act --
         let byteCount = SentryLogClientReport.serializedByteCount(for: log)

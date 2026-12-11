@@ -169,6 +169,25 @@ final class SentryMetricKitFlamegraphTests: SentrySDKIntegrationTestsBase {
         XCTAssertEqual(typeForSentryAttachmentName("event.flamegraph"), .flamegraph)
     }
 
+    func testFlamegraphAttachment_whenBinaryNameIsMissing_shouldMarkFrameInApp() throws {
+        // -- Arrange --
+        let tree = SentryMXCallStackTree(callStacks: [SentryMXCallStack(threadAttributed: nil, callStackRootFrames: [
+            SentryMXFrame(binaryUUID: UUID(), offsetIntoBinaryTextSegment: 1, binaryName: nil, address: 4_097, subFrames: [
+                SentryMXFrame(binaryUUID: nil, offsetIntoBinaryTextSegment: 2, binaryName: "UIKitCore", address: 4_098, subFrames: nil, sampleCount: 1)
+            ], sampleCount: 1)
+        ])], callStackPerThread: true)
+
+        // -- Act --
+        let attachment = try XCTUnwrap(tree.flamegraphAttachment(inAppLogic: SentryInAppLogic(inAppIncludes: ["App"])))
+
+        // -- Assert --
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(attachment.data)) as? [String: Any])
+        let frames = try XCTUnwrap(json["frames"] as? [[String: Any]])
+        XCTAssertEqual(frames.count, 2)
+        XCTAssertEqual(try XCTUnwrap(frames.element(at: 0))["in_app"] as? Bool, true)
+        XCTAssertEqual(try XCTUnwrap(frames.element(at: 1))["in_app"] as? Bool, false)
+    }
+
     private func capturedHintAttachments() throws -> [Attachment] {
         let client = try XCTUnwrap(SentrySDKInternal.currentHub().getClient() as? TestClient)
         XCTAssertEqual(client.captureEventWithScopeAndHintInvocations.count, 1)
