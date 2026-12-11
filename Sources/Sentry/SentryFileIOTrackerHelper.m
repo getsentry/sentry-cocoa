@@ -9,14 +9,13 @@
 #import "SentrySpanDataKey.h"
 #import "SentrySpanInternal.h"
 #import "SentrySpanOperation.h"
-#import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import "SentryTracer.h"
 
 @interface SentryFileIOTrackerHelper ()
 
 @property (nonatomic, assign) BOOL isEnabled;
-@property (nonatomic, copy) SentryStacktrace *_Nullable (^stacktraceRetrieval)(void);
+@property (nonatomic, copy) SentryFileIOStacktraceRetrieval stacktraceRetrieval;
 
 @end
 
@@ -24,7 +23,7 @@
 
 NSString *const SENTRY_TRACKING_COUNTER_KEY = @"SENTRY_TRACKING_COUNTER_KEY";
 
-- (instancetype)initWithThreadInspector:(SentryStacktrace *_Nullable (^)(void))stacktraceRetrieval
+- (instancetype)initWithThreadInspector:(SentryFileIOStacktraceRetrieval)stacktraceRetrieval
 {
     if (self = [super init]) {
         self.stacktraceRetrieval = stacktraceRetrieval;

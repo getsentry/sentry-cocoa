@@ -2,12 +2,14 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class SentryStacktrace;
+// The block returns `id` so this Swift-visible header does not name the Swift class.
+typedef SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace) _Nullable (^SentryFileIOStacktraceRetrieval)(
+    void);
 
 @interface SentryFileIOTrackerHelper : NSObject
 SENTRY_NO_INIT
 
-- (instancetype)initWithThreadInspector:(SentryStacktrace *_Nullable (^)(void))stacktraceRetrieval;
+- (instancetype)initWithThreadInspector:(SentryFileIOStacktraceRetrieval)stacktraceRetrieval;
 
 - (void)enable;
 

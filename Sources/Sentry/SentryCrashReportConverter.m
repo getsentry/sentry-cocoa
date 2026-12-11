@@ -10,7 +10,6 @@
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
 #import "SentrySanitizerUtils.h"
-#import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import "SentryUser.h"
 #import <stdint.h>

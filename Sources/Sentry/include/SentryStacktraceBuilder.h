@@ -2,7 +2,6 @@
 #import <Foundation/Foundation.h>
 
 @class SentryCrashStackEntryMapper;
-@class SentryStacktrace;
 @class SentryFrame;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -20,7 +19,7 @@ SENTRY_NO_INIT
  * Package Manager the package is the same as the application that includes Sentry. In this case the
  * full stacktrace is returned without skipping frames.
  */
-- (SentryStacktrace *)buildStacktraceForCurrentThread;
+- (SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))buildStacktraceForCurrentThread NS_SWIFT_NAME(buildStacktraceForCurrentThreadObject());
 
 /**
  * Retrieve the stacktrace for the current thread using native API, removing frames from the
@@ -30,14 +29,17 @@ SENTRY_NO_INIT
  * This function is not async safe but is faster than the 'buildStacktraceForCurrentThread'
  * alternative.
  */
-- (nullable SentryStacktrace *)buildStacktraceForCurrentThreadAsyncUnsafe;
+- (nullable SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))
+    buildStacktraceForCurrentThreadAsyncUnsafe NS_SWIFT_NAME(buildStacktraceForCurrentThreadAsyncUnsafeObject());
 
 /** Maps youngest-to-oldest instruction addresses after all target threads have resumed. */
-- (SentryStacktrace *)buildStackTraceFromAddresses:(NSArray<NSNumber *> *)addresses;
+- (SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))buildStackTraceFromAddresses:
+    (NSArray<NSNumber *> *)addresses NS_SWIFT_NAME(buildStackTraceFromAddressesObject(_:));
 /**
  * Builds a stacktrace with the provided frames
  */
-+ (SentryStacktrace *)buildStacktraceFromFrames:(NSArray<SentryFrame *> *)frames;
++ (SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))buildStacktraceFromFrames:
+    (NSArray<SentryFrame *> *)frames NS_SWIFT_NAME(buildStacktraceFromFramesObject(_:));
 @end
 
 NS_ASSUME_NONNULL_END
