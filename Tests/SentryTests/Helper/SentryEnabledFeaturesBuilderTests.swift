@@ -22,6 +22,43 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     #endif
     }
 
+    func testAppHangsV3_whenEnabled_shouldAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.hangs.enableV3 = true
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertTrue(features.contains("appHangsV3"))
+    }
+
+    func testAppHangsV3_whenReportsDropped_shouldStillAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.hangs.enableV3 = true
+        options.experimental.hangs.beforeSendHang = { _, _ in nil }
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertTrue(features.contains("appHangsV3"))
+    }
+
+    func testAppHangsV3_whenDisabled_shouldNotAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.experimental.hangs.enableV3 = false
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains("appHangsV3"))
+    }
+
     func testEnableScopePersistence_whenEnabled_shouldAddFeature() {
         // -- Arrange --
         let options = Options()
