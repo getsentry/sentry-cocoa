@@ -61,7 +61,7 @@ enum EventAssertions {
                        "Expected exception thread id for \(platform)/\(scenario.rawValue)")
             try assertCrashedThread(threadValues, expectedThreadID: exceptionThreadID,
                                     platform: platform, scenario: scenario)
-        case .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
+        case .cAssertion, .swiftFatalError, .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass,
              .ksCrashPerReportRetry, .mallocZoneLockedSignal, .crashTimeScope,
@@ -113,13 +113,13 @@ enum EventAssertions {
         switch scenario {
         case .harnessTimeout:
             try fail("harness-timeout must time out before event validation")
-        case .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
+        case .cAssertion, .swiftFatalError, .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .crashTimeScope, .crashTimeAttachments, .crashTimeReplay,
              .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             try assertSignalScenario(
                 scenario, firstException: firstException,
-                mechanism: mechanism,
+                mechanism: mechanism, architecture: string(dictionary(eventContext["device"])["arch"]),
                 debugImages: debugImages,
                 platform: platform,
                 cacheRoot: cacheRoot
@@ -165,6 +165,39 @@ enum EventAssertions {
             // and the no-event scenarios never reach this point. Attachment-crash proves the
             // pre-drain checkpoint, not a happy-path drain event.
             return
+        }
+    }
+
+    private static func assertRuntimeDiagnostic(_ scenario: Scenario, exception: [String: Any],
+                                                mechanism: [String: Any], architecture: String?) throws {
+        let value = string(exception["value"]) ?? ""
+        let type = string(exception["type"]) ?? "<missing>"
+        let handler = string(mechanism["type"]) ?? "<missing>"
+        let signal = string(dictionary(dictionary(mechanism["meta"])["signal"])["name"]) ?? "<missing>"
+        let classification = "type=\(type), mechanism=\(handler), signal=\(signal)"
+
+        if scenario == .cAssertion {
+            try assert(type == "SIGABRT" && handler == "signal" && signal == "SIGABRT",
+                       "Expected a C assertion reported as SIGABRT; got \(classification)")
+            try assert(value.hasPrefix("Assertion failed:") && value.contains("CrashE2E: C inventory invariant violated"),
+                       "Expected Darwin's assertion message in exception.value; got: \(value)")
+            return
+        }
+
+        try assert(value.contains("CrashE2E: inventory invariant violated"),
+                   "Expected the Swift fatalError marker in exception.value; got: \(value)")
+
+        let breakpoint = type == "EXC_BREAKPOINT" && handler == "mach" && signal == "SIGTRAP"
+        let badInstruction = type == "EXC_BAD_INSTRUCTION" && handler == "mach" && signal == "SIGILL"
+        // Match the architecture reported by the app, not the runner's build architecture.
+        switch architecture {
+        case "arm64", "arm64e":
+            try assert(breakpoint, "Expected an ARM64 Swift breakpoint; got \(classification)")
+        case "x86_64":
+            try assert(badInstruction, "Expected an x86_64 Swift illegal instruction; got \(classification)")
+        default:
+            let signalTrap = handler == "signal" && type == signal && ["SIGILL", "SIGTRAP"].contains(signal)
+            try assert(breakpoint || badInstruction || signalTrap, "Expected a Swift runtime trap; got \(classification)")
         }
     }
 
@@ -249,9 +282,14 @@ enum EventAssertions {
 
     private static func assertSignalScenario(_ scenario: Scenario,
                                              firstException: [String: Any],
-                                             mechanism: [String: Any],
+                                             mechanism: [String: Any], architecture: String?,
                                              debugImages: [[String: Any]], platform: String,
                                              cacheRoot: URL) throws {
+        // These runtime traps carry a diagnostic rather than the bad-access fault tested below.
+        if scenario == .cAssertion || scenario == .swiftFatalError {
+            try assertRuntimeDiagnostic(scenario, exception: firstException, mechanism: mechanism, architecture: architecture)
+            return
+        }
         let exceptionType = string(firstException["type"])
         let signalName = string(dictionary(dictionary(mechanism["meta"])["signal"])["name"])
         try assert(exceptionType == "EXC_BAD_ACCESS" || signalName == "SIGSEGV",
