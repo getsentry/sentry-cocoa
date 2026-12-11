@@ -27,8 +27,8 @@ SENTRY_EXTERN void sentry_configureContinuousProfiling(SentryOptions *options);
 
 SENTRY_EXTERN SentryProfilingConfiguration sentry_profilerConfigurationSnapshot(void);
 SENTRY_EXTERN SentryProfilingTraceDecision sentry_profilerTraceDecision(
-    SENTRY_SWIFT_MIGRATION_ID(SentryTracerConfiguration) configuration,
-    SentryHubInternal *_Nullable hub, SentryTransactionContext *transactionContext);
+    SentryTracerConfiguration *configuration, SentryHubInternal *_Nullable hub,
+    SentryTransactionContext *transactionContext);
 SENTRY_EXTERN BOOL sentry_profilerUsesTraceLifecycle(SentryClientInternal *_Nullable client);
 
 SENTRY_EXTERN_C_END

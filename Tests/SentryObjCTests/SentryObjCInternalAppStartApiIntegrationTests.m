@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 @interface SentryObjCInternalAppStartApiIntegrationTests : XCTestCase
 @end
 
@@ -11,6 +13,7 @@
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
     }];
 }

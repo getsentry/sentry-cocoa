@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 #import <TargetConditionals.h>
 
 @interface SentryObjCSDKTests : XCTestCase
@@ -25,6 +27,7 @@
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
     }];
 }
@@ -42,6 +45,7 @@
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
     options.dsn = @"https://key@sentry.io/123";
+    options.urlSession = SentryObjCTestURLSession.session;
     options.enableCrashHandler = NO;
 
     // -- Act & Assert (no crash) --
@@ -56,6 +60,7 @@
 
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
     options.dsn = @"https://key@sentry.io/123";
+    options.urlSession = SentryObjCTestURLSession.session;
     options.enableCrashHandler = NO;
     options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
     {
@@ -80,6 +85,7 @@
     // -- Act --
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
         options.beforeSend
             = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)

@@ -44,6 +44,8 @@ enum Scenario: String, CaseIterable {
     // Explicit opt-in only: validates the harness, not SDK crash reporting.
     case harnessTimeout = "harness-timeout"
     case signal
+    case cAssertion = "c-assertion"
+    case swiftFatalError = "swift-fatal-error"
     case nsException = "ns-exception"
     case nsExceptionRethrow = "ns-exception-rethrow"
     case nsExceptionSubclass = "ns-exception-subclass"
@@ -84,6 +86,8 @@ enum Scenario: String, CaseIterable {
 
     static let defaultScenarios: [Scenario] = [
         .signal,
+        .cAssertion,
+        .swiftFatalError,
         .nsException,
         .nsExceptionRethrow,
         .nsExceptionSubclass,
@@ -182,7 +186,7 @@ enum Scenario: String, CaseIterable {
         case .mallocZoneLockedSignal:
             // pthread_kill delivers a plain signal; no Mach exception is raised.
             return false
-        case .harnessTimeout, .nsException, .nsExceptionRethrow, .nsExceptionSubclass,
+        case .cAssertion, .swiftFatalError, .harnessTimeout, .nsException, .nsExceptionRethrow, .nsExceptionSubclass,
              .cppExceptionV1, .cppExceptionV2, .cppExceptionV2Rethrow, .cppCaughtThenMissed,
              .cppEmptyCapture, .cppExceptionV2DynamicImage, .unityCxaThrow,
              .unityCxaThrowV2, .objcObject, .objcObjectAfterCaughtCPP, .ignoredSignal, .sigterm,

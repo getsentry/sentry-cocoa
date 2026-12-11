@@ -366,7 +366,7 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 - (void)captureTransaction:(SentryTransaction *)transaction
-                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                  withScope:(SentryScope *)scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
 {
     SentrySampleDecision decision = ((SentryTracer *)transaction.trace).sampled;

@@ -295,7 +295,7 @@ targets += [
 let packageDependencies: [Package.Dependency] = [
     // Test-only: keep this local dependency unreachable from all SDK products.
     .package(path: "Tests/SentryTestUtilsDynamic"),
-    .package(url: "https://github.com/getsentry/KSCrash.git", revision: "f99a59b1c6425ae2efddf52ff42ad28ddccc3113")
+    .package(url: "https://github.com/getsentry/KSCrash.git", revision: "054badc5466f3a02b5076ef6234989990de2392e")
 ]
 
 let package = Package(
