@@ -50,6 +50,52 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL forNextAppLaunch;
 
 /**
+ * Initialize an unnamed transaction context with an operation code.
+ * @note @c traceId and @c spanId will be randomly created; @c sampled by default is
+ * @c SentryObjCSampleDecisionUndecided.
+ * @param operation The operation this span is measuring.
+ */
+- (instancetype)initWithOperation:(NSString *)operation;
+
+/**
+ * Initialize an unnamed transaction context with an operation code and mark it as sampled or not.
+ * @c traceId and @c spanId will be randomly created.
+ * @param operation The operation this span is measuring.
+ * @param sampled Determines whether the trace should be sampled.
+ */
+- (instancetype)initWithOperation:(NSString *)operation sampled:(SentryObjCSampleDecision)sampled;
+
+/**
+ * Initialize an unnamed transaction context.
+ * @param traceId Determines which trace the span belongs to.
+ * @param spanId The span id.
+ * @param parentId Id of a parent span.
+ * @param operation The operation this span is measuring.
+ * @param sampled Determines whether the trace should be sampled.
+ */
+- (instancetype)initWithTraceId:(SentryObjCId *)traceId
+                         spanId:(SentryObjCSpanId *)spanId
+                       parentId:(nullable SentryObjCSpanId *)parentId
+                      operation:(NSString *)operation
+                        sampled:(SentryObjCSampleDecision)sampled;
+
+/**
+ * Initialize an unnamed transaction context.
+ * @param traceId Determines which trace the span belongs to.
+ * @param spanId The span id.
+ * @param parentId Id of a parent span.
+ * @param operation The operation this span is measuring.
+ * @param description The span description.
+ * @param sampled Determines whether the trace should be sampled.
+ */
+- (instancetype)initWithTraceId:(SentryObjCId *)traceId
+                         spanId:(SentryObjCSpanId *)spanId
+                       parentId:(nullable SentryObjCSpanId *)parentId
+                      operation:(NSString *)operation
+                spanDescription:(nullable NSString *)description
+                        sampled:(SentryObjCSampleDecision)sampled;
+
+/**
  * @param name Transaction name.
  * @param operation The operation this span is measuring.
  */

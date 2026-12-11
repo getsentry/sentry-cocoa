@@ -6,6 +6,55 @@
 
 @implementation SentryObjCTransactionContextTests
 
+- (void)testInheritedInitializers_shouldCreateUnnamedTransactionContexts
+{
+    // -- Arrange --
+    SentryObjCId *trace = [[SentryObjCId alloc] init];
+    SentryObjCSpanId *span = [[SentryObjCSpanId alloc] init];
+    SentryObjCSpanId *parent = [[SentryObjCSpanId alloc] init];
+
+    // -- Act --
+    NSArray<SentryObjCTransactionContext *> *contexts = @[
+        [[SentryObjCTransactionContext alloc] initWithOperation:@"op"],
+        [[SentryObjCTransactionContext alloc] initWithOperation:@"op"
+                                                        sampled:SentryObjCSampleDecisionYes],
+        [[SentryObjCTransactionContext alloc] initWithTraceId:trace
+                                                       spanId:span
+                                                     parentId:parent
+                                                    operation:@"op"
+                                                      sampled:SentryObjCSampleDecisionNo],
+        [[SentryObjCTransactionContext alloc] initWithTraceId:trace
+                                                       spanId:span
+                                                     parentId:parent
+                                                    operation:@"op"
+                                              spanDescription:@"description"
+                                                      sampled:SentryObjCSampleDecisionYes]
+    ];
+
+    // -- Assert --
+    XCTAssertNotNil(contexts[0].traceId);
+    XCTAssertNotNil(contexts[0].spanId);
+    XCTAssertNil(contexts[0].parentSpanId);
+    XCTAssertEqual(contexts[0].sampled, SentryObjCSampleDecisionUndecided);
+    XCTAssertEqual(contexts[1].sampled, SentryObjCSampleDecisionYes);
+    for (SentryObjCTransactionContext *context in @[ contexts[2], contexts[3] ]) {
+        XCTAssertEqualObjects(context.traceId.sentryIdString, trace.sentryIdString);
+        XCTAssertEqualObjects(context.spanId.sentrySpanIdString, span.sentrySpanIdString);
+        XCTAssertEqualObjects(context.parentSpanId.sentrySpanIdString, parent.sentrySpanIdString);
+    }
+    XCTAssertNil(contexts[2].spanDescription);
+    XCTAssertEqual(contexts[2].sampled, SentryObjCSampleDecisionNo);
+    XCTAssertEqualObjects(contexts[3].spanDescription, @"description");
+    XCTAssertEqual(contexts[3].sampled, SentryObjCSampleDecisionYes);
+
+    for (SentryObjCTransactionContext *context in contexts) {
+        XCTAssertEqual(context.nameSource, SentryObjCTransactionNameSourceCustom);
+        XCTAssertTrue([context isKindOfClass:SentryObjCTransactionContext.class]);
+        XCTAssertEqualObjects(context.name, @"");
+        XCTAssertEqualObjects(context.operation, @"op");
+    }
+}
+
 #pragma mark - initWithName:operation:
 
 - (void)testInitWithNameOperation_shouldReturnNonNil

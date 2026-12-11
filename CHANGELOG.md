@@ -117,6 +117,7 @@
 - Restore `import Sentry` for V10 SwiftPM source consumers while preserving default V9 imports (#9459)
 - Fix new breadcrumbs being dropped after copying a scope whose breadcrumb buffer is full (#9756, #9770)
 - Preserve the original throw site for rethrown C++ exceptions with `enableUnhandledCPPExceptionsV2`, while keeping the termination stack on the crashed thread.
+- Fix `SentryObjCTransactionContext` initializers inherited from `SentryObjCSpanContext` crashing instead of creating a transaction context with an empty name (#9822)
 - Keep the newest breadcrumbs when applying a scope that holds more breadcrumbs than `maxBreadcrumbs` to an event (#9813)
 - Keep the current screen name set by hybrid SDKs when capturing an event with a scope block (#9814)
 - Keep no-op span `origin` and `data` populated so reading them through `Span` cannot crash (#9694)
