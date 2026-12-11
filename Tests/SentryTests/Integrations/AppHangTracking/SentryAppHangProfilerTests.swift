@@ -39,10 +39,8 @@ final class SentryAppHangProfilerTests: XCTestCase {
         profiler.observe(episode(.ongoing, sampling: true, reporting: true))
         XCTAssertEqual(fixture.inspector.captures, 2)
         profiler.observe(episode(.recovered, sampling: true, reporting: true))
-        let data = try XCTUnwrap(fixture.results.first).get()
-        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let nodes = try XCTUnwrap(payload["nodes"] as? [[String: Any]])
-        XCTAssertEqual(nodes.first?["sample_count"] as? Int, 2)
+        let payload = try XCTUnwrap(fixture.results.first).get()
+        XCTAssertEqual(payload.nodes.first?.sampleCount, 2)
         XCTAssertEqual(logOutput.loggedMessages.filter { $0.contains("sampling reached its duration limit") }.count, 1)
     }
 
@@ -89,7 +87,8 @@ final class SentryAppHangProfilerTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(fixture.inspector.captures, 1)
-        XCTAssertFalse(try XCTUnwrap(fixture.results.first).get().isEmpty)
+        let payload = try XCTUnwrap(fixture.results.first).get()
+        XCTAssertEqual(payload.nodes.map(\.sampleCount), [1])
     }
 
     func testObserve_whenSnapshotFails_shouldRetryAtNextInterval() throws {
@@ -107,7 +106,8 @@ final class SentryAppHangProfilerTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(fixture.inspector.captures, 2)
-        XCTAssertFalse(try XCTUnwrap(fixture.results.first).get().isEmpty)
+        let payload = try XCTUnwrap(fixture.results.first).get()
+        XCTAssertEqual(payload.nodes.map(\.sampleCount), [1])
     }
 
     func testObserve_whenEverySnapshotFails_shouldExposeMissingDiagnostic() throws {
@@ -137,7 +137,7 @@ final class SentryAppHangProfilerTests: XCTestCase {
         let date = TestCurrentDateProvider()
         var dateProvider: SentryCurrentDateProvider { date }
         let queue = TestSentryDispatchQueueWrapper()
-        let results = Invocations<Result<Data, SentryAppHangFlameGraph.Failure>>()
+        let results = Invocations<SentryAppHangProfiler.Diagnostic>()
         let mainThread = SentryThread(threadId: 0)
 
         init() {
