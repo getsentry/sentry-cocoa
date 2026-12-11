@@ -68,16 +68,6 @@ import Foundation
         set { wrapped.contextLine = newValue }
     }
 
-    @objc public var parentIndex: NSNumber? {
-        get { wrapped.parentIndex }
-        set { wrapped.parentIndex = newValue }
-    }
-
-    @objc public var sampleCount: NSNumber? {
-        get { wrapped.sampleCount }
-        set { wrapped.sampleCount = newValue }
-    }
-
     @objc public var preContext: [String]? {
         get { wrapped.preContext }
         set { wrapped.preContext = newValue }
