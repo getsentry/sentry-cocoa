@@ -1,5 +1,6 @@
 # Periphery configuration used by .github/workflows/periphery.yml.
-# Builds the iOS SDK, the platform with the most code, and keeps public API.
+# Builds the iOS SDK, the platform with the most code, and keeps public API
+# except `@_spi(Private)`, which the cleanup checks against the hybrid SDKs.
 project: Sentry.xcodeproj
 schemes:
   - Sentry
@@ -9,6 +10,8 @@ build_arguments:
 # Code that only tests use is reported as unused.
 exclude_tests: true
 retain_public: true
+no_retain_spi:
+  - Private
 relative_results: true
 format: json
 quiet: true
