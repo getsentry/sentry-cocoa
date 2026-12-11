@@ -9,8 +9,7 @@ import Foundation
 @objc(SentryUser)
 public class User: NSObject, NSCopying {
 
-    /// One lock for every field. `SentryMutex` is not recursive, so copy, equality, hashing, and
-    /// serialization take a snapshot and release the lock before touching another user or `Geo`.
+    /// State is modelled as a single struct that's guarded by this lock.
     private let state = SentryMutex(SentryUserState())
 
     /// Optional identifier of the user.
@@ -104,9 +103,8 @@ public class User: NSObject, NSCopying {
         return snapshot().isEqual(to: user.snapshot())
     }
 
-    /// Combines the user fields with the historical wrapping `NSUInteger` algorithm.
     public override var hash: Int {
-        snapshot().userHash
+        snapshot().hashValue
     }
 
     /// Returns a user whose fields are independent of later changes to this user.
@@ -120,9 +118,7 @@ public class User: NSObject, NSCopying {
 
     /// Serializes the user into the Sentry payload dictionary.
     ///
-    /// SPI keeps this out of the public snapshot. The method stays in the
-    /// generated header so the Objective-C serializable category can see it.
-    /// Conforming to `SentryInternalSerializable` in Swift would require `init()`.
+    /// `@_spi(Private)` keeps `serialize()` out of the published API dump. It stays `@objc` so the Objective-C category in `SentryClient.m` can call it.
     @_spi(Private)
     @discardableResult
     @objc
@@ -151,7 +147,7 @@ public class User: NSObject, NSCopying {
     }
 }
 
-private struct SentryUserState {
+private struct SentryUserState: Equatable, Hashable {
     var userId: String?
     var email: String?
     var username: String?
@@ -185,6 +181,21 @@ private struct SentryUserState {
         return true
     }
 
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.isEqual(to: rhs)
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(userId)
+        hasher.combine(email)
+        hasher.combine(username)
+        hasher.combine(ipAddress)
+        hasher.combine(name)
+        hasher.combine(geo?.hash)
+        hasher.combine((data as NSDictionary?)?.hash)
+        hasher.combine((unknown as NSDictionary?)?.hash)
+    }
+
     func isEqual(to other: Self) -> Bool {
         userId == other.userId
             && email == other.email
@@ -194,19 +205,6 @@ private struct SentryUserState {
             && equalGeo(geo, other.geo)
             && equalDictionaries(data, other.data)
             && equalDictionaries(unknown, other.unknown)
-    }
-
-    var userHash: Int {
-        var hash: UInt = 17
-        hash = hash &* 23 &+ UInt(bitPattern: (userId as NSString?)?.hash ?? 0)
-        hash = hash &* 23 &+ UInt(bitPattern: (email as NSString?)?.hash ?? 0)
-        hash = hash &* 23 &+ UInt(bitPattern: (username as NSString?)?.hash ?? 0)
-        hash = hash &* 23 &+ UInt(bitPattern: (ipAddress as NSString?)?.hash ?? 0)
-        hash = hash &* 23 &+ UInt(bitPattern: (name as NSString?)?.hash ?? 0)
-        hash = hash &* 23 &+ UInt(bitPattern: geo?.hash ?? 0)
-        hash = hash &* 23 &+ UInt(bitPattern: (data as NSDictionary?)?.hash ?? 0)
-        hash = hash &* 23 &+ UInt(bitPattern: (unknown as NSDictionary?)?.hash ?? 0)
-        return Int(bitPattern: hash)
     }
 
     func copied(with zone: NSZone?) -> Self {
