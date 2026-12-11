@@ -50,7 +50,7 @@ runs:
         esac
 
         # Like the macOS job before, this uses the latest Homebrew formula, so a newer release only
-        # warns until the auto-update-tools workflow bumps the recorded version.
+        # warns until Renovate bumps the recorded version.
         expected_version="$(tr -d '[:space:]' < "$VERSION_FILE")"
         if [ "$installed_version" != "$expected_version" ]; then
           echo "::warning::Installed clang-format $installed_version, but $VERSION_FILE records $expected_version."

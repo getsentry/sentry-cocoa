@@ -7,7 +7,7 @@ name: Schedule Nightly Test
 on:
   schedule:
     # Run nightly at 2:00 AM UTC, offset from other scheduled workflows
-    # (auto-update-tools runs at 0:00 UTC, CodeQL at 4:40 UTC Saturday)
+    # (CodeQL runs at 4:40 UTC Saturday)
     - cron: "0 2 * * *"
 
 # Concurrency configuration:
