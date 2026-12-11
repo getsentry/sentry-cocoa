@@ -19,6 +19,7 @@ final class SentryOptionsDocumentationSyncTests: XCTestCase {
             "parsedDsn",
             "experimental",
             "enableScopePersistence", // Docs update pending for user persistence across launches.
+            "metrickit", // Moves out of experimental in v10. Document the top-level option for the major release.
             "effectiveOrgId" // @_spi(Private) - internal computed property, not a user-facing option
         ]
 
