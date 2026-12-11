@@ -2,11 +2,9 @@ internal import _SentryPrivate
 import Foundation
 
 /// A stack trace containing frames and register values.
-///
-/// Callers outside the SDK cannot subclass this type.
 @objc(SentryStacktrace)
 @objcMembers
-public class SentryStacktrace: NSObject {
+public class SentryStacktrace: NSObject, Decodable {
 
     /// All frames in the stack trace.
     public var frames: [Frame]
@@ -17,15 +15,25 @@ public class SentryStacktrace: NSObject {
     /// Whether an external signal triggered this stack trace as a snapshot.
     @NSCopying public var snapshot: NSNumber?
 
-    // Do not declare `init()`. Leaving it undeclared makes the generated header
-    // mark both `-init` and `+new` unavailable. A `required` declaration leaves
-    // `NSObject`'s `+new` callable.
+    // Leave the parameterless `init()` undeclared so the generated Objective-C
+    // header marks both `-init` and `+new` unavailable. The required Decodable
+    // initializer is not representable in Objective-C and does not change this.
     /// Creates a stack trace with frames and registers.
     @objc(initWithFrames:registers:)
     public init(frames: [Frame], registers: [String: String]) {
         self.frames = frames
         self.registers = registers
         super.init()
+    }
+
+    /// Creates a stack trace by decoding it from the supplied decoder.
+    required public convenience init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let frames = try container.decodeIfPresent([FrameDecodable].self, forKey: .frames) ?? []
+        let registers = try container.decodeIfPresent([String: String].self, forKey: .registers) ?? [:]
+
+        self.init(frames: frames, registers: registers)
+        snapshot = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .snapshot)?.value
     }
 
     /// Drops one duplicated frame when the link register matches the frame before the last.
@@ -63,49 +71,17 @@ public class SentryStacktrace: NSObject {
         }
         return serializedData
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case frames
+        case registers
+        case snapshot
+    }
 }
 
-// Decoding stays on this type without a Decodable conformance. A conformance on
-// this public class is public, and a non-final class would make init(from:) required.
 extension SentryStacktrace {
-    static func decodeIfPresent<Key: CodingKey>(
-        from container: KeyedDecodingContainer<Key>,
-        forKey key: Key
-    ) throws -> SentryStacktrace? {
-        guard let payload = try container.decodeIfPresent(Payload.self, forKey: key) else {
-            return nil
-        }
-        return payload.makeStacktrace()
-    }
-
     static func decode(from data: Data) -> SentryStacktrace? {
-        let payload: Payload? = decodeFromJSONData(jsonData: data)
-        return payload?.makeStacktrace()
-    }
-
-    private struct Payload: Decodable {
-        let frames: [FrameDecodable]
-        let registers: [String: String]
-        let snapshot: NSNumber?
-
-        private enum CodingKeys: String, CodingKey {
-            case frames
-            case registers
-            case snapshot
-        }
-
-        init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            frames = try container.decodeIfPresent([FrameDecodable].self, forKey: .frames) ?? []
-            registers = try container.decodeIfPresent([String: String].self, forKey: .registers) ?? [:]
-            snapshot = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .snapshot)?.value
-        }
-
-        func makeStacktrace() -> SentryStacktrace {
-            let stacktrace = SentryStacktrace(frames: frames, registers: registers)
-            stacktrace.snapshot = snapshot
-            return stacktrace
-        }
+        decodeFromJSONData(jsonData: data)
     }
 }
 

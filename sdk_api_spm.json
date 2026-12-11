@@ -66308,6 +66308,34 @@
             "children": [
               {
                 "kind": "TypeNominal",
+                "name": "Decoder",
+                "printedName": "any Swift.Decoder",
+                "usr": "s:s7DecoderP"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryStacktrace",
+                "printedName": "Sentry.SentryStacktrace",
+                "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
+              }
+            ],
+            "declAttributes": [
+              "Required"
+            ],
+            "declKind": "Constructor",
+            "init_kind": "Convenience",
+            "kind": "Constructor",
+            "mangledName": "$s6Sentry0A10StacktraceC4fromACs7Decoder_p_tKcfc",
+            "moduleName": "Sentry",
+            "name": "init",
+            "printedName": "init(from:)",
+            "throwing": true,
+            "usr": "s:6Sentry0A10StacktraceC4fromACs7Decoder_p_tKcfc"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
                 "name": "Void",
                 "printedName": "()"
               }
@@ -66664,6 +66692,13 @@
             "name": "CustomStringConvertible",
             "printedName": "CustomStringConvertible",
             "usr": "s:s23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$sSe",
+            "name": "Decodable",
+            "printedName": "Decodable",
+            "usr": "s:Se"
           },
           {
             "kind": "Conformance",

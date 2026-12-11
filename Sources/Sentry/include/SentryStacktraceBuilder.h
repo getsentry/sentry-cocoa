@@ -13,7 +13,6 @@ SENTRY_NO_INIT
 
 - (id)initWithCrashStackEntryMapper:(SentryCrashStackEntryMapper *)crashStackEntryMapper;
 
-// Return values are `id` so this Swift-visible header does not name the Swift class.
 /**
  * Builds the stacktrace for the current thread using async safe functions, removing frames from the
  * SentrySDK until frames from a different package are found. When including Sentry via the Swift
