@@ -74,22 +74,6 @@
     },
     {
       "customType": "regex",
-      "description": "KSCrash fork pinned to a commit of its backport branch",
-      "managerFilePatterns": [
-        "/^Package(@swift-[\\d.]+)?\\.swift$/",
-        "/^Tests/ThreadInspectionHarness/Package\\.swift$/",
-        "/^Sentry\\.xcodeproj/project\\.pbxproj$/"
-      ],
-      "matchStrings": [
-        "getsentry/KSCrash\\.git\"[,;][^)}]*?revision\\s*[:=]\\s*\"?(?<currentDigest>[0-9a-f]{40})"
-      ],
-      "depNameTemplate": "getsentry/KSCrash",
-      "packageNameTemplate": "https://github.com/getsentry/KSCrash.git",
-      "currentValueTemplate": "backport/sentry-v10-2.6.1",
-      "datasourceTemplate": "git-refs"
-    },
-    {
-      "customType": "regex",
       "description": "Ruby that the hybrid SDK jobs install with asdf for CocoaPods",
       "managerFilePatterns": [
         "/^\\.github/workflows/test-hybrid-sdks\\.yml$/"
@@ -141,11 +125,7 @@
     "3rd-party-integrations/*/Package.swift",
     "Gemfile",
     "Gemfile.lock",
-    "Package.swift",
-    "Package@swift-*.swift",
-    "Sentry.xcodeproj/project.pbxproj",
     "TestApps/macOS-CLI/Package.swift",
-    "Tests/ThreadInspectionHarness/Package.swift",
     "Utils/VersionBump/Package.swift",
     "dprint.json",
     "fastlane/Pluginfile",
@@ -210,13 +190,6 @@
       "matchPackageNames": [
         "Homebrew/actions"
       ]
-    },
-    {
-      "description": "KSCrash upgrades follow develop-docs/KSCrash_MANAGED_SIGNAL_PLUGIN_MAINTENANCE.md",
-      "matchDepNames": [
-        "getsentry/KSCrash"
-      ],
-      "dependencyDashboardApproval": true
     },
     {
       "description": "The hybrid SDK jobs match the Ruby that sentry-react-native's CI uses",
