@@ -1,5 +1,7 @@
 @import SentryObjC;
 @import XCTest;
+
+#import "SentryObjCTestURLSession.h"
 #include <signal.h>
 
 static NSString *const kTestDSN = @"https://key@sentry.io/123";
@@ -14,6 +16,7 @@ static NSString *const kTestDSN = @"https://key@sentry.io/123";
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = kTestDSN;
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
     }];
 }

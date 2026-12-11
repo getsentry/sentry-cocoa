@@ -61,6 +61,7 @@
 #    import "SentryObjCMechanismContext.h"
 #    import "SentryObjCMessage.h"
 #    import "SentryObjCNSError.h"
+#    import "SentryObjCPropagationContext.h"
 #    import "SentryObjCRequest.h"
 #    import "SentryObjCSpanId.h"
 #    import "SentryObjCTraceHeader.h"
@@ -75,6 +76,7 @@
 #    import <SentryObjC/SentryObjCMechanismContext.h>
 #    import <SentryObjC/SentryObjCMessage.h>
 #    import <SentryObjC/SentryObjCNSError.h>
+#    import <SentryObjC/SentryObjCPropagationContext.h>
 #    import <SentryObjC/SentryObjCRequest.h>
 #    import <SentryObjC/SentryObjCSpanId.h>
 #    import <SentryObjC/SentryObjCTraceHeader.h>

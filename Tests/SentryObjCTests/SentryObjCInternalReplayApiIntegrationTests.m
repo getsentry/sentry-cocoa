@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 #if SENTRY_OBJC_REPLAY_SUPPORTED
 
 @interface SentryObjCInternalReplayApiIntegrationTests : XCTestCase
@@ -13,6 +15,7 @@
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
         SentryObjCReplayOptions *replayOptions = [[SentryObjCReplayOptions alloc] init];
         replayOptions.sessionSampleRate = 1.0;
