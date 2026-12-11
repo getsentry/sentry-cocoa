@@ -12,6 +12,7 @@
 #import "SentrySanitizerUtils.h"
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
+#import <signal.h>
 #import <stdint.h>
 
 static NSString *const SentryCrashReportConverterErrorDomain
@@ -449,6 +450,8 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         return nil;
     }
     NSString *const exceptionType = self.exceptionContext[@"type"] ?: @"Unknown Exception";
+    id rawSignal = self.exceptionContext[@"signal"];
+    NSDictionary *signalContext = [rawSignal isKindOfClass:NSDictionary.class] ? rawSignal : nil;
     SentryException *exception = nil;
     if ([exceptionType isEqualToString:@"nsexception"]) {
         exception = [self parseNSException];
@@ -472,13 +475,12 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
                 ?: @"Mach Exception"]; // The fallback value is best-attempt in case the exception
                                        // name is not available
     } else if ([exceptionType isEqualToString:@"signal"]) {
-        exception =
-            [[SentryException alloc] initWithValue:[NSString stringWithFormat:@"Signal %@, Code %@",
-                                                       self.exceptionContext[@"signal"][@"signal"],
-                                                       self.exceptionContext[@"signal"][@"code"]]
-                                              type:self.exceptionContext[@"signal"][@"name"]
-                    ?: @"Signal Exception"]; // The fallback value is best-attempt in case the
-                                             // exception name is not available
+        exception = [[SentryException alloc]
+            initWithValue:[NSString stringWithFormat:@"Signal %@, Code %@",
+                              signalContext[@"signal"], signalContext[@"code"]]
+                     type:signalContext[@"name"]
+                ?: @"Signal Exception"]; // The fallback value is best-attempt in case the
+                                         // exception name is not available
     } else if ([exceptionType isEqualToString:@"user"]) {
         NSString *exceptionReason =
             [NSString stringWithFormat:@"%@", self.exceptionContext[@"reason"]];
@@ -507,18 +509,23 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
 
     NSArray<NSString *> *crashInfoMessages = [self crashInfoMessagesFromBinaryImages];
 
-    // crash_info_message is a shared buffer that may hold unrelated Swift runtime warnings from
-    // earlier in the process. Only use it to override for mach/signal, where it IS the crash cause.
-    // For nsexception, cpp_exception, user the exception context is authoritative—overwriting
-    // would replace the real reason with stale or unrelated text.
+    // Only use image messages as the primary value for Mach and signal reports. Language
+    // exceptions and user reports have their own reasons. A runtime message may be stale.
     NSSet<NSString *> *crashInfoMessageExceptionTypes =
         [NSSet setWithObjects:@"mach", @"signal", nil];
-    if ([crashInfoMessageExceptionTypes containsObject:exceptionType]
-        && crashInfoMessages.count > 0) {
-        exception.value = crashInfoMessages.firstObject;
+    if ([crashInfoMessageExceptionTypes containsObject:exceptionType]) {
+        NSString *message = crashInfoMessages.firstObject;
+        if ([signalContext[@"signal"] isEqual:@(SIGABRT)]) {
+            // A recognized libc assertion takes precedence on SIGABRT.
+            // Without one, keep the existing Swift message or exception value.
+            message = [self libcAssertionMessage] ?: message;
+        }
+        if (message != nil) {
+            exception.value = message;
+        }
     }
 
-    exception.mechanism = [self extractMechanismOfType:exceptionType];
+    exception.mechanism = [self extractMechanismOfType:exceptionType signalContext:signalContext];
 
     // Attach crash_info to mechanism.data so it remains available for debugging even when we
     // don't use it as the primary value. See
@@ -721,6 +728,42 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
     }
 }
 
+/**
+ * Returns nonempty string messages in report-field order, skipping missing or malformed values.
+ */
+- (NSArray<NSString *> *)crashInfoMessagesInImage:(NSDictionary *)binaryImage
+{
+    NSMutableArray<NSString *> *messages = [[NSMutableArray alloc] initWithCapacity:2];
+
+    for (NSString *key in @[ @"crash_info_message", @"crash_info_message2" ]) {
+        NSString *message = binaryImage[key];
+        if ([message isKindOfClass:NSString.class] && message.length > 0) {
+            [messages addObject:message];
+        }
+    }
+
+    return messages;
+}
+
+- (NSString *_Nullable)libcAssertionMessage
+{
+    for (NSDictionary *binaryImage in self.binaryImages) {
+        NSString *name = binaryImage[@"name"];
+        if (![name isKindOfClass:NSString.class]
+            || ![name.lastPathComponent isEqualToString:@"libsystem_c.dylib"]) {
+            continue;
+        }
+
+        for (NSString *message in [self crashInfoMessagesInImage:binaryImage]) {
+            if ([message hasPrefix:@"Assertion failed:"]) {
+                return message;
+            }
+        }
+    }
+
+    return nil;
+}
+
 - (NSArray<NSString *> *)crashInfoMessagesFromBinaryImages
 {
     NSMutableArray<NSString *> *crashInfoMessages = [[NSMutableArray alloc] init];
@@ -734,21 +777,14 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         [self.binaryImages filteredArrayUsingPredicate:libSwiftCore];
 
     for (NSDictionary *binaryImage in libSwiftCoreBinaryImages) {
-        if (binaryImage[@"crash_info_message"] != nil) {
-            [crashInfoMessages
-                addObject:SENTRY_UNWRAP_NULLABLE(NSString, binaryImage[@"crash_info_message"])];
-        }
-
-        if (binaryImage[@"crash_info_message2"] != nil) {
-            [crashInfoMessages
-                addObject:SENTRY_UNWRAP_NULLABLE(NSString, binaryImage[@"crash_info_message2"])];
-        }
+        [crashInfoMessages addObjectsFromArray:[self crashInfoMessagesInImage:binaryImage]];
     }
 
     return crashInfoMessages;
 }
 
 - (SentryMechanism *_Nullable)extractMechanismOfType:(nonnull NSString *)type
+                                       signalContext:(nullable NSDictionary *)signalContext
 {
     SentryMechanism *mechanism = [[SentryMechanism alloc] initWithType:type];
 
@@ -771,12 +807,12 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         [machException setValue:self.exceptionContext[@"mach"][@"code"] forKey:@"code"];
         meta.machException = machException;
 
-        if (nil != self.exceptionContext[@"signal"]) {
+        if (signalContext != nil) {
             NSMutableDictionary *signal = [[NSMutableDictionary alloc] init];
-            [signal setValue:self.exceptionContext[@"signal"][@"signal"] forKey:@"number"];
-            [signal setValue:self.exceptionContext[@"signal"][@"code"] forKey:@"code"];
-            [signal setValue:self.exceptionContext[@"signal"][@"code_name"] forKey:@"code_name"];
-            [signal setValue:self.exceptionContext[@"signal"][@"name"] forKey:@"name"];
+            [signal setValue:signalContext[@"signal"] forKey:@"number"];
+            [signal setValue:signalContext[@"code"] forKey:@"code"];
+            [signal setValue:signalContext[@"code_name"] forKey:@"code_name"];
+            [signal setValue:signalContext[@"name"] forKey:@"name"];
             meta.signal = signal;
         }
 

@@ -24,7 +24,8 @@
 - Persist the active transaction when crashing in `SentryV10` (#8735)
 - Record the SDK version in the XCFramework Swift module interfaces, so apps can check it with `#if canImport(Sentry, _version: ...)` (#9808)
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
-- Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged (#9599)
+- Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged. A MetricKit crash event that is sent on its own also has the termination reason in its mechanism data (#9599, #10024)
+- Make `Scope.propagationContext` public and read-only to read the trace ID and span ID the SDK propagates when no span is active (#10036)
 
 ### Breaking Changes
 
@@ -72,15 +73,22 @@
 - Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
 - Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
 - Remove the `SentryUser.h` public header and stop shipping `SentryUser+Private.h`. `User` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `User` or override its members. Swift callers use the `hash` property instead of `hash()` (#10042)
+- Remove the `SentryMessage.h` public header. `SentryMessage` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9983)
 - Remove the `SentryThread.h` public header. `SentryThread` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9986)
 - Remove the `SentryRequest.h` public header. `SentryRequest` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it or override its members (#9982)
 - Remove the `SentryMeasurementUnit.h` public header. `MeasurementUnit` and its subclasses are implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass them (#9909)
+- Remove the `SentrySampleDecision.h` public header. `SentrySampleDecision` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#10040)
+- Remove the `SentryBaggage.h` public header. `Baggage` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Swift and Objective-C code outside the SDK can no longer subclass it or override its members (#10038)
 - Track slow and frozen frames, frames delay, and time to display with the main run loop and a `UIUpdateLink` by default on iOS 18, tvOS 18 and visionOS 2 and later, so the SDK no longer wakes up an idle app for every frame. Remove the experimental option `options.experimental.enableUIUpdateLinkFramesTracking`, which is no longer needed. Older OS versions and Mac Catalyst keep using a `CADisplayLink` (#10003)
+- Remove the deprecated C error helpers (`NSErrorFromSentryError`, `NSErrorFromSentryErrorWithUnderlyingError`, `NSErrorFromSentryErrorWithException`, `NSErrorFromSentryErrorWithKernelError`, and `SentryErrorDomain`), span-status names (`nameForSentrySpanStatus` and the `kSentrySpanStatusName*` constants), and the `SentryDeprecated.h` public header with `SENTRY_BAGGAGE_HEADER`, `SENTRY_TRACE_HEADER`, and `SENTRY_TRACE_TYPE`. Use `SentryError.nsError(description:)`, `SentryError.domain`, `SentrySpanStatus.name`, `Baggage.httpHeaderField`, and `TraceHeader.httpHeaderField`. SentryObjC users can use `[SentryObjCError nsErrorWithCode:description:]`, `[SentryObjCSpanStatusName nameForStatus:]`, `SentryObjCBaggage.httpHeaderField`, and `SentryObjCTraceHeader.httpHeaderField`. `defaultMaxBreadcrumbs`, `kSentryTrueString`, and `kSentryFalseString` are removed with no replacement (#10059)
+- Remove the `SentryLog.Attribute` typealias and the Objective-C `SentryLogAttribute` compatibility alias. Use `SentryAttribute` instead (#10065)
 
 ### Improvements
 
 - Reduce Sentry-Dynamic.xcframework binary size by ~7.6 MB per arm64 slice by removing unused mergeable-library metadata (LC_ATOM_INFO) (#8658)
 - Skip Swift protocol conformance lookups when sanitizing dictionaries, merging scope context, and describing views for breadcrumbs, which could each take hundreds of microseconds per new value type in apps with many protocol conformances, especially on simulators (#9997)
+- Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10077)
+- Show the failed C assertion in the crash event's exception value instead of generic `SIGABRT` details when Darwin records the assertion message (#10049)
 
 ### Fixes
 
@@ -119,6 +127,7 @@
 - Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
 - Report an unknown attachment type from Objective-C as an event attachment instead of crashing (#9695)
 - Objective-C `SentryTransactionContext` built with a `SpanContext` initializer now has an empty name, so transaction serialization stays valid JSON (#9984)
+- Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
 
 ## 9.36.0
 

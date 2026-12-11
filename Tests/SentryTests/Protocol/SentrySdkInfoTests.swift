@@ -150,20 +150,9 @@ class SentrySdkInfoTests: XCTestCase {
         XCTAssertEqual(packages[0]["version"] as? String, SentryMeta.versionString)
     }
 
-    func testCocoapods_packageInfo() throws {
-        SentrySdkPackage.setPackageManager(1)
-        let actual = SentrySdkInfo.global()
-        let serialization = actual.serialize()
-
-        let packages = try XCTUnwrap(serialization["packages"] as? [[String: Any]])
-        XCTAssertEqual(1, packages.count)
-        XCTAssertEqual(packages[0]["name"] as? String, "cocoapods:getsentry/\(SentryMeta.sdkName)")
-        XCTAssertEqual(packages[0]["version"] as? String, SentryMeta.versionString)
-    }
-
     func testNoPackageNames() {
         // Unkown package
-        SentrySdkPackage.setPackageManager(2)
+        SentrySdkPackage.setPackageManager(1)
         let actual = SentrySdkInfo.global()
 
         XCTAssertEqual(0, actual.packages.count)
@@ -361,12 +350,12 @@ class SentrySdkInfoTests: XCTestCase {
     func testFromGlobalsWithExtraPackageAndPackageManager() throws {
         let extraPackage = ["name": "test-package", "version": "1.0.0"]
         SentryExtraPackages.addPackageName(extraPackage["name"]!, version: extraPackage["version"]!)
-        SentrySdkPackage.setPackageManager(1)
+        SentrySdkPackage.setPackageManager(0)
 
         let actual = SentrySdkInfo.global()
         XCTAssertEqual(actual.packages.count, 2)
         XCTAssertTrue(actual.packages.contains(extraPackage))
-        XCTAssertTrue(actual.packages.contains(["name": "cocoapods:getsentry/\(SentryMeta.sdkName)", "version": SentryMeta.versionString]))
+        XCTAssertTrue(actual.packages.contains(["name": "spm:getsentry/\(SentryMeta.sdkName)", "version": SentryMeta.versionString]))
     }
 
     func testInitWithOptions_whenDataCollectionUserInfoIsEnabledByDefault_shouldAutoInferIP() throws {

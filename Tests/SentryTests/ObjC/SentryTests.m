@@ -3,7 +3,6 @@
 #import "SentryClient.h"
 #import "SentryDateUtils.h"
 #import "SentryHub.h"
-#import "SentryMessage.h"
 #import "SentryOptions+Tests.h"
 #import "SentrySDK+Private.h"
 #import <XCTest/XCTest.h>
@@ -37,6 +36,29 @@
     [SentrySDKInternal.currentHub bindClient:client];
     XCTAssertNotNil([SentrySDKInternal.currentHub getClient]);
     [SentrySDKInternal.currentHub bindClient:nil];
+}
+
+- (void)testMessage
+{
+    SentryMessage *message = [[SentryMessage alloc] initWithFormatted:@"formatted message"];
+    XCTAssertEqualObjects(message.formatted, @"formatted message");
+    XCTAssertNil(message.message);
+    XCTAssertNil(message.params);
+
+    message.message = @"raw %s";
+    message.params = @[ @"one" ];
+    XCTAssertEqualObjects(message.message, @"raw %s");
+    XCTAssertEqualObjects(message.params, (@[ @"one" ]));
+
+    NSDictionary *serialized = [message serialize];
+    XCTAssertEqualObjects(serialized[@"formatted"], @"formatted message");
+    XCTAssertEqualObjects(serialized[@"message"], @"raw %s");
+    XCTAssertEqualObjects(serialized[@"params"], (@[ @"one" ]));
+
+    message.message = nil;
+    message.params = nil;
+    XCTAssertNil(message.message);
+    XCTAssertNil(message.params);
 }
 
 - (void)testLevelOrder

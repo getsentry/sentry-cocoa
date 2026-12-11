@@ -52,11 +52,6 @@ var targets: [Target] = buildXCFramework ? [] : [
 
 products.append(.library(name: "Sentry", targets: ["SentryObjCInternal"]))
 
-products += [
-    .library(name: "SentryNativeUtils", type: .static, targets: ["SentryNativeUtils"]),
-    .library(name: "SentryProfiling", type: .static, targets: ["SentryProfiling"])
-]
-
 let sentrySwiftTarget: Target = .target(
     name: "Sentry",
     dependencies: [
@@ -338,7 +333,7 @@ let packageDependencies: [Package.Dependency] = [
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     ),
     .package(
-        url: "https://github.com/getsentry/KSCrash.git", revision: "f99a59b1c6425ae2efddf52ff42ad28ddccc3113",
+        url: "https://github.com/getsentry/KSCrash.git", revision: "054badc5466f3a02b5076ef6234989990de2392e",
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     )
 ]

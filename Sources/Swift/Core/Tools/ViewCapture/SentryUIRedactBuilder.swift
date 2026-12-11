@@ -570,7 +570,7 @@ final class SentryUIRedactBuilder {
                         transform: newTransform,
                         type: .redact,
                         color: self.color(for: view),
-                        name: view.debugDescription
+                        name: type(of: view).description()
                     ))
                 }
                 return
@@ -590,7 +590,7 @@ final class SentryUIRedactBuilder {
                     transform: newTransform,
                     type: swiftUI ? .redactSwiftUI : .redact,
                     color: self.color(for: view),
-                    name: view.debugDescription
+                    name: type(of: view).description()
                 ))
 
                 guard !view.clipsToBounds else {
@@ -614,7 +614,7 @@ final class SentryUIRedactBuilder {
                         size: layer.bounds.size,
                         transform: newTransform,
                         type: .clipOut,
-                        name: view.debugDescription
+                        name: type(of: view).description()
                     ))
                 }
             }
@@ -663,7 +663,7 @@ final class SentryUIRedactBuilder {
                 size: layer.bounds.size,
                 transform: newTransform,
                 type: .clipEnd,
-                name: layer.debugDescription
+                name: type(of: layer).description()
             ))
         }
         // Preserve Core Animation's sibling order when zPosition ties to mirror real render order.
@@ -689,7 +689,7 @@ final class SentryUIRedactBuilder {
                 size: layer.bounds.size,
                 transform: newTransform,
                 type: .clipBegin,
-                name: layer.debugDescription
+                name: type(of: layer).description()
             ))
         }
     }

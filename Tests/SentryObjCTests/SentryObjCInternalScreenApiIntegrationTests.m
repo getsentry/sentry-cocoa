@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 #if SENTRY_OBJC_HAS_UIKIT
 
 @interface SentryObjCInternalScreenApiIntegrationTests : XCTestCase
@@ -13,6 +15,7 @@
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
         options.enableAutoPerformanceTracing = NO;
         options.enableSwizzling = NO;

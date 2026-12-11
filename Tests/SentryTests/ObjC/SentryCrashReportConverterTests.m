@@ -11,6 +11,7 @@
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import <XCTest/XCTest.h>
+#import <signal.h>
 #import <stdint.h>
 #if !SWIFT_PACKAGE
 @import Sentry;
@@ -1546,6 +1547,182 @@
     XCTAssertTrue([exception.value containsString:crashInfoMessage],
         @"Signal exception value should be overridden by crash_info_message. Got: %@",
         exception.value);
+}
+
+- (SentryException *)exceptionForSignal:(int)signalNumber
+                                  image:(NSString *)imageName
+                                message:(id)message
+                          swiftMessages:(NSArray<NSDictionary *> *)swiftImages
+{
+    return [self exceptionForSignal:signalNumber
+                       binaryImages:[swiftImages arrayByAddingObject:@{
+                           @"name" : imageName,
+                           @"crash_info_message2" : message
+                       }]
+                   notableAddresses:@{ }];
+}
+
+- (SentryException *)exceptionForSignal:(int)signalNumber
+                           binaryImages:(NSArray<NSDictionary *> *)images
+                       notableAddresses:(NSDictionary *)notableAddresses
+{
+    NSDictionary *report = @{
+        @"crash" : @ {
+            @"threads" : @[ @{
+                @"index" : @0,
+                @"crashed" : @YES,
+                @"backtrace" : @ { @"contents" : @[] },
+                @"notable_addresses" : notableAddresses
+            } ],
+            @"error" : @ {
+                @"type" : @"signal",
+                @"signal" : @ { @"signal" : @(signalNumber), @"code" : @0 }
+            }
+        },
+        @"binary_images" : images
+    };
+    SentryCrashReportConverter *converter =
+        [[SentryCrashReportConverter alloc] initWithReport:report inAppLogic:self.inAppLogic];
+    return [converter convertReportToEvent].exceptions.firstObject;
+}
+
+- (void)testSignalContext_whenNotADictionary_shouldTreatItAsMissing
+{
+    for (NSString *type in @[ @"signal", @"mach" ]) {
+        for (id malformedSignal in @[ NSNull.null, @[ @6 ] ]) {
+            NSDictionary *report = @{
+                @"crash" : @ {
+                    @"error" : @ {
+                        @"type" : type,
+                        @"signal" : malformedSignal,
+                        @"mach" : @ {
+                            @"exception_name" : @"EXC_CRASH",
+                            @"exception" : @10,
+                            @"code" : @0,
+                            @"subcode" : @0
+                        }
+                    }
+                },
+                @"binary_images" : @[ @{
+                    @"name" : @"libsystem_c.dylib",
+                    @"crash_info_message" : @"Assertion failed: stale"
+                } ]
+            };
+            SentryCrashReportConverter *converter =
+                [[SentryCrashReportConverter alloc] initWithReport:report
+                                                        inAppLogic:self.inAppLogic];
+            SentryException *exception = [converter convertReportToEvent].exceptions.firstObject;
+            XCTAssertEqualObjects(
+                exception.type, [type isEqual:@"signal"] ? @"Signal Exception" : @"EXC_CRASH");
+            XCTAssertFalse([exception.value containsString:@"Assertion failed:"]);
+            XCTAssertNil(exception.mechanism.meta.signal);
+        }
+    }
+}
+
+- (void)testSIGABRT_whenFirstSwiftMessageIsUnusable_shouldUseSecondMessage
+{
+    NSString *diagnostic = @"Fatal error: missing inventory";
+    for (id firstMessage in @[ @"", NSNull.null ]) {
+        NSDictionary *swiftImage = @{
+            @"name" : @"/usr/lib/swift/libswiftCore.dylib",
+            @"crash_info_message" : firstMessage,
+            @"crash_info_message2" : diagnostic
+        };
+        SentryException *exception = [self exceptionForSignal:SIGABRT
+                                                        image:@"/usr/lib/system/libsystem_c.dylib"
+                                                      message:NSNull.null
+                                                swiftMessages:@[ swiftImage ]];
+        XCTAssertEqualObjects(exception.value, diagnostic);
+    }
+}
+
+- (void)testSIGABRT_whenNeitherMessageIsUsable_shouldKeepGenericValue
+{
+    NSDictionary *swiftImage = @{
+        @"name" : @"/usr/lib/swift/libswiftCore.dylib",
+        @"crash_info_message" : @"",
+        @"crash_info_message2" : NSNull.null
+    };
+    SentryException *exception = [self exceptionForSignal:SIGABRT
+                                                    image:@"/usr/lib/system/libsystem_c.dylib"
+                                                  message:NSNull.null
+                                            swiftMessages:@[ swiftImage ]];
+    XCTAssertEqualObjects(exception.value, @"Signal 6, Code 0");
+}
+
+- (void)testSIGABRT_whenLibcAssertionAndSwiftWarning_shouldPreferAssertion
+{
+    // -- Arrange --
+    NSString *assertion
+        = @"Assertion failed: (stock > 0), function dequeue, file queue.c, line 42.";
+    NSDictionary *swiftImage = @{
+        @"name" : @"/usr/lib/swift/libswiftCore.dylib",
+        @"crash_info_message" : @"Unrelated runtime warning"
+    };
+
+    // -- Act --
+    SentryException *exception = [self exceptionForSignal:SIGABRT
+                                                    image:@"/usr/lib/system/libsystem_c.dylib"
+                                                  message:assertion
+                                            swiftMessages:@[ swiftImage ]];
+
+    // -- Assert --
+    XCTAssertEqualObjects(exception.value, assertion);
+}
+
+- (void)testSIGABRT_whenLibcHasGenericMessageBeforeAssertion_shouldSelectAssertion
+{
+    NSString *assertion = @"Assertion failed: (stock > 0)";
+    NSDictionary *image = @{
+        @"name" : @"/usr/lib/system/libsystem_c.dylib",
+        @"crash_info_message" : @"abort() called",
+        @"crash_info_message2" : assertion
+    };
+    SentryException *exception = [self exceptionForSignal:SIGABRT
+                                             binaryImages:@[ image ]
+                                         notableAddresses:@{ }];
+    XCTAssertEqualObjects(exception.value, assertion);
+}
+
+- (void)testSIGABRT_whenLibcAssertionAndNotableAddress_shouldPreferAssertion
+{
+    NSString *assertion = @"Assertion failed: (stock > 0)";
+    NSDictionary *image =
+        @{ @"name" : @"/usr/lib/system/libsystem_c.dylib", @"crash_info_message" : assertion };
+    NSDictionary *addresses =
+        @{ @"x0" : @ { @"type" : @"string", @"value" : @"incidental string" } };
+
+    SentryException *withoutAssertion = [self exceptionForSignal:SIGABRT
+                                                    binaryImages:@[]
+                                                notableAddresses:addresses];
+    SentryException *withAssertion = [self exceptionForSignal:SIGABRT
+                                                 binaryImages:@[ image ]
+                                             notableAddresses:addresses];
+
+    XCTAssertEqualObjects(withoutAssertion.value, @"incidental string");
+    XCTAssertEqualObjects(withAssertion.value, assertion);
+}
+
+- (void)testSignal_whenImageMessageDoesNotExplainCrash_shouldKeepGenericValue
+{
+    // -- Arrange --
+    NSString *libc = @"/usr/lib/system/libsystem_c.dylib";
+    NSString *assertion = @"Assertion failed: (stock > 0)";
+
+    // -- Act & Assert --
+    XCTAssertEqualObjects(
+        [self exceptionForSignal:SIGSEGV image:libc message:assertion swiftMessages:@[]].value,
+        @"Signal 11, Code 0");
+    XCTAssertEqualObjects([self exceptionForSignal:SIGABRT
+                                             image:libc
+                                           message:@"abort() called"
+                                     swiftMessages:@[]]
+                              .value,
+        @"Signal 6, Code 0");
+    XCTAssertEqualObjects(
+        [self exceptionForSignal:SIGABRT image:@"MyApp" message:assertion swiftMessages:@[]].value,
+        @"Signal 6, Code 0");
 }
 
 - (void)testUserException_whenCrashInfoMessagePresent_shouldPreserveOriginalReason

@@ -223,32 +223,6 @@ run_objc_conversion_analysis_for_prs: &run_objc_conversion_analysis_for_prs
   - "Gemfile.lock"
   - "Brewfile*"
 
-run_auto_update_tools_for_prs: &run_auto_update_tools_for_prs
-  - ".github/workflows/run-full-ci-workflow.yml"
-  - ".github/workflows/auto-update-tools.yml"
-  - ".github/file-filters.yml"
-
-  # Tool configuration
-  - ".pre-commit-config.yaml"
-  - "scripts/.clang-format-version"
-  - "scripts/.swiftlint-version"
-  - "scripts/.xcodegen-version"
-  - "linters/SwiftLintCustomRules/MODULE.bazel"
-  - "linters/SwiftLintCustomRules/MODULE.bazel.lock"
-
-  # Scripts
-  - "scripts/check-tooling-versions.sh"
-  - "scripts/ci-diagnostics.sh"
-  - "scripts/ci-utils.sh"
-  - "scripts/update-tooling-versions.sh"
-
-  # Build configuration
-  - "Brewfile*"
-  - "Makefile"
-
-  - "Gemfile.lock"
-  - ".swiftlint.yml"
-
 run_release_for_prs: &run_release_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"
@@ -465,7 +439,6 @@ run_thread_inspection_harness_for_prs:
   - "Sources/Sentry/SentryThreadSnapshotKSCrash.c"
   - "Sources/Sentry/include/SentryThreadSnapshot.h"
   - "Sources/SentryNativeUtils/**"
-  - "Package*.swift"
   - "Tests/ThreadInspectionHarness/**"
 
   # GH Actions

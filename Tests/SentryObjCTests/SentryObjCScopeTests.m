@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 @interface SentryObjCScopeTests : XCTestCase
 @end
 
@@ -351,6 +353,37 @@
     XCTAssertNil(scope.attributes[@"attrKey"]);
 }
 
+- (void)testPropagationContext_whenNoSpanBound_shouldMatchSerializedTraceContext
+{
+    // -- Arrange --
+    SentryObjCScope *scope = [[SentryObjCScope alloc] init];
+
+    // -- Act --
+    SentryObjCPropagationContext *propagationContext = scope.propagationContext;
+
+    // -- Assert --
+    NSDictionary<NSString *, id> *traceContext =
+        [SentryObjCSDK.internal.serializer serializeScope:scope][@"traceContext"];
+    XCTAssertEqualObjects(propagationContext.traceId.sentryIdString, traceContext[@"trace_id"]);
+    XCTAssertEqualObjects(propagationContext.spanId.sentrySpanIdString, traceContext[@"span_id"]);
+}
+
+- (void)testPropagationContext_whenReadTwice_shouldReturnSameTrace
+{
+    // -- Arrange --
+    SentryObjCScope *scope = [[SentryObjCScope alloc] init];
+
+    // -- Act --
+    SentryObjCPropagationContext *first = scope.propagationContext;
+    SentryObjCPropagationContext *second = scope.propagationContext;
+
+    // -- Assert --
+    XCTAssertEqual(first.traceId.sentryIdString.length, 32);
+    XCTAssertEqual(first.spanId.sentrySpanIdString.length, 16);
+    XCTAssertEqualObjects(first.traceId.sentryIdString, second.traceId.sentryIdString);
+    XCTAssertEqualObjects(first.spanId.sentrySpanIdString, second.spanId.sentrySpanIdString);
+}
+
 - (void)testSpan_whenDefault_shouldBeNil
 {
     // -- Arrange --
@@ -377,6 +410,7 @@
     // -- Arrange --
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
         options.tracesSampleRate = @1.0;
     }];

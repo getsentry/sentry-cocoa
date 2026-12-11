@@ -7,12 +7,10 @@ FOUNDATION_EXPORT double SentryVersionNumber;
 //! Project version string for Sentry.
 FOUNDATION_EXPORT const unsigned char SentryVersionString[];
 
-#    import <Sentry/SentryBaggage.h>
 #    import <Sentry/SentryBreadcrumb.h>
 #    import <Sentry/SentryCrashExceptionApplication.h>
 #    import <Sentry/SentryDebugMeta.h>
 #    import <Sentry/SentryDefines.h>
-#    import <Sentry/SentryDeprecated.h>
 #    import <Sentry/SentryError.h>
 #    import <Sentry/SentryFrame.h>
 #    import <Sentry/SentryGeo.h>
@@ -20,9 +18,7 @@ FOUNDATION_EXPORT const unsigned char SentryVersionString[];
 #    import <Sentry/SentryLevel.h>
 #    import <Sentry/SentryMechanism.h>
 #    import <Sentry/SentryMechanismContext.h>
-#    import <Sentry/SentryMessage.h>
 #    import <Sentry/SentryNSError.h>
-#    import <Sentry/SentrySampleDecision.h>
 #    import <Sentry/SentrySerializable.h>
 #    import <Sentry/SentrySpanId.h>
 #    import <Sentry/SentrySpanStatus.h>

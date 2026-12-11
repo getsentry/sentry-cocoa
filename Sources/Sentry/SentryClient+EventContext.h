@@ -1,6 +1,7 @@
 #import "SentryClient+Private.h"
 
 @class SentryEvent;
+@class SentryScope;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -23,8 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)applyCultureContextToEvent:(SentryEvent *)event;
 - (void)applyExtraDeviceContextToEvent:(SentryEvent *)event;
 #if SENTRY_HAS_UIKIT
-- (void)applyCurrentViewNamesToEventContext:(SentryEvent *)event
-                                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope;
+- (void)applyCurrentViewNamesToEventContext:(SentryEvent *)event withScope:(SentryScope *)scope;
 #endif // SENTRY_HAS_UIKIT
 - (void)removeExtraDeviceContextFromEvent:(SentryEvent *)event;
 
