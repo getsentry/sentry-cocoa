@@ -70,10 +70,10 @@ final class SentryLoggerTests: XCTestCase {
             .trace,
             "Test trace with attributes",
             [
-                "user_id": SentryLog.Attribute(string: "12345"),
-                "is_debug": SentryLog.Attribute(boolean: true),
-                "count": SentryLog.Attribute(integer: 42),
-                "score": SentryLog.Attribute(double: 3.14159)
+                "user_id": SentryAttribute(string: "12345"),
+                "is_debug": SentryAttribute(boolean: true),
+                "count": SentryAttribute(integer: 42),
+                "score": SentryAttribute(double: 3.14159)
             ]
         )
     }
@@ -102,8 +102,8 @@ final class SentryLoggerTests: XCTestCase {
             .debug,
             "Debug networking",
             [
-                "module": SentryLog.Attribute(string: "networking"),
-                "enabled": SentryLog.Attribute(boolean: false)
+                "module": SentryAttribute(string: "networking"),
+                "enabled": SentryAttribute(boolean: false)
             ]
         )
     }
@@ -132,8 +132,8 @@ final class SentryLoggerTests: XCTestCase {
             .info,
             "Request completed",
             [
-                "request_id": SentryLog.Attribute(string: "req-123"),
-                "duration": SentryLog.Attribute(double: 1.5)
+                "request_id": SentryAttribute(string: "req-123"),
+                "duration": SentryAttribute(double: 1.5)
             ]
         )
     }
@@ -162,8 +162,8 @@ final class SentryLoggerTests: XCTestCase {
             .warn,
             "Connection failed",
             [
-                "retry_count": SentryLog.Attribute(integer: 3),
-                "will_retry": SentryLog.Attribute(boolean: true)
+                "retry_count": SentryAttribute(integer: 3),
+                "will_retry": SentryAttribute(boolean: true)
             ]
         )
     }
@@ -192,8 +192,8 @@ final class SentryLoggerTests: XCTestCase {
             .error,
             "Server error occurred",
             [
-                "error_code": SentryLog.Attribute(integer: 500),
-                "recoverable": SentryLog.Attribute(boolean: false)
+                "error_code": SentryAttribute(integer: 500),
+                "recoverable": SentryAttribute(boolean: false)
             ]
         )
     }
@@ -222,8 +222,8 @@ final class SentryLoggerTests: XCTestCase {
             .fatal,
             "Application crashed",
             [
-                "exit_code": SentryLog.Attribute(integer: -1),
-                "critical": SentryLog.Attribute(boolean: true)
+                "exit_code": SentryAttribute(integer: -1),
+                "critical": SentryAttribute(boolean: true)
             ]
         )
     }
@@ -458,7 +458,7 @@ final class SentryLoggerTests: XCTestCase {
             .info,
             "Processing tags",
             [
-                "tags": SentryLog.Attribute(stringArray: ["tag1", "tag2", "tag3"])
+                "tags": SentryAttribute(stringArray: ["tag1", "tag2", "tag3"])
             ]
         )
     }
@@ -472,7 +472,7 @@ final class SentryLoggerTests: XCTestCase {
             .info,
             "Processing counts",
             [
-                "counts": SentryLog.Attribute(integerArray: [1, 2, 3])
+                "counts": SentryAttribute(integerArray: [1, 2, 3])
             ]
         )
     }
@@ -486,7 +486,7 @@ final class SentryLoggerTests: XCTestCase {
             .info,
             "Processing flags",
             [
-                "flags": SentryLog.Attribute(booleanArray: [true, false, true])
+                "flags": SentryAttribute(booleanArray: [true, false, true])
             ]
         )
     }
@@ -512,7 +512,7 @@ final class SentryLoggerTests: XCTestCase {
     private func assertLogCaptured(
         _ expectedLevel: SentryLog.Level,
         _ expectedBody: String,
-        _ expectedAttributes: [String: SentryLog.Attribute],
+        _ expectedAttributes: [String: SentryAttribute],
         file: StaticString = #file,
         line: UInt = #line
     ) throws {

@@ -351,11 +351,11 @@ final class TestTelemetryScheduler: TelemetryScheduler {
         let traceIdString = dict["trace_id"] as? String ?? ""
         let traceId = SentryId(uuidString: traceIdString)
 
-        var attributes: [String: SentryLog.Attribute] = [:]
+        var attributes: [String: SentryAttribute] = [:]
         if let attributesDict = dict["attributes"] as? [String: [String: Any]] {
             for (key, value) in attributesDict {
                 if let attrValue = value["value"] {
-                    attributes[key] = SentryLog.Attribute(value: attrValue)
+                    attributes[key] = SentryAttribute(value: attrValue)
                 }
             }
         }
