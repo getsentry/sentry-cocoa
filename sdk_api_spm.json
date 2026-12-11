@@ -850,22 +850,6 @@
       {
         "children": [
           {
-            "kind": "TypeNominal",
-            "name": "SentryAttribute",
-            "printedName": "Sentry.SentryAttribute",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-          }
-        ],
-        "declKind": "TypeAlias",
-        "kind": "TypeAlias",
-        "moduleName": "Sentry",
-        "name": "SentryLogAttribute",
-        "printedName": "SentryLogAttribute",
-        "usr": "c:@SentryLogAttribute"
-      },
-      {
-        "children": [
-          {
             "children": [
               {
                 "children": [
@@ -46743,17 +46727,10 @@
               {
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryAttribute",
-                        "printedName": "Sentry.SentryAttribute",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Attribute",
-                    "printedName": "Sentry.SentryLog.Attribute"
+                    "kind": "TypeNominal",
+                    "name": "SentryAttribute",
+                    "printedName": "Sentry.SentryAttribute",
+                    "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                   },
                   {
                     "kind": "TypeNominal",
@@ -46764,7 +46741,7 @@
                 ],
                 "kind": "TypeNominal",
                 "name": "Dictionary",
-                "printedName": "[Swift.String : Sentry.SentryLog.Attribute]",
+                "printedName": "[Swift.String : Sentry.SentryAttribute]",
                 "usr": "s:SD"
               },
               {
@@ -46804,22 +46781,15 @@
               {
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryAttribute",
-                        "printedName": "Sentry.SentryAttribute",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Attribute",
-                    "printedName": "Sentry.SentryLog.Attribute"
+                    "kind": "TypeNominal",
+                    "name": "SentryAttribute",
+                    "printedName": "Sentry.SentryAttribute",
+                    "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Optional",
-                "printedName": "Sentry.SentryLog.Attribute?",
+                "printedName": "Sentry.SentryAttribute?",
                 "usr": "s:Sq"
               },
               {
@@ -46846,23 +46816,6 @@
             "name": "setAttribute",
             "printedName": "setAttribute(_:forKey:)",
             "usr": "c:@M@Sentry@objc(cs)SentryLog(im)setAttribute:forKey:"
-          },
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "SentryAttribute",
-                "printedName": "Sentry.SentryAttribute",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-              }
-            ],
-            "declKind": "TypeAlias",
-            "kind": "TypeAlias",
-            "mangledName": "$s6Sentry0A3LogC9Attributea",
-            "moduleName": "Sentry",
-            "name": "Attribute",
-            "printedName": "Attribute",
-            "usr": "s:6Sentry0A3LogC9Attributea"
           },
           {
             "children": [
@@ -47354,17 +47307,10 @@
                   {
                     "children": [
                       {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "SentryAttribute",
-                            "printedName": "Sentry.SentryAttribute",
-                            "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                          }
-                        ],
-                        "kind": "TypeNameAlias",
-                        "name": "Attribute",
-                        "printedName": "Sentry.SentryLog.Attribute"
+                        "kind": "TypeNominal",
+                        "name": "SentryAttribute",
+                        "printedName": "Sentry.SentryAttribute",
+                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                       },
                       {
                         "kind": "TypeNominal",
@@ -47375,7 +47321,7 @@
                     ],
                     "kind": "TypeNominal",
                     "name": "Dictionary",
-                    "printedName": "[Swift.String : Sentry.SentryLog.Attribute]",
+                    "printedName": "[Swift.String : Sentry.SentryAttribute]",
                     "usr": "s:SD"
                   }
                 ],
@@ -47398,17 +47344,10 @@
                   {
                     "children": [
                       {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "SentryAttribute",
-                            "printedName": "Sentry.SentryAttribute",
-                            "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                          }
-                        ],
-                        "kind": "TypeNameAlias",
-                        "name": "Attribute",
-                        "printedName": "Sentry.SentryLog.Attribute"
+                        "kind": "TypeNominal",
+                        "name": "SentryAttribute",
+                        "printedName": "Sentry.SentryAttribute",
+                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                       },
                       {
                         "kind": "TypeNominal",
@@ -47419,7 +47358,7 @@
                     ],
                     "kind": "TypeNominal",
                     "name": "Dictionary",
-                    "printedName": "[Swift.String : Sentry.SentryLog.Attribute]",
+                    "printedName": "[Swift.String : Sentry.SentryAttribute]",
                     "usr": "s:SD"
                   },
                   {
@@ -47446,17 +47385,10 @@
               {
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryAttribute",
-                        "printedName": "Sentry.SentryAttribute",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Attribute",
-                    "printedName": "Sentry.SentryLog.Attribute"
+                    "kind": "TypeNominal",
+                    "name": "SentryAttribute",
+                    "printedName": "Sentry.SentryAttribute",
+                    "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                   },
                   {
                     "kind": "TypeNominal",
@@ -47467,7 +47399,7 @@
                 ],
                 "kind": "TypeNominal",
                 "name": "Dictionary",
-                "printedName": "[Swift.String : Sentry.SentryLog.Attribute]",
+                "printedName": "[Swift.String : Sentry.SentryAttribute]",
                 "usr": "s:SD"
               }
             ],

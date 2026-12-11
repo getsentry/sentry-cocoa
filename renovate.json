@@ -1,10 +1,114 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "automerge": false,
+  "customDatasources": {
+    "homebrew": {
+      "defaultRegistryUrlTemplate": "https://formulae.brew.sh/api/formula/{{packageName}}.json",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": versions.stable}], \"homepage\": homepage}"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "clang-format version installed from Homebrew and checked by make check-versions",
+      "managerFilePatterns": [
+        "/^scripts/\\.clang-format-version$/"
+      ],
+      "matchStrings": [
+        "^(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s*$"
+      ],
+      "depNameTemplate": "clang-format",
+      "datasourceTemplate": "custom.homebrew"
+    },
+    {
+      "customType": "regex",
+      "description": "SwiftLint version installed from Homebrew and built with the custom rules, checked by make check-versions",
+      "managerFilePatterns": [
+        "/^scripts/\\.swiftlint-version$/",
+        "/^linters/SwiftLintCustomRules/MODULE\\.bazel$/"
+      ],
+      "matchStrings": [
+        "^(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s*$",
+        "bazel_dep\\(name = \"swiftlint\", version = \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "swiftlint",
+      "datasourceTemplate": "custom.homebrew"
+    },
+    {
+      "customType": "regex",
+      "description": "XcodeGen version installed from Homebrew and checked by make check-versions",
+      "managerFilePatterns": [
+        "/^scripts/\\.xcodegen-version$/"
+      ],
+      "matchStrings": [
+        "^(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s*$"
+      ],
+      "depNameTemplate": "xcodegen",
+      "datasourceTemplate": "custom.homebrew"
+    },
+    {
+      "customType": "regex",
+      "description": "dprint plugins published from the dprint organization",
+      "managerFilePatterns": [
+        "/^dprint\\.json$/"
+      ],
+      "matchStrings": [
+        "https://plugins\\.dprint\\.dev/(?<depName>json|markdown)-(?<currentValue>\\d+\\.\\d+\\.\\d+)\\.wasm"
+      ],
+      "packageNameTemplate": "dprint/dprint-plugin-{{depName}}",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "dprint YAML plugin",
+      "managerFilePatterns": [
+        "/^dprint\\.json$/"
+      ],
+      "matchStrings": [
+        "https://plugins\\.dprint\\.dev/g-plane/pretty_yaml-(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\.wasm"
+      ],
+      "depNameTemplate": "g-plane/pretty_yaml",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Ruby that the hybrid SDK jobs install with asdf for CocoaPods",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/test-hybrid-sdks\\.yml$/"
+      ],
+      "matchStrings": [
+        "asdf-ruby-\\$\\{\\{ runner\\.os \\}\\}-\\$\\{\\{ runner\\.arch \\}\\}-(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "asdf install ruby (?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "echo \"ruby (?<currentValue>\\d+\\.\\d+\\.\\d+)\" > \\.tool-versions"
+      ],
+      "depNameTemplate": "hybrid-sdk-ruby",
+      "packageNameTemplate": "ruby",
+      "datasourceTemplate": "ruby-version"
+    },
+    {
+      "customType": "regex",
+      "description": "Homebrew/actions tags have four numeric parts, which the github-actions manager truncates to three",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "uses: Homebrew/actions/[\\w-]+@(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>\\d+\\.\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "Homebrew/actions",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
+    }
+  ],
   "enabledManagers": [
+    "bazel-module",
+    "bazelisk",
     "bundler",
+    "custom.regex",
     "github-actions",
     "pre-commit",
+    "ruby-version",
     "swift"
   ],
   "extends": [
@@ -17,12 +121,24 @@
     ".github/actions/**",
     ".github/workflows/**",
     ".pre-commit-config.yaml",
+    ".ruby-version",
+    "3rd-party-integrations/*/Package.swift",
     "Gemfile",
     "Gemfile.lock",
+    "TestApps/macOS-CLI/Package.swift",
+    "Utils/VersionBump/Package.swift",
+    "dprint.json",
     "fastlane/Pluginfile",
+    "linters/SwiftLintCustomRules/.bazelversion",
+    "linters/SwiftLintCustomRules/MODULE.bazel",
+    "linters/SwiftLintCustomRules/MODULE.bazel.lock",
+    "scripts/.clang-format-version",
+    "scripts/.swiftlint-version",
+    "scripts/.xcodegen-version",
+    "scripts/analyze-languages/Gemfile",
+    "scripts/analyze-languages/Gemfile.lock",
     "test-server/Package.swift",
-    "test-server/Package.resolved",
-    "TestApps/macOS-CLI/Package.swift"
+    "test-server/Package.resolved"
   ],
   "keepUpdatedLabel": "renovate:keep-updated",
   "major": {
@@ -33,6 +149,70 @@
       "enabled": false,
       "matchDatasources": [
         "github-runners"
+      ]
+    },
+    {
+      "description": "Homebrew installs the latest formula, so the recorded versions follow it without waiting for the schedule or approval",
+      "matchDatasources": [
+        "custom.homebrew"
+      ],
+      "schedule": [
+        "at any time"
+      ],
+      "dependencyDashboardApproval": false
+    },
+    {
+      "description": "Bump the Homebrew and Bazel SwiftLint versions together",
+      "matchDatasources": [
+        "custom.homebrew"
+      ],
+      "matchDepNames": [
+        "swiftlint"
+      ],
+      "groupName": "swiftlint"
+    },
+    {
+      "description": "The custom manager tracks SwiftLint from Homebrew, so make check-versions keeps passing",
+      "enabled": false,
+      "matchManagers": [
+        "bazel-module"
+      ],
+      "matchDepNames": [
+        "swiftlint"
+      ]
+    },
+    {
+      "description": "A custom manager tracks Homebrew/actions because its tags have four numeric parts",
+      "enabled": false,
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "Homebrew/actions"
+      ]
+    },
+    {
+      "description": "The hybrid SDK jobs match the Ruby that sentry-react-native's CI uses",
+      "matchDepNames": [
+        "hybrid-sdk-ruby"
+      ],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Raising the minimum version of a published integration's dependency affects its users, so only propose versions outside the current range",
+      "matchFileNames": [
+        "3rd-party-integrations/**"
+      ],
+      "rangeStrategy": "replace"
+    },
+    {
+      "description": "Releases bump the SDK version in the integrations",
+      "enabled": false,
+      "matchFileNames": [
+        "3rd-party-integrations/**"
+      ],
+      "matchPackageNames": [
+        "getsentry/sentry-cocoa"
       ]
     }
   ],

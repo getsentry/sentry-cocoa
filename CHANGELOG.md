@@ -81,6 +81,7 @@
 - Track slow and frozen frames, frames delay, and time to display with the main run loop and a `UIUpdateLink` by default on iOS 18, tvOS 18 and visionOS 2 and later, so the SDK no longer wakes up an idle app for every frame. Remove the experimental option `options.experimental.enableUIUpdateLinkFramesTracking`, which is no longer needed. Older OS versions and Mac Catalyst keep using a `CADisplayLink` (#10003)
 - Remove the deprecated C error helpers (`NSErrorFromSentryError`, `NSErrorFromSentryErrorWithUnderlyingError`, `NSErrorFromSentryErrorWithException`, `NSErrorFromSentryErrorWithKernelError`, and `SentryErrorDomain`), span-status names (`nameForSentrySpanStatus` and the `kSentrySpanStatusName*` constants), and the `SentryDeprecated.h` public header with `SENTRY_BAGGAGE_HEADER`, `SENTRY_TRACE_HEADER`, and `SENTRY_TRACE_TYPE`. Use `SentryError.nsError(description:)`, `SentryError.domain`, `SentrySpanStatus.name`, `Baggage.httpHeaderField`, and `TraceHeader.httpHeaderField`. SentryObjC users can use `[SentryObjCError nsErrorWithCode:description:]`, `[SentryObjCSpanStatusName nameForStatus:]`, `SentryObjCBaggage.httpHeaderField`, and `SentryObjCTraceHeader.httpHeaderField`. `defaultMaxBreadcrumbs`, `kSentryTrueString`, and `kSentryFalseString` are removed with no replacement (#10059)
 - Move the MetricKit options from `options.experimental.metrickit` to `options.metrickit`, also in `SentryObjC` (#10083)
+- Remove the `SentryLog.Attribute` typealias and the Objective-C `SentryLogAttribute` compatibility alias. Use `SentryAttribute` instead (#10065)
 
 ### Improvements
 
@@ -126,6 +127,7 @@
 - Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
 - Report an unknown attachment type from Objective-C as an event attachment instead of crashing (#9695)
 - Objective-C `SentryTransactionContext` built with a `SpanContext` initializer now has an empty name, so transaction serialization stays valid JSON (#9984)
+- Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
 
 ## 9.36.0
 

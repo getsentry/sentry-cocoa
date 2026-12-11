@@ -4009,7 +4009,7 @@ final class SentryClientTests: XCTestCase {
 
             log.body = "Modified by callback"
             log.level = .warn
-            log.setAttribute(SentryLog.Attribute(boolean: true), forKey: "callback_modified")
+            log.setAttribute(SentryAttribute(boolean: true), forKey: "callback_modified")
 
             return log
         }
