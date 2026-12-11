@@ -1,5 +1,5 @@
-// Code coverage must stay disabled for the Catalyst V10 test invocation only.
-// The Recording SwiftPM product is linked into the V10 test targets so they can
+// Code coverage must stay disabled for the Catalyst invocation only.
+// The Recording SwiftPM product is linked into the test targets so they can
 // load Sentry's KSCrashRecording module dependency. With Catalyst coverage
 // enabled, Xcode omits the LLVM profile runtime when linking that generated
 // package product, causing an undefined ___llvm_profile_runtime symbol.
