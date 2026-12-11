@@ -39,11 +39,11 @@ extension SentryMXCallStackTree {
         let payload = SentryRelayWireFormat.Attachments.FlameGraph(frames: frames, nodes: nodes, trees: trees, debugMeta: SentryRelayWireFormat.EventPayloads.DebugMeta(images: images))
         do {
             let data = try JSONEncoder().encode(payload)
-            guard data.count <= 10 * 1_024 * 1_024 else {
+            guard data.count <= FlameGraph.maximumAttachmentBytes else {
                 SentrySDKLog.error("MetricKit flame graph exceeds the 10 MiB attachment limit")
                 return nil
             }
-            return Attachment(data: data, filename: "flamegraph.json", contentType: "application/json", attachmentType: .flamegraph)
+            return FlameGraph.attachment(data: data)
         } catch {
             SentrySDKLog.error("Failed to serialize MetricKit flame graph: \(error)")
             return nil

@@ -1,3 +1,5 @@
+import Foundation
+
 extension SentryRelayWireFormat.Attachments {
     /// Version 1 of an aggregated call-tree attachment using shared profiling frames and debug metadata.
     /// Send as `flamegraph.json` with content type `application/json` and attachment type `event.flamegraph`
@@ -6,6 +8,12 @@ extension SentryRelayWireFormat.Attachments {
     /// @SeeAlso https://develop.sentry.dev/sdk/telemetry/attachments/#flame-graph-payload
     struct FlameGraph: Encodable {
         typealias FrameIndex = TypedIndex<SentryRelayWireFormat.Profiling.V2.Frame, Int>
+
+        static let maximumAttachmentBytes = 10 * 1_024 * 1_024
+
+        static func attachment(data: Data) -> Attachment {
+            Attachment(data: data, filename: "flamegraph.json", contentType: "application/json", attachmentType: .flamegraph)
+        }
 
         /// Wire-format version used by consumers to interpret the payload.
         let version = "1"

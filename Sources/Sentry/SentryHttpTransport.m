@@ -142,6 +142,20 @@
     }];
 }
 
+- (BOOL)enqueueDurably:(SentryEnvelope *)envelope
+{
+    envelope = [self.envelopeRateLimit removeRateLimitedItems:envelope];
+    if (envelope.items.count == 0) {
+        return YES;
+    }
+    if ([self.fileManager storeEnvelope:[self addClientReportTo:envelope]] == nil) {
+        return NO;
+    }
+    __weak SentryHttpTransport *weakSelf = self;
+    [self.dispatchQueue dispatchAsyncWithBlock:^{ [weakSelf sendAllCachedEnvelopes]; }];
+    return YES;
+}
+
 - (void)storeEnvelope:(SentryEnvelope *)envelope
 {
     [self.fileManager storeEnvelope:envelope];

@@ -6,6 +6,7 @@ struct SentryAppHangRecord: Codable {
         case unresolved
         case recovered
         case interrupted
+        case fatal
     }
 
     struct Context: Codable {
