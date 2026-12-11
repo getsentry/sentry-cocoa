@@ -1,5 +1,6 @@
 @_spi(Private) import SentryTestUtils
 @_spi(Private) @testable import Sentry
+internal import KSCrashRecording
 import _SentryPrivate
 import Foundation
 import XCTest
@@ -124,6 +125,69 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         XCTAssertEqual(actual, requested)
     }
 
+    func testBuildKSCrashConfiguration_shouldConfigureKSCrashWithInstallerSettings() {
+        // -- Arrange --
+        let configuration = SentryKSCrash.Installer.Configuration(
+            installPath: URL(fileURLWithPath: "/tmp/KSCrash/Test App", isDirectory: true),
+            appName: "TestApp",
+            monitors: [.machException, .signal, .cppException],
+            enableMemoryIntrospection: false,
+            enableSwapCxaThrow: true,
+            enableSwiftAsyncStackTraces: true,
+            managedRuntimeBuild: true
+        )
+
+        // -- Act --
+        let actual = SentryKSCrash.Installer.buildKSCrashConfiguration(from: configuration)
+
+        // -- Assert --
+        XCTAssertEqual(actual.installPath, "/tmp/KSCrash/Test App")
+        XCTAssertEqual(actual.reportStoreConfiguration.appName, "TestApp")
+        XCTAssertEqual(actual.reportStoreConfiguration.reportsPath, "/tmp/KSCrash/Test App/Reports")
+        XCTAssertEqual(actual.monitors, [.cppException])
+        XCTAssertFalse(actual.enableMemoryIntrospection)
+        XCTAssertTrue(actual.enableSwapCxaThrow)
+        XCTAssertTrue(actual.enableSwiftAsyncStackTraces)
+    }
+
+    func testKSCrashQuery_whenReadBeforeInstall_shouldTrackEachInstallerLifecycle() throws {
+        // -- Arrange --
+        let container = SentryDependencyContainer()
+        let query = container.kscrashQuery
+        let configuration = SentryKSCrash.Installer.Configuration(
+            installPath: URL(fileURLWithPath: cacheDirectoryPath, isDirectory: true),
+            appName: "TestApp",
+            monitors: [],
+            enableMemoryIntrospection: false,
+            enableSwapCxaThrow: false,
+            enableSwiftAsyncStackTraces: false,
+            managedRuntimeBuild: false
+        )
+        XCTAssertFalse(query.installed)
+
+        // -- Act --
+        let first = container.makeKSCrashInstaller(configuration: configuration)
+        try first.installCrashHandler(using: {})
+
+        // -- Assert --
+        XCTAssertTrue(query.installed)
+
+        // -- Act --
+        first.uninstall()
+        XCTAssertFalse(query.installed)
+        let second = container.makeKSCrashInstaller(configuration: configuration)
+        try second.installCrashHandler(using: {
+            throw NSError(domain: "KSCrashErrorDomain", code: 1)
+        })
+
+        // -- Assert --
+        XCTAssertNotIdentical(first, second)
+        XCTAssertFalse(first.installed)
+        XCTAssertTrue(query.installed)
+        second.uninstall()
+        XCTAssertFalse(query.installed)
+    }
+
     func testInstall_whenCrashHandlerEnabled_shouldSendReportsWithoutDispatchingInstaller() throws {
         // -- Arrange --
         let installer = MockKSCrashInstaller()
@@ -135,14 +199,82 @@ class SentryKSCrashIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNotNil(sut)
-        XCTAssertEqual(installer.installCalls.count, 1)
+        XCTAssertEqual(installer.installCallCount, 1)
         XCTAssertEqual(
-            try XCTUnwrap(installer.installCalls.element(at: 0)).monitors,
+            try XCTUnwrap(deps.installerConfigurations.first).monitors,
             SentryKSCrash.productionSafeMonitors
         )
         XCTAssertEqual(installer.sendAllReportsInvocations.count, 1)
         XCTAssertIdentical(installer.sendAllReportsDispatchQueues.first, deps.testDispatchQueueWrapper)
         XCTAssertEqual(deps.testDispatchQueueWrapper.dispatchAsyncCalled, 0)
+    }
+
+    func testSendAllReports_whenAnotherLifecycleSchedulesDelivery_shouldKeepDeferredReportOnOriginalQueue() throws {
+        // -- Arrange --
+        let configuration = SentryKSCrash.Installer.Configuration(
+            installPath: URL(fileURLWithPath: cacheDirectoryPath, isDirectory: true),
+            appName: "TestApp",
+            monitors: [],
+            enableMemoryIntrospection: false,
+            enableSwapCxaThrow: false,
+            enableSwiftAsyncStackTraces: false,
+            managedRuntimeBuild: false
+        )
+        let storeConfiguration = SentryKSCrash.Installer.buildKSCrashConfiguration(from: configuration).reportStoreConfiguration
+        let store = try CrashReportStore(configuration: storeConfiguration)
+        let reportURL = configuration.reportsPath.appendingPathComponent("TestApp-report-0000000000000001.json")
+        let report = try getCrashReport(resource: "Fixtures/crash-report-1")
+        try JSONSerialization.data(withJSONObject: report).write(to: reportURL)
+        let flush = SentryStartupCrashFlush(idleGate: SentryReplayRecoveryIdleGate())
+        let originalInstaller = SentryKSCrash.Installer(configuration: configuration, startupCrashFlush: flush, getReportStore: { store })
+        let replacementInstaller = SentryKSCrash.Installer(configuration: configuration, startupCrashFlush: flush, getReportStore: { store })
+        let originalQueue = TestSentryDispatchQueueWrapper()
+        originalQueue.dispatchAsyncExecutesBlock = false
+        let replacementQueue = TestSentryDispatchQueueWrapper()
+        replacementQueue.dispatchAsyncExecutesBlock = false
+        let originalSession = SentryKSCrash.ReportProcessingSession()
+        let replacementSession = SentryKSCrash.ReportProcessingSession()
+        let eventSink = TestEventSourceSink()
+        let processor = SentryStoredCrashReportProcessor(
+            inAppLogic: SentryInAppLogic(inAppIncludes: []),
+            crashHandlerEventSource: SentryCrashHandlerEventSource(sink: eventSink),
+            preserveCrashedSessionOnCaptureFailure: true
+        )
+        defer {
+            originalSession.cancel()
+            replacementSession.cancel()
+            originalQueue.dispatchAsyncInvocations.removeAll()
+            replacementQueue.dispatchAsyncInvocations.removeAll()
+        }
+        originalInstaller.sendAllReports(reportProcessor: processor, dispatchQueue: originalQueue, processingSession: originalSession)
+        replacementInstaller.sendAllReports(reportProcessor: processor, dispatchQueue: replacementQueue, processingSession: replacementSession)
+        XCTAssertEqual(store.reportIDs.map(\.int64Value), [1])
+        XCTAssertEqual(originalQueue.dispatchAsyncCalled, 1)
+        XCTAssertEqual(replacementQueue.dispatchAsyncCalled, 1)
+
+        // -- Act --
+        // Let the old sender reach filter selection, without timing a cancellation during decoding.
+        originalQueue.invokeLastDispatchAsync()
+
+        // -- Assert --
+        XCTAssertEqual(originalQueue.dispatchAsyncCalled, 2)
+        XCTAssertEqual(replacementQueue.dispatchAsyncCalled, 1)
+
+        // -- Act --
+        originalSession.cancel()
+        originalQueue.invokeLastDispatchAsync()
+
+        // -- Assert --
+        XCTAssertTrue(eventSink.submittedReports.isEmpty)
+        XCTAssertEqual(store.reportIDs.map(\.int64Value), [1])
+
+        // -- Act --
+        replacementQueue.invokeLastDispatchAsync() // Read the stored report.
+        replacementQueue.invokeLastDispatchAsync() // Process it with the replacement session.
+
+        // -- Assert --
+        XCTAssertEqual(eventSink.submittedReports.count, 1)
+        XCTAssertTrue(store.reportIDs.isEmpty)
     }
 
     func testInstall_whenCPPExceptionsV2IsDefault_shouldKeepCPPMonitorWithoutThrowHook() throws {
@@ -156,9 +288,9 @@ class SentryKSCrashIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNotNil(sut)
-        let installCall = try XCTUnwrap(installer.installCalls.first)
-        XCTAssertFalse(installCall.enableSwapCxaThrow)
-        XCTAssertTrue(installCall.monitors.contains(.cppException))
+        let configuration = try XCTUnwrap(deps.installerConfigurations.first)
+        XCTAssertFalse(configuration.enableSwapCxaThrow)
+        XCTAssertTrue(configuration.monitors.contains(.cppException))
     }
 
     func testInstall_whenCPPExceptionsV2IsEnabled_shouldEnableThrowHook() throws {
@@ -173,9 +305,9 @@ class SentryKSCrashIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNotNil(sut)
-        let installCall = try XCTUnwrap(installer.installCalls.first)
-        XCTAssertTrue(installCall.enableSwapCxaThrow)
-        XCTAssertTrue(installCall.monitors.contains(.cppException))
+        let configuration = try XCTUnwrap(deps.installerConfigurations.first)
+        XCTAssertTrue(configuration.enableSwapCxaThrow)
+        XCTAssertTrue(configuration.monitors.contains(.cppException))
     }
 
     func testInstall_shouldStoreRunIdOfDependenciesInUserInfo() throws {
@@ -208,8 +340,8 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         _ = SentryKSCrash.Integration(with: options, dependencies: deps)
 
         // -- Assert --
-        let installCall = try XCTUnwrap(installer.installCalls.first)
-        XCTAssertTrue(installCall.enableMemoryIntrospection)
+        let configuration = try XCTUnwrap(deps.installerConfigurations.first)
+        XCTAssertTrue(configuration.enableMemoryIntrospection)
     }
 
     func testInstall_whenMemoryIntrospectionDisabled_shouldDisableMemoryIntrospection() throws {
@@ -223,8 +355,8 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         _ = SentryKSCrash.Integration(with: options, dependencies: deps)
 
         // -- Assert --
-        let installCall = try XCTUnwrap(installer.installCalls.first)
-        XCTAssertFalse(installCall.enableMemoryIntrospection)
+        let configuration = try XCTUnwrap(deps.installerConfigurations.first)
+        XCTAssertFalse(configuration.enableMemoryIntrospection)
     }
 
     func testInstall_whenSwiftAsyncStacktracesEnabled_shouldEnableSwiftAsyncStackTraces() throws {
@@ -238,8 +370,8 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         _ = SentryKSCrash.Integration(with: options, dependencies: deps)
 
         // -- Assert --
-        let installCall = try XCTUnwrap(installer.installCalls.first)
-        XCTAssertTrue(installCall.enableSwiftAsyncStackTraces)
+        let configuration = try XCTUnwrap(deps.installerConfigurations.first)
+        XCTAssertTrue(configuration.enableSwiftAsyncStackTraces)
     }
 
     func testInstall_whenSwiftAsyncStacktracesDisabled_shouldDisableSwiftAsyncStackTraces() throws {
@@ -253,8 +385,8 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         _ = SentryKSCrash.Integration(with: options, dependencies: deps)
 
         // -- Assert --
-        let installCall = try XCTUnwrap(installer.installCalls.first)
-        XCTAssertFalse(installCall.enableSwiftAsyncStackTraces)
+        let configuration = try XCTUnwrap(deps.installerConfigurations.first)
+        XCTAssertFalse(configuration.enableSwiftAsyncStackTraces)
     }
 
     func testInstall_whenCrashHandlerEnabled_shouldAppendKSCrashBundleSubdirectory() {
@@ -265,13 +397,13 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         let expectedPath = SentryKSCrash.Integration<MockKSCrashDependencies>.installPath(
             for: options.cacheDirectoryPath,
             bundleInfo: Bundle.main.infoDictionary
-        ).path
+        )
 
         // -- Act --
         _ = SentryKSCrash.Integration(with: options, dependencies: deps)
 
         // -- Assert --
-        XCTAssertEqual(installer.installCalls[0].installPath, expectedPath)
+        XCTAssertEqual(deps.installerConfigurations.first?.installPath, expectedPath)
     }
 
     // MARK: - installPath helper
@@ -289,6 +421,7 @@ class SentryKSCrashIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(result.path, "/var/mobile/Containers/Data/app/KSCrash/MyApp")
+        XCTAssertTrue(result.hasDirectoryPath)
     }
 
     func testInstallPath_sanitizesSlashesInBundleName() {
@@ -665,7 +798,7 @@ class SentryKSCrashIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(sut)
-        XCTAssertEqual(installer.installCalls.count, 0)
+        XCTAssertEqual(installer.installCallCount, 0)
         XCTAssertFalse(installer.installed)
         XCTAssertEqual(installer.sendAllReportsInvocations.count, 0)
     }
