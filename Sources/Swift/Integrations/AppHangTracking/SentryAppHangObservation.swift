@@ -25,7 +25,8 @@ struct SentryAppHangObservation {
         case .interrupted:
             return nil
         case .idle:
-            // A stopped run-loop subscription can still send an end callback to a new observer.
+            // A new observer can join a shared subscription after a delay has already started.
+            // Only report recovery for delays this observer saw while they were ongoing.
             guard delay.isOngoing else { return nil }
             previous = nil
         case .ongoing(let episode):
@@ -33,18 +34,18 @@ struct SentryAppHangObservation {
         }
 
         let duration = SentryDuration.seconds(delay.duration)
-        let samplingEligible = previous?.samplingEligible == true || (delay.isOngoing && duration >= profilingThreshold)
-        let reportingEligible = previous?.reportingEligible == true || duration >= reportingThreshold
+        let isSamplingEligible = previous?.isSamplingEligible == true || (delay.isOngoing && duration >= profilingThreshold)
+        let isReportingEligible = previous?.isReportingEligible == true || duration >= reportingThreshold
         let episode = SentryAppHangEpisode(
             duration: duration,
-            samplingEligible: samplingEligible,
-            reportingEligible: reportingEligible,
+            isSamplingEligible: isSamplingEligible,
+            isReportingEligible: isReportingEligible,
             outcome: delay.isOngoing ? .ongoing : .recovered
         )
-        state = delay.isOngoing ? .ongoing(samplingEligible || reportingEligible ? episode : nil) : .idle
+        state = delay.isOngoing ? .ongoing(isSamplingEligible || isReportingEligible ? episode : nil) : .idle
 
-        guard previous != nil || samplingEligible || reportingEligible else { return nil }
-        guard !delay.isOngoing || previous?.samplingEligible != samplingEligible || previous?.reportingEligible != reportingEligible else { return nil }
+        guard previous != nil || isSamplingEligible || isReportingEligible else { return nil }
+        guard !delay.isOngoing || previous?.isSamplingEligible != isSamplingEligible || previous?.isReportingEligible != isReportingEligible else { return nil }
         return episode
     }
 
@@ -54,8 +55,8 @@ struct SentryAppHangObservation {
         guard case .ongoing(let previous?) = state else { return nil }
         return SentryAppHangEpisode(
             duration: previous.duration,
-            samplingEligible: previous.samplingEligible,
-            reportingEligible: previous.reportingEligible,
+            isSamplingEligible: previous.isSamplingEligible,
+            isReportingEligible: previous.isReportingEligible,
             outcome: .interrupted
         )
     }
