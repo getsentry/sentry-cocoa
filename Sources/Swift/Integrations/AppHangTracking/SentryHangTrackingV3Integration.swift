@@ -74,7 +74,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
             profilingThreshold: profilingThreshold,
             reportingThreshold: reportingThreshold
         ) { episode in
-            SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(episode.samplingEligible), reporting eligible: \(episode.reportingEligible)")
+            SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(episode.isSamplingEligible), reporting eligible: \(episode.isReportingEligible)")
         }
     }
 

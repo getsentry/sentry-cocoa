@@ -110,8 +110,8 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         let episodes = callbacks.invocations
         XCTAssertEqual(episodes.map(\.duration), [.milliseconds(250), .seconds(1), .seconds(1.1)])
         XCTAssertEqual(episodes.map(\.outcome), [.ongoing, .ongoing, .interrupted])
-        XCTAssertEqual(episodes.map(\.samplingEligible), [true, true, true])
-        XCTAssertEqual(episodes.map(\.reportingEligible), [false, true, true])
+        XCTAssertEqual(episodes.map(\.isSamplingEligible), [true, true, true])
+        XCTAssertEqual(episodes.map(\.isReportingEligible), [false, true, true])
     }
 
     func testAddObserver_whenDelayExceedsThreshold_shouldNotifyObserver() throws {
@@ -634,11 +634,11 @@ final class SentryAppHangObservationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(belowThreshold)
-        XCTAssertTrue(sampling.samplingEligible)
-        XCTAssertFalse(sampling.reportingEligible)
+        XCTAssertTrue(sampling.isSamplingEligible)
+        XCTAssertFalse(sampling.isReportingEligible)
         XCTAssertEqual(sampling.outcome, .ongoing)
         XCTAssertEqual(recovered.outcome, .recovered)
-        XCTAssertFalse(recovered.reportingEligible)
+        XCTAssertFalse(recovered.isReportingEligible)
     }
 
     func testObserve_whenReportingThresholdReached_shouldUpdateEligibilityAndTrackRecovery() throws {
@@ -652,13 +652,13 @@ final class SentryAppHangObservationTests: XCTestCase {
         let recovered = try XCTUnwrap(observation.observe(.init(duration: 1.2, isOngoing: false)))
 
         // -- Assert --
-        XCTAssertTrue(reportable.samplingEligible)
-        XCTAssertTrue(reportable.reportingEligible)
+        XCTAssertTrue(reportable.isSamplingEligible)
+        XCTAssertTrue(reportable.isReportingEligible)
         XCTAssertEqual(reportable.outcome, .ongoing)
         XCTAssertNil(steady)
         XCTAssertEqual(recovered.outcome, .recovered)
         XCTAssertEqual(recovered.duration, .seconds(1.2))
-        XCTAssertTrue(recovered.reportingEligible)
+        XCTAssertTrue(recovered.isReportingEligible)
         XCTAssertNil(observation.interrupt())
     }
 
@@ -666,14 +666,14 @@ final class SentryAppHangObservationTests: XCTestCase {
         // -- Arrange --
         var observation = SentryAppHangObservation(profilingThreshold: .milliseconds(250), reportingThreshold: .seconds(1))
         let reportable = try XCTUnwrap(observation.observe(.init(duration: 1, isOngoing: true)))
-        XCTAssertTrue(reportable.reportingEligible)
+        XCTAssertTrue(reportable.isReportingEligible)
 
         // -- Act --
         let recovered = try XCTUnwrap(observation.observe(.init(duration: 1.0.nextDown, isOngoing: false)))
 
         // -- Assert --
         XCTAssertEqual(recovered.outcome, .recovered)
-        XCTAssertTrue(recovered.reportingEligible)
+        XCTAssertTrue(recovered.isReportingEligible)
     }
 
     func testObserve_whenRecoveryReachesReportingThreshold_shouldNotStartSamplingRetroactively() throws {
@@ -685,8 +685,8 @@ final class SentryAppHangObservationTests: XCTestCase {
         let recovered = try XCTUnwrap(observation.observe(.init(duration: 0.25, isOngoing: false)))
 
         // -- Assert --
-        XCTAssertTrue(recovered.reportingEligible)
-        XCTAssertFalse(recovered.samplingEligible)
+        XCTAssertTrue(recovered.isReportingEligible)
+        XCTAssertFalse(recovered.isSamplingEligible)
         XCTAssertEqual(recovered.outcome, .recovered)
     }
 
@@ -703,7 +703,7 @@ final class SentryAppHangObservationTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(interrupted.outcome, .interrupted)
         XCTAssertEqual(interrupted.duration, .seconds(1.2))
-        XCTAssertTrue(interrupted.reportingEligible)
+        XCTAssertTrue(interrupted.isReportingEligible)
         XCTAssertNil(staleRecovery)
         XCTAssertNil(observation.interrupt())
     }
