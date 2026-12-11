@@ -66,7 +66,7 @@ esac
 
 archive_options=()
 if [[ "$linkage" == static ]]; then
-    optimization="$(read_xcconfig_value_or_exit --key SWIFT_OPTIMIZATION_LEVEL_ReleaseV10 \
+    optimization="$(read_xcconfig_value_or_exit --key SWIFT_OPTIMIZATION_LEVEL_Release \
         --file "$PACKAGE_PATH/Sources/Configuration/SDK.xcconfig")"
     archive_options+=(--swift-optimization-level "$optimization")
 fi

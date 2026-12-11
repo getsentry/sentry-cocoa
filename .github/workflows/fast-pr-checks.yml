@@ -51,8 +51,7 @@ jobs:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
       GIT_SSH_KEY_PASSPHRASE: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
     with:
-      name: SentryV10
-      sdk-v10: true
+      name: Sentry
       suffix: -Dynamic
       macho-type: inherit
       variant-id: sentry-dynamic
