@@ -81,11 +81,13 @@
 - Track slow and frozen frames, frames delay, and time to display with the main run loop and a `UIUpdateLink` by default on iOS 18, tvOS 18 and visionOS 2 and later, so the SDK no longer wakes up an idle app for every frame. Remove the experimental option `options.experimental.enableUIUpdateLinkFramesTracking`, which is no longer needed. Older OS versions and Mac Catalyst keep using a `CADisplayLink` (#10003)
 - Remove the deprecated C error helpers (`NSErrorFromSentryError`, `NSErrorFromSentryErrorWithUnderlyingError`, `NSErrorFromSentryErrorWithException`, `NSErrorFromSentryErrorWithKernelError`, and `SentryErrorDomain`), span-status names (`nameForSentrySpanStatus` and the `kSentrySpanStatusName*` constants), and the `SentryDeprecated.h` public header with `SENTRY_BAGGAGE_HEADER`, `SENTRY_TRACE_HEADER`, and `SENTRY_TRACE_TYPE`. Use `SentryError.nsError(description:)`, `SentryError.domain`, `SentrySpanStatus.name`, `Baggage.httpHeaderField`, and `TraceHeader.httpHeaderField`. SentryObjC users can use `[SentryObjCError nsErrorWithCode:description:]`, `[SentryObjCSpanStatusName nameForStatus:]`, `SentryObjCBaggage.httpHeaderField`, and `SentryObjCTraceHeader.httpHeaderField`. `defaultMaxBreadcrumbs`, `kSentryTrueString`, and `kSentryFalseString` are removed with no replacement (#10059)
 - Add the `Hint` parameter to `beforeSend` and `beforeBreadcrumb`, and remove the transitional `beforeSendWithHint` and `beforeBreadcrumbWithHint` options. Add a second closure parameter to existing callbacks, for example `options.beforeSend = { event, _ in event }`. `SentryObjC` changes the same way with `SentryObjCHint` (#10061)
+- Remove the `SentryLog.Attribute` typealias and the Objective-C `SentryLogAttribute` compatibility alias. Use `SentryAttribute` instead (#10065)
 
 ### Improvements
 
 - Reduce Sentry-Dynamic.xcframework binary size by ~7.6 MB per arm64 slice by removing unused mergeable-library metadata (LC_ATOM_INFO) (#8658)
 - Skip Swift protocol conformance lookups when sanitizing dictionaries, merging scope context, and describing views for breadcrumbs, which could each take hundreds of microseconds per new value type in apps with many protocol conformances, especially on simulators (#9997)
+- Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10077)
 - Show the failed C assertion in the crash event's exception value instead of generic `SIGABRT` details when Darwin records the assertion message (#10049)
 
 ### Fixes
