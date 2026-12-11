@@ -195,7 +195,7 @@ class SentrySDKTests: XCTestCase {
         var wasBeforeSendCalled = false
         SentrySDK.start { options in
             options.dsn = SentrySDKTests.dsnAsString
-            options.beforeSend = { event in
+            options.beforeSend = { event, _ in
                 wasBeforeSendCalled = true
                 return event
             }
@@ -670,7 +670,7 @@ class SentrySDKTests: XCTestCase {
         // Arrange
         SentrySDK.start { options in
             options.dsn = TestConstants.dsnAsString(username: "testCaptureNonFatalEvent_HasDebugMeta")
-            options.beforeSend = { event in
+            options.beforeSend = { event, _ in
                 eventInBeforeSend = event
                 return nil
             }

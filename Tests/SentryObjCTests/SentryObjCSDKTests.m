@@ -62,7 +62,7 @@
     options.dsn = @"https://key@sentry.io/123";
     options.urlSession = SentryObjCTestURLSession.session;
     options.enableCrashHandler = NO;
-    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event)
+    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
     {
         capturedSdk = event.sdk;
         return event;
@@ -87,7 +87,8 @@
         options.dsn = @"https://key@sentry.io/123";
         options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
-        options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event)
+        options.beforeSend
+            = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
         {
             capturedSdk = event.sdk;
             return event;

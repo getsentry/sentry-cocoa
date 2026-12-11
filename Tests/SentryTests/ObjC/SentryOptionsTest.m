@@ -338,12 +338,12 @@
 - (void)testBeforeSend
 {
     __block BOOL called = false;
-    SentryBeforeSendEventCallback callback = ^(SentryEvent *event) {
+    SentryBeforeSendEventCallback callback = ^(SentryEvent *event, SentryHint *hint) {
         called = true;
         return event;
     };
     SentryOptions *options = [self getValidOptions:@{ @"beforeSend" : callback }];
-    options.beforeSend([[SentryEvent alloc] init]);
+    options.beforeSend([[SentryEvent alloc] init], [[SentryHint alloc] init]);
 
     XCTAssertTrue(called);
 }
@@ -427,12 +427,12 @@ typedef SentryLog *_Nullable (^SentryBeforeSendLogCallback)(SentryLog *_Nonnull 
 - (void)testBeforeBreadcrumb
 {
     __block BOOL called = false;
-    SentryBeforeBreadcrumbCallback callback = ^(SentryBreadcrumb *breadcrumb) {
+    SentryBeforeBreadcrumbCallback callback = ^(SentryBreadcrumb *breadcrumb, SentryHint *hint) {
         called = true;
         return breadcrumb;
     };
     SentryOptions *options = [self getValidOptions:@{ @"beforeBreadcrumb" : callback }];
-    options.beforeBreadcrumb([[SentryBreadcrumb alloc] init]);
+    options.beforeBreadcrumb([[SentryBreadcrumb alloc] init], [[SentryHint alloc] init]);
 
     XCTAssertTrue(called);
 }

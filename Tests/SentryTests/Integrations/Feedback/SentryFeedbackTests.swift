@@ -858,7 +858,7 @@ class SentryFeedbackTests: XCTestCase {
     func testFeedbackNotSubjectToBeforeSendFiltering() throws {
         let options = Options()
         options.dsn = TestConstants.dsnAsString(username: "SentryFeedbackTests")
-        options.beforeSend = { _ in return nil } // beforeSend that filters out all events
+        options.beforeSend = { _, _ in return nil } // beforeSend that filters out all events
 
         let transport = TestTransport()
         let transportAdapter = TestTransportAdapter(transports: [transport], options: options)
@@ -905,7 +905,7 @@ class SentryFeedbackTests: XCTestCase {
         let options = Options()
         options.dsn = TestConstants.dsnAsString(username: "SentryFeedbackTests")
         options.sampleRate = 0.5 // Partial sampling
-        options.beforeSend = { _ in return nil } // beforeSend that filters out all events
+        options.beforeSend = { _, _ in return nil } // beforeSend that filters out all events
 
         let transport = TestTransport()
         let transportAdapter = TestTransportAdapter(transports: [transport], options: options)

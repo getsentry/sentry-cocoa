@@ -1533,14 +1533,7 @@
     "kind": "ObjCMethodDecl",
     "name": "beforeBreadcrumb",
     "parent": "SentryObjCOptions",
-    "returnType": "SentryObjCBreadcrumb * _Nullable (^ _Nullable)(SentryObjCBreadcrumb * _Nonnull)",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "beforeBreadcrumbWithHint",
-    "parent": "SentryObjCOptions",
-    "returnType": "DEPRECATED_MSG_ATTRIBUTE SentryObjCBreadcrumb * _Nullable (^)(SentryObjCBreadcrumb * _Nonnull, SentryObjCHint * _Nonnull)",
+    "returnType": "SentryObjCBreadcrumb * _Nullable (^ _Nullable)(SentryObjCBreadcrumb * _Nonnull, SentryObjCHint * _Nonnull)",
     "instance": true
   },
   {
@@ -1561,7 +1554,7 @@
     "kind": "ObjCMethodDecl",
     "name": "beforeSend",
     "parent": "SentryObjCOptions",
-    "returnType": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull)",
+    "returnType": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)",
     "instance": true
   },
   {
@@ -1590,13 +1583,6 @@
     "name": "beforeSendTransaction",
     "parent": "SentryObjCOptions",
     "returnType": "SentryObjCTransaction * _Nullable (^ _Nullable)(SentryObjCTransaction * _Nonnull, SentryObjCHint * _Nonnull)",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "beforeSendWithHint",
-    "parent": "SentryObjCOptions",
-    "returnType": "DEPRECATED_MSG_ATTRIBUTE SentryObjCEvent * _Nullable (^)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)",
     "instance": true
   },
   {
@@ -6564,13 +6550,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "setBeforeBreadcrumbWithHint:",
-    "parent": "SentryObjCOptions",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "setBeforeCaptureScreenshot:",
     "parent": "SentryObjCOptions",
     "returnType": "void",
@@ -6614,13 +6593,6 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setBeforeSendTransaction:",
-    "parent": "SentryObjCOptions",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "setBeforeSendWithHint:",
     "parent": "SentryObjCOptions",
     "returnType": "void",
     "instance": true
@@ -10019,13 +9991,7 @@
     "kind": "ObjCPropertyDecl",
     "name": "beforeBreadcrumb",
     "parent": "SentryObjCOptions",
-    "type": "SentryObjCBreadcrumb * _Nullable (^ _Nullable)(SentryObjCBreadcrumb * _Nonnull)"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "beforeBreadcrumbWithHint",
-    "parent": "SentryObjCOptions",
-    "type": "DEPRECATED_MSG_ATTRIBUTE SentryObjCBreadcrumb * _Nullable (^)(SentryObjCBreadcrumb * _Nonnull, SentryObjCHint * _Nonnull)"
+    "type": "SentryObjCBreadcrumb * _Nullable (^ _Nullable)(SentryObjCBreadcrumb * _Nonnull, SentryObjCHint * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10043,7 +10009,7 @@
     "kind": "ObjCPropertyDecl",
     "name": "beforeSend",
     "parent": "SentryObjCOptions",
-    "type": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull)"
+    "type": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10068,12 +10034,6 @@
     "name": "beforeSendTransaction",
     "parent": "SentryObjCOptions",
     "type": "SentryObjCTransaction * _Nullable (^ _Nullable)(SentryObjCTransaction * _Nonnull, SentryObjCHint * _Nonnull)"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "beforeSendWithHint",
-    "parent": "SentryObjCOptions",
-    "type": "DEPRECATED_MSG_ATTRIBUTE SentryObjCEvent * _Nullable (^)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",

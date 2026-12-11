@@ -1400,7 +1400,7 @@ final class SentryClientTests: XCTestCase {
         sessionBlockExpectation.isInverted = true
 
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSend = { _ in return nil }
+            options.beforeSend = { _, _ in return nil }
         })
         let sessionDelegate = SentryTestSessionDelegate {
             // This should NOT be called
@@ -1524,7 +1524,7 @@ final class SentryClientTests: XCTestCase {
     func testCaptureEvent_whenBeforeSendReturnsNil_shouldNotIncrementSessionErrors() {
         // -- Arrange --
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSend = { _ in return nil }
+            options.beforeSend = { _, _ in return nil }
         })
         var incrementCount = 0
         let sessionDelegate = SentryTestSessionDelegate {
@@ -1648,13 +1648,12 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(arguments.attachments.first?.path, tempFile.path)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testCaptureFatalEvent_whenBeforeSendWithHintAddsAttachment_shouldSendHintAttachment() throws {
         // -- Arrange --
         let scope = fixture.scope
         let hintAttachment = Attachment(data: Data("hint".utf8), filename: "hint.txt")
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 hint.attachments.append(hintAttachment)
                 return event
             }
@@ -1937,7 +1936,7 @@ final class SentryClientTests: XCTestCase {
         sessionBlockExpectation.isInverted = true
 
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSend = { _ in return nil }
+            options.beforeSend = { _, _ in return nil }
         })
         let sessionDelegate = SentryTestSessionDelegate {
             // This should NOT be called
@@ -2054,7 +2053,7 @@ final class SentryClientTests: XCTestCase {
         // -- Arrange --
         var beforeSendCalled = false
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSend = { event in
+            options.beforeSend = { event, _ in
                 beforeSendCalled = true
                 return event
             }
@@ -2102,7 +2101,7 @@ final class SentryClientTests: XCTestCase {
         let newEvent = Event()
         let releaseName = "1.0.0"
         let eventId = fixture.getSut(configureOptions: { options in
-            options.beforeSend = { _ in
+            options.beforeSend = { _, _ in
                 newEvent
             }
             options.releaseName = releaseName
@@ -2116,7 +2115,7 @@ final class SentryClientTests: XCTestCase {
 
     func testBeforeSendModifiesEvent_ModifiedEventSent() throws {
         fixture.getSut(configureOptions: { options in
-            options.beforeSend = { event in
+            options.beforeSend = { event, _ in
                 event.threads = []
                 event.debugMeta = []
                 return event
@@ -2288,15 +2287,14 @@ final class SentryClientTests: XCTestCase {
         assertLostEventRecorded(category: .transaction, reason: .beforeSend)
     }
 
-    // MARK: - beforeSendWithHint
+    // MARK: - beforeSend
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_whenCaptureError_shouldReceiveOriginalError() throws {
         // -- Arrange --
         let error = NSError(domain: "test", code: 42)
         var receivedHint: Hint?
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedHint = hint
                 return event
             }
@@ -2313,13 +2311,12 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNil(hint.originalException)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_whenCaptureException_shouldReceiveOriginalException() throws {
         // -- Arrange --
         let exception = NSException(name: .genericException, reason: "test reason")
         var receivedHint: Hint?
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedHint = hint
                 return event
             }
@@ -2334,12 +2331,11 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNil(hint.originalError)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_whenCaptureMessage_shouldReceiveEmptyHint() throws {
         // -- Arrange --
         var receivedHint: Hint?
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedHint = hint
                 return event
             }
@@ -2354,35 +2350,11 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNil(hint.originalException)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
-    func testBeforeSendWithHint_shouldTakePrecedenceOverBeforeSend() throws {
-        // -- Arrange --
-        var beforeSendCalled = false
-        var beforeSendWithHintCalled = false
-        let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSend = { event in
-                beforeSendCalled = true
-                return event
-            }
-            options.beforeSendWithHint = { event, _ in
-                beforeSendWithHintCalled = true
-                return event
-            }
-        })
-
-        // -- Act --
-        sut.capture(message: fixture.messageAsString)
-
-        // -- Assert --
-        XCTAssertTrue(beforeSendWithHintCalled)
-        XCTAssertFalse(beforeSendCalled)
-    }
-
-    func testBeforeSend_whenWithHintIsNil_shouldStillWork() throws {
+    func testBeforeSend_shouldBeCalled() throws {
         // -- Arrange --
         var beforeSendCalled = false
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSend = { event in
+            options.beforeSend = { event, _ in
                 beforeSendCalled = true
                 return event
             }
@@ -2395,11 +2367,10 @@ final class SentryClientTests: XCTestCase {
         XCTAssertTrue(beforeSendCalled)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_whenReturnsNil_shouldDropEvent() {
         // -- Arrange --
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { _, _ in nil }
+            options.beforeSend = { _, _ in nil }
         })
 
         // -- Act --
@@ -2409,7 +2380,6 @@ final class SentryClientTests: XCTestCase {
         assertNoEventSent()
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_whenAddingAttachments_shouldIncludeInSentEnvelope() throws {
         // -- Arrange --
         let scopeAttachment = Attachment(data: Data("scope-data".utf8), filename: "scope.txt")
@@ -2417,7 +2387,7 @@ final class SentryClientTests: XCTestCase {
         scope.addAttachment(scopeAttachment)
         let hintAttachment = Attachment(data: Data("hint-data".utf8), filename: "hint.txt")
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 hint.attachments.append(hintAttachment)
                 return event
             }
@@ -2432,7 +2402,6 @@ final class SentryClientTests: XCTestCase {
         XCTAssertTrue(sentAttachments.contains(scopeAttachment))
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_whenScopeHasAttachments_shouldReceiveThemInHint() throws {
         // -- Arrange --
         let scopeAttachment = Attachment(data: Data("scope-data".utf8), filename: "scope.txt")
@@ -2440,7 +2409,7 @@ final class SentryClientTests: XCTestCase {
         scope.addAttachment(scopeAttachment)
         var receivedAttachments = [Attachment]()
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedAttachments = hint.attachments
                 return event
             }
@@ -2453,14 +2422,13 @@ final class SentryClientTests: XCTestCase {
         XCTAssertTrue(receivedAttachments.contains(scopeAttachment))
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_whenRemovingAttachments_shouldNotIncludeInSentEnvelope() throws {
         // -- Arrange --
         let scopeAttachment = Attachment(data: Data("scope-data".utf8), filename: "scope.txt")
         let scope = Scope()
         scope.addAttachment(scopeAttachment)
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 hint.attachments.removeAll { $0 === scopeAttachment }
                 return event
             }
@@ -2475,12 +2443,11 @@ final class SentryClientTests: XCTestCase {
         XCTAssertTrue(sentAttachments.isEmpty)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testCaptureEventWithHint_userProvidedHintFlowsToBeforeSendWithHint() throws {
         // -- Arrange --
         var receivedHint: Hint?
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedHint = hint
                 return event
             }
@@ -2496,13 +2463,12 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(received.hintValue(forKey: "custom-key") as? String, "user-value")
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testCaptureErrorWithHint_userProvidedHintFlowsToBeforeSendWithHint() throws {
         // -- Arrange --
         let error = NSError(domain: "test", code: 7)
         var receivedHint: Hint?
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedHint = hint
                 return event
             }
@@ -2521,13 +2487,12 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(originalError.code, 7)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testCaptureExceptionWithHint_userProvidedHintFlowsToBeforeSendWithHint() throws {
         // -- Arrange --
         let exception = NSException(name: .genericException, reason: "test")
         var receivedHint: Hint?
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedHint = hint
                 return event
             }
@@ -2544,12 +2509,11 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(received.originalException, exception)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testCaptureMessageWithHint_userProvidedHintFlowsToBeforeSendWithHint() throws {
         // -- Arrange --
         var receivedHint: Hint?
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedHint = hint
                 return event
             }
@@ -2567,13 +2531,12 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNil(received.originalException)
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_shouldReceiveProcessorAttachments() throws {
         // -- Arrange --
         let processorAttachment = Attachment(data: Data("screenshot".utf8), filename: "screenshot.png")
         var receivedAttachments = [Attachment]()
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 receivedAttachments = hint.attachments
                 return event
             }
@@ -2595,12 +2558,11 @@ final class SentryClientTests: XCTestCase {
         XCTAssertTrue(receivedAttachments.contains(processorAttachment))
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeSendWithHint API")
     func testBeforeSendWithHint_removingProcessorAttachment_shouldNotSend() throws {
         // -- Arrange --
         let processorAttachment = Attachment(data: Data("screenshot".utf8), filename: "screenshot.png")
         let sut = fixture.getSut(configureOptions: { options in
-            options.beforeSendWithHint = { event, hint in
+            options.beforeSend = { event, hint in
                 hint.attachments.removeAll { $0 === processorAttachment }
                 return event
             }
@@ -3622,7 +3584,7 @@ final class SentryClientTests: XCTestCase {
         var callbackCalled = false
 
         fixture.getSut(configureOptions: { options in
-            options.beforeSend = { _ in return nil }
+            options.beforeSend = { _, _ in return nil }
             options.onLastRunStatusDetermined = { _, _ in
                 callbackCalled = true
             }
@@ -3811,7 +3773,7 @@ final class SentryClientTests: XCTestCase {
 
     func testCaptureReplayEvent_WrongEventFromEventProcessor() throws {
         let sut = fixture.getSut()
-        sut.options.beforeSend = { _ in
+        sut.options.beforeSend = { _, _ in
             return Event()
         }
 
@@ -3827,7 +3789,7 @@ final class SentryClientTests: XCTestCase {
 
     func testCaptureReplayEvent_DontCaptureNilEvent() throws {
         let sut = fixture.getSut()
-        sut.options.beforeSend = { _ in
+        sut.options.beforeSend = { _, _ in
             return nil
         }
 
@@ -3843,7 +3805,7 @@ final class SentryClientTests: XCTestCase {
 
     func testCaptureReplayEvent_InvalidFile() throws {
         let sut = fixture.getSut()
-        sut.options.beforeSend = { _ in
+        sut.options.beforeSend = { _, _ in
             return nil
         }
 
@@ -4228,7 +4190,7 @@ extension SentryClientTests {
 
     private func beforeSendReturnsNil(capture: (SentryClientInternal) -> Void) {
         capture(fixture.getSut(configureOptions: { options in
-            options.beforeSend = { _ in
+            options.beforeSend = { _, _ in
                 nil
             }
         }))

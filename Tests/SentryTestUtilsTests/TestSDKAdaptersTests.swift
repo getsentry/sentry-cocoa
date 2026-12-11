@@ -232,7 +232,7 @@ final class TestSDKAdaptersTests: XCTestCase {
         let options = Options.noIntegrations()
         options.dsn = TestConstants.dsnForTestCase(type: Self.self, testName: #function)
         var preparedEvent: Event?
-        options.beforeSend = { event in
+        options.beforeSend = { event, _ in
             preparedEvent = event
             return nil
         }

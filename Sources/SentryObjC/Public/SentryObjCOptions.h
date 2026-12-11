@@ -147,17 +147,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) NSUInteger maxCacheItems;
 
 /// This block can be used to modify the event before it will be serialized and sent.
-@property (nonatomic, copy, nullable) SentryObjCEvent *_Nullable (^beforeSend)(SentryObjCEvent *);
-
-/// This block can be used to modify the event with access to the hint before it will be sent.
-/// If set, this takes precedence over @c beforeSend.
-/// @warning Deprecated. This is a transitional API: in the next major version, the hint parameter
-/// will be added to @c beforeSend directly and this callback will be removed.
-@property (nonatomic, copy, nullable) SentryObjCEvent *_Nullable (^beforeSendWithHint)
-    (SentryObjCEvent *, SentryObjCHint *) DEPRECATED_MSG_ATTRIBUTE(
-        "In the next major version, the hint parameter will be added to "
-        "beforeSend directly and this callback will be removed. Use this only "
-        "to adopt hints ahead of the next major version.");
+/// Return @c nil to drop the event.
+/// The hint carries the source material of the event and the attachments that will be sent with
+/// it. The list left in the hint when the callback returns is what the SDK sends.
+@property (nonatomic, copy, nullable) SentryObjCEvent *_Nullable (^beforeSend)
+    (SentryObjCEvent *, SentryObjCHint *);
 
 /// This block can be used to modify a transaction before it will be serialized and sent.
 /// Return @c nil to drop the transaction.
@@ -172,19 +166,12 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) SentryObjCSpan *_Nullable (^beforeSendSpan)(SentryObjCSpan *);
 
-/// This block can be used to modify the breadcrumb before it will be serialized and sent.
+/// This block can be used to modify the breadcrumb before it is added to the scope.
+/// Return @c nil to drop the breadcrumb.
+/// The hint carries the source material of the breadcrumb, such as the request and response of a
+/// network breadcrumb. It is empty when the breadcrumb has none.
 @property (nonatomic, copy, nullable) SentryObjCBreadcrumb *_Nullable (^beforeBreadcrumb)
-    (SentryObjCBreadcrumb *);
-
-/// This block can be used to modify the breadcrumb with access to the hint before it is added.
-/// If set, this takes precedence over @c beforeBreadcrumb.
-/// @warning Deprecated. This is a transitional API: in the next major version, the hint parameter
-/// will be added to @c beforeBreadcrumb directly and this callback will be removed.
-@property (nonatomic, copy, nullable) SentryObjCBreadcrumb *_Nullable (^beforeBreadcrumbWithHint)
-    (SentryObjCBreadcrumb *, SentryObjCHint *)
-        DEPRECATED_MSG_ATTRIBUTE("In the next major version, the hint parameter will be added to "
-                                 "beforeBreadcrumb directly and this callback will be removed. Use "
-                                 "this only to adopt hints ahead of the next major version.");
+    (SentryObjCBreadcrumb *, SentryObjCHint *);
 
 /// This block can be used to modify or drop a log before it will be sent. Return @c nil to drop the
 /// log.

@@ -166,9 +166,9 @@ public struct SentrySDKWrapper {
             options.sampleRate = NSNumber(value: sampleRate)
         }
         options.attachAllThreads = SentrySDKOverrides.Events.attachAllThreads.boolValue
-        options.beforeSendWithHint = { event, hint in
+        options.beforeSend = { event, hint in
             guard !SentrySDKOverrides.Events.rejectAll.boolValue else { return nil }
-            Self.logHint(hint, callback: "beforeSendWithHint")
+            Self.logHint(hint, callback: "beforeSend")
             return event
         }
         options.beforeSendSpan = { span in
@@ -303,9 +303,9 @@ public struct SentrySDKWrapper {
         options.enableSpotlight = SentrySDKOverrides.Spotlight.enable.boolValue
     #endif // targetEnvironment(simulator)
 
-        options.beforeBreadcrumbWithHint = { breadcrumb, hint in
+        options.beforeBreadcrumb = { breadcrumb, hint in
             NotificationCenter.default.post(name: .init("io.sentry.newbreadcrumb"), object: breadcrumb)
-            Self.logHint(hint, callback: "beforeBreadcrumbWithHint")
+            Self.logHint(hint, callback: "beforeBreadcrumb")
             return breadcrumb
         }
 
