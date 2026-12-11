@@ -1124,7 +1124,7 @@ class SentryUIRedactBuilderTests_Common: SentryUIRedactBuilderTests { // swiftli
 
     // MARK: - Utilities
 
-    func testMapRedactRegion_viewHasCustomDebugDescription_shouldUseDebugDescriptionAsName() throws {
+    func testMapRedactRegion_viewHasCustomDebugDescription_shouldUseClassNameAsName() throws {
         // -- Arrange --
         // We use a subclass of UILabel, so that the view is redacted by default
         class CustomDebugDescriptionLabel: UILabel {
@@ -1149,7 +1149,138 @@ class SentryUIRedactBuilderTests_Common: SentryUIRedactBuilderTests { // swiftli
         // -- Assert --
         // No snapshot assertion here, because there's no value.
         let region = try XCTUnwrap(result.element(at: 0))
-        XCTAssertEqual(region.name, "CustomDebugDescription")
+        XCTAssertEqual(region.name, CustomDebugDescriptionLabel.description())
+
+        // Assert that no other regions
+        XCTAssertEqual(result.count, 1)
+    }
+
+    func testRedactRegionsFor_whenViewIsRedacted_shouldNotCallDescription() throws {
+        // -- Arrange --
+        let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let view = DescriptionCountingView(frame: CGRect(x: 20, y: 20, width: 40, height: 40))
+        rootView.addSubview(view)
+
+        let sut = getSut(maskAllText: true, maskAllImages: true, maskedViewClasses: [DescriptionCountingView.self])
+        view.resetInvocations()
+
+        // -- Act --
+        let result = sut.redactRegionsFor(view: rootView)
+
+        // -- Assert --
+        XCTAssertEqual(view.descriptionInvocations.count, 0)
+        XCTAssertEqual(view.debugDescriptionInvocations.count, 0)
+
+        let region = try XCTUnwrap(result.element(at: 0))
+        XCTAssertEqual(region.type, .redact)
+        XCTAssertEqual(region.size, CGSize(width: 40, height: 40))
+        XCTAssertEqual(region.transform, CGAffineTransform(a: 1, b: 0, c: 0, d: 1, tx: 20, ty: 20))
+        XCTAssertEqual(region.name, DescriptionCountingView.description())
+
+        // Assert that no other regions
+        XCTAssertEqual(result.count, 1)
+    }
+
+    func testRedactRegionsFor_whenViewIsOpaqueAndNotRedacted_shouldNotCallDescription() throws {
+        // -- Arrange --
+        let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let view = DescriptionCountingView(frame: CGRect(x: 10, y: 10, width: 60, height: 60))
+        view.backgroundColor = .white
+        view.isOpaque = true
+        view.layer.isOpaque = true
+        view.layer.backgroundColor = UIColor.white.cgColor
+        rootView.addSubview(view)
+
+        let sut = getSut(maskAllText: true, maskAllImages: true)
+        view.resetInvocations()
+
+        // -- Act --
+        let result = sut.redactRegionsFor(view: rootView)
+
+        // -- Assert --
+        XCTAssertEqual(view.descriptionInvocations.count, 0)
+        XCTAssertEqual(view.debugDescriptionInvocations.count, 0)
+
+        let region = try XCTUnwrap(result.element(at: 0))
+        XCTAssertEqual(region.type, .clipOut)
+        XCTAssertEqual(region.size, CGSize(width: 60, height: 60))
+        XCTAssertEqual(region.transform, CGAffineTransform(a: 1, b: 0, c: 0, d: 1, tx: 10, ty: 10))
+        XCTAssertEqual(region.name, DescriptionCountingView.description())
+
+        // Assert that no other regions
+        XCTAssertEqual(result.count, 1)
+    }
+
+    func testRedactRegionsFor_whenViewClipsToBounds_shouldNotCallDescription() throws {
+        // -- Arrange --
+        // The view is its layer's delegate, and `CALayer.debugDescription` can include the delegate's `description`.
+        let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let view = DescriptionCountingView(frame: CGRect(x: 10, y: 10, width: 80, height: 80))
+        view.clipsToBounds = true
+        rootView.addSubview(view)
+
+        let label = UILabel(frame: CGRect(x: 10, y: 10, width: 40, height: 40))
+        label.text = "Hello, World!"
+        label.textColor = .purple
+        view.addSubview(label)
+
+        let sut = getSut(maskAllText: true, maskAllImages: true)
+        view.resetInvocations()
+
+        // -- Act --
+        let result = sut.redactRegionsFor(view: rootView)
+
+        // -- Assert --
+        XCTAssertEqual(view.descriptionInvocations.count, 0)
+        XCTAssertEqual(view.debugDescriptionInvocations.count, 0)
+
+        let clipBeginRegion = try XCTUnwrap(result.element(at: 0))
+        XCTAssertEqual(clipBeginRegion.type, .clipBegin)
+        XCTAssertEqual(clipBeginRegion.size, CGSize(width: 80, height: 80))
+        XCTAssertEqual(clipBeginRegion.transform, CGAffineTransform(a: 1, b: 0, c: 0, d: 1, tx: 10, ty: 10))
+        XCTAssertEqual(clipBeginRegion.name, type(of: view.layer).description())
+
+        let labelRegion = try XCTUnwrap(result.element(at: 1))
+        XCTAssertEqual(labelRegion.type, .redact)
+        XCTAssertEqual(labelRegion.color, .purple)
+        XCTAssertEqual(labelRegion.size, CGSize(width: 40, height: 40))
+        XCTAssertEqual(labelRegion.transform, CGAffineTransform(a: 1, b: 0, c: 0, d: 1, tx: 20, ty: 20))
+
+        let clipEndRegion = try XCTUnwrap(result.element(at: 2))
+        XCTAssertEqual(clipEndRegion.type, .clipEnd)
+        XCTAssertEqual(clipEndRegion.size, CGSize(width: 80, height: 80))
+        XCTAssertEqual(clipEndRegion.transform, CGAffineTransform(a: 1, b: 0, c: 0, d: 1, tx: 10, ty: 10))
+        XCTAssertEqual(clipEndRegion.name, type(of: view.layer).description())
+
+        // Assert that no other regions
+        XCTAssertEqual(result.count, 3)
+    }
+
+    func testRedactRegionsFor_whenViewSubtreeIsExcluded_shouldNotCallDescription() throws {
+        // -- Arrange --
+        let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let view = DescriptionCountingView(frame: CGRect(x: 20, y: 20, width: 40, height: 40))
+        rootView.addSubview(view)
+
+        let sut = getSut(
+            maskAllText: true,
+            maskAllImages: true,
+            excludedViewClasses: [DescriptionCountingView.description()]
+        )
+        view.resetInvocations()
+
+        // -- Act --
+        let result = sut.redactRegionsFor(view: rootView)
+
+        // -- Assert --
+        XCTAssertEqual(view.descriptionInvocations.count, 0)
+        XCTAssertEqual(view.debugDescriptionInvocations.count, 0)
+
+        let region = try XCTUnwrap(result.element(at: 0))
+        XCTAssertEqual(region.type, .redact)
+        XCTAssertEqual(region.size, CGSize(width: 40, height: 40))
+        XCTAssertEqual(region.transform, CGAffineTransform(a: 1, b: 0, c: 0, d: 1, tx: 20, ty: 20))
+        XCTAssertEqual(region.name, DescriptionCountingView.description())
 
         // Assert that no other regions
         XCTAssertEqual(result.count, 1)
@@ -1927,6 +2058,30 @@ class SentryUIRedactBuilderTests_Common: SentryUIRedactBuilderTests { // swiftli
 }
 
 // MARK: - Test Views
+
+/// A view that records calls to `description` and `debugDescription`.
+///
+/// Custom overrides can be expensive, e.g. React Native's `RCTParagraphComponentView` builds an attributed string,
+/// and regions are built on the main thread for every frame, so the redact builder must not call them.
+private class DescriptionCountingView: UIView {
+    let descriptionInvocations = Invocations<Void>()
+    let debugDescriptionInvocations = Invocations<Void>()
+
+    override var description: String {
+        descriptionInvocations.record(Void())
+        return super.description
+    }
+
+    override var debugDescription: String {
+        debugDescriptionInvocations.record(Void())
+        return super.debugDescription
+    }
+
+    func resetInvocations() {
+        descriptionInvocations.removeAll()
+        debugDescriptionInvocations.removeAll()
+    }
+}
 
 /// A layer that does not crash when `sublayers` is accessed, simulating views like UIView that do not crash when their sublayers are accessed.
 private class NormalLayer: CALayer {
