@@ -1163,5 +1163,3 @@ The daily `auto-update-tools` workflow installed the latest Homebrew formulas an
 Renovate now tracks these with [custom managers](https://docs.renovatebot.com/modules/manager/regex/) in [`renovate.json`](../renovate.json), so one Dependency Dashboard lists every pending update and the workflow is removed. The Homebrew tools read their versions from the [Homebrew formula API](https://formulae.brew.sh/docs/api/), so the recorded versions match what `make init` installs and `make check-versions` keeps passing. They update outside the weekly schedule and without approval, because Homebrew already installs the new version. SwiftLint updates `scripts/.swiftlint-version` and `linters/SwiftLintCustomRules/MODULE.bazel` in one PR.
 
 The hybrid SDK Ruby requires approval on the Dependency Dashboard, because it matches the Ruby that sentry-react-native's CI uses. The temporary KSCrash fork stays pinned manually.
-
-`.github/dependabot.yml` is removed, so Dependabot no longer opens version update PRs alongside Renovate. GitHub's dependency graph and Dependabot alerts stay enabled.

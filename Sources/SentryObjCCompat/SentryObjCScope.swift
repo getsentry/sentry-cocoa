@@ -30,6 +30,10 @@ import Foundation
         wrapped.attributes
     }
 
+    @objc public var propagationContext: SentryObjCPropagationContext {
+        SentryObjCPropagationContext(wrapped.propagationContext)
+    }
+
     @objc public func setUser(_ user: SentryObjCUser?) {
         wrapped.setUser(user?.wrapped)
     }
