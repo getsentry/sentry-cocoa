@@ -51,7 +51,7 @@ internal import _SentryPrivate
     /// | 1           | None    | Continue    | New trace   |
     /// | None        | None    | Continue    | Continue    |
     /// | 1           | 2       | New trace   | New trace   |
-    static func shouldContinueTrace(
+    @_spi(Private) @objc public static func shouldContinueTrace(
         options: Options,
         baggageOrgId: String?
     ) -> Bool {
