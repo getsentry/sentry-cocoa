@@ -9,6 +9,16 @@ import XCTest
 final class SentryAppHangProfilerTests: XCTestCase {
     func testObserve_whenSamplingStarts_shouldSampleAtIntervalAndStopAtDurationLimit() throws {
         // -- Arrange --
+        let oldDebug = SentrySDKLog.isDebug
+        let oldLevel = SentrySDKLog.diagnosticLevel
+        let oldOutput = SentrySDKLog.getLogOutput()
+        defer {
+            SentrySDKLog._configure(oldDebug, diagnosticLevel: oldLevel)
+            SentrySDKLog.setOutput(oldOutput)
+        }
+        let logOutput = TestLogOutput(logsToConsole: false, thread: Thread.current)
+        SentrySDKLog.setLogOutput(logOutput)
+        SentrySDKLog._configure(true, diagnosticLevel: .debug)
         let fixture = Fixture()
         let profiler = fixture.makeProfiler()
         fixture.date.setSystemUptime(20)
@@ -33,6 +43,22 @@ final class SentryAppHangProfilerTests: XCTestCase {
         let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let nodes = try XCTUnwrap(payload["nodes"] as? [[String: Any]])
         XCTAssertEqual(nodes.first?["sample_count"] as? Int, 2)
+        XCTAssertEqual(logOutput.loggedMessages.filter { $0.contains("sampling reached its duration limit") }.count, 1)
+    }
+
+    func testObserve_whenCaptureTakesTime_shouldScheduleFromPreviousSampleStart() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let profiler = fixture.makeProfiler()
+        fixture.date.setSystemUptime(20)
+        fixture.inspector.onCapture = { [date = fixture.date] in date.setSystemUptime(20.125) }
+
+        // -- Act --
+        profiler.observe(episode(.ongoing, sampling: true, reporting: false))
+
+        // -- Assert --
+        let scheduledSample = try XCTUnwrap(fixture.queue.dispatchAfterWorkItemInvocations.last)
+        XCTAssertEqual(scheduledSample.interval, 0.125)
     }
 
     func testObserve_whenHangRecoversBelowReportingThreshold_shouldDiscardSamples() {
@@ -132,9 +158,11 @@ final class SentryAppHangProfilerTests: XCTestCase {
 
     private final class CountingThreadInspector: TestThreadInspector {
         var captures = 0
+        var onCapture: (() -> Void)?
 
         override func getCurrentThreadsWithStackTrace() -> [SentryThread] {
             captures += 1
+            onCapture?()
             return super.getCurrentThreadsWithStackTrace()
         }
     }
