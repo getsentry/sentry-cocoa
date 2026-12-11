@@ -615,6 +615,9 @@ final class SentryRunLoopDelayTrackerTests: XCTestCase {
 
         let handlerFired = expectation(description: "Outer handler fired")
         let innerHandlerFired = expectation(description: "Inner handler fired")
+        // The tracker keeps reporting the ongoing hang until `.beforeWaiting`,
+        // so the inner handler can fire more than once.
+        innerHandlerFired.assertForOverFulfill = false
         var innerToken: SentryRunLoopDelayTrackerObserverToken?
         var addedInner = false
 
