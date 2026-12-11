@@ -1,0 +1,36 @@
+# Monthly Periphery scan for unused Swift code.
+#
+# Results are printed as JSON to the "Scan" step log, configured by `.periphery.yml`.
+# An automated cleanup job reads the latest run's log, checks each finding against
+# Objective-C usage, and opens a pull request with safe removals.
+
+name: Periphery
+
+on:
+  schedule:
+    # 03:00 UTC on the first day of every month
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+# Permissions configuration:
+# - Workflow defaults are empty; the scan job grants only what the reusable workflow needs.
+# - 'id-token: write' lets the official Periphery workflow authenticate the free open-source scan.
+# - 'actions: read' and 'contents: read' are required by the reusable workflow's job.
+permissions: {}
+
+# Concurrency configuration:
+# - Scheduled and manual runs on the same ref share a group and never cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scan:
+    name: Scan Unused Code
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: periphery-pro/actions/.github/workflows/scan.yml@d7fbfa249087cf79d2c6001be4317f41109ef97a # v1.4.0
+    with:
+      runner: macos-26
