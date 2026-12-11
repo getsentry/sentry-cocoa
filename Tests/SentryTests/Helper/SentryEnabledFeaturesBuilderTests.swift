@@ -337,7 +337,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitDiagnosticReports_whenNotEmpty_shouldAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.crash]
+        options.metrickit.enabledDiagnosticReports = [.crash]
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -350,7 +350,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitDiagnosticReports_whenEmpty_shouldNotAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledDiagnosticReports = []
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -362,8 +362,8 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitMetricReports_whenNotEmpty_shouldAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = []
-        options.experimental.metrickit.enabledMetricReports = .all
+        options.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledMetricReports = .all
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -376,7 +376,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitMetricReports_whenEmpty_shouldNotAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledMetricReports = []
+        options.metrickit.enabledMetricReports = []
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -388,7 +388,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitHangReportingMode_whenFlamegraphAttachment_shouldAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
+        options.metrickit.hangReportingMode = .flamegraphAttachment
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -400,8 +400,8 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitHangReportingMode_whenFlamegraphAttachmentAndHangReportsDisabled_shouldNotAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.cpuException]
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
+        options.metrickit.enabledDiagnosticReports = [.cpuException]
+        options.metrickit.hangReportingMode = .flamegraphAttachment
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -413,7 +413,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitFeatures_whenMetricKitIntegrationUnavailable_shouldNotAddFeatures() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
+        options.metrickit.hangReportingMode = .flamegraphAttachment
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -426,7 +426,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitHangReportingMode_whenLegacy_shouldNotAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.hangReportingMode = .legacy
+        options.metrickit.hangReportingMode = .legacy
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)

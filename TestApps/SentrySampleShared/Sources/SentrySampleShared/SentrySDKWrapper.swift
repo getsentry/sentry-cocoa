@@ -224,12 +224,12 @@ public struct SentrySDKWrapper {
         if enableMetricKit {
             // Memory exceptions aren't captured by default, because watchdog termination tracking
             // reports them too. Capture both to compare them.
-            options.experimental.metrickit.enabledDiagnosticReports.insert(.memoryException)
+            options.metrickit.enabledDiagnosticReports.insert(.memoryException)
         } else {
-            options.experimental.metrickit.enabledDiagnosticReports = []
+            options.metrickit.enabledDiagnosticReports = []
         }
-        options.experimental.metrickit.enabledMetricReports = enableMetricKit ? .all : []
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
+        options.metrickit.enabledMetricReports = enableMetricKit ? .all : []
+        options.metrickit.hangReportingMode = .flamegraphAttachment
         options.enableMetricKitRawPayload =
             enableMetricKit && !SentrySDKOverrides.MetricKit.disableRawPayloads.boolValue
 #endif // !os(tvOS) && !os(watchOS)

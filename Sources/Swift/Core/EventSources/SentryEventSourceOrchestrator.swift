@@ -63,7 +63,7 @@ final class SentryEventSourceOrchestrator {
         #if os(iOS) || os(macOS) || os(visionOS)
         // Of MetricKit's diagnostics, these two say how a run ended: a crash diagnostic with the
         // termination reason, and a memory exception diagnostic with the memory limit.
-        if !options.experimental.metrickit.enabledDiagnosticReports.isDisjoint(with: [.crash, .memoryException]) {
+        if !options.metrickit.enabledDiagnosticReports.isDisjoint(with: [.crash, .memoryException]) {
             return [.watchdogTerminationAwaitingMetricKit]
         }
         #endif // os(iOS) || os(macOS) || os(visionOS)

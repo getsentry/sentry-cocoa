@@ -292,7 +292,7 @@ extension Options {
             self.enableMetricKitRawPayload = enableMetricKitRawPayload
         }
 
-        self.experimental.metrickit.apply(optionsDictionary: dictionary)
+        self.metrickit.apply(optionsDictionary: dictionary)
         #endif
 
         if let strictTraceContinuation = boolValue(dictionary["strictTraceContinuation"]) {

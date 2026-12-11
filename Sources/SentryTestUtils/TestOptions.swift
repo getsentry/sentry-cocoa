@@ -23,7 +23,7 @@ public extension Options {
         #endif
         beforeSendMetric = { metric in metric }
         #if canImport(MetricKit) && !os(tvOS)
-        experimental.metrickit.enabledDiagnosticReports = []
+        metrickit.enabledDiagnosticReports = []
         #endif
     }
 

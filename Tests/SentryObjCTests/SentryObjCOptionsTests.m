@@ -16,6 +16,36 @@
     XCTAssertFalse([options respondsToSelector:NSSelectorFromString(@"sendDefaultPii")]);
 }
 
+#pragma mark - MetricKit
+
+- (void)testHangReportingMode_whenDefault_shouldUseLegacy
+{
+    // -- Arrange --
+    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
+
+    // -- Assert --
+    XCTAssertEqual(options.metrickit.hangReportingMode, SentryObjCMetricKitHangReportingModeLegacy);
+}
+
+- (void)testHangReportingMode_whenToggled_shouldRetainMode
+{
+    // -- Arrange --
+    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
+
+    // -- Act --
+    options.metrickit.hangReportingMode = SentryObjCMetricKitHangReportingModeFlamegraphAttachment;
+
+    // -- Assert --
+    XCTAssertEqual(options.metrickit.hangReportingMode,
+        SentryObjCMetricKitHangReportingModeFlamegraphAttachment);
+
+    // -- Act --
+    options.metrickit.hangReportingMode = SentryObjCMetricKitHangReportingModeLegacy;
+
+    // -- Assert --
+    XCTAssertEqual(options.metrickit.hangReportingMode, SentryObjCMetricKitHangReportingModeLegacy);
+}
+
 #pragma mark - Data Collection
 
 - (void)testDataCollection_whenDefault_shouldReturnNotNil

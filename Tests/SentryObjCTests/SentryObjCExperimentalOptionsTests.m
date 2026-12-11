@@ -6,39 +6,6 @@
 
 @implementation SentryObjCExperimentalOptionsTests
 
-#pragma mark - MetricKit
-
-- (void)testHangReportingMode_whenDefault_shouldUseLegacy
-{
-    // -- Arrange --
-    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-
-    // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.hangReportingMode,
-        SentryObjCMetricKitHangReportingModeLegacy);
-}
-
-- (void)testHangReportingMode_whenToggled_shouldRetainMode
-{
-    // -- Arrange --
-    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-
-    // -- Act --
-    options.experimental.metrickit.hangReportingMode
-        = SentryObjCMetricKitHangReportingModeFlamegraphAttachment;
-
-    // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.hangReportingMode,
-        SentryObjCMetricKitHangReportingModeFlamegraphAttachment);
-
-    // -- Act --
-    options.experimental.metrickit.hangReportingMode = SentryObjCMetricKitHangReportingModeLegacy;
-
-    // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.hangReportingMode,
-        SentryObjCMetricKitHangReportingModeLegacy);
-}
-
 #pragma mark - Init
 
 - (void)testInit_shouldCreateInstance
@@ -48,6 +15,15 @@
 
     // -- Assert --
     XCTAssertNotNil(options);
+}
+
+- (void)testMetricKit_whenMovedToOptions_shouldNotExistOnExperimentalOptions
+{
+    // -- Arrange --
+    SentryObjCExperimentalOptions *options = [[SentryObjCExperimentalOptions alloc] init];
+
+    // -- Assert --
+    XCTAssertFalse([options respondsToSelector:NSSelectorFromString(@"metrickit")]);
 }
 
 - (void)testCPPExceptionOption_whenKSCrashOnly_shouldNotExistOnExperimentalOptions

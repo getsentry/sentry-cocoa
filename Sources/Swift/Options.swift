@@ -626,6 +626,9 @@
 
     #endif
 
+    /// Options for the MetricKit integration, such as which diagnostic reports the SDK captures.
+    public let metrickit = SentryMetricKitOptions()
+
     /// @brief By enabling this, every UIViewController tracing transaction will wait
     /// for a call to @c SentrySDK.reportFullyDisplayed().
     /// @discussion Use this in conjunction with @c enableUIViewControllerTracing.
