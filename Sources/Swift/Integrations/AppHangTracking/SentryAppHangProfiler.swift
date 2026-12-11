@@ -17,10 +17,10 @@ final class SentryAppHangProfiler {
     private let queue: SentryDispatchQueueWrapper
     private let onFinished: Completion
 
-    // Lifecycle callbacks stop new captures immediately without waiting for an in-flight unwind.
     private let active = SentryMutex(true)
 
-    // Accessed only from the sampling queue.
+    // Accessed only from the sampling queue. Keep the graph after sampling hits its time or
+    // size limit so a later reporting-threshold update can't start a second profile for the same hang.
     private var graph: SentryAppHangFlameGraph?
     private var nextSample: DispatchWorkItem?
 
@@ -48,6 +48,8 @@ final class SentryAppHangProfiler {
         }
     }
 
+    /// Closing a subscription must not wait for an in-flight unwind. The observer may still
+    /// deliver an interruption afterward, so keep the partial diagnostics available to `finish`.
     func stop() {
         active.withLock { $0 = false }
     }
@@ -55,17 +57,34 @@ final class SentryAppHangProfiler {
     private func sample(until deadline: TimeInterval) {
         nextSample = nil
         let started = dateProvider.systemUptime()
-        guard active.withLock({ $0 }), started < deadline else { return }
+        guard active.withLock({ $0 }) else { return }
+        guard started < deadline else {
+            SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
+            return
+        }
+        // Release temporary capture objects per sample rather than retaining them across a long hang.
         let canContinue = autoreleasepool {
             let threads = inspector.getCurrentThreadsWithStackTrace()
+            // Don't add this sample if observation ended while the inspector was unwinding stacks.
             guard active.withLock({ $0 }) else { return false }
             let images = imageProvider.getDebugImagesFromCacheForThreads(threads: threads)
-            return graph?.append(threads: threads, images: images) == true
+            guard graph?.append(threads: threads, images: images) == true else {
+                SentrySDKLog.debug("App Hangs V3 sampling ended: flame graph no longer accepts samples")
+                return false
+            }
+            return true
         }
+        guard canContinue else { return }
         let now = dateProvider.systemUptime()
-        guard canContinue, now < deadline else { return }
+        guard now < deadline else {
+            SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
+            return
+        }
+        // Use one-shot work rather than a repeating timer so each capture can decide whether
+        // to schedule another sample. Recovery or interruption only has one pending item to cancel.
         let item = DispatchWorkItem { [weak self] in self?.sample(until: deadline) }
         nextSample = item
+        // The interval is between sample starts. Count capture and aggregation time toward it.
         queue.dispatch(after: min(max(0, interval - (now - started)), deadline - now), workItem: item)
     }
 
