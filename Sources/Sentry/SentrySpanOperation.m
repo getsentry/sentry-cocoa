@@ -24,8 +24,6 @@ SentrySpanOperationIsUIEvent(NSString *operation)
 }
 
 NSString *const SentrySpanOperationAppStart = @"app.start";
-NSString *const SentrySpanOperationAppStartCold = @"app.start.cold";
-NSString *const SentrySpanOperationAppStartWarm = @"app.start.warm";
 
 NSString *const SentrySpanOperationUiLoad = @"ui.load";
 NSString *const SentrySpanOperationUiLoadInitialDisplay = @"ui.load.initial_display";

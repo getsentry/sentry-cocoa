@@ -358,10 +358,9 @@
     /// duration a user has to wait after clicking the app icon until the app is responsive.
     ///
     /// @note You can filter for different app start types in Discover with
-    /// `app.vitals.start.type:cold.prewarmed`,
-    /// `app.vitals.start.type:warm.prewarmed`,
-    /// `app.vitals.start.type:cold`, and
-    /// `app.vitals.start.type:warm`.
+    /// `app.vitals.start.type:cold`,
+    /// `app.vitals.start.type:warm`, and
+    /// `app.vitals.start.prewarmed:true`.
     ///
     /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
     /// configurations even when targeting iOS or tvOS platforms.

@@ -610,18 +610,10 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_DEADLINE = 30.0;
         [super finishWithStatus:_finishStatus];
     }
 #if SENTRY_HAS_UIKIT
-    // Standalone app start transactions carry their measurement directly in the configuration,
-    // bypassing the global static in SentryAppStartMeasurementProvider. The main advantage is
-    // avoiding a race condition between the app start tracker producing the measurement and
-    // the first UIViewController transaction consuming it. We don't change the existing
-    // UIViewController/AppStart path below because it's bulletproof and we'll likely remove
-    // it once standalone app start tracing is stable.
-    if ([self isStandaloneAppStartTransaction] && _configuration.appStartMeasurement != nil) {
+    // Standalone app start transactions carry their measurement in the configuration. No other
+    // transaction reports the app start.
+    if ([self isStandaloneAppStartTransaction]) {
         appStartMeasurement = _configuration.appStartMeasurement;
-    } else {
-        appStartMeasurement =
-            [SentryAppStartMeasurementProvider appStartMeasurementForOperation:self.operation
-                                                                startTimestamp:self.startTimestamp];
     }
 
     if (appStartMeasurement != nil) {
@@ -736,11 +728,10 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_DEADLINE = 30.0;
 #if SENTRY_HAS_UIKIT
     [self addFrameStatistics];
 
-    NSArray<id<SentrySpan>> *appStartSpans = [self isStandaloneAppStartTransaction]
-        ? [SentryBuildAppStartSpans buildStandaloneAppStartSpansForTracer:self
-                                                      appStartMeasurement:appStartMeasurement]
-        : [SentryBuildAppStartSpans buildAppStartSpansForTracer:self
-                                            appStartMeasurement:appStartMeasurement];
+    // appStartMeasurement is only set for standalone app start transactions.
+    NSArray<id<SentrySpan>> *appStartSpans =
+        [SentryBuildAppStartSpans buildStandaloneAppStartSpansForTracer:self
+                                                    appStartMeasurement:appStartMeasurement];
     capacity = _children.count + appStartSpans.count;
 #else
     capacity = _children.count;
@@ -803,49 +794,36 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_DEADLINE = 30.0;
 - (void)addAppStartMeasurements:(SentryTransaction *)transaction
 {
     if (appStartMeasurement != nil && appStartMeasurement.type != SentryAppStartTypeUnknown) {
-        NSString *legacyType = nil;
         NSString *vitalsType = nil;
-        NSString *appContextType = nil;
+        NSString *appStartType = nil;
         if (appStartMeasurement.type == SentryAppStartTypeCold) {
-            legacyType = @"app_start_cold";
             vitalsType = SentrySpanDataKeyAppVitalsStartColdValue;
-            appContextType = @"cold";
+            appStartType = @"cold";
         } else if (appStartMeasurement.type == SentryAppStartTypeWarm) {
-            legacyType = @"app_start_warm";
             vitalsType = SentrySpanDataKeyAppVitalsStartWarmValue;
-            appContextType = @"warm";
+            appStartType = @"warm";
         }
 
-        if (vitalsType != nil && appContextType != nil) {
-            BOOL isStandalone = [self isStandaloneAppStartTransaction];
-            NSTimeInterval duration = isStandalone ? appStartMeasurement.effectiveDuration
-                                                   : appStartMeasurement.duration;
-            NSNumber *durationMs = @(duration * 1000);
-
-            NSString *appStartType = (!isStandalone && appStartMeasurement.isPreWarmed)
-                ? [NSString stringWithFormat:@"%@.prewarmed", appContextType]
-                : appContextType;
-            if (isStandalone) {
-                NSString *screen = [SentryAppStartMeasurementProvider consumeAppStartScreen];
-                [self setDataValue:durationMs forKey:vitalsType];
-                [self setDataValue:durationMs forKey:SentrySpanDataKeyAppVitalsStartValue];
-                [self setDataValue:appStartType forKey:SentrySpanDataKeyAppVitalsStartType];
-                [self setDataValue:@(appStartMeasurement.isPreWarmed)
-                            forKey:SentrySpanDataKeyAppVitalsStartPrewarmed];
-                if (screen != nil) {
-                    [self setDataValue:screen forKey:SentrySpanDataKeyAppVitalsStartScreen];
-                }
-                [self setDataValue:@"launch" forKey:SentrySpanDataKeyAppVitalsStartReason];
-
-                for (id<SentrySpan> span in transaction.spans) {
-                    [span setDataValue:appStartType forKey:SentrySpanDataKeyAppVitalsStartType];
-                    if (screen != nil) {
-                        [span setDataValue:screen forKey:SentrySpanDataKeyAppVitalsStartScreen];
-                    }
-                }
-            } else {
-                [self setMeasurement:legacyType value:durationMs];
+        if (vitalsType != nil && appStartType != nil) {
+            NSNumber *durationMs = @(appStartMeasurement.effectiveDuration * 1000);
+            NSString *screen = [SentryAppStartMeasurementProvider consumeAppStartScreen];
+            [self setDataValue:durationMs forKey:vitalsType];
+            [self setDataValue:durationMs forKey:SentrySpanDataKeyAppVitalsStartValue];
+            [self setDataValue:appStartType forKey:SentrySpanDataKeyAppVitalsStartType];
+            [self setDataValue:@(appStartMeasurement.isPreWarmed)
+                        forKey:SentrySpanDataKeyAppVitalsStartPrewarmed];
+            if (screen != nil) {
+                [self setDataValue:screen forKey:SentrySpanDataKeyAppVitalsStartScreen];
             }
+            [self setDataValue:@"launch" forKey:SentrySpanDataKeyAppVitalsStartReason];
+
+            for (id<SentrySpan> span in transaction.spans) {
+                [span setDataValue:appStartType forKey:SentrySpanDataKeyAppVitalsStartType];
+                if (screen != nil) {
+                    [span setDataValue:screen forKey:SentrySpanDataKeyAppVitalsStartScreen];
+                }
+            }
+
             NSMutableDictionary *context =
                 [[NSMutableDictionary alloc] initWithDictionary:[transaction context] ?: @{ }];
             NSDictionary *appContext = @{ @"app" : @ { @"start_type" : appStartType } };
