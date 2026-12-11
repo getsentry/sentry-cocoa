@@ -116,8 +116,8 @@ public final class SentryWatchdogTerminationLogic: NSObject {
             return nil
         }
 
-        // Report a stored fatal app hang instead.
-        if previousAppState.isANROngoing {
+        // The legacy marker does not establish a V3 hang outcome.
+        if !options.experimental.hangs.enableV3 && previousAppState.isANROngoing {
             return nil
         }
 

@@ -38,6 +38,8 @@
 
   This change adds the configuration API. Tracker integration and event delivery are separate work.
 
+- Use the shared run-loop tracker for experimental App Hangs V3 while keeping watchdog termination tracking independent of V3 hang thresholds (#9863)
+
 ## 9.37.0
 
 ### Features
