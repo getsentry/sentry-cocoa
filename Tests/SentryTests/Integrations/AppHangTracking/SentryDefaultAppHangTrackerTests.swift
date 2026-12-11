@@ -711,7 +711,7 @@ final class SentryAppHangObservationTests: XCTestCase {
 
 #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
 final class SentryHangTrackingV3IntegrationTests: XCTestCase {
-    private struct Dependencies: SentryHangTrackingV3IntegrationDependencies, SentryAppHangProfilerDependencies {
+    private struct Dependencies: SentryHangTrackingV3IntegrationDependencies, SentryAppHangProfilerDependencies, DebuggerStatusProviderProvider, FileManagerProvider, SysctlProvider, CurrentRunProvider {
         let delayTracker = MockSentryRunLoopDelayTracker()
         let appHangTracker: SentryAppHangTracker
         let notificationCenter = NotificationCenter()
@@ -722,6 +722,11 @@ final class SentryHangTrackingV3IntegrationTests: XCTestCase {
         let debugImageProvider = SentryDebugImageProvider()
         let dateProvider: SentryCurrentDateProvider = TestCurrentDateProvider()
         let profilerQueue = TestSentryDispatchQueueWrapper()
+        let fileManager: SentryFileManager? = nil
+        let currentRun = SentryCurrentRun()
+        let sysctlWrapper = SentrySysctl()
+        let debuggerStatusProvider: SentryDebuggerStatusProvider = SentrySysctl()
+        var appStateManager: SentryAppStateManager { SentryAppStateManager(releaseName: nil, dependencies: self) }
 
         init() {
             appHangTracker = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
