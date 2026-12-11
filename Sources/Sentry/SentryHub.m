@@ -806,14 +806,10 @@ NS_ASSUME_NONNULL_BEGIN
         return;
     }
     SentryBreadcrumb *_Nullable nullableCrumb = crumb;
-    if (options.beforeBreadcrumbWithHint != nil) {
+    SentryBeforeBreadcrumbCallback callback = [options beforeBreadcrumb];
+    if (callback != nil) {
         SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
-        nullableCrumb = options.beforeBreadcrumbWithHint(crumb, resolvedHint);
-    } else {
-        SentryBeforeBreadcrumbCallback callback = [options beforeBreadcrumb];
-        if (callback != nil) {
-            nullableCrumb = callback(crumb);
-        }
+        nullableCrumb = callback(crumb, resolvedHint);
     }
     if (nullableCrumb == nil) {
         SENTRY_LOG_DEBUG(@"Discarded Breadcrumb in `beforeBreadcrumb`");

@@ -109,6 +109,7 @@
 @class SentryAttribute;
 @class SentryBreadcrumb;
 @class SentryEvent;
+@class SentryHint;
 @class SentryTransaction;
 @class SentrySamplingContext;
 @class SentryUserFeedbackConfiguration;
@@ -131,13 +132,14 @@ typedef void (^SentryRequestOperationFinished)(
  * To avoid adding the breadcrumb altogether, return @c nil instead.
  */
 typedef SentryBreadcrumb *_Nullable (^SentryBeforeBreadcrumbCallback)(
-    SentryBreadcrumb *_Nonnull breadcrumb);
+    SentryBreadcrumb *_Nonnull breadcrumb, SentryHint *_Nonnull hint);
 
 /**
  * Block can be used to mutate event before it's sent.
  * To avoid sending the event altogether, return nil instead.
  */
-typedef SentryEvent *_Nullable (^SentryBeforeSendEventCallback)(SentryEvent *_Nonnull event);
+typedef SentryEvent *_Nullable (^SentryBeforeSendEventCallback)(
+    SentryEvent *_Nonnull event, SentryHint *_Nonnull hint);
 
 /**
  * Block can be used to mutate a transaction before it's sent.

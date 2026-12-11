@@ -476,11 +476,8 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
                          withCurrentSpanCount:&currentSpanCount];
         }
     } else if (eventIsNotUserFeedback && !eventIsATransaction && event != nil) {
-        if (self.options.beforeSendWithHint != nil) {
-            event
-                = self.options.beforeSendWithHint(SENTRY_UNWRAP_NULLABLE(SentryEvent, event), hint);
-        } else if (self.options.beforeSend != nil) {
-            event = self.options.beforeSend(SENTRY_UNWRAP_NULLABLE(SentryEvent, event));
+        if (self.options.beforeSend != nil) {
+            event = self.options.beforeSend(SENTRY_UNWRAP_NULLABLE(SentryEvent, event), hint);
         }
         if (event == nil) {
             [self recordLost:YES reason:SentryDiscardReasonBeforeSend];

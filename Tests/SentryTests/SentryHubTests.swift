@@ -131,7 +131,7 @@ class SentryHubTests: XCTestCase {
     
     func testBeforeBreadcrumbWithCallbackReturningNullDropsBreadcrumb() {
         let options = fixture.options
-        options.beforeBreadcrumb = { _ in return nil }
+        options.beforeBreadcrumb = { _, _ in return nil }
         
         sut = fixture.getSut(options, nil)
         
@@ -226,7 +226,7 @@ class SentryHubTests: XCTestCase {
     
     func testAddBreadcrumb_WithCallbackReturnsNil() {
         let options = fixture.options
-        options.beforeBreadcrumb = { _ in
+        options.beforeBreadcrumb = { _, _ in
             return nil
         }
         let hub = fixture.getSut(options)
@@ -262,7 +262,7 @@ class SentryHubTests: XCTestCase {
     func testAddBreadcrumb_WithCallbackModifies() {
         let crumbMessage = "modified"
         let options = fixture.options
-        options.beforeBreadcrumb = { crumb in
+        options.beforeBreadcrumb = { crumb, _ in
             crumb.message = crumbMessage
             return crumb
         }
@@ -276,14 +276,13 @@ class SentryHubTests: XCTestCase {
         XCTAssertEqual(crumbMessage, scopeBreadcrumbs?.first?["message"] as? String)
     }
 
-    // MARK: - beforeBreadcrumbWithHint
+    // MARK: - beforeBreadcrumb hint
 
-    @available(*, deprecated, message: "Testing deprecated beforeBreadcrumbWithHint API")
     func testBeforeBreadcrumbWithHint_shouldReceiveHint() {
         // -- Arrange --
         var receivedHint: Hint?
         let options = fixture.options
-        options.beforeBreadcrumbWithHint = { crumb, hint in
+        options.beforeBreadcrumb = { crumb, hint in
             receivedHint = hint
             return crumb
         }
@@ -297,35 +296,10 @@ class SentryHubTests: XCTestCase {
         XCTAssertNotNil(hub.scope.serialize()["breadcrumbs"])
     }
 
-    @available(*, deprecated, message: "Testing deprecated beforeBreadcrumbWithHint API")
-    func testBeforeBreadcrumbWithHint_shouldTakePrecedenceOverBeforeBreadcrumb() {
-        // -- Arrange --
-        var beforeBreadcrumbCalled = false
-        var beforeBreadcrumbWithHintCalled = false
-        let options = fixture.options
-        options.beforeBreadcrumb = { crumb in
-            beforeBreadcrumbCalled = true
-            return crumb
-        }
-        options.beforeBreadcrumbWithHint = { crumb, _ in
-            beforeBreadcrumbWithHintCalled = true
-            return crumb
-        }
-        let hub = fixture.getSut(options)
-
-        // -- Act --
-        hub.add(fixture.crumb)
-
-        // -- Assert --
-        XCTAssertTrue(beforeBreadcrumbWithHintCalled)
-        XCTAssertFalse(beforeBreadcrumbCalled)
-    }
-
-    @available(*, deprecated, message: "Testing deprecated beforeBreadcrumbWithHint API")
     func testBeforeBreadcrumbWithHint_whenReturnsNil_shouldDropBreadcrumb() {
         // -- Arrange --
         let options = fixture.options
-        options.beforeBreadcrumbWithHint = { _, _ in nil }
+        options.beforeBreadcrumb = { _, _ in nil }
         let hub = fixture.getSut(options)
 
         // -- Act --
@@ -335,11 +309,11 @@ class SentryHubTests: XCTestCase {
         XCTAssertNil(hub.scope.serialize()["breadcrumbs"])
     }
 
-    func testBeforeBreadcrumb_whenWithHintIsNil_shouldFallBack() {
+    func testBeforeBreadcrumb_shouldBeCalled() {
         // -- Arrange --
         var beforeBreadcrumbCalled = false
         let options = fixture.options
-        options.beforeBreadcrumb = { crumb in
+        options.beforeBreadcrumb = { crumb, _ in
             beforeBreadcrumbCalled = true
             return crumb
         }
@@ -1258,7 +1232,7 @@ class SentryHubTests: XCTestCase {
     
     func testCaptureFatalEventWithResult_whenBeforeSendDropsEvent_shouldDeleteCrashedSession() throws {
         let options = fixture.options
-        options.beforeSend = { _ in nil }
+        options.beforeSend = { _, _ in nil }
         let client = SentryClientInternal(options: options, fileManager: fixture.fileManager)
         let hub = SentryHubInternal(client: client, andScope: fixture.scope)
         fixture.fileManager.storeCrashedSession(fixture.crashedSession)
