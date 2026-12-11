@@ -112,6 +112,29 @@ class SentryDefaultThreadInspectorTests: XCTestCase {
         wait(for: [expect], timeout: 10)
     }
 
+    func testGetCurrentThreadsWithStackTrace_whenMainThreadIsNotFirst_shouldLabelItCorrectly() throws {
+        // -- Arrange --
+        var captureOrder: [SentryCrashThread] = []
+        fixture.testMachineContextWrapper.isMainThreadOverride = { thread in
+            // Use a real capture without relying on the kernel to enumerate the main thread second.
+            if captureOrder.count < 2, !captureOrder.contains(thread) {
+                captureOrder.append(thread)
+            }
+            return captureOrder.element(at: 1) == thread
+        }
+        let sut = fixture.getSut()
+
+        // -- Act --
+        let threads = sut.getCurrentThreadsWithStackTrace()
+
+        // -- Assert --
+        try XCTSkipIf(threads.count < 2, "Thread capture is unavailable when the runner exceeds the inspector's thread limit")
+        let first = try XCTUnwrap(threads.first)
+        XCTAssertEqual(first.threadId, NSNumber(value: 1))
+        XCTAssertEqual(first.isMain, NSNumber(value: true))
+        XCTAssertFalse(threads.dropFirst().contains { $0.isMain?.boolValue == true })
+    }
+
     func testGetCurrentThreadWithStackTrack_TooManyThreads() {
         let expect = expectation(description: "Wait all Threads")
         expect.expectedFulfillmentCount = 70
@@ -326,7 +349,8 @@ private class TestMachineContextWrapper: NSObject, SentryCrashMachineContextWrap
     }
     
     var mainThread: SentryCrashThread?
+    var isMainThreadOverride: ((SentryCrashThread) -> Bool)?
     func isMainThread(_ thread: SentryCrashThread) -> Bool {
-        return thread == mainThread
+        isMainThreadOverride?(thread) ?? (thread == mainThread)
     }
 }

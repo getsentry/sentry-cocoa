@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- Identify the actual main thread when capturing all thread stack traces, even when it is not first in the capture order (#10081)
+
 ### Improvements
 
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10079)
