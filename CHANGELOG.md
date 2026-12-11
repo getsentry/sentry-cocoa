@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10054)
+
 ### Improvements
 
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10079)
