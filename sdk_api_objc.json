@@ -5053,7 +5053,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "metrickit",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "returnType": "SentryObjCMetricKitOptions * _Nonnull",
     "instance": true
   },
@@ -11430,7 +11430,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "metrickit",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "type": "SentryObjCMetricKitOptions * _Nonnull"
   },
   {

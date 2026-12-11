@@ -80,7 +80,7 @@ final class SentryEventSourceOrchestratorTests: XCTestCase {
     func testStart_whenCrashDiagnosticsAreEnabled_shouldHoldWatchdogTerminationsForMetricKit() throws {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.crash]
+        options.metrickit.enabledDiagnosticReports = [.crash]
         let sut = SentryEventSourceOrchestrator()
 
         // -- Act --
@@ -93,7 +93,7 @@ final class SentryEventSourceOrchestratorTests: XCTestCase {
     func testStart_whenMemoryExceptionDiagnosticsAreEnabled_shouldHoldWatchdogTerminationsForMetricKit() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.memoryException]
+        options.metrickit.enabledDiagnosticReports = [.memoryException]
         let sut = SentryEventSourceOrchestrator()
 
         // -- Act --
@@ -106,7 +106,7 @@ final class SentryEventSourceOrchestratorTests: XCTestCase {
     func testStart_whenOnlyOtherDiagnosticsAreEnabled_shouldApplyNoRule() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.hang, .cpuException, .diskWriteException, .appLaunch]
+        options.metrickit.enabledDiagnosticReports = [.hang, .cpuException, .diskWriteException, .appLaunch]
         let sut = SentryEventSourceOrchestrator()
 
         // -- Act --
@@ -119,8 +119,8 @@ final class SentryEventSourceOrchestratorTests: XCTestCase {
     func testStart_whenOnlyMetricReportsAreEnabled_shouldApplyNoRule() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = []
-        options.experimental.metrickit.enabledMetricReports = [.exitForegroundWatchdog]
+        options.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledMetricReports = [.exitForegroundWatchdog]
         let sut = SentryEventSourceOrchestrator()
 
         // -- Act --
@@ -133,10 +133,10 @@ final class SentryEventSourceOrchestratorTests: XCTestCase {
     func testStart_whenStartedAgainWithoutTheDiagnostics_shouldStopHolding() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.crash]
+        options.metrickit.enabledDiagnosticReports = [.crash]
         let sut = SentryEventSourceOrchestrator()
         sut.start(with: options)
-        options.experimental.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledDiagnosticReports = []
 
         // -- Act --
         sut.start(with: options)
@@ -150,7 +150,7 @@ final class SentryEventSourceOrchestratorTests: XCTestCase {
         // -- Arrange --
         let options = Options()
         #if os(iOS) || os(macOS) || os(visionOS)
-        options.experimental.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledDiagnosticReports = []
         #endif // os(iOS) || os(macOS) || os(visionOS)
         let sut = SentryEventSourceOrchestrator(rules: [givenRule(heldSource: .watchdogTermination, awaitedSource: .metricKit, holdDuration: 5)])
 

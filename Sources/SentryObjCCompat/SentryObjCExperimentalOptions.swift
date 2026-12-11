@@ -13,10 +13,6 @@ import Foundation
         self.wrapped = SentryExperimentalOptions()
     }
 
-    @objc public var metrickit: SentryObjCMetricKitOptions {
-        SentryObjCMetricKitOptions(wrapped.metrickit)
-    }
-
     @objc public var enableNewURLLoaderSwizzling: Bool {
         get { wrapped.enableNewURLLoaderSwizzling }
         set { wrapped.enableNewURLLoaderSwizzling = newValue }

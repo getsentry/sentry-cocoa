@@ -14,7 +14,7 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports,
+    XCTAssertEqual(options.metrickit.enabledDiagnosticReports,
         SentryObjCMetricKitDiagnosticReportCrash | SentryObjCMetricKitDiagnosticReportCPUException
             | SentryObjCMetricKitDiagnosticReportDiskWriteException
             | SentryObjCMetricKitDiagnosticReportHang
@@ -32,26 +32,24 @@
         | SentryObjCMetricKitDiagnosticReportMemoryException;
 
     // -- Act --
-    options.experimental.metrickit.enabledDiagnosticReports = all;
+    options.metrickit.enabledDiagnosticReports = all;
 
     // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, all);
+    XCTAssertEqual(options.metrickit.enabledDiagnosticReports, all);
 }
 
 - (void)testEnabledDiagnosticReports_whenSetToNone_shouldReturnNone
 {
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    options.experimental.metrickit.enabledDiagnosticReports
-        = SentryObjCMetricKitDiagnosticReportHang;
+    options.metrickit.enabledDiagnosticReports = SentryObjCMetricKitDiagnosticReportHang;
 
     // -- Act --
-    options.experimental.metrickit.enabledDiagnosticReports
-        = SentryObjCMetricKitDiagnosticReportNone;
+    options.metrickit.enabledDiagnosticReports = SentryObjCMetricKitDiagnosticReportNone;
 
     // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports,
-        SentryObjCMetricKitDiagnosticReportNone);
+    XCTAssertEqual(
+        options.metrickit.enabledDiagnosticReports, SentryObjCMetricKitDiagnosticReportNone);
 }
 
 - (void)testEnabledDiagnosticReports_whenUnknownBitsSet_shouldIgnoreThem
@@ -60,26 +58,26 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Act --
-    options.experimental.metrickit.enabledDiagnosticReports
+    options.metrickit.enabledDiagnosticReports
         = SentryObjCMetricKitDiagnosticReportHang | (1 << 10);
 
     // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports,
-        SentryObjCMetricKitDiagnosticReportHang);
+    XCTAssertEqual(
+        options.metrickit.enabledDiagnosticReports, SentryObjCMetricKitDiagnosticReportHang);
 }
 
 - (void)testEnabledDiagnosticReports_whenSetOnOneAccessor_shouldBeVisibleOnAnother
 {
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    SentryObjCMetricKitOptions *first = options.experimental.metrickit;
+    SentryObjCMetricKitOptions *first = options.metrickit;
 
     // -- Act --
     first.enabledDiagnosticReports = SentryObjCMetricKitDiagnosticReportCrash;
 
     // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports,
-        SentryObjCMetricKitDiagnosticReportCrash);
+    XCTAssertEqual(
+        options.metrickit.enabledDiagnosticReports, SentryObjCMetricKitDiagnosticReportCrash);
 }
 
 - (void)testEnabledMetricReports_whenDefault_shouldBeNone
@@ -88,8 +86,7 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Assert --
-    XCTAssertEqual(
-        options.experimental.metrickit.enabledMetricReports, SentryObjCMetricKitMetricReportNone);
+    XCTAssertEqual(options.metrickit.enabledMetricReports, SentryObjCMetricKitMetricReportNone);
 }
 
 - (void)testEnabledMetricReports_whenSetToAll_shouldReturnAll
@@ -98,11 +95,10 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Act --
-    options.experimental.metrickit.enabledMetricReports = SentryObjCMetricKitMetricReportAll;
+    options.metrickit.enabledMetricReports = SentryObjCMetricKitMetricReportAll;
 
     // -- Assert --
-    XCTAssertEqual(
-        options.experimental.metrickit.enabledMetricReports, SentryObjCMetricKitMetricReportAll);
+    XCTAssertEqual(options.metrickit.enabledMetricReports, SentryObjCMetricKitMetricReportAll);
 }
 
 - (void)testEnabledMetricReports_whenSetToSomeReports_shouldReturnThem
@@ -113,24 +109,23 @@
         | SentryObjCMetricKitMetricReportExitBackgroundTaskTimeout;
 
     // -- Act --
-    options.experimental.metrickit.enabledMetricReports = reports;
+    options.metrickit.enabledMetricReports = reports;
 
     // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.enabledMetricReports, reports);
+    XCTAssertEqual(options.metrickit.enabledMetricReports, reports);
 }
 
 - (void)testEnabledMetricReports_whenSetToNone_shouldReturnNone
 {
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    options.experimental.metrickit.enabledMetricReports = SentryObjCMetricKitMetricReportAll;
+    options.metrickit.enabledMetricReports = SentryObjCMetricKitMetricReportAll;
 
     // -- Act --
-    options.experimental.metrickit.enabledMetricReports = SentryObjCMetricKitMetricReportNone;
+    options.metrickit.enabledMetricReports = SentryObjCMetricKitMetricReportNone;
 
     // -- Assert --
-    XCTAssertEqual(
-        options.experimental.metrickit.enabledMetricReports, SentryObjCMetricKitMetricReportNone);
+    XCTAssertEqual(options.metrickit.enabledMetricReports, SentryObjCMetricKitMetricReportNone);
 }
 
 - (void)testEnabledMetricReports_whenUnknownBitsSet_shouldIgnoreThem
@@ -139,12 +134,12 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Act --
-    options.experimental.metrickit.enabledMetricReports
+    options.metrickit.enabledMetricReports
         = SentryObjCMetricKitMetricReportMemoryPeakUsage | (1ULL << 63);
 
     // -- Assert --
-    XCTAssertEqual(options.experimental.metrickit.enabledMetricReports,
-        SentryObjCMetricKitMetricReportMemoryPeakUsage);
+    XCTAssertEqual(
+        options.metrickit.enabledMetricReports, SentryObjCMetricKitMetricReportMemoryPeakUsage);
 }
 
 - (void)testMetricReportConstants_shouldKeepTheirBits

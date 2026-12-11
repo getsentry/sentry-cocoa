@@ -20,7 +20,7 @@ typedef NS_ENUM(NSInteger, SentryObjCMetricKitHangReportingMode) {
     SentryObjCMetricKitHangReportingModeFlamegraphAttachment = 1,
 };
 
-/// Experimental options for the MetricKit integration.
+/// Options for the MetricKit integration.
 @interface SentryObjCMetricKitOptions : NSObject
 
 #if __has_include(<MetricKit/MetricKit.h>) && !TARGET_OS_TV

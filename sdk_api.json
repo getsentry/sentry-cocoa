@@ -26194,6 +26194,53 @@
                 "accessorKind": "get",
                 "children": [
                   {
+                    "kind": "TypeNominal",
+                    "name": "SentryMetricKitOptions",
+                    "printedName": "Sentry.SentryMetricKitOptions",
+                    "usr": "s:6Sentry0A16MetricKitOptionsC"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "implicit": true,
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry7OptionsC9metrickitAA0a9MetricKitB0Cvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry7OptionsC9metrickitAA0a9MetricKitB0Cvg"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryMetricKitOptions",
+                "printedName": "Sentry.SentryMetricKitOptions",
+                "usr": "s:6Sentry0A16MetricKitOptionsC"
+              }
+            ],
+            "declAttributes": [
+              "Final",
+              "HasStorage"
+            ],
+            "declKind": "Var",
+            "hasStorage": true,
+            "isLet": true,
+            "kind": "Var",
+            "mangledName": "$s6Sentry7OptionsC9metrickitAA0a9MetricKitB0Cvp",
+            "moduleName": "Sentry",
+            "name": "metrickit",
+            "printedName": "metrickit",
+            "usr": "s:6Sentry7OptionsC9metrickitAA0a9MetricKitB0Cvp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
                     "children": [
                       {
                         "children": [
@@ -38577,54 +38624,6 @@
             "name": "enableUIViewControllerInitSwizzling",
             "printedName": "enableUIViewControllerInitSwizzling",
             "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions(py)enableUIViewControllerInitSwizzling"
-          },
-          {
-            "accessors": [
-              {
-                "accessorKind": "get",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryMetricKitOptions",
-                    "printedName": "Sentry.SentryMetricKitOptions",
-                    "usr": "s:6Sentry0A16MetricKitOptionsC"
-                  }
-                ],
-                "declAttributes": [
-                  "Final"
-                ],
-                "declKind": "Accessor",
-                "implicit": true,
-                "kind": "Accessor",
-                "mangledName": "$s6Sentry0A19ExperimentalOptionsC9metrickitAA0a9MetricKitC0Cvg",
-                "moduleName": "Sentry",
-                "name": "Get",
-                "printedName": "Get()",
-                "usr": "s:6Sentry0A19ExperimentalOptionsC9metrickitAA0a9MetricKitC0Cvg"
-              }
-            ],
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "SentryMetricKitOptions",
-                "printedName": "Sentry.SentryMetricKitOptions",
-                "usr": "s:6Sentry0A16MetricKitOptionsC"
-              }
-            ],
-            "declAttributes": [
-              "Final",
-              "HasStorage",
-              "NonObjC"
-            ],
-            "declKind": "Var",
-            "hasStorage": true,
-            "isLet": true,
-            "kind": "Var",
-            "mangledName": "$s6Sentry0A19ExperimentalOptionsC9metrickitAA0a9MetricKitC0Cvp",
-            "moduleName": "Sentry",
-            "name": "metrickit",
-            "printedName": "metrickit",
-            "usr": "s:6Sentry0A19ExperimentalOptionsC9metrickitAA0a9MetricKitC0Cvp"
           }
         ],
         "conformances": [

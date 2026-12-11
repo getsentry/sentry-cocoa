@@ -47,16 +47,16 @@ final class SentryObjCCompatMetricKitOptionsTests: XCTestCase {
         XCTAssertEqual(reports, [.hang])
     }
 
-    func testEnabledDiagnosticReports_whenSetThroughExperimentalOptions_shouldWriteThrough() {
+    func testEnabledDiagnosticReports_whenSetThroughOptions_shouldWriteThrough() {
         // -- Arrange --
         let options = Options()
         let sut = SentryObjCOptions(options)
 
         // -- Act --
-        sut.experimental.metrickit.enabledDiagnosticReports = SentryObjCMetricKitDiagnosticReportMapping.crash
+        sut.metrickit.enabledDiagnosticReports = SentryObjCMetricKitDiagnosticReportMapping.crash
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, [.crash])
+        XCTAssertEqual(options.metrickit.enabledDiagnosticReports, [.crash])
     }
 
     /// The bit index of every report, matching SentryObjCMetricKitMetricReport.h. The bits are
@@ -187,16 +187,16 @@ final class SentryObjCCompatMetricKitOptionsTests: XCTestCase {
         XCTAssertEqual(reports, [.gpuCumulativeTime])
     }
 
-    func testEnabledMetricReports_whenSetThroughExperimentalOptions_shouldWriteThrough() {
+    func testEnabledMetricReports_whenSetThroughOptions_shouldWriteThrough() {
         // -- Arrange --
         let options = Options()
         let sut = SentryObjCOptions(options)
 
         // -- Act --
-        sut.experimental.metrickit.enabledMetricReports = 1 << 18
+        sut.metrickit.enabledMetricReports = 1 << 18
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledMetricReports, [.memoryPeakUsage])
+        XCTAssertEqual(options.metrickit.enabledMetricReports, [.memoryPeakUsage])
     }
 }
 #endif // canImport(MetricKit) && !os(tvOS)

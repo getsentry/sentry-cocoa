@@ -541,6 +541,10 @@ import Foundation
 
     #endif
 
+    @objc public var metrickit: SentryObjCMetricKitOptions {
+        SentryObjCMetricKitOptions(wrapped.metrickit)
+    }
+
     @objc public var enableTimeToFullDisplayTracing: Bool {
         get { wrapped.enableTimeToFullDisplayTracing }
         set { wrapped.enableTimeToFullDisplayTracing = newValue }

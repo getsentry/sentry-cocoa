@@ -122,7 +122,7 @@ import Foundation
         // Matches where SentryMetricKitIntegration is installed, so the features are only reported
         // where MetricKit reports are in use.
 #if os(iOS) || os(macOS) || os(visionOS)
-        let metricKitOptions = options.experimental.metrickit
+        let metricKitOptions = options.metrickit
         if !metricKitOptions.enabledDiagnosticReports.isEmpty {
             features.append("metricKitDiagnosticReports")
         }

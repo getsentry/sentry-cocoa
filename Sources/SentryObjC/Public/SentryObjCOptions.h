@@ -20,6 +20,7 @@
 @class SentryObjCHttpStatusCodeRange;
 @class SentryObjCLog;
 @class SentryObjCMetric;
+@class SentryObjCMetricKitOptions;
 @class SentryObjCProfileOptions;
 @class SentryObjCReplayOptions;
 @class SentryObjCPrivacyOptions;
@@ -651,6 +652,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL enableMetricKitRawPayload;
 
 #endif
+
+/// Options for the MetricKit integration, such as which diagnostic reports the SDK captures.
+@property (nonatomic, readonly, strong) SentryObjCMetricKitOptions *metrickit;
 
 - (instancetype)init;
 
