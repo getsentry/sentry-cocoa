@@ -384,36 +384,10 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         // -- Assert --
         XCTAssertFalse(features.contains("metricKitMetricReports"))
     }
-
-    func testMetricKitHangReportingMode_whenFlamegraphAttachment_shouldAddFeature() {
-        // -- Arrange --
-        let options = Options()
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertTrue(features.contains("metricKitHangFlamegraphAttachment"))
-    }
-
-    func testMetricKitHangReportingMode_whenFlamegraphAttachmentAndHangReportsDisabled_shouldNotAddFeature() {
-        // -- Arrange --
-        let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.cpuException]
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertFalse(features.contains("metricKitHangFlamegraphAttachment"))
-    }
     #else
     func testMetricKitFeatures_whenMetricKitIntegrationUnavailable_shouldNotAddFeatures() {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -422,18 +396,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains { $0.hasPrefix("metricKit") })
     }
     #endif // os(iOS) || os(macOS) || os(visionOS)
-
-    func testMetricKitHangReportingMode_whenLegacy_shouldNotAddFeature() {
-        // -- Arrange --
-        let options = Options()
-        options.experimental.metrickit.hangReportingMode = .legacy
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertFalse(features.contains("metricKitHangFlamegraphAttachment"))
-    }
 
     func testEnableGraphQLOperationTracking_whenEnabled_shouldAddFeature() {
         // -- Arrange --

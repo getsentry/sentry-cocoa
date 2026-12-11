@@ -26,7 +26,6 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
             attachDiagnosticAsAttachment: options.enableMetricKitRawPayload,
             enabledDiagnostics: enabledDiagnostics,
             releaseName: options.releaseName,
-            hangReportingMode: options.experimental.metrickit.hangReportingMode,
             processStartDate: dependencies.sysctlWrapper.processStartTimestamp,
             eventSourceSink: dependencies.eventSourceSink,
             runIdDecoder: Self.recordRunId(dependencies: dependencies)

@@ -312,60 +312,6 @@
     XCTAssertNil(frame.contextLine);
 }
 
-#pragma mark - parentIndex
-
-- (void)testParentIndex_whenSet_shouldReturnNewValue
-{
-    // -- Arrange --
-    SentryObjCFrame *frame = [[SentryObjCFrame alloc] init];
-
-    // -- Act --
-    frame.parentIndex = @0;
-
-    // -- Assert --
-    XCTAssertEqualObjects(frame.parentIndex, @0);
-}
-
-- (void)testParentIndex_whenSetToNil_shouldReturnNil
-{
-    // -- Arrange --
-    SentryObjCFrame *frame = [[SentryObjCFrame alloc] init];
-    frame.parentIndex = @0;
-
-    // -- Act --
-    frame.parentIndex = nil;
-
-    // -- Assert --
-    XCTAssertNil(frame.parentIndex);
-}
-
-#pragma mark - sampleCount
-
-- (void)testSampleCount_whenSet_shouldReturnNewValue
-{
-    // -- Arrange --
-    SentryObjCFrame *frame = [[SentryObjCFrame alloc] init];
-
-    // -- Act --
-    frame.sampleCount = @100;
-
-    // -- Assert --
-    XCTAssertEqualObjects(frame.sampleCount, @100);
-}
-
-- (void)testSampleCount_whenSetToNil_shouldReturnNil
-{
-    // -- Arrange --
-    SentryObjCFrame *frame = [[SentryObjCFrame alloc] init];
-    frame.sampleCount = @1;
-
-    // -- Act --
-    frame.sampleCount = nil;
-
-    // -- Assert --
-    XCTAssertNil(frame.sampleCount);
-}
-
 #pragma mark - preContext
 
 - (void)testPreContext_whenSet_shouldReturnNewValue
@@ -520,8 +466,6 @@
     XCTAssertNil(frame.lineNumber);
     XCTAssertNil(frame.columnNumber);
     XCTAssertNil(frame.contextLine);
-    XCTAssertNil(frame.parentIndex);
-    XCTAssertNil(frame.sampleCount);
     XCTAssertNil(frame.preContext);
     XCTAssertNil(frame.postContext);
     XCTAssertNil(frame.inApp);

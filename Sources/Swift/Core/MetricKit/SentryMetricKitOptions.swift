@@ -1,23 +1,3 @@
-/// Selects how MetricKit hang call stack trees are reported.
-public enum SentryMetricKitHangReportingMode {
-    /// Preserves all sampled frames and their tree metadata.
-    case legacy
-    /// Attaches aggregated call trees as a flame graph for server-side processing.
-    case flamegraphAttachment
-
-    /// Resolves the mode from its case name, as passed by hybrid SDKs through `Options(dictionary:)`.
-    static func fromName(_ name: String?) -> SentryMetricKitHangReportingMode? {
-        switch name {
-        case "legacy":
-            return .legacy
-        case "flamegraphAttachment":
-            return .flamegraphAttachment
-        default:
-            return nil
-        }
-    }
-}
-
 /// Experimental options for the MetricKit integration.
 public final class SentryMetricKitOptions {
     #if canImport(MetricKit) && !os(tvOS)
@@ -47,23 +27,13 @@ public final class SentryMetricKitOptions {
     ///
     /// - Note: Defaults to an empty set.
     public var enabledMetricReports: Set<SentryMetricKit.MetricReport> = []
-    #endif // canImport(MetricKit) && !os(tvOS)
 
-    /// How hang diagnostics are reported. Defaults to `.legacy`.
-    /// Configure this option before starting the SDK. Other diagnostic types are unaffected.
-    public var hangReportingMode: SentryMetricKitHangReportingMode = .legacy
-
-    #if canImport(MetricKit) && !os(tvOS)
     /// Applies MetricKit options from the options dictionary, primarily for hybrid SDK configuration.
     ///
-    /// Reads `metricKitHangReportingMode` and the nested `metrickit` dictionary. Report names in
-    /// `enabledDiagnosticReports` and `enabledMetricReports` that the SDK doesn't know are ignored.
-    /// `enabledMetricReports` also accepts `"all"` to enable every metric report.
+    /// Reads the nested `metrickit` dictionary. Report names in `enabledDiagnosticReports` and
+    /// `enabledMetricReports` that the SDK doesn't know are ignored. `enabledMetricReports` also
+    /// accepts `"all"` to enable every metric report.
     func apply(optionsDictionary: [String: Any]) {
-        if let hangReportingMode = SentryMetricKitHangReportingMode.fromName(optionsDictionary["metricKitHangReportingMode"] as? String) {
-            self.hangReportingMode = hangReportingMode
-        }
-
         guard let dictionary = optionsDictionary["metrickit"] as? [String: Any] else {
             return
         }

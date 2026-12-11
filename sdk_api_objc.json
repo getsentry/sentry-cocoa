@@ -226,16 +226,6 @@
   },
   {
     "kind": "EnumConstantDecl",
-    "name": "SentryObjCMetricKitHangReportingModeFlamegraphAttachment",
-    "parent": "SentryObjCMetricKitHangReportingMode"
-  },
-  {
-    "kind": "EnumConstantDecl",
-    "name": "SentryObjCMetricKitHangReportingModeLegacy",
-    "parent": "SentryObjCMetricKitHangReportingMode"
-  },
-  {
-    "kind": "EnumConstantDecl",
     "name": "SentryObjCMetricKitMetricReportAll",
     "parent": "SentryObjCMetricKitMetricReport"
   },
@@ -769,10 +759,6 @@
   {
     "kind": "EnumDecl",
     "name": "SentryObjCMetricKitDiagnosticReport"
-  },
-  {
-    "kind": "EnumDecl",
-    "name": "SentryObjCMetricKitHangReportingMode"
   },
   {
     "kind": "EnumDecl",
@@ -3400,13 +3386,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "hangReportingMode",
-    "parent": "SentryObjCMetricKitOptions",
-    "returnType": "SentryObjCMetricKitHangReportingMode",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "hasIntegration:",
     "parent": "SentryObjCHub",
     "returnType": "BOOL",
@@ -5801,13 +5780,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "parentIndex",
-    "parent": "SentryObjCFrame",
-    "returnType": "NSNumber * _Nullable",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "parentSampleRand",
     "parent": "SentryObjCTransactionContext",
     "returnType": "NSNumber * _Nullable",
@@ -6231,13 +6203,6 @@
     "name": "resumeTouchTracking",
     "parent": "SentryObjCReplayApi",
     "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "sampleCount",
-    "parent": "SentryObjCFrame",
-    "returnType": "NSNumber * _Nullable",
     "instance": true
   },
   {
@@ -7411,13 +7376,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "setHangReportingMode:",
-    "parent": "SentryObjCMetricKitOptions",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "setHeaders:",
     "parent": "SentryObjCRequest",
     "returnType": "void",
@@ -8006,13 +7964,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "setParentIndex:",
-    "parent": "SentryObjCFrame",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "setParentSampleRand:",
     "parent": "SentryObjCTransactionContext",
     "returnType": "void",
@@ -8176,13 +8127,6 @@
     "kind": "ObjCMethodDecl",
     "name": "setResponse:",
     "parent": "SentryObjCDataCollectionHttpHeaderCollectionOptions",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "setSampleCount:",
-    "parent": "SentryObjCFrame",
     "returnType": "void",
     "instance": true
   },
@@ -10955,12 +10899,6 @@
   },
   {
     "kind": "ObjCPropertyDecl",
-    "name": "hangReportingMode",
-    "parent": "SentryObjCMetricKitOptions",
-    "type": "SentryObjCMetricKitHangReportingMode"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
     "name": "header",
     "parent": "SentryObjCEnvelope",
     "type": "SentryObjCEnvelopeHeader * _Nonnull"
@@ -11729,12 +11667,6 @@
   },
   {
     "kind": "ObjCPropertyDecl",
-    "name": "parentIndex",
-    "parent": "SentryObjCFrame",
-    "type": "NSNumber * _Nullable"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
     "name": "parentSampleRand",
     "parent": "SentryObjCTransactionContext",
     "type": "NSNumber * _Nullable"
@@ -11990,12 +11922,6 @@
     "name": "response",
     "parent": "SentryObjCDataCollectionHttpHeaderCollectionOptions",
     "type": "SentryObjCDataCollectionKeyValueCollectionBehavior * _Nonnull"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "sampleCount",
-    "parent": "SentryObjCFrame",
-    "type": "NSNumber * _Nullable"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -12857,11 +12783,6 @@
     "kind": "TypedefDecl",
     "name": "SentryObjCMetricKitDiagnosticReport",
     "type": "enum SentryObjCMetricKitDiagnosticReport"
-  },
-  {
-    "kind": "TypedefDecl",
-    "name": "SentryObjCMetricKitHangReportingMode",
-    "type": "enum SentryObjCMetricKitHangReportingMode"
   },
   {
     "kind": "TypedefDecl",

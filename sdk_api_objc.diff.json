@@ -493,13 +493,6 @@
     },
     {
       "kind": "ObjCMethodDecl",
-      "name": "hangReportingMode",
-      "parent": "SentryObjCMetricKitOptions",
-      "returnType": "SentryObjCMetricKitHangReportingMode",
-      "instance": true
-    },
-    {
-      "kind": "ObjCMethodDecl",
       "name": "httpBodies",
       "parent": "SentryObjCDataCollectionOptions",
       "returnType": "SentryObjCDataCollectionHttpBodyType",
@@ -694,12 +687,6 @@
       "name": "enabledMetricReports",
       "parent": "SentryObjCMetricKitOptions",
       "type": "SentryObjCMetricKitMetricReport"
-    },
-    {
-      "kind": "ObjCPropertyDecl",
-      "name": "hangReportingMode",
-      "parent": "SentryObjCMetricKitOptions",
-      "type": "SentryObjCMetricKitHangReportingMode"
     },
     {
       "kind": "ObjCPropertyDecl",
@@ -944,13 +931,6 @@
       "parent": "SentryObjCMetricValue",
       "returnType": "SentryObjCMetricValue * _Nonnull",
       "instance": false
-    },
-    {
-      "kind": "ObjCMethodDecl",
-      "name": "hangReportingMode",
-      "parent": "SentryObjCMetricKitOptions",
-      "returnType": "enum SentryObjCMetricKitHangReportingMode",
-      "instance": true
     },
     {
       "kind": "ObjCMethodDecl",
@@ -1232,12 +1212,6 @@
       "name": "enabledMetricReports",
       "parent": "SentryObjCMetricKitOptions",
       "type": "uint64_t"
-    },
-    {
-      "kind": "ObjCPropertyDecl",
-      "name": "hangReportingMode",
-      "parent": "SentryObjCMetricKitOptions",
-      "type": "enum SentryObjCMetricKitHangReportingMode"
     },
     {
       "kind": "ObjCPropertyDecl",

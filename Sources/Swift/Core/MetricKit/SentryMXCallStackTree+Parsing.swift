@@ -96,44 +96,6 @@ extension SentryMXCallStackTree {
             return thread
         }
     }
-
-    /// Flattens the call stack tree into a single thread with all frames.
-    /// Each frame includes metadata to allow reconstructing the original tree:
-    /// - `parent_frame_index`: The index of the parent frame in the flat list (-1 for root frames)
-    /// - `sample_count`: The number of samples at this frame
-    ///
-    /// This preserves all sample data from the flamegraph rather than just the most common stack.
-    func flattenedBacktrace(inAppLogic: SentryInAppLogic?, handled: Bool) -> [SentryThread] {
-        callStacks.enumerated().map { index, callStack in
-            let thread = SentryThread(threadId: NSNumber(value: index))
-            var frames: [Frame] = []
-
-            // Traverse the tree and flatten all frames with parent references
-            for rootFrame in callStack.callStackRootFrames {
-                flattenFrame(rootFrame, parentIndex: -1, frames: &frames, inAppLogic: inAppLogic)
-            }
-
-            thread.stacktrace = SentryStacktrace(frames: frames, registers: [:])
-            thread.crashed = NSNumber(value: (callStack.threadAttributed ?? false) && !handled)
-            return thread
-        }
-    }
-
-    private func flattenFrame(_ mxFrame: SentryMXFrame, parentIndex: Int, frames: inout [Frame], inAppLogic: SentryInAppLogic?) {
-        let currentIndex = frames.count
-        let frame = mxFrame.toSentryFrameWithTreeData(parentFrameIndex: parentIndex)
-        if let package = frame.package {
-            frame.inApp = NSNumber(value: inAppLogic?.is(inApp: package) ?? false)
-        } else {
-            frame.inApp = true
-        }
-        frames.append(frame)
-
-        // Recursively process child frames
-        for subFrame in mxFrame.subFrames ?? [] {
-            flattenFrame(subFrame, parentIndex: currentIndex, frames: &frames, inAppLogic: inAppLogic)
-        }
-    }
 }
 
 private extension SentryMXFrame {

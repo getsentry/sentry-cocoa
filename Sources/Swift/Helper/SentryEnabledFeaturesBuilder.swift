@@ -129,10 +129,6 @@ import Foundation
         if !metricKitOptions.enabledMetricReports.isEmpty {
             features.append("metricKitMetricReports")
         }
-        // The mode only affects hang diagnostics.
-        if metricKitOptions.enabledDiagnosticReports.contains(.hang) && metricKitOptions.hangReportingMode == .flamegraphAttachment {
-            features.append("metricKitHangFlamegraphAttachment")
-        }
 #endif // os(iOS) || os(macOS) || os(visionOS)
 
         return features

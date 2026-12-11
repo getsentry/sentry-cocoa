@@ -311,8 +311,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         let validCapture = try XCTUnwrap(captures.element(at: 1))
         XCTAssertNil(malformedCapture.event.threads)
         XCTAssertNil(malformedCapture.event.exceptions?.first?.stacktrace)
-        let validFrames = try XCTUnwrap(validCapture.event.exceptions?.first?.stacktrace?.frames)
-        XCTAssertFalse(validFrames.isEmpty)
+        XCTAssertTrue(validCapture.hint?.attachments.contains { $0.filename == "flamegraph.json" } ?? false)
 
         for (capture, expectedJSON) in [(malformedCapture, malformedJSON), (validCapture, validJSON)] {
             XCTAssertEqual(capture.event.timestamp, timeStampBegin)
@@ -365,10 +364,12 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         payload.overrides.timeStampBegin = timeStampBegin
         try sut.receiveLegacyDiagnosticPayloads([payload])
 
-            try assertEventWithScopeCaptured { event, _, _ in
-                let stacktrace = try XCTUnwrap( event?.threads?.first?.stacktrace)
+            try assertEventWithScopeCaptured { _, _, _ in
+                let flamegraph = try XCTUnwrap(capturedHintAttachments().first { $0.filename == "flamegraph.json" })
+                let json = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(flamegraph.data)) as? [String: Any])
+                let frames = try XCTUnwrap(json["frames"] as? [[String: Any]])
 
-                let inAppFramesCount = stacktrace.frames.filter { $0.inApp as? Bool ?? false }.count
+                let inAppFramesCount = frames.filter { $0["in_app"] as? Bool ?? false }.count
 
                 XCTAssertEqual(2, inAppFramesCount)
             }
@@ -525,7 +526,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         XCTAssertEqual(debugImage.imageAddress, "0x000000021f1a0001")
     }
 
-    func testDidReceive_whenHangDiagnostic_shouldCaptureEveryFrameWithTreeData() throws {
+    func testDidReceive_whenHangDiagnostic_shouldAttachFlamegraph() throws {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
@@ -557,29 +558,10 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         XCTAssertEqual(exception.mechanism?.type, "mx_hang_diagnostic")
         XCTAssertEqual(exception.mechanism?.handled, true)
         XCTAssertEqual(exception.mechanism?.synthetic, true)
-        XCTAssertEqual(exception.threadId, 0)
-
-        // Legacy hang reporting keeps every frame of the tree instead of the most sampled stack.
-        XCTAssertEqual(event.threads?.count, 1)
-        let thread = try XCTUnwrap(event.threads?.first)
-        XCTAssertEqual(thread.threadId, 0)
-        XCTAssertEqual(thread.crashed, false)
-        XCTAssertEqual(exception.stacktrace?.frames, thread.stacktrace?.frames)
-
-        let frames = try XCTUnwrap(thread.stacktrace?.frames)
-        XCTAssertEqual(frames.map(\.package), ["libsystem_pthread.dylib", "libsystem_pthread.dylib"])
-        XCTAssertEqual(frames.map(\.instructionAddress), ["0x000000021f1a1a04", "0x000000021f1a1a04"])
-        XCTAssertEqual(frames.map(\.imageAddress), ["0x000000021f1a0001", "0x000000021f1a0001"])
-        XCTAssertEqual(frames.map(\.inApp), [false, false])
-        XCTAssertEqual(frames.map(\.parentIndex), [-1, -1])
-        XCTAssertEqual(frames.map(\.sampleCount), [92, 92])
-
-        XCTAssertEqual(event.debugMeta?.count, 1)
-        let debugImage = try XCTUnwrap(event.debugMeta?.first)
-        XCTAssertEqual(debugImage.type, "macho")
-        XCTAssertEqual(debugImage.debugID, "810E428A-F26D-37BB-BB0F-609CBB4718C7")
-        XCTAssertEqual(debugImage.codeFile, "libsystem_pthread.dylib")
-        XCTAssertEqual(debugImage.imageAddress, "0x000000021f1a0001")
+        XCTAssertNil(exception.stacktrace)
+        XCTAssertTrue(event.threads?.isEmpty ?? true)
+        XCTAssertTrue(event.debugMeta?.isEmpty ?? true)
+        XCTAssertTrue(try capturedHintAttachments().contains { $0.filename == "flamegraph.json" })
     }
 
     func testHangDiagnostic_shouldSetLevelBasedOnDuration() throws {
