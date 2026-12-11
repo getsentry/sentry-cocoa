@@ -123,11 +123,11 @@ class SentryUserTests: XCTestCase {
     }
     
     func testHash() {
-        XCTAssertEqual(TestData.user.hash(), TestData.user.hash())
+        XCTAssertEqual(TestData.user.hash, TestData.user.hash)
         
         let user2 = TestData.user
         user2.email = "some"
-        XCTAssertNotEqual(TestData.user.hash(), user2.hash())
+        XCTAssertNotEqual(TestData.user.hash, user2.hash)
     }
     
     func testIsEqualToSelf() {
@@ -223,5 +223,91 @@ class SentryUserTests: XCTestCase {
         
         queue.activate()
         wait(for: [expectation], timeout: 10.0)
+    }
+
+    func testInitWithDictionary_whenKnownFieldHasWrongType_shouldKeepItUnknown() {
+        // -- Arrange --
+        let dictionary: [String: Any] = [
+            "id": 12,
+            "email": ["not": "a-string"],
+            "data": "not-a-dictionary",
+            "geo": "not-a-dictionary",
+            "name": "Ada"
+        ]
+
+        // -- Act --
+        let user = SentrySDK.internal.user.fromDictionary(dictionary)
+
+        // -- Assert --
+        XCTAssertNil(user.userId)
+        XCTAssertNil(user.email)
+        XCTAssertNil(user.data)
+        XCTAssertNil(user.geo)
+        XCTAssertNil(user.name)
+        let unknown = user.value(forKey: "unknown") as? NSDictionary
+        XCTAssertEqual(unknown?["id"] as? Int, 12)
+        XCTAssertEqual((unknown?["email"] as? NSDictionary)?["not"] as? String, "a-string")
+        XCTAssertEqual(unknown?["data"] as? String, "not-a-dictionary")
+        XCTAssertEqual(unknown?["geo"] as? String, "not-a-dictionary")
+        XCTAssertEqual(unknown?["name"] as? String, "Ada")
+    }
+
+    func testUnknown_whenCopiedComparedAndSerialized_shouldRoundTrip() throws {
+        // -- Arrange --
+        let user = SentrySDK.internal.user.fromDictionary(["id": "1", "foo": "bar"])
+
+        // -- Act --
+        let copy = try XCTUnwrap(user.copy() as? User)
+        user.setValue(["foo": "changed"], forKey: "unknown")
+        let serializedCopy = copy.serialize()
+
+        // -- Assert --
+        XCTAssertEqual(copy.value(forKey: "unknown") as? NSDictionary, ["foo": "bar"])
+        XCTAssertNotEqual(user, copy)
+        let same = SentrySDK.internal.user.fromDictionary(["id": "1", "foo": "bar"])
+        let extraUnknown = SentrySDK.internal.user.fromDictionary(["id": "1", "foo": "bar", "baz": "qux"])
+        XCTAssertEqual(copy.hash, same.hash)
+        XCTAssertNotEqual(copy.hash, extraUnknown.hash)
+        XCTAssertEqual(serializedCopy["id"] as? String, "1")
+        XCTAssertEqual(serializedCopy["foo"] as? String, "bar")
+        XCTAssertNil(serializedCopy["unknown"])
+    }
+
+    func testSerializeAndCopy_whenFieldsChange_shouldKeepIndependentSnapshots() throws {
+        // -- Arrange --
+        let user = try XCTUnwrap(TestData.user.copy() as? User)
+        user.setValue(["kept": "value"], forKey: "unknown")
+
+        // -- Act --
+        let serialized = user.serialize()
+        let copy = try XCTUnwrap(user.copy() as? User)
+        user.userId = "changed"
+        user.email = "changed@example.com"
+        user.data = ["changed": "data"]
+        user.geo = Geo()
+        user.setValue(["kept": "changed"], forKey: "unknown")
+
+        // -- Assert --
+        XCTAssertEqual(serialized["id"] as? String, "id")
+        XCTAssertEqual(serialized["email"] as? String, "user@sentry.io")
+        XCTAssertEqual(serialized["kept"] as? String, "value")
+        XCTAssertEqual(copy.userId, "id")
+        XCTAssertEqual(copy.email, "user@sentry.io")
+        XCTAssertEqual(copy.value(forKey: "unknown") as? NSDictionary, ["kept": "value"])
+        XCTAssertNotEqual(copy.geo?.city, user.geo?.city)
+    }
+
+    func testDecode_whenUserHasAllProperties_shouldRemainAUserSubclass() throws {
+        // -- Arrange --
+        let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: TestData.user.serialize()))
+
+        // -- Act --
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as UserDecodable?)
+        let copy = try XCTUnwrap(decoded.copy() as? User)
+
+        // -- Assert --
+        XCTAssertEqual(TestData.user, decoded)
+        XCTAssertEqual(decoded, copy)
+        XCTAssertFalse(copy is UserDecodable)
     }
 }
