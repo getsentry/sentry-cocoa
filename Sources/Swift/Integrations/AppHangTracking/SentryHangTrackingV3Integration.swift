@@ -99,8 +99,8 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
 
     private static func logDiagnostic(_ diagnostic: SentryAppHangProfiler.Diagnostic, for episode: SentryAppHangEpisode) {
         switch diagnostic {
-        case .success(let data):
-            SentrySDKLog.debug("V3 app hang \(episode.outcome) flame graph contains \(data.count) bytes")
+        case .success(let graph):
+            SentrySDKLog.debug("V3 app hang \(episode.outcome) flame graph contains \(graph.nodes.count) nodes across \(graph.trees.count) trees")
         case .failure(let failure):
             SentrySDKLog.warning("Unable to collect a V3 app hang flame graph: \(failure)")
         }

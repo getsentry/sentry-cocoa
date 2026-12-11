@@ -3,10 +3,14 @@ import Foundation
 
 typealias SentryAppHangProfilerDependencies = ThreadInspectorProvider & DebugImageProvider & DateProviderProvider
 
-/// Collects one profile at a time for an active V3 subscription. All capture, aggregation,
-/// and serialization run on the sampling queue, never in the run-loop observer or on main.
+/// Collects one profile at a time for an active V3 subscription. Capture and aggregation run
+/// on the sampling queue, never in the run-loop observer or on main.
 final class SentryAppHangProfiler {
-    typealias Diagnostic = Result<Data, SentryAppHangFlameGraph.Failure>
+    enum Failure: Error {
+        case missingMainThread
+    }
+
+    typealias Diagnostic = Result<SentryAppHangFlameGraph.Payload, Failure>
     typealias Completion = (SentryAppHangEpisode, Diagnostic) -> Void
 
     private let interval: TimeInterval
@@ -19,8 +23,8 @@ final class SentryAppHangProfiler {
 
     private let active = SentryMutex(true)
 
-    // Accessed only from the sampling queue. Keep the graph after sampling hits its time or
-    // size limit so a later reporting-threshold update can't start a second profile for the same hang.
+    // Accessed only from the sampling queue. Keep the graph after sampling stops so a later
+    // reporting-threshold update can't start a second profile for the same hang.
     private var graph: SentryAppHangFlameGraph?
     private var nextSample: DispatchWorkItem?
 
@@ -93,13 +97,10 @@ final class SentryAppHangProfiler {
         nextSample = nil
         defer { graph = nil }
         guard episode.isReportingEligible else { return }
-        do {
-            guard let graph else { throw SentryAppHangFlameGraph.Failure.missingMainThread }
-            onFinished(episode, .success(try graph.encode()))
-        } catch let failure as SentryAppHangFlameGraph.Failure {
-            onFinished(episode, .failure(failure))
-        } catch {
-            onFinished(episode, .failure(.encodingFailed))
+        guard let payload = graph?.makePayload() else {
+            onFinished(episode, .failure(.missingMainThread))
+            return
         }
+        onFinished(episode, .success(payload))
     }
 }
