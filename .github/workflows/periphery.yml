@@ -1,8 +1,8 @@
 # Monthly Periphery scan for unused Swift code.
 #
-# Results are printed as JSON to the "Scan" step log, configured by `.periphery.yml`.
-# An automated cleanup job reads the latest run's log, checks each finding against
-# Objective-C usage, and opens a pull request with safe removals.
+# Uploads the JSON results, configured by `.periphery.yml`, as the `periphery-results`
+# artifact. An automated cleanup job reads the latest artifact, checks each finding
+# against Objective-C usage, and opens a pull request with safe removals.
 
 name: Periphery
 
@@ -11,15 +11,18 @@ on:
     # 03:00 UTC on the first day of every month
     - cron: "0 3 1 * *"
   workflow_dispatch:
+  # Validate changes to the scan setup itself
+  pull_request:
+    paths:
+      - ".github/workflows/periphery.yml"
+      - ".periphery.yml"
 
-# Permissions configuration:
-# - Workflow defaults are empty; the scan job grants only what the reusable workflow needs.
-# - 'id-token: write' lets the official Periphery workflow authenticate the free open-source scan.
-# - 'actions: read' and 'contents: read' are required by the reusable workflow's job.
-permissions: {}
+permissions:
+  contents: read
 
 # Concurrency configuration:
-# - Scheduled and manual runs on the same ref share a group and never cancel each other.
+# - Pull request runs cancel outdated runs on the same PR, since only the latest setup matters.
+# - Scheduled and manual runs never cancel each other, so each month keeps its results.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -27,10 +30,36 @@ concurrency:
 jobs:
   scan:
     name: Scan Unused Code
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-    uses: periphery-pro/actions/.github/workflows/scan.yml@d7fbfa249087cf79d2c6001be4317f41109ef97a # v1.4.0
-    with:
-      runner: macos-26
+    runs-on: macos-26
+    timeout-minutes: 120
+    env:
+      PERIPHERY_RESULTS: periphery-results.json
+    steps:
+      # === Checkout and toolchain preparation ===
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Git access
+        uses: ./.github/actions/setup-git-access
+        with:
+          ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
+          ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
+      - name: Setup Xcode
+        uses: ./.github/actions/setup-xcode
+        with:
+          version: "26"
+          resolve-simulators: "false"
+      - name: Install Periphery
+        run: brew install periphery
+
+      # === Scan ===
+      - name: Scan
+        run: periphery scan --write-results "$PERIPHERY_RESULTS"
+
+      # === Artifact collection ===
+      - name: Upload results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: periphery-results
+          path: ${{ env.PERIPHERY_RESULTS }}
+          if-no-files-found: error
