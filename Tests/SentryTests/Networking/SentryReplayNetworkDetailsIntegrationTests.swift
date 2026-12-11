@@ -53,7 +53,7 @@ class SentryReplayNetworkDetailsIntegrationTests: XCTestCase {
             "request": {
                 "size": 100,
                 "headers": {
-                    "Authorization": "\(SentryTestSetup.isV10 ? "[Filtered]" : "Bearer token")",
+                    "Authorization": "[Filtered]",
                     "Content-Type": "application/json"
                 },
                 "body": {
