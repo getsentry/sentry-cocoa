@@ -82645,10 +82645,18 @@
                 "usr": "s:Sb"
               },
               {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "User",
+                    "printedName": "Sentry.User",
+                    "usr": "c:@M@Sentry@objc(cs)SentryUser"
+                  }
+                ],
                 "kind": "TypeNominal",
-                "name": "User",
-                "printedName": "Sentry.User",
-                "usr": "c:@M@Sentry@objc(cs)SentryUser"
+                "name": "Optional",
+                "printedName": "Sentry.User?",
+                "usr": "s:Sq"
               }
             ],
             "declAttributes": [
@@ -82658,7 +82666,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry4UserC7isEqual2toSbAC_tF",
+            "mangledName": "$s6Sentry4UserC7isEqual2toSbACSg_tF",
             "moduleName": "Sentry",
             "name": "isEqual",
             "objc_name": "isEqualToUser:",

@@ -135,6 +135,17 @@ class SentryUserTests: XCTestCase {
         XCTAssertTrue(TestData.user.isEqual(to: TestData.user))
     }
     
+    func testIsEqualTo_whenUserIsNil_shouldReturnFalse() {
+        // -- Arrange --
+        let user = TestData.user
+
+        // -- Act --
+        let result = user.isEqual(to: nil)
+
+        // -- Assert --
+        XCTAssertFalse(result)
+    }
+
     func testIsNotEqualToOtherClass() {
         XCTAssertFalse(TestData.user.isEqual(1))
     }

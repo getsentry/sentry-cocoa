@@ -96,7 +96,9 @@ public class User: NSObject, NSCopying {
     /// Compares every user field, including dictionary-only fields.
     @discardableResult
     @objc(isEqualToUser:)
-    public func isEqual(to user: User) -> Bool {
+    public func isEqual(to user: User?) -> Bool {
+        // Objective-C callers can pass nil, which the previous implementation reported as unequal.
+        guard let user else { return false }
         if user === self {
             return true
         }
