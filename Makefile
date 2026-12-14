@@ -666,7 +666,7 @@ build-testapp-iOS-ObjectiveC-Static:
 	set -o pipefail && xcodebuild \
 		-project "TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.xcodeproj" \
 		-scheme iOS-ObjectiveC-Static \
-		-destination 'generic/platform=iOS Simulator' \
+		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
 ## Build the iOS15-SwiftUI test app
