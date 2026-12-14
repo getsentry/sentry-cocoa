@@ -39,7 +39,7 @@ mkdir -p "$consumer" "$package"
 cp -R "$repo/TestApps/$scheme/Package.swift" "$repo/TestApps/$scheme/Sources" "$consumer/"
 cp -R "$repo/distribution/apple-binaries/Package.swift" "$repo/distribution/apple-binaries/Sources" "$package/"
 cp "$ZIP" "$package/Sentry.xcframework.zip"
-"$SCRIPT_DIR/prepare-package.sh" --package-file "$package/Package.swift" --remove-duplicate true --change-path true
+"$SCRIPT_DIR/prepare-binary-package.sh" --package-file "$package/Package.swift" --remove-duplicate true --change-path true
 if ! swift package --package-path "$package" dump-package | jq -e 'any(.targets[]; .name == "Sentry-Static" and .type == "binary" and .path == "Sentry.xcframework.zip")' >/dev/null; then
     log_error 'Sentry-Static must resolve to the downloaded ZIP'
     exit 1

@@ -1,4 +1,3 @@
-#import "SentryBaggage.h"
 #import "SentryDefaultThreadInspector.h"
 #import "SentryDeprecated+Private.h"
 #import "SentryFrame.h"

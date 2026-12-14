@@ -23,8 +23,11 @@ let frameworkSwiftSettings: [SwiftSetting] = buildXCFramework ? [.define("SENTRY
 let frameworkCSettings: [CSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK", to: "1")] : []
 let frameworkCxxSettings: [CXXSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK", to: "1")] : []
 let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE")] + frameworkSwiftSettings
-// SwiftPM's defaults do not reach Swift's Clang importer.
-let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCSettings
+// SwiftPM's native build system doesn't pass these defaults to Swift's Clang importer.
+let cSettings: [CSetting] = [
+    .define("SWIFT_PACKAGE", to: "1"),
+    .define("DEBUG", to: "1", .when(configuration: .debug))
+] + frameworkCSettings
 let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCxxSettings
 
 let kscrashDependencies: [Target.Dependency] = [.product(name: "Recording", package: "KSCrash")]
@@ -67,7 +70,6 @@ let sentryObjCInternalExcludes = [
     "Sentry/SentryDummyPublicEmptyClass.m",
     "Sentry/SentryDummyPrivateEmptyClass.m",
     "Swift",
-    "Resources",
     "Configuration",
     "SentryDistribution",
     "SentryDistributionTests",
@@ -78,7 +80,13 @@ let sentryObjCInternalExcludes = [
     "SentryTestUtilsObjCpp",
     "SentryNativeUtils",
     "SentryProfiling"
-]
+] + (buildXCFramework ? ["Resources"] : [
+    "Resources/Info.plist",
+    "Resources/Sentry.modulemap",
+    "Resources/SentrySPM.modulemap",
+    "Resources/SentryWithoutUIKit.modulemap",
+    "Resources/ThreadSanitizer.sup"
+])
 
 let sentryObjCInternalCSettings: [CSetting] = [
     .headerSearchPath("Sentry"),
@@ -128,6 +136,8 @@ targets += [
         dependencies: sentryObjCInternalDependencies,
         path: "Sources",
         exclude: sentryObjCInternalExcludes,
+        // XCFramework assembly embeds the manifest separately.
+        resources: buildXCFramework ? [] : [.process("Resources/PrivacyInfo.xcprivacy")],
         cSettings: sentryObjCInternalCSettings)
 ]
 
@@ -327,7 +337,7 @@ let packageDependencies: [Package.Dependency] = [
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     ),
     .package(
-        url: "https://github.com/getsentry/KSCrash.git", revision: "f99a59b1c6425ae2efddf52ff42ad28ddccc3113",
+        url: "https://github.com/getsentry/KSCrash.git", revision: "054badc5466f3a02b5076ef6234989990de2392e",
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     )
 ]

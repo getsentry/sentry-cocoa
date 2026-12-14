@@ -112,8 +112,12 @@ open class Scope: NSObject {
         synchronized(attributesDictionary) { anyDictionary(attributesDictionary) }
     }
 
-    /// Propagation context for events captured without a span.
-    @_spi(Private) @objc public var propagationContext: SentryPropagationContext {
+    /// The trace the SDK continues when no span is bound to the scope.
+    ///
+    /// Use it to attach the current trace id to data you send to other systems. When a span is
+    /// bound to the scope, the SDK uses the trace of that span instead, so prefer ``span`` when
+    /// it is set.
+    @objc public internal(set) var propagationContext: SentryPropagationContext {
         get { synchronized(propagationContextLock) { propagationContextStorage } }
         set { replacePropagationContext(newValue) }
     }

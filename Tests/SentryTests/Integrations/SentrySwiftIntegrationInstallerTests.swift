@@ -42,7 +42,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         options.enableSwizzling = false
         options.enableCrashHandler = false
         #if canImport(MetricKit) && !os(tvOS)
-        options.experimental.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledDiagnosticReports = []
         #endif
 
         let testHub = TestHub(client: nil, andScope: nil)
@@ -78,7 +78,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         options.enableSwizzling = false
         options.enableCrashHandler = false
         #if canImport(MetricKit) && !os(tvOS)
-        options.experimental.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledDiagnosticReports = []
         #endif
 
         let testHub = TestHub(client: nil, andScope: nil)
@@ -147,7 +147,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
     func testInstall_whenMetricKitReportsRunEnds_shouldHoldWatchdogTerminations() throws {
         // -- Arrange --
         let options = givenOptionsWithoutFatalSources()
-        options.experimental.metrickit.enabledDiagnosticReports = [.crash]
+        options.metrickit.enabledDiagnosticReports = [.crash]
         let heldReportStore = try givenHeldReportStore(options: options)
         let client = try XCTUnwrap(TestClient(options: options))
         SentrySDKInternal.setCurrentHub(TestHub(client: client, andScope: nil))
@@ -194,7 +194,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
     func testInstall_shouldStartTheOrchestratorBeforeTheFirstIntegrationIsCreated() throws {
         // -- Arrange --
         let options = givenOptionsWithoutFatalSources()
-        options.experimental.metrickit.enabledDiagnosticReports = [.crash]
+        options.metrickit.enabledDiagnosticReports = [.crash]
         SentrySDKInternal.setCurrentHub(TestHub(client: nil, andScope: nil))
         OrchestratorProbeIntegration.heldSourcesWhenCreated = nil
 
@@ -224,7 +224,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         options.enableSwizzling = false
         options.enableCrashHandler = false
         #if canImport(MetricKit) && !os(tvOS)
-        options.experimental.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledDiagnosticReports = []
         #endif
         return options
     }

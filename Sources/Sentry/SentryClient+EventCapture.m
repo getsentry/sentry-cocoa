@@ -1,6 +1,5 @@
 #import "SentryClient+ErrorEvents.h"
 #import "SentryClient+EventCapture.h"
-#import "SentryMessage.h"
 #import "SentrySwift.h"
 
 NS_ASSUME_NONNULL_BEGIN

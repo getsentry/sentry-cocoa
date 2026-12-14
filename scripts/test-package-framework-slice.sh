@@ -156,13 +156,15 @@ xcrun --sdk macosx clang -arch "$arch" -mmacosx-version-min=12.0 -c "$work/categ
 xcrun lipo "$work/fixture.o" -thin "$arch" -output "$work/native.o"
 xcrun libtool -static -o "$work/libFixture.a" "$work/native.o" "$work/category.o"
 fixture_version=1.2.3+abc123
-build_fixture --archs "$arch" --product-type static
-for key in CFBundleVersion CFBundleShortVersionString; do
-    actual="$(plutil -extract "$key" raw "$framework/Resources/Info.plist")"
-    if [[ "$actual" != "$fixture_version" ]]; then
-        log_error "$key is '$actual', expected '$fixture_version'"
-        exit 1
-    fi
+for linkage in dynamic static; do
+    build_fixture --archs "$arch" --product-type "$linkage" --preserve-version
+    for key in CFBundleVersion CFBundleShortVersionString; do
+        actual="$(plutil -extract "$key" raw "$framework/Resources/Info.plist")"
+        if [[ "$actual" != "$fixture_version" ]]; then
+            log_error "$linkage: $key is '$actual', expected '$fixture_version'"
+            exit 1
+        fi
+    done
 done
 cat > "$work/consumer.m" <<'EOF'
 #import <Foundation/Foundation.h>
@@ -187,7 +189,16 @@ if "$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected
     exit 1
 fi
 
-# Static Swift consumers need a documentation sidecar for each public interface, not for SPI.
+# A header with extended attributes must not acquire a second ._*.h in the module.
+xattr -w com.example.fixture value "$xcframework/macos-$arch/Fixture.framework/Headers/Fixture.h"
+"$SCRIPT_DIR/compress-xcframework.sh" --xcframework "$xcframework"
+entries="$(unzip -Z1 "$xcframework.zip")"
+if grep -Eq '^Fixture\.xcframework/.*/Headers/\._' <<< "$entries"; then
+    log_error 'Static ZIP exposes AppleDouble metadata as public headers'
+    exit 1
+fi
+
+# Swift consumers need a documentation sidecar for each public interface, not for SPI.
 archive="$work/Sentry.xcarchive"
 module="$archive/Products/Swift/Sentry.swiftmodule"
 mkdir -p "$module"
@@ -201,17 +212,16 @@ prepare_sentry() {
     "$SCRIPT_DIR/prepare-sentry-framework-inputs.sh" --product-type "$1" \
         --swift-archive "$archive" --output-dir "$work/prepared-$1"
 }
-prepare_sentry static
-for doc in "$module"/*.swiftdoc; do
-    cmp "$doc" "$work/prepared-static/Modules/Sentry.swiftmodule/${doc##*/}"
+for linkage in static dynamic; do
+    prepare_sentry "$linkage"
+    for doc in "$module"/*.swiftdoc; do
+        cmp "$doc" "$work/prepared-$linkage/Modules/Sentry.swiftmodule/${doc##*/}"
+    done
 done
 rm "$module/arm64-apple-macos.swiftdoc"
-if prepare_sentry static; then
-    log_error 'Static preparation accepted a public interface without its documentation'
-    exit 1
-fi
-prepare_sentry dynamic
-if [[ -e "$work/prepared-dynamic/Modules/Sentry.swiftmodule/x86_64-apple-macos.swiftdoc" ]]; then
-    log_error 'Static documentation packaging changed the dynamic framework'
-    exit 1
-fi
+for linkage in static dynamic; do
+    if prepare_sentry "$linkage"; then
+        log_error "$linkage preparation accepted a public interface without its documentation"
+        exit 1
+    fi
+done

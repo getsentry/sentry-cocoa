@@ -58,7 +58,7 @@ extension SentryEventDecodable {
     private func writePropertiesFrom(container: KeyedDecodingContainer<CodingKeys>) throws {
         let eventIdAsString = try container.decode(String.self, forKey: .eventId)
         self.eventId = SentryId(uuidString: eventIdAsString)
-        self.message = try container.decodeIfPresent(SentryMessageDecodable.self, forKey: .message)
+        self.message = try container.decodeIfPresent(SentryMessage.self, forKey: .message)
         self.timestamp = try container.decode(Date.self, forKey: .timestamp)
         self.startTimestamp = try container.decodeIfPresent(Date.self, forKey: .startTimestamp)
 
