@@ -44,6 +44,10 @@ public final class SentryFeatureFlagBufferWrapper: NSObject {
         buffer.withContextNotification(in: context, notify: notify)
     }
 
+    func withContextCacheInvalidated(_ clearObservers: () -> Void) {
+        buffer.withContextCacheInvalidated(clearObservers)
+    }
+
     @objc
     public func add(name: String, result: Bool) {
         buffer.add(name: name, value: result)

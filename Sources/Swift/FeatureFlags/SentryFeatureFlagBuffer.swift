@@ -19,6 +19,7 @@ final class SentryFeatureFlagBuffer {
         }
         var indexesByFlag: [String: Int]
         var cachedContext: CachedContext?
+        var notificationsInFlight = 0
     }
 
     private let maxSize: Int
@@ -128,13 +129,35 @@ final class SentryFeatureFlagBuffer {
         state.withLock { $0.cachedContext = nil }
     }
 
-    /// A generic write or a reentrant callback can leave observers with different flags.
-    /// Run callbacks without the buffer lock and check the cache only after delivery.
+    /// A generic context write may have replaced the flags before observers are notified.
     func withContextNotification(in context: NSMutableDictionary, notify: () -> Void) {
         let sent = context["flags"] as AnyObject?
-        notify()
         state.withLock { state in
+            state.notificationsInFlight += 1
             if state.cachedContext?.flags !== sent {
+                state.cachedContext = nil
+            }
+        }
+        defer { finishContextNotification() }
+        notify()
+    }
+
+    /// Invalidate both the existing cache and any updates published while observers clear.
+    func withContextCacheInvalidated(_ clearObservers: () -> Void) {
+        state.withLock { state in
+            state.notificationsInFlight += 1
+            state.cachedContext = nil
+        }
+        defer { finishContextNotification() }
+        clearObservers()
+    }
+
+    private func finishContextNotification() {
+        // An older notification can still overwrite this one. Invalidate before it
+        // resumes, but allow a callback to repeat its own value without recursing.
+        state.withLock { state in
+            state.notificationsInFlight -= 1
+            if state.notificationsInFlight > 0 {
                 state.cachedContext = nil
             }
         }

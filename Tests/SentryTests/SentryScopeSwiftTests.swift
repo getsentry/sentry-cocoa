@@ -99,6 +99,13 @@ class SentryScopeSwiftTests: XCTestCase {
         return try XCTUnwrap(featureFlags["values"] as? [[String: Any]])
     }
 
+    private func crashFeatureFlagValues() throws -> [[String: Any]] {
+        let json = try XCTUnwrap(sentrycrash_scopesync_getScope().pointee.context)
+        let data = Data(String(cString: json).utf8)
+        let context = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: [String: Any]])
+        return try XCTUnwrap(context["flags"]?["values"] as? [[String: Any]])
+    }
+
     private func featureFlagValues(from event: Event) throws -> [[String: Any]] {
         let flags = try XCTUnwrap(contextEntry(event.context?["flags"]))
         return try XCTUnwrap(flags["values"] as? [[String: Any]])
@@ -1446,13 +1453,35 @@ class SentryScopeSwiftTests: XCTestCase {
         sut.addFeatureFlag(name: "first", result: false)
 
         // -- Assert --
-        let json = try XCTUnwrap(sentrycrash_scopesync_getScope().pointee.context)
-        let data = Data(String(cString: json).utf8)
-        let context = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: [String: Any]])
-        let values = try XCTUnwrap(context["flags"]?["values"] as? [[String: Any]])
+        let values = try crashFeatureFlagValues()
         XCTAssertEqual(values.compactMap { $0["flag"] as? String }, ["second", "first"])
         XCTAssertEqual(values.last?["result"] as? Bool, false)
         XCTAssertEqual(observer.setContextInvocations, 5)
+    }
+
+    func testAddFeatureFlag_whenReevaluatedDuringOuterNotification_shouldRestoreCrashContext() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let first = fixture.observer
+        let last = fixture.observer
+        sut.add(first)
+        sut.add(SentryKSCrash.Scope.Observer(maxBreadcrumbs: 5))
+        defer { sentrycrash_scopesync_reset() }
+        sut.add(last)
+        first.onNextContext = { [weak sut, weak last] in
+            sut?.addFeatureFlag(name: "checkout", result: false)
+            // The outer notification will overwrite the crash snapshot before reaching last.
+            last?.onNextContext = { [weak sut] in
+                sut?.addFeatureFlag(name: "checkout", result: false)
+            }
+        }
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(try serializeFeatureFlagValues(from: sut).first?["result"] as? Bool, false)
+        XCTAssertEqual(try crashFeatureFlagValues().first?["result"] as? Bool, false)
     }
 
     func testAddFeatureFlag_whenBufferWasUpdatedDirectly_shouldPublishLatestFlags() throws {
@@ -1547,6 +1576,57 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(observer.clearInvocations, 1)
         XCTAssertNil(observer.context?["flags"])
         XCTAssertNil(sut.context()["flags"])
+    }
+
+    func testClear_whenFlagIsReevaluatedBetweenObservers_shouldRestoreCrashContext() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let first = fixture.observer
+        let last = fixture.observer
+        sut.add(first)
+        sut.add(SentryKSCrash.Scope.Observer(maxBreadcrumbs: 5))
+        defer { sentrycrash_scopesync_reset() }
+        sut.add(last)
+        first.beforeClear = { [weak sut] in
+            sut?.addFeatureFlag(name: "checkout", result: true)
+        }
+        last.beforeClear = { [weak sut] in
+            sut?.addFeatureFlag(name: "checkout", result: true)
+        }
+
+        // -- Act --
+        sut.clear()
+
+        // -- Assert --
+        XCTAssertEqual(try serializeFeatureFlagValues(from: sut).first?["result"] as? Bool, true)
+        XCTAssertEqual(try crashFeatureFlagValues().first?["result"] as? Bool, true)
+    }
+
+    func testClear_whenResetsOverlap_shouldRestoreCrashContext() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let first = fixture.observer
+        let last = fixture.observer
+        sut.add(first)
+        sut.add(SentryKSCrash.Scope.Observer(maxBreadcrumbs: 5))
+        defer { sentrycrash_scopesync_reset() }
+        sut.add(last)
+        first.beforeClear = { [weak sut, weak first, weak last] in
+            first?.beforeClear = nil
+            sut?.clear()
+            // The inner reset has finished, but the outer one still has observers to clear.
+            sut?.addFeatureFlag(name: "checkout", result: true)
+            last?.beforeClear = { [weak sut] in
+                sut?.addFeatureFlag(name: "checkout", result: true)
+            }
+        }
+
+        // -- Act --
+        sut.clear()
+
+        // -- Assert --
+        XCTAssertEqual(try serializeFeatureFlagValues(from: sut).first?["result"] as? Bool, true)
+        XCTAssertEqual(try crashFeatureFlagValues().first?["result"] as? Bool, true)
     }
 
     func testAddFeatureFlag_whenObserverClearOvertakesPublication_shouldRestoreUnchangedFlag() {
