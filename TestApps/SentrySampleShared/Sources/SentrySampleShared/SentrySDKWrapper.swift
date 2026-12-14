@@ -229,7 +229,6 @@ public struct SentrySDKWrapper {
             options.metrickit.enabledDiagnosticReports = []
         }
         options.metrickit.enabledMetricReports = enableMetricKit ? .all : []
-        options.metrickit.hangReportingMode = .flamegraphAttachment
         options.enableMetricKitRawPayload =
             enableMetricKit && !SentrySDKOverrides.MetricKit.disableRawPayloads.boolValue
 #endif // !os(tvOS) && !os(watchOS)

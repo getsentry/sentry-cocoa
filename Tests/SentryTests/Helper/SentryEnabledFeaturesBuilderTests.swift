@@ -18,6 +18,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     #endif
     #if os(iOS) || os(macOS) || os(visionOS)
         expected.append("metricKitDiagnosticReports")
+        expected.append("metricKitHangFlamegraphAttachment")
     #endif
         XCTAssertEqual(features, expected)
     }
@@ -385,23 +386,10 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains("metricKitMetricReports"))
     }
 
-    func testMetricKitHangReportingMode_whenFlamegraphAttachment_shouldAddFeature() {
+    func testMetricKitHangFlamegraphAttachment_whenHangReportsDisabled_shouldNotAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.metrickit.hangReportingMode = .flamegraphAttachment
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertTrue(features.contains("metricKitHangFlamegraphAttachment"))
-    }
-
-    func testMetricKitHangReportingMode_whenFlamegraphAttachmentAndHangReportsDisabled_shouldNotAddFeature() {
-        // -- Arrange --
-        let options = Options()
-        options.metrickit.enabledDiagnosticReports = [.cpuException]
-        options.metrickit.hangReportingMode = .flamegraphAttachment
+        options.metrickit.enabledDiagnosticReports = [.crash]
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -413,7 +401,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitFeatures_whenMetricKitIntegrationUnavailable_shouldNotAddFeatures() {
         // -- Arrange --
         let options = Options()
-        options.metrickit.hangReportingMode = .flamegraphAttachment
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -422,18 +409,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains { $0.hasPrefix("metricKit") })
     }
     #endif // os(iOS) || os(macOS) || os(visionOS)
-
-    func testMetricKitHangReportingMode_whenLegacy_shouldNotAddFeature() {
-        // -- Arrange --
-        let options = Options()
-        options.metrickit.hangReportingMode = .legacy
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertFalse(features.contains("metricKitHangFlamegraphAttachment"))
-    }
 
     func testEnableGraphQLOperationTracking_whenEnabled_shouldAddFeature() {
         // -- Arrange --

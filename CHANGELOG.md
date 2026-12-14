@@ -84,6 +84,7 @@
 - Add the `Hint` parameter to `beforeSend` and `beforeBreadcrumb`, and remove the transitional `beforeSendWithHint` and `beforeBreadcrumbWithHint` options. Add a second closure parameter to existing callbacks, for example `options.beforeSend = { event, _ in event }`. `SentryObjC` changes the same way with `SentryObjCHint` (#10061)
 - Remove the `SentryLog.Attribute` typealias and the Objective-C `SentryLogAttribute` compatibility alias. Use `SentryAttribute` instead (#10065)
 - Move MetricKit configuration from `options.experimental.metrickit` to `options.metrickit` in Swift and `SentryObjC`. Hybrid SDKs using the options dictionary keep the top-level `metrickit` key (#10083)
+- Always report MetricKit hangs as flame graph attachments and remove the legacy hang reporting, which sent every frame of the call stack tree. Remove `SentryMetricKitOptions.hangReportingMode`, `SentryObjCMetricKitOptions.hangReportingMode`, the `metricKitHangReportingMode` options dictionary key, and the `parentIndex` and `sampleCount` frame properties it used. A hang whose flame graph can't be created is reported with its most sampled stack (#10084)
 
 ### Improvements
 
