@@ -3,7 +3,7 @@ on:
   push:
     branches:
       - main
-      - v8.x
+      - v9.x
       - release/**
 
   pull_request:
@@ -319,7 +319,11 @@ jobs:
       name: ${{matrix.name}}
       runs-on: ${{ matrix.runs-on }}
       timeout: ${{matrix.timeout || 20}}
-      should_skip: ${{ github.event_name == 'pull_request' && needs.files-changed.outputs.run_unit_tests_for_prs != 'true' }}
+      should_skip: >-
+        ${{ github.event_name == 'pull_request' && (
+          needs.files-changed.outputs.run_unit_tests_for_prs != 'true' ||
+          (matrix.pr-label && !startsWith(github.head_ref, 'release/') && !contains(github.event.pull_request.labels.*.name, matrix.pr-label))
+        ) }}
       xcode: ${{matrix.xcode}}
       platform: ${{matrix.platform}}
       device: ${{matrix.device || ''}}
@@ -422,11 +426,13 @@ jobs:
           # simulators. Unanswered, it makes the simulator's backboardd crash-loop and the tests
           # take 10 to 60 minutes instead of 4.
           # See https://github.com/getsentry/sentry-cocoa/pull/9644 for the investigation.
+          # tahoe-xl runners are scarce, so PRs run this only with the `run-visionos-tests` label.
           - name: visionOS 27 Sentry
             runs-on: tahoe-xl
             xcode: "27"
             platform: "visionOS"
             timeout: 30
+            pr-label: run-visionos-tests
 
   thread-inspection-harness:
     name: Test Thread Inspection

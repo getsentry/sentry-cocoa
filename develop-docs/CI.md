@@ -8,6 +8,7 @@ PR-triggered workflows use a shared gate to conserve runner capacity:
 - Ready-for-review PRs run CI unless labeled `run-no-ci`.
 - If both labels are present, draft PRs run CI and ready-for-review PRs skip it.
 - Non-PR events proceed with their existing conditions.
+- The visionOS 27 unit tests run on PRs only when labeled `run-visionos-tests` or opened from a `release/**` branch, because their `tahoe-xl` runners are scarce. Pushes to `main`, `v9.x`, and `release/**` always run them.
 
 The gate reads current PR state for pull request, pull request target, and PR review events. Skipping CI succeeds, and existing changed-file filters still apply when CI is enabled. The Label PR workflow also runs on draft conversion to remove stale review-status labels.
 
