@@ -264,7 +264,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/ci-arrange-xcframework-slices.sh"
   - "scripts/generate_release_matrix.sh"
   - "scripts/xcframework-generated-run.sh"
-  - "scripts/prepare-package.sh"
+  - "scripts/prepare-binary-package.sh"
   - "scripts/remove-architectures.sh"
   - "scripts/resolve-sentryobjc-v10-headers.sh"
 
