@@ -2,7 +2,6 @@
 
 high_risk_code: &high_risk_code
   - ".github/workflows/run-full-ci-workflow.yml"
-  - "Sources/Sentry/SentryNSURLSessionTaskSearch.m"
   - "Sources/Sentry/SentryUIViewControllerSwizzling.m"
   - "Sources/Sentry/SentryNSDataSwizzling.m"
   - "Sources/Sentry/SentryNSFileManagerSwizzling.m"
