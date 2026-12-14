@@ -11,19 +11,6 @@ on:
         default: '["iphoneos", "iphonesimulator", "macosx", "maccatalyst", "appletvos", "appletvsimulator", "watchos", "watchsimulator", "xros", "xrsimulator"]'
         type: string
 
-      name:
-        description: |-
-          Legacy scheme name, accepted for compatibility. All slices build Sentry.
-        required: false
-        type: string
-
-      sdk-v10:
-        description: |-
-          Retained for compatibility. All slices are built from the V10 SDK.
-        required: false
-        type: boolean
-        default: false
-
       suffix:
         description: |-
           The suffix to add to the build product name.
