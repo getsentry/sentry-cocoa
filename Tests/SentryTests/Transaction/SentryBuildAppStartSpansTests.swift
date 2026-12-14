@@ -101,7 +101,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Cold Start",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_000),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_935),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[1],
@@ -111,7 +111,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Pre Runtime Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_000),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_300),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[2],
@@ -121,7 +121,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Runtime Init to Pre Main Initializers",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_300),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_400),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[3],
@@ -131,7 +131,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "UIKit Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_400),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_500),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[4],
@@ -141,7 +141,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Application Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_500),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_600),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[5],
@@ -151,7 +151,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Initial Frame Render",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_600),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_935),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         for span in result {
             XCTAssertNil(span.data["app.vitals.start.type"])
@@ -188,7 +188,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Warm Start",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_000),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_935),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[1],
@@ -198,7 +198,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Pre Runtime Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_000),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_300),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[2],
@@ -208,7 +208,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Runtime Init to Pre Main Initializers",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_300),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_400),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[3],
@@ -218,7 +218,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "UIKit Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_400),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_500),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[4],
@@ -228,7 +228,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Application Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_500),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_600),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[5],
@@ -238,7 +238,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Initial Frame Render",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_600),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_935),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
     }
 
@@ -272,7 +272,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Pre Runtime Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_000),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_300),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[1],
@@ -282,7 +282,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Runtime Init to Pre Main Initializers",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_300),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_400),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[2],
@@ -292,7 +292,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "UIKit Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_400),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_500),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[3],
@@ -302,7 +302,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Application Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_500),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_600),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         for span in result {
             XCTAssertEqual("cold", span.data["app.vitals.start.type"] as? String)
@@ -340,7 +340,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "UIKit Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_400),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_500),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         XCTAssertEqual("warm", result[0].data["app.vitals.start.type"] as? String)
         assertSpan(
@@ -351,7 +351,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Application Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_500),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_600),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         XCTAssertEqual("warm", result[1].data["app.vitals.start.type"] as? String)
     }
@@ -385,7 +385,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Warm Start",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_000),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_935),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[1],
@@ -395,7 +395,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "UIKit Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_400),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_500),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[2],
@@ -405,7 +405,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Application Init",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_500),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_600),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
         assertSpan(
             span: result[3],
@@ -415,7 +415,7 @@ class SentryBuildAppStartSpansTests: XCTestCase {
             expectedDescription: "Initial Frame Render",
             expectedStartTimestamp: Date(timeIntervalSince1970: 1_600),
             expectedEndTimestamp: Date(timeIntervalSince1970: 1_935),
-            expectedSampled: tracer.sampled
+            expectedSampled: tracer.sampleDecision
         )
     }
 

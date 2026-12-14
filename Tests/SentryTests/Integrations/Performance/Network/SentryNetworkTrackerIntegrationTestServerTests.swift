@@ -220,7 +220,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         startSDK {
             $0.enableSwizzling = true
             $0.enableNetworkBreadcrumbs = true
-            $0.beforeBreadcrumb = { breadcrumb in
+            $0.beforeBreadcrumb = { breadcrumb, _ in
                 guard breadcrumb.category == "http",
                       (breadcrumb.data?["url"] as? String) == url.absoluteString else {
                     return breadcrumb
@@ -401,7 +401,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         startSDK {
             $0.enableCaptureFailedRequests = true
             $0.failedRequestStatusCodes = [ HttpStatusCodeRange(statusCode: 400) ]
-            $0.beforeSend = { event in
+            $0.beforeSend = { event, _ in
                 sentryEvent = event
                 expect.fulfill()
                 return event
@@ -552,7 +552,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         let headers = try XCTUnwrap(response["headers"] as? [String: String], file: file, line: line)
         XCTAssertEqual(headers["Content-Type"], "text/plain; charset=utf-8", file: file, line: line)
         let body = try XCTUnwrap(response["body"] as? [String: Any], file: file, line: line)
-        XCTAssertEqual(body["body"] as? String, SentryTestSetup.isV10 ? "[Filtered]" : "(NO-HEADER)", file: file, line: line)
+        XCTAssertEqual(body["body"] as? String, "[Filtered]", file: file, line: line)
     }
 #endif
 

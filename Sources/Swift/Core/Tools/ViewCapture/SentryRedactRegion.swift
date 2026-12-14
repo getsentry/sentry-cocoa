@@ -9,6 +9,8 @@ struct SentryRedactRegion: Equatable {
     let transform: CGAffineTransform
     let type: SentryRedactRegionType
     let color: UIColor?
+    /// Label for debugging only. Use the class name, not `description` or `debugDescription`:
+    /// regions are built on the main thread for every frame, and custom overrides can be expensive.
     let name: String
 
     init(size: CGSize, transform: CGAffineTransform, type: SentryRedactRegionType, color: UIColor? = nil, name: String) {

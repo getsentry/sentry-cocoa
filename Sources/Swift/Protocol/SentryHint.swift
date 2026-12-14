@@ -2,10 +2,10 @@ internal import _SentryPrivate
 
 /// Provides metadata about the origin of an event or breadcrumb.
 ///
-/// A hint flows alongside the event through the capture pipeline, giving ``Options/beforeSendWithHint``
-/// and ``Options/beforeBreadcrumbWithHint`` callbacks access to the raw source material that produced
+/// A hint flows alongside the event through the capture pipeline, giving ``Options/beforeSend``
+/// and ``Options/beforeBreadcrumb`` callbacks access to the raw source material that produced
 /// the event — such as the original `NSError` or `NSException` — and the list of attachments that will
-/// be sent with it. In the next major version, `beforeSendTransaction` receives the hint as well.
+/// be sent with it. ``Options/beforeSendTransaction`` receives the hint as well.
 ///
 /// ## Thread Safety
 /// All property access is guarded by a mutex. It is safe to read and write from any queue.
@@ -50,7 +50,7 @@ public final class Hint: NSObject {
     /// copies it, which races with threads that write protocol properties into it and can crash
     /// when the copy is released (#9307). Assigning `wrapper.request` to ``urlRequest`` would make
     /// that copy on CFNetwork's queue for every network event. Storing the wrapper defers it to
-    /// the getter, which only runs when a `beforeSendWithHint` or `beforeBreadcrumbWithHint`
+    /// the getter, which only runs when a `beforeSend` or `beforeBreadcrumb`
     /// callback reads ``urlRequest``.
     func setURLRequest(_ request: SentryURLRequestWrapper) {
         state.withLock { $0.urlRequest = request }
@@ -64,7 +64,7 @@ public final class Hint: NSObject {
 
     /// The attachments that will be sent alongside the event.
     ///
-    /// Before ``Options/beforeSendWithHint`` is invoked, the SDK pre-populates this list with the
+    /// Before ``Options/beforeSend`` is invoked, the SDK pre-populates this list with the
     /// attachments that will be sent with the event, such as the scope's attachments. The list left
     /// in the hint when the callback returns is what the SDK sends, so attachments can be both
     /// added and removed in the callback.
