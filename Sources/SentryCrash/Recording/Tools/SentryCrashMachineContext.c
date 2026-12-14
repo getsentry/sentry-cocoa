@@ -65,6 +65,15 @@ isReservedThread(thread_t thread)
 }
 #endif
 
+static inline void
+releaseThreadList(task_t task, thread_act_array_t threads, mach_msg_type_number_t count)
+{
+    for (mach_msg_type_number_t i = 0; i < count; i++) {
+        mach_port_deallocate(task, threads[i]);
+    }
+    vm_deallocate(task, (vm_address_t)threads, sizeof(thread_t) * count);
+}
+
 static inline bool
 getThreadList(SentryCrashMachineContext *context)
 {
@@ -103,11 +112,7 @@ getThreadList(SentryCrashMachineContext *context)
     }
     context->threadCount = threadCount;
 
-    // Deallocate ALL mach ports and memory
-    for (mach_msg_type_number_t i = 0; i < actualThreadCount; i++) {
-        mach_port_deallocate(thisTask, threads[i]);
-    }
-    vm_deallocate(thisTask, (vm_address_t)threads, sizeof(thread_t) * actualThreadCount);
+    releaseThreadList(thisTask, threads, actualThreadCount);
 
     return true;
 }
@@ -186,6 +191,8 @@ sentrycrashmc_suspendEnvironment_upToMaxSupportedThreads(thread_act_array_t *sus
     }
 
     if (*numSuspendedThreads > maxSupportedThreads) {
+        releaseThreadList(thisTask, *suspendedThreads, *numSuspendedThreads);
+        *suspendedThreads = NULL;
         *numSuspendedThreads = 0;
         SENTRY_ASYNC_SAFE_LOG_DEBUG("Too many threads to suspend. Aborting operation.");
         return;
@@ -232,10 +239,7 @@ sentrycrashmc_resumeEnvironment(
         }
     }
 
-    for (mach_msg_type_number_t i = 0; i < numThreads; i++) {
-        mach_port_deallocate(thisTask, threads[i]);
-    }
-    vm_deallocate(thisTask, (vm_address_t)threads, sizeof(thread_t) * numThreads);
+    releaseThreadList(thisTask, threads, numThreads);
 
     SENTRY_ASYNC_SAFE_LOG_DEBUG("Resume complete.");
 #endif
