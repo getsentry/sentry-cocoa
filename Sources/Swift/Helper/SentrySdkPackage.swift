@@ -8,7 +8,8 @@ private enum SentryPackageManagerOption: UInt {
     case unknown = 1
 }
 
-#if SWIFT_PACKAGE
+// SwiftPM builds our XCFrameworks, but the resulting binary cannot identify its installer.
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
 private var SENTRY_PACKAGE_INFO: SentryPackageManagerOption = .swiftPackageManager
 #else
 private var SENTRY_PACKAGE_INFO: SentryPackageManagerOption = .unknown

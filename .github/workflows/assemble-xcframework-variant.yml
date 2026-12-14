@@ -5,7 +5,7 @@ on:
     inputs:
       scheme:
         description: |-
-          The Sentry project target to build an XCFramework slice for.
+          The base name of the framework in each slice.
           Possible values: Sentry, SentryObjC.
         required: true
         type: string
@@ -13,21 +13,14 @@ on:
       suffix:
         description: |-
           The suffix to add to the build product name.
-          E.g. "-Dynamic" or "-WithoutUIKitOrAppKit".
-        required: false
-        type: string
-
-      configuration-suffix:
-        description: |-
-          The suffix to add to the build product name to build an alternate configuration of the target.
-          E.g. "WithoutUIKit".
+          E.g. "-Dynamic".
         required: false
         type: string
 
       variant-id:
         description: |-
           The ID of the variant to build an XCFramework slice for. Used to collect appropriate slices for final deliverable assembly.
-          E.g. "sentry-static", "sentry-dynamic" or "sentry-withoutuikit-dynamic"
+          E.g. "sentry-static" or "sentry-dynamic".
         required: true
         type: string
 
@@ -78,6 +71,7 @@ jobs:
 
     runs-on: macos-26
     steps:
+      # === Checkout and independent preparation ===
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Download ${{inputs.variant-id}} Slices
         id: download-slices
@@ -86,6 +80,11 @@ jobs:
         with:
           pattern: xcframework-${{inputs.variant-id}}-slice-*
           path: xcframework-slices
+
+      - uses: ./.github/actions/setup-xcode
+        with:
+          version: "26"
+          resolve-simulators: "false"
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
@@ -127,28 +126,41 @@ jobs:
             echo "XCFRAMEWORK_NAME=$SCHEME$SUFFIX" >> "$GITHUB_ENV"
           fi
 
+      # === Assemble, validate and sign ===
       - name: Wait for framework slices
         wait: download-slices
 
       - name: Unzip slice artifact ZIP archives
+        env:
+          SDKS: ${{ inputs.sdks }}
+          VARIANT_ID: ${{ inputs.variant-id }}
         run: |
-          find xcframework-slices -type f -print0 | xargs -t0I @ unzip @ -d xcframework-slices
+          IFS=',' read -r -a sdks <<< "$SDKS"
+          for sdk in "${sdks[@]}"; do
+            ditto -x -k "xcframework-slices/xcframework-$VARIANT_ID-slice-$sdk/slice.zip" xcframework-slices
+          done
         shell: bash
 
       - name: Remove excluded archs
         if: ${{ inputs.excluded-archs != '' }}
         env:
           EXCLUDED_ARCHS: ${{ inputs.excluded-archs }}
-        run: ./scripts/remove-architectures.sh --xcarchive xcframework-slices/ --excluded-arch "$EXCLUDED_ARCHS"
+        run: |
+          read -r -a archs <<< "$EXCLUDED_ARCHS"
+          for arch in "${archs[@]}"; do
+            ./scripts/remove-architectures.sh --slices xcframework-slices --excluded-arch "$arch"
+          done
         shell: bash
 
       - name: Assemble XCFramework
         env:
           SCHEME: ${{ inputs.scheme }}
           SUFFIX: ${{ inputs.suffix }}
-          CONFIGURATION_SUFFIX: ${{ inputs.configuration-suffix }}
           SDKS: ${{ inputs.sdks }}
-        run: ./scripts/assemble-xcframework.sh --scheme "$SCHEME" --suffix "$SUFFIX" --configuration-suffix "$CONFIGURATION_SUFFIX" --sdks "$SDKS" --archive-template "/Users/runner/work/sentry-cocoa/sentry-cocoa/xcframework-slices/SDK_NAME.xcarchive"
+        run: |
+          args=(--sdks "$SDKS" --framework-template "$PWD/xcframework-slices/SDK_NAME/$SCHEME.framework")
+          if [[ "$SUFFIX" == -Dynamic* ]]; then args+=(--require-debug-symbols); fi
+          ./scripts/assemble-xcframework.sh --scheme "$SCHEME" --suffix "$SUFFIX" "${args[@]}"
         shell: bash
 
       - name: Rename XCFramework
@@ -159,19 +171,14 @@ jobs:
           SUFFIX: ${{ inputs.suffix }}
         if: ${{ inputs.override-name != '' }}
         run: |
-          mv "${{env.SCHEME}}${{env.SUFFIX}}.xcframework" "${{env.OVERRIDE_NAME}}.xcframework"
+          mv "$SCHEME$SUFFIX.xcframework" "$OVERRIDE_NAME.xcframework"
         shell: bash
 
       - name: Validate XCFramework structure
-        run: |
-          ./scripts/validate-xcframework.sh --xcframework "$XCFRAMEWORK_NAME.xcframework" --expected-version "$VERSION"
-          if [[ "$CONFIGURATION_SUFFIX" == "WithoutUIKit" ]]; then
-            ./scripts/validate-xcframework-no-ui-linkage.sh --xcframework "${{env.XCFRAMEWORK_NAME}}.xcframework"
-          fi
+        run: ./scripts/validate-xcframework.sh --xcframework "$XCFRAMEWORK_NAME.xcframework" --expected-version "$VERSION"
         shell: bash
         env:
           XCFRAMEWORK_NAME: ${{ env.XCFRAMEWORK_NAME }}
-          CONFIGURATION_SUFFIX: ${{ inputs.configuration-suffix }}
 
       - name: Zip XCFramework
         env:
