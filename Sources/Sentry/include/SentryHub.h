@@ -9,7 +9,6 @@
 @class SentryClientInternal;
 @class SentryFeedback;
 @class SentryId;
-@class SentryUser;
 
 NS_ASSUME_NONNULL_BEGIN
 @interface SentryHubInternal : NSObject
@@ -276,7 +275,7 @@ SENTRY_NO_INIT
  * Set user to the Scope of the Hub.
  * @param user The user to set to the Scope.
  */
-- (void)setUser:(SentryUser *_Nullable)user;
+- (void)setUser:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryUser))user;
 
 /**
  * Reports to the ongoing UIViewController transaction

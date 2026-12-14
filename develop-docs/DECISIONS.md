@@ -50,6 +50,7 @@
 - [46. Do not namespace the KSCrash dependency](#46-do-not-namespace-the-kscrash-dependency)
 - [47. Use Renovate for dependency updates](#47-use-renovate-for-dependency-updates)
 - [48. Track pinned tools and dependencies with Renovate custom managers](#48-track-pinned-tools-and-dependencies-with-renovate-custom-managers)
+- [49. Build V10 XCFrameworks from the Swift package](#49-build-v10-xcframeworks-from-the-swift-package)
 
 ---
 
@@ -1163,3 +1164,10 @@ The daily `auto-update-tools` workflow installed the latest Homebrew formulas an
 Renovate now tracks these with [custom managers](https://docs.renovatebot.com/modules/manager/regex/) in [`renovate.json`](../renovate.json), so one Dependency Dashboard lists every pending update and the workflow is removed. The Homebrew tools read their versions from the [Homebrew formula API](https://formulae.brew.sh/docs/api/), so the recorded versions match what `make init` installs and `make check-versions` keeps passing. They update outside the weekly schedule and without approval, because Homebrew already installs the new version. SwiftLint updates `scripts/.swiftlint-version` and `linters/SwiftLintCustomRules/MODULE.bazel` in one PR.
 
 The hybrid SDK Ruby requires approval on the Dependency Dashboard, because it matches the Ruby that sentry-react-native's CI uses. The temporary KSCrash fork stays pinned manually.
+
+## 49. Build V10 XCFrameworks from the Swift package
+
+Date: December 7, 2026
+Contributors: @denrase
+
+The [release workflow](RELEASE.md#release-workflow-steps) builds the static and dynamic V10 XCFrameworks from the Swift package. This preserves the V10 asset names and removes the separate [Xcode-project producer](https://github.com/getsentry/sentry-cocoa/issues/7925), including its `WithoutUIKitOrAppKit` binaries. [API generation](BUILD.md#public-api-generation) uses the same package as the release. The [pre-switch checks](https://github.com/getsentry/sentry-cocoa/pull/10018) verified that existing static consumers can keep their imports and linker settings.
