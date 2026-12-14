@@ -90,7 +90,7 @@ For the separate `SentryObjC-Static` product in a pure Objective-C app, use the 
 
 The [API stability workflow](../.github/workflows/api-stability.yml) runs the same target and fails if a checked-in snapshot differs from the regenerated API.
 
-The extractor reads the iPhoneOS slice from `DerivedData/API-V10`, excluding private SPI interfaces. It does not build the SDK Xcode project.
+The extractor reads the iPhoneOS slice from `DerivedData/API`, excluding private SPI interfaces. It does not build the SDK Xcode project.
 
 ## Platform-Specific Build Notes
 
