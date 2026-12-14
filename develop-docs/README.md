@@ -22,4 +22,4 @@ This is a collection of documents that can help you develop for the SentrySDK.
 
 Run `make build-docs` to generate the static DocC site in `.build/documentation`, or run `make preview-docs` to build and serve it at <http://localhost:8000>.
 
-The [Documentation workflow](../.github/workflows/documentation.yml) validates documentation changes on eligible pull requests. The [Release workflow](../.github/workflows/release.yml) calls it after release checks pass on `main` to publish the [SDK API reference](https://getsentry.github.io/sentry-cocoa/). You can also run the Documentation workflow manually from `main` to republish the site.
+The [Documentation workflow](../.github/workflows/documentation.yml) validates documentation changes on eligible pull requests and publishes the [SDK API reference](https://getsentry.github.io/sentry-cocoa/) on pushes to `main`. You can also run the workflow manually from `main` to republish the site.

@@ -1,6 +1,8 @@
 name: Documentation
 
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [
       opened,
@@ -11,13 +13,11 @@ on:
       ready_for_review,
       converted_to_draft,
     ]
-  workflow_call:
   workflow_dispatch:
 
 # Cancel superseded PR checks, but let in-progress Pages deployments finish.
-# Use a separate group from the calling release workflow.
 concurrency:
-  group: documentation-pages-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -59,11 +59,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Xcode
-        uses: ./.github/actions/setup-xcode
-        with:
-          version: "26"
-          resolve-simulators: "false"
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

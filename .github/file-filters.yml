@@ -334,12 +334,8 @@ run_lint_dprint_for_prs: &run_lint_dprint_for_prs
 
 run_documentation_for_prs:
   - ".github/workflows/documentation.yml"
-  - ".github/workflows/release.yml"
   - ".github/workflows/run-full-ci-workflow.yml"
   - ".github/file-filters.yml"
-  - ".github/actions/setup-xcode/**"
-  - "scripts/ci-select-xcode.sh"
-  - "scripts/ci-utils.sh"
   - "develop-docs/github-pages/**"
   - "Makefile"
   - "Sentry.xcodeproj/**"
