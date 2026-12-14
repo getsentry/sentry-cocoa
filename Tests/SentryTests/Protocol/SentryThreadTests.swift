@@ -29,12 +29,114 @@ class SentryThreadTests: XCTestCase {
         XCTAssertNil(actual["name"])
     }
     
-    func testSerialize_Bools() {
+    func testSerialize_whenNumberIsTwo_shouldEmitTrue() throws {
+        // -- Arrange --
         let thread = SentryThread(threadId: 0)
-        
-        SentryBooleanSerialization.test(thread, property: "crashed")
-        SentryBooleanSerialization.test(thread, property: "current")
-        SentryBooleanSerialization.test(thread, property: "isMain", serializedProperty: "main")
+        let raw = NSNumber(value: 2)
+
+        // -- Act --
+        thread.crashed = raw
+        thread.current = raw
+        thread.isMain = raw
+        let serialized = thread.serialize()
+
+        // -- Assert --
+        for key in ["crashed", "current", "main"] {
+            XCTAssertEqual(serialized[key] as? Bool, true, key)
+            XCTAssertNotEqual(try XCTUnwrap(serialized[key] as? NSNumber), raw, key)
+        }
+    }
+
+    func testSerialize_whenBooleanIsFalse_shouldKeepFalse() {
+        // -- Arrange --
+        let thread = SentryThread(threadId: 0)
+
+        // -- Act --
+        thread.crashed = false
+        thread.current = false
+        thread.isMain = false
+        let serialized = thread.serialize()
+
+        // -- Assert --
+        XCTAssertEqual(serialized["crashed"] as? Bool, false)
+        XCTAssertEqual(serialized["current"] as? Bool, false)
+        XCTAssertEqual(serialized["main"] as? Bool, false)
+    }
+
+    func testSerialize_whenBooleanIsNil_shouldOmitFlag() {
+        // -- Arrange --
+        let thread = SentryThread(threadId: 1)
+
+        // -- Act --
+        let serialized = thread.serialize()
+
+        // -- Assert --
+        XCTAssertNil(serialized["crashed"])
+        XCTAssertNil(serialized["current"])
+        XCTAssertNil(serialized["main"])
+        XCTAssertNil(serialized["name"])
+        XCTAssertNil(serialized["stacktrace"])
+    }
+
+    func testInit_whenThreadIdIsNil_shouldSerializeFallback() {
+        // -- Arrange --
+        let thread = SentryThread(threadId: nil)
+
+        // -- Act --
+        let serialized = thread.serialize()
+
+        // -- Assert --
+        XCTAssertNil(thread.threadId)
+        XCTAssertEqual(serialized["id"] as? NSNumber, NSNumber(value: 99))
+    }
+
+    func testSerialize_whenThreadIdIsZero_shouldKeepZero() {
+        // -- Arrange --
+        let thread = SentryThread(threadId: 0)
+
+        // -- Act --
+        let serialized = thread.serialize()
+
+        // -- Assert --
+        XCTAssertEqual(serialized["id"] as? NSNumber, NSNumber(value: 0))
+    }
+
+    func testStacktrace_whenAssigned_shouldKeepInstance() {
+        // -- Arrange --
+        let thread = SentryThread(threadId: 1)
+        let stacktrace = SentryStacktrace(frames: [], registers: [:])
+
+        // -- Act --
+        thread.stacktrace = stacktrace
+
+        // -- Assert --
+        XCTAssertTrue(thread.stacktrace === stacktrace)
+    }
+
+    func testName_whenSourceMutates_shouldKeepCopy() {
+        // -- Arrange --
+        let thread = SentryThread(threadId: 1)
+        let mutableName = NSMutableString(string: "worker")
+
+        // -- Act --
+        thread.name = mutableName as String
+        mutableName.append(" mutated")
+
+        // -- Assert --
+        XCTAssertEqual(thread.name, "worker")
+    }
+
+    func testSerialize_whenStacktraceIsEmpty_shouldIncludeIt() {
+        // -- Arrange --
+        let thread = SentryThread(threadId: 1)
+        thread.stacktrace = SentryStacktrace(frames: [], registers: [:])
+
+        // -- Act --
+        let serialized = thread.serialize()
+
+        // -- Assert --
+        let stacktrace = serialized["stacktrace"] as? [String: Any]
+        XCTAssertEqual(stacktrace?.isEmpty, true)
     }
     
     func testDecode_WithAllProperties() throws {

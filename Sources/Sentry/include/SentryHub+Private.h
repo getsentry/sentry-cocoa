@@ -12,6 +12,7 @@
 @class SentryTracerConfiguration;
 @class SentryReplayEvent;
 @class SentryReplayRecording;
+@class SentryScope;
 @protocol SentryIntegrationProtocol;
 @protocol SentrySessionListener;
 
@@ -112,7 +113,7 @@ NS_ASSUME_NONNULL_BEGIN
     NS_SWIFT_NAME(capture(_:with:));
 
 - (void)captureTransaction:(SentryTransaction *)transaction
-                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                  withScope:(SentryScope *)scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems;
 - (void)saveCrashTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction
     NS_SWIFT_NAME(saveCrash(_:));

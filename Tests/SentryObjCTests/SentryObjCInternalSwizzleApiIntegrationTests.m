@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 #pragma mark - Test target class
 
 @interface SentryObjCSwizzleTestTarget : NSObject
@@ -36,6 +38,7 @@
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
     }];
 }

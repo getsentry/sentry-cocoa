@@ -762,7 +762,7 @@ class SentrySpanTests: XCTestCase {
         XCTAssertEqual(serialization["op"] as? String, span.operation)
         XCTAssertEqual(serialization["description"] as? String, span.spanDescription)
         XCTAssertEqual(serialization["status"] as? String, span.status.name)
-        XCTAssertEqual(serialization["sampled"] as? NSNumber, valueForSentrySampleDecision(span.sampled))
+        XCTAssertEqual(serialization["sampled"] as? NSNumber, NSNumber(value: span.sampled == .yes))
         XCTAssertEqual(serialization["timestamp"] as? TimeInterval, TestData.timestamp.timeIntervalSince1970)
         XCTAssertEqual(serialization["start_timestamp"] as? TimeInterval, TestData.timestamp.timeIntervalSince1970)
         XCTAssertEqual(serialization["type"] as? String, "trace")

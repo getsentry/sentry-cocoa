@@ -193,7 +193,7 @@ open class TransactionContext: SpanContext {
 
     private func captureThreadInfo() {
 #if !(os(watchOS) || os(tvOS) || os(visionOS))
-        threadInfo = sentry_currentThreadInfo()
+        threadInfo = SentryThread(threadId: NSNumber(value: sentry_currentMachThreadId()))
 #endif
     }
 }
