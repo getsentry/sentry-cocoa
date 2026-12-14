@@ -3,9 +3,6 @@ import Foundation
 /// Options for experimental features that are subject to change or may be removed in future versions.
 @objcMembers
 public final class SentryExperimentalOptions: NSObject {
-    /// Options for the MetricKit integration, such as which diagnostic reports the SDK captures.
-    @nonobjc public let metrickit = SentryMetricKitOptions()
-
     /// Enables swizzling for automatic network instrumentation of the new URLSession HTTP loader.
     /// Requires `Options.enableSwizzling` and an enabled network tracking feature.
     /// Classic-loader instrumentation is unaffected by this option.

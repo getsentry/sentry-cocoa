@@ -1,4 +1,4 @@
-/// Experimental options for the MetricKit integration.
+/// Options for the MetricKit integration.
 public final class SentryMetricKitOptions {
     #if canImport(MetricKit) && !os(tvOS)
     /// The MetricKit diagnostic reports the SDK captures as events.
