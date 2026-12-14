@@ -256,7 +256,7 @@ extension SentryKSCrash {
                     #endif
                 },
                 processingSession: processingSession,
-                scheduleRegularReports: dispatchQueue.dispatchAsync
+                dispatchQueue: dispatchQueue
             )
             reportStoreSender.sendAllReports(
                 reportStore.reportIDs.map { $0.int64Value },

@@ -15,18 +15,18 @@ extension SentryKSCrash {
         private let sendReport: SendReport
         private let cleanupOrphanedSidecars: () -> Void
         private let processingSession: ReportProcessingSession
-        private let scheduleRegularReports: (@escaping () -> Void) -> Void
+        private let dispatchQueue: SentryDispatchQueueWrapper
 
         init(
             sendReport: @escaping SendReport,
             cleanupOrphanedSidecars: @escaping () -> Void,
             processingSession: ReportProcessingSession,
-            scheduleRegularReports: @escaping (@escaping () -> Void) -> Void = { $0() }
+            dispatchQueue: SentryDispatchQueueWrapper
         ) {
             self.sendReport = sendReport
             self.cleanupOrphanedSidecars = cleanupOrphanedSidecars
             self.processingSession = processingSession
-            self.scheduleRegularReports = scheduleRegularReports
+            self.dispatchQueue = dispatchQueue
         }
 
         func sendAllReports(
@@ -71,7 +71,8 @@ extension SentryKSCrash {
                 return
             }
             // KSCrash reads the full report synchronously before invoking the filter.
-            scheduleRegularReports { [self] in
+            // The queued block keeps this sender alive after installation returns.
+            dispatchQueue.dispatchAsync { [self] in
                 sendReports(reportIDs[...], onCompletion: cleanupOrphanedSidecars)
             }
         }

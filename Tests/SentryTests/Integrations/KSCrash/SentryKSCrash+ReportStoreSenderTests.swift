@@ -1,13 +1,27 @@
+@_spi(Private) import SentryTestUtils
 @_spi(Private) @testable import Sentry
 import Foundation
 import XCTest
 
 final class SentryKSCrashReportStoreSenderTests: XCTestCase {
+    private var dispatchQueue: TestSentryDispatchQueueWrapper!
+
+    override func setUp() {
+        super.setUp()
+        dispatchQueue = TestSentryDispatchQueueWrapper()
+    }
+
+    override func tearDown() {
+        dispatchQueue.dispatchAsyncInvocations.removeAll()
+        dispatchQueue = nil
+        super.tearDown()
+    }
+
     func testSendAllReports_whenNoReportsArePrioritized_shouldDeferDelivery() throws {
         // -- Arrange --
         var sentReports: [Int64] = []
         var didFinishPrioritizedReports = false
-        var scheduledSend: (() -> Void)?
+        dispatchQueue.dispatchAsyncExecutesBlock = false
         let sut = SentryKSCrash.ReportStoreSender(
             sendReport: { reportID, onCompletion in
                 sentReports.append(reportID)
@@ -15,7 +29,7 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             },
             cleanupOrphanedSidecars: {},
             processingSession: SentryKSCrash.ReportProcessingSession(),
-            scheduleRegularReports: { scheduledSend = $0 }
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -28,9 +42,10 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
         // -- Assert --
         XCTAssertTrue(sentReports.isEmpty)
         XCTAssertFalse(didFinishPrioritizedReports)
+        XCTAssertEqual(dispatchQueue.dispatchAsyncInvocations.count, 1)
 
         // -- Act --
-        try XCTUnwrap(scheduledSend)()
+        try XCTUnwrap(dispatchQueue.dispatchAsyncInvocations.first)()
 
         // -- Assert --
         XCTAssertEqual(sentReports, [1, 2])
@@ -49,7 +64,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -82,7 +98,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
         let error = NSError(domain: "test", code: 1)
 
@@ -147,7 +164,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -215,7 +233,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
         sut.sendAllReports(
             [1, 2],
@@ -225,7 +244,9 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
 
         // -- Act --
         processingSession.cancel()
-        try XCTUnwrap(pendingCompletion)(0, SentryKSCrash.ReportProcessingSession.cancellationError)
+        let completion = try XCTUnwrap(pendingCompletion)
+        pendingCompletion = nil
+        completion(0, SentryKSCrash.ReportProcessingSession.cancellationError)
 
         // -- Assert --
         XCTAssertEqual(sentReportIDs, [1])
@@ -245,7 +266,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -269,7 +291,7 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
         // -- Arrange --
         var deliveryEvents: [String] = []
         var cleanupInvocationCount = 0
-        var sendRemainingReports: (() -> Void)?
+        dispatchQueue.dispatchAsyncExecutesBlock = false
         let processingSession = SentryKSCrash.ReportProcessingSession()
         let sut = SentryKSCrash.ReportStoreSender(
             sendReport: { reportID, onCompletion in
@@ -280,7 +302,7 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
                 cleanupInvocationCount += 1
             },
             processingSession: processingSession,
-            scheduleRegularReports: { sendRemainingReports = $0 }
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -295,9 +317,10 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(deliveryEvents, ["report-2", "report-4", "prioritized-completed"])
         XCTAssertEqual(cleanupInvocationCount, 0)
+        XCTAssertEqual(dispatchQueue.dispatchAsyncInvocations.count, 1)
 
         // -- Act --
-        try XCTUnwrap(sendRemainingReports)()
+        try XCTUnwrap(dispatchQueue.dispatchAsyncInvocations.first)()
 
         // -- Assert --
         XCTAssertEqual(
@@ -321,7 +344,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
         let error = NSError(domain: "test", code: 1)
 
