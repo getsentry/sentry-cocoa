@@ -36,7 +36,7 @@ SwiftPM consumers use the `NoUIFramework` trait. The [Build workflow](../.github
 ## Build System Commands
 
 ```bash
-make build-xcframework-dynamic  # Build the V10 Sentry-Dynamic XCFramework
+make build-xcframework-dynamic  # Build the Sentry-Dynamic XCFramework
 ./scripts/bump-version.sh --version X.Y.Z # Bump version
 ```
 
