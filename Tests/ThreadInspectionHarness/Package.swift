@@ -10,7 +10,7 @@ if let kscrashPath = ProcessInfo.processInfo.environment["KSCRASH_PATH"] {
 } else {
     kscrashDependency = .package(
         url: "https://github.com/getsentry/KSCrash.git",
-        revision: "f99a59b1c6425ae2efddf52ff42ad28ddccc3113"
+        revision: "054badc5466f3a02b5076ef6234989990de2392e"
     )
 }
 
@@ -20,13 +20,15 @@ let package = Package(
     products: [
         .executable(name: "ThreadSnapshotBenchmark", targets: ["ThreadSnapshotBenchmark"])
     ],
-    dependencies: [kscrashDependency, .package(name: "sentry-cocoa", path: "../..")],
+    dependencies: [kscrashDependency],
     targets: [
+        // Symlink to the SDK sources. SentryNativeUtils is not a product of the SDK package.
+        .target(name: "SentryNativeUtils", publicHeadersPath: "include"),
         .target(
             name: "ThreadSnapshot",
             dependencies: [
-                .product(name: "RecordingCore", package: "KSCrash"),
-                .product(name: "SentryNativeUtils", package: "sentry-cocoa")
+                "SentryNativeUtils",
+                .product(name: "RecordingCore", package: "KSCrash")
             ]
         ),
         .executableTarget(
@@ -37,8 +39,8 @@ let package = Package(
             name: "ThreadSnapshotTests",
             dependencies: [
                 "ThreadSnapshot",
-                .product(name: "RecordingCore", package: "KSCrash"),
-                .product(name: "SentryNativeUtils", package: "sentry-cocoa")
+                "SentryNativeUtils",
+                .product(name: "RecordingCore", package: "KSCrash")
             ]
         )
     ]

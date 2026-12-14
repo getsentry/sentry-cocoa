@@ -7,11 +7,13 @@ typedef NS_ENUM(NSUInteger, SentryDiscardReason);
 
 @class SentryEnvelope;
 @class SentryEnvelopeItem;
+@class SentryEvent;
 @class SentryHint;
 @class SentryId;
 @class SentryReplayEvent;
 @class SentryFileManager;
 @class SentryReplayRecording;
+@class SentryScope;
 @class SentrySession;
 @class SentryDefaultThreadInspector;
 
@@ -118,30 +120,26 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SentryClientInternal (EventPreparation)
 
-- (nullable SENTRY_SWIFT_MIGRATION_ID(
-    SentryEvent))prepareEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-       alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace;
+- (nullable SentryEvent *)prepareEvent:(SentryEvent *)event
+                             withScope:(SentryScope *)scope
+                alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace;
 
-- (nullable SENTRY_SWIFT_MIGRATION_ID(
-    SentryEvent))prepareEvent:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-       alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
-                 isFatalEvent:(BOOL)isFatalEvent;
+- (nullable SentryEvent *)prepareEvent:(nullable SentryEvent *)event
+                             withScope:(SentryScope *)scope
+                alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+                          isFatalEvent:(BOOL)isFatalEvent;
 
-- (nullable SENTRY_SWIFT_MIGRATION_ID(
-    SentryEvent))prepareEvent:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-       alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
-                 isFatalEvent:(BOOL)isFatalEvent
-                         hint:(SentryHint *)hint;
+- (nullable SentryEvent *)prepareEvent:(nullable SentryEvent *)event
+                             withScope:(SentryScope *)scope
+                alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+                          isFatalEvent:(BOOL)isFatalEvent
+                                  hint:(SentryHint *)hint;
 
-- (nullable SENTRY_SWIFT_MIGRATION_ID(
-    SentryEvent))prepareEvent:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-       alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
-                 isFatalEvent:(BOOL)isFatalEvent
-                 currentScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))currentScope;
+- (nullable SentryEvent *)prepareEvent:(nullable SentryEvent *)event
+                             withScope:(SentryScope *)scope
+                alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+                          isFatalEvent:(BOOL)isFatalEvent
+                          currentScope:(nullable SentryScope *)currentScope;
 
 - (void)recordPartiallyDroppedSpans:(SentryTransaction *)transaction
                          withReason:(SentryDiscardReason)reason
@@ -149,8 +147,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (BOOL)isSampled:(nullable NSNumber *)sampleRate;
 
-- (nullable SENTRY_SWIFT_MIGRATION_ID(SentryEvent))callEventProcessors:(SENTRY_SWIFT_MIGRATION_ID(
-                                                                           SentryEvent))event;
+- (nullable SentryEvent *)callEventProcessors:(SentryEvent *)event;
 
 - (void)recordLost:(BOOL)eventIsNotATransaction reason:(SentryDiscardReason)reason;
 

@@ -109,16 +109,31 @@ import Foundation
         }
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 #if !targetEnvironment(macCatalyst)
-        // The frame source only exists where UIUpdateLink is available, so the feature is only
-        // reported where it's in use.
-        if #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *), options.experimental.enableUIUpdateLinkFramesTracking {
+        // Frames are only tracked with a UIUpdateLink where it's available, so the feature is only
+        // reported where it's in use. The condition for frames tracking matches the one of
+        // SentryFramesTrackingIntegration.
+        let isFramesTrackingEnabled = SentrySDKInternal.framesTrackingMeasurementHybridSDKMode
+            || (options.enableAutoPerformanceTracing && options.isTracingEnabled)
+        if #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *), isFramesTrackingEnabled {
             features.append("uiUpdateLinkFramesTracking")
         }
 #endif // !targetEnvironment(macCatalyst)
 #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        if options.experimental.metrickit.hangReportingMode == .flamegraphAttachment {
+        // Matches where SentryMetricKitIntegration is installed, so the features are only reported
+        // where MetricKit reports are in use.
+#if os(iOS) || os(macOS) || os(visionOS)
+        let metricKitOptions = options.metrickit
+        if !metricKitOptions.enabledDiagnosticReports.isEmpty {
+            features.append("metricKitDiagnosticReports")
+        }
+        if !metricKitOptions.enabledMetricReports.isEmpty {
+            features.append("metricKitMetricReports")
+        }
+        // The mode only affects hang diagnostics.
+        if metricKitOptions.enabledDiagnosticReports.contains(.hang) && metricKitOptions.hangReportingMode == .flamegraphAttachment {
             features.append("metricKitHangFlamegraphAttachment")
         }
+#endif // os(iOS) || os(macOS) || os(visionOS)
 
         return features
     }

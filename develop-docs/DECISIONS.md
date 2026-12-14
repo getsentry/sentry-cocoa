@@ -45,6 +45,11 @@
 - [41. Select SwiftPM V10 through the environment only](#41-select-swiftpm-v10-through-the-environment-only)
 - [42. Crash handler and MetricKit as parallel event sources](#42-crash-handler-and-metrickit-as-parallel-event-sources)
 - [43. Compile SDK test support under `DEBUG`](#43-compile-sdk-test-support-under-debug)
+- [44. v9.x Branch](#44-v9x-branch)
+- [45. Use KSCrash RecordingCore for profiler memory checks](#45-use-kscrash-recordingcore-for-profiler-memory-checks)
+- [46. Do not namespace the KSCrash dependency](#46-do-not-namespace-the-kscrash-dependency)
+- [47. Use Renovate for dependency updates](#47-use-renovate-for-dependency-updates)
+- [48. Track pinned tools and dependencies with Renovate custom managers](#48-track-pinned-tools-and-dependencies-with-renovate-custom-managers)
 
 ---
 
@@ -1114,3 +1119,47 @@ Related links:
 - [Point main README to v9.x releases (#9754)](https://github.com/getsentry/sentry-cocoa/pull/9754)
 - [Remove V10 workflows from v9.x (#9776)](https://github.com/getsentry/sentry-cocoa/pull/9776)
 - [Retire V10 build and CI selection on v9.x (#9973)](https://github.com/getsentry/sentry-cocoa/pull/9973)
+
+## 45. Use KSCrash RecordingCore for profiler memory checks
+
+Date: December 3, 2026
+Contributors: @philprime
+
+`SentryProfiling` depends directly on KSCrash `RecordingCore` for the stack walker's existing memory-readability check. This preserves the check without routing calls through the SDK while another thread may be suspended. We accept the dependency for standalone profiling consumers rather than injecting an SDK callback or reimplementing the check. The SDK owns crash-handler setup, and `SentryNativeUtils` remains independent of KSCrash.
+
+Related links:
+
+- [Native library boundaries](ARCHITECTURE.md#native-library-boundaries)
+
+## 46. Do not namespace the KSCrash dependency
+
+Date: December 7, 2026
+Contributors: @NinjaLikesCheez, @philprime, @supervacuus, @christophaigner
+
+We have decided not to pursue shipping a namespaced copy of KSCrash for now. Running two copies of KSCrash in the same process is an unsupported configuration; namespacing can avoid symbol collisions but does not isolate process-wide crash handlers. Given the low demand, we won't take on the cost of maintaining and testing a namespaced KSCrash package.
+
+This decision may be revisited if demand increases.
+
+## 47. Use Renovate for dependency updates
+
+Date: December 7, 2026
+Contributors: @philprime
+
+Dependabot added the `dependencies` and `github_actions` labels immediately after opening [#10010](https://github.com/getsentry/sentry-cocoa/pull/10010), despite the `labels: []` opt-out from [#9710](https://github.com/getsentry/sentry-cocoa/pull/9710). The label events triggered competing CI runs. A Testflight run was canceled before it created any jobs, so it did not report the required `Testflight` check. The approved PR could not auto-merge until the workflow was rerun manually. The label behavior matches [an open Dependabot bug](https://github.com/dependabot/dependabot-core/issues/12345).
+
+We choose Renovate rather than adding another workaround for Dependabot's label behavior. Renovate lets us control update scope, scheduling, and approvals in [repository configuration](../renovate.json), without assigning routine labels when dependency PRs are opened. It also covers pre-commit hooks and follows the approach already used by [Sentry Python](https://github.com/getsentry/sentry-python/blob/master/renovate.json) and the [Sentry Android Gradle plugin](https://github.com/getsentry/sentry-android-gradle-plugin/blob/main/renovate.json).
+
+Renovate owns version and security update PRs after the cutover. GitHub's dependency graph and Dependabot alerts remain enabled as the source for vulnerability reports. The Homebrew tooling workflow remains responsible for versions tied to the installed macOS tools. The temporary KSCrash fork stays pinned manually until it can use versioned releases again.
+
+## 48. Track pinned tools and dependencies with Renovate custom managers
+
+Date: December 9, 2026
+Contributors: @philprime
+
+This supersedes the tooling part of [decision 47](#47-use-renovate-for-dependency-updates).
+
+The daily `auto-update-tools` workflow installed the latest Homebrew formulas and opened its own PRs for `clang-format`, SwiftLint, and XcodeGen. Several other pins had no updater at all: the dprint plugins, the Ruby used by the hybrid SDK jobs, and the Bazel and `rules_swift` versions of the SwiftLint custom rules.
+
+Renovate now tracks these with [custom managers](https://docs.renovatebot.com/modules/manager/regex/) in [`renovate.json`](../renovate.json), so one Dependency Dashboard lists every pending update and the workflow is removed. The Homebrew tools read their versions from the [Homebrew formula API](https://formulae.brew.sh/docs/api/), so the recorded versions match what `make init` installs and `make check-versions` keeps passing. They update outside the weekly schedule and without approval, because Homebrew already installs the new version. SwiftLint updates `scripts/.swiftlint-version` and `linters/SwiftLintCustomRules/MODULE.bazel` in one PR.
+
+The hybrid SDK Ruby requires approval on the Dependency Dashboard, because it matches the Ruby that sentry-react-native's CI uses. The temporary KSCrash fork stays pinned manually.

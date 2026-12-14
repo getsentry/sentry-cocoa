@@ -136,8 +136,14 @@ if [ -n "$RESOURCES_DIR" ] && [ ! -d "$RESOURCES_DIR" ]; then
     exit 1
 fi
 
-BUNDLE_SHORT_VERSION="${VERSION%%+*}"
-BUNDLE_VERSION="${BUNDLE_SHORT_VERSION%%-*}"
+if [[ "$PRODUCT_TYPE" == static ]]; then
+    # The static producer passes the stamped bundle version, including +SHA on non-release CI runs.
+    BUNDLE_SHORT_VERSION="$VERSION"
+    BUNDLE_VERSION="$VERSION"
+else
+    BUNDLE_SHORT_VERSION="${VERSION%%+*}"
+    BUNDLE_VERSION="${BUNDLE_SHORT_VERSION%%-*}"
+fi
 
 deployment_targets_xcconfig="$SCRIPT_DIR/../Sources/Configuration/DeploymentTargets.xcconfig"
 if [ ! -f "$deployment_targets_xcconfig" ]; then

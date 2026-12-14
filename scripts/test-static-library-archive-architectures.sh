@@ -234,6 +234,17 @@ run_case \
     SentryObjCCompat \
     --archs 'arm64_32 arm64'
 
+# Removing debug maps must not remove the platform and deployment target from either object.
+archive="$WORK_DIR/matching-architectures/lib/SentryObjC/watchos/libSentryObjC.a"
+version_commands="$(xcrun otool -arch arm64_32 -l "$archive")"
+if ! awk '$1 == "cmd" { build = ($2 == "LC_BUILD_VERSION"); watch = 0 }
+    build && $1 == "platform" { watch = ($2 == 4) }
+    build && watch && $1 == "minos" && $2 == "9.0" { count++ }
+    END { exit count != 2 }' <<< "$version_commands"; then
+    log_error 'Expected both arm64_32 objects to retain their watchOS 9.0 deployment target'
+    exit 1
+fi
+
 for setting in 'ARCHS=arm64_32 arm64' 'ONLY_ACTIVE_ARCH=NO'; do
     if ! grep -Fxq "$setting" "$WORK_DIR/matching-architectures/archive.args"; then
         log_error "xcodebuild archive did not receive '$setting'"
@@ -279,7 +290,14 @@ run_case \
     '' \
     "$WORK_DIR/objects/target-arm64.o" \
     Sentry \
-    Sentry
+    Sentry \
+    --swift-optimization-level -Osize
+
+if ! grep -Fxq 'SWIFT_OPTIMIZATION_LEVEL=-Osize' "$WORK_DIR/spm-v10/archive.args" || \
+    grep -q '^SWIFT_OPTIMIZATION_LEVEL=' "$WORK_DIR/spm-v9/archive.args"; then
+    log_error 'Only archives requesting size optimization should override the SwiftPM default'
+    exit 1
+fi
 
 # Reject a dependency missing arm64_32 instead of silently dropping a
 # required target architecture.

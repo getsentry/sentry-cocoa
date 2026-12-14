@@ -13,6 +13,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/ci-utils.sh"
 # shellcheck source=./tools.sh disable=SC1091
 source "$SCRIPT_DIR/tools.sh"
+# shellcheck source=./xcframework-utils.sh disable=SC1091
+source "$SCRIPT_DIR/xcframework-utils.sh"
 
 SDK=""
 OUTPUT_DIR=""
@@ -21,6 +23,7 @@ CONFIGURATION=""
 SCHEME=""
 ARCHITECTURE_TARGET=""
 ARCHS=""
+SWIFT_OPTIMIZATION_LEVEL=""
 
 usage() {
     log_info "Usage: $0"
@@ -30,6 +33,7 @@ usage() {
     log_info "  -c, --configuration <name>        Xcode configuration (required)"
     log_info "  -s, --scheme <name>               Package scheme and output library name (required)"
     log_info "  -A, --archs <list>                Xcode archive architectures (default: package settings)"
+    log_info "  -O, --swift-optimization-level <flag>  Override the package Swift optimization level (optional)"
     log_info "  -a, --architecture-target <name>  Archived target whose architectures are required (required)"
     exit 1
 }
@@ -46,6 +50,7 @@ while [[ $# -gt 0 ]]; do
         -c|--configuration)  CONFIGURATION="$2";  shift 2 ;;
         -s|--scheme)         SCHEME="$2";         shift 2 ;;
         -A|--archs) ARCHS="$2"; shift 2 ;;
+        -O|--swift-optimization-level) SWIFT_OPTIMIZATION_LEVEL="$2"; shift 2 ;;
         -a|--architecture-target) ARCHITECTURE_TARGET="$2"; shift 2 ;;
         -h|--help)        usage ;;
         *)                log_error "Unknown argument: $1"; usage ;;
@@ -91,22 +96,6 @@ SDK_VERSION="$(read_xcconfig_value_or_exit --key MARKETING_VERSION \
 SWIFT_USER_MODULE_VERSION="$(read_swift_user_module_version \
     --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
 
-destination_for_sdk() {
-    case "$1" in
-        iphoneos)           echo "generic/platform=iOS" ;;
-        iphonesimulator)    echo "generic/platform=iOS Simulator" ;;
-        macosx)             echo "generic/platform=macOS" ;;
-        maccatalyst)        echo "generic/platform=macOS,variant=Mac Catalyst" ;;
-        appletvos)          echo "generic/platform=tvOS" ;;
-        appletvsimulator)   echo "generic/platform=tvOS Simulator" ;;
-        watchos)            echo "generic/platform=watchOS" ;;
-        watchsimulator)     echo "generic/platform=watchOS Simulator" ;;
-        xros)               echo "generic/platform=visionOS" ;;
-        xrsimulator)        echo "generic/platform=visionOS Simulator" ;;
-        *)                  log_error "Unknown SDK: $1"; exit 1 ;;
-    esac
-}
-
 destination="$(destination_for_sdk "$SDK")"
 archive_path="$ARCHIVE_DIR/$SDK.xcarchive"
 
@@ -134,8 +123,9 @@ log_info "  SDK:            $SDK"
 log_info "  Destination:    $destination"
 log_info "  Archive path:   $archive_path"
 
-architecture_settings=()
-if [[ -n "$ARCHS" ]]; then architecture_settings+=("ARCHS=$ARCHS" ONLY_ACTIVE_ARCH=NO); fi
+archive_settings=()
+if [[ -n "$ARCHS" ]]; then archive_settings+=("ARCHS=$ARCHS" ONLY_ACTIVE_ARCH=NO); fi
+if [[ -n "$SWIFT_OPTIMIZATION_LEVEL" ]]; then archive_settings+=("SWIFT_OPTIMIZATION_LEVEL=$SWIFT_OPTIMIZATION_LEVEL"); fi
 set -o pipefail && NSUnbufferedIO=YES xcodebuild archive \
     -workspace "$PACKAGE_PATH" \
     -scheme "$SCHEME" \
@@ -144,7 +134,7 @@ set -o pipefail && NSUnbufferedIO=YES xcodebuild archive \
     -archivePath "$archive_path" \
     -derivedDataPath "$DERIVED_DATA" \
     -clonedSourcePackagesDirPath "$DERIVED_DATA/SourcePackages" \
-    "${architecture_settings[@]+"${architecture_settings[@]}"}" \
+    "${archive_settings[@]+"${archive_settings[@]}"}" \
     SKIP_INSTALL=NO \
     BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
     VERSIONING_SYSTEM=apple-generic \
@@ -259,11 +249,19 @@ for object in "${objects[@]}"; do
     # Apple strip skips linker cleanup for data-only arm64_32 objects (e.g. *_vers.o).
     if [[ " ${target_archs[*]} " = *" arm64_32 "* ]]; then
         cleaned_object="$stripped_object.arm64_32"
-        ld -r -S -keep_private_externs -arch arm64_32 "$object" -o "$cleaned_object"
-        if [ "$(xcrun lipo -archs "$stripped_object")" = arm64_32 ]; then
+        input="$object"
+        if [[ "$(xcrun lipo -archs "$object")" != arm64_32 ]]; then
+            # ld -r can lose LC_BUILD_VERSION when it selects a slice from a universal input.
+            # Give it the thin object so it preserves that object's watchOS deployment target.
+            input="$cleaned_object.input"
+            xcrun lipo "$object" -thin arm64_32 -output "$input"
+        fi
+        ld -r -S -keep_private_externs -arch arm64_32 "$input" -o "$cleaned_object"
+        if [[ "$input" == "$object" ]]; then
             mv "$cleaned_object" "$stripped_object"
         else
             xcrun lipo "$stripped_object" -replace arm64_32 "$cleaned_object" -output "$stripped_object"
+            rm "$input"
         fi
     fi
     stripped_objects+=( "$stripped_object" )

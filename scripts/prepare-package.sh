@@ -6,30 +6,28 @@ set -euo pipefail
 # shellcheck source=./scripts/ci-utils.sh disable=SC1091
 source "$(cd "$(dirname "$0")" && pwd)/ci-utils.sh"
 
+DEFAULT_PACKAGE_FILE="distribution/apple-binaries/Package.swift"
+
 usage() {
     cat <<EOF
 Usage: $(basename "$0") [options]
 
-Prepare Package.swift files for CI builds by stripping or rewriting
-targets, paths, and binary definitions.
+Prepare the binary distribution manifest for CI builds by pointing its
+binary targets at locally built XCFramework zips.
+
+The root Package*.swift manifests build from source and have no binary
+targets, so they never need preparing.
 
 OPTIONS:
-    --package-file PATH              Single Package.swift file (default: all discovered)
-    --is-pr true|false               Strip arm64e targets for PR builds (default: false)
-    --remove-duplicate true|false    Strip duplicate variant targets (default: false)
-    --change-path true|false         Swap binary URLs for local paths (default: false)
-    --remove-binary-targets true|false
-                                     Remove binary targets and keep source-backed products (default: false)
-    --strip-binary-targets true|false
-                                     Remove only .binaryTarget blocks and their product entries,
-                                     keeping all source-backed targets intact (default: false)
+    --package-file PATH              Manifest to rewrite (default: $DEFAULT_PACKAGE_FILE)
+    --remove-duplicate true|false    Remove the SentryObjC-Static product and target, so only
+                                     Sentry.xcframework.zip is required (default: false)
+    --change-path true|false         Swap binary URLs and checksums for local paths (default: false)
     -h, --help                       Show this help message
 
 EXAMPLES:
-    $(basename "$0") --is-pr true
-    $(basename "$0") --package-file Package.swift --change-path true
-    $(basename "$0") --remove-binary-targets true
-    $(basename "$0") --strip-binary-targets true
+    $(basename "$0") --change-path true
+    $(basename "$0") --remove-duplicate true --change-path true
 
 EOF
     exit 1
@@ -42,37 +40,15 @@ is_enabled() {
   esac
 }
 
-# Discover all Package@swift-*.swift files in the current directory (repo root). Sorted for deterministic order.
-discover_package_files() {
-  local list=("Package.swift")
-  local swift_packages
-  swift_packages=$(find . -maxdepth 1 -name 'Package@swift-*.swift' 2>/dev/null | sort)
-  while IFS= read -r f; do
-    if [[ -n "$f" ]]; then
-      list+=("${f#./}")   # strip leading ./ for consistent names
-    fi
-  done <<< "$swift_packages"
-  printf '%s\n' "${list[@]}"
-}
-
-# Default: discover all package files (override with --package-file for a single file)
-PACKAGE_FILES=()
-IS_PR="false"
+PACKAGE_FILE="$DEFAULT_PACKAGE_FILE"
 REMOVE_DUPLICATE="false"
 CHANGE_PATH="false"
-REMOVE_BINARY_TARGETS="false"
-STRIP_BINARY_TARGETS="false"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --package-file)
       [[ $# -lt 2 ]] && { log_error "Missing value for $1"; exit 1; }
-      PACKAGE_FILES=("$2")
-      shift 2
-      ;;
-    --is-pr)
-      [[ $# -lt 2 ]] && { log_error "Missing value for $1"; exit 1; }
-      IS_PR="$2"
+      PACKAGE_FILE="$2"
       shift 2
       ;;
     --remove-duplicate)
@@ -85,16 +61,6 @@ while [[ $# -gt 0 ]]; do
       CHANGE_PATH="$2"
       shift 2
       ;;
-    --remove-binary-targets)
-      [[ $# -lt 2 ]] && { log_error "Missing value for $1"; exit 1; }
-      REMOVE_BINARY_TARGETS="$2"
-      shift 2
-      ;;
-    --strip-binary-targets)
-      [[ $# -lt 2 ]] && { log_error "Missing value for $1"; exit 1; }
-      STRIP_BINARY_TARGETS="$2"
-      shift 2
-      ;;
     -h|--help)
       usage
       ;;
@@ -105,73 +71,32 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# When no --package-file was given, discover Package.swift and all Package@swift-*.swift
-if [[ ${#PACKAGE_FILES[@]} -eq 0 ]]; then
-  PACKAGE_FILES=()
-  while IFS= read -r f; do
-    [[ -n "$f" ]] && PACKAGE_FILES+=("$f")
-  done < <(discover_package_files)
+if [[ ! -f "$PACKAGE_FILE" ]]; then
+  log_error "Package file not found: $PACKAGE_FILE"
+  exit 1
 fi
 
-for PACKAGE_FILE in "${PACKAGE_FILES[@]}"; do
-  if [[ ! -f "$PACKAGE_FILE" ]]; then
-    log_error "Package file not found: $PACKAGE_FILE"
-    exit 1
-  fi
-done
+log_info "Preparing package file:"
+log_info "  File:             $PACKAGE_FILE"
+log_info "  Remove duplicate: $REMOVE_DUPLICATE"
+log_info "  Change path:      $CHANGE_PATH"
 
-log_info "Preparing package files:"
-log_info "  Files:                ${PACKAGE_FILES[*]}"
-log_info "  Is PR:                $IS_PR"
-log_info "  Remove duplicate:     $REMOVE_DUPLICATE"
-log_info "  Change path:          $CHANGE_PATH"
-log_info "  Remove binary targets: $REMOVE_BINARY_TARGETS"
-log_info "  Strip binary targets:  $STRIP_BINARY_TARGETS"
+if is_enabled "$REMOVE_DUPLICATE"; then
+  # Remove the SentryObjC-Static product and target, then the binary block left empty.
+  sed -i '' '/SentryObjC-Static/d' "$PACKAGE_FILE"
+  sed -i '' '/^[[:space:]]*\.binaryTarget($/{N;/\n[[:space:]]*),\{0,1\}$/d;}' "$PACKAGE_FILE"
+fi
 
-for PACKAGE_FILE in "${PACKAGE_FILES[@]}"; do
-  if is_enabled "$IS_PR"; then
-    # Remove Sentry-Dynamic-WithARM64e target definitions and clean up empty binary blocks.
-    sed -i '' '/Sentry-Dynamic-WithARM64e/d' "$PACKAGE_FILE"
-    sed -i '' '/Sentry-WithoutUIKitOrAppKit-WithARM64e/d' "$PACKAGE_FILE"
-    sed -i '' '/^[[:space:]]*\.binaryTarget($/{N;/\n[[:space:]]*),\{0,1\}$/d;}' "$PACKAGE_FILE"
-  fi
+if is_enabled "$CHANGE_PATH"; then
+  # Remove the release download URLs and convert checksums to local paths.
+  sed -i '' 's/url: "https:\/\/github\.com\/getsentry\/sentry-cocoa\/releases\/download\/.*"//g' "$PACKAGE_FILE"
+  sed -i '' 's/checksum: ".*" \/\/Sentry-Static/path: "Sentry.xcframework.zip"/g' "$PACKAGE_FILE"
+  sed -i '' 's/checksum: ".*" \/\/SentryObjC-Static/path: "SentryObjC-Static.xcframework.zip"/g' "$PACKAGE_FILE"
 
-  if is_enabled "$REMOVE_DUPLICATE"; then
-    sed -i '' '/Sentry-Dynamic/d' "$PACKAGE_FILE"
-    sed -i '' '/Sentry-WithoutUIKitOrAppKit/d' "$PACKAGE_FILE"
-    sed -i '' '/SentryObjC-Dynamic/d' "$PACKAGE_FILE"
-    sed -i '' '/SentryObjC-Static/d' "$PACKAGE_FILE"
-    sed -i '' '/^[[:space:]]*\.binaryTarget($/{N;/\n[[:space:]]*),\{0,1\}$/d;}' "$PACKAGE_FILE"
-  fi
+  # Remove the commas orphaned by the deleted URLs.
+  sed -i '' '/^[[:space:]]*,$/d' "$PACKAGE_FILE"
+fi
 
-  if is_enabled "$CHANGE_PATH"; then
-    # Remove Sentry binary framework URLs and convert checksums to local paths.
-    sed -i '' 's/url: "https:\/\/github\.com\/getsentry\/sentry-cocoa\/releases\/download\/.*"//g' "$PACKAGE_FILE"
-    sed -i '' 's/checksum: ".*" \/\/Sentry-Static/path: "Sentry.xcframework.zip"/g' "$PACKAGE_FILE"
-    sed -i '' 's/checksum: ".*" \/\/Sentry-Dynamic-WithARM64e/path: "Sentry-Dynamic-WithARM64e.xcframework.zip"/g' "$PACKAGE_FILE"
-    sed -i '' 's/checksum: ".*" \/\/Sentry-Dynamic/path: "Sentry-Dynamic.xcframework.zip"/g' "$PACKAGE_FILE"
-    sed -i '' 's/checksum: ".*" \/\/Sentry-WithoutUIKitOrAppKit-WithARM64e/path: "Sentry-WithoutUIKitOrAppKit-WithARM64e.xcframework.zip"/g' "$PACKAGE_FILE"
-    sed -i '' 's/checksum: ".*" \/\/Sentry-WithoutUIKitOrAppKit/path: "Sentry-WithoutUIKitOrAppKit.xcframework.zip"/g' "$PACKAGE_FILE"
-    sed -i '' 's/checksum: ".*" \/\/SentryObjC-Dynamic/path: "SentryObjC-Dynamic.xcframework.zip"/g' "$PACKAGE_FILE"
-    sed -i '' 's/checksum: ".*" \/\/SentryObjC-Static/path: "SentryObjC-Static.xcframework.zip"/g' "$PACKAGE_FILE"
-
-    # Clean up orphaned commas and fix syntax.
-    sed -i '' '/^[[:space:]]*,$/d' "$PACKAGE_FILE"
-    sed -i '' 's/name: "Sentry[^"]*"$/&,/g' "$PACKAGE_FILE"
-    sed -i '' 's/platforms: \[\.iOS(\.v11), \.macOS(\.v10_13), \.tvOS(\.v11), \.watchOS(\.v4)\]$/platforms: [.iOS(.v11), .macOS(.v10_13), .tvOS(.v11), .watchOS(.v4)],/g' "$PACKAGE_FILE"
-  fi
-
-  if is_enabled "$REMOVE_BINARY_TARGETS"; then
-    sed -i '' '/BEGIN:BINARY_PRODUCTS/,/END:BINARY_PRODUCTS/d' "$PACKAGE_FILE"
-    sed -i '' '/BEGIN:BINARY_TARGETS/,/END:BINARY_TARGETS/d' "$PACKAGE_FILE"
-  fi
-
-  if is_enabled "$STRIP_BINARY_TARGETS"; then
-    sed -i '' '/BEGIN:BINARY_PRODUCTS/,/END:BINARY_PRODUCTS/d' "$PACKAGE_FILE"
-    sed -i '' '/BEGIN:BINARY_TARGETS/,/END:BINARY_TARGETS/d' "$PACKAGE_FILE"
-  fi
-
-  begin_group "$PACKAGE_FILE (after prepare-package.sh)"
-  cat "$PACKAGE_FILE"
-  end_group
-done
+begin_group "$PACKAGE_FILE (after prepare-package.sh)"
+cat "$PACKAGE_FILE"
+end_group

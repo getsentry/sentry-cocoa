@@ -52,11 +52,6 @@ var targets: [Target] = buildXCFramework ? [] : [
 
 products.append(.library(name: "Sentry", targets: ["SentryObjCInternal"]))
 
-products += [
-    .library(name: "SentryNativeUtils", type: .static, targets: ["SentryNativeUtils"]),
-    .library(name: "SentryProfiling", type: .static, targets: ["SentryProfiling"])
-]
-
 let sentrySwiftTarget: Target = .target(
     name: "Sentry",
     dependencies: [
@@ -74,9 +69,7 @@ let sentryObjCInternalExcludes = [
     "Sentry/SentryDummyPublicEmptyClass.m",
     "Sentry/SentryDummyPrivateEmptyClass.m",
     "Swift",
-    "Resources",
     "Configuration",
-    "SentryCppHelper",
     "SentryDistribution",
     "SentryDistributionTests",
     "SentryObjC",
@@ -86,7 +79,13 @@ let sentryObjCInternalExcludes = [
     "SentryTestUtilsObjCpp",
     "SentryNativeUtils",
     "SentryProfiling"
-]
+] + (buildXCFramework ? ["Resources"] : [
+    "Resources/Info.plist",
+    "Resources/Sentry.modulemap",
+    "Resources/SentrySPM.modulemap",
+    "Resources/SentryWithoutUIKit.modulemap",
+    "Resources/ThreadSanitizer.sup"
+])
 
 let sentryObjCInternalCSettings: [CSetting] = [
     .headerSearchPath("Sentry"),
@@ -104,7 +103,7 @@ targets += [
     ),
     .target(
         name: "SentryProfiling",
-        dependencies: ["SentryNativeUtils"],
+        dependencies: ["SentryNativeUtils", .product(name: "RecordingCore", package: "KSCrash")],
         publicHeadersPath: "include"
     ),
     // At least one source file is required, therefore we use a dummy class to satisfy the SPM build system
@@ -136,6 +135,8 @@ targets += [
         dependencies: sentryObjCInternalDependencies,
         path: "Sources",
         exclude: sentryObjCInternalExcludes,
+        // XCFramework assembly embeds the manifest separately.
+        resources: buildXCFramework ? [] : [.process("Resources/PrivacyInfo.xcprivacy")],
         cSettings: sentryObjCInternalCSettings)
 ]
 
@@ -339,7 +340,7 @@ let packageDependencies: [Package.Dependency] = [
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     ),
     .package(
-        url: "https://github.com/getsentry/KSCrash.git", revision: "f99a59b1c6425ae2efddf52ff42ad28ddccc3113",
+        url: "https://github.com/getsentry/KSCrash.git", revision: "054badc5466f3a02b5076ef6234989990de2392e",
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     )
 ]

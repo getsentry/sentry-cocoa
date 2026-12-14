@@ -18,18 +18,19 @@ public enum SentryMetricKitHangReportingMode {
     }
 }
 
-/// Experimental options for the MetricKit integration.
+/// Options for the MetricKit integration.
 public final class SentryMetricKitOptions {
     #if canImport(MetricKit) && !os(tvOS)
     /// The MetricKit diagnostic reports the SDK captures as events.
     ///
     /// An empty set disables the MetricKit integration.
     ///
-    /// - Note: Defaults to ``SentryMetricKit/DiagnosticReport/cpuException``,
+    /// - Note: Defaults to ``SentryMetricKit/DiagnosticReport/crash``,
+    ///   ``SentryMetricKit/DiagnosticReport/cpuException``,
     ///   ``SentryMetricKit/DiagnosticReport/diskWriteException``,
     ///   ``SentryMetricKit/DiagnosticReport/hang`` and
     ///   ``SentryMetricKit/DiagnosticReport/appLaunch``.
-    public var enabledDiagnosticReports: Set<SentryMetricKit.DiagnosticReport> = [.cpuException, .diskWriteException, .hang, .appLaunch]
+    public var enabledDiagnosticReports: Set<SentryMetricKit.DiagnosticReport> = [.crash, .cpuException, .diskWriteException, .hang, .appLaunch]
 
     /// The MetricKit metric reports the SDK sends as Sentry metrics.
     ///

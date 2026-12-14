@@ -7,6 +7,8 @@ enum CrashE2ECrashTriggers {
         prepareSDKLifecycle(for: scenario)
 
         switch scenario {
+        case .swiftFatalError, .cAssertion:
+            triggerDiagnosticCrash(scenario)
         case .signal, .closedSignal, .reinitSignal, .managedRuntimeSignalChain,
              .managedRuntimeClosedSignal, .managedRuntimeReinitSignal, .crashTimeScope,
              .crashTimeAttachments, .crashTimeReplay, .crashTimeReplayAttachmentCrash:
@@ -45,6 +47,14 @@ enum CrashE2ECrashTriggers {
              .idle, .drain, .managedRuntimePreSDKSignal, .sigterm, .harnessTimeout:
             triggerExceptionScenario(scenario)
         }
+    }
+
+    private static func triggerDiagnosticCrash(_ scenario: CrashE2EScenario) -> Never {
+        if scenario == .swiftFatalError {
+            fatalError("CrashE2E: inventory invariant violated")
+        }
+        CrashE2ETriggerCAssertion()
+        abortBecauseScenarioReturned(scenario)
     }
 
     private static func prepareSDKLifecycle(for scenario: CrashE2EScenario) {
@@ -96,7 +106,7 @@ enum CrashE2ECrashTriggers {
         case .idle, .drain, .managedRuntimePreSDKSignal, .sigterm, .harnessTimeout:
             // These scenarios never trigger a crash from inside the app.
             abortBecauseScenarioReturned(scenario)
-        case .signal, .cppExceptionV2DynamicImage, .binaryImages, .ignoredSignal,
+        case .cAssertion, .swiftFatalError, .signal, .cppExceptionV2DynamicImage, .binaryImages, .ignoredSignal,
              .closedSignal, .reinitSignal, .managedRuntimeSignalChain,
              .managedRuntimeHandledSignal, .managedRuntimeIgnoreNextSignalSwift,
              .managedRuntimeIgnoreNextSignalObjC, .managedRuntimeClosedSignal,
