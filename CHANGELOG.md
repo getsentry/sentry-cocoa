@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10054)
 - Identify the actual main thread when capturing all thread stack traces, even when it is not first in the capture order (#10081)
 - Wake the SentryCrash cache worker during SDK shutdown to avoid a main-thread stall of up to one second (#10101)
 
