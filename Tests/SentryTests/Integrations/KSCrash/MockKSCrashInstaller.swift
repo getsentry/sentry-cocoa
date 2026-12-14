@@ -72,8 +72,8 @@ final class MockKSCrashDependencies: SentryKSCrash.DependencyProvider {
 }
 
 final class MockKSCrashInstaller: SentryKSCrash.Installing {
-    public private(set) var installCallCount = 0
-    public var uninstallCallCount = 0
+    let installInvocations = Invocations<Void>()
+    let uninstallInvocations = Invocations<Void>()
     public var shouldThrow: Error?
     public var crashedLastLaunch: Bool = false
     public var installed: Bool = false
@@ -90,13 +90,13 @@ final class MockKSCrashInstaller: SentryKSCrash.Installing {
     public init() {}
 
     public func install() throws {
-        installCallCount += 1
+        installInvocations.record(())
         if let error = shouldThrow { throw error }
         installed = true
     }
 
     public func uninstall() {
-        uninstallCallCount += 1
+        uninstallInvocations.record(())
         installed = false
     }
 

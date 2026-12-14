@@ -199,7 +199,7 @@ class SentryKSCrashIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNotNil(sut)
-        XCTAssertEqual(installer.installCallCount, 1)
+        XCTAssertEqual(installer.installInvocations.count, 1)
         XCTAssertEqual(
             try XCTUnwrap(deps.installerConfigurations.first).monitors,
             SentryKSCrash.productionSafeMonitors
@@ -798,7 +798,7 @@ class SentryKSCrashIntegrationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(sut)
-        XCTAssertEqual(installer.installCallCount, 0)
+        XCTAssertTrue(installer.installInvocations.isEmpty)
         XCTAssertFalse(installer.installed)
         XCTAssertEqual(installer.sendAllReportsInvocations.count, 0)
     }
@@ -816,7 +816,7 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         sut?.uninstall()
 
         // -- Assert --
-        XCTAssertEqual(installer.uninstallCallCount, 1)
+        XCTAssertEqual(installer.uninstallInvocations.count, 1)
         XCTAssertFalse(installer.installed)
         XCTAssertFalse(SentrySDKInternal.crashReporterInstalled)
     }
