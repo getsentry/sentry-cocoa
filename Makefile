@@ -425,7 +425,7 @@ build-testapp-iOS-ObjectiveCpp-NoModules:
 	xcodegen --spec TestApps/iOS-ObjectiveCpp-NoModules/iOS-ObjectiveCpp-NoModules.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-ObjectiveCpp-NoModules/iOS-ObjectiveCpp-NoModules.xcodeproj \
 		-scheme iOS-ObjectiveCpp-NoModules \
 		-configuration Debug \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
@@ -440,7 +440,7 @@ build-testapp-iOS-Swift:
 	xcodegen --spec TestApps/iOS-Swift/iOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-Swift/iOS-Swift.xcodeproj \
 		-scheme iOS-Swift \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -454,7 +454,7 @@ build-testapp-iOS-Swift6:
 	xcodegen --spec TestApps/iOS-Swift6/iOS-Swift6.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-Swift6/iOS-Swift6.xcodeproj \
 		-scheme iOS-Swift6 \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -468,7 +468,7 @@ build-testapp-iOS-SwiftUI:
 	xcodegen --spec TestApps/iOS-SwiftUI/iOS-SwiftUI.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-SwiftUI/iOS-SwiftUI.xcodeproj \
 		-scheme iOS-SwiftUI \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -482,7 +482,7 @@ build-testapp-iOS-SwiftUI-Widgets:
 	xcodegen --spec TestApps/iOS-SwiftUI-Widgets/iOS-SwiftUI-Widgets.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-SwiftUI-Widgets/iOS-SwiftUI-Widgets.xcodeproj \
 		-scheme iOS-SwiftUI-Widgets \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -496,7 +496,7 @@ build-testapp-iOS-ObjectiveC:
 	xcodegen --spec TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-ObjectiveC/iOS-ObjectiveC.xcodeproj \
 		-scheme iOS-ObjectiveC \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -528,7 +528,7 @@ build-testapp-iOS15-SwiftUI:
 	xcodegen --spec TestApps/iOS15-SwiftUI/iOS15-SwiftUI.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS15-SwiftUI/iOS15-SwiftUI.xcodeproj \
 		-scheme iOS15-SwiftUI \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -542,7 +542,7 @@ build-testapp-macOS-Swift:
 	xcodegen --spec TestApps/macOS-Swift/macOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/macOS-Swift/macOS-Swift.xcodeproj \
 		-scheme macOS-Swift \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
@@ -555,7 +555,7 @@ build-testapp-macOS-SwiftUI:
 	xcodegen --spec TestApps/macOS-SwiftUI/macOS-SwiftUI.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/macOS-SwiftUI/macOS-SwiftUI.xcodeproj \
 		-scheme macOS-SwiftUI \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
@@ -568,7 +568,7 @@ build-testapp-tvOS-Swift:
 	xcodegen --spec TestApps/tvOS-Swift/tvOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/tvOS-Swift/tvOS-Swift.xcodeproj \
 		-scheme tvOS-Swift \
 		-destination 'platform=tvOS Simulator,OS=$(TVOS_SIMULATOR_OS),name=$(TVOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -582,7 +582,7 @@ build-testapp-visionOS-Swift:
 	xcodegen --spec TestApps/visionOS-Swift/visionOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/visionOS-Swift/visionOS-Swift.xcodeproj \
 		-scheme visionOS-Swift \
 		-destination 'platform=visionOS Simulator,OS=$(VISIONOS_SIMULATOR_OS),name=$(VISIONOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -596,7 +596,7 @@ build-testapp-watchOS-Swift:
 	xcodegen --spec TestApps/watchOS-Swift/watchOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/watchOS-Swift/watchOS-Swift.xcodeproj \
 		-scheme 'watchOS-Swift WatchKit App' \
 		-destination 'platform=watchOS Simulator,OS=$(WATCHOS_SIMULATOR_OS),name=$(WATCHOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -610,7 +610,7 @@ build-testapp-SPM:
 	xcodegen --spec TestApps/SPM/SPM.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/SPM/SPM.xcodeproj \
 		-scheme SPM \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
@@ -623,7 +623,7 @@ build-testapp-DistributionSample:
 	xcodegen --spec TestApps/DistributionSample/DistributionSample.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/DistributionSample/DistributionSample.xcodeproj \
 		-scheme DistributionSample \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
@@ -636,7 +636,7 @@ build-testapp-SDK-Size:
 	xcodegen --spec TestApps/SDK-Size/SDK-Size.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/SDK-Size/SDK-Size.xcodeproj \
 		-scheme SDK-Size \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -866,7 +866,7 @@ test-watchos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test
 #
 # Runs important UI test suites for validation.
 .PHONY: test-ui-critical
-test-ui-critical:
+test-ui-critical: xcode-ci-SwiftUITestSample
 	@echo "[MAKE] $@: Running critical UI tests"
 	./scripts/test-ui-critical.sh
 
@@ -889,13 +889,12 @@ test-testapps-ui: \
 test-testapp-iOS-Swift-ui: xcode-ci-iOS-Swift
 	@echo "[MAKE] $@: Running iOS-Swift UI tests"
 	set -o pipefail && xcodebuild test \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-Swift/iOS-Swift.xcodeproj \
 		-scheme iOS-Swift \
 		-testPlan iOS-Swift_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" \
-		'ARCHS=$$(ARCHS_STANDARD)' 2>&1 | xcbeautify --preserve-unbeautified
+		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
 ## Run iOS-SwiftUI testapp UI tests
 #
@@ -904,13 +903,12 @@ test-testapp-iOS-Swift-ui: xcode-ci-iOS-Swift
 test-testapp-iOS-SwiftUI-ui: xcode-ci-iOS-SwiftUI
 	@echo "[MAKE] $@: Running iOS-SwiftUI UI tests"
 	set -o pipefail && xcodebuild test \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-SwiftUI/iOS-SwiftUI.xcodeproj \
 		-scheme iOS-SwiftUI \
 		-testPlan iOS-SwiftUI_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" \
-		'ARCHS=$$(ARCHS_STANDARD)' 2>&1 | xcbeautify --preserve-unbeautified
+		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
 ## Run iOS-Swift6 testapp UI tests
 #
@@ -919,13 +917,12 @@ test-testapp-iOS-SwiftUI-ui: xcode-ci-iOS-SwiftUI
 test-testapp-iOS-Swift6-ui: xcode-ci-iOS-Swift6
 	@echo "[MAKE] $@: Running iOS-Swift6 UI tests"
 	set -o pipefail && xcodebuild test \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-Swift6/iOS-Swift6.xcodeproj \
 		-scheme iOS-Swift6 \
 		-testPlan iOS-Swift6_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" \
-		'ARCHS=$$(ARCHS_STANDARD)' 2>&1 | xcbeautify --preserve-unbeautified
+		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
 ## Run iOS-ObjectiveC testapp UI tests
 #
@@ -934,13 +931,12 @@ test-testapp-iOS-Swift6-ui: xcode-ci-iOS-Swift6
 test-testapp-iOS-ObjectiveC-ui: xcode-ci-iOS-ObjectiveC
 	@echo "[MAKE] $@: Running iOS-ObjectiveC UI tests"
 	set -o pipefail && xcodebuild test \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/iOS-ObjectiveC/iOS-ObjectiveC.xcodeproj \
 		-scheme iOS-ObjectiveC \
 		-testPlan iOS-ObjectiveC_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" \
-		'ARCHS=$$(ARCHS_STANDARD)' 2>&1 | xcbeautify --preserve-unbeautified
+		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
 ## Run macOS-Swift testapp UI tests
 #
@@ -957,7 +953,7 @@ test-testapp-macOS-Swift-ui: xcode-ci-macOS-Swift
 	rm -rf macos-swift-ui-results.xcresult
 	@echo "[MAKE] $@: Running macOS-Swift UI tests"
 	set -o pipefail && xcodebuild test \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/macOS-Swift/macOS-Swift.xcodeproj \
 		-scheme macOS-Swift \
 		-testPlan macOS-Swift_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
@@ -975,7 +971,7 @@ test-testapp-macOS-Swift-ui: xcode-ci-macOS-Swift
 test-testapp-tvOS-Swift-ui: xcode-ci-tvOS-Swift
 	@echo "[MAKE] $@: Running tvOS-Swift UI tests"
 	set -o pipefail && xcodebuild test \
-		-workspace Sentry.xcworkspace \
+		-project TestApps/tvOS-Swift/tvOS-Swift.xcodeproj \
 		-scheme tvOS-Swift \
 		-testPlan tvOS-Swift_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \

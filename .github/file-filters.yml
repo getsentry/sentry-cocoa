@@ -403,6 +403,8 @@ run_crash_e2e_for_prs:
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
+  - "Sources/SentryObjC/**"
+  - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
   # Includes the app, Swift runner, and regression/live harness tests.
   - "TestApps/CrashE2E/**"
@@ -424,7 +426,6 @@ run_crash_e2e_for_prs:
   - "scripts/ci-boot-simulator.sh"
 
   # Project files
-  - "Sentry.xcodeproj/**"
   - "Package*.swift"
 
   # Build configuration
@@ -504,6 +505,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/set-xcodegen-package-traits.sh"
 
 run_testflight_for_prs: &run_testflight_for_prs
+  - "Package*.swift"
   - ".github/workflows/run-full-ci-workflow.yml"
   - ".github/workflows/testflight.yml"
   - ".github/file-filters.yml"
@@ -522,6 +524,7 @@ run_testflight_for_prs: &run_testflight_for_prs
   - "Makefile"
 
 run_testflight_for_pushes: &run_testflight_for_pushes
+  - "Package*.swift"
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"
   - "Sources/include/**"
@@ -628,6 +631,7 @@ run_3rd_party_integrations_archive_for_prs: &run_3rd_party_integrations_archive_
   - "3rd-party-integrations/**"
 
 run_ui_tests_for_prs: &run_ui_tests_for_prs
+  - "Package*.swift"
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"
   - "Sources/include/**"
@@ -660,6 +664,8 @@ run_ui_tests_for_prs: &run_ui_tests_for_prs
   - "Plans/**"
 
   # Test Apps
+  - "TestApps/iOS-ObjectiveC/**"
+  - "TestApps/tvOS-Swift/**"
   - "TestApps/iOS-SwiftUI/**"
   - "TestApps/iOS-Swift/**"
   - "TestApps/iOS-Swift6/**"
@@ -675,6 +681,7 @@ run_ui_tests_for_prs: &run_ui_tests_for_prs
   - "Brewfile*"
 
 run_ui_tests_critical_for_prs: &run_ui_tests_critical_for_prs
+  - "Package*.swift"
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"
   - "Sources/include/**"
@@ -803,7 +810,7 @@ run_size_analysis_for_prs: &run_size_analysis_for_prs
   - "scripts/ci-utils.sh"
 
   # Project files
-  - "Sentry.xcodeproj/**"
+  - "Package*.swift"
 
   # Build configuration
   - "Makefile"
