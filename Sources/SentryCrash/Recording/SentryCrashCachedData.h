@@ -99,6 +99,9 @@ void sentrycrashccd_close(void);
 
 #if defined(DEBUG) // Test support.
 
+/** Whether the monitor is waiting for its next cache refresh. */
+bool sentrycrashccd_test_isMonitorWaiting(void);
+
 /** Atomically set the active cache to NULL, simulating a failed createCache()
  *  during init. Frees the existing cache if present.
  *

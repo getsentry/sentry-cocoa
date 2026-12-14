@@ -139,6 +139,35 @@
     XCTAssertTrue(sentrycrashccd_hasThreadStarted());
 }
 
+- (void)testClose_whenMonitorIsWaiting_shouldReturnPromptly
+{
+    // -- Arrange --
+    XCTAssertTrue(NSThread.isMainThread);
+    sentrycrashccd_init(60);
+
+    // Wait for the worker to reach its poll delay so close cannot win the startup race.
+    NSTimeInterval deadline = NSProcessInfo.processInfo.systemUptime + 2.0;
+    while (!sentrycrashccd_test_isMonitorWaiting()
+        && NSProcessInfo.processInfo.systemUptime < deadline) {
+        [NSThread sleepForTimeInterval:0.001];
+    }
+    if (!sentrycrashccd_test_isMonitorWaiting()) {
+        sentrycrashccd_close();
+        XCTFail(@"The cache monitor did not enter its poll wait");
+        return;
+    }
+
+    // -- Act --
+    NSTimeInterval start = NSProcessInfo.processInfo.systemUptime;
+    sentrycrashccd_close();
+    NSTimeInterval elapsed = NSProcessInfo.processInfo.systemUptime - start;
+
+    // -- Assert --
+    XCTAssertLessThan(elapsed, 0.5, @"Closing the thread cache blocked the main thread for %.0f ms",
+        elapsed * 1000.0);
+    XCTAssertFalse(sentrycrashccd_hasThreadStarted());
+}
+
 - (void)testClose_whenReinitializing_shouldReturnThreadName
 {
     // -- Arrange --
