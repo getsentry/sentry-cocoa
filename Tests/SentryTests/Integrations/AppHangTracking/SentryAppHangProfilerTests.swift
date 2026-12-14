@@ -74,6 +74,64 @@ final class SentryAppHangProfilerTests: XCTestCase {
         XCTAssertTrue(fixture.results.isEmpty)
     }
 
+    func testObserve_whenRecoveryPrecedesQueuedCapture_shouldSampleOnlyTheNextHang() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let profiler = fixture.makeProfiler()
+        fixture.queue.dispatchAsyncExecutesBlock = false
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+        profiler.observe(episode(.recovered, sampling: true, reporting: true))
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+
+        // -- Act --
+        fixture.queue.dispatchAsyncInvocations.invocations.forEach { $0() }
+        fixture.queue.dispatchAsyncExecutesBlock = true
+        profiler.observe(episode(.recovered, sampling: true, reporting: true))
+
+        // -- Assert --
+        XCTAssertEqual(fixture.inspector.captures, 1)
+        XCTAssertEqual(fixture.results.count, 2)
+        guard case .failure(.missingMainThread) = try XCTUnwrap(fixture.results.first) else {
+            return XCTFail("The first hang ended before the queue could sample it")
+        }
+        XCTAssertEqual(try XCTUnwrap(fixture.results.last).get().nodes.map(\.sampleCount), [1])
+    }
+
+    func testObserve_whenRecoveryPrecedesPendingSample_shouldKeepOnlyEarlierSamples() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let profiler = fixture.makeProfiler()
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+        fixture.queue.dispatchAsyncExecutesBlock = false
+
+        // -- Act --
+        profiler.observe(episode(.recovered, sampling: true, reporting: true))
+        fixture.queue.invokeLastDispatchAfterWorkItem()
+        fixture.queue.invokeLastDispatchAsync()
+
+        // -- Assert --
+        XCTAssertEqual(fixture.inspector.captures, 1)
+        XCTAssertEqual(try XCTUnwrap(fixture.results.first).get().nodes.map(\.sampleCount), [1])
+    }
+
+    func testObserve_whenRecoveryOccursDuringUnwind_shouldDiscardTheInFlightSample() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let profiler = fixture.makeProfiler()
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+        fixture.queue.dispatchAsyncExecutesBlock = false
+        let recovery = episode(.recovered, sampling: true, reporting: true)
+        fixture.inspector.onCapture = { [weak profiler] in profiler?.observe(recovery) }
+
+        // -- Act --
+        fixture.queue.invokeLastDispatchAfterWorkItem()
+        fixture.queue.invokeLastDispatchAsync()
+
+        // -- Assert --
+        XCTAssertEqual(fixture.inspector.captures, 2)
+        XCTAssertEqual(try XCTUnwrap(fixture.results.first).get().nodes.map(\.sampleCount), [1])
+    }
+
     func testObserve_whenInterrupted_shouldStopAndPreservePartialDiagnostics() throws {
         // -- Arrange --
         let fixture = Fixture()
