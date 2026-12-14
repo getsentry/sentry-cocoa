@@ -16,8 +16,8 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 - (void)_swiftCaptureLog:(NSObject *)log
-               withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-            currentScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))currentScope
+               withScope:(SentryScope *)scope
+            currentScope:(nullable SentryScope *)currentScope
 {
     if ([self isDisabled]) {
         [self logDisabledMessage];

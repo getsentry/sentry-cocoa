@@ -10,7 +10,7 @@ if let kscrashPath = ProcessInfo.processInfo.environment["KSCRASH_PATH"] {
 } else {
     kscrashDependency = .package(
         url: "https://github.com/getsentry/KSCrash.git",
-        revision: "f99a59b1c6425ae2efddf52ff42ad28ddccc3113"
+        revision: "054badc5466f3a02b5076ef6234989990de2392e"
     )
 }
 

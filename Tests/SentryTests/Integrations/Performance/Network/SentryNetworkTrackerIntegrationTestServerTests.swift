@@ -220,7 +220,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         startSDK {
             $0.enableSwizzling = true
             $0.enableNetworkBreadcrumbs = true
-            $0.beforeBreadcrumb = { breadcrumb in
+            $0.beforeBreadcrumb = { breadcrumb, _ in
                 guard breadcrumb.category == "http",
                       (breadcrumb.data?["url"] as? String) == url.absoluteString else {
                     return breadcrumb
@@ -401,7 +401,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         startSDK {
             $0.enableCaptureFailedRequests = true
             $0.failedRequestStatusCodes = [ HttpStatusCodeRange(statusCode: 400) ]
-            $0.beforeSend = { event in
+            $0.beforeSend = { event, _ in
                 sentryEvent = event
                 expect.fulfill()
                 return event

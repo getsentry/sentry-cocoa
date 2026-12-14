@@ -95,11 +95,11 @@ import Foundation
         set { wrapped.maxCacheItems = newValue }
     }
 
-    @objc public var beforeSend: ((SentryObjCEvent) -> SentryObjCEvent?)? {
+    @objc public var beforeSend: ((SentryObjCEvent, SentryObjCHint) -> SentryObjCEvent?)? {
         didSet {
             if let beforeSend = beforeSend {
-                wrapped.beforeSend = { event in
-                    guard let result = beforeSend(SentryObjCEvent(event)) else { return nil }
+                wrapped.beforeSend = { event, hint in
+                    guard let result = beforeSend(SentryObjCEvent(event), SentryObjCHint(hint)) else { return nil }
                     return result.wrapped
                 }
             } else {
@@ -107,28 +107,6 @@ import Foundation
             }
         }
     }
-
-    /// This block can be used to modify the event with access to the hint before it will be sent.
-    /// If set, this takes precedence over `beforeSend`.
-    ///
-    /// - Warning: Deprecated. This is a transitional API: in the next major version, the hint
-    ///   parameter will be added to `beforeSend` directly and this callback will be removed.
-    @objc public var beforeSendWithHint: ((SentryObjCEvent, SentryObjCHint) -> SentryObjCEvent?)? {
-        get { _beforeSendWithHint }
-        @available(*, deprecated, message: "In the next major version, the hint parameter will be added to `beforeSend` directly and this callback will be removed. Use this only to adopt hints ahead of the next major version.")
-        set {
-            _beforeSendWithHint = newValue
-            if let beforeSendWithHint = newValue {
-                wrapped.beforeSendWithHint = { event, hint in
-                    guard let result = beforeSendWithHint(SentryObjCEvent(event), SentryObjCHint(hint)) else { return nil }
-                    return result.wrapped
-                }
-            } else {
-                wrapped.beforeSendWithHint = nil
-            }
-        }
-    }
-    private var _beforeSendWithHint: ((SentryObjCEvent, SentryObjCHint) -> SentryObjCEvent?)?
 
     @objc public var beforeSendTransaction: ((SentryObjCTransaction, SentryObjCHint) -> SentryObjCTransaction?)? {
         didSet {
@@ -158,11 +136,11 @@ import Foundation
         }
     }
 
-    @objc public var beforeBreadcrumb: ((SentryObjCBreadcrumb) -> SentryObjCBreadcrumb?)? {
+    @objc public var beforeBreadcrumb: ((SentryObjCBreadcrumb, SentryObjCHint) -> SentryObjCBreadcrumb?)? {
         didSet {
             if let beforeBreadcrumb = beforeBreadcrumb {
-                wrapped.beforeBreadcrumb = { crumb in
-                    guard let result = beforeBreadcrumb(SentryObjCBreadcrumb(crumb)) else { return nil }
+                wrapped.beforeBreadcrumb = { crumb, hint in
+                    guard let result = beforeBreadcrumb(SentryObjCBreadcrumb(crumb), SentryObjCHint(hint)) else { return nil }
                     return result.wrapped
                 }
             } else {
@@ -170,28 +148,6 @@ import Foundation
             }
         }
     }
-
-    /// This block can be used to modify the breadcrumb with access to the hint before it is added.
-    /// If set, this takes precedence over `beforeBreadcrumb`.
-    ///
-    /// - Warning: Deprecated. This is a transitional API: in the next major version, the hint
-    ///   parameter will be added to `beforeBreadcrumb` directly and this callback will be removed.
-    @objc public var beforeBreadcrumbWithHint: ((SentryObjCBreadcrumb, SentryObjCHint) -> SentryObjCBreadcrumb?)? {
-        get { _beforeBreadcrumbWithHint }
-        @available(*, deprecated, message: "In the next major version, the hint parameter will be added to `beforeBreadcrumb` directly and this callback will be removed. Use this only to adopt hints ahead of the next major version.")
-        set {
-            _beforeBreadcrumbWithHint = newValue
-            if let beforeBreadcrumbWithHint = newValue {
-                wrapped.beforeBreadcrumbWithHint = { crumb, hint in
-                    guard let result = beforeBreadcrumbWithHint(SentryObjCBreadcrumb(crumb), SentryObjCHint(hint)) else { return nil }
-                    return result.wrapped
-                }
-            } else {
-                wrapped.beforeBreadcrumbWithHint = nil
-            }
-        }
-    }
-    private var _beforeBreadcrumbWithHint: ((SentryObjCBreadcrumb, SentryObjCHint) -> SentryObjCBreadcrumb?)?
 
     @objc public var beforeSendLog: ((SentryObjCLog) -> SentryObjCLog?)? {
         didSet {
