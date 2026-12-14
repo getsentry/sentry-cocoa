@@ -221,7 +221,9 @@ extension SentryKSCrash {
                 processingSession: processingSession
             )
             let currentRunID = String(cString: kscrash_getRunID())
-            let installPath = configuration.installPath
+            // If KSCrash was already installed, its report IDs may belong to another directory.
+            // Leave this directory for a fresh process that installs KSCrash here and reaches cleanup.
+            let attachmentCleanupPath = state.withLock { $0.usesConfiguredReportStore ? configuration.installPath : nil }
             let startupCrashFlush = self.startupCrashFlush
             let reportStoreSender = SentryKSCrash.ReportStoreSender(
                 sendReport: { reportID, onCompletion in
@@ -244,12 +246,11 @@ extension SentryKSCrash {
                 },
                 cleanupOrphanedSidecars: {
                     reportStore.cleanupOrphanedRunSidecars()
-                    // KSCrash deletes reports and `.ksscr` markers, not Sentry-owned payload
-                    // dirs. Remaining report IDs still need their attachments for a later retry.
-                    SentryKSCrash.AttachmentsMonitor.Layout.removeOrphanedPayloadDirectories(
-                        at: installPath,
-                        keeping: Set(reportStore.reportIDs.map { $0.int64Value })
-                    )
+                    if let attachmentCleanupPath {
+                        // Keep attachments for reports still on disk, including those awaiting retry.
+                        let reportIDs = Set(reportStore.reportIDs.map(\.int64Value))
+                        SentryKSCrash.AttachmentsMonitor.Layout.removeOrphanedPayloadDirectories(at: attachmentCleanupPath, keeping: reportIDs)
+                    }
                     #if SENTRY_CRASH_E2E
                     SentryKSCrash.CrashE2ETestHook.markReportProcessingComplete()
                     #endif
