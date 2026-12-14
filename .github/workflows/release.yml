@@ -283,7 +283,7 @@ jobs:
           merge-multiple: true
           path: distribution/apple-binaries
       - name: Prepare Package.swift
-        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
+        run: ./scripts/prepare-binary-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
 
       # === Toolchain preparation ===
       - name: Setup Xcode
@@ -325,7 +325,7 @@ jobs:
           merge-multiple: true
           path: distribution/apple-binaries
       - name: Prepare Package.swift
-        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
+        run: ./scripts/prepare-binary-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
 
       # === Toolchain preparation ===
       - name: Setup Xcode

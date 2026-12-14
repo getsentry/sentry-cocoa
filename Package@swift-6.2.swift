@@ -23,8 +23,11 @@ let frameworkSwiftSettings: [SwiftSetting] = buildXCFramework ? [.define("SENTRY
 let frameworkCSettings: [CSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK", to: "1")] : []
 let frameworkCxxSettings: [CXXSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK", to: "1")] : []
 let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE")] + frameworkSwiftSettings
-// SwiftPM's defaults do not reach Swift's Clang importer.
-let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCSettings
+// SwiftPM's native build system doesn't pass these defaults to Swift's Clang importer.
+let cSettings: [CSetting] = [
+    .define("SWIFT_PACKAGE", to: "1"),
+    .define("DEBUG", to: "1", .when(configuration: .debug))
+] + frameworkCSettings
 let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCxxSettings
 
 let kscrashDependencies: [Target.Dependency] = [.product(name: "Recording", package: "KSCrash")]
