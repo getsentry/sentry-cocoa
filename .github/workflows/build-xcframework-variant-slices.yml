@@ -11,34 +11,20 @@ on:
         default: '["iphoneos", "iphonesimulator", "macosx", "maccatalyst", "appletvos", "appletvsimulator", "watchos", "watchsimulator", "xros", "xrsimulator"]'
         type: string
 
-      name:
-        description: |-
-          The Sentry project scheme to build an XCFramework slice for.
-          Possible values: Sentry.
-        required: true
-        type: string
-
       suffix:
         description: |-
           The suffix to add to the build product name.
-          E.g. "-Dynamic" or "-WithoutUIKitOrAppKit".
+          E.g. "-Dynamic".
         required: false
         type: string
 
       macho-type:
         description: |-
           The Mach-O type of the build product.
-          Possible values: mh_dylib, staticlib, inherit (use the target's xcconfig).
+          Possible values: mh_dylib, staticlib, inherit (equivalent to mh_dylib).
         required: false
         type: string
         default: "mh_dylib"
-
-      configuration-suffix:
-        description: |-
-          The suffix to add to the build product name to build an alternate configuration of the target.
-          E.g. "WithoutUIKit".
-        required: false
-        type: string
 
       variant-id:
         description: |-
@@ -64,6 +50,10 @@ jobs:
     # We must compile this on an arm64 runner, cause it's required for visionOS. macos-26 uses arm64.
     # To see the available runners see https://docs.github.com/en/actions/using-github-hosted-runners/using-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories.
     runs-on: macos-26
+
+    env:
+      # Assembly can keep arm64e or remove it from the shared dynamic slices.
+      PACKAGE_VARIANT: ${{ inputs.macho-type == 'staticlib' && 'Sentry' || 'Sentry-Dynamic-WithARM64e' }}
 
     strategy:
       matrix:
@@ -106,35 +96,30 @@ jobs:
         run: ./scripts/bump-version.sh --version "$VERSION"
 
       # === Build and validation ===
-      - name: Build ${{inputs.name}}${{inputs.suffix}} XCFramework slice for ${{matrix.sdk}}
+      - name: Build Sentry${{inputs.suffix}} XCFramework slice for ${{matrix.sdk}}
         env:
           MATRIX_SDK: ${{ matrix.sdk }}
-          INPUT_NAME: ${{ inputs.name }}
-          INPUT_SUFFIX: ${{ inputs.suffix }}
           INPUT_MACHO_TYPE: ${{ inputs.macho-type }}
-          INPUT_CONFIG_SUFFIX: ${{ inputs.configuration-suffix }}
-        run: ./scripts/build-xcframework-slice.sh --sdk "$MATRIX_SDK" --scheme "$INPUT_NAME" --suffix "$INPUT_SUFFIX" --mach-o-type "$INPUT_MACHO_TYPE" --configuration-suffix "$INPUT_CONFIG_SUFFIX"
+        run: |
+          case "$INPUT_MACHO_TYPE" in staticlib|mh_dylib|inherit) ;; *) echo "Unsupported Mach-O type: $INPUT_MACHO_TYPE" >&2; exit 1 ;; esac
+          ./scripts/build-xcframework-sentry.sh --sdks "$MATRIX_SDK" --variant "$PACKAGE_VARIANT" --slices-only
         shell: bash
 
-      # the upload action broke symlinks in the mac sdk slice's xcarchive
-      - name: Zip xcarchive
+      # The upload action does not preserve framework symlinks.
+      - name: Zip framework slice
         env:
-          GITHUB_WORKSPACE: ${{ github.workspace }}
-          INPUT_NAME: ${{ inputs.name }}
-          INPUT_SUFFIX: ${{ inputs.suffix }}
           MATRIX_SDK: ${{ matrix.sdk }}
         run: |
-          ditto -c -k -X --rsrc --keepParent "$GITHUB_WORKSPACE/XCFrameworkBuildPath/archive/$INPUT_NAME$INPUT_SUFFIX/$MATRIX_SDK.xcarchive" "$INPUT_NAME$INPUT_SUFFIX.xcarchive.zip"
+          ditto -c -k -X --rsrc --keepParent "XCFrameworkBuildPath/build/$PACKAGE_VARIANT/framework/Sentry/$MATRIX_SDK" slice.zip
         shell: bash
 
       # === Artifacts and diagnostics ===
-      - name: Upload xcarchive
+      - name: Upload framework slice
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: xcframework-${{inputs.variant-id}}-slice-${{matrix.sdk}}
           if-no-files-found: error
-          path: |
-            ${{inputs.name}}${{inputs.suffix}}.xcarchive.zip
+          path: slice.zip
 
       - name: Upload build log if failed
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -142,7 +127,7 @@ jobs:
         with:
           name: raw-build-output-build-xcframework-${{inputs.variant-id}}-${{matrix.sdk}}
           path: |
-            *.log
+            XCFrameworkBuildPath/build/${{ env.PACKAGE_VARIANT }}/archive/**/*.log
 
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
