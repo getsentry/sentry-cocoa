@@ -332,6 +332,16 @@ run_lint_dprint_for_prs: &run_lint_dprint_for_prs
   # Formatting
   - "dprint.json"
 
+run_documentation_for_prs:
+  - ".github/workflows/documentation.yml"
+  - ".github/workflows/run-full-ci-workflow.yml"
+  - ".github/file-filters.yml"
+  - "develop-docs/github-pages/**"
+  - "Makefile"
+  - "Sentry.xcodeproj/**"
+  - "Sentry.xcworkspace/**"
+  - "Sources/**"
+
 run_validate_renovate_for_prs:
   - "renovate.json"
   - ".github/workflows/validate-renovate.yml"
