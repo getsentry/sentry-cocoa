@@ -37,10 +37,6 @@ import Foundation
         api.gauge(name, value: value, options: SentryMetricOptions())
     }
 
-    private func mapAttributes(_ attributes: [String: SentryObjCAttributeContent]) -> [String: any SentryAttributeValue] {
-        attributes.mapValues { $0.toAttributeContent().asAttributeValue }
-    }
-
     // MARK: - Testing
 
     /// Test-only initializer. Do not use in production code.

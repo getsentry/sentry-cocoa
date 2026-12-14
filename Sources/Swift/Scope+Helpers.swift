@@ -70,8 +70,10 @@ extension Scope {
     /// Recursively overlays `source` onto `destination`. Nested dictionaries merge; other values replace.
     func mergeEntries(from source: NSDictionary, into destination: NSMutableDictionary) {
         source.enumerateKeysAndObjects { key, value, _ in
-            if let sourceDictionary = value as? NSDictionary,
-               let existing = destination[key] as? NSDictionary {
+            // Casting from `AnyObject` instead of `Any` keeps the Swift runtime from looking up
+            // an `Error` conformance for every type of value that is not a dictionary.
+            if let sourceDictionary = (value as AnyObject) as? NSDictionary,
+               let existing = destination[key].flatMap({ ($0 as AnyObject) as? NSDictionary }) {
                 let merged = NSMutableDictionary(dictionary: existing)
                 mergeEntries(from: sourceDictionary, into: merged)
                 destination[key] = merged

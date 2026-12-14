@@ -61,8 +61,9 @@ jobs:
 
       - name: Generate HEAD SDK
         run: |
+          # Keep this a regression test for XCFramework generation from the package alone.
+          rm -rf Sentry.xcodeproj Sentry.xcworkspace
           mv sdk_api.json sdk_api_base.json
-          mv sdk_api_spm.json sdk_api_spm_base.json
           mv sdk_api_objc.json sdk_api_objc_base.json
           mv sdk_api_objc.diff.json sdk_api_objc.diff_base.json
           make generate-public-api
@@ -83,25 +84,6 @@ jobs:
               -json \
               -v
             cat result.json
-            exit 1
-          fi
-
-      - name: Diagnose breaking changes for Sentry SwiftPM
-        if: always()
-        run: |
-          if diff -q "sdk_api_spm_base.json" "sdk_api_spm.json" > /dev/null; then
-            echo "No Sentry SwiftPM API changes detected."
-          else
-            echo "❌ Sentry SwiftPM public API changes are detected. If they're intended run 'make generate-public-api' and commit the changes."
-            diff "sdk_api_spm_base.json" "sdk_api_spm.json" || true
-            xcrun --sdk iphoneos swift-api-digester \
-              -diagnose-sdk \
-              -o spm_result.json \
-              -input-paths sdk_api_spm_base.json \
-              -input-paths sdk_api_spm.json \
-              -json \
-              -v
-            cat spm_result.json
             exit 1
           fi
 

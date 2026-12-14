@@ -12,12 +12,11 @@ testing_setMeasurementWithNilName(SentryTracer *tracer, NSNumber *value)
 }
 
 void
-testing_setMeasurementWithNilNameAndUnit(
-    SentryTracer *tracer, NSNumber *value, SentryMeasurementUnit *unit)
+testing_setMeasurementWithNilNameAndUnit(SentryTracer *tracer, NSNumber *value, id unit)
 {
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wnonnull"
-    [tracer setMeasurement:nil value:value unit:unit];
+    [tracer setMeasurement:nil value:value unit:(SentryMeasurementUnit *)unit];
 #pragma clang diagnostic pop
 }

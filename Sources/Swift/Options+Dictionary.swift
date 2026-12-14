@@ -202,10 +202,6 @@ extension Options {
             self.enablePreWarmedAppStartTracing = enablePreWarmedAppStartTracing
         }
 
-        if let enableUIUpdateLinkFramesTracking = boolValue(dictionary["enableUIUpdateLinkFramesTracking"]) {
-            self.experimental.enableUIUpdateLinkFramesTracking = enableUIUpdateLinkFramesTracking
-        }
-
         #endif
 
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -300,7 +296,7 @@ extension Options {
             self.enableMetricKitRawPayload = enableMetricKitRawPayload
         }
 
-        self.experimental.metrickit.apply(optionsDictionary: dictionary)
+        self.metrickit.apply(optionsDictionary: dictionary)
         #endif
 
         if let strictTraceContinuation = boolValue(dictionary["strictTraceContinuation"]) {

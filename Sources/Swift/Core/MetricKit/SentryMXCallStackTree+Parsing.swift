@@ -151,7 +151,8 @@ private extension SentryMXFrame {
         frames.append(SentryRelayWireFormat.Profiling.V2.Frame(
             instructionAddress: sentry_formatHexAddressUInt64Swift(address),
             package: binaryName,
-            inApp: binaryName.map { inAppLogic.is(inApp: $0) }
+            // Match the stack trace fallback, since missing binary names have only been seen for in-app code.
+            inApp: binaryName.map { inAppLogic.is(inApp: $0) } ?? true
         ))
         return index
     }

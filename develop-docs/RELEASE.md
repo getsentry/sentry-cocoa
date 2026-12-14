@@ -26,13 +26,23 @@ The 3rd-party integration repos also receive continuous code sync on every push 
 
 ### Release Workflow Steps
 
-1. **Build XCFramework slices** — matrix build across platforms and variants.
-2. **Assemble XCFrameworks** — static, dynamic, and signed variants for Sentry and SentryObjC.
-3. **Validate** — XCFramework validation, SPM static/dynamic, Swift build, visionOS SPM.
+1. **Build XCFramework slices** — build the V10 `Sentry` and `SentryObjC` products for each release destination.
+2. **Assemble XCFrameworks** — package `Sentry`, `Sentry-Dynamic`, `Sentry-Dynamic-WithARM64e`, `SentryObjC-Static`, and `SentryObjC-Dynamic`. Sign on non-PR builds; PRs skip the separate `WithARM64e` ZIP.
+3. **Validate** — check the packaged frameworks and link `Sentry-Static` from the ZIP for every expected destination before publication.
 4. **Create archives** — `scripts/create-apple-binaries-archive.sh` (stamps version + checksums into `Package.swift`) and `scripts/create-3rd-party-integration-archive.sh --all`.
 5. **Craft release** — pushes archives to downstream repos with version tags, creates GitHub release.
 
 Craft runs `scripts/bump.sh` as its `preReleaseCommand`, which calls `bump-version.sh` and `update-package-sha.sh`.
+
+After Craft publishes both the GitHub release and the binary package tag, verify the published URL and checksum with the unchanged Swift consumer. Run from the repository root with `VERSION` set to the release tag:
+
+```bash
+work=$(mktemp -d)
+mkdir -p "$work/TestApps/SPM-Swift-Static" "$work/distribution"
+cp -R TestApps/SPM-Swift-Static/{Package.swift,Sources} "$work/TestApps/SPM-Swift-Static/"
+git clone --depth 1 --branch "$VERSION" https://github.com/getsentry/sentry-apple-binaries.git "$work/distribution/apple-binaries"
+swift build --package-path "$work/TestApps/SPM-Swift-Static" --configuration release
+```
 
 ## Promoting a beta release to a normal release
 

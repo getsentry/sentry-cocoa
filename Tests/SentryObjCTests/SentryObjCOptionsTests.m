@@ -16,6 +16,36 @@
     XCTAssertFalse([options respondsToSelector:NSSelectorFromString(@"sendDefaultPii")]);
 }
 
+#pragma mark - MetricKit
+
+- (void)testHangReportingMode_whenDefault_shouldUseLegacy
+{
+    // -- Arrange --
+    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
+
+    // -- Assert --
+    XCTAssertEqual(options.metrickit.hangReportingMode, SentryObjCMetricKitHangReportingModeLegacy);
+}
+
+- (void)testHangReportingMode_whenToggled_shouldRetainMode
+{
+    // -- Arrange --
+    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
+
+    // -- Act --
+    options.metrickit.hangReportingMode = SentryObjCMetricKitHangReportingModeFlamegraphAttachment;
+
+    // -- Assert --
+    XCTAssertEqual(options.metrickit.hangReportingMode,
+        SentryObjCMetricKitHangReportingModeFlamegraphAttachment);
+
+    // -- Act --
+    options.metrickit.hangReportingMode = SentryObjCMetricKitHangReportingModeLegacy;
+
+    // -- Assert --
+    XCTAssertEqual(options.metrickit.hangReportingMode, SentryObjCMetricKitHangReportingModeLegacy);
+}
+
 #pragma mark - Data Collection
 
 - (void)testDataCollection_whenDefault_shouldReturnNotNil
@@ -759,7 +789,10 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Act --
-    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event) { return event; };
+    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
+    {
+        return event;
+    };
 
     // -- Assert --
     XCTAssertNotNil(options.beforeSend);
@@ -769,7 +802,10 @@
 {
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event) { return event; };
+    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
+    {
+        return event;
+    };
 
     // -- Act --
     options.beforeSend = nil;
@@ -825,7 +861,8 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Act --
-    options.beforeBreadcrumb = ^SentryObjCBreadcrumb *_Nullable(SentryObjCBreadcrumb *breadcrumb)
+    options.beforeBreadcrumb
+        = ^SentryObjCBreadcrumb *_Nullable(SentryObjCBreadcrumb *breadcrumb, SentryObjCHint *hint)
     {
         return breadcrumb;
     };
@@ -838,7 +875,8 @@
 {
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    options.beforeBreadcrumb = ^SentryObjCBreadcrumb *_Nullable(SentryObjCBreadcrumb *breadcrumb)
+    options.beforeBreadcrumb
+        = ^SentryObjCBreadcrumb *_Nullable(SentryObjCBreadcrumb *breadcrumb, SentryObjCHint *hint)
     {
         return breadcrumb;
     };

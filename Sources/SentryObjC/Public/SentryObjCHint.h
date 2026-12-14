@@ -35,7 +35,7 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * The attachments that will be sent alongside the event.
  *
- * Before @c beforeSendWithHint is invoked, the SDK pre-populates this list with the attachments
+ * Before @c beforeSend is invoked, the SDK pre-populates this list with the attachments
  * that will be sent with the event, such as the scope's attachments. The list left in the hint
  * when the callback returns is what the SDK sends, so attachments can be both added and removed
  * in the callback.
