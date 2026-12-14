@@ -1444,13 +1444,13 @@ generate-public-api:
 build-docs:
 	@echo "[MAKE] $@: Building the Sentry DocC archive for iOS Simulator"
 	set -o pipefail && NSUnbufferedIO=YES xcrun xcodebuild docbuild \
-		-workspace Sentry.xcworkspace -scheme SentryV10 -configuration DebugV10 \
+		-workspace Sentry.xcworkspace -scheme Sentry -configuration Debug \
 		-destination 'generic/platform=iOS Simulator' -derivedDataPath .build/docc-build \
 		ARCHS="$$(uname -m)" CODE_SIGNING_ALLOWED=NO 2>&1 | tee raw-build-docs-output.log \
 		| xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS) $(if $(filter true,$(FOR_AGENTS)),,--quiet)
 	@echo "[MAKE] $@: Generating the static DocC site in .build/documentation"
 	xcrun docc process-archive transform-for-static-hosting \
-		.build/docc-build/Build/Products/DebugV10-iphonesimulator/Sentry.doccarchive \
+		.build/docc-build/Build/Products/Debug-iphonesimulator/Sentry.doccarchive \
 		--hosting-base-path "$$DOCC_HOSTING_BASE_PATH" --output-path .build/documentation
 	cp develop-docs/github-pages/index.html .build/documentation/index.html
 
