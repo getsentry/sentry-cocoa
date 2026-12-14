@@ -12,6 +12,7 @@
 ### Improvements
 
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10079)
+
 ### Features
 
 - Add Swift, Objective-C, and hybrid configuration APIs for upcoming experimental App Hangs V3 (#9841)
