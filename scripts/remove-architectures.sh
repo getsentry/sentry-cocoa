@@ -10,8 +10,9 @@ XCARCHIVE_PATH=""
 EXCLUDED_ARCH=""
 
 usage() {
-    log_info "Usage: $0 --xcarchive <path> --excluded-arch <architecture>"
-    log_info "  -a, --xcarchive <path>           Directory containing xcarchives (required)"
+    log_info "Usage: $0 --slices <path> --excluded-arch <architecture>"
+    log_info "  -s, --slices <path>              Directory containing framework slices (required)"
+    log_info "  -a, --xcarchive <path>           Directory containing xcarchives (alias for --slices)"
     log_info "  -x, --excluded-arch <name>      Architecture to remove, e.g. arm64e (required)"
     exit 1
 }
@@ -22,7 +23,7 @@ while [[ $# -gt 0 ]]; do
         usage
     fi
     case "$1" in
-        -a|--xcarchive)     XCARCHIVE_PATH="$2"; shift 2 ;;
+        -s|--slices|-a|--xcarchive) XCARCHIVE_PATH="$2"; shift 2 ;;
         -x|--excluded-arch) EXCLUDED_ARCH="$2"; shift 2 ;;
         -h|--help)          usage ;;
         *)                  log_error "Unknown argument: $1"; usage ;;
@@ -30,22 +31,26 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$XCARCHIVE_PATH" || -z "$EXCLUDED_ARCH" ]]; then
-    log_error "--xcarchive and --excluded-arch are required"
+    log_error "--slices and --excluded-arch are required"
     usage
 fi
 
 if [ ! -d "$XCARCHIVE_PATH" ]; then
-    log_error "XCArchive path does not exist: $XCARCHIVE_PATH"
+    log_error "Slice path does not exist: $XCARCHIVE_PATH"
     exit 1
 fi
 
 log_info "Remove architecture:"
-log_info "  XCArchive path: $XCARCHIVE_PATH"
+log_info "  Slice path: $XCARCHIVE_PATH"
 log_info "  Architecture:   $EXCLUDED_ARCH"
 
-# Find all framework directories and process their binaries
-find "$XCARCHIVE_PATH" -name "*.framework" -type d | while read -r framework_path; do
-    binary_path="$framework_path/$(basename "$framework_path" .framework)"
+# Keep dynamic frameworks and their companion dSYMs on the same architecture set.
+find "$XCARCHIVE_PATH" -type d \( -name "*.framework" -o -name "*.framework.dSYM" \) -print0 | while IFS= read -r -d '' framework_path; do
+    if [[ "$framework_path" == *.framework.dSYM ]]; then
+        binary_path="$framework_path/Contents/Resources/DWARF/$(basename "$framework_path" .framework.dSYM)"
+    else
+        binary_path="$framework_path/$(basename "$framework_path" .framework)"
+    fi
     if [ -L "$binary_path" ]; then
         log_info "Resolving symlink at path: $binary_path"
         binary_path=$(readlink -f "$binary_path")
@@ -60,7 +65,7 @@ find "$XCARCHIVE_PATH" -name "*.framework" -type d | while read -r framework_pat
         should_remove=""
 
         # Check if the excluded architectures are actually present
-        if lipo -info "$binary_path" | grep -q "$EXCLUDED_ARCH"; then
+        if lipo "$binary_path" -verify_arch "$EXCLUDED_ARCH"; then
             log_info "Architecture '$EXCLUDED_ARCH' found in binary, will remove it"
             should_remove=true
         else

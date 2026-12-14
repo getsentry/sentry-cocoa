@@ -35,16 +35,14 @@ fi
 
 # Slices and Variants only needed on PRs
 #
-# Sentry.xcconfig owns the dynamic Mach-O type, hence "inherit".
+# The package builds Sentry.framework for both linkage types.
 BASE_SLICES_JSON='[
-  {"name": "Sentry", "macho-type": "inherit", "suffix": "-Dynamic", "id": "sentry-dynamic"},
-  {"name": "Sentry", "macho-type": "staticlib", "id": "sentry-static"},
-  {"name": "Sentry", "macho-type": "mh_dylib", "suffix": "-WithoutUIKitOrAppKit", "configuration-suffix": "WithoutUIKit", "id": "sentry-withoutuikit-dynamic"}
+  {"macho-type": "inherit", "suffix": "-Dynamic", "id": "sentry-dynamic"},
+  {"macho-type": "staticlib", "id": "sentry-static"}
 ]'
 BASE_VARIANTS_JSON='[
   {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-Dynamic", "id": "sentry-dynamic", "excluded-archs": "arm64e"},
-  {"scheme": "Sentry", "macho-type": "staticlib", "id": "sentry-static"},
-  {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-WithoutUIKitOrAppKit", "configuration-suffix": "WithoutUIKit", "id": "sentry-withoutuikit-dynamic", "excluded-archs": "arm64e"}
+  {"scheme": "Sentry", "macho-type": "staticlib", "id": "sentry-static"}
 ]'
 BASE_SDKS_JSON='[
   "iphoneos",
@@ -58,8 +56,7 @@ BASE_SDKS_JSON='[
 
 # Slices and Variants only needed on main or release
 ADDITIONAL_VARIANTS_JSON='[
-  {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-Dynamic", "id": "sentry-dynamic", "override-name": "Sentry-Dynamic-WithARM64e"},
-  {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-WithoutUIKitOrAppKit", "configuration-suffix": "WithoutUIKit", "id": "sentry-withoutuikit-dynamic", "override-name": "Sentry-WithoutUIKitOrAppKit-WithARM64e"}
+  {"scheme": "Sentry", "macho-type": "mh_dylib", "suffix": "-Dynamic", "id": "sentry-dynamic", "override-name": "Sentry-Dynamic-WithARM64e"}
 ]'
 ADDITIONAL_SDKS_JSON='[
   "appletvsimulator",
