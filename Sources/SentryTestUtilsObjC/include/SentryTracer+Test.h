@@ -2,8 +2,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class SentryMeasurementUnit;
-
 @interface SentryTracer (Test)
 
 - (void)updateStartTime:(NSDate *)startTime;
@@ -13,6 +11,6 @@ NS_ASSUME_NONNULL_BEGIN
 void testing_setMeasurementWithNilName(SentryTracer *tracer, NSNumber *value);
 
 void testing_setMeasurementWithNilNameAndUnit(
-    SentryTracer *tracer, NSNumber *value, SentryMeasurementUnit *unit);
+    SentryTracer *tracer, NSNumber *value, SENTRY_SWIFT_MIGRATION_ID(SentryMeasurementUnit) unit);
 
 NS_ASSUME_NONNULL_END

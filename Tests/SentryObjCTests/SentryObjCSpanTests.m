@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 @interface SentryObjCSpanTests : XCTestCase
 @property (nonatomic, strong) SentryObjCSpan *sut;
 @end
@@ -12,6 +14,7 @@
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
         options.tracesSampleRate = @1.0;
     }];

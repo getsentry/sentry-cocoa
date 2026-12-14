@@ -13,10 +13,6 @@ import Foundation
         self.wrapped = SentryExperimentalOptions()
     }
 
-    @objc public var metrickit: SentryObjCMetricKitOptions {
-        SentryObjCMetricKitOptions(wrapped.metrickit)
-    }
-
     @objc public var enableNewURLLoaderSwizzling: Bool {
         get { wrapped.enableNewURLLoaderSwizzling }
         set { wrapped.enableNewURLLoaderSwizzling = newValue }
@@ -26,13 +22,6 @@ import Foundation
         get { wrapped.enableUIViewControllerInitSwizzling }
         set { wrapped.enableUIViewControllerInitSwizzling = newValue }
     }
-
-    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-    @objc public var enableUIUpdateLinkFramesTracking: Bool {
-        get { wrapped.enableUIUpdateLinkFramesTracking }
-        set { wrapped.enableUIUpdateLinkFramesTracking = newValue }
-    }
-    #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 }
 
 // swiftlint:enable missing_docs

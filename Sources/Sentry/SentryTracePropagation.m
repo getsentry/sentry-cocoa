@@ -1,9 +1,7 @@
 #import "SentryDeprecated+Private.h"
-#import <SentryBaggage.h>
 #import <SentryInternalDefines.h>
 #import <SentryLogC.h>
 #import <SentrySwift.h>
-#import <SentryTraceHeader.h>
 #import <SentryTracePropagation.h>
 
 static NSString *const SENTRY_TRACEPARENT = @"traceparent";

@@ -37,6 +37,7 @@ extension SentryMXCrashDiagnosticProcessor {
                 signal: crash.signal.map { String($0) } ?? "nil"
             ),
             terminationReason: crash.terminationReason?.rawValue,
+            hasWatchdogTerminationCategory: crash.terminationCategory == .watchdog,
             callStackTree: crash.callStackTree,
             in: report
         )

@@ -40,7 +40,7 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         ])
 
         // -- Act & Assert --
-        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic")
+        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic", expectsFlamegraph: true)
     }
 
     func testProcess_whenCrashReport_shouldCaptureSameEventAsLegacyDiagnostic() throws {
@@ -80,10 +80,60 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
 
         // -- Assert --
         XCTAssertEqual(diagnostic.terminationReason, "Namespace SPRINGBOARD, Code 0x8badf00d")
-        guard case .crash(let terminationReason) = diagnostic.runEnd else {
-            return XCTFail("Expected the run to end with a crash")
+        XCTAssertEqual(diagnostic.runEnd, .crash(terminationReason: "Namespace SPRINGBOARD, Code 0x8badf00d"))
+    }
+
+    func testDiagnostic_whenCrashReportHasWatchdogTerminationCategory_shouldSayTheRunEndedWithAWatchdogTermination() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        // The reason doesn't spell the watchdog's code, so only the category tells.
+        let report = try givenCrashReport(terminationCategory: .watchdog, terminationReason: "Namespace SPRINGBOARD")
+        guard case .crash(let crash) = report.result else {
+            return XCTFail("Expected a crash diagnostic")
         }
-        XCTAssertEqual(terminationReason, "Namespace SPRINGBOARD, Code 0x8badf00d")
+
+        // -- Act --
+        let diagnostic = SentryMXCrashDiagnosticProcessor.diagnostic(of: crash, in: report)
+
+        // -- Assert --
+        XCTAssertEqual(diagnostic.runEnd, .crash(terminationReason: "Namespace SPRINGBOARD", hasWatchdogTerminationCategory: true))
+        XCTAssertEqual(diagnostic.runEnd?.isWatchdogTermination, true)
+    }
+
+    func testDiagnostic_whenCrashReportHasAnotherTerminationCategory_shouldNotSayTheRunEndedWithAWatchdogTermination() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        let report = try givenCrashReport(terminationCategory: .badAccess, terminationReason: "Namespace SIGNAL, Code 0xb")
+        guard case .crash(let crash) = report.result else {
+            return XCTFail("Expected a crash diagnostic")
+        }
+
+        // -- Act --
+        let diagnostic = SentryMXCrashDiagnosticProcessor.diagnostic(of: crash, in: report)
+
+        // -- Assert --
+        XCTAssertEqual(diagnostic.runEnd, .crash(terminationReason: "Namespace SIGNAL, Code 0xb"))
+        XCTAssertEqual(diagnostic.runEnd?.isWatchdogTermination, false)
+    }
+
+    func testProcess_whenCrashReportHasATerminationReason_shouldAddItToTheMechanismData() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        givenSdkWithHub()
+        let client = try XCTUnwrap(SentrySDKInternal.currentHub().getClient() as? TestClient)
+        let sut = givenSut(enabledDiagnostics: [.crash])
+        let report = try givenCrashReport(terminationCategory: .watchdog, terminationReason: "Namespace SPRINGBOARD, Code 0x8badf00d")
+
+        // -- Act --
+        sut.process(diagnosticReport: report)
+
+        // -- Assert --
+        let event = try XCTUnwrap(client.captureEventWithScopeInvocations.invocations.first?.event)
+        let exception = try XCTUnwrap(event.exceptions?.first)
+        // The type stays the MetricKit one. Only a held watchdog termination event of the same
+        // run, which the diagnostic is merged into, is a WatchdogTermination.
+        XCTAssertEqual(exception.type, "MXCrashDiagnostic")
+        XCTAssertEqual(exception.mechanism?.data?["termination_reason"] as? String, "Namespace SPRINGBOARD, Code 0x8badf00d")
     }
 
     func testProcess_whenCPUExceptionReport_shouldCaptureSameEventAsLegacyDiagnostic() throws {
@@ -339,7 +389,7 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         )
 
         // -- Act & Assert --
-        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic")
+        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic", expectsFlamegraph: true)
     }
 
     func testProcess_whenReportFromRunningProcess_shouldKeepEventInCurrentAppRun() throws {
@@ -437,10 +487,9 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         )
     }
 
-    /// Captures the legacy payload and the report with the same capturer and asserts that both
-    /// produce the same event.
+    /// Verifies parity between diagnostics received from MXMetricManager and MetricManager.
     @available(iOS 27.0, macOS 27.0, visionOS 27.0, *)
-    private func assertSameEvent(legacyPayload: TestMXDiagnosticPayload, report: MetricKit.DiagnosticReport, exceptionType: String) throws {
+    private func assertSameEvent(legacyPayload: TestMXDiagnosticPayload, report: MetricKit.DiagnosticReport, exceptionType: String, expectsFlamegraph: Bool = false) throws {
         givenSdkWithHub()
         let client = try XCTUnwrap(SentrySDKInternal.currentHub().getClient() as? TestClient)
         let diagnosticCapturer = givenDiagnosticCapturer(enabledDiagnostics: SentryMXManager.Diagnostic.all)
@@ -456,8 +505,23 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         let legacyEvent = try XCTUnwrap(events.first)
         let event = try XCTUnwrap(events.last)
         XCTAssertEqual(event.exceptions?.first?.type, exceptionType)
-        XCTAssertFalse(try XCTUnwrap(event.threads).isEmpty)
         XCTAssertEqual(Self.comparableSerialization(of: event), Self.comparableSerialization(of: legacyEvent))
+
+        if expectsFlamegraph {
+            XCTAssertNil(event.threads)
+            XCTAssertNil(event.exceptions?.first?.stacktrace)
+            let captures = client.captureEventWithScopeAndHintInvocations.invocations
+            XCTAssertEqual(captures.count, 2)
+            let flamegraphs = try captures.map { capture in
+                let attachments = try XCTUnwrap(capture.hint?.attachments)
+                XCTAssertEqual(attachments.map(\.attachmentType), [.flamegraph])
+                let data = try XCTUnwrap(attachments.first?.data)
+                return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? NSDictionary)
+            }
+            XCTAssertEqual(try XCTUnwrap(flamegraphs.first), try XCTUnwrap(flamegraphs.last))
+        } else {
+            XCTAssertFalse(try XCTUnwrap(event.threads).isEmpty)
+        }
     }
 
     private static func comparableSerialization(of event: Event) -> NSDictionary {
@@ -491,6 +555,18 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
             lowPowerModeEnabled: lowPowerModeEnabled,
             isTestFlightApp: isTestFlightApp
         )
+    }
+
+    @available(iOS 27.0, macOS 27.0, visionOS 27.0, *)
+    private func givenCrashReport(
+        terminationCategory: MetricKit.CrashDiagnostic.TerminationCategory,
+        terminationReason: String
+    ) throws -> MetricKit.DiagnosticReport {
+        try givenReport(result: "crashDiagnostic", diagnostic: [
+            "callStackTree": try callStackTree(fromLegacyResource: "MetricKitCallstacks/per-thread"),
+            "terminationCategory": terminationCategory.rawValue,
+            "terminationReason": terminationReason
+        ])
     }
 
     /// `DiagnosticReport` has no public initializer, so reports are decoded from the JSON format

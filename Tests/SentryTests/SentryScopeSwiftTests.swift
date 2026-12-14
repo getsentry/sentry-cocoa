@@ -686,6 +686,19 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(fixture.user, actual?.user)
     }
     
+    func testIsEqual_whenOnlyReceiverHasUser_shouldReturnFalse() {
+        // -- Arrange --
+        let scopeWithUser = Scope()
+        scopeWithUser.setUser(User(userId: "id"))
+        let scopeWithoutUser = Scope()
+
+        // -- Act --
+        let result = scopeWithUser.isEqual(scopeWithoutUser)
+
+        // -- Assert --
+        XCTAssertFalse(result)
+    }
+
     func testApplyToEvent_ScopeWithoutDist() {
         let scope = fixture.scope
         scope.setDist(nil)
@@ -858,6 +871,38 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertNotNil(actual?.context?["trace"])
     }
     
+    func testApplyToEvent_whenContextValuesHaveMixedTypes_shouldMergeDictionariesAndReplaceOthers() throws {
+        // -- Arrange --
+        let scope = Scope()
+        scope.setContext(value: [
+            "nested": ["scope": "kept", "shared": "scope"],
+            "number": 1,
+            "list": ["scope"],
+            "replacedByDictionary": "scope"
+        ], key: "mixed")
+        let event = Event()
+        event.storeContext([
+            "mixed": [
+                "nested": ["event": "added", "shared": "event"],
+                "number": 2,
+                "list": ["event"],
+                "date": Date(timeIntervalSince1970: 0),
+                "replacedByDictionary": ["event": true]
+            ] as [String: Any]
+        ])
+
+        // -- Act --
+        let actual = try XCTUnwrap(scope.applyTo(event: event, maxBreadcrumbs: 10))
+
+        // -- Assert --
+        let mixed = try XCTUnwrap(actual.context?["mixed"] as? [String: Any])
+        XCTAssertEqual(mixed["nested"] as? [String: String], ["scope": "kept", "event": "added", "shared": "event"])
+        XCTAssertEqual(mixed["number"] as? Int, 2)
+        XCTAssertEqual(mixed["list"] as? [String], ["event"])
+        XCTAssertEqual(mixed["date"] as? Date, Date(timeIntervalSince1970: 0))
+        XCTAssertEqual(mixed["replacedByDictionary"] as? [String: Bool], ["event": true])
+    }
+
     func testApplyToEvent_EventWithContext_MergesContext() {
         let context = NSMutableDictionary(dictionary: [
             "first": ["a": "b", "c": "d"], "trace": fixture.scope.propagationContext.traceContextForEvent()])

@@ -86,18 +86,6 @@ fi
 
 rm -rf "$OUTPUT_DIR/archive/SentryObjC" "$OUTPUT_DIR/DerivedData" "$OUTPUT_DIR/lib/SentryObjC" "$OUTPUT_DIR/framework/SentryObjC"
 
-PACKAGE_FILES=()
-for f in "$PACKAGE_PATH"/Package.swift "$PACKAGE_PATH"/Package@swift-*.swift; do
-    [ -f "$f" ] && PACKAGE_FILES+=("$f")
-done
-
-for f in "${PACKAGE_FILES[@]}"; do
-    cp "$f" "$f.bak"
-done
-trap 'for f in "${PACKAGE_FILES[@]}"; do mv "$f.bak" "$f"; done' EXIT
-
-"$SCRIPT_DIR/prepare-package.sh" --strip-binary-targets true
-
 IFS=',' read -r -a sdk_list <<< "$SDKS"
 
 for sdk in "${sdk_list[@]}"; do

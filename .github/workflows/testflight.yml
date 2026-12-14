@@ -42,7 +42,6 @@ jobs:
       run_testflight_for_prs: ${{ steps.changes.outputs.run_testflight_for_prs }}
       run_testflight_for_pushes: ${{ steps.changes.outputs.run_testflight_for_pushes }}
       is_contributor: ${{ contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]'), github.event.pull_request.author_association) }}
-      is_dependabot: ${{ github.actor == 'dependabot[bot]' }}
       is_fork: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,12 +56,11 @@ jobs:
     name: Skip Testflight for Non-Contributors
     runs-on: ubuntu-latest
     needs: files-changed
-    # Skip for non-contributors or fork PRs, but not for dependabot (handled in upload_to_testflight)
+    # Skip for non-contributors or fork PRs
     if: |
       github.event_name == 'pull_request' &&
       needs.files-changed.outputs.run_testflight_for_prs == 'true' &&
-      (needs.files-changed.outputs.is_contributor == 'false' || needs.files-changed.outputs.is_fork == 'true') &&
-      needs.files-changed.outputs.is_dependabot == 'false'
+      (needs.files-changed.outputs.is_contributor == 'false' || needs.files-changed.outputs.is_fork == 'true')
     steps:
       - name: Skip Testflight for Non-Contributors
         run: |
@@ -70,9 +68,7 @@ jobs:
           exit 0
 
   upload_to_testflight:
-    env:
-      SDK_V10: "1"
-    # Run for pushes with changes, or for PRs with related changes (including dependabot)
+    # Run for pushes with changes, or for PRs with related changes
     if: |
       (
         github.event_name != 'pull_request' &&
@@ -80,10 +76,8 @@ jobs:
       ) || (
         github.event_name == 'pull_request' &&
         needs.files-changed.outputs.run_testflight_for_prs == 'true' &&
-        needs.files-changed.outputs.is_fork != 'true' && (
-          needs.files-changed.outputs.is_contributor == 'true' ||
-          needs.files-changed.outputs.is_dependabot == 'true'
-        )
+        needs.files-changed.outputs.is_fork != 'true' &&
+        needs.files-changed.outputs.is_contributor == 'true'
       )
     needs: files-changed
     name: Build and Upload iOS-Swift to Testflight
@@ -109,19 +103,9 @@ jobs:
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
       - name: Setup Ruby
-        uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           bundler-cache: true
-
-      # As the DistributionSample project uses local SPM, xcodebuild resolves SPM dependencies for all
-      # test app projects. The Package.swift references binary targets, which in release branch commits points
-      # to non-existent download URLs. This creates chicken-egg failures when building these test apps for
-      # a release commit build. When building these test apps for a release commit, xcodebuild tries to
-      # resolve all SPM dependencies, including the binary targets pointing to these non-existent URLs.  The
-      # test app projects don't use SPM for including Sentry. Only the DistributionSample uses local SPM.
-      # Therefore, we only keep the local DistributionSample reference in the Package.swift as a workaround.
-      - name: Only keep distribution lib and target in Package.swift
-        run: ./scripts/prepare-package.sh --remove-binary-targets true
 
       - run: make init-ci-build
       - run: make xcode-ci
@@ -147,21 +131,15 @@ jobs:
           MATCH_USERNAME: ${{ secrets.MATCH_USERNAME }}
           FASTLANE_BUNDLE_VERSION: ${{ github.run_number }}
           FASTLANE_KEYCHAIN_PASSWORD: ${{ secrets.FASTLANE_KEYCHAIN_PASSWORD }}
-        run: bundle exec fastlane build_ios_swift skip_codesigning:${{ needs.files-changed.outputs.is_dependabot == 'true' }}
+        run: bundle exec fastlane build_ios_swift
 
       - name: Upload to TestFlight
-        if: needs.files-changed.outputs.is_dependabot != 'true'
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: bundle exec fastlane ios_swift_to_testflight
-
-      - name: TestFlight upload skipped
-        if: needs.files-changed.outputs.is_dependabot == 'true'
-        run: |
-          echo "::warning::TestFlight upload was SKIPPED ON PURPOSE for dependabot PR. Code signing secrets are not available for dependabot PRs."
 
       # === Artifacts and diagnostics ===
       - name: Archiving

@@ -373,14 +373,11 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     }
 
     func makeFrameSource() -> SentryFrameSource {
-        makeFrameSource(options: startOptions)
-    }
-
-    func makeFrameSource(options: Options?) -> SentryFrameSource {
         // UIUpdateLink lets the tracker observe frames without waking up the app for every frame.
-        // It isn't available on Mac Catalyst.
+        // It isn't available on Mac Catalyst and on older OS versions, which fall back to a
+        // CADisplayLink.
         #if !targetEnvironment(macCatalyst)
-        if #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *), options?.experimental.enableUIUpdateLinkFramesTracking == true {
+        if #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *) {
             let uiUpdateObserver = SentryUIUpdateLinkObserver(notificationCenter: notificationCenterWrapper, dispatchQueueWrapper: dispatchQueueWrapper, applicationProvider: defaultApplicationProvider)
             return SentryUpdateLinkFrameSource(dateProvider: dateProvider, runLoopObserver: SentryMainRunLoopActivityObserver(), uiUpdateObserver: uiUpdateObserver)
         }
@@ -613,18 +610,22 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         return SentryCoreDataTracker(threadInspector: threadInspector)
     }
 
-    private var kscrashInstaller: SentryKSCrash.Installer?
-    func getKSCrashInstaller() -> SentryKSCrash.Installer {
-        getLazyVar(\.kscrashInstaller) {
-            SentryKSCrash.Installer(
-                startupCrashFlush: SentryStartupCrashFlush(idleGate: replayRecoveryIdleGate)
-            )
-        }
+    private let kscrashInstaller = SentryMutex<SentryKSCrash.Installer?>(nil)
+    func makeKSCrashInstaller(configuration: SentryKSCrash.Installer.Configuration) -> SentryKSCrash.Installer {
+        let installer = SentryKSCrash.Installer(
+            configuration: configuration,
+            startupCrashFlush: SentryStartupCrashFlush(idleGate: replayRecoveryIdleGate)
+        )
+        kscrashInstaller.withLock { $0 = installer }
+        return installer
     }
 
     private var _kscrashQuery: SentryKSCrash.Query?
     @objc public lazy var kscrashQuery: SentryKSCrash.Query = getLazyVar(\._kscrashQuery) {
-        SentryKSCrash.Query(installer: getKSCrashInstaller())
+        SentryKSCrash.Query(installed: { [weak self] in
+            let installer = self?.kscrashInstaller.withLock { $0 }
+            return installer?.installed ?? false
+        })
     }
 }
 // swiftlint:enable type_body_length
@@ -787,7 +788,6 @@ extension SentryDependencyContainer: NSFileManagerSwizzlingProvider { }
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 protocol FramesTrackingProvider {
     var framesTracker: SentryFramesTracker { get }
-    func makeFrameSource(options: Options?) -> SentryFrameSource
 }
 
 extension SentryDependencyContainer: FramesTrackingProvider { }
