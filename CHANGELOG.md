@@ -43,6 +43,8 @@
 
 - Use the shared run-loop tracker for experimental App Hangs V3, including macOS command-line tools that drive the main run loop, while keeping watchdog termination tracking independent of V3 hang thresholds (#9863)
 
+- Sample thread stacks during experimental App Hangs V3 and aggregate them into an in-memory flamegraph. All-thread snapshots are skipped when another SDK collector is already suspending threads (#9864)
+
 ## 9.37.0
 
 ### Features
