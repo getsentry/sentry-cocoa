@@ -17,7 +17,7 @@ kind = "dependencies"
 
 [[kind]]
 paths = [
-  "Package*.swift", "**/Package.swift", "**/*.podspec", "Sentry.xcodeproj/**", "Sentry.xcworkspace/**",
+  "Package*.swift", "**/Package.swift", "Sentry.xcodeproj/**", "Sentry.xcworkspace/**",
   "Makefile", "fastlane/**", "scripts/**", "Utils/**", ".craft.yml", "Gemfile*", "Brewfile*",
   ".ruby-version", ".swiftpm/**", "Sources/Configuration/**", "Sources/Resources/**",
   "distribution/**", "schema/**",

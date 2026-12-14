@@ -94,9 +94,6 @@ jobs:
       - name: Remove versioned Package files
         working-directory: sentry-cocoa
         run: rm -f Package@swift-*.swift
-      - name: Modify Package.swift to use local xcframework
-        working-directory: sentry-cocoa
-        run: ./scripts/prepare-package.sh --package-file Package.swift --is-pr true --remove-duplicate true --change-path true
       # sentry_flutter declares its Sentry dependency and product between BEGIN/END:SENTRY-COCOA
       # markers in Package.swift, so replace that block instead of parsing the manifest.
       # Flutter links plugin packages through symlinks, so use an absolute path.
@@ -229,7 +226,7 @@ jobs:
           echo "SENTRY_XCFRAMEWORK_CACHE_DIR=$CACHE_DIR" >> "$GITHUB_ENV"
       - name: Enable Corepack
         run: corepack enable
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           package-manager-cache: false
           node-version: 22

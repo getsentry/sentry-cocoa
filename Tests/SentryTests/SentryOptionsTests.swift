@@ -19,23 +19,13 @@ final class SentryOptionsTests: XCTestCase {
         XCTAssertFalse(options.experimental.enableNewURLLoaderSwizzling)
     }
 
-    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-    func testEnableUIUpdateLinkFramesTracking_whenDefault_shouldBeFalse() {
-        // -- Arrange --
-        let options = Options()
-
-        // -- Assert --
-        XCTAssertFalse(options.experimental.enableUIUpdateLinkFramesTracking)
-    }
-    #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-
 #if canImport(MetricKit) && !os(tvOS)
     func testMetricKitEnabledDiagnosticReports_whenDefault_shouldDependOnSDKVersion() {
         // -- Arrange --
         let options = Options()
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, [.crash, .cpuException, .diskWriteException, .hang, .appLaunch])
+        XCTAssertEqual(options.metrickit.enabledDiagnosticReports, [.crash, .cpuException, .diskWriteException, .hang, .appLaunch])
     }
 
     func testInitWithDictionary_whenMetricKitIsAbsent_shouldUseDefault() throws {
@@ -48,7 +38,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, SentryMetricKitOptions().enabledDiagnosticReports)
+        XCTAssertEqual(options.metrickit.enabledDiagnosticReports, SentryMetricKitOptions().enabledDiagnosticReports)
     }
 
     func testInitWithDictionary_whenMetricKitIsEmpty_shouldUseDefault() throws {
@@ -62,7 +52,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, SentryMetricKitOptions().enabledDiagnosticReports)
+        XCTAssertEqual(options.metrickit.enabledDiagnosticReports, SentryMetricKitOptions().enabledDiagnosticReports)
     }
 
     func testInitWithDictionary_whenDiagnosticReportsConfigured_shouldSetEnabledDiagnosticReports() throws {
@@ -78,7 +68,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, [.crash, .hang, .cpuException, .diskWriteException, .appLaunch, .memoryException])
+        XCTAssertEqual(options.metrickit.enabledDiagnosticReports, [.crash, .hang, .cpuException, .diskWriteException, .appLaunch, .memoryException])
     }
 
     func testInitWithDictionary_whenDiagnosticReportsEmpty_shouldDisableAllDiagnosticReports() throws {
@@ -94,7 +84,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertTrue(options.experimental.metrickit.enabledDiagnosticReports.isEmpty)
+        XCTAssertTrue(options.metrickit.enabledDiagnosticReports.isEmpty)
     }
 
     func testInitWithDictionary_whenDiagnosticReportsContainUnknownValues_shouldIgnoreThem() throws {
@@ -110,7 +100,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, [.hang])
+        XCTAssertEqual(options.metrickit.enabledDiagnosticReports, [.hang])
     }
 
     func testInitWithDictionary_whenDiagnosticReportsIsNotAnArray_shouldUseDefault() throws {
@@ -126,7 +116,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledDiagnosticReports, SentryMetricKitOptions().enabledDiagnosticReports)
+        XCTAssertEqual(options.metrickit.enabledDiagnosticReports, SentryMetricKitOptions().enabledDiagnosticReports)
     }
 
     func testMetricKitEnabledMetricReports_whenDefault_shouldBeEmpty() {
@@ -134,7 +124,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = Options()
 
         // -- Assert --
-        XCTAssertTrue(options.experimental.metrickit.enabledMetricReports.isEmpty)
+        XCTAssertTrue(options.metrickit.enabledMetricReports.isEmpty)
     }
 
     func testMetricKitEnabledMetricReports_whenSetToAll_shouldContainEveryReport() {
@@ -142,10 +132,10 @@ final class SentryOptionsTests: XCTestCase {
         let options = Options()
 
         // -- Act --
-        options.experimental.metrickit.enabledMetricReports = .all
+        options.metrickit.enabledMetricReports = .all
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledMetricReports, Set(SentryMetricKit.MetricReport.allCases))
+        XCTAssertEqual(options.metrickit.enabledMetricReports, Set(SentryMetricKit.MetricReport.allCases))
     }
 
     func testMetricKitMetricReportNames_shouldBeUniqueAndNamespaced() {
@@ -167,7 +157,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertTrue(options.experimental.metrickit.enabledMetricReports.isEmpty)
+        XCTAssertTrue(options.metrickit.enabledMetricReports.isEmpty)
     }
 
     func testInitWithDictionary_whenMetricReportsConfigured_shouldSetEnabledMetricReports() throws {
@@ -183,7 +173,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledMetricReports, [.cpuCumulativeTime, .memoryPeakUsage, .exitForegroundWatchdog])
+        XCTAssertEqual(options.metrickit.enabledMetricReports, [.cpuCumulativeTime, .memoryPeakUsage, .exitForegroundWatchdog])
     }
 
     func testInitWithDictionary_whenEveryMetricReportNameConfigured_shouldEnableEveryReport() throws {
@@ -201,7 +191,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledMetricReports, .all)
+        XCTAssertEqual(options.metrickit.enabledMetricReports, .all)
     }
 
     func testInitWithDictionary_whenMetricReportsContainAll_shouldEnableEveryReport() throws {
@@ -217,19 +207,19 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledMetricReports, .all)
+        XCTAssertEqual(options.metrickit.enabledMetricReports, .all)
     }
 
     func testInitWithDictionary_whenMetricReportsEmpty_shouldDisableAllMetricReports() throws {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledMetricReports = .all
+        options.metrickit.enabledMetricReports = .all
 
         // -- Act --
-        options.experimental.metrickit.apply(optionsDictionary: ["metrickit": ["enabledMetricReports": []]])
+        options.metrickit.apply(optionsDictionary: ["metrickit": ["enabledMetricReports": []]])
 
         // -- Assert --
-        XCTAssertTrue(options.experimental.metrickit.enabledMetricReports.isEmpty)
+        XCTAssertTrue(options.metrickit.enabledMetricReports.isEmpty)
     }
 
     func testInitWithDictionary_whenMetricReportsContainUnknownValues_shouldIgnoreThem() throws {
@@ -245,7 +235,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.enabledMetricReports, [.gpuCumulativeTime])
+        XCTAssertEqual(options.metrickit.enabledMetricReports, [.gpuCumulativeTime])
     }
 
     func testInitWithDictionary_whenMetricReportsIsNotAnArray_shouldUseDefault() throws {
@@ -261,7 +251,7 @@ final class SentryOptionsTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertTrue(options.experimental.metrickit.enabledMetricReports.isEmpty)
+        XCTAssertTrue(options.metrickit.enabledMetricReports.isEmpty)
     }
 #endif // canImport(MetricKit) && !os(tvOS)
 

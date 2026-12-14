@@ -16,7 +16,7 @@ Tests run through SwiftPM, not Xcode test targets. `make test-native-utils` and 
 
 ## SDK Test Configurations
 
-SDK tests use `Debug`, or `DebugV10` for V10 Xcode project builds. SwiftPM tests also use `Debug`. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
+SDK tests use `Debug`, for Xcode project builds and for SwiftPM tests. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
 
 ## SwiftPM Test Targets
 
@@ -36,13 +36,13 @@ SwiftPM consumers use the `NoUIFramework` trait. The [Build workflow](../.github
 ## Build System Commands
 
 ```bash
-make build-xcframework-dynamic  # Build the V10 Sentry-Dynamic XCFramework
+make build-xcframework-dynamic  # Build the Sentry-Dynamic XCFramework
 ./scripts/bump-version.sh --version X.Y.Z # Bump version
 ```
 
 `assemble-xcframework.sh` accepts per-SDK XCArchives (`--archive-template` and `--scheme`), standalone frameworks (`--framework-template`), or static libraries (`--library-template` and `--headers`). Each template substitutes `SDK_NAME` for each entry in `--sdks`. Standalone slices can use `--output` without a scheme. Assembly fails if the output already exists. See [SentryObjC Build Process](SENTRY-OBJC-BUILD.md) for the wrapper's slice pipeline and its extra static-library validation.
 
-The [Release workflow](../.github/workflows/release.yml) builds the V10 `Sentry` variants below and both `SentryObjC` XCFrameworks in parallel with Xcode 26's toolchain. The V9 `WithoutUIKitOrAppKit` binaries are no longer built.
+The [Release workflow](../.github/workflows/release.yml) builds the `Sentry` variants below and both `SentryObjC` XCFrameworks in parallel with Xcode 26's toolchain.
 
 ### SDK XCFrameworks
 
@@ -90,7 +90,7 @@ For the separate `SentryObjC-Static` product in a pure Objective-C app, use the 
 
 The [API stability workflow](../.github/workflows/api-stability.yml) runs the same target and fails if a checked-in snapshot differs from the regenerated API.
 
-The extractor reads the iPhoneOS slice from `DerivedData/API-V10`, excluding private SPI interfaces. It does not build the SDK Xcode project.
+The extractor reads the iPhoneOS slice from `DerivedData/API`, excluding private SPI interfaces. It does not build the SDK Xcode project.
 
 ## Platform-Specific Build Notes
 

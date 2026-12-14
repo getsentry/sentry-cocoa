@@ -112,7 +112,7 @@ extension SentryMXDiagnostic {
     var runEnd: SentryEventSourceReport.RunEnd? {
         switch report {
         case .crash:
-            return .crash(terminationReason: terminationReason)
+            return .crash(terminationReason: terminationReason, hasWatchdogTerminationCategory: hasWatchdogTerminationCategory)
         case .memoryException:
             return .memoryTermination
         case .hang, .cpuException, .diskWriteException, .appLaunch:

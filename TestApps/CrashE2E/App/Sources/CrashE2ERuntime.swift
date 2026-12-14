@@ -9,6 +9,8 @@ enum CrashE2EScenario: String {
     case drain
     case harnessTimeout = "harness-timeout"
     case signal
+    case cAssertion = "c-assertion"
+    case swiftFatalError = "swift-fatal-error"
     case nsException = "ns-exception"
     case nsExceptionRethrow = "ns-exception-rethrow"
     case nsExceptionSubclass = "ns-exception-subclass"
@@ -137,7 +139,7 @@ enum CrashE2ERuntime {
             Thread.detachNewThread {
                 crashE2EHarnessTimeoutWait()
             }
-        case .cppExceptionV2Rethrow, .cppCaughtThenMissed, .cppEmptyCapture, .signal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .cppExceptionV1,
+        case .cAssertion, .swiftFatalError, .cppExceptionV2Rethrow, .cppCaughtThenMissed, .cppEmptyCapture, .signal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .cppExceptionV1,
              .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrow, .unityCxaThrowV2,
              .objcObject, .objcObjectAfterCaughtCPP, .binaryImages, .ignoredSignal,
              .closedSignal, .reinitSignal, .closedNSException, .managedRuntimeSignalChain,
@@ -171,7 +173,7 @@ enum CrashE2ERuntime {
             waitForExternalSigtermSynchronously()
         case .harnessTimeout:
             crashE2EHarnessTimeoutWait()
-        case .cppExceptionV2Rethrow, .cppCaughtThenMissed, .cppEmptyCapture, .signal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .cppExceptionV1,
+        case .cAssertion, .swiftFatalError, .cppExceptionV2Rethrow, .cppCaughtThenMissed, .cppEmptyCapture, .signal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .cppExceptionV1,
              .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrow, .unityCxaThrowV2,
              .objcObject, .objcObjectAfterCaughtCPP, .binaryImages, .ignoredSignal,
              .closedSignal, .reinitSignal, .closedNSException, .managedRuntimeSignalChain,
