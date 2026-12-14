@@ -69,6 +69,7 @@ jobs:
           ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
 
       # === Toolchain and simulator preparation ===
+      # We build the XCFrameworks with Xcode 26, the oldest Xcode major the SDK supports.
       # The setup-xcode action picks the newest minor available on the runner image.
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
