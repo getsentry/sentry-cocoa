@@ -643,7 +643,6 @@ build-testapp-iOS-ObjectiveC:
 # binary distribution package in distribution/apple-binaries.
 # It builds from its own project because it is not part of Sentry.xcworkspace.
 # See TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml for the reason.
-# The generic destination lets CI build it without resolving a simulator device.
 .PHONY: build-testapp-iOS-ObjectiveC-Static
 build-testapp-iOS-ObjectiveC-Static:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml"
