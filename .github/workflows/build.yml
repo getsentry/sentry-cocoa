@@ -242,9 +242,9 @@ jobs:
       # === Build and validation ===
       - name: Wait for CoreSimulator warmup
         wait: warm-coresimulator
-      - name: Build and validate dynamic V10 XCFramework
+      - name: Build and validate dynamic XCFramework
         run: make build-xcframework-dynamic SDKS=${{ matrix.sdk }}
-      - name: Build and validate static V10 XCFramework
+      - name: Build and validate static XCFramework
         run: make build-xcframework-static SDKS=${{ matrix.sdk }}
       - name: Build and validate V10 SentryObjC XCFrameworks
         run: make build-xcframework-sentryobjc SDKS=${{ matrix.sdk }}
