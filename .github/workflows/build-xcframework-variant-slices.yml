@@ -26,12 +26,6 @@ on:
         type: string
         default: "mh_dylib"
 
-      configuration-suffix:
-        description: |-
-          Legacy configuration suffix. The package builds the standard configuration (empty suffix).
-        required: false
-        type: string
-
       variant-id:
         description: |-
           The ID of the variant to build an XCFramework slice for. Used to collect appropriate slices for final deliverable assembly.
@@ -105,13 +99,8 @@ jobs:
         env:
           MATRIX_SDK: ${{ matrix.sdk }}
           INPUT_MACHO_TYPE: ${{ inputs.macho-type }}
-          INPUT_CONFIG_SUFFIX: ${{ inputs.configuration-suffix }}
         run: |
           case "$INPUT_MACHO_TYPE" in staticlib|mh_dylib|inherit) ;; *) echo "Unsupported Mach-O type: $INPUT_MACHO_TYPE" >&2; exit 1 ;; esac
-          if [[ -n "$INPUT_CONFIG_SUFFIX" ]]; then
-            echo "The package does not provide the $INPUT_CONFIG_SUFFIX configuration." >&2
-            exit 1
-          fi
           ./scripts/build-xcframework-sentry.sh --sdks "$MATRIX_SDK" --variant "$PACKAGE_VARIANT" --slices-only
         shell: bash
 
