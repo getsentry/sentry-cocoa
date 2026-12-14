@@ -15,8 +15,8 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
     let mxManager: SentryMXManager?
 
     init?(with options: Options, dependencies: Dependencies) {
-        let enabledDiagnostics = options.experimental.metrickit.enabledDiagnosticReports
-        let enabledMetricReports = options.experimental.metrickit.enabledMetricReports
+        let enabledDiagnostics = options.metrickit.enabledDiagnosticReports
+        let enabledMetricReports = options.metrickit.enabledMetricReports
         guard !enabledDiagnostics.isEmpty || !enabledMetricReports.isEmpty else {
             return nil
         }
@@ -26,7 +26,7 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourc
             attachDiagnosticAsAttachment: options.enableMetricKitRawPayload,
             enabledDiagnostics: enabledDiagnostics,
             releaseName: options.releaseName,
-            hangReportingMode: options.experimental.metrickit.hangReportingMode,
+            hangReportingMode: options.metrickit.hangReportingMode,
             processStartDate: dependencies.sysctlWrapper.processStartTimestamp,
             eventSourceSink: dependencies.eventSourceSink,
             runIdDecoder: Self.recordRunId(dependencies: dependencies)
