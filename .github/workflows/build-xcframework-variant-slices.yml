@@ -21,7 +21,7 @@ on:
       macho-type:
         description: |-
           The Mach-O type of the build product.
-          Possible values: mh_dylib, staticlib, inherit (dynamic for V10 slices).
+          Possible values: mh_dylib, staticlib, inherit (equivalent to mh_dylib).
         required: false
         type: string
         default: "mh_dylib"
