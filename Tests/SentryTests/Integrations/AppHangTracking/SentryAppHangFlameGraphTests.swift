@@ -69,6 +69,32 @@ final class SentryAppHangFlameGraphTests: XCTestCase {
         XCTAssertEqual(images.first?.imageSize, 4_096)
     }
 
+    func testAppend_whenNodeLimitCutsThroughStack_shouldRetainValidPrefix() throws {
+        // -- Arrange --
+        var graph = SentryAppHangFlameGraph()
+        let main = makeThread(id: 0, main: true, addresses: Array(repeating: "0x1000", count: 99))
+        let root = try XCTUnwrap(main.stacktrace?.frames.first)
+        // Each new root creates a distinct path. 202 paths of 99 nodes leave room for two more nodes.
+        for index in 0..<202 {
+            root.instructionAddress = String(format: "0x%x", 0x2000 + index)
+            XCTAssertTrue(graph.append(threads: [main], images: []))
+        }
+        root.instructionAddress = "0x3000"
+
+        // -- Act --
+        let canContinue = graph.append(threads: [main], images: [])
+
+        // -- Assert --
+        XCTAssertFalse(canContinue)
+        XCTAssertFalse(graph.append(threads: [main], images: []))
+        let payload = try XCTUnwrap(graph.makePayload())
+        XCTAssertEqual(payload.nodes.count, 20_000)
+        XCTAssertEqual(payload.frames.count, 204)
+        XCTAssertEqual(payload.trees.first?.roots.last?.value, 19_998)
+        XCTAssertEqual(payload.nodes.dropLast().last?.children?.map(\.value), [19_999])
+        XCTAssertNil(payload.nodes.last?.children)
+    }
+
     func testMakePayload_whenNoMainThreadFramesWereCaptured_shouldReturnNil() {
         // -- Arrange --
         var graph = SentryAppHangFlameGraph()

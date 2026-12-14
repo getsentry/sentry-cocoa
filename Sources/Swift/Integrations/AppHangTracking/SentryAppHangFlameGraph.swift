@@ -8,6 +8,13 @@ struct SentryAppHangFlameGraph {
     private typealias WireFrame = SentryRelayWireFormat.Profiling.V2.Frame
     private typealias WireImage = SentryRelayWireFormat.EventPayloads.DebugMeta.Image
 
+    /// At the default cadence (50 ms for 10 seconds), the iPhone 14 benchmark suggests
+    /// about 19,000 frame occurrences before deduplication. A 20,000-node cap covers that
+    /// workload while staying below the jump in heap usage observed at 24,577 unique frames
+    /// on macOS. Count nodes rather than unique frames because each distinct path costs memory.
+    /// - SeeAlso: https://github.com/getsentry/sentry-cocoa/pull/9864 for the benchmark and results.
+    private static let maxNodes = 20_000
+
     private enum ThreadKey: Hashable {
         case main
         // The inspector supplies an enumeration index, not a process-lifetime thread ID.
@@ -38,8 +45,9 @@ struct SentryAppHangFlameGraph {
     private var trees: [Tree] = []
     private var treeIndices: [ThreadKey: Int] = [:]
 
-    /// Returns false if a sample count would exceed the format's limit, retaining the graph so far.
+    /// Returns false at a collection limit, retaining the valid prefix for the terminal update.
     mutating func append(threads: [SentryThread], images: [DebugMeta]) -> Bool {
+        guard nodes.count < Self.maxNodes else { return false }
         // Worker stacks alone can't provide the attributed hang stack, so skip the entire snapshot
         // if the main thread has no usable frames.
         guard let main = threads.first(where: { $0.isMain?.boolValue == true }),
@@ -100,6 +108,7 @@ struct SentryAppHangFlameGraph {
                 continue
             }
             parent = insert(frame: key, images: images, knownFrame: knownFrame, thread: thread, parent: parent)
+            guard nodes.count < Self.maxNodes else { return false }
         }
         return true
     }

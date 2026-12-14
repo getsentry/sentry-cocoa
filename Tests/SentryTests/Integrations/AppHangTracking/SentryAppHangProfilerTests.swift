@@ -149,6 +149,38 @@ final class SentryAppHangProfilerTests: XCTestCase {
         XCTAssertEqual(payload.nodes.map(\.sampleCount), [1])
     }
 
+    func testObserve_whenGraphIsFull_shouldStopSamplingAndDeliverPartialGraphOnRecovery() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let profiler = fixture.makeProfiler()
+        // 10 snapshots of 20 threads with 100 new nodes each hit the limit exactly.
+        let frame = Frame()
+        frame.instructionAddress = "0x1000"
+        fixture.inspector.allThreads = (0..<20).map { index in
+            let thread = SentryThread(threadId: NSNumber(value: index))
+            thread.isMain = NSNumber(value: index == 0)
+            thread.stacktrace = SentryStacktrace(frames: Array(repeating: frame, count: 100), registers: [:])
+            return thread
+        }
+
+        // -- Act --
+        profiler.observe(episode(.ongoing, sampling: true, reporting: false))
+        for index in 1..<10 {
+            frame.instructionAddress = String(format: "0x%x", 0x1000 + index)
+            fixture.queue.invokeLastDispatchAfterWorkItem()
+        }
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+        XCTAssertTrue(fixture.results.isEmpty)
+        profiler.observe(episode(.recovered, sampling: true, reporting: true))
+
+        // -- Assert --
+        XCTAssertEqual(fixture.queue.dispatchAfterWorkItemInvocations.count, 9)
+        XCTAssertEqual(fixture.inspector.captures, 10)
+        let payload = try XCTUnwrap(fixture.results.first).get()
+        XCTAssertEqual(payload.nodes.count, 20_000)
+        XCTAssertEqual(payload.frames.count, 10)
+    }
+
     func testObserve_whenSnapshotFails_shouldRetryAtNextInterval() throws {
         // -- Arrange --
         let fixture = Fixture()
