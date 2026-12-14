@@ -341,7 +341,7 @@ build-xcframework-testapp:
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	xcodebuild -project "TestApps/XCFramework-Validation/XCFramework.xcodeproj" -configuration Release CODE_SIGNING_ALLOWED="NO" build
 
-## Package the V10 SDK as a static or dynamic XCFramework.
+## Package the SDK as a static or dynamic XCFramework.
 #
 # SDKS is a comma-separated list of SDK names (default: all).
 #
