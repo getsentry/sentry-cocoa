@@ -128,6 +128,7 @@
 - Fix a crash (`NSGenericException`, collection mutated while being enumerated) when capturing an event while the SDK starts or closes with `attachScreenshot` or `attachViewHierarchy` enabled (#9894)
 - Report an unknown attachment type from Objective-C as an event attachment instead of crashing (#9695)
 - Objective-C `SentryTransactionContext` built with a `SpanContext` initializer now has an empty name, so transaction serialization stays valid JSON (#9984)
+- Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10067)
 - Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
 
 ## 9.36.0
