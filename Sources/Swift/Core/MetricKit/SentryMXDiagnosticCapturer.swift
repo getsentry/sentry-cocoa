@@ -66,6 +66,11 @@ final class SentryMXDiagnosticCapturer {
         let mechanism = Mechanism(type: diagnosticReport.mechanism)
         mechanism.handled = NSNumber(value: handled)
         mechanism.synthetic = true
+        if let terminationReason = diagnostic.terminationReason {
+            // A diagnostic that isn't merged into a held watchdog termination is sent as its own
+            // event, which would otherwise not say why the OS ended the run.
+            mechanism.data = [SentryHeldFatalReportEnrichment.terminationReasonKey: terminationReason]
+        }
 
         let exception = Exception(value: diagnostic.exceptionValue(), type: diagnosticReport.exceptionType)
         exception.mechanism = mechanism

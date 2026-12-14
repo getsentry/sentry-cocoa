@@ -1,7 +1,6 @@
 #import "SentryDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryProfilingConditionals.h"
-#import "SentrySampleDecision.h"
 #import "SentrySpanStatus.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -27,7 +26,7 @@ SENTRY_NO_INIT
 /**
  * If trace is sampled.
  */
-@property (nonatomic) SentrySampleDecision sampled;
+@property (nonatomic) SENTRY_SWIFT_MIGRATION_VALUE(SentrySampleDecision) sampled;
 
 /**
  * Short code identifying the type of operation the span is measuring.

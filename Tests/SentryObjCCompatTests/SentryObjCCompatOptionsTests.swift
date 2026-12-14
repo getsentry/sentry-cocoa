@@ -30,16 +30,16 @@ final class SentryObjCCompatOptionsTests: XCTestCase {
         let options = SentryObjCOptions()
 
         // -- Act --
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
+        options.metrickit.hangReportingMode = .flamegraphAttachment
 
         // -- Assert --
-        XCTAssertEqual(options.wrapped.experimental.metrickit.hangReportingMode, .flamegraphAttachment)
+        XCTAssertEqual(options.wrapped.metrickit.hangReportingMode, .flamegraphAttachment)
 
         // -- Act --
-        options.experimental.metrickit.hangReportingMode = .legacy
+        options.metrickit.hangReportingMode = .legacy
 
         // -- Assert --
-        XCTAssertEqual(options.wrapped.experimental.metrickit.hangReportingMode, .legacy)
+        XCTAssertEqual(options.wrapped.metrickit.hangReportingMode, .legacy)
     }
 
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK

@@ -9,8 +9,7 @@ source "$SCRIPT_DIR/ci-utils.sh"
 SOURCE_DIR="$SCRIPT_DIR/../Sources/Sentry/include"
 OUTPUT_DIR=""
 
-# Hybrid SDKs import these from the framework. Keep the list in sync with the Private headers of
-# the Xcode-built Sentry and Sentry-Dynamic release artifacts; removing one is a breaking change.
+# Hybrid SDKs import these from the shipped framework; removing one is a breaking change.
 PRIVATE_HEADERS=(
     SentryAsynchronousOperation.h
     SentryBreadcrumb+Private.h
@@ -54,7 +53,7 @@ for header in "${PRIVATE_HEADERS[@]}"; do
         exit 1
     fi
     if [ "${SDK_V10:-0}" = 1 ]; then
-        # Match the public headers and SentryV10.xcconfig's COPY_HEADERS_RUN_UNIFDEF.
+        # Resolve SDK_V10 in private headers just as we do in public headers.
         xcrun unifdef -DSDK_V10=1 -o "$OUTPUT_DIR/$header" "$source_header" || [ $? -eq 1 ]
     else
         cp "$source_header" "$OUTPUT_DIR/"

@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 #if SENTRY_OBJC_WEBVIEW_SUPPORTED
 @import WebKit;
 
@@ -16,6 +18,7 @@ static NSString *const kTestDSN = @"https://key@sentry.io/123";
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = kTestDSN;
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
     }];
 }
@@ -160,6 +163,7 @@ static NSString *const kTestDSN = @"https://key@sentry.io/123";
     [SentryObjCSDK close];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = kTestDSN;
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
         options.webViewTracing = [self options];
     }];

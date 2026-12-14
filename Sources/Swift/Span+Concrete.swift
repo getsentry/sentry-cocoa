@@ -41,6 +41,12 @@ extension SentrySpanInternal {
         }
     }
 
+    @nonobjc
+    var sampleDecision: SentrySampleDecision {
+        get { (self as? Span)?.sampled ?? .undecided }
+        set { (self as? Span)?.sampled = newValue }
+    }
+
     func addFeatureFlag(name: String, result: Bool) {
         addFeatureFlagInternal(name: name, result: result)
     }

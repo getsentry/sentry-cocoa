@@ -4,9 +4,7 @@ How `SentryObjC-Static.xcframework` and `SentryObjC-Dynamic.xcframework` are bui
 
 ## Why a dedicated build pipeline?
 
-The main Sentry SDK xcframeworks (Sentry-Dynamic, Sentry-Static) build slices by archiving Xcode project schemes. SentryObjC builds its slices through SwiftPM instead, but both pipelines assemble them with `assemble-xcframework.sh`.
-
-SentryObjC cannot use the Xcode project slice builder because:
+The main SDK and SentryObjC both build from the package and use `assemble-xcframework.sh`. The wrapper builds its own slices because it must embed its dependencies behind a pure Objective-C interface.
 
 1. **SPM dependency chain.** The SentryObjC SPM product resolves as `SentryObjC → SentryObjCCompat → SentryObjCInternal`, where `SentryObjCInternal` compiles the full SDK from source. The Xcode project scheme builds `SentryObjC.framework` as a thin shell with `SentryObjCCompat.framework` as an embedded dependency, but does not re-export its symbols — so consumers get linker errors for all `SentryObjC*` wrapper classes.
 
@@ -108,7 +106,7 @@ assemble-sentryobjc-dynamic-xcframework (single job, depends on all slices)
 
 ## Relationship to the generic pipeline
 
-The generic release matrix (`generate_release_matrix.sh` → `build-xcframework-variant.yml`, which runs `build-xcframework-variant-slices.yml` → `assemble-xcframework-variant.yml` once per slice ID) handles Sentry and Sentry-WithoutUIKitOrAppKit. SentryObjC is **not** in that matrix because its slices need the SwiftPM build and re-link steps. Its parallel jobs use the same assembly command through `assemble-xcframework-sentryobjc.sh`.
+The generic release matrix (`generate_release_matrix.sh` → `build-xcframework-variant.yml`, which runs `build-xcframework-variant-slices.yml` → `assemble-xcframework-variant.yml` once per slice ID) handles the static and dynamic Sentry variants. SentryObjC is **not** in that matrix because it packages its static slices as libraries with public headers. Its parallel jobs use the same assembly command through `assemble-xcframework-sentryobjc.sh`.
 
 `validate-xcframework.sh` checks the shared XCFramework structure, architectures, symbols, and framework plists. SentryObjC static libraries additionally require `validate-xcframework-sentryobjc-static.sh` for debug-map and wrapper-symbol checks. The SentryObjC static build target and CI jobs invoke this explicitly, including release artifact validation and local V10 builds.
 
