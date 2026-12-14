@@ -274,9 +274,9 @@ extension SentryKSCrash {
         ) -> (Int64) -> Bool {
             let usesConfiguredReportStore = state.withLock { $0.usesConfiguredReportStore }
             var reportMetadataReader = ReportMetadataReader(
-                reportsPath: configuration.reportsPath.path,
+                reportsPath: configuration.reportsPath,
                 appName: configuration.appName,
-                runSidecarsPath: configuration.runSidecarsPath.path,
+                runSidecarsPath: configuration.runSidecarsPath,
                 readSystemContext: readSystemContext
             )
             return { reportID in

@@ -4,16 +4,16 @@ import Foundation
 
 extension SentryKSCrash {
     struct ReportMetadataReader {
-        private let reportsPath: String
+        private let reportsPath: URL
         private let appName: String
-        private let runSidecarsPath: String
+        private let runSidecarsPath: URL
         private let readSystemContext: (String) -> [AnyHashable: Any]?
         private var startTimes: [String: Date?] = [:]
 
         init(
-            reportsPath: String,
+            reportsPath: URL,
             appName: String,
-            runSidecarsPath: String,
+            runSidecarsPath: URL,
             readSystemContext: @escaping (String) -> [AnyHashable: Any]?
         ) {
             self.reportsPath = reportsPath
@@ -25,7 +25,7 @@ extension SentryKSCrash {
         /// Returns nil when the report cannot be prioritized using its header and sidecar.
         mutating func isStartupCrash(reportID: Int64) -> Bool? {
             var metadata = SentryKSCrashReportMetadata()
-            guard sentrykscrash_readReportMetadata(reportsPath, appName, reportID, &metadata) else {
+            guard sentrykscrash_readReportMetadata(reportsPath.path, appName, reportID, &metadata) else {
                 return nil
             }
 
@@ -44,7 +44,14 @@ extension SentryKSCrash {
             if let cached = startTimes[runID] {
                 return cached
             }
-            let start = readSystemContext("\(runSidecarsPath)/\(runID)/System.ksscr")
+            // KSCrash uses the embedded System data when delivering a finalized report.
+            // Startup classification uses the sidecar's start time and assumes it matches
+            // the embedded value. If we can't read that timestamp, the caller falls back
+            // to the full report.
+            let systemSidecarPath = runSidecarsPath
+                .appendingPathComponent(runID)
+                .appendingPathComponent("System.ksscr")
+            let start = readSystemContext(systemSidecarPath.path)
                 .flatMap(ReportFilterCore.crashHandlerInitializationDate(from:))
             startTimes.updateValue(start, forKey: runID)
             return start
