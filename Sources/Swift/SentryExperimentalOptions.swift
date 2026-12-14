@@ -6,7 +6,6 @@ public final class SentryExperimentalOptions: NSObject {
     /// Options for the MetricKit integration, such as which diagnostic reports the SDK captures.
     @nonobjc public let metrickit = SentryMetricKitOptions()
 
-    #if !SDK_V10
     /// Captures C++ exception stack traces at the throw site by hooking `__cxa_throw`.
     ///
     /// Hooking `__cxa_throw` has unresolved safety and symbolication concerns. When `false`,
@@ -16,7 +15,6 @@ public final class SentryExperimentalOptions: NSObject {
     /// - Experiment: Disabled by default. Use and monitor this implementation with care.
     ///   See https://github.com/getsentry/sentry-cocoa/issues/5309.
     public var enableUnhandledCPPExceptionsV2 = false
-    #endif // !SDK_V10
 
     /// Enables swizzling for automatic network instrumentation of the new URLSession HTTP loader.
     /// Requires `Options.enableSwizzling` and an enabled network tracking feature.
@@ -27,7 +25,6 @@ public final class SentryExperimentalOptions: NSObject {
     /// lifetime, but bypass new-loader instrumentation if the SDK restarts with this option disabled.
     public var enableNewURLLoaderSwizzling = false
 
-    #if !SDK_V10
     @nonobjc var enableWatchdogTerminationsV2Value = false
 
     /// When enabled, the SDK uses a more efficient mechanism for detecting watchdog terminations.
@@ -42,7 +39,6 @@ public final class SentryExperimentalOptions: NSObject {
             enableWatchdogTerminationsV2Value = newValue
         }
     }
-    #endif
 
     /**
      * Reduces SDK start overhead by swizzling each `UIViewController` subclass lazily, the first
@@ -63,4 +59,27 @@ public final class SentryExperimentalOptions: NSObject {
      * See https://github.com/getsentry/sentry-cocoa/issues/8548.
      */
     public var enableUIViewControllerInitSwizzling = false
+
+    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+    /// Tracks slow and frozen frames, frames delay, and time to display without waking up the app
+    /// for every frame.
+    ///
+    /// By default, the SDK tracks frames with a `CADisplayLink`, which makes the main thread wake up
+    /// for every frame of the display for as long as the app is active, even when nothing on screen
+    /// changes. With this option, the SDK observes the main run loop to measure how long the main
+    /// thread is blocked, and uses a `UIUpdateLink` to observe the UI updates UIKit produces anyway.
+    /// An idle app stays idle.
+    ///
+    /// The frame data is comparable to the default implementation: a frame counts as slow or frozen
+    /// when one piece of work blocks the main thread for longer than the duration of a frame, and
+    /// the total frame count assumes a frame for every refresh of the display outside of slow and
+    /// frozen frames, like the Android SDK does.
+    ///
+    /// Only has an effect on iOS 18, tvOS 18, and visionOS 2 and later. On older versions and on
+    /// Mac Catalyst the SDK keeps using a `CADisplayLink`. Configure this option before starting
+    /// the SDK.
+    ///
+    /// - Experiment: Disabled by default while this implementation is being tested.
+    public var enableUIUpdateLinkFramesTracking = false
+    #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 }

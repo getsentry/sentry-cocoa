@@ -1,5 +1,5 @@
 #if canImport(WebKit) && (os(iOS) || os(macOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -58,6 +58,22 @@ final class SentrySwizzleMethodWKWebViewTests: XCTestCase {
 
         XCTAssertEqual(NSStringFromSelector(method.selector), "loadData:MIMEType:characterEncodingName:baseURL:")
         XCTAssertEqual(method.signature.description, "@@:@@@@")
+        XCTAssertTrue(SentryTypedSwizzle.validate(in: WKWebView.self, method: method))
+    }
+
+    func testReload_shouldMatchRuntimeSignature() {
+        let method = SentrySwizzleMethod<WKWebView, Void, WKNavigation?>.webViewReload(WKWebView.self)
+
+        XCTAssertEqual(NSStringFromSelector(method.selector), "reload")
+        XCTAssertEqual(method.signature.description, "@@:")
+        XCTAssertTrue(SentryTypedSwizzle.validate(in: WKWebView.self, method: method))
+    }
+
+    func testReloadFromOrigin_shouldMatchRuntimeSignature() {
+        let method = SentrySwizzleMethod<WKWebView, Void, WKNavigation?>.webViewReloadFromOrigin(WKWebView.self)
+
+        XCTAssertEqual(NSStringFromSelector(method.selector), "reloadFromOrigin")
+        XCTAssertEqual(method.signature.description, "@@:")
         XCTAssertTrue(SentryTypedSwizzle.validate(in: WKWebView.self, method: method))
     }
 

@@ -109,9 +109,7 @@ struct ConfigArgumentParser {
         }
         config.reporter = reporter
         if !didParseScenarios {
-            config.scenarios = reporter == .ksCrash
-                ? Scenario.ksCrashDefaultScenarios
-                : Scenario.defaultScenarios
+            config.scenarios = Scenario.defaultScenarios
         }
         index += 2
     }

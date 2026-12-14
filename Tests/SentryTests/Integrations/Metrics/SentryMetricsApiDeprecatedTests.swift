@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -7,13 +7,12 @@
 import Foundation
 import XCTest
 
-#if !SDK_V10
 /// This test suite tests the SentryMetricsApi on a unit test level to verify the logic without bootstrapping an entire SDK setup.
 ///
 /// Having additional unit tests can help pin down if failing end-to-end tests are caused by unrelated internal programming errors.
 ///
 /// Covers the deprecated key-based metrics API (`count(key:value:attributes:)` and friends), which
-/// stays available until v10. ``SentryMetricsApiTests`` covers the options-based API.
+/// stays available in V9. ``SentryMetricsApiTests`` covers the options-based API.
 @available(*, deprecated, message: "Testing the deprecated key-based metrics API")
 final class SentryMetricsApiDeprecatedTests: XCTestCase {
     private let scope = Scope()
@@ -537,4 +536,3 @@ fileprivate struct MockMetricsApiDependencies: SentryMetricsApiDependencies {
         self.metricsIntegration = metricsIntegration
     }
 }
-#endif // !SDK_V10

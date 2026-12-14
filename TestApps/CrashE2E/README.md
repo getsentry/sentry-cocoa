@@ -3,8 +3,8 @@
 Run crash scenarios and verify the reports delivered on the following launch:
 
 ```sh
-./TestApps/CrashE2E/run-crash-e2e.sh --platform ios --reporter KSCrash \
-  --scenarios ns-exception-rethrow,cpp-exception-v1,objc-object-after-caught-cpp,sigterm,kscrash-per-report-retry \
+./TestApps/CrashE2E/run-crash-e2e.sh --platform ios --reporter SentryCrash \
+  --scenarios ns-exception-rethrow,cpp-exception-v1,objc-object-after-caught-cpp,sigterm \
   --keep-artifacts
 ```
 
@@ -22,7 +22,7 @@ They cover stale `launchd` entries, launch failures, malformed PIDs, live proces
 
 ## Live timeout-path test
 
-`harness-timeout` is an explicit opt-in scenario, excluded from `Config` defaults and both reporter-specific default lists. It starts the real app and SDK, logs readiness with its PID, and waits indefinitely in `crashE2EHarnessTimeoutWait`. In UI apps the wait runs on a background thread to avoid testing the OS's main-thread watchdog instead of the runner's deadline. It is not an SDK crash trigger or a known-failure exemption.
+`harness-timeout` is an explicit opt-in scenario, excluded from `Scenario.defaultScenarios`. It starts the real app and SDK, logs readiness with its PID, and waits indefinitely in `crashE2EHarnessTimeoutWait`. In UI apps the wait runs on a background thread to avoid testing the OS's main-thread watchdog instead of the runner's deadline. It is not an SDK crash trigger or a known-failure exemption.
 
 `HarnessTimeoutIntegrationTests` is skipped by the ordinary Swift test command. When enabled, it invokes the built Swift runner with `--scenarios harness-timeout,signal --keep-going --skip-build --keep-artifacts`. The runner must still exit with status 1 for exactly the original app-exit timeout. The outer test requires SDK startup/readiness for that PID before the unchanged 25-second deadline, successful stack collection with a symbolicated waiting frame, observer-confirmed cleanup before the next scenario, and a passing `signal` crash/drain. Setup, launch, readiness, authorization, collection, cleanup, or following-scenario failures cannot substitute for that result. The scenario is not retried.
 
@@ -43,9 +43,11 @@ env -u SDKROOT \
   swift test --package-path TestApps/CrashE2E/Runner --filter HarnessTimeoutIntegrationTests
 ```
 
-Use a fresh artifact directory under the workspace, not `/tmp`: simulator runtimes can remap `/tmp` redirects into their own filesystem, leaving the host artifact directory without app logs. Artifacts are retained on success and failure; the test refuses an existing directory. `runner-output.log` is outside the runner's own artifact directory so its reset cannot erase the transcript. Optional `CRASH_E2E_TEST_IOS_DEVICE_ID` and `CRASH_E2E_TEST_IOS_DESTINATION` select the simulator. To test KSCrash, build with `--reporter KSCrash` and set `CRASH_E2E_TEST_REPORTER=KSCrash`.
+Use a fresh artifact directory under the workspace, not `/tmp`: simulator runtimes can remap `/tmp` redirects into their own filesystem, leaving the host artifact directory without app logs. Artifacts are retained on success and failure; the test refuses an existing directory. `runner-output.log` is outside the runner's own artifact directory so its reset cannot erase the transcript. Optional `CRASH_E2E_TEST_IOS_DEVICE_ID` and `CRASH_E2E_TEST_IOS_DESTINATION` select the simulator.
 
-CI runs this test on both iOS reporter legs **after** the ordinary E2E step, reusing its build products and keeping its result unchanged. Separate `crash-e2e-harness-timeout-<reporter>` artifacts are uploaded even on success. The CI step/job provides the outer time bound; the test does not interrupt the collector with a second short timeout. This verifies diagnostics and recovery, not a fix for unexpected SDK/app hangs.
+CI runs this test on the iOS reporter leg **after** the ordinary E2E step, reusing its build products and keeping its result unchanged. Separate `crash-e2e-harness-timeout-<reporter>` artifacts are uploaded even on success. The CI step/job provides the outer time bound; the test does not interrupt the collector with a second short timeout. This verifies diagnostics and recovery, not a fix for unexpected SDK/app hangs.
+
+The harness contains the v9.x SentryCrash scenarios. `--reporter SentryCrash` remains supported for CI compatibility. `malloc-zone-locked-signal` is available by explicit opt-in.
 
 ## iOS termination and diagnostics
 

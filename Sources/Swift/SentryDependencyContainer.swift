@@ -24,7 +24,11 @@ extension SentryFileManager: SentryFileManagerProtocol { }
 @_spi(Private) extension SentryDelayedFramesTracker: SentryDelayedFramesTrackerWrapper {
     func getFramesDelay(_ startSystemTimestamp: UInt64, endSystemTimestamp: UInt64, isRunning: Bool, slowFrameThreshold: CFTimeInterval) -> SentryFramesDelayResult {
         let objcResult = getFramesDelayObjC(startSystemTimestamp, endSystemTimestamp: endSystemTimestamp, isRunning: isRunning, slowFrameThreshold: slowFrameThreshold)
-        return .init(delayDuration: objcResult.delayDuration, framesContributingToDelayCount: objcResult.framesContributingToDelayCount)
+        // The Objective-C tracker reports a negative duration when it can't calculate the delay.
+        guard objcResult.delayDuration >= 0 else {
+            return .unavailable
+        }
+        return .delay(duration: objcResult.delayDuration, framesContributingToDelayCount: objcResult.framesContributingToDelayCount)
     }
 }
 #endif
@@ -108,9 +112,9 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         }
     }
 
-#if SENTRY_TEST || SENTRY_TEST_CI
+#if DEBUG // Test support.
     var applicationOverride: SentryApplication?
-#if os(iOS) && !SENTRY_NO_UI_FRAMEWORK && !SDK_V10
+#if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
     var windowFactoryOverride: SentryUserFeedbackWindowFactory?
 #endif
 #endif
@@ -118,7 +122,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     var sessionReplayCaptureScheduler: SentrySessionReplayRunLoopCaptureScheduler = DefaultSentrySessionReplayRunLoopCaptureScheduler()
 #endif
     @objc public func application() -> SentryApplication? {
-#if SENTRY_TEST || SENTRY_TEST_CI
+#if DEBUG // Test support.
     let `override` = self.applicationOverride
     if let `override` {
         return `override`
@@ -150,7 +154,6 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         false
 #endif
     }
-#if !SDK_V10
     private var _crashWrapperOverride: SentryCrashReporter?
     @objc public var crashWrapper: SentryCrashReporter {
         get {
@@ -168,21 +171,16 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     @objc public func captureUnhandledException(_ exception: NSException) {
         SentryCrashV9Backend.capture(exception: exception, dependencies: self)
     }
-#endif // !SDK_V10
-#if SENTRY_TEST || SENTRY_TEST_CI
+#if DEBUG // Test support.
     var activeCrashReporterStateOverride: SentryCrashReporterState?
 #endif
     @objc public var activeCrashReporterState: SentryCrashReporterState {
-#if SENTRY_TEST || SENTRY_TEST_CI
+#if DEBUG // Test support.
         if let activeCrashReporterStateOverride {
             return activeCrashReporterStateOverride
         }
 #endif
-#if SDK_V10
-        return kscrashQuery
-#else
         return crashWrapper
-#endif
     }
     @objc public var dispatchFactory = SentryDispatchFactory()
     @objc public var timerFactory = SentryNSTimerFactory()
@@ -193,6 +191,40 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private var _threadInspector: SentryThreadInspector?
     @objc public lazy var threadInspector: SentryThreadInspector = getLazyVar(\._threadInspector) {
         SentryThreadInspector(options: self.startOptions)
+    }
+    /// Created with the container and not from the start options, because the SDK starts it with
+    /// the options of every start, and the coordinator can be created before the first one.
+    let eventSourceOrchestrator = SentryEventSourceOrchestrator()
+    private var _eventSourceCoordinator: SentryEventSourceCoordinator?
+    /// `nil` without a file manager, which the SDK doesn't have when it can't create its
+    /// directories. The coordinator keeps what it knows about runs in files, so without them
+    /// ``eventSourceSink`` hands the reports to the hub directly.
+    lazy var eventSourceCoordinator: SentryEventSourceCoordinator? = getOptionalLazyVar(\._eventSourceCoordinator) {
+        guard let fileManager = fileManager else {
+            SentrySDKLog.warning("Without a file manager, reports of event sources aren't matched to the reports of other sources.")
+            return nil
+        }
+        return SentryEventSourceCoordinator(
+            downstream: SentryHubEventSourceSink(dependencies: SentrySDKCurrentHubProvider()),
+            orchestrator: eventSourceOrchestrator,
+            fatalRunRecordStore: SentryFatalRunRecordStore(fileManager: fileManager, dateProvider: dateProvider),
+            heldFatalReportStore: SentryHeldFatalReportStore(fileManager: fileManager),
+            dateProvider: dateProvider,
+            dispatchQueueWrapper: dispatchQueueWrapper,
+            notificationCenter: notificationCenterWrapper
+        )
+    }
+    private var _eventSourceSink: SentryEventSourceSink?
+    /// The sink every event source submits to. Decided once, so all sources share it.
+    lazy var eventSourceSink: SentryEventSourceSink = getLazyVar(\._eventSourceSink) { () -> SentryEventSourceSink in
+        if let eventSourceCoordinator = eventSourceCoordinator {
+            return eventSourceCoordinator
+        }
+        return SentryHubEventSourceSink(dependencies: SentrySDKCurrentHubProvider())
+    }
+    private var _crashHandlerEventSource: SentryCrashHandlerEventSource?
+    @objc public lazy var crashHandlerEventSource: SentryCrashHandlerEventSource = getLazyVar(\._crashHandlerEventSource) {
+        SentryCrashHandlerEventSource(sink: eventSourceSink)
     }
     var nsDataSwizzling = SentryNSDataSwizzling()
     var nsFileManagerSwizzling = SentryNSFileManagerSwizzling()
@@ -357,7 +389,23 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     @objc public lazy var framesTracker = getLazyVar(\._framesTracker) {
         let sentryAutoTransactionMaxDuration = 500.0
         let delayedFramesTracker = SentryDelayedFramesTracker(keepDelayedFramesDuration: sentryAutoTransactionMaxDuration)
-        return SentryFramesTracker(displayLinkWrapper: SentryDisplayLinkWrapper(), dateProvider: dateProvider, dispatchQueueWrapper: dispatchQueueWrapper, notificationCenter: notificationCenterWrapper, delayedFramesTracker: delayedFramesTracker)
+        return SentryFramesTracker(frameSource: makeFrameSource(), dateProvider: dateProvider, dispatchQueueWrapper: dispatchQueueWrapper, notificationCenter: notificationCenterWrapper, delayedFramesTracker: delayedFramesTracker)
+    }
+
+    func makeFrameSource() -> SentryFrameSource {
+        makeFrameSource(options: startOptions)
+    }
+
+    func makeFrameSource(options: Options?) -> SentryFrameSource {
+        // UIUpdateLink lets the tracker observe frames without waking up the app for every frame.
+        // It isn't available on Mac Catalyst.
+        #if !targetEnvironment(macCatalyst)
+        if #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *), options?.experimental.enableUIUpdateLinkFramesTracking == true {
+            let uiUpdateObserver = SentryUIUpdateLinkObserver(notificationCenter: notificationCenterWrapper, dispatchQueueWrapper: dispatchQueueWrapper, applicationProvider: defaultApplicationProvider)
+            return SentryUpdateLinkFrameSource(dateProvider: dateProvider, runLoopObserver: SentryMainRunLoopActivityObserver(), uiUpdateObserver: uiUpdateObserver)
+        }
+        #endif
+        return SentryDisplayLinkFrameSource(displayLinkWrapper: SentryDisplayLinkWrapper(), dateProvider: dateProvider)
     }
 
     private var _viewHierarchyProvider: SentryViewHierarchyProvider?
@@ -412,7 +460,8 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                 appStateManager: appStateManager,
                 dispatchQueueWrapper: dispatchQueueWrapper,
                 fileManager: fileManager,
-                scopePersistentStore: scopeStore)
+                scopePersistentStore: scopeStore,
+                eventSourceSink: eventSourceSink)
         }
     }
 
@@ -448,16 +497,6 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     }
 
     func getAppStartTracker(_ options: Options) -> SentryAppStartTracker {
-        #if SDK_V10
-        return SentryAppStartTracker(
-            appStateManager: appStateManager,
-            enablePreWarmedAppStartTracing: options.enablePreWarmedAppStartTracing,
-            dateProvider: dateProvider,
-            sysctlWrapper: sysctlWrapper,
-            appStartInfoProvider: appStartInfoProvider,
-            extendedAppLaunchManager: extendedAppLaunchManager
-        )
-        #else
         return SentryAppStartTracker(
             appStateManager: appStateManager,
             framesTracker: framesTracker,
@@ -468,7 +507,6 @@ extension SentryFileManager: SentryFileManagerProtocol { }
             appStartInfoProvider: appStartInfoProvider,
             extendedAppLaunchManager: extendedAppLaunchManager
         )
-        #endif
     }
 
     private var _appStartInfoProvider: AppStartInfoProvider?
@@ -540,11 +578,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                     viewRenderer = SentryDefaultViewRenderer()
                 }
 
-                #if SDK_V10
-                let redactOptions = options.privacy
-                #else
                 let redactOptions = options.screenshot
-                #endif // SDK_V10
                 let photographer = SentryViewPhotographer(
                     renderer: viewRenderer,
                     redactOptions: redactOptions,
@@ -595,7 +629,6 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         let release = self.startOptions?.releaseName
         return SentryAppStateManager(releaseName: release, dependencies: self)
     }
-    #if !SDK_V10
     private var anrTracker: SentryANRTracker?
     @objc public func getANRTracker(_ timeout: TimeInterval) -> SentryANRTracker {
         getLazyVar(\.anrTracker) {
@@ -612,46 +645,27 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         #endif
         }
     }
-    #endif
 
     func getCoreDataTracker(_ options: Options) -> SentryCoreDataTrackerProtocol {
         let threadInspector = SentryDefaultThreadInspector(options: options)
         return SentryCoreDataTracker(threadInspector: threadInspector)
     }
 
-#if SDK_V10
-    private var kscrashInstaller: SentryKSCrash.Installer?
-    func getKSCrashInstaller() -> SentryKSCrash.Installer {
-        getLazyVar(\.kscrashInstaller) {
-            SentryKSCrash.Installer(
-                startupCrashFlush: SentryStartupCrashFlush(idleGate: replayRecoveryIdleGate)
-            )
-        }
-    }
-
-    private var _kscrashQuery: SentryKSCrash.Query?
-    @objc public lazy var kscrashQuery: SentryKSCrash.Query = getLazyVar(\._kscrashQuery) {
-        SentryKSCrash.Query(installer: getKSCrashInstaller())
-    }
-
-#endif
 }
 // swiftlint:enable type_body_length
 
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 extension SentryDependencyContainer: ScreenshotSourceProvider { }
-#if !SDK_V10
 extension SentryDependencyContainer: WindowFactoryProvider {
     var windowFactory: SentryUserFeedbackWindowFactory {
-#if SENTRY_TEST || SENTRY_TEST_CI
+#if DEBUG // Test support.
         if let override = windowFactoryOverride {
             return override
         }
-#endif // SENTRY_TEST || SENTRY_TEST_CI
+#endif // DEBUG
         return SentryUserFeedbackWidget.defaultWindowFactory
     }
 }
-#endif // !SDK_V10
 #endif // os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 
 protocol ClientProvider {
@@ -686,6 +700,25 @@ protocol Hub {
 
 protocol HubProvider {
     var hub: Hub { get }
+}
+
+/// Provides the hub itself, for code that needs one hub for several calls. ``Hub`` resolves the
+/// current hub on every call, so two calls can reach different hubs when the SDK restarts in
+/// between.
+protocol CurrentHubProvider {
+    var currentHub: SentryHubInternal { get }
+}
+
+/// Provides the hub the SDK currently uses.
+///
+/// This is a type of its own instead of a conformance of the dependency container, so that what
+/// the container creates with it doesn't retain the container.
+struct SentrySDKCurrentHubProvider: CurrentHubProvider {
+    var currentHub: SentryHubInternal {
+        // Eventually we will want to have the current shared hub to live in the dependency container as well
+        // Until then, we proxy the static accessor.
+        SentrySDKInternal.currentHub()
+    }
 }
 
 protocol CurrentScopeStorageProvider {
@@ -767,11 +800,6 @@ extension SentryDependencyContainer: CurrentRunProvider {}
 
 extension SentryDependencyContainer: AutoSessionTrackingProvider { }
 
-#if SDK_V10
-extension SentryDependencyContainer: SentryKSCrash.InstallerProvider {}
-extension SentryDependencyContainer: SentryKSCrash.QueryProvider {}
-#endif
-
 protocol FileIOTrackerProvider {
     var fileIOTracker: SentryFileIOTracker { get }
 }
@@ -791,6 +819,7 @@ extension SentryDependencyContainer: NSFileManagerSwizzlingProvider { }
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 protocol FramesTrackingProvider {
     var framesTracker: SentryFramesTracker { get }
+    func makeFrameSource(options: Options?) -> SentryFrameSource
 }
 
 extension SentryDependencyContainer: FramesTrackingProvider { }
@@ -957,6 +986,18 @@ protocol CrashReporterStateProvider {
 }
 extension SentryDependencyContainer: CrashReporterStateProvider {}
 
+protocol EventSourceSinkProvider {
+    var eventSourceSink: SentryEventSourceSink { get }
+}
+extension SentryDependencyContainer: EventSourceSinkProvider {}
+
+/// Provides the crash handler's side of the event source protocol, because its Objective-C report
+/// processor can't use `SentryEventSourceSink`. Swift event sources use `EventSourceSinkProvider`.
+protocol CrashHandlerEventSourceProvider {
+    var crashHandlerEventSource: SentryCrashHandlerEventSource { get }
+}
+extension SentryDependencyContainer: CrashHandlerEventSourceProvider {}
+
 protocol GlobalEventProcessorProvider {
     var globalEventProcessor: SentryGlobalEventProcessor { get }
 }
@@ -1061,12 +1102,10 @@ protocol ThreadInspectorProvider {
 }
 extension SentryDependencyContainer: ThreadInspectorProvider { }
 
-#if !SDK_V10
 protocol ANRTrackerBuilder {
     func getANRTracker(_ interval: TimeInterval) -> SentryANRTracker
 }
 extension SentryDependencyContainer: ANRTrackerBuilder { }
-#endif
 
 protocol ProcessInfoProvider {
     var processInfoWrapper: SentryProcessInfoSource { get }

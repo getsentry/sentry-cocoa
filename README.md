@@ -7,13 +7,13 @@
 _Bad software is everywhere, and we're tired of it. Sentry is on a mission to help developers write better software faster, so we can get back to enjoying technology. If you want to join us [<kbd>**Check out our open positions**</kbd>](https://sentry.io/careers/)_
 
 > [!NOTE]
-> You are currently viewing the **`main`** branch which latest development version of **v9** release.
+> You are currently viewing the **`v9.x`** branch which contains the latest **v9** release.
 >
-> For the latest **v8** release, please switch to the [`v8.x` branch](https://github.com/getsentry/sentry-cocoa/tree/v8.x) and refer to the [v8 CHANGELOG](https://github.com/getsentry/sentry-cocoa/blob/v8.x/CHANGELOG.md).
+> For **v10** development, see the [`main` branch](https://github.com/getsentry/sentry-cocoa/tree/main) and its [changelog](https://github.com/getsentry/sentry-cocoa/blob/main/CHANGELOG.md).
 
 # Official Sentry SDK for iOS / iPadOS / tvOS / macOS / watchOS <sup>(1)</sup> / visionOS
 
-[![Build](https://img.shields.io/github/actions/workflow/status/getsentry/sentry-cocoa/build.yml?branch=main)](https://github.com/getsentry/sentry-cocoa/actions/workflows/build.yml?query=branch%3Amain)
+[![Build](https://img.shields.io/github/actions/workflow/status/getsentry/sentry-cocoa/build.yml?branch=v9.x)](https://github.com/getsentry/sentry-cocoa/actions/workflows/build.yml?query=branch%3Av9.x)
 [![SwiftPM compatible](https://img.shields.io/badge/spm-compatible-brightgreen.svg?style=flat)](https://swift.org/package-manager)
 [![Swift Package Index](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fgetsentry%2Fsentry-cocoa%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/getsentry/sentry-cocoa)
 [![X Follow](https://img.shields.io/twitter/follow/sentry?label=sentry&style=social)](https://x.com/intent/follow?screen_name=sentry)
@@ -71,7 +71,7 @@ _Remember to call this as early in your application life cycle as possible_
 Ideally in `applicationDidFinishLaunching` in `AppDelegate`
 
 ```swift
-import Sentry
+import SentrySwift // The SentrySPM product. Use `import Sentry` with the pre-built XCFrameworks.
 
 // ....
 
@@ -81,14 +81,16 @@ SentrySDK.start { options in
 }
 ```
 
+For Objective-C, depend on the `SentryObjC` product instead of `SentrySPM` (or `SentryObjC-Static` / `SentryObjC-Dynamic` for the pre-built frameworks):
+
 ```objc
-@import Sentry;
+#import <SentryObjC/SentryObjC.h>
 
 // ....
 
-[SentrySDK startWithConfigureOptions:^(SentryOptions *options) {
+[SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
     options.dsn = @"___PUBLIC_DSN___";
-    options.debug = @YES; // Helpful to see what's going on
+    options.debug = YES; // Helpful to see what's going on
 }];
 ```
 

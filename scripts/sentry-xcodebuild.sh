@@ -15,7 +15,6 @@ source "$(cd "$(dirname "$0")" && pwd)/ci-utils.sh"
 # Parse named arguments
 PLATFORM=""
 OS="latest"
-REF_NAME="HEAD"
 COMMAND="test"
 DEVICE=""
 CONFIGURATION_OVERRIDE=""
@@ -28,6 +27,7 @@ WORKSPACE="Sentry.xcworkspace"
 SDK=""
 RAW_DESTINATION=""
 OVERRIDE_XCCONFIG=""
+XCODEBUILD_ARGS=()
 FOR_AGENTS="${FOR_AGENTS:-false}"
 
 usage() {
@@ -39,7 +39,6 @@ Run xcodebuild commands (build, test, etc.) with the correct destination for CI.
 OPTIONS:
     -p, --platform <platform>        Platform (macOS/Catalyst/iOS/tvOS/visionOS/watchOS)
     -o, --os <os>                    OS version (default: latest)
-    -r, --ref <ref>                  Reference name (default: HEAD)
     -c, --command <command>          Command (build/build-for-testing/test-without-building/test)
     -d, --device <device>            Device name (default: platform-specific)
     -C, --configuration <config>     Configuration override
@@ -47,13 +46,14 @@ OPTIONS:
     -s, --scheme <scheme>            Test scheme (default: Sentry)
     -t, --test-plan <plan>           Test plan name (default: empty)
     --only-testing <tests>           Comma-separated test selectors.
-                                      Each selector must be Target/Class or Target/Class/testMethod.
+                                      Each selector must be Target, Target/Class, or Target/Class/testMethod.
     -R, --result-bundle <path>       Result bundle path (default: results.xcresult)
     -w, --workspace <path>           Workspace path (default: Sentry.xcworkspace)
     --sdk <sdk>                      SDK override (e.g. iphoneos, watchos)
     --destination <dest>             Raw xcodebuild destination string (bypasses
                                       --platform resolution)
     --xcconfig <path>                Build settings override file
+    -- <arguments...>                Forward remaining arguments directly to xcodebuild
 
 EXAMPLES:
     $(basename "$0") -p iOS -c test
@@ -74,10 +74,6 @@ while [[ $# -gt 0 ]]; do
             ;;
         -o|--os)
             OS="$2"
-            shift 2
-            ;;
-        -r|--ref)
-            REF_NAME="$2"
             shift 2
             ;;
         -c|--command)
@@ -124,6 +120,11 @@ while [[ $# -gt 0 ]]; do
         --destination)
             RAW_DESTINATION="$2"
             shift 2
+            ;;
+        --)
+            shift
+            XCODEBUILD_ARGS=("$@")
+            break
             ;;
         --xcconfig)
             OVERRIDE_XCCONFIG="$2"
@@ -178,7 +179,9 @@ else
 case $PLATFORM in
 
 "macOS")
-    DESTINATION="platform=macOS"
+    # Keep SDK and test targets on the same architecture. Otherwise Xcode can build
+    # only arm64e for the SDK while arm64 test utilities import stale arm64 modules.
+    DESTINATION="platform=macOS,arch=$(uname -m)"
     ;;
 
 "Catalyst")
@@ -213,21 +216,7 @@ esac
 
 fi # RAW_DESTINATION check
 
-if [ -n "$CONFIGURATION_OVERRIDE" ]; then
-    CONFIGURATION="$CONFIGURATION_OVERRIDE"
-elif [ -n "$RAW_DESTINATION" ]; then
-    CONFIGURATION=""
-else
-    case $REF_NAME in
-    "main")
-        CONFIGURATION="TestCI"
-        ;;
-
-    *)
-        CONFIGURATION="Test"
-        ;;
-    esac
-fi
+CONFIGURATION="${CONFIGURATION_OVERRIDE:-Debug}"
 
 case $COMMAND in
 "build")
@@ -308,6 +297,7 @@ if [ $RUN_BUILD == true ]; then
     BUILD_ARGS+=(-destination "$DESTINATION")
     [[ -n "$DERIVED_DATA_PATH" ]] && BUILD_ARGS+=(-derivedDataPath "$DERIVED_DATA_PATH")
     BUILD_ARGS+=("${XCCONFIG_ARGS[@]+${XCCONFIG_ARGS[@]}}")
+    BUILD_ARGS+=("${XCODEBUILD_ARGS[@]+${XCODEBUILD_ARGS[@]}}")
 
     run_build raw-build-output.log "${BUILD_ARGS[@]}" build
 fi
@@ -321,9 +311,9 @@ ONLY_TESTING_ARGS=()
 if [ -n "$ONLY_TESTING" ]; then
     IFS=',' read -ra TEST_ARRAY <<< "$ONLY_TESTING"
     for test in "${TEST_ARRAY[@]}"; do
-        if [[ ! "$test" =~ ^[^/[:space:]]+/[^/[:space:]]+(/[^/[:space:]]+)?$ ]]; then
+        if [[ ! "$test" =~ ^[^/[:space:]]+(/[^/[:space:]]+){0,2}$ ]]; then
             log_error "Invalid --only-testing value: $test"
-            log_error "Use Target/Class or Target/Class/testMethod, for example SentryTests/SentrySDKTests."
+            log_error "Use Target, Target/Class, or Target/Class/testMethod, for example SentryTests/SentrySDKTests."
             exit 1
         fi
 
@@ -343,7 +333,9 @@ if [ $RUN_BUILD_FOR_TESTING == true ]; then
     )
     [[ -n "$CONFIGURATION" ]] && BFT_ARGS+=(-configuration "$CONFIGURATION")
     BFT_ARGS+=(-destination "$DESTINATION")
+    [[ -n "$DERIVED_DATA_PATH" ]] && BFT_ARGS+=(-derivedDataPath "$DERIVED_DATA_PATH")
     BFT_ARGS+=("${XCCONFIG_ARGS[@]+${XCCONFIG_ARGS[@]}}")
+    BFT_ARGS+=("${XCODEBUILD_ARGS[@]+${XCODEBUILD_ARGS[@]}}")
 
     run_build raw-build-for-testing-output.log "${BFT_ARGS[@]}" build-for-testing
 fi
@@ -366,7 +358,9 @@ if [ $RUN_TEST_WITHOUT_BUILDING == true ]; then
     [[ -n "$CONFIGURATION" ]] && TWB_ARGS+=(-configuration "$CONFIGURATION")
     TWB_ARGS+=(-destination "$DESTINATION")
     TWB_ARGS+=(-resultBundlePath "$RESULT_BUNDLE_PATH")
+    [[ -n "$DERIVED_DATA_PATH" ]] && TWB_ARGS+=(-derivedDataPath "$DERIVED_DATA_PATH")
     TWB_ARGS+=("${XCCONFIG_ARGS[@]+${XCCONFIG_ARGS[@]}}")
+    TWB_ARGS+=("${XCODEBUILD_ARGS[@]+${XCODEBUILD_ARGS[@]}}")
 
     set -o pipefail && NSUnbufferedIO=YES xcodebuild \
         "${TWB_ARGS[@]}" \

@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -64,37 +64,6 @@ class SentryMetricsIntegrationTests: XCTestCase {
         let capturedMetric = try XCTUnwrap(client.testMetricsBuffer.addInvocations.first)
         XCTAssertEqual(capturedMetric.name, "test.metric")
         XCTAssertEqual(capturedMetric.value, .counter(1))
-    }
-
-    func testAddMetric_whenDataCollectionUserInfoDisabled_shouldKeepUserProvidedEmail() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
-        // -- Arrange --
-        let client = try givenSdkWithHub { options in
-            options.dataCollection.userInfo = false
-        }
-        let integration = try getSut()
-        let user = User()
-        user.email = "jane@example.com"
-        let scope = Scope()
-        scope.setUser(user)
-        let metric = SentryMetric(
-            timestamp: Date(),
-            traceId: SentryId(),
-            name: "test.metric",
-            value: .counter(1),
-            unit: nil,
-            attributes: [:]
-        )
-
-        // -- Act --
-        integration.addMetric(metric, scope: scope)
-
-        // -- Assert --
-        let capturedMetric = try XCTUnwrap(client.testMetricsBuffer.addInvocations.first)
-        XCTAssertEqual(capturedMetric.attributes["user.email"], .string("jane@example.com"))
-#endif
     }
 
     func testAddMetric_whenNoClientAvailable_shouldDropMetricsSilently() throws {
@@ -694,9 +663,7 @@ class SentryMetricsIntegrationTests: XCTestCase {
             $0.dsn = TestConstants.dsnForTestCase(type: Self.self)
             $0.removeAllIntegrations()
 
-            #if !SDK_V10
             $0.enableMetrics = isEnabled
-            #endif // !SDK_V10
 
             configure?($0)
         }

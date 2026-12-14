@@ -1,15 +1,14 @@
-#if !SDK_V10
-#    import "SentryCrashMonitor_CPPException.h"
-#    include "SentryTestUtilsObjCpp-SDKHeaders.h"
-#    import <XCTest/XCTest.h>
+#import "SentryCrashMonitor_CPPException.h"
+#include "SentryTestUtilsObjCpp-SDKHeaders.h"
+#import <XCTest/XCTest.h>
 
-#    include <atomic>
-#    include <mach/mach.h>
-#    include <mach/mach_time.h>
-#    include <pthread.h>
-#    include <stdexcept>
-#    include <thread>
-#    include <unistd.h>
+#include <atomic>
+#include <mach/mach.h>
+#include <mach/mach_time.h>
+#include <pthread.h>
+#include <stdexcept>
+#include <thread>
+#include <unistd.h>
 
 static uint64_t
 spinTimeoutTicks()
@@ -481,6 +480,30 @@ mockHandleExceptionHandler(struct SentryCrash_MonitorContext *context)
     XCTAssertFalse(hasStaleFrame);
 }
 
+- (void)testCallHandler_whenThrowWasNotCaptured_shouldCaptureFallbackStacktrace
+{
+    // -- Arrange --
+    api->setEnabled(false);
+    std::set_terminate(&mockTerminationHandler);
+    sentrycrashcm_setEventCallback(mockHandleExceptionHandler);
+
+    // -- Act --
+    try {
+        throw std::runtime_error("Uncaptured throw");
+    } catch (...) {
+        // Enable after the throw to deterministically simulate a missed throw hook.
+        api->setEnabled(true);
+        SentryCrashStackCursor cursor = sentrycrashcm_cppexception_getStackCursor();
+        XCTAssertFalse(cursor.advanceCursor(&cursor));
+        std::get_terminate()();
+    }
+
+    // -- Assert --
+    XCTAssertEqual(capturedCrashType, SentryCrashMonitorTypeCPPException);
+    XCTAssertEqualObjects(capturedExceptionContextCrashReason, @"Uncaptured throw");
+    XCTAssertNotEqual(capturedExceptionStackAddress, (uintptr_t)0);
+}
+
 - (void)testCallHandler_whenNoActiveException_shouldCaptureTerminate
 {
     // -- Arrange --
@@ -552,5 +575,3 @@ mockHandleExceptionHandler(struct SentryCrash_MonitorContext *context)
     XCTAssertEqualObjects(capturedExceptionContextCrashReason, truncatedErrorMessage);
 }
 @end
-
-#endif // !SDK_V10

@@ -1,7 +1,6 @@
 #import "SentryCrashScopeHelper.h"
 
-#if !SDK_V10
-#    import "SentryCrashScopeObserver.h"
+#import "SentryCrashScopeObserver.h"
 
 @implementation SentryCrashScopeHelper
 
@@ -11,5 +10,3 @@
 }
 
 @end
-
-#endif

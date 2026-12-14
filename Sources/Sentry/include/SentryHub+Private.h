@@ -53,14 +53,25 @@ NS_ASSUME_NONNULL_BEGIN
     NS_SWIFT_NAME(captureFatalEvent(_:scope:preserveCrashedSessionOnFailure:));
 
 /**
+ * Captures a fatal event with the crashed session the caller kept for it, or without a session
+ * when there is none, and returns its ID, or @c SentryId.empty when no event was accepted. The
+ * crashed session stored for the previous run stays where it is, for the fatal event of that run.
+ */
+- (SentryId *)captureFatalEventWithResult:(SentryEvent *)event
+                                withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                           crashedSession:
+                               (SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
+    NS_SWIFT_NAME(captureFatalEvent(_:scope:crashedSession:));
+
+/**
  * Returns YES when a fatal-event capture was accepted or intentionally discarded. Returns NO when
  * the snapshotted client became unavailable, making the capture retryable.
  */
 - (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId client:(SentryClientInternal *)client;
 
-#if SENTRY_HAS_UIKIT && !SDK_V10
+#if SENTRY_HAS_UIKIT
 - (void)captureFatalAppHangEvent:(SentryEvent *)event;
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
+#endif
 
 - (void)closeCachedSessionWithTimestamp:(NSDate *_Nullable)timestamp;
 
@@ -99,14 +110,12 @@ NS_ASSUME_NONNULL_BEGIN
                       withEventId:(NSString *)feedbackEventId
                       attachments:(NSArray<SentryAttachment *> *)feedbackAttachments;
 
-- (void)captureTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction
-                 withScope:(SentryScope *)scope NS_SWIFT_NAME(capture(_:with:));
+- (void)captureTransaction:(SentryTransaction *)transaction withScope:(SentryScope *)scope;
 
 - (void)captureTransaction:(SentryTransaction *)transaction
                   withScope:(SentryScope *)scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems;
-- (void)saveCrashTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction
-    NS_SWIFT_NAME(saveCrash(_:));
+- (void)saveCrashTransaction:(SentryTransaction *)transaction;
 
 - (nullable SENTRY_SWIFT_MIGRATION_ID(
     id<SentryIntegrationProtocol>))getInstalledIntegration:(Class)integrationClass;

@@ -1,4 +1,3 @@
-#if !SDK_V10
 internal import _SentryPrivate
 
 private final class SentryWeakBinaryImageRegistry {
@@ -45,4 +44,3 @@ final class SentryCrashBinaryImageProvider: SentryBinaryImageProvider {
         registry.withLock { $0.value }
     }
 }
-#endif // !SDK_V10

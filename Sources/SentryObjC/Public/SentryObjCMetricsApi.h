@@ -92,7 +92,6 @@ SENTRY_NO_INIT
  */
 - (void)gauge:(NSString *)name value:(double)value;
 
-#if !SDK_V10
 /**
  * Records a count metric for the specified key with attributes.
  *
@@ -220,11 +219,9 @@ SENTRY_NO_INIT
                value:(double)value __attribute__((deprecated(
                          "Use gauge:value:options: instead. This method will be removed in v10.")));
 
-#endif // !SDK_V10
-
 #pragma mark - Testing
 
-#if SENTRY_TEST || SENTRY_TEST_CI
+#if defined(DEBUG) // Test support.
 - (instancetype)initWithTestApi:(NSObject *)api;
 #endif
 

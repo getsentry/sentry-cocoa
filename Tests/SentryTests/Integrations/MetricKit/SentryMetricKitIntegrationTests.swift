@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -34,9 +34,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         options.experimental.metrickit.enabledDiagnosticReports = [.crash]
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
         let crashDiagnostic = TestMXCrashDiagnostic()
@@ -64,16 +62,9 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
             givenSDKWithHubWithScope()
 
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         let sut = SentryMXManager(
-            diagnosticCapturer: SentryMXDiagnosticCapturer(
-                inAppLogic: SentryInAppLogic(inAppIncludes: []),
-                attachDiagnosticAsAttachment: false,
-                enabledDiagnostics: [.crash],
-                processStartDate: .distantPast
-            )
+            diagnosticCapturer: givenDiagnosticCapturer(enabledDiagnostics: [.crash])
         )
 
         let payload = TestMXDiagnosticPayload()
@@ -92,12 +83,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let sut = SentryMXManager(
-            diagnosticCapturer: SentryMXDiagnosticCapturer(
-                inAppLogic: SentryInAppLogic(inAppIncludes: []),
-                attachDiagnosticAsAttachment: false,
-                enabledDiagnostics: [.crash],
-                processStartDate: .distantPast
-            )
+            diagnosticCapturer: givenDiagnosticCapturer(enabledDiagnostics: [.crash])
         )
         let payload = TestMXDiagnosticPayload()
         let callStackTree = TestMXCallStackTree()
@@ -151,7 +137,6 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
     func testInit_whenMetricsEnabled_shouldReceiveThemFromOneAPI() throws {
         // -- Arrange --
         let options = Options()
-        // V10 enables diagnostic reports by default.
         options.experimental.metrickit.enabledDiagnosticReports = []
         options.experimental.metrickit.enabledMetricReports = [.cpuCumulativeTime]
 
@@ -191,9 +176,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
             givenSDKWithHubWithScope()
 
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         options.enableMetricKitRawPayload = true
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
@@ -219,12 +202,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let sut = SentryMXManager(
-            diagnosticCapturer: SentryMXDiagnosticCapturer(
-                inAppLogic: SentryInAppLogic(inAppIncludes: []),
-                attachDiagnosticAsAttachment: true,
-                enabledDiagnostics: [.hang],
-                processStartDate: .distantPast
-            )
+            diagnosticCapturer: givenDiagnosticCapturer(attachDiagnosticAsAttachment: true, enabledDiagnostics: [.hang])
         )
         let diagnostic = TestMXHangDiagnostic()
         diagnostic.overrides.callStackTree.overrides.jsonRepresentation = try contentsOfResource("MetricKitCallstacks/not-per-thread-only-one-frame")
@@ -246,9 +224,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         options.enableMetricKitRawPayload = true
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
         let diagnostic = TestMXHangDiagnostic()
@@ -290,9 +266,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         options.enableMetricKitRawPayload = false
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
         let diagnostic = TestMXHangDiagnostic()
@@ -314,9 +288,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         scope.addAttachment(TestData.dataAttachment)
         givenSdkWithHub(scope: scope)
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         options.enableMetricKitRawPayload = true
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
@@ -369,9 +341,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
             givenSDKWithHubWithScope()
 
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
         let payload = TestMXDiagnosticPayload()
@@ -394,9 +364,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
             givenSDKWithHubWithScope()
 
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         options.add(inAppInclude: "iOS-Swift")
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
@@ -422,9 +390,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
         let payload = TestMXDiagnosticPayload()
@@ -484,9 +450,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
             givenSDKWithHubWithScope()
 
             let options = Options()
-            #if !SDK_V10
             options.enableMetricKit = true
-            #endif // !SDK_V10
             let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
         let payload = TestMXDiagnosticPayload()
@@ -523,9 +487,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
         let payload = TestMXDiagnosticPayload()
@@ -582,9 +544,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
         let payload = TestMXDiagnosticPayload()
@@ -642,9 +602,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        #if !SDK_V10
         options.enableMetricKit = true
-        #endif // !SDK_V10
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
         let payload = TestMXDiagnosticPayload()
@@ -737,11 +695,11 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
     /// Whether `MetricManager` delivers diagnostics, which it does on xOS 27 when the SDK is built
     /// with Xcode 27.
     private static var metricManagerDeliversDiagnostics: Bool {
-        #if compiler(>=6.4)
+        #if canImport(SwiftUI, _version: 8.0)
         if #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) {
             return true
         }
-        #endif // compiler(>=6.4)
+        #endif // canImport(SwiftUI, _version: 8.0)
         return false
     }
 
@@ -759,6 +717,19 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         XCTAssertEqual(client.captureEventWithScopeAndHintInvocations.count, 1, "Expected exactly one event captured with a hint.")
         let capture = try XCTUnwrap(client.captureEventWithScopeAndHintInvocations.first)
         return capture.hint?.attachments ?? []
+    }
+
+    private func givenDiagnosticCapturer(
+        attachDiagnosticAsAttachment: Bool = false,
+        enabledDiagnostics: Set<SentryMXManager.Diagnostic>
+    ) -> SentryMXDiagnosticCapturer {
+        SentryMXDiagnosticCapturer(
+            inAppLogic: SentryInAppLogic(inAppIncludes: []),
+            attachDiagnosticAsAttachment: attachDiagnosticAsAttachment,
+            enabledDiagnostics: enabledDiagnostics,
+            processStartDate: .distantPast,
+            eventSourceSink: TestEventSources.hubSink()
+        )
     }
 
     private func givenSDKWithHubWithScope() {
@@ -970,30 +941,5 @@ class TestMXAppLaunchDiagnostic: MXAppLaunchDiagnostic {
     }
 }
 #endif // os(iOS) || os(visionOS)
-
-@available(tvOS, unavailable)
-@available(watchOS, unavailable)
-class TestMXMetaData: MXMetaData {
-    struct Override {
-        var osVersion = ""
-        var applicationBuildVersion = ""
-        var pid: pid_t = 0
-    }
-
-    public var overrides = Override()
-
-    override var osVersion: String {
-        return overrides.osVersion
-    }
-
-    @available(iOS 17.0, macOS 14.0, *)
-    override var pid: pid_t {
-        return overrides.pid
-    }
-
-    override var applicationBuildVersion: String {
-        return overrides.applicationBuildVersion
-    }
-}
 
 #endif // os(iOS) || os(macOS)

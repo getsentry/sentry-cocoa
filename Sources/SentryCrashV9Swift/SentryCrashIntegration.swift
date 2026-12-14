@@ -1,5 +1,4 @@
-#if !SDK_V10
-#if SWIFT_PACKAGE
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
 @_spi(Private) import SentrySwift
 #endif
 internal import _SentryPrivate
@@ -9,19 +8,15 @@ import Foundation
 import UIKit
 #endif
 
-// MARK: - C Callback Function
-
-/// Global function to finish and save transaction when a crash occurs.
-/// This function is called from C crash reporting code.
-@_cdecl("sentry_finishAndSaveTransaction")
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+/// Compatibility entry point for callers importing the V9 crash adapter directly.
+/// Use the callback in the main SDK module for new code.
+@available(*, deprecated, message: "Use sentry_finishAndSaveTransaction() from the main SDK module instead.")
 public func sentry_finishAndSaveTransaction() {
-    let scope = SentrySDKInternal.currentHub().scope as Scope
-    guard let span = scope.getCastedInternalSpan() else {
-        SentryCrashV9Log.debug("No span found in current scope, skipping transaction finish and save")
-        return
-    }
-    span.tracer?.finishForCrash()
+    // Preserve the adapter's Swift symbol, but only the main SDK owns the @_cdecl symbol.
+    SentrySwift.sentry_finishAndSaveTransaction()
 }
+#endif
 
 // MARK: - SentryCrashIntegration
 
@@ -85,13 +80,11 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
 
         sentrycrash_setSaveTransaction(nil)
 
-    #if !SDK_V10
         NotificationCenter.default.removeObserver(
             self,
             name: NSLocale.currentLocaleDidChangeNotification,
             object: nil
         )
-    #endif
 
         NotificationCenter.default.removeObserver(
             self,
@@ -170,7 +163,7 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
         }
     }
 
-#if SENTRY_TEST || SENTRY_TEST_CI
+#if DEBUG // Test support.
     /// Sends all pending crash reports. Called internally during initialization,
     /// and exposed for testing purposes.
     func sendAllSentryCrashReports() {
@@ -220,14 +213,12 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
             }
         }
 
-#if !SDK_V10
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(currentLocaleDidChange),
             name: NSLocale.currentLocaleDidChangeNotification,
             object: nil
         )
-#endif
 
         updateLowPowerModeContext(ProcessInfo.processInfo)
         NotificationCenter.default.addObserver(
@@ -238,7 +229,6 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
         )
     }
 
-#if !SDK_V10
     // Exposed to objc for the NotificationCenter in configureScope()
     @objc private func currentLocaleDidChange() {
         SentrySDKInternal.currentHub().configureScope { scope in
@@ -256,7 +246,6 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
             scope.setContext(value: device, key: SENTRY_CONTEXT_DEVICE_KEY)
         }
     }
-#endif
 
     @objc private func powerStateDidChange(notification: Notification) {
         let processInfo = if let notificationProcessInfo = notification.object as? ProcessInfo {
@@ -288,11 +277,16 @@ final class SentryCrashIntegration<Dependencies: CrashIntegrationProvider>: NSOb
     // MARK: - Tracing Configuration
 
     private func configureTracingWhenCrashing() {
-        sentrycrash_setSaveTransaction(sentry_finishAndSaveTransaction)
+        // A direct cross-module conversion of the @_cdecl function to a C function pointer
+        // makes Swift emit a second thunk with the same C symbol. Use a noncapturing closure.
+        #if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
+        sentrycrash_setSaveTransaction { SentrySwift.sentry_finishAndSaveTransaction() }
+        #else
+        sentrycrash_setSaveTransaction { sentry_finishAndSaveTransaction() }
+        #endif
     }
 }
 
-#if !SWIFT_PACKAGE
+#if !SWIFT_PACKAGE || SENTRY_BUILD_XCFRAMEWORK
 extension SentryCrashIntegration: SwiftIntegration {}
 #endif
-#endif // !SDK_V10

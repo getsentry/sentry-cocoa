@@ -1,6 +1,6 @@
 import Foundation
 
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -147,7 +147,6 @@ final class SentryObjCCompatMetricsApiTests: XCTestCase {
         XCTAssertNil(inv["timestamp"])
     }
 
-    #if !SDK_V10
     // MARK: - Deprecated count
 
     func testCountWithKeyValueAttributes_shouldForwardAllParameters() {
@@ -270,5 +269,4 @@ final class SentryObjCCompatMetricsApiTests: XCTestCase {
         // -- Assert --
         XCTAssertNil(mock.gaugeInvocations.first?["unit"])
     }
-    #endif // !SDK_V10
 }

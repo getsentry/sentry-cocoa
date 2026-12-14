@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -118,11 +118,7 @@ class SentrySDKInternalTests: XCTestCase {
         startForUserPersistence(options)
 
         // -- Assert --
-        #if SDK_V10
-        XCTAssertEqual(SentrySDKInternal.currentHub().scope.userObject?.userId, "persisted-user")
-        #else
         XCTAssertNil(SentrySDKInternal.currentHub().scope.userObject)
-        #endif
     }
 
     func testStart_whenUserPersistenceEnabled_shouldRestoreExplicitUserAcrossLaunches() throws {
@@ -359,11 +355,7 @@ class SentrySDKInternalTests: XCTestCase {
     func testStart_whenAutomaticUserCollectionDisabled_shouldRestoreExplicitUser() throws {
         // -- Arrange --
         let options = try userPersistenceOptions()
-        #if SDK_V10
-        options.dataCollection.userInfo = false
-        #else
         options.sendDefaultPii = false
-        #endif
         defer { SentrySDK.close() }
         startForUserPersistence(options)
         SentrySDK.setUser(User(userId: "persisted-user"))
@@ -862,7 +854,6 @@ class SentrySDKInternalTests: XCTestCase {
     }
 #endif
 
-#if !SDK_V10
     @available(*, deprecated, message: "Testing deprecated App Hang tracking API")
     func testResumeAndPauseAppHangTracking() throws {
         if SentryDependencyContainer.sharedInstance().debuggerStatusProvider.isBeingTraced {
@@ -904,8 +895,6 @@ class SentrySDKInternalTests: XCTestCase {
         SentrySDK.pauseAppHangTracking()
         SentrySDK.resumeAppHangTracking()
     }
-
-#endif // !SDK_V10
 
     func testClose_SetsClientToNil() {
         SentrySDK.start { options in

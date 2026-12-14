@@ -1,4 +1,3 @@
-#if !SDK_V10
 // Adapted from: https://github.com/kstenerud/KSCrash
 //
 //  SentryCrashCPU_Tests.m
@@ -26,15 +25,15 @@
 // THE SOFTWARE.
 //
 
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
 @import _SentryPrivate;
 @import SentryTestUtilsObjC;
-#    import "TestThread.h"
+#import "TestThread.h"
 
-#    import <mach/mach.h>
+#import <mach/mach.h>
 
-#    if !TARGET_OS_WATCH
+#if !TARGET_OS_WATCH
 
 @interface SentryCrashCPU_Tests : XCTestCase
 @end
@@ -115,6 +114,4 @@
 }
 
 @end
-#    endif
-
-#endif // !SDK_V10
+#endif

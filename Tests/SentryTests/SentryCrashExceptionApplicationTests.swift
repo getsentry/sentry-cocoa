@@ -1,11 +1,6 @@
-#if !SDK_V10
 #if SWIFT_PACKAGE
 @_spi(Private) @testable import SentryCrashV9Swift
-#if !SDK_V10
 @_spi(Private) @testable import SentrySwift
-#else
-@_spi(Private) @testable import Sentry
-#endif
 #else
 @_spi(Private) @testable import Sentry
 #endif
@@ -97,5 +92,3 @@ class SentryNSExceptionCaptureHelperTests: XCTestCase {
 }
 
 #endif // os(macOS) && !SENTRY_NO_UI_FRAMEWORK
-
-#endif // !SDK_V10

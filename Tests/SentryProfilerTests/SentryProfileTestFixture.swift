@@ -1,4 +1,4 @@
-#if (!SWIFT_PACKAGE || !SDK_V10) && (os(iOS) || os(macOS))
+#if (os(iOS) || os(macOS))
 #if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 import SentryTestUtilsObjC
@@ -42,7 +42,7 @@ class SentryProfileTestFixture {
     
 #if !os(macOS) && !SENTRY_NO_UI_FRAMEWORK
     lazy var displayLinkWrapper = TestDisplayLinkWrapper(dateProvider: currentDateProvider)
-    lazy var framesTracker = TestFramesTracker(displayLinkWrapper: displayLinkWrapper, dateProvider: currentDateProvider, dispatchQueueWrapper: dispatchQueueWrapper, notificationCenter: notificationCenter, delayedFramesTracker: TestDelayedWrapper(keepDelayedFramesDuration: 0, dateProvider: currentDateProvider))
+    lazy var framesTracker = TestFramesTracker(frameSource: SentryDisplayLinkFrameSource(displayLinkWrapper: displayLinkWrapper, dateProvider: currentDateProvider), dateProvider: currentDateProvider, dispatchQueueWrapper: dispatchQueueWrapper, notificationCenter: notificationCenter, delayedFramesTracker: TestDelayedWrapper(keepDelayedFramesDuration: 0, dateProvider: currentDateProvider))
 #endif // !os(macOS) && !SENTRY_NO_UI_FRAMEWORK
     
     init() {
@@ -52,7 +52,9 @@ class SentryProfileTestFixture {
         SentryDependencyContainer.sharedInstance().processInfoWrapper = processInfoWrapper
         SentryDependencyContainer.sharedInstance().dispatchFactory = dispatchFactory
         SentryDependencyContainer.sharedInstance().notificationCenterWrapper = notificationCenter
-        SentryMetricProfiler.setSystemWrapperOverride(systemWrapper)
+        let profilingBackend = SentryProfilerSDKAdapter.shared.target as? SentryDefaultProfilerSDKBackend
+        XCTAssertNotNil(profilingBackend)
+        profilingBackend?.systemWrapper = systemWrapper
 
         timeoutTimerFactory = TestSentryNSTimerFactory(currentDateProvider: self.currentDateProvider)
         SentryDependencyContainer.sharedInstance().timerFactory = timeoutTimerFactory

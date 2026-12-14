@@ -23,18 +23,16 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#include "SentryCrashStackCursor_SelfThread.h"
+#include "SentryCrashStackCursor_Backtrace.h"
+#import <Foundation/Foundation.h>
+#include <execinfo.h>
 
-#    include "SentryCrashStackCursor_SelfThread.h"
-#    include "SentryCrashStackCursor_Backtrace.h"
-#    import <Foundation/Foundation.h>
-#    include <execinfo.h>
+#include "SentryAsyncSafeLog.h"
 
-#    include "SentryAsyncSafeLog.h"
-
-#    define MAX_BACKTRACE_LENGTH                                                                   \
-        (SentryCrashSC_CONTEXT_SIZE                                                                \
-            - sizeof(SentryCrashStackCursor_Backtrace_Context) / sizeof(void *) - 1)
+#define MAX_BACKTRACE_LENGTH                                                                       \
+    (SentryCrashSC_CONTEXT_SIZE                                                                    \
+        - sizeof(SentryCrashStackCursor_Backtrace_Context) / sizeof(void *) - 1)
 
 typedef struct {
     SentryCrashStackCursor_Backtrace_Context SelfThreadContextSpacer;
@@ -67,5 +65,3 @@ sentrycrashsc_initSelfThread(SentryCrashStackCursor *cursor, int skipEntries)
     SENTRY_ASYNC_SAFE_LOG_DEBUG("Finished retrieving backtrace.");
     sentrycrashsc_initWithBacktrace(cursor, context->backtrace, backtraceLength, skipEntries + 1);
 }
-
-#endif // !SDK_V10

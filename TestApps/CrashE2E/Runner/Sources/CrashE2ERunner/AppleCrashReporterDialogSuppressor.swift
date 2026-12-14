@@ -16,7 +16,7 @@ final class AppleCrashReporterDialogSuppressor {
 
         try rememberReportCrashDisabledState()
 
-        // Suppress Apple/Problem Reporter UI without disabling the SentryCrash/KSCrash handler
+        // Suppress Apple/Problem Reporter UI without disabling the SentryCrash handler
         // installed inside the test app. We intentionally do not touch the root LaunchDaemon because
         // the harness only launches user processes and using sudo from the runner would be inappropriate.
         try processRunner.run(

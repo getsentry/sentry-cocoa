@@ -1,10 +1,6 @@
 import Foundation
 #if SWIFT_PACKAGE
-#if !SDK_V10
 @_spi(Private) @testable import SentrySwift
-#else
-@_spi(Private) @testable import Sentry
-#endif
 #else
 import Sentry
 #endif
@@ -278,7 +274,7 @@ class SentryFileIOTrackingIntegrationTests: XCTestCase {
     private func getBigFilePath() -> String? {
         let bundle = sentryTestResourceBundle(for: type(of: self))
         
-        return bundle.path(forResource: "Resources/fatal-error-binary-images-message2", ofType: "json")
+        return bundle.path(forResource: "Fixtures/fatal-error-binary-images-message2", ofType: "json")
         ?? bundle.path(forResource: "fatal-error-binary-images-message2", ofType: "json")
     }
     

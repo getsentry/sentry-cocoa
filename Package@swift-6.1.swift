@@ -17,26 +17,16 @@ func envFlag(_ name: String) -> Bool {
     getenv(name).map { String(cString: $0) == "1" } ?? false
 }
 
-let envSelectsV10 = envFlag("SDK_V10")
-// Environment V10 removes the binary Sentry target, freeing its module name for source builds.
-// V9 keeps SentrySwift until the V9 branch split. SDK_V10=1 selects both the
-// V10 implementation and the Sentry module; traits never select a different SDK.
-let sentrySwiftTargetName = envSelectsV10 ? "Sentry" : "SentrySwift"
-// Xcode 16.4 can expose inactive trait-conditioned configuration targets. Keep V9's
-// graph deterministic here; older-toolchain V10 development uses SDK_V10=1 instead.
-let v10SwiftSettings: [SwiftSetting] = envSelectsV10 ? [.define("SDK_V10")] : []
-let v10CSettings: [CSetting] = envSelectsV10 ? [.define("SDK_V10", to: "1")] : []
-let v10CxxSettings: [CXXSetting] = envSelectsV10 ? [.define("SDK_V10", to: "1")] : []
-let kscrashDependencies: [Target.Dependency] = envSelectsV10
-    ? [.product(name: "Recording", package: "KSCrash")]
-    : []
-let kscrashSwiftDependencies: [Target.Dependency] = kscrashDependencies + (envSelectsV10
-    ? [.product(name: "RecordingCore", package: "KSCrash")]
-    : [])
-let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE")] + v10SwiftSettings
+// Packaging changes the module name, never the SDK implementation or crash backend.
+let buildXCFramework = envFlag("SENTRY_BUILD_XCFRAMEWORK")
+let sentrySwiftTargetName = buildXCFramework ? "Sentry" : "SentrySwift"
+let frameworkSwiftSettings: [SwiftSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK")] : []
+let frameworkCSettings: [CSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK", to: "1")] : []
+let frameworkCxxSettings: [CXXSetting] = buildXCFramework ? [.define("SENTRY_BUILD_XCFRAMEWORK", to: "1")] : []
+let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE")] + frameworkSwiftSettings
 // SwiftPM's defaults do not reach Swift's Clang importer.
-let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1")] + v10CSettings
-let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1")] + v10CxxSettings
+let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCSettings
+let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCxxSettings
 
 // Match the wrapper targets' compiler settings in Sentry.xcodeproj.
 let objcCompatSwiftSettings: [SwiftSetting] = [
@@ -48,11 +38,11 @@ let objcCompatSwiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("NonisolatedNonsendingByDefault")
 ]
 
-var products: [Product] = [
+var products: [Product] = buildXCFramework ? [] : [
     .library(name: "SentryDistribution", targets: ["SentryDistribution"])
 ]
 
-if !envSelectsV10 {
+if !buildXCFramework {
     // BEGIN:BINARY_PRODUCTS
     products += [
         .library(name: "Sentry", targets: ["Sentry", "SentryCppHelper"]),
@@ -67,48 +57,48 @@ if !envSelectsV10 {
     // END:BINARY_PRODUCTS
 }
 
-var targets: [Target] = [
+var targets: [Target] = buildXCFramework ? [] : [
     .target(name: "SentryDistribution", path: "Sources/SentryDistribution"),
     .testTarget(name: "SentryDistributionTests", dependencies: ["SentryDistribution"], path: "Sources/SentryDistributionTests")
 ]
 
-if !envSelectsV10 {
+if !buildXCFramework {
     // BEGIN:BINARY_TARGETS
     targets += [
         .binaryTarget(
             name: "Sentry",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.34.0/Sentry.xcframework.zip",
-            checksum: "1ee80dfb1bd94295f419a7a026467ce35a68143fb8da9f5e672264546b8f7c0d" //Sentry-Static
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry.xcframework.zip",
+            checksum: "93ce95ade665fa27cc05c9b3e644cc4c9c599b39aaa49dae5b9b79041db30126" //Sentry-Static
         ),
         .binaryTarget(
             name: "Sentry-Dynamic",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.34.0/Sentry-Dynamic.xcframework.zip",
-            checksum: "f42e2666385309b848465d4748cd1bc8f25c1a717cba94325a956f9844bd6195" //Sentry-Dynamic
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry-Dynamic.xcframework.zip",
+            checksum: "40097bd9529d42ac221e4a4de08b183cda39580d09744036ea66787f7edeba37" //Sentry-Dynamic
         ),
         .binaryTarget(
             name: "Sentry-Dynamic-WithARM64e",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.34.0/Sentry-Dynamic-WithARM64e.xcframework.zip",
-            checksum: "c67629e5af2eed517ea6e41f77352caedb5c59cbeb656eb120d84d38fce5d133" //Sentry-Dynamic-WithARM64e
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry-Dynamic-WithARM64e.xcframework.zip",
+            checksum: "ad51f6b19b347e76682cf4c611218e231114ca733e984809b665617cebd869b6" //Sentry-Dynamic-WithARM64e
         ),
         .binaryTarget(
             name: "Sentry-WithoutUIKitOrAppKit",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.34.0/Sentry-WithoutUIKitOrAppKit.xcframework.zip",
-            checksum: "eb6f74764ab38df32de3233556e94d562d390862eaafa3ab5bbb2a79ba4b59d9" //Sentry-WithoutUIKitOrAppKit
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry-WithoutUIKitOrAppKit.xcframework.zip",
+            checksum: "ed0ded00e1f8dc3ac668b6779cbcb92b48426d44f8f0888baa2322969cdbf807" //Sentry-WithoutUIKitOrAppKit
         ),
         .binaryTarget(
             name: "Sentry-WithoutUIKitOrAppKit-WithARM64e",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.34.0/Sentry-WithoutUIKitOrAppKit-WithARM64e.xcframework.zip",
-            checksum: "bc53608c10ec6905343c830fda41fec34440ec758d54b43770633b0425fb3b37" //Sentry-WithoutUIKitOrAppKit-WithARM64e
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry-WithoutUIKitOrAppKit-WithARM64e.xcframework.zip",
+            checksum: "dbff588e1d6b974cebf13c6c1a651546960eaaab779d7a9bda692a9f2b4a79e9" //Sentry-WithoutUIKitOrAppKit-WithARM64e
         ),
         .binaryTarget(
             name: "SentryObjC-Dynamic",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.34.0/SentryObjC-Dynamic.xcframework.zip",
-            checksum: "17f5bd5c58bfde6531cbbbd1fbe49ecd036735a8b8088ddc09077e9bf494ae6e" //SentryObjC-Dynamic
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/SentryObjC-Dynamic.xcframework.zip",
+            checksum: "2a5d3da7e47cc92f185dd7c7d8e0840fa3250683548f6064b3b67840ce45730c" //SentryObjC-Dynamic
         ),
         .binaryTarget(
             name: "SentryObjC-Static",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.34.0/SentryObjC-Static.xcframework.zip",
-            checksum: "bdb0f88a7a7728a4af0948ca9a689582d2fc1baecdb8a9953edd9125711a3f49" //SentryObjC-Static
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/SentryObjC-Static.xcframework.zip",
+            checksum: "886a2f900bff3321997346263080ee54c660975cf3f1e98c8b5f417ade3075ca" //SentryObjC-Static
         ),
         .target(
             name: "SentrySwiftUI",
@@ -131,29 +121,31 @@ if !envSelectsV10 {
 }
 
 // Targets required to support compile-from-source builds via SPM.
-if envSelectsV10 {
+if buildXCFramework {
     products.append(.library(name: "Sentry", targets: ["SentryObjCInternal"]))
 } else {
     products.append(.library(name: "SentrySPM", targets: ["SentryObjCInternal"]))
 }
 
+// Binary consumers need the V9 crash SPI (including its mangled symbols) in Sentry.
+let packageV9CrashSPI = buildXCFramework
 let sentrySwiftTarget: Target = .target(
     name: sentrySwiftTargetName,
     dependencies: [
         "_SentryPrivate",
         "SentryHeaders"
-    ] + kscrashSwiftDependencies,
-    path: "Sources/Swift",
+    ],
+    path: packageV9CrashSPI ? "Sources" : "Sources/Swift",
+    exclude: packageV9CrashSPI ? ["Resources"] : [],
+    sources: packageV9CrashSPI ? ["Swift", "SentryCrashV9Swift"] : nil,
     cSettings: cSettings,
     swiftSettings: [
         .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
     ] + swiftSettings
 )
-if !envSelectsV10 {
-    sentrySwiftTarget.dependencies.append(
-        .target(name: "_SentryCrashV9Headers")
-    )
-}
+sentrySwiftTarget.dependencies.append(
+    .target(name: "_SentryCrashV9Headers")
+)
 
 let sentryObjCInternalExcludes = [
     "Sentry/SentryDummyPublicEmptyClass.m",
@@ -165,17 +157,21 @@ let sentryObjCInternalExcludes = [
     "SentryCrashV9Headers",
     "SentryCrashV9Module",
     "SentryCrashV9Swift",
-    "SentryV10Configuration",
     "Swift",
     "SentrySwiftUI",
-    "Resources",
     "Configuration",
     "SentryCppHelper",
     "SentryDistribution",
     "SentryDistributionTests",
     "SentryObjC",
     "SentryObjCCompat"
-]
+] + (buildXCFramework ? ["Resources"] : [
+    "Resources/Info.plist",
+    "Resources/Sentry.modulemap",
+    "Resources/SentrySPM.modulemap",
+    "Resources/SentryWithoutUIKit.modulemap",
+    "Resources/ThreadSanitizer.sup"
+])
 
 let sentryObjCInternalCSettings: [CSetting] = [
     .headerSearchPath("Sentry"),
@@ -183,27 +179,19 @@ let sentryObjCInternalCSettings: [CSetting] = [
     .define("SENTRY_UI_TEST_SUPPORT", to: "1", .when(traits: ["_SentryInternalUITestSupport"]))
 ] + cSettings
 
-var sentryPrivateDependencies: [Target.Dependency] = ["SentryHeaders"] + kscrashDependencies
-if !envSelectsV10 {
-    sentryPrivateDependencies.append(
-        .target(name: "_SentryCrashV9Headers")
-    )
-}
+var sentryPrivateDependencies: [Target.Dependency] = ["SentryHeaders"]
+sentryPrivateDependencies.append(
+    .target(name: "_SentryCrashV9Headers")
+)
 
 targets += [
     // At least one source file is required, therefore we use a dummy class to satisfy the SPM build system
     .target(
         name: "SentryHeaders",
-        dependencies: envSelectsV10 ? [.target(name: "_SentryV10Configuration")] : [],
         path: "Sources/Sentry",
         sources: ["SentryDummyPublicEmptyClass.m"],
         publicHeadersPath: "Public",
         cSettings: cSettings
-    ),
-    .target(
-        name: "_SentryV10Configuration",
-        path: "Sources/SentryV10Configuration",
-        publicHeadersPath: "include"
     ),
     .target(
         name: "_SentryCrashV9Headers",
@@ -222,57 +210,64 @@ targets += [
     sentrySwiftTarget
 ]
 
-var sentryObjCInternalDependencies: [Target.Dependency] = [.target(name: sentrySwiftTargetName)] + kscrashDependencies
-if !envSelectsV10 {
-    sentryObjCInternalDependencies += [
-        .target(name: "SentryCrashV9"),
-        .target(name: "_SentryCrashV9Headers")
-    ]
-}
+var sentryObjCInternalDependencies: [Target.Dependency] = [.target(name: sentrySwiftTargetName)]
+sentryObjCInternalDependencies += [
+    .target(name: "SentryCrashV9"),
+    .target(name: "_SentryCrashV9Headers")
+]
 
 // Package-wide builds schedule every regular target, not only product dependencies.
-// Keep both recorder targets out of the environment-selected V10 graph entirely.
-if !envSelectsV10 {
+// Packaging includes the crash SPI in the main Swift target.
+if !buildXCFramework {
     targets += [
         .target(
             name: "SentryCrashV9Swift",
             dependencies: [.target(name: sentrySwiftTargetName), "_SentryPrivate", "_SentryCrashV9Headers", "SentryHeaders"],
             path: "Sources/SentryCrashV9Swift",
-            cSettings: v10CSettings,
             swiftSettings: [
                 .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-            ] + v10SwiftSettings
-        ),
-        .target(
-            name: "SentryCrashV9",
-            dependencies: ["SentryCrashV9Swift", .target(name: sentrySwiftTargetName), "_SentryPrivate", "_SentryCrashV9Headers", "SentryHeaders"],
-            path: "Sources",
-            // Xcode discovers resources independently of sources; the recorder owns no SDK bundle.
-            exclude: ["Resources"],
-            sources: [
-                "SentryCrash",
-                "Sentry/SentryCrashDefaultMachineContextWrapper.m",
-                "Sentry/SentryCrashReportSink.m",
-                "Sentry/SentryCrashScopeObserver.m"
-            ],
-            publicHeadersPath: "SentryCrashV9Module/include",
-            cSettings: [
-                .headerSearchPath("Sentry"),
-                .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
-            ] + cSettings
+            ] + frameworkSwiftSettings
         )
     ]
 }
+let adapterDependencies: [Target.Dependency] = packageV9CrashSPI ? [] : ["SentryCrashV9Swift"]
+targets += [
+    .target(
+        name: "SentryCrashV9",
+        dependencies: adapterDependencies + [.target(name: sentrySwiftTargetName), "_SentryPrivate", "_SentryCrashV9Headers", "SentryHeaders"],
+        path: "Sources",
+        // Xcode discovers resources independently of sources; the recorder owns no SDK bundle.
+        exclude: ["Resources"],
+        sources: [
+            "SentryCrash",
+            "Sentry/SentryCrashDefaultMachineContextWrapper.m",
+            "Sentry/SentryCrashReportSink.m",
+            "Sentry/SentryCrashScopeObserver.m"
+        ],
+        publicHeadersPath: "SentryCrashV9Module/include",
+        cSettings: [
+            .headerSearchPath("Sentry"),
+            .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
+        ] + cSettings
+    )
+]
 
 targets += [
-    // The recorder stays separate from reporter-neutral SDK code; environment V10 excludes it.
+    // The recorder stays separate from reporter-neutral SDK code.
     .target(
         name: "SentryObjCInternal",
         dependencies: sentryObjCInternalDependencies,
         path: "Sources",
         exclude: sentryObjCInternalExcludes,
+        // XCFramework assembly embeds the manifest separately.
+        resources: buildXCFramework ? [] : [.process("Resources/PrivacyInfo.xcprivacy")],
         cSettings: sentryObjCInternalCSettings)
 ]
+
+// Packaging builds only the main SDK. Keep wrapper and test source graphs unchanged;
+// they are not part of this XCFramework and retain ordinary source-module imports.
+let xcframeworkProducts = products
+let xcframeworkTargets = targets
 
 // BEGIN:OBJC_WRAPPER
 products.append(.library(name: "SentryObjC", targets: ["SentryObjC"]))
@@ -307,7 +302,7 @@ targets += [
         path: "SentryTestUtils/SourcesObjC",
         // One fixture bundle shared by Swift and Clang tests. Copy preserves nested paths.
         resources: [
-            .copy("../../Tests/Resources"),
+            .copy("../../Tests/Fixtures"),
             .copy("../../Tests/SentryTests/Helper/InfoPlist/TestInfoPlist.plist")
         ],
         cSettings: [
@@ -379,14 +374,14 @@ targets += [
 ]
 
 // SwiftPM cannot mix Swift and Clang test sources in one target.
-// Keep the main suite's existing language directories and V9/V10 source guards.
+// Keep the main suite's existing language directories.
 targets += [
     .testTarget(
         name: "SentryTests",
         dependencies: [
             .target(name: sentrySwiftTargetName), "_SentryPrivate", "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp",
-            .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .tvOS, .visionOS]))
-        ] + (envSelectsV10 ? [] : [.target(name: "SentryCrashV9Swift")]),
+            .product(name: "SentryTestUtilsDynamic", package: "SentryTestUtilsDynamic", condition: .when(platforms: [.iOS, .macCatalyst, .tvOS, .visionOS]))
+        ] + [.target(name: "SentryCrashV9Swift")],
         path: "Tests/SentryTests",
         exclude: [
             "ObjC",
@@ -447,80 +442,56 @@ targets += [
 ]
 
 // Match the entire V9-only Xcode profiler suite, including its wrapper tests.
-// Environment V10 excludes the V9-only profiler suite.
-if !envSelectsV10 {
-    targets += [
-        .testTarget(
-            name: "SentryProfilerTests",
-            dependencies: [.target(name: sentrySwiftTargetName), "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp"],
-            path: "Tests/SentryProfilerTests",
-            exclude: ["ObjC"],
-            // Keep Swift's Clang importer consistent with the NoUI SDK declarations.
-            cSettings: [
-                .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
-            ] + cSettings,
-            swiftSettings: [
-                .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-            ] + swiftSettings
-        ),
-        .testTarget(
-            name: "SentryProfilerTestsObjC",
-            dependencies: ["SentryObjCInternal", "SentryTestUtilsObjCpp"],
-            path: "Tests/SentryProfilerTests/ObjC",
-            cSettings: [
-                .headerSearchPath("../../../Sources/Sentry"),
-                .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
-            ] + cSettings,
-            // Xcode disables C++ modules for package test bundles by default. The ObjC++
-            // tests import SentrySwift's generated Objective-C interface as a Clang module.
-            cxxSettings: [
-                .unsafeFlags(["-fmodules", "-fcxx-modules"]),
-                .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
-            ] + cxxSettings,
-            linkerSettings: [.linkedLibrary("c++")]
-        )
-    ]
-}
-
-// Match SDK.xcconfig's Test/TestCI defines on source/test targets, including Swift's Clang importer.
-for target in targets where target.type == .regular || target.type == .test {
-    target.swiftSettings = (target.swiftSettings ?? []) + [
-        .define("SENTRY_TEST", .when(traits: ["_SentryTest"])),
-        .define("SENTRY_TEST_CI", .when(traits: ["_SentryTestCI"]))
-    ]
-    target.cSettings = (target.cSettings ?? []) + [
-        .define("DEBUG", to: "1", .when(traits: ["_SentryTest", "_SentryTestCI"])),
-        .define("SENTRY_TEST", to: "1", .when(traits: ["_SentryTest", "_SentryTestCI"])),
-        .define("SENTRY_TEST_CI", to: "1", .when(traits: ["_SentryTestCI"]))
-    ]
-    target.cxxSettings = (target.cxxSettings ?? []) + [
-        .define("DEBUG", to: "1", .when(traits: ["_SentryTest", "_SentryTestCI"])),
-        .define("SENTRY_TEST", to: "1", .when(traits: ["_SentryTest", "_SentryTestCI"])),
-        .define("SENTRY_TEST_CI", to: "1", .when(traits: ["_SentryTestCI"]))
-    ]
-}
+targets += [
+    .testTarget(
+        name: "SentryProfilerTests",
+        dependencies: [.target(name: sentrySwiftTargetName), "SentryTestUtils", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp"],
+        path: "Tests/SentryProfilerTests",
+        exclude: ["ObjC"],
+        // Keep Swift's Clang importer consistent with the NoUI SDK declarations.
+        cSettings: [
+            .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
+        ] + cSettings,
+        swiftSettings: [
+            .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
+        ] + swiftSettings
+    ),
+    .testTarget(
+        name: "SentryProfilerTestsObjC",
+        dependencies: ["SentryObjCInternal", "SentryTestUtilsObjC", "SentryTestUtilsObjCpp"],
+        path: "Tests/SentryProfilerTests/ObjC",
+        cSettings: [
+            .headerSearchPath("../../../Sources/Sentry"),
+            .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
+        ] + cSettings,
+        // Xcode disables C++ modules for package test bundles by default. The ObjC++
+        // tests import SentrySwift's generated Objective-C interface as a Clang module.
+        cxxSettings: [
+            .unsafeFlags(["-fmodules", "-fcxx-modules"]),
+            .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
+        ] + cxxSettings,
+        linkerSettings: [.linkedLibrary("c++")]
+    )
+]
 
 let packageDependencies: [Package.Dependency] = [
     // Test-only: keep this local dependency unreachable from all SDK products.
     .package(
         path: "SentryTestUtilsDynamic",
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
-    ),
-    .package(url: "https://github.com/getsentry/KSCrash.git", revision: "e41302af9fbcf4d9cc6cc95933cb989a90941d37")
+    )
 ]
 
 let package = Package(
     name: "Sentry",
     platforms: [.iOS(.v15), .macOS(.v12), .tvOS(.v15), .watchOS(.v9), .visionOS(.v1)],
-    products: products,
+    products: buildXCFramework ? xcframeworkProducts : products,
     traits: [
         .init(name: "NoUIFramework", description: "Build without UIKit/AppKit/SwiftUI framework linkage. Use for command-line tools or contexts where UI frameworks are unavailable."),
-        .init(name: "_SentryInternalUITestSupport", description: "Internal support for Sentry's sample UI tests. Do not enable in production."),
-        .init(name: "_SentryTest", description: "Internal SDK unit-test support for local development. Changes SDK behavior; not for consumers or production builds."),
-        .init(name: "_SentryTestCI", description: "Internal SDK unit-test support for CI. Changes SDK behavior; not for consumers or production builds.")
+        .init(name: "_SentryInternalUITestSupport", description: "Internal support for Sentry's sample UI tests. Do not enable in production.")
     ],
     dependencies: packageDependencies,
-    targets: targets,
+    targets: buildXCFramework ? xcframeworkTargets : targets,
     swiftLanguageModes: [.v5],
     cxxLanguageStandard: .cxx14
 )

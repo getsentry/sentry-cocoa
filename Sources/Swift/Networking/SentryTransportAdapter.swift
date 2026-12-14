@@ -91,6 +91,17 @@ open class SentryTransportAdapter: NSObject {
         transports.forEach { _ = $0.flush(timeout) }
     }
 
+    @objc(flushCrashEnvelopes:)
+    public func flushCrashEnvelopes(_ timeout: TimeInterval) {
+        for transport in transports {
+            if let flushCrashEnvelopes = transport.flushCrashEnvelopes {
+                _ = flushCrashEnvelopes(timeout)
+            } else {
+                _ = transport.flush(timeout)
+            }
+        }
+    }
+
     private func buildEnvelopeItems(_ event: Event, attachments: [Attachment]) -> [SentryEnvelopeItem] {
         [SentryEnvelopeItem(event: event)] + attachments.compactMap {
             SentryEnvelopeItem(attachment: $0, maxAttachmentSize: options.maxAttachmentSize)

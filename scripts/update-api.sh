@@ -7,6 +7,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./scripts/ci-utils.sh disable=SC1091
 source "$SCRIPT_DIR/ci-utils.sh"
 
+check_api_parity() {
+    local xcode_api="$1" spm_api="$2"
+    # Both extractors already sort the complete JSON, including imports and nested signatures.
+    if ! diff -u "$xcode_api" "$spm_api"; then
+        log_error "SwiftPM API differs from Xcode: $spm_api vs $xcode_api"
+        return 1
+    fi
+    log_info "SwiftPM API matches Xcode: $spm_api"
+}
+
 begin_group "Check Xcode Version"
 # Check if Xcode 16 is selected
 # Read full output first to avoid broken pipe (SIGPIPE) error with pipefail
@@ -97,36 +107,20 @@ begin_group "Diff SentryObjC vs SentryObjCCompat"
     --output sdk_api_objc.diff.json
 end_group
 
-# V10 API extraction uses the KSCrash-backed target that V10 ships.
+SPM_BUILD_DIR="$(pwd)/DerivedData/API-SPM"
 
-begin_group "Build Sentry V10 XCFramework"
-"$SCRIPT_DIR/build-xcframework-v10.sh" \
-    --suffix "-Dynamic" \
-    --sdks iphoneos
+begin_group "Build Sentry SwiftPM XCFramework"
+"$SCRIPT_DIR/build-xcframework-variant-spm.sh" \
+    --sdks iphoneos --output-dir "$SPM_BUILD_DIR"
 end_group
 
-begin_group "Extract V10 Public API"
+begin_group "Extract SwiftPM Public API"
 "$SCRIPT_DIR/extract-swift-api.sh" \
     --module Sentry \
-    --output sdk_api_v10.json \
-    --framework-path "./SentryV10-Dynamic.xcframework/ios-arm64_arm64e"
+    --output sdk_api_spm.json \
+    --framework-path "$SPM_BUILD_DIR/Sentry-Dynamic.xcframework/ios-arm64"
+check_api_parity sdk_api.json sdk_api_spm.json
 end_group
 
-begin_group "Extract SentryObjC V10 Public API"
-"$SCRIPT_DIR/extract-objc-api.sh" \
-    --output sdk_api_objc_v10.json \
-    --define SDK_V10=1
-end_group
-
-begin_group "Extract SentryObjCCompat V10 Public API"
-"$SCRIPT_DIR/extract-objc-compat-api.sh" \
-    --output sdk_api_objccompat_v10.json \
-    --configuration ReleaseV10
-end_group
-
-begin_group "Diff SentryObjC vs SentryObjCCompat (V10)"
-"$SCRIPT_DIR/generate-objc-compat-api-diff.sh" \
-    --headers sdk_api_objc_v10.json \
-    --compat sdk_api_objccompat_v10.json \
-    --output sdk_api_objc_v10.diff.json
-end_group
+# SentrySwiftUI's package target still uses the released binary.
+log_info "Skipping SentrySwiftUI SwiftPM: no source-backed package target is available yet."

@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -105,6 +105,15 @@ class SentryTransportAdapterTests: XCTestCase {
         // -- Assert --
         let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
         XCTAssertFalse(envelope.containsCrashEvent)
+    }
+
+    func testFlushCrashEnvelopes_whenTransportDoesNotImplementIt_shouldFallBackToFlush() {
+        // -- Act --
+        sut.flushCrashEnvelopes(3.5)
+
+        // -- Assert --
+        XCTAssertEqual(fixture.transport1.flushInvocations.invocations, [3.5])
+        XCTAssertEqual(fixture.transport2.flushInvocations.invocations, [3.5])
     }
 
     func testStoreEvent_StoresCorrectEnvelope() throws {

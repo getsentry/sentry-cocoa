@@ -48,8 +48,7 @@ enum EventAssertions {
             // actual exception/main thread from threads.values, especially on iOS. The Unity smoke
             // intentionally runs in the same V1/fallback context because Sentry Unity does not
             // enable Sentry Cocoa's C++ V2 option today. Keep this escape hatch limited to these
-            // option-off scenarios. The reporting behavior remains a contract for both reporters,
-            // even though KSCrash does not have a separate "V1" implementation.
+            // option-off scenarios.
             try assert(exceptionThreadID != nil,
                        "Expected exception thread id for \(platform)/\(scenario.rawValue)")
             try assert(!threadValues.isEmpty, "Expected threads for \(platform)/\(scenario.rawValue)")
@@ -63,14 +62,12 @@ enum EventAssertions {
         case .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass,
-             .ksCrashPerReportRetry, .mallocZoneLockedSignal, .crashTimeScope,
-             .crashTimeAttachments, .crashTimeReplay,
-             .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
+             .mallocZoneLockedSignal, .crashTimeScope, .memoryIntrospectionEnabled,
+             .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             try assertCrashedThread(threadValues, expectedThreadID: exceptionThreadID,
                                     platform: platform, scenario: scenario)
         case .ignoredSignal, .closedSignal, .closedNSException, .managedRuntimeHandledSignal,
-             .managedRuntimeIgnoreNextSignalSwift, .managedRuntimeIgnoreNextSignalObjC, .sigterm,
-             .crashTimeReplayAttachmentCrash:
+             .managedRuntimeIgnoreNextSignalSwift, .managedRuntimeIgnoreNextSignalObjC, .sigterm:
             return
         }
     }
@@ -114,7 +111,7 @@ enum EventAssertions {
             try fail("harness-timeout must time out before event validation")
         case .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
-             .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .crashTimeScope, .crashTimeAttachments, .crashTimeReplay,
+             .managedRuntimeReinitSignal, .mallocZoneLockedSignal, .crashTimeScope,
              .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
             try assertSignalScenario(
                 scenario, firstException: firstException,
@@ -160,10 +157,8 @@ enum EventAssertions {
 
         case .ignoredSignal, .closedSignal, .closedNSException, .managedRuntimeHandledSignal,
              .managedRuntimeIgnoreNextSignalSwift, .managedRuntimeIgnoreNextSignalObjC,
-             .ksCrashPerReportRetry, .sigterm, .crashTimeReplayAttachmentCrash:
-            // The multi-launch KSCrash retry scenario has aggregate assertions in its own asserter,
-            // and the no-event scenarios never reach this point. Attachment-crash proves the
-            // pre-drain checkpoint, not a happy-path drain event.
+             .sigterm:
+            // No-event scenarios never reach this point.
             return
         }
     }
@@ -222,9 +217,20 @@ enum EventAssertions {
         let signalName = string(dictionary(dictionary(mechanism["meta"])["signal"])["name"])
         try assert(exceptionType == "EXC_BAD_ACCESS" || signalName == "SIGSEGV",
                    "Expected signal/mach exception for \(platform)/\(scenario.rawValue)")
+        if scenario.expectsMachExceptionMechanism && platformHasMachExceptionMonitor(platform) {
+            let mechanismType = string(mechanism["type"]) ?? "<missing>"
+            try assert(mechanismType == "mach" && exceptionType == "EXC_BAD_ACCESS",
+                       "Expected the Mach exception handler to report EXC_BAD_ACCESS for \(platform)/\(scenario.rawValue), got mechanism \(mechanismType) and type \(exceptionType ?? "<missing>")")
+        }
         if scenario == .binaryImages {
             try assertBinaryImageScenario(debugImages, platform: platform, cacheRoot: cacheRoot)
         }
+    }
+
+    /// SentryCrash installs a Mach exception monitor on iOS, macOS, Mac Catalyst and visionOS,
+    /// but not on tvOS or watchOS. Keep this list explicit so a new platform has to opt in.
+    private static func platformHasMachExceptionMonitor(_ platform: String) -> Bool {
+        platform == "ios" || platform == "macos"
     }
 
     private static func assertNSException(_ firstException: [String: Any],
@@ -394,11 +400,8 @@ enum EventAssertions {
         if platform == "ios" {
             return lastPathComponent == "CrashE2E-iOS"
                 || lastPathComponent == "CrashE2E-iOS.debug.dylib"
-                || lastPathComponent == "CrashE2E-iOS-KSCrash"
-                || lastPathComponent == "CrashE2E-iOS-KSCrash.debug.dylib"
         }
         return lastPathComponent == "CrashE2E-macOS"
-            || lastPathComponent == "CrashE2E-macOS-KSCrash"
     }
 
     private static func isDyldImage(_ codeFile: String) -> Bool {

@@ -1,7 +1,7 @@
 import Foundation
 
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -13,7 +13,6 @@ import XCTest
 
 final class SentryObjCCompatUserFeedbackConfigurationTests: XCTestCase {
 
-    #if !SDK_V10
     @available(*, deprecated, message: "Testing deprecated custom button configuration")
     func testConfigureUserFeedback_whenSet_shouldConfigureWrappedOptions() throws {
         // -- Arrange --
@@ -82,7 +81,6 @@ final class SentryObjCCompatUserFeedbackConfigurationTests: XCTestCase {
         XCTAssertEqual(themeConfiguration.outlineStyle.cornerRadius, 10)
         XCTAssertEqual(themeConfiguration.outlineStyle.outlineWidth, 2)
     }
-    #endif
 
     func testCallbacks_whenSet_shouldForwardToWrappedConfiguration() throws {
         // -- Arrange --

@@ -60,6 +60,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)captureEnvelope:(SentryEnvelope *)envelope;
 
+- (void)flushCrashEnvelopes:(NSTimeInterval)timeout NS_SWIFT_NAME(flushCrashEnvelopes(timeout:));
+
 - (void)recordLostEvent:(SentryDataCategory)category reason:(SentryDiscardReason)reason;
 - (void)recordLostEvent:(SentryDataCategory)category
                  reason:(SentryDiscardReason)reason
@@ -227,7 +229,7 @@ NS_ASSUME_NONNULL_BEGIN
                     withSession:(SentrySession *)session
                       withScope:(SentryScope *)scope;
 
-- (void)saveCrashTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction
+- (void)saveCrashTransaction:(SentryTransaction *)transaction
                    withScope:(SentryScope *)scope
     NS_SWIFT_NAME(saveCrashTransaction(transaction:scope:));
 

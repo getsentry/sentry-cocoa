@@ -20,7 +20,7 @@ enum SentryMXDiskWriteExceptionDiagnosticProcessor: SentryMXDiagnosticProcessor 
     }
 }
 
-#if compiler(>=6.4)
+#if canImport(SwiftUI, _version: 8.0)
 @available(iOS 27.0, macOS 27.0, visionOS 27.0, *)
 extension SentryMXDiskWriteExceptionDiagnosticProcessor {
     static func diagnostic(of diskWriteException: MetricKit.DiskWriteExceptionDiagnostic, in report: MetricKit.DiagnosticReport) -> SentryMXDiagnostic {
@@ -32,6 +32,6 @@ extension SentryMXDiskWriteExceptionDiagnosticProcessor {
         )
     }
 }
-#endif // compiler(>=6.4)
+#endif // canImport(SwiftUI, _version: 8.0)
 
 #endif // os(iOS) || os(macOS) || os(visionOS)

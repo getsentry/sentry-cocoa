@@ -2,12 +2,11 @@
 #import "SentryProfilingConditionals.h"
 @import _SentryPrivate;
 
-// These original headers are directly importable by both Xcode and SwiftPM tests,
-// including V10's main-suite profiling tests.
+// These original headers are directly importable by both Xcode and SwiftPM tests.
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 #    import "SentryContinuousProfiler+Test.h"
 #    import "SentryMetricProfiler.h"
-#    import "SentryProfilerSerialization+Test.h"
+#    import "SentryProfilerSerialization+Private.h"
 #    import "SentryProfilerState.h"
 #    import "SentryProfilerTestHelpers.h"
 #    import "SentryTraceProfiler+Test.h"
@@ -15,7 +14,7 @@
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 #    import "SentryFileManager+Test.h"
-#    import "SentryProfilerSerialization.h"
+#    import "SentryProfilerDeliveryBridge.h"
 #    import "SentrySDKInternal+Tests.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -37,7 +36,7 @@ NS_ASSUME_NONNULL_END
 #if SENTRY_HAS_UIKIT
 NS_ASSUME_NONNULL_BEGIN
 
-// Shared by main-suite and profiler tests in both SDK versions and build systems.
+// Shared by main-suite and profiler tests in both build systems.
 // The implementation restores the Swift-defined protocol behind the Clang module boundary.
 @interface TestDelayedWrapper : SentryDelayedFramesTracker
 - (instancetype)initWithKeepDelayedFramesDuration:(CFTimeInterval)keepDelayedFramesDuration

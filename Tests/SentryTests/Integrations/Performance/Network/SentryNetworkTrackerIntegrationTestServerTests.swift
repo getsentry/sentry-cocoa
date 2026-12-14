@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -262,11 +262,16 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
     }
 
     func testGetRequest_CompareSentryTraceHeader() throws {
+        // -- Arrange --
         try ensureTestServerIsRunning()
 
         let testTraceURL = try XCTUnwrap(URL(string: "http://localhost:8081/echo-sentry-trace"))
 
-        startSDK()
+        // Framework file reads must not add unrelated spans to this network-only test.
+        startSDK {
+            $0.enableFileIOTracing = false
+            $0.enableDataSwizzling = false
+        }
 
         let transaction = try XCTUnwrap(SentrySDK.startTransaction(name: "Test Transaction", operation: "TEST", bindToScope: true) as? SentryTracer)
 
@@ -284,9 +289,11 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
 
         defer { dataTask.cancel() }
 
+        // -- Act --
         dataTask.resume()
         wait(for: [expect], timeout: 10)
 
+        // -- Assert --
         let children = Dynamic(transaction).children as [SentrySpanInternal]?
 
         XCTAssertEqual(children?.count, 1) //Span was created in task resume swizzle.
@@ -300,7 +307,11 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         // -- Arrange --
         try ensureTestServerIsRunning()
         let testTraceURL = try XCTUnwrap(URL(string: "http://localhost:8081/echo-sentry-trace"))
-        startSDK()
+        // Framework file reads must not add unrelated spans to this network-only test.
+        startSDK {
+            $0.enableFileIOTracing = false
+            $0.enableDataSwizzling = false
+        }
         let transaction = try XCTUnwrap(
             SentrySDK.startTransaction(
                 name: "Test Transaction",
@@ -343,7 +354,11 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         // -- Arrange --
         try ensureTestServerIsRunning()
         let testTraceURL = try XCTUnwrap(URL(string: "http://localhost:8081/echo-sentry-trace"))
-        startSDK()
+        // Framework file reads must not add unrelated spans to this network-only test.
+        startSDK {
+            $0.enableFileIOTracing = false
+            $0.enableDataSwizzling = false
+        }
         let transaction = try XCTUnwrap(
             SentrySDK.startTransaction(
                 name: "Test Transaction",
@@ -541,7 +556,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
         let headers = try XCTUnwrap(response["headers"] as? [String: String], file: file, line: line)
         XCTAssertEqual(headers["Content-Type"], "text/plain; charset=utf-8", file: file, line: line)
         let body = try XCTUnwrap(response["body"] as? [String: Any], file: file, line: line)
-        XCTAssertEqual(body["body"] as? String, SentryTestSetup.isV10 ? "[Filtered]" : "(NO-HEADER)", file: file, line: line)
+        XCTAssertEqual(body["body"] as? String, "(NO-HEADER)", file: file, line: line)
     }
 #endif
 
@@ -797,6 +812,8 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
     // swiftlint:enable avoid_dispatch_groups_in_tests
 
     private func configureEnvelopeSnapshotOptions(_ options: Options) {
+        // Match the snapshots regardless of build route or which test first resets package metadata.
+        SentrySdkPackage.resetPackageManager()
         options.enableAutoSessionTracking = false
         options.enableAutoBreadcrumbTracking = false
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK

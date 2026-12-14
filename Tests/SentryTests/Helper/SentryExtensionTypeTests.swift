@@ -1,4 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -24,5 +24,9 @@ final class SentryExtensionTypeTests: XCTestCase {
 
     func testNotificationService_shouldReturnExpectedIdentifier() {
         XCTAssertEqual(SentryExtensionType.notificationService.identifier, "com.apple.usernotifications.service")
+    }
+
+    func testContactProvider_shouldReturnExpectedIdentifier() {
+        XCTAssertEqual(SentryExtensionType.contactProvider.identifier, "com.apple.contact.provider.extension")
     }
 }

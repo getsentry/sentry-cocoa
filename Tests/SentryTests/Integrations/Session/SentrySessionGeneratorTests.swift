@@ -1,12 +1,7 @@
-#if !SDK_V10
 @_spi(Private) import SentryTestUtils
 #if SWIFT_PACKAGE
 @_spi(Private) @testable import SentryCrashV9Swift
-#if !SDK_V10
 @_spi(Private) @testable import SentrySwift
-#else
-@_spi(Private) @testable import Sentry
-#endif
 #else
 @_spi(Private) @testable import Sentry
 #endif
@@ -178,5 +173,3 @@ class SentrySessionGeneratorTests: NotificationCenterTestCase {
         delayNonBlocking(timeout: forSeconds)
     }
 }
-
-#endif // !SDK_V10

@@ -1,7 +1,7 @@
 // swiftlint:disable type_body_length file_length
 internal import _SentryPrivate
 
-#if SENTRY_TEST || SENTRY_TEST_CI || DEBUG
+#if DEBUG // Test support.
 protocol SentryNetworkTrackerProtocol: AnyObject {
     func enableNetworkTracking()
     func enableNetworkBreadcrumbs()
@@ -32,7 +32,7 @@ typealias SentryDefaultNetworkTrackerDependencies = SentryDependencyContainer
 
 /// Network tracking has historically been sensitive to older iOS runtime behavior. Unit tests do
 /// not run on every supported iOS version. See the decision log for context:
-/// https://github.com/getsentry/sentry-cocoa/blob/main/develop-docs/README.md
+/// https://github.com/getsentry/sentry-cocoa/blob/v9.x/develop-docs/README.md
 /// Evaluate changes for older-runtime impact and add UI tests when behavior could differ.
 final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTrackerDependencies> {
     // MARK: - State
@@ -53,12 +53,53 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
 
     private let state = SentryMutex(NetworkTrackerState())
 
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+    private struct NetworkDetailConfiguration {
+        let configurationID: UUID = UUID()
+        let allowUrls: [SentryUrlMatcher]
+        let denyUrls: [SentryUrlMatcher]
+        let hasAllowUrls: Bool
+
+        init(options: Options?) {
+            if let options {
+                let snapshot = options.sessionReplay.networkDetailUrlPatternsSnapshot()
+                self.allowUrls = snapshot.allowUrls
+                self.denyUrls = snapshot.denyUrls
+                self.hasAllowUrls = !snapshot.allowUrls.isEmpty
+            } else {
+                self.allowUrls = []
+                self.denyUrls = []
+                self.hasAllowUrls = false
+            }
+        }
+
+        func isCaptureEnabled(for urlString: String) -> Bool {
+            guard hasAllowUrls else {
+                return false
+            }
+            if matches(url: urlString, against: denyUrls) {
+                return false
+            }
+            return matches(url: urlString, against: allowUrls)
+        }
+
+        private func matches(url: String, against matchers: [SentryUrlMatcher]) -> Bool {
+            matchers.contains { $0.matches(url: url) }
+        }
+    }
+
+    private let networkDetailConfiguration: NetworkDetailConfiguration
+#endif
+
     // MARK: - Initializers
 
     init(options: Options?, dependencies: Dependencies) {
         self.dateProvider = dependencies.dateProvider
         self.hub = dependencies.hub
         self.threadInspector = dependencies.threadInspector
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        self.networkDetailConfiguration = NetworkDetailConfiguration(options: options)
+#endif
     }
 
     // MARK: - Public API
@@ -173,11 +214,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
             return
         }
 
-        #if SDK_V10
-        let safeUrl = UrlSanitized(URL: url, options: options.dataCollection)
-        #else
         let safeUrl = UrlSanitized(URL: url)
-        #endif
 
         let shouldCreateSpan = sessionTask.withNetworkTrackerState { state in
             guard case .idle = state.spanState else {
@@ -194,13 +231,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         var networkSpan: Span?
 
         if let currentSpan {
-            #if SDK_V10
-            // Span descriptions exclude query strings and fragments. See
-            // https://develop.sentry.dev/sdk/foundations/client/data-collection/#urls
-            let descriptionUrl = safeUrl.sanitizedBaseUrl
-            #else
             let descriptionUrl = safeUrl.sanitizedUrl
-            #endif
 
             networkSpan = currentSpan.startChild(
                 operation: SentrySpanOperationNetworkRequestOperation,
@@ -312,7 +343,10 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
 
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         if let urlString = SentryURLRequestWrapper(originalRequestOf: sessionTask)?.url?.absoluteString,
-           isNetworkDetailCaptureEnabled(for: urlString, options: options) {
+           isNetworkDetailCaptureEnabled(
+               for: urlString,
+               task: sessionTask
+           ) {
             captureRequestDetails(
                 for: sessionTask,
                 networkCaptureBodies: options.sessionReplay.networkCaptureBodies,
@@ -388,7 +422,10 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
     func captureResponseDetails(_ data: Data, response: URLResponse, request requestURL: URL, task: URLSessionTask) {
         let urlString = requestURL.absoluteString
         guard let options = hub.currentOptions,
-              isNetworkDetailCaptureEnabled(for: urlString, options: options) else {
+              isNetworkDetailCaptureEnabled(
+                  for: urlString,
+                  task: task
+              ) else {
             return
         }
 
@@ -479,11 +516,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         }
 
         let request = SentryRequest()
-        #if SDK_V10
-        let sanitizedURL = UrlSanitized(URL: requestURL, options: options.dataCollection)
-        #else
         let sanitizedURL = UrlSanitized(URL: requestURL)
-        #endif
 
         request.url = sanitizedURL.sanitizedUrl
         request.method = currentRequest.httpMethod
@@ -494,18 +527,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         // swiftlint:disable avoid_all_header_fields
         if let headers = currentRequest.allHTTPHeaderFields {
             // swiftlint:enable avoid_all_header_fields
-            #if SDK_V10
-            let sanitizedHeaders = HTTPHeaderSanitizer.sanitizeRequestHeaders(
-                headers,
-                options: options.dataCollection
-            )
-            if options.dataCollection.httpHeaders.request != .off {
-                request.headers = sanitizedHeaders.headers
-            }
-            request.cookies = sanitizedHeaders.cookies
-            #else
             request.headers = HTTPHeaderSanitizer.sanitizeHeaders(headers)
-            #endif
         }
 
         event.exceptions = [exception]
@@ -521,18 +543,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
             result[key] = value
         }
         // swiftlint:enable avoid_all_header_fields
-        #if SDK_V10
-        let sanitizedHeaders = HTTPHeaderSanitizer.sanitizeResponseHeaders(
-            responseHeaders,
-            options: options.dataCollection
-        )
-        if options.dataCollection.httpHeaders.response != .off {
-            responseContext["headers"] = sanitizedHeaders.headers
-        }
-        responseContext["cookies"] = sanitizedHeaders.cookies
-        #else
         responseContext["headers"] = HTTPHeaderSanitizer.sanitizeHeaders(responseHeaders)
-        #endif
         if sessionTask.countOfBytesReceived != 0 {
             responseContext["body_size"] = sessionTask.countOfBytesReceived
         }
@@ -590,11 +601,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         let responseStatusCode = urlResponseStatusCode(sessionTask.response)
         let level = breadcrumbLevel(for: sessionTask, responseStatusCode: responseStatusCode)
 
-        #if SDK_V10
-        let urlComponents = UrlSanitized(URL: requestURL, options: options.dataCollection)
-        #else
         let urlComponents = UrlSanitized(URL: requestURL)
-        #endif
 
         var data: [String: Any] = [
             "request_body_size": sessionTask.countOfBytesSent,
@@ -732,8 +739,32 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
     // MARK: - Session Replay network details
 
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-    private func isNetworkDetailCaptureEnabled(for urlString: String, options: Options) -> Bool {
-        options.sessionReplay.isNetworkDetailCaptureEnabled(for: urlString)
+    private func isNetworkDetailCaptureEnabled(
+        for urlString: String,
+        task: URLSessionTask
+    ) -> Bool {
+        guard networkDetailConfiguration.hasAllowUrls else {
+            return false
+        }
+
+        let cacheKey = "\(networkDetailConfiguration.configurationID)||\(urlString)"
+
+        if let cached = task.withNetworkTrackerState({
+            $0.networkDetailCaptureDecisions[cacheKey]
+        }) {
+            return cached
+        }
+
+        // Perform pattern matching outside the task-state lock.
+        let result = networkDetailConfiguration.isCaptureEnabled(for: urlString)
+
+        return task.withNetworkTrackerState { state in
+            if let cached = state.networkDetailCaptureDecisions[cacheKey] {
+                return cached
+            }
+            state.networkDetailCaptureDecisions[cacheKey] = result
+            return result
+        }
     }
 
     private func captureRequestDetails(

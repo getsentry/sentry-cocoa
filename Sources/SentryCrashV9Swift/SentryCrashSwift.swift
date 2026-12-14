@@ -1,5 +1,4 @@
-#if !SDK_V10
-#if SWIFT_PACKAGE
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
 @_spi(Private) import SentrySwift
 #endif
 // swiftlint:disable missing_docs
@@ -114,4 +113,3 @@ private final class CrashReportFilterBridge: NSObject, SentryCrashReportFilter {
     }
 }
 // swiftlint:enable missing_docs
-#endif // !SDK_V10

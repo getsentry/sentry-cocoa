@@ -97,7 +97,7 @@ extension SentryApplication {
         return Array(windows)
     }
 
-    /// Crash-time window access. Must not hop to main; KSCrash has suspended other threads.
+    /// Crash-time window access. Must not hop to main; the crash handler has suspended other threads.
     ///
     /// Reads the scene's windows directly instead of the delegate's `window`, whose Swift
     /// `@MainActor` getter would trap when read off the main thread.

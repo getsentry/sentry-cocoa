@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -7,7 +7,7 @@
 import _SentryPrivate
 import XCTest
 
-#if (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+#if (os(iOS) || os(macOS) || os(visionOS)) && canImport(SwiftUI, _version: 8.0)
 import MetricKit
 
 final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
@@ -66,6 +66,78 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
 
         // -- Act & Assert --
         try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXCrashDiagnostic")
+    }
+
+    func testDiagnostic_whenCrashReportHasATerminationReason_shouldSayTheRunEndedWithThatReason() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        let report = try givenReport(result: "crashDiagnostic", diagnostic: [
+            "callStackTree": try callStackTree(fromLegacyResource: "MetricKitCallstacks/per-thread"),
+            "terminationReason": "Namespace SPRINGBOARD, Code 0x8badf00d"
+        ])
+        guard case .crash(let crash) = report.result else {
+            return XCTFail("Expected a crash diagnostic")
+        }
+
+        // -- Act --
+        let diagnostic = SentryMXCrashDiagnosticProcessor.diagnostic(of: crash, in: report)
+
+        // -- Assert --
+        XCTAssertEqual(diagnostic.terminationReason, "Namespace SPRINGBOARD, Code 0x8badf00d")
+        XCTAssertEqual(diagnostic.runEnd, .crash(terminationReason: "Namespace SPRINGBOARD, Code 0x8badf00d"))
+    }
+
+    func testDiagnostic_whenCrashReportHasWatchdogTerminationCategory_shouldSayTheRunEndedWithAWatchdogTermination() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        // The reason doesn't spell the watchdog's code, so only the category tells.
+        let report = try givenCrashReport(terminationCategory: .watchdog, terminationReason: "Namespace SPRINGBOARD")
+        guard case .crash(let crash) = report.result else {
+            return XCTFail("Expected a crash diagnostic")
+        }
+
+        // -- Act --
+        let diagnostic = SentryMXCrashDiagnosticProcessor.diagnostic(of: crash, in: report)
+
+        // -- Assert --
+        XCTAssertEqual(diagnostic.runEnd, .crash(terminationReason: "Namespace SPRINGBOARD", hasWatchdogTerminationCategory: true))
+        XCTAssertEqual(diagnostic.runEnd?.isWatchdogTermination, true)
+    }
+
+    func testDiagnostic_whenCrashReportHasAnotherTerminationCategory_shouldNotSayTheRunEndedWithAWatchdogTermination() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        let report = try givenCrashReport(terminationCategory: .badAccess, terminationReason: "Namespace SIGNAL, Code 0xb")
+        guard case .crash(let crash) = report.result else {
+            return XCTFail("Expected a crash diagnostic")
+        }
+
+        // -- Act --
+        let diagnostic = SentryMXCrashDiagnosticProcessor.diagnostic(of: crash, in: report)
+
+        // -- Assert --
+        XCTAssertEqual(diagnostic.runEnd, .crash(terminationReason: "Namespace SIGNAL, Code 0xb"))
+        XCTAssertEqual(diagnostic.runEnd?.isWatchdogTermination, false)
+    }
+
+    func testProcess_whenCrashReportHasATerminationReason_shouldAddItToTheMechanismData() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        givenSdkWithHub()
+        let client = try XCTUnwrap(SentrySDKInternal.currentHub().getClient() as? TestClient)
+        let sut = givenSut(enabledDiagnostics: [.crash])
+        let report = try givenCrashReport(terminationCategory: .watchdog, terminationReason: "Namespace SPRINGBOARD, Code 0x8badf00d")
+
+        // -- Act --
+        sut.process(diagnosticReport: report)
+
+        // -- Assert --
+        let event = try XCTUnwrap(client.captureEventWithScopeInvocations.invocations.first?.event)
+        let exception = try XCTUnwrap(event.exceptions?.first)
+        // The type stays the MetricKit one. Only a held watchdog termination event of the same
+        // run, which the diagnostic is merged into, is a WatchdogTermination.
+        XCTAssertEqual(exception.type, "MXCrashDiagnostic")
+        XCTAssertEqual(exception.mechanism?.data?["termination_reason"] as? String, "Namespace SPRINGBOARD, Code 0x8badf00d")
     }
 
     func testProcess_whenCPUExceptionReport_shouldCaptureSameEventAsLegacyDiagnostic() throws {
@@ -238,6 +310,92 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         }
     }
 
+    func testProcess_whenReportFromPreviousProcess_shouldApplyEnvironmentState() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        givenSdkWithHub()
+        let scope = SentrySDKInternal.currentHub().scope
+        scope.setContext(value: ["app_identifier": "io.sentry.app", "build_type": "app store"], key: "app")
+        scope.setContext(value: ["model": "iPhone18,1", "low_power_mode": false], key: "device")
+        let sut = givenSut(enabledDiagnostics: [.hang], releaseName: "io.sentry.app@2.0.0+20")
+        let report = try givenHangReport(
+            pid: Self.previousProcessPid,
+            appVersion: "1.0.0",
+            appBuild: "10",
+            bundleIdentifier: "io.sentry.app.extension",
+            lowPowerModeEnabled: true,
+            isTestFlightApp: true
+        )
+
+        // -- Act --
+        sut.process(diagnosticReport: report)
+
+        // -- Assert --
+        try assertEventWithScopeCaptured { event, _, _ in
+            let event = try XCTUnwrap(event)
+            XCTAssertEqual(event.context?["app"] as NSDictionary?, [
+                "app_identifier": "io.sentry.app.extension",
+                "app_version": "1.0.0",
+                "app_build": "10",
+                "build_type": "test"
+            ])
+            XCTAssertEqual(event.context?["device"] as NSDictionary?, ["model": "iPhone18,1", "low_power_mode": true])
+        }
+    }
+
+    func testProcess_whenReportFromPreviousProcessIsNotTestFlightApp_shouldNotSetBuildType() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        givenSdkWithHub()
+        SentrySDKInternal.currentHub().scope.setContext(value: ["build_type": "test"], key: "app")
+        let sut = givenSut(enabledDiagnostics: [.hang], releaseName: "io.sentry.app@2.0.0+20")
+        let report = try givenHangReport(pid: Self.previousProcessPid, appVersion: "1.0.0", appBuild: "10", isTestFlightApp: false)
+
+        // -- Act --
+        sut.process(diagnosticReport: report)
+
+        // -- Assert --
+        // MetricKit doesn't tell which build type a non-TestFlight build had.
+        try assertEventWithScopeCaptured { event, _, _ in
+            XCTAssertNil(event?.context?["app"]?["build_type"])
+        }
+    }
+
+    func testProcess_whenReportFromPreviousProcess_shouldCaptureSameEventAsLegacyDiagnostic() throws {
+        guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
+        // -- Arrange --
+        let metaData = TestMXMetaData()
+        metaData.overrides.pid = Self.previousProcessPid
+        metaData.overrides.applicationBuildVersion = "10"
+        metaData.overrides.osVersion = "iPhone OS 27.0 (24A100)"
+        metaData.overrides.bundleIdentifier = "io.sentry.app.extension"
+        metaData.overrides.lowPowerModeEnabled = true
+        metaData.overrides.isTestFlightApp = true
+        let legacyDiagnostic = TestMXHangDiagnostic()
+        legacyDiagnostic.overrides.callStackTree.overrides.jsonRepresentation = try contentsOfResource("MetricKitCallstacks/per-thread")
+        legacyDiagnostic.overrides.metaData = metaData
+        legacyDiagnostic.overrides.applicationVersion = "1.0.0"
+        let legacyPayload = TestMXDiagnosticPayload()
+        legacyPayload.overrides.hangDiagnostic = [legacyDiagnostic]
+        let report = try givenReport(
+            result: "hangDiagnostic",
+            diagnostic: [
+                "callStackTree": try callStackTree(fromLegacyResource: "MetricKitCallstacks/per-thread"),
+                "hangDuration": encoded(legacyDiagnostic.hangDuration)
+            ],
+            pid: Self.previousProcessPid,
+            appVersion: "1.0.0",
+            appBuild: "10",
+            osVersion: ["platform": "iOS", "number": "27.0", "buildNumber": "24A100"],
+            bundleIdentifier: "io.sentry.app.extension",
+            lowPowerModeEnabled: true,
+            isTestFlightApp: true
+        )
+
+        // -- Act & Assert --
+        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic")
+    }
+
     func testProcess_whenReportFromRunningProcess_shouldKeepEventInCurrentAppRun() throws {
         guard #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) else { return }
         // -- Arrange --
@@ -310,7 +468,8 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
                 "CFBundleVersion": "20"
             ],
             processIdentifier: Self.currentPid,
-            processStartDate: .distantPast
+            processStartDate: .distantPast,
+            eventSourceSink: TestEventSources.hubSink()
         )
     }
 
@@ -367,7 +526,10 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         pid: pid_t? = nil,
         appVersion: String = "",
         appBuild: String = "",
-        osVersion: [String: Any] = ["platform": "", "number": "", "buildNumber": ""]
+        osVersion: [String: Any] = ["platform": "", "number": "", "buildNumber": ""],
+        bundleIdentifier: String = "io.sentry.app",
+        lowPowerModeEnabled: Bool = false,
+        isTestFlightApp: Bool = false
     ) throws -> MetricKit.DiagnosticReport {
         try givenReport(
             result: "hangDiagnostic",
@@ -378,8 +540,23 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
             pid: pid,
             appVersion: appVersion,
             appBuild: appBuild,
-            osVersion: osVersion
+            osVersion: osVersion,
+            bundleIdentifier: bundleIdentifier,
+            lowPowerModeEnabled: lowPowerModeEnabled,
+            isTestFlightApp: isTestFlightApp
         )
+    }
+
+    @available(iOS 27.0, macOS 27.0, visionOS 27.0, *)
+    private func givenCrashReport(
+        terminationCategory: MetricKit.CrashDiagnostic.TerminationCategory,
+        terminationReason: String
+    ) throws -> MetricKit.DiagnosticReport {
+        try givenReport(result: "crashDiagnostic", diagnostic: [
+            "callStackTree": try callStackTree(fromLegacyResource: "MetricKitCallstacks/per-thread"),
+            "terminationCategory": terminationCategory.rawValue,
+            "terminationReason": terminationReason
+        ])
     }
 
     /// `DiagnosticReport` has no public initializer, so reports are decoded from the JSON format
@@ -391,18 +568,21 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         pid: pid_t? = nil,
         appVersion: String = "",
         appBuild: String = "",
-        osVersion: [String: Any] = ["platform": "", "number": "", "buildNumber": ""]
+        osVersion: [String: Any] = ["platform": "", "number": "", "buildNumber": ""],
+        bundleIdentifier: String = "io.sentry.app",
+        lowPowerModeEnabled: Bool = false,
+        isTestFlightApp: Bool = false
     ) throws -> MetricKit.DiagnosticReport {
         var environment: [String: Any] = [
             "regionFormat": "US",
             "osVersion": osVersion,
             "deviceType": "iPhone18,1",
             "platformArchitecture": "arm64e",
-            "lowPowerModeEnabled": false,
-            "isTestFlightApp": false,
+            "lowPowerModeEnabled": lowPowerModeEnabled,
+            "isTestFlightApp": isTestFlightApp,
             "applicationVersion": appVersion,
             "applicationBuildVersion": appBuild,
-            "bundleIdentifier": "io.sentry.app",
+            "bundleIdentifier": bundleIdentifier,
             "signpostData": [],
             "states": []
         ]
@@ -508,4 +688,4 @@ private final class TestDiagnosticReportSource: SentryMetricManagerSource {
     #endif // os(iOS) || os(macOS)
 }
 
-#endif // (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+#endif // (os(iOS) || os(macOS) || os(visionOS)) && canImport(SwiftUI, _version: 8.0)

@@ -151,11 +151,6 @@ final class IOSPlatformRunner {
         let container = try dataContainer()
         try cleanCache(container: container)
 
-        if scenario == .ksCrashPerReportRetry {
-            try runKSCrashRetryScenario(container: container)
-            return
-        }
-
         if scenario == .sigterm {
             try runSigtermScenario(container: container)
             return
@@ -202,21 +197,6 @@ final class IOSPlatformRunner {
     }
 
     private func assertCrashLaunchArtifacts(for scenario: Scenario, cacheRoot: URL) throws {
-        try CrashTimeAttachmentsAsserter.assertPayloadIfNeeded(
-            scenario: scenario,
-            cacheDirectory: cacheRoot,
-            platform: "ios"
-        )
-        try CrashTimeReplayAsserter.assertCheckpointIfNeeded(
-            scenario: scenario,
-            cacheDirectory: cacheRoot,
-            platform: "ios"
-        )
-        try CrashTimeReplayAsserter.assertCaptureRecrashIfNeeded(
-            scenario: scenario,
-            cacheDirectory: cacheRoot,
-            platform: "ios"
-        )
         try RethrownNSExceptionAsserter.assertCrashLaunchEvidenceIfNeeded(
             scenario: scenario,
             cacheRoot: cacheRoot,
@@ -288,13 +268,7 @@ final class IOSPlatformRunner {
             at: cacheRoot.appendingPathComponent("io.sentry", isDirectory: true)
         )
         try fileManager.removeItemIfExists(
-            at: cacheRoot.appendingPathComponent("KSCrash", isDirectory: true)
-        )
-        try fileManager.removeItemIfExists(
             at: cacheRoot.appendingPathComponent("SentryCrash", isDirectory: true)
-        )
-        try fileManager.removeItemIfExists(
-            at: cacheRoot.appendingPathComponent("crash-e2e-replay-checkpoint")
         )
     }
 

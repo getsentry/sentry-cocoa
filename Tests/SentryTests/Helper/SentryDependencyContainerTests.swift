@@ -1,5 +1,6 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
+@_spi(Private) @testable import SentryCrashV9Swift
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -23,14 +24,12 @@ final class SentryDependencyContainerTests: XCTestCase {
         XCTAssertFalse(framesTracker.isRunning)
     }
 
-#if !SDK_V10
     func testGetANRTrackerV2() {
         let instance = SentryDependencyContainer.sharedInstance().getANRTracker(2.0)
         XCTAssertTrue(instance.helper is SentryANRTrackerV2)
 
         SentryDependencyContainer.reset()
     }
-#endif
 
     func testApplicationStateProvider_whenUsingUIKit_shouldUseThreadsafeApplication() {
         let container = SentryDependencyContainer.sharedInstance()
@@ -69,7 +68,7 @@ final class SentryDependencyContainerTests: XCTestCase {
     }
 #endif
 
-#if os(macOS) && !SDK_V10
+#if os(macOS)
     func testGetANRTrackerV1() {
         let instance = SentryDependencyContainer.sharedInstance().getANRTracker(2.0)
         XCTAssertTrue(instance.helper is SentryANRTrackerV1)
@@ -85,7 +84,6 @@ final class SentryDependencyContainerTests: XCTestCase {
         XCTAssertIdentical(container.debuggerStatusProvider, container.sysctlWrapper)
     }
 
-#if !SDK_V10
     func testCrashWrapper_whenFirstAccessIsConcurrent_shouldReturnSameInstance() throws {
         // -- Arrange --
         SentryDependencyContainer.reset()
@@ -108,8 +106,6 @@ final class SentryDependencyContainerTests: XCTestCase {
         XCTAssertIdentical(container.crashWrapper, expected)
     }
 
-    // Deferred to the V9 crash SwiftPM test target; keep the Xcode-project coverage.
-    #if !SWIFT_PACKAGE
     func testCrashReporter_whenFirstAccessIsConcurrent_shouldReturnSameInstance() {
         // -- Arrange --
         let accessCount = 16
@@ -153,8 +149,6 @@ final class SentryDependencyContainerTests: XCTestCase {
         }
         XCTAssertEqual(reporterIdentities.count, 1)
     }
-    #endif
-#endif
 
     /**
      * This test helps to find threading issues. If you run it once it detects obvious threading issues. Some rare edge cases
@@ -198,9 +192,7 @@ final class SentryDependencyContainerTests: XCTestCase {
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().memoryMetricsProvider)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().scopeContextEnricher)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().processInfoWrapper)
-#if !SDK_V10
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().crashWrapper)
-#endif
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().sysctlWrapper)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().debuggerStatusProvider)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().applicationStateProvider)
@@ -216,16 +208,11 @@ final class SentryDependencyContainerTests: XCTestCase {
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().appStateManager)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().threadInspector)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().fileIOTracker)
-#if !SDK_V10 && !SWIFT_PACKAGE
-                    // The V9 crash module's dependency is covered separately from the main package tests.
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().crashReporter)
-#endif
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().scopePersistentStore)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().debugImageProvider)
 
-#if !SDK_V10
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().getANRTracker(2.0))
-#endif
 
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().dispatchFactory)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().timerFactory)

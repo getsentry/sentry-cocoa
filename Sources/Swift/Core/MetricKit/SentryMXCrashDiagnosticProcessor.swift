@@ -14,6 +14,7 @@ enum SentryMXCrashDiagnosticProcessor: SentryMXDiagnosticProcessor {
         return SentryMXDiagnostic(
             report: report,
             exceptionValue: exceptionValue(exceptionType: exceptionType, code: code, signal: signal),
+            terminationReason: diagnostic.terminationReason,
             payloadTimeStampBegin: timestamp,
             diagnostic: diagnostic
         )
@@ -24,7 +25,7 @@ enum SentryMXCrashDiagnosticProcessor: SentryMXDiagnosticProcessor {
     }
 }
 
-#if compiler(>=6.4)
+#if canImport(SwiftUI, _version: 8.0)
 @available(iOS 27.0, macOS 27.0, visionOS 27.0, *)
 extension SentryMXCrashDiagnosticProcessor {
     static func diagnostic(of crash: MetricKit.CrashDiagnostic, in report: MetricKit.DiagnosticReport) -> SentryMXDiagnostic {
@@ -35,11 +36,13 @@ extension SentryMXCrashDiagnosticProcessor {
                 code: crash.exceptionCode.map { String($0) } ?? "nil",
                 signal: crash.signal.map { String($0) } ?? "nil"
             ),
+            terminationReason: crash.terminationReason?.rawValue,
+            hasWatchdogTerminationCategory: crash.terminationCategory == .watchdog,
             callStackTree: crash.callStackTree,
             in: report
         )
     }
 }
-#endif // compiler(>=6.4)
+#endif // canImport(SwiftUI, _version: 8.0)
 
 #endif // os(iOS) || os(macOS) || os(visionOS)

@@ -3,12 +3,6 @@ import Foundation
 
 private let maxSanitizeDepth: UInt = 200
 
-enum SentrySanitizerUtils {
-    static func sanitizedDictionary(_ dictionary: NSDictionary?) -> [String: Any] {
-        sentry_sanitize_dictionary(dictionary) as? [String: Any] ?? [:]
-    }
-}
-
 /// Recursively sanitizes an NSDictionary, converting non-serializable values to strings.
 @_cdecl("sentry_sanitize_dictionary")
 public func sentry_sanitize_dictionary(_ dictionary: NSDictionary?) -> NSDictionary? {
@@ -17,6 +11,8 @@ public func sentry_sanitize_dictionary(_ dictionary: NSDictionary?) -> NSDiction
 
 private func sanitizeValue(_ rawValue: Any, depth: UInt) -> Any? {
     switch rawValue {
+    case is NSNull:
+        return rawValue
     case let string as String:
         return string
     case let number as NSNumber:

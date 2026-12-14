@@ -8,7 +8,7 @@ struct IOSRunnerFixture {
     let commands = CommandExecutorFake()
 
     init(pid: Int32, launchStatus: Int32 = 0, launchctlStatus: Int32 = 0, terminateStatus: Int32 = 0,
-         cleanupStatus: Int32? = nil, reporter: Reporter = .ksCrash, scenarios: [Scenario] = [], keepGoing: Bool = false,
+         cleanupStatus: Int32? = nil, reporter: Reporter = .sentryCrash, scenarios: [Scenario] = [], keepGoing: Bool = false,
          onLaunch: @escaping (URL) throws -> Void = { _ in }, onTerminate: @escaping () -> Void = {}) throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         self.directory = directory

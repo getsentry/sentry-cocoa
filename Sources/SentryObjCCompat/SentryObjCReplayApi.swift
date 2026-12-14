@@ -1,5 +1,5 @@
 // swiftlint:disable missing_docs
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 internal import SentrySwift
 #else
 internal import Sentry
@@ -30,6 +30,14 @@ import UIKit
 
     @objc public func resume() {
         wrapped.resume()
+    }
+
+    @objc public func pauseTouchTracking() {
+        wrapped.pauseTouchTracking()
+    }
+
+    @objc public func resumeTouchTracking() {
+        wrapped.resumeTouchTracking()
     }
 
     @objc public func start() {

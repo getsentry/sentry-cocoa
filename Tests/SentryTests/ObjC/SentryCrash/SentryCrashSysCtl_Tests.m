@@ -25,12 +25,10 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#import <XCTest/XCTest.h>
+#include <sys/sysctl.h>
 
-#    import <XCTest/XCTest.h>
-#    include <sys/sysctl.h>
-
-#    import "FileBasedTestCase.h"
+#import "FileBasedTestCase.h"
 @import SentryTestUtilsObjC;
 
 @interface SentryCrashSysCtl_Tests : FileBasedTestCase
@@ -479,5 +477,3 @@
 }
 
 @end
-
-#endif // !SDK_V10

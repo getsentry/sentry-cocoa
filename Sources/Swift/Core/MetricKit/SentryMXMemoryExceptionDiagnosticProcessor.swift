@@ -1,6 +1,6 @@
 // MetricManager only exists in the SDKs of Xcode 27 and later, and only reports memory exceptions
 // on iOS.
-#if os(iOS) && !targetEnvironment(macCatalyst) && compiler(>=6.4)
+#if os(iOS) && !targetEnvironment(macCatalyst) && canImport(SwiftUI, _version: 8.0)
 import Foundation
 import MetricKit
 
@@ -19,4 +19,4 @@ enum SentryMXMemoryExceptionDiagnosticProcessor {
     }
 }
 
-#endif // os(iOS) && !targetEnvironment(macCatalyst) && compiler(>=6.4)
+#endif // os(iOS) && !targetEnvironment(macCatalyst) && canImport(SwiftUI, _version: 8.0)

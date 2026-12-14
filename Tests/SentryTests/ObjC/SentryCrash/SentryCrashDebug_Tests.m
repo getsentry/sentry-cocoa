@@ -25,10 +25,9 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
-#    import "SentryCrashDebug.h"
+#import "SentryCrashDebug.h"
 
 @interface SentryCrashDebug_Tests : XCTestCase
 @end
@@ -53,5 +52,3 @@
 // verified through code review.
 
 @end
-
-#endif // !SDK_V10

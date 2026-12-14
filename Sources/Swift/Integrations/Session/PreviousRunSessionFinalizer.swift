@@ -75,7 +75,6 @@ final class PreviousRunSessionFinalizer {
         }
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-#if !SDK_V10
         guard fileManager.appHangEventExists() else {
             SentrySDKLog.debug("No app hang event found. Won't end current session.")
             return
@@ -89,7 +88,6 @@ final class PreviousRunSessionFinalizer {
         session.endAbnormal(withTimestamp: appHangEvent.timestamp ?? Date())
         fileManager.storeAbnormalSession(session)
         fileManager.deleteCurrentSession()
-#endif // !SDK_V10
 #endif
     }
 }

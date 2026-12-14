@@ -1,4 +1,4 @@
-#if (!SWIFT_PACKAGE || !SDK_V10) && (os(iOS) || os(macOS))
+#if (os(iOS) || os(macOS))
 @_spi(Private) @testable import SentryTestUtils
 #if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
@@ -29,6 +29,9 @@ final class SentryProfilerSDKAdapterCaptureTests: XCTestCase {
         // -- Arrange --
         let adapter = SentryProfilerSDKAdapter.shared
         let previousBackend = try XCTUnwrap(adapter.target)
+        let debugImageProvider = TestDebugImageProvider()
+        debugImageProvider.debugImages = []
+        SentryDependencyContainer.sharedInstance().debugImageProvider = debugImageProvider
         let backend = sentry_test_createProfilerBackendWithoutEnrichment()
         adapter.setTarget(backend)
         defer {

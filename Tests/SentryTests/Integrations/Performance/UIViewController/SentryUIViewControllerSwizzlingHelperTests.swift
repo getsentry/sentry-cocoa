@@ -1,7 +1,7 @@
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -34,6 +34,36 @@ class SentryUIViewControllerSwizzlingHelperTests: XCTestCase {
         // -- Assert --
         XCTAssertTrue(SentryUIViewControllerSwizzlingHelper.swizzlingActive())
     }
+
+#if DEBUG
+    func testStop_whenSubclassSwizzledOutsideTests_shouldPreserveBaseLoadView() throws {
+        // -- Arrange --
+        let container = SentryDependencyContainer.sharedInstance()
+        let originalProcessInfo = container.processInfoWrapper
+        let processInfo = MockSentryProcessInfo()
+        processInfo.overrides.environment = [:]
+        container.processInfoWrapper = processInfo
+        let selector = #selector(UIViewController.loadView)
+        let method = try XCTUnwrap(class_getInstanceMethod(UIViewController.self, selector))
+        let original = method_getImplementation(method)
+        defer {
+            container.processInfoWrapper = originalProcessInfo
+            SentryUIViewControllerSwizzlingHelper.stop()
+            method_setImplementation(method, original)
+        }
+        SentryUIViewControllerSwizzlingHelper.swizzleUIViewController(withTracker: tracker!)
+        SentryUIViewControllerSwizzlingHelper.swizzleViewControllerSubClass(ConsumerViewController.self)
+
+        // -- Act --
+        SentryUIViewControllerSwizzlingHelper.stop()
+        let controller = UIViewController()
+        controller.loadView()
+
+        // -- Assert --
+        XCTAssertNotEqual(controller.view.accessibilityIdentifier, "consumer-subclass-view")
+    }
+
+#endif
 
     func testStop_whenCalled_shouldDeactivateSwizzling() {
         // -- Arrange --
@@ -293,6 +323,16 @@ class SentryUIViewControllerSwizzlingHelperTests: XCTestCase {
         XCTAssertFalse(SentryUIViewControllerSwizzlingHelper.swizzlingActive())
     }
 }
+
+#if DEBUG
+private final class ConsumerViewController: UIViewController {
+    override func loadView() {
+        view = UIView()
+        view.accessibilityIdentifier = "consumer-subclass-view"
+    }
+}
+
+#endif
 
 /// The helper holds its delegate weakly, so tests must keep a strong reference for as long as they
 /// expect the funnel to report back.

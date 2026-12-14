@@ -25,13 +25,12 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
-#    import "SentryCrashMonitorContext.h"
-#    import "SentryCrashMonitor_Signal.h"
+#import "SentryCrashMonitorContext.h"
+#import "SentryCrashMonitor_Signal.h"
 
-#    if SENTRY_HAS_SIGNAL
+#if SENTRY_HAS_SIGNAL
 
 @interface SentryCrashMonitor_Signal_Tests : XCTestCase
 @end
@@ -64,6 +63,4 @@
 }
 
 @end
-#    endif
-
-#endif // !SDK_V10
+#endif

@@ -25,14 +25,12 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#include "SentryCrashMemory.h"
 
-#    include "SentryCrashMemory.h"
+#include "SentryAsyncSafeLog.h"
 
-#    include "SentryAsyncSafeLog.h"
-
-#    include <_types/_uint8_t.h>
-#    include <mach/mach.h>
+#include <_types/_uint8_t.h>
+#include <mach/mach.h>
 
 static inline int
 copySafely(const void *restrict const src, void *restrict const dst, const int byteCount)
@@ -139,5 +137,3 @@ sentrycrashmem_copySafely(
 {
     return copySafely(src, dst, byteCount);
 }
-
-#endif // !SDK_V10

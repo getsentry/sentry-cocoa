@@ -25,14 +25,12 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#import "SentryCrashReportFilterBasic.h"
+#import "SentryCrashNSErrorUtil.h"
+#import "SentryCrashVarArgs.h"
+#import "SentryDictionaryDeepSearch.h"
 
-#    import "SentryCrashReportFilterBasic.h"
-#    import "SentryCrashNSErrorUtil.h"
-#    import "SentryCrashVarArgs.h"
-#    import "SentryDictionaryDeepSearch.h"
-
-#    import "SentryLogC.h"
+#import "SentryLogC.h"
 
 @implementation SentryCrashReportFilterPassthrough
 
@@ -519,5 +517,3 @@
 }
 
 @end
-
-#endif // !SDK_V10

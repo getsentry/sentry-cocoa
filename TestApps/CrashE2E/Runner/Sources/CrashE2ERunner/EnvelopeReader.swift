@@ -1,36 +1,19 @@
 import Foundation
 
-struct EnvelopeAttachment {
-    let filename: String?
-    let attachmentType: String?
-    let payload: Data
-}
-
-struct ExceptionEventEnvelope {
-    let sourceURL: URL
-    let event: [String: Any]
-    let attachments: [EnvelopeAttachment]
-}
-
 enum EnvelopeReader {
-    static func exceptionEvents(in cacheRoot: URL) throws -> [ExceptionEventEnvelope] {
+    static func exceptionEvents(in cacheRoot: URL) throws -> [[String: Any]] {
         let sentryRoot = cacheRoot.appendingPathComponent("io.sentry", isDirectory: true)
         guard FileManager.default.fileExists(atPath: sentryRoot.path) else {
             return []
         }
 
         let fileURLs = try envelopeFileURLs(in: sentryRoot)
-        var events: [ExceptionEventEnvelope] = []
+        var events: [[String: Any]] = []
 
         for url in fileURLs {
             let data = try Data(contentsOf: url)
             let items = envelopeItems(in: data)
-            let attachments = items.compactMap(attachment(from:))
-            for event in items.compactMap(exceptionEvent(from:)) {
-                events.append(
-                    ExceptionEventEnvelope(sourceURL: url, event: event, attachments: attachments)
-                )
-            }
+            events.append(contentsOf: items.compactMap(exceptionEvent(from:)))
         }
 
         return events
@@ -93,15 +76,6 @@ enum EnvelopeReader {
             return nil
         }
         return event
-    }
-
-    private static func attachment(from item: EnvelopeItem) -> EnvelopeAttachment? {
-        guard item.header["type"] as? String == "attachment" else { return nil }
-        return EnvelopeAttachment(
-            filename: item.header["filename"] as? String,
-            attachmentType: item.header["attachment_type"] as? String,
-            payload: item.payload
-        )
     }
 
     private static func readLine(in data: Data, offset: inout Int) -> Data? {

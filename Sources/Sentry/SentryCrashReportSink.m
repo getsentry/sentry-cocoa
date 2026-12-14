@@ -1,12 +1,11 @@
-#if !SDK_V10
 
-#    import "SentryCrashReportSink.h"
+#import "SentryCrashReportSink.h"
 
-#    import "SentryLogC.h"
-#    import "SentrySDK+Private.h"
-#    import "SentrySDKInternal.h"
-#    import "SentryStoredCrashReportProcessor.h"
-#    import "SentrySwift.h"
+#import "SentryLogC.h"
+#import "SentrySDK+Private.h"
+#import "SentrySDKInternal.h"
+#import "SentryStoredCrashReportProcessor.h"
+#import "SentrySwift.h"
 
 static const NSTimeInterval SENTRY_APP_START_CRASH_DURATION_THRESHOLD = 2.0;
 
@@ -25,16 +24,14 @@ static const NSTimeInterval SENTRY_APP_START_CRASH_DURATION_THRESHOLD = 2.0;
                       crashWrapper:(id<SentryCrashReporter>)crashWrapper
                      dispatchQueue:(SentryDispatchQueueWrapper *)dispatchQueue
                  startupCrashFlush:(SentryStartupCrashFlush *)startupCrashFlush
+           crashHandlerEventSource:(SentryCrashHandlerEventSource *)crashHandlerEventSource
 {
     if (self = [super init]) {
         // SentryCrash retains its legacy batch cleanup policy, so it does not preserve a session
-        // after an unavailable-client capture failure. KSCrash opts into session preservation
-        // because it retains retryable reports individually.
+        // after an unavailable-client capture failure.
         self.reportProcessor =
             [[SentryStoredCrashReportProcessor alloc] initWithInAppLogic:inAppLogic
-                                                      currentHubProvider:^SentryHubInternal * {
-                                                          return SentrySDKInternal.currentHub;
-                                                      }
+                                                 crashHandlerEventSource:crashHandlerEventSource
                                   preserveCrashedSessionOnCaptureFailure:NO];
         self.crashWrapper = crashWrapper;
         self.dispatchQueue = dispatchQueue;
@@ -82,5 +79,3 @@ static const NSTimeInterval SENTRY_APP_START_CRASH_DURATION_THRESHOLD = 2.0;
 }
 
 @end
-
-#endif // !SDK_V10

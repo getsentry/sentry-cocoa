@@ -17,13 +17,37 @@
 @property (nonatomic, strong) id<SentryRateLimits> rateLimits;
 @property (nonatomic, strong) SentryEnvelopeRateLimit *envelopeRateLimit;
 @property (nonatomic, strong) SentryDispatchQueueWrapper *dispatchQueue;
-@property (nonatomic, strong) dispatch_group_t dispatchGroup;
+/**
+ * The group of the flush in progress, or @c nil when no flush is in progress.
+ */
+@property (nullable, nonatomic, strong) dispatch_group_t flushGroup;
+
+/**
+ * Whether the block the flush in progress dispatched has started running. Until then,
+ * @c finishedSending doesn't end the flush, because a drain queued ahead of that block can finish
+ * before the envelopes captured before the flush are stored.
+ */
+@property (nonatomic) BOOL hasFlushDrainStarted;
+
+/**
+ * Whether the flush in progress only waits for crash envelopes instead of draining the whole
+ * cache. Guarded by synchronizing on @c self.
+ */
+@property (nonatomic) BOOL isFlushingCrashEnvelopesOnly;
+
+/**
+ * Whether the request currently in flight is a crash envelope popped from @c notStoredEnvelopes.
+ * Guarded by synchronizing on @c self.
+ */
+@property (nonatomic) BOOL isSendingNotStoredEnvelope;
+
 @property (nonatomic, strong) id<SentryCurrentDateProvider> dateProvider;
 @property (nonatomic, strong) SentryReachability *reachability;
 
-#if defined(SENTRY_TEST) || defined(SENTRY_TEST_CI) || defined(DEBUG)
+#if defined(DEBUG) // Test support.
 @property (nullable, nonatomic, strong) void (^startFlushCallback)(void);
-#endif // defined(SENTRY_TEST) || defined(SENTRY_TEST_CI) || defined(DEBUG)
+@property (nullable, nonatomic, copy) void (^flushWaitFinishedCallback)(void);
+#endif // defined(DEBUG)
 
 /**
  * Relay expects the discarded events split by data category and reason; see
@@ -50,8 +74,6 @@
  * 30% slower than using atomic here.
  */
 @property (atomic) BOOL isSending;
-
-@property (atomic) BOOL isFlushing;
 
 @end
 
@@ -80,10 +102,8 @@
         self.envelopeRateLimit = envelopeRateLimit;
         self.dispatchQueue = dispatchQueueWrapper;
         self.dateProvider = dateProvider;
-        self.dispatchGroup = dispatch_group_create();
         self.reachability = reachability;
         _isSending = NO;
-        _isFlushing = NO;
         self.discardedEvents = [[NSMutableDictionary alloc] init];
         self.notStoredEnvelopes = [[NSMutableArray alloc] init];
         self.crashEnvelopePaths = [[NSMutableArray alloc] init];
@@ -188,14 +208,31 @@
     }
 }
 
-#if defined(SENTRY_TEST) || defined(SENTRY_TEST_CI) || defined(DEBUG)
+#if defined(DEBUG) // Test support.
 - (void)setStartFlushCallback:(void (^)(void))callback
 {
     _startFlushCallback = callback;
 }
-#endif // defined(SENTRY_TEST) || defined(SENTRY_TEST_CI) || defined(DEBUG)
+
+- (void)setFlushWaitFinishedCallback:(nullable void (^)(void))callback
+{
+    @synchronized(self) {
+        _flushWaitFinishedCallback = [callback copy];
+    }
+}
+#endif // defined(DEBUG)
 
 - (SentryFlushResult)flush:(NSTimeInterval)timeout
+{
+    return [self flush:timeout crashEnvelopesOnly:NO];
+}
+
+- (SentryFlushResult)flushCrashEnvelopes:(NSTimeInterval)timeout
+{
+    return [self flush:timeout crashEnvelopesOnly:YES];
+}
+
+- (SentryFlushResult)flush:(NSTimeInterval)timeout crashEnvelopesOnly:(BOOL)crashEnvelopesOnly
 {
     // Calculate the dispatch time of the flush duration as early as possible to guarantee an exact
     // flush duration. Any code up to the dispatch_group_wait can take a couple of ms, adding up to
@@ -203,37 +240,53 @@
     dispatch_time_t delta = (int64_t)(timeout * (NSTimeInterval)NSEC_PER_SEC);
     dispatch_time_t dispatchTimeout = dispatch_time(DISPATCH_TIME_NOW, delta);
 
+    dispatch_group_t flushGroup;
     @synchronized(self) {
-        if (_isFlushing) {
+        if (self.flushGroup != nil) {
             SENTRY_LOG_DEBUG(@"Already flushing.");
             return SentryFlushResultAlreadyFlushing;
         }
 
         SENTRY_LOG_DEBUG(@"Start flushing.");
 
-        _isFlushing = YES;
-        dispatch_group_enter(self.dispatchGroup);
-#if defined(SENTRY_TEST) || defined(SENTRY_TEST_CI) || defined(DEBUG)
+        flushGroup = dispatch_group_create();
+        dispatch_group_enter(flushGroup);
+        self.flushGroup = flushGroup;
+        self.hasFlushDrainStarted = NO;
+        self.isFlushingCrashEnvelopesOnly = crashEnvelopesOnly;
+#if defined(DEBUG) // Test support.
         if (self.startFlushCallback != nil) {
             self.startFlushCallback();
         }
-#endif // defined(SENTRY_TEST) || defined(SENTRY_TEST_CI) || defined(DEBUG)
+#endif // defined(DEBUG)
     }
 
-    // We are waiting for the dispatch group below, which we leave in finished sending. As
+    // We are waiting for the dispatch group below, which finished sending leaves once the block
+    // below has started, and which we leave ourselves after waiting. As
     // sendAllCachedEnvelopes does some IO, it could block the calling thread longer than the
     // desired flush duration. Therefore, we dispatch the sendAllCachedEnvelopes async. Furthermore,
     // when calling flush directly after captureEnvelope, it could happen that SDK doesn't store the
     // envelope to disk, which happens async, before starting to flush.
-    [self.dispatchQueue dispatchAsyncWithBlock:^{ [self sendAllCachedEnvelopes]; }];
+    [self.dispatchQueue dispatchAsyncWithBlock:^{
+        [self startFlushDrainForGroup:flushGroup];
+        [self sendAllCachedEnvelopes];
+    }];
 
-    intptr_t result = dispatch_group_wait(self.dispatchGroup, dispatchTimeout);
+    intptr_t result = dispatch_group_wait(flushGroup, dispatchTimeout);
 
-    // Every `dispatch_group_enter` must have a corresponding `dispatch_group_leave`.
-    // If nobody called `stopFlushing`, we must call `dispatch_group_leave` here, because
-    // otherwise the dispatch group never leaves and the next time somebody calls flush,
-    // flush will always time out.
-    [self stopFlushing];
+#if defined(DEBUG) // Test support.
+    void (^flushWaitFinishedCallback)(void);
+    @synchronized(self) {
+        flushWaitFinishedCallback = self.flushWaitFinishedCallback;
+    }
+    if (flushWaitFinishedCallback != nil) {
+        flushWaitFinishedCallback();
+    }
+#endif // defined(DEBUG)
+
+    // Every `dispatch_group_enter` must have a corresponding `dispatch_group_leave`. If no drain
+    // ended this flush, leave the group here. This never ends a later flush.
+    [self stopFlushingGroup:flushGroup];
 
     if (result == 0) {
         SENTRY_LOG_DEBUG(@"Finished flushing.");
@@ -244,14 +297,52 @@
     }
 }
 
-- (void)stopFlushing
+- (void)startFlushDrainForGroup:(dispatch_group_t)flushGroup
 {
     @synchronized(self) {
-        if (_isFlushing) {
-            SENTRY_LOG_DEBUG(@"Stop flushing.");
-            _isFlushing = NO;
-            dispatch_group_leave(self.dispatchGroup);
+        if (self.flushGroup == flushGroup) {
+            self.hasFlushDrainStarted = YES;
+            [self stopCrashFlushIfDoneLocked];
         }
+    }
+}
+
+- (void)stopFlushingGroup:(dispatch_group_t)flushGroup
+{
+    @synchronized(self) {
+        if (self.flushGroup == flushGroup) {
+            SENTRY_LOG_DEBUG(@"Stop flushing.");
+            self.flushGroup = nil;
+            self.isFlushingCrashEnvelopesOnly = NO;
+            dispatch_group_leave(flushGroup);
+        }
+    }
+}
+
+- (BOOL)hasPendingCrashEnvelopesLocked
+{
+    if (self.isSendingNotStoredEnvelope) {
+        return YES;
+    }
+    @synchronized(self.crashEnvelopePaths) {
+        if (self.crashEnvelopePaths.count > 0) {
+            return YES;
+        }
+    }
+    @synchronized(self.notStoredEnvelopes) {
+        if (self.notStoredEnvelopes.count > 0) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
+- (void)stopCrashFlushIfDoneLocked
+{
+    dispatch_group_t flushGroup = self.flushGroup;
+    if (flushGroup != nil && self.hasFlushDrainStarted && self.isFlushingCrashEnvelopesOnly
+        && ![self hasPendingCrashEnvelopesLocked]) {
+        [self stopFlushingGroup:flushGroup];
     }
 }
 
@@ -333,16 +424,22 @@
     SentryEnvelope *envelope;
     NSString *envelopeFilePath;
 
-    @synchronized(self.notStoredEnvelopes) {
-        if (self.notStoredEnvelopes.count > 0) {
-            envelope = self.notStoredEnvelopes[0];
-            [self.notStoredEnvelopes removeObjectAtIndex:0];
+    @synchronized(self) {
+        @synchronized(self.notStoredEnvelopes) {
+            if (self.notStoredEnvelopes.count > 0) {
+                envelope = self.notStoredEnvelopes[0];
+                [self.notStoredEnvelopes removeObjectAtIndex:0];
+                self.isSendingNotStoredEnvelope = YES;
+            }
         }
     }
 
     if (envelope == nil) {
         SentryFileContents *envelopeFileContents = [self getNextCrashEnvelope];
         if (nil == envelopeFileContents) {
+            @synchronized(self) {
+                [self stopCrashFlushIfDoneLocked];
+            }
             envelopeFileContents = [self.fileManager getOldestEnvelope];
         }
         if (nil == envelopeFileContents) {
@@ -430,6 +527,8 @@
     }
     @synchronized(self) {
         self.isSending = NO;
+        self.isSendingNotStoredEnvelope = NO;
+        [self stopCrashFlushIfDoneLocked];
     }
 
     __weak SentryHttpTransport *weakSelf = self;
@@ -513,7 +612,11 @@
 {
     @synchronized(self) {
         self.isSending = NO;
-        [self stopFlushing];
+        self.isSendingNotStoredEnvelope = NO;
+        dispatch_group_t flushGroup = self.flushGroup;
+        if (flushGroup != nil && self.hasFlushDrainStarted) {
+            [self stopFlushingGroup:flushGroup];
+        }
     }
 }
 

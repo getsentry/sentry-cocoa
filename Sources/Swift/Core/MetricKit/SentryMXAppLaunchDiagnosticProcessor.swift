@@ -28,7 +28,7 @@ extension SentryMXAppLaunchDiagnosticProcessor: SentryMXDiagnosticProcessor {
 }
 #endif // os(iOS) || os(visionOS)
 
-#if !os(visionOS) && compiler(>=6.4)
+#if !os(visionOS) && canImport(SwiftUI, _version: 8.0)
 @available(iOS 27.0, macOS 27.0, *)
 extension SentryMXAppLaunchDiagnosticProcessor {
     static func diagnostic(of appLaunch: MetricKit.AppLaunchDiagnostic, in report: MetricKit.DiagnosticReport) -> SentryMXDiagnostic {
@@ -40,6 +40,6 @@ extension SentryMXAppLaunchDiagnosticProcessor {
         )
     }
 }
-#endif // !os(visionOS) && compiler(>=6.4)
+#endif // !os(visionOS) && canImport(SwiftUI, _version: 8.0)
 
 #endif // os(iOS) || os(macOS) || os(visionOS)

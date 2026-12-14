@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -615,6 +615,9 @@ final class SentryRunLoopDelayTrackerTests: XCTestCase {
 
         let handlerFired = expectation(description: "Outer handler fired")
         let innerHandlerFired = expectation(description: "Inner handler fired")
+        // The tracker keeps reporting the ongoing hang until `.beforeWaiting`,
+        // so the inner handler can fire more than once.
+        innerHandlerFired.assertForOverFulfill = false
         var innerToken: SentryRunLoopDelayTrackerObserverToken?
         var addedInner = false
 

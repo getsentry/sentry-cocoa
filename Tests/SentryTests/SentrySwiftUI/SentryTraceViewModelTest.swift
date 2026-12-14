@@ -1,5 +1,5 @@
 #if canImport(UIKit) && canImport(SwiftUI) && (os(iOS) || os(tvOS))
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry

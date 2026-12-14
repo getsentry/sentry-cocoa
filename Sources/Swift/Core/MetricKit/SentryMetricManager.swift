@@ -1,5 +1,11 @@
-// MetricManager only exists in the SDKs of Xcode 27 and later.
-#if (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+// MetricManager only exists in the SDKs of Xcode 27 and later. The MetricKit files gate on the
+// SwiftUI module version instead of `compiler(>=6.4)`, because a swift.org Swift 6.4 toolchain can
+// build against an Xcode 26 SDK. The Xcode 27 SDKs ship SwiftUI 8 (iOS 27.0: 8.0.84), the Xcode 26
+// SDKs SwiftUI 7 (macOS 26.5: 7.5.3). SwiftUI is a pure Swift module whose version is always
+// readable, while the MetricKit swiftinterface of the macOS 26 SDKs has no user module version.
+// Swift cannot define a compilation condition from source, so this gate is repeated in every
+// MetricManager file and its tests.
+#if (os(iOS) || os(macOS) || os(visionOS)) && canImport(SwiftUI, _version: 8.0)
 internal import _SentryPrivate
 import Foundation
 import MetricKit
@@ -142,6 +148,8 @@ extension SentryMXDiagnostic {
     init(
         _ diagnosticReport: SentryMetricKit.DiagnosticReport,
         exceptionValue: @autoclosure @escaping () -> String,
+        terminationReason: String? = nil,
+        hasWatchdogTerminationCategory: Bool = false,
         level: SentryLevel? = nil,
         callStackTree: MetricKit.CallStackTree,
         in report: MetricKit.DiagnosticReport
@@ -149,6 +157,8 @@ extension SentryMXDiagnostic {
         self.init(
             report: diagnosticReport,
             exceptionValue: exceptionValue,
+            terminationReason: terminationReason,
+            hasWatchdogTerminationCategory: hasWatchdogTerminationCategory,
             level: level,
             timestamp: report.timeRange.start,
             metadata: Metadata(report.environment),
@@ -170,6 +180,15 @@ extension SentryMXDiagnostic {
 
 @available(iOS 27.0, macOS 27.0, visionOS 27.0, *)
 extension SentryMXDiagnostic.Metadata {
+    /// The SDK leaves out the remaining environment attributes:
+    /// - `regionFormat` is a region, not a locale, and events have no attribute for it.
+    /// - `states` is only reported for the state reporting domains an app enables through
+    ///   `MetricManager(enabledStateReportingDomains:)`, and the SDK doesn't enable any.
+    /// - `signpostData` lists the app's own signposts, which would need a mapping of its own,
+    ///   for example to breadcrumbs.
+    ///
+    /// All of them are kept in the raw report that
+    /// ``SentrySDKOptions/enableMetricKitRawPayload`` attaches.
     init(_ environment: MetricKit.DiagnosticReport.Environment) {
         let osVersion = environment.osVersion
         self.init(
@@ -177,7 +196,10 @@ extension SentryMXDiagnostic.Metadata {
             appVersion: environment.applicationVersion,
             appBuild: environment.applicationBuildVersion,
             osVersion: osVersion.number.isEmpty ? nil : osVersion.number,
-            osBuild: osVersion.buildNumber.isEmpty ? nil : osVersion.buildNumber
+            osBuild: osVersion.buildNumber.isEmpty ? nil : osVersion.buildNumber,
+            bundleIdentifier: environment.bundleIdentifier.isEmpty ? nil : environment.bundleIdentifier,
+            lowPowerModeEnabled: environment.lowPowerModeEnabled,
+            isTestFlightApp: environment.isTestFlightApp
         )
     }
 }
@@ -226,4 +248,4 @@ extension SentryMXFrame {
     }
 }
 
-#endif // (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+#endif // (os(iOS) || os(macOS) || os(visionOS)) && canImport(SwiftUI, _version: 8.0)

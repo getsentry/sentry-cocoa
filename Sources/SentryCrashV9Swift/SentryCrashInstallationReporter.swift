@@ -1,5 +1,4 @@
-#if !SDK_V10
-#if SWIFT_PACKAGE
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
 @_spi(Private) import SentrySwift
 #endif
 internal import _SentryPrivate
@@ -36,17 +35,20 @@ final class SentryCrashInstallationReporter: SentryCrashInstallation {
     private let crashWrapper: SentryCrashReporter
     private let dispatchQueue: SentryDispatchQueueWrapper
     private let startupCrashFlush: SentryStartupCrashFlush
+    private let crashHandlerEventSource: SentryCrashHandlerEventSource
 
     init(
         inAppLogic: SentryInAppLogic,
         crashWrapper: SentryCrashReporter,
         dispatchQueue: SentryDispatchQueueWrapper,
-        startupCrashFlush: SentryStartupCrashFlush
+        startupCrashFlush: SentryStartupCrashFlush,
+        crashHandlerEventSource: SentryCrashHandlerEventSource
     ) {
         self.inAppLogic = inAppLogic
         self.crashWrapper = crashWrapper
         self.dispatchQueue = dispatchQueue
         self.startupCrashFlush = startupCrashFlush
+        self.crashHandlerEventSource = crashHandlerEventSource
         super.init(requiredProperties: [])
     }
 
@@ -55,7 +57,8 @@ final class SentryCrashInstallationReporter: SentryCrashInstallation {
             inAppLogic: inAppLogic,
             crashWrapper: crashWrapper,
             dispatchQueue: dispatchQueue,
-            startupCrashFlush: startupCrashFlush
+            startupCrashFlush: startupCrashFlush,
+            crashHandlerEventSource: crashHandlerEventSource
         )
     }
 
@@ -71,4 +74,3 @@ final class SentryCrashInstallationReporter: SentryCrashInstallation {
         }
     }
 }
-#endif // !SDK_V10

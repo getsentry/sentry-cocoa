@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -288,6 +288,24 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(spans?.count, 0)
     }
 
+    func testUrlSessionTaskResume_whenTracerFinished_shouldNotChangeNoOpSpanOrigin() {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let task = createDataTask()
+        let tracer = SentryTracer(transactionContext: TransactionContext(name: SentryNetworkTrackerTests.transactionName,
+                                                                         operation: SentryNetworkTrackerTests.transactionOperation),
+                                  hub: nil,
+                                  configuration: SentryTracerConfiguration(block: { $0.waitForChildren = true }))
+        tracer.finish()
+        fixture.scope.span = tracer
+
+        // -- Act --
+        sut.urlSessionTaskResume(task)
+
+        // -- Assert --
+        XCTAssertEqual(SentryTraceOriginManual, SentryNoOpSpan.shared().origin)
+    }
+
     func testCaptureRequestDuration() throws {
         let sut = fixture.getSut()
         let task = createDataTask()
@@ -373,11 +391,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         let breadcrumb = try XCTUnwrap(breadcrumbs.first)
         XCTAssertEqual(breadcrumb.category, "http")
         XCTAssertEqual(breadcrumb.type, "http")
-        #if SDK_V10
-        XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(try XCTUnwrap(breadcrumb.data?["method"] as? String), "GET")
     }
 
@@ -442,50 +456,6 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(span.spanDescription, "POST https://www.domain.com/api")
         XCTAssertEqual(SentryNetworkTrackerTests.origin, span.origin)
     }
-
-#if SDK_V10
-    func testSpan_whenURLHasQuery_shouldStoreFilteredQueryInURLData() throws {
-        // -- Arrange --
-        let url = try XCTUnwrap(URL(string: "https://www.domain.com/api?token=secret&page=2"))
-        let task = URLSessionDataTaskMock(request: URLRequest(url: url))
-
-        // -- Act --
-        let span = try XCTUnwrap(spanForTask(task: task))
-
-        // -- Assert --
-        XCTAssertEqual(span.data["url"] as? String, "https://www.domain.com/api?token=[Filtered]&page=2")
-        XCTAssertEqual(span.spanDescription, "GET https://www.domain.com/api")
-    }
-
-    func testSpan_whenURLQueryParamsAreOff_shouldNotStoreQueryInURLData() throws {
-        // -- Arrange --
-        fixture.options.dataCollection.urlQueryParams = .off
-        let url = try XCTUnwrap(URL(string: "https://www.domain.com/api?token=secret&page=2"))
-        let task = URLSessionDataTaskMock(request: URLRequest(url: url))
-
-        // -- Act --
-        let span = try XCTUnwrap(spanForTask(task: task))
-
-        // -- Assert --
-        XCTAssertEqual(span.data["url"] as? String, "https://www.domain.com/api")
-        XCTAssertNil(span.data["http.query"])
-        XCTAssertEqual(span.spanDescription, "GET https://www.domain.com/api")
-    }
-
-    func testSpan_whenURLQueryParamsUseDefault_shouldCollectNonSensitiveValues() throws {
-        // -- Arrange --
-        fixture.options.dataCollection = SentryDataCollection.Options()
-        let url = try XCTUnwrap(URL(string: "https://www.domain.com/api?forwarded=192.0.2.1&page=2"))
-        let task = URLSessionDataTaskMock(request: URLRequest(url: url))
-
-        // -- Act --
-        let span = try XCTUnwrap(spanForTask(task: task))
-
-        // -- Assert --
-        XCTAssertEqual(span.data["http.query"] as? String, "forwarded=192.0.2.1&page=2")
-        XCTAssertEqual(span.spanDescription, "GET https://www.domain.com/api")
-    }
-#endif // SDK_V10
 
     func testSpanData_VolatileCurrentRequest_UsesSnapshot() throws {
         var request = URLRequest(url: SentryNetworkTrackerTests.fullUrl)
@@ -681,11 +651,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.level, .info)
         XCTAssertEqual(breadcrumb.type, "http")
         XCTAssertEqual(breadcrumbs.count, 1)
-        #if SDK_V10
-        XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(try XCTUnwrap(breadcrumb.data?["method"] as? String), "GET")
         XCTAssertEqual(try XCTUnwrap(breadcrumb.data?["status_code"] as? NSNumber), NSNumber(value: 200))
         XCTAssertEqual(try XCTUnwrap(breadcrumb.data?["reason"] as? String), HTTPURLResponse.localizedString(forStatusCode: 200))
@@ -714,11 +680,7 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         XCTAssertEqual(result.timestamp, start)
         XCTAssertEqual(crumbData["tag"] as? String, "performanceSpan")
-        #if SDK_V10
-        XCTAssertEqual(payload["description"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(payload["description"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(payload["op"] as? String, "resource.http")
         XCTAssertEqual(payload["startTimestamp"] as? Double, start.timeIntervalSince1970)
         XCTAssertEqual(payload["endTimestamp"] as? Double, crumb.timestamp?.timeIntervalSince1970)
@@ -750,11 +712,7 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         XCTAssertEqual(result.timestamp, start)
         XCTAssertEqual(crumbData["tag"] as? String, "performanceSpan")
-        #if SDK_V10
-        XCTAssertEqual(payload["description"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(payload["description"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(payload["op"] as? String, "resource.http")
         XCTAssertEqual(payload["startTimestamp"] as? Double, start.timeIntervalSince1970)
         XCTAssertEqual(payload["endTimestamp"] as? Double, crumb.timestamp?.timeIntervalSince1970)
@@ -985,6 +943,276 @@ class SentryNetworkTrackerTests: XCTestCase {
         let request = try XCTUnwrap(details.serialize()["request"] as? [String: Any])
         let headers = try XCTUnwrap(request["headers"] as? [String: String])
         XCTAssertEqual(headers["X-Request"], "original")
+    }
+
+    func testNetworkDetailCaptureDecision_isReusedAcrossRequestAndResponseCapture() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        let testURL = try XCTUnwrap(URL(string: "https://api.example.com/users"))
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        let task = URLSessionDataTaskMock(request: URLRequest(url: testURL))
+        let tracker = fixture.getSut()
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: testURL,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: ["Content-Type": "application/json"]
+        ))
+
+        // -- Act --
+        tracker.urlSessionTask(task, setState: .running)
+        // Response capture checks the same URL and should reuse the task's cached decision.
+        tracker.captureResponseDetails(Data(), response: response, request: testURL, task: task)
+
+        // -- Assert --
+        let decisions = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions }
+        XCTAssertEqual(decisions.count, 1, "The same URL should have only one cached decision")
+        let decision = try XCTUnwrap(decisions.values.first)
+        XCTAssertTrue(decision)
+
+        let details = try XCTUnwrap(task.networkDetails)
+        XCTAssertEqual(details.serialize()["statusCode"] as? Int, 200)
+    }
+
+    func testNetworkDetailCaptureDecision_isCachedSeparatelyForDifferentURLs() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        let allowedURL = try XCTUnwrap(URL(string: "https://api.example.com/users"))
+        let deniedURL = try XCTUnwrap(URL(string: "https://other.example.com/users"))
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        let task = URLSessionDataTaskMock(request: URLRequest(url: allowedURL))
+        let tracker = fixture.getSut()
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: deniedURL,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: nil
+        ))
+
+        // -- Act --
+        tracker.urlSessionTask(task, setState: .running)
+        tracker.captureResponseDetails(Data(), response: response, request: deniedURL, task: task)
+
+        // -- Assert --
+        let decisions = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions }
+        XCTAssertEqual(decisions.count, 2, "Each distinct URL should have its own cached decision")
+        XCTAssertTrue(decisions.values.contains(true), "Allowed URL must have a cached true decision")
+        XCTAssertTrue(decisions.values.contains(false), "Denied URL must have a cached false decision")
+        XCTAssertNil(task.networkDetails?.serialize()["statusCode"],
+                     "A denied URL must not contribute response details")
+    }
+
+    func testNetworkDetailCaptureDecision_snapshotsConfigurationAtInitialization() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        let testURL = try XCTUnwrap(URL(string: "https://api.example.com/users"))
+        let laterURL = try XCTUnwrap(URL(string: "https://other.example.com/users"))
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        let tracker = fixture.getSut()
+
+        // Mutating options after tracker initialization must not affect the tracker's immutable snapshot.
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["other.example.com"]
+
+        let task1 = URLSessionDataTaskMock(request: URLRequest(url: testURL))
+        let response1 = try XCTUnwrap(HTTPURLResponse(
+            url: testURL, statusCode: 200, httpVersion: "1.1", headerFields: nil
+        ))
+
+        // -- Act --
+        tracker.urlSessionTask(task1, setState: .running)
+        tracker.captureResponseDetails(Data(), response: response1, request: testURL, task: task1)
+
+        // -- Assert --
+        let captured1 = task1.withNetworkTrackerState { !$0.networkDetailCaptureDecisions.isEmpty }
+        XCTAssertTrue(captured1, "Tracker must cache a decision for the initially-allowed URL")
+        let decision1 = try XCTUnwrap(task1.withNetworkTrackerState { $0.networkDetailCaptureDecisions.values.first })
+        XCTAssertTrue(decision1, "URL allowed at initialization time must be captured even if options change later")
+        XCTAssertNotNil(task1.networkDetails?.serialize()["statusCode"])
+
+        // The URL added after initialization must not be captured by this tracker
+        let task2 = URLSessionDataTaskMock(request: URLRequest(url: laterURL))
+        tracker.urlSessionTask(task2, setState: .running)
+        let decision2 = try XCTUnwrap(task2.withNetworkTrackerState { $0.networkDetailCaptureDecisions.values.first })
+        XCTAssertFalse(decision2, "URL added after tracker initialization must not be captured")
+    }
+
+    func testNetworkDetailCaptureDecision_respectsDenyBeforeAllow() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        let testURL = try XCTUnwrap(URL(string: "https://api.example.com/users/private"))
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        fixture.options.sessionReplay.networkDetailDenyUrls = ["/private"]
+        let task = URLSessionDataTaskMock(request: URLRequest(url: testURL))
+        let tracker = fixture.getSut()
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: testURL, statusCode: 200, httpVersion: "1.1", headerFields: nil
+        ))
+
+        // -- Act --
+        tracker.urlSessionTask(task, setState: .running)
+        tracker.captureResponseDetails(Data(), response: response, request: testURL, task: task)
+
+        // -- Assert --
+        let decision = try XCTUnwrap(task.withNetworkTrackerState {
+            $0.networkDetailCaptureDecisions.values.first
+        })
+        XCTAssertFalse(decision, "URL matching both allow and deny must be denied")
+        XCTAssertNil(task.networkDetails)
+    }
+
+    func testNetworkDetailCaptureDecision_whenInitializedWithNilOptions_disablesCapture() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        let testURL = try XCTUnwrap(URL(string: "https://api.example.com/users"))
+        let tracker = TestNetworkTracker(
+            options: nil,
+            dependencies: SentryDependencyContainer.sharedInstance()
+        )
+        tracker.enableNetworkTracking()
+        let task = URLSessionDataTaskMock(request: URLRequest(url: testURL))
+
+        // -- Act --
+        tracker.urlSessionTask(task, setState: .running)
+
+        // -- Assert --
+        XCTAssertNil(task.networkDetails)
+    }
+
+    func testNetworkDetailCaptureDecision_concurrentAccess_shouldNotCrash() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        let tracker = fixture.getSut()
+        let testURL = try XCTUnwrap(URL(string: "https://api.example.com/users"))
+        let task = URLSessionDataTaskMock(request: URLRequest(url: testURL))
+        let iterations = 50
+        let expectation = expectation(description: "concurrent decision checks")
+        expectation.expectedFulfillmentCount = iterations
+
+        // -- Act --
+        for _ in 0..<iterations {
+            DispatchQueue.global().async {
+                tracker.urlSessionTask(task, setState: .running)
+                expectation.fulfill()
+            }
+        }
+
+        // -- Assert --
+        wait(for: [expectation], timeout: 5)
+        let decision = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions.values.first }
+        XCTAssertEqual(decision, true)
+    }
+
+    func testNetworkDetailCaptureDecision_isNotReusedAcrossTrackerInstances_allowThenDeny() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        let url = try XCTUnwrap(URL(string: "https://api.example.com/users"))
+        let task = URLSessionDataTaskMock(request: URLRequest(url: url))
+
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        fixture.options.sessionReplay.networkDetailDenyUrls = []
+        let trackerA = fixture.getSut()
+        trackerA.urlSessionTask(task, setState: .running)
+        let decisionA = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions.values.first }
+        XCTAssertEqual(decisionA, true, "Tracker A must allow the URL")
+
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        fixture.options.sessionReplay.networkDetailDenyUrls = ["/users"]
+        let trackerB = fixture.getSut()
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: url,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: ["Content-Type": "application/json"]
+        ))
+
+        // -- Act --
+        trackerB.urlSessionTask(task, setState: .running)
+        trackerB.captureResponseDetails(Data(), response: response, request: url, task: task)
+
+        // -- Assert --
+        let decisions = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions }
+        XCTAssertEqual(decisions.count, 2,
+                       "Each tracker must store its own decision, not overwrite the other's")
+        XCTAssertTrue(decisions.values.contains(true),
+                      "Tracker A's cached allow decision must be preserved")
+        XCTAssertTrue(decisions.values.contains(false),
+                      "Tracker B must deny the URL and not reuse Tracker A's cached true")
+        XCTAssertNil(task.networkDetails?.serialize()["statusCode"],
+                     "Tracker B must not capture response details for a denied URL")
+    }
+
+    func testNetworkDetailCaptureDecision_isNotReusedAcrossTrackerInstances_denyThenAllow() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        let url = try XCTUnwrap(URL(string: "https://api.example.com/users/private"))
+        let task = URLSessionDataTaskMock(request: URLRequest(url: url))
+
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        fixture.options.sessionReplay.networkDetailDenyUrls = ["/private"]
+        let trackerA = fixture.getSut()
+        trackerA.urlSessionTask(task, setState: .running)
+        let decisionA = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions.values.first }
+        XCTAssertEqual(decisionA, false, "Tracker A must deny the URL")
+        XCTAssertNil(task.networkDetails, "Tracker A must not capture details for a denied URL")
+
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        fixture.options.sessionReplay.networkDetailDenyUrls = []
+        let trackerB = fixture.getSut()
+
+        // -- Act --
+        trackerB.urlSessionTask(task, setState: .running)
+
+        // -- Assert --
+        let decisions = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions }
+        XCTAssertEqual(decisions.count, 2,
+                       "Each tracker must store its own decision, not overwrite the other's")
+        XCTAssertTrue(decisions.values.contains(true),
+                      "Tracker B must allow the URL and not reuse Tracker A's cached false")
+        XCTAssertNotNil(task.networkDetails, "Tracker B must capture details for an allowed URL")
+    }
+
+    func testNetworkDetailCaptureDecision_isNotReusedAcrossTrackerInstances_enabledThenDisabled() throws {
+        guard #available(iOS 16.0, tvOS 16.0, *) else { return }
+
+        // -- Arrange --
+        let url = try XCTUnwrap(URL(string: "https://api.example.com/users"))
+        let task = URLSessionDataTaskMock(request: URLRequest(url: url))
+
+        fixture.options.sessionReplay.networkDetailAllowUrls = ["api.example.com"]
+        fixture.options.sessionReplay.networkDetailDenyUrls = []
+        let trackerA = fixture.getSut()
+        trackerA.urlSessionTask(task, setState: .running)
+        let decisionA = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions.values.first }
+        XCTAssertEqual(decisionA, true, "Tracker A must allow the URL")
+        XCTAssertNotNil(task.networkDetails, "Tracker A must have captured request details")
+
+        fixture.options.sessionReplay.networkDetailAllowUrls = []
+        let trackerB = fixture.getSut()
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: url,
+            statusCode: 200,
+            httpVersion: "1.1",
+            headerFields: ["Content-Type": "application/json"]
+        ))
+
+        // -- Act --
+        trackerB.captureResponseDetails(Data(), response: response, request: url, task: task)
+
+        // -- Assert --
+        let decisions = task.withNetworkTrackerState { $0.networkDetailCaptureDecisions }
+        XCTAssertEqual(decisions.count, 1,
+                       "Tracker B must not write a decision when capture is disabled")
+        XCTAssertNil(task.networkDetails?.serialize()["statusCode"],
+                     "Tracker B must not capture response details when capture is disabled")
     }
 
     func testCaptureResponseDetails_whenNewLoaderDisabled_shouldNotInitializeRequestDetails() throws {
@@ -1281,11 +1509,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.category, "http")
         XCTAssertEqual(breadcrumb.level, .info)
         XCTAssertEqual(breadcrumb.type, "http")
-        #if SDK_V10
-        XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(try XCTUnwrap(breadcrumb.data?["method"] as? String), "GET")
     }
 
@@ -1304,11 +1528,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.level, .info)
         XCTAssertEqual(breadcrumb.type, "http")
         XCTAssertEqual(breadcrumbs.count, 1)
-        #if SDK_V10
-        XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(try XCTUnwrap(breadcrumb.data?["method"] as? String), "GET")
     }
 
@@ -1368,11 +1588,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.level, .error)
         XCTAssertEqual(breadcrumb.type, "http")
         XCTAssertEqual(breadcrumbs.count, 1)
-        #if SDK_V10
-        XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(breadcrumb.data?["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(try XCTUnwrap(breadcrumb.data?["method"] as? String), "GET")
         XCTAssertNil(breadcrumb.data?["status_code"])
         XCTAssertNil(breadcrumb.data?["reason"])
@@ -1434,11 +1650,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.type, "http")
 
         let data = try XCTUnwrap(breadcrumb.data)
-        #if SDK_V10
-        XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual("GET", data["method"] as? String)
         XCTAssertEqual(200, data["status_code"] as? Int)
         XCTAssertEqual("no error", data["reason"] as? String)
@@ -1466,11 +1678,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.type, "http")
 
         let data = try XCTUnwrap(breadcrumb.data)
-        #if SDK_V10
-        XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual("GET", data["method"] as? String)
         XCTAssertEqual(399, data["status_code"] as? Int)
         XCTAssertEqual("redirected", data["reason"] as? String)
@@ -1498,11 +1706,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.type, "http")
 
         let data = try XCTUnwrap(breadcrumb.data)
-        #if SDK_V10
-        XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual("GET", data["method"] as? String)
         XCTAssertEqual(400, data["status_code"] as? Int)
         XCTAssertEqual("bad request", data["reason"] as? String)
@@ -1530,11 +1734,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.type, "http")
 
         let data = try XCTUnwrap(breadcrumb.data)
-        #if SDK_V10
-        XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual("GET", data["method"] as? String)
         XCTAssertEqual(499, data["status_code"] as? Int)
         XCTAssertEqual("client error", data["reason"] as? String)
@@ -1563,11 +1763,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.type, "http")
 
         let data = try XCTUnwrap(breadcrumb.data)
-        #if SDK_V10
-        XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual("GET", data["method"] as? String)
         XCTAssertEqual(400, data["status_code"] as? Int)
         XCTAssertEqual("bad request", data["reason"] as? String)
@@ -1595,11 +1791,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.type, "http")
 
         let data = try XCTUnwrap(breadcrumb.data)
-        #if SDK_V10
-        XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual("GET", data["method"] as? String)
         XCTAssertEqual(500, data["status_code"] as? Int)
         XCTAssertEqual("internal server error", data["reason"] as? String)
@@ -1627,11 +1819,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertEqual(breadcrumb.type, "http")
 
         let data = try XCTUnwrap(breadcrumb.data)
-        #if SDK_V10
-        XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(data["url"] as? String, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual("GET", data["method"] as? String)
         XCTAssertEqual(599, data["status_code"] as? Int)
         XCTAssertEqual("server error", data["reason"] as? String)
@@ -2031,18 +2219,10 @@ class SentryNetworkTrackerTests: XCTestCase {
         let capturedErrorEvent = try XCTUnwrap(self.fixture.hub.capturedErrorEvents.first)
         let sentryRequest = try XCTUnwrap(capturedErrorEvent.request)
 
-#if SDK_V10
-        XCTAssertEqual(sentryRequest.url, "https://www.domain.com/api?query=myQuery")
-#else
         XCTAssertEqual(sentryRequest.url, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(sentryRequest.method, "GET")
         XCTAssertEqual(sentryRequest.bodySize, 652)
-#if SDK_V10
-        XCTAssertEqual(sentryRequest.cookies, ["theme": "dark", "locale": "en"])
-#else
         XCTAssertNil(sentryRequest.cookies)
-#endif // SDK_V10
         XCTAssertEqual(sentryRequest.headers, ["test": "test"])
         XCTAssertEqual(sentryRequest.fragment, "myFragment")
         XCTAssertEqual(sentryRequest.queryString, "query=myQuery")
@@ -2103,54 +2283,8 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         let sentryRequest = try XCTUnwrap(capturedErrorEvent.request)
 
-#if SDK_V10
-        XCTAssertEqual(
-            sentryRequest.url,
-            "https://[Filtered]:[Filtered]@www.domain.com/api?query=myQuery"
-        )
-#else
         XCTAssertEqual(sentryRequest.url, "https://[Filtered]:[Filtered]@www.domain.com/api")
-#endif // SDK_V10
-#if SDK_V10
-        XCTAssertEqual(sentryRequest.headers, [
-            "Authorization": "[Filtered]",
-            "Cookie": "[Filtered]",
-            "Set-Cookie": "[Filtered]",
-            "Proxy-Authorization": "[Filtered]",
-            "X-FORWARDED-FOR": "value",
-            "X-API-KEY": "[Filtered]",
-            "X-REAL-IP": "value",
-            "REMOTE-ADDR": "value",
-            "FORWARDED": "value",
-            "X-CSRF-TOKEN": "[Filtered]",
-            "X-CSRFTOKEN": "[Filtered]",
-            "X-XSRF-TOKEN": "[Filtered]",
-            "VALID_HEADER": "value"
-        ])
-#else
         XCTAssertEqual(sentryRequest.headers, ["VALID_HEADER": "value"])
-#endif // SDK_V10
-    }
-
-    func testCaptureHTTPClientErrorRequest_whenHeaderNamePartiallyMatchesSensitiveTerm_shouldFilterValue() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
-        // -- Arrange --
-        let task = createDataTask { request in
-            var request = request
-            request.allHTTPHeaderFields = ["X-Auth-Token": "secret-token"]
-            return request
-        }
-        task.setResponse(try createResponse(code: 500))
-
-        // -- Act --
-        fixture.getSut().urlSessionTask(task, setState: .completed)
-
-        // -- Assert --
-        let request = try XCTUnwrap(fixture.hub.capturedErrorEvents.first?.request)
-        XCTAssertEqual(request.headers, ["X-Auth-Token": "[Filtered]"])
-#endif // SDK_V10
     }
 
     func testCaptureHTTPClientErrorResponse() throws {
@@ -2175,11 +2309,7 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         XCTAssertEqual(sentryResponse["status_code"] as? NSNumber, 500)
         XCTAssertEqual(sentryResponse["headers"] as? [String: String], ["test": "test"])
-#if SDK_V10
-        XCTAssertEqual(sentryResponse["cookies"] as? [String: String], ["theme": "dark", "locale": "en"])
-#else
         XCTAssertNil(sentryResponse["cookies"])
-#endif // SDK_V10
         XCTAssertEqual(sentryResponse["body_size"] as? NSNumber, 256)
     }
 
@@ -2194,36 +2324,6 @@ class SentryNetworkTrackerTests: XCTestCase {
         // -- Assert --
         let response = try XCTUnwrap(fixture.hub.capturedErrorEvents.first?.context?["response"])
         XCTAssertEqual(response["headers"] as? [String: String], [:])
-    }
-
-    func testCaptureHTTPClientError_whenOnlyCookiesArePresentAndHeaderCollectionIsEnabled_shouldIncludeEmptyHeaders() throws {
-#if !SDK_V10
-        throw XCTSkip("Test skipped for SDK_V10")
-#else
-        // -- Arrange --
-        let task = createDataTask { request in
-            var request = request
-            request.allHTTPHeaderFields = ["Cookie": "theme=dark"]
-            return request
-        }
-        task.setResponse(try XCTUnwrap(HTTPURLResponse(
-            url: SentryNetworkTrackerTests.fullUrl,
-            statusCode: 500,
-            httpVersion: "1.1",
-            headerFields: ["Set-Cookie": "locale=en; HttpOnly"]
-        )))
-
-        // -- Act --
-        fixture.getSut().urlSessionTask(task, setState: .completed)
-
-        // -- Assert --
-        let event = try XCTUnwrap(fixture.hub.capturedErrorEvents.first)
-        XCTAssertEqual(event.request?.headers, [:])
-        XCTAssertEqual(event.request?.cookies, ["theme": "dark"])
-        let response = try XCTUnwrap(event.context?["response"])
-        XCTAssertEqual(response["headers"] as? [String: String], [:])
-        XCTAssertEqual(response["cookies"] as? [String: String], ["locale": "en"])
-#endif // SDK_V10
     }
 
     func testCaptureHTTPClientErrorResponse_noSecurityHeader() throws {
@@ -2244,33 +2344,11 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         let sentryResponse = try XCTUnwrap(capturedErrorEvent.context?["response"])
 
-#if SDK_V10
-        XCTAssertEqual(sentryResponse["headers"] as? [String: String], [
-            "Authorization": "[Filtered]",
-            "Cookie": "[Filtered]",
-            "Set-Cookie": "[Filtered]",
-            "Proxy-Authorization": "[Filtered]",
-            "X-FORWARDED-FOR": "value",
-            "X-API-KEY": "[Filtered]",
-            "X-REAL-IP": "value",
-            "REMOTE-ADDR": "value",
-            "FORWARDED": "value",
-            "X-CSRF-TOKEN": "[Filtered]",
-            "X-CSRFTOKEN": "[Filtered]",
-            "X-XSRF-TOKEN": "[Filtered]",
-            "VALID_HEADER": "value"
-        ])
-#else
         XCTAssertEqual(sentryResponse["headers"] as? [String: String], ["VALID_HEADER": "value"])
-#endif // SDK_V10
     }
 
     func testCaptureHTTPClientErrorRequest_whenHeadersAreOffAndCookiesEnabled_shouldCollectOnlyCookies() throws {
         // -- Arrange --
-#if SDK_V10
-        fixture.options.dataCollection.httpHeaders.request = .off
-        fixture.options.dataCollection.cookies = .denyList()
-#endif // SDK_V10
         let task = createDataTask { request in
             var request = request
             request.allHTTPHeaderFields = [
@@ -2286,21 +2364,12 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         // -- Assert --
         let request = try XCTUnwrap(fixture.hub.capturedErrorEvents.first?.request)
-#if SDK_V10
-        XCTAssertNil(request.headers)
-        XCTAssertEqual(request.cookies, ["theme": "dark", "session": "[Filtered]"])
-#else
         XCTAssertEqual(request.headers, ["Content-Type": "application/json"])
         XCTAssertNil(request.cookies)
-#endif // SDK_V10
     }
 
     func testCaptureHTTPClientErrorResponse_whenHeadersAreOffAndCookiesEnabled_shouldCollectOnlyCookies() throws {
         // -- Arrange --
-#if SDK_V10
-        fixture.options.dataCollection.httpHeaders.response = .off
-        fixture.options.dataCollection.cookies = .denyList()
-#endif // SDK_V10
         let task = createDataTask()
         task.setResponse(try XCTUnwrap(HTTPURLResponse(
             url: SentryNetworkTrackerTests.fullUrl,
@@ -2317,20 +2386,12 @@ class SentryNetworkTrackerTests: XCTestCase {
 
         // -- Assert --
         let response = try XCTUnwrap(fixture.hub.capturedErrorEvents.first?.context?["response"])
-#if SDK_V10
-        XCTAssertNil(response["headers"])
-        XCTAssertEqual(response["cookies"] as? [String: String], ["theme": "dark"])
-#else
         XCTAssertEqual(response["headers"] as? [String: String], ["Content-Type": "application/json"])
         XCTAssertNil(response["cookies"])
-#endif // SDK_V10
     }
 
     func testCaptureHTTPClientError_whenRequestDenyListIsConfigured_shouldNotFilterResponseHeaders() throws {
         // -- Arrange --
-#if SDK_V10
-        fixture.options.dataCollection.httpHeaders.request = .denyList(terms: ["forwarded"])
-#endif // SDK_V10
         let task = createDataTask { request in
             var request = request
             request.allHTTPHeaderFields = ["X-Forwarded-For": "192.0.2.1"]
@@ -2350,20 +2411,12 @@ class SentryNetworkTrackerTests: XCTestCase {
         let event = try XCTUnwrap(fixture.hub.capturedErrorEvents.first)
         let request = try XCTUnwrap(event.request)
         let response = try XCTUnwrap(event.context?["response"])
-#if SDK_V10
-        XCTAssertEqual(request.headers, ["X-Forwarded-For": "[Filtered]"])
-        XCTAssertEqual(response["headers"] as? [String: String], ["X-Forwarded-For": "192.0.2.2"])
-#else
         XCTAssertEqual(request.headers, [:])
         XCTAssertEqual(response["headers"] as? [String: String], [:])
-#endif // SDK_V10
     }
 
     func testCaptureHTTPClientError_whenResponseAllowListIsConfigured_shouldNotFilterRequestHeaders() throws {
         // -- Arrange --
-#if SDK_V10
-        fixture.options.dataCollection.httpHeaders.response = .allowList(terms: ["content-type"])
-#endif // SDK_V10
         let task = createDataTask { request in
             var request = request
             request.allHTTPHeaderFields = ["X-Request-Id": "request-id"]
@@ -2386,26 +2439,15 @@ class SentryNetworkTrackerTests: XCTestCase {
         let event = try XCTUnwrap(fixture.hub.capturedErrorEvents.first)
         let request = try XCTUnwrap(event.request)
         let response = try XCTUnwrap(event.context?["response"])
-#if SDK_V10
-        XCTAssertEqual(request.headers, ["X-Request-Id": "request-id"])
-        XCTAssertEqual(response["headers"] as? [String: String], [
-            "Content-Type": "application/json",
-            "X-Request-Id": "[Filtered]"
-        ])
-#else
         XCTAssertEqual(request.headers, ["X-Request-Id": "request-id"])
         XCTAssertEqual(response["headers"] as? [String: String], [
             "Content-Type": "application/json",
             "X-Request-Id": "response-id"
         ])
-#endif // SDK_V10
     }
 
     func testCaptureHTTPClientError_whenCookiesAreOff_shouldStillCaptureOrdinaryHeaders() throws {
         // -- Arrange --
-#if SDK_V10
-        fixture.options.dataCollection.cookies = .off
-#endif // SDK_V10
         let task = createDataTask { request in
             var request = request
             request.allHTTPHeaderFields = [
@@ -2422,11 +2464,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         // -- Assert --
         let request = try XCTUnwrap(fixture.hub.capturedErrorEvents.first?.request)
         XCTAssertEqual(request.headers, ["Content-Type": "application/json"])
-#if SDK_V10
-        XCTAssertEqual(request.cookies, [:])
-#else
         XCTAssertNil(request.cookies)
-#endif // SDK_V10
     }
 
     func testCaptureHTTPClientErrorException() throws {
@@ -2562,11 +2600,7 @@ class SentryNetworkTrackerTests: XCTestCase {
         let fragment = span.data["http.fragment"] as? String
         let graphql = span.data["graphql_operation_name"] as? String
 
-        #if SDK_V10
-        XCTAssertEqual(path, "https://www.domain.com/api?query=value&query2=value2")
-#else
         XCTAssertEqual(path, "https://www.domain.com/api")
-#endif // SDK_V10
         XCTAssertEqual(method, try XCTUnwrap(task.currentRequest?.httpMethod))
         XCTAssertEqual(requestType, "fetch")
         XCTAssertEqual(query, "query=value&query2=value2")

@@ -1,12 +1,7 @@
-#if !SDK_V10
 #if SWIFT_PACKAGE
-#if !SDK_V10
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
-#endif
-#else
-@_spi(Private) import Sentry
 #endif
 @_spi(Private) @testable import SentryTestUtils
 import _SentryPrivate
@@ -19,11 +14,16 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
         let dispatchQueue = TestSentryDispatchQueueWrapper()
         
         var sut: SentryCrashReportSink {
+            return getSut(crashHandlerEventSource: TestEventSources.crashHandlerEventSource())
+        }
+
+        func getSut(crashHandlerEventSource: SentryCrashHandlerEventSource) -> SentryCrashReportSink {
             return SentryCrashReportSink(
                 inAppLogic: inAppLogic,
                 crashWrapper: crashWrapper,
                 dispatchQueue: dispatchQueue,
-                startupCrashFlush: SentryStartupCrashFlush(idleGate: SentryReplayRecoveryIdleGate())
+                startupCrashFlush: SentryStartupCrashFlush(idleGate: SentryReplayRecoveryIdleGate()),
+                crashHandlerEventSource: crashHandlerEventSource
             )
         }
 
@@ -45,6 +45,21 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
         clearTestState()
     }
         
+    func testFilterReports_whenEventSourceInjected_shouldSubmitReportToItsSink() throws {
+        // -- Arrange --
+        let eventSourceSink = TestEventSourceSink()
+        let sut = fixture.getSut(crashHandlerEventSource: SentryCrashHandlerEventSource(sink: eventSourceSink))
+
+        // -- Act --
+        sut.filterReports([[String: Any]()]) { _, _, _ in }
+
+        // -- Assert --
+        XCTAssertEqual(eventSourceSink.submittedReports.count, 1)
+        let submitted = try XCTUnwrap(eventSourceSink.submittedReports.first)
+        XCTAssertEqual(submitted.source, .crashHandler)
+        XCTAssertEqual(getTestClient().captureFatalEventInvocations.count, 0)
+    }
+
     func testFilterReports_withScreenShots() {
         filterReportWithAttachment()
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
@@ -73,61 +88,66 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
     
     func testAppStartCrash_LowerBound_CallsFlush() throws {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 0.001
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
-        XCTAssertEqual(1, client.flushInvocations.count)
-        XCTAssertEqual(try XCTUnwrap(client.flushInvocations.first), 5, accuracy: 0.001)
+        XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(1, client.flushCrashEnvelopesInvocations.count)
+        XCTAssertEqual(try XCTUnwrap(client.flushCrashEnvelopesInvocations.first), 5, accuracy: 0.001)
         XCTAssertEqual(0, fixture.dispatchQueue.dispatchAsyncCalled)
     }
-    
+
     func testAppStartCrash_LowerBound_SetsDetectedStartUpCrash() {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 0.001
-        
+
         filterReportWithAttachment()
-        
+
         XCTAssertEqual(SentrySDK.detectedStartUpCrash, true)
     }
-    
+
     func testAppStartCrash_UpperBound_CallsFlush() throws {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 2.0
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
-        XCTAssertEqual(1, client.flushInvocations.count)
-        XCTAssertEqual(try XCTUnwrap(client.flushInvocations.first), 5, accuracy: 0.001)
+        XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(1, client.flushCrashEnvelopesInvocations.count)
+        XCTAssertEqual(try XCTUnwrap(client.flushCrashEnvelopesInvocations.first), 5, accuracy: 0.001)
         XCTAssertEqual(0, fixture.dispatchQueue.dispatchAsyncCalled)
     }
-    
+
     func testAppStartCrash_DurationTooSmall_DoesNotCallFlush() {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 0
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(0, client.flushCrashEnvelopesInvocations.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
-    
+
     func testAppStartCrash_DurationNegative_DoesNotCallFlush() {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = -0.001
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(0, client.flushCrashEnvelopesInvocations.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
-    
+
     func testAppStartCrash_DurationTooBig_DoesNotCallFlush() {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 2.00001
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(0, client.flushCrashEnvelopesInvocations.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
     
@@ -151,5 +171,3 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
         return client!
     }
 }
-
-#endif // !SDK_V10

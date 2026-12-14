@@ -14,11 +14,7 @@ import Foundation
         var features: [String] = []
 
         // -- Feature: Errors --
-        #if SDK_V10
-        let enableUnhandledCPPExceptionsV2 = options.enableUnhandledCPPExceptionsV2
-        #else
         let enableUnhandledCPPExceptionsV2 = options.experimental.enableUnhandledCPPExceptionsV2
-        #endif // SDK_V10
         if enableUnhandledCPPExceptionsV2 {
             features.append("unhandledCPPExceptionsV2")
         }
@@ -38,13 +34,9 @@ import Foundation
 
         // -- Feature: Mobile Vitals --
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        #if SDK_V10
-        features.append("standaloneAppStartTracing")
-        #else
         if options.enableStandaloneAppStartTracing {
             features.append("standaloneAppStartTracing")
         }
-        #endif // SDK_V10
         #endif // os(iOS) || os(tvOS) || os(visionOS)
         if options.enableTimeToFullDisplayTracing {
             features.append("timeToFullDisplayTracing")
@@ -66,14 +58,19 @@ import Foundation
             features.append("graphQLOperationTracking")
         }
 
+        // -- Feature: WebView --
+        #if canImport(WebKit) && (os(iOS) || os(macOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        // Only the automatic propagation is an option. The per-WebView helper is reported through
+        // the installed integrations instead.
+        if options.webViewTracing != nil {
+            features.append("webViewTracing")
+        }
+        #endif // canImport(WebKit) && (os(iOS) || os(macOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+
         // -- Feature: Metrics --
-        #if SDK_V10
-        features.append("metrics")
-        #else
         if options.enableMetrics {
             features.append("metrics")
         }
-        #endif // SDK_V10
 
         // -- Feature: Screenshots --
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -104,13 +101,9 @@ import Foundation
 #endif
 
         // --- Experimental Features ---
-        #if !SDK_V10
         if options.experimental.enableWatchdogTerminationsV2 {
             features.append("watchdogTerminationsV2")
         }
-        #elseif (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        features.append("watchdogTerminationsV2")
-        #endif
 
         if options.experimental.enableNewURLLoaderSwizzling {
             features.append("newURLLoaderSwizzling")
@@ -118,9 +111,31 @@ import Foundation
         if options.experimental.enableUIViewControllerInitSwizzling {
             features.append("uiViewControllerInitSwizzling")
         }
-        if options.experimental.metrickit.hangReportingMode == .flamegraphAttachment {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+#if !targetEnvironment(macCatalyst)
+        // The frame source only exists where UIUpdateLink is available, so the feature is only
+        // reported where it's in use.
+        if #available(iOS 18.0, tvOS 18.0, visionOS 2.0, *), options.experimental.enableUIUpdateLinkFramesTracking {
+            features.append("uiUpdateLinkFramesTracking")
+        }
+#endif // !targetEnvironment(macCatalyst)
+#endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        // Matches where SentryMetricKitIntegration is installed, so the features are only reported
+        // where MetricKit reports are in use.
+#if os(iOS) || os(macOS) || os(visionOS)
+        // The effective diagnostics, because before v10 enableMetricKit also enables them.
+        let metricKitDiagnostics = options.enabledMetricKitDiagnostics
+        if !metricKitDiagnostics.isEmpty {
+            features.append("metricKitDiagnosticReports")
+        }
+        if !options.experimental.metrickit.enabledMetricReports.isEmpty {
+            features.append("metricKitMetricReports")
+        }
+        // The mode only affects hang diagnostics.
+        if metricKitDiagnostics.contains(.hang) && options.experimental.metrickit.hangReportingMode == .flamegraphAttachment {
             features.append("metricKitHangFlamegraphAttachment")
         }
+#endif // os(iOS) || os(macOS) || os(visionOS)
 
         return features
     }

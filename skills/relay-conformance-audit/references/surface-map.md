@@ -23,15 +23,15 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Sentry/SentryNetworkTracker.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryNetworkTracker.m)
-- [`Sources/Sentry/SentryTracePropagation.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryTracePropagation.m)
-- [`Sources/Swift/Networking/DefaultRateLimits.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Networking/DefaultRateLimits.swift)
-- [`Sources/Swift/Core/Tools/URLSessionTaskHelper.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Core/Tools/URLSessionTaskHelper.swift)
-- [`Sources/Swift/Tools/SentryURLRequestFactory.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/SentryURLRequestFactory.swift)
+- [`Sources/Swift/Networking/SentryNetworkTracker.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/SentryNetworkTracker.swift)
+- [`Sources/Sentry/SentryTracePropagation.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryTracePropagation.m)
+- [`Sources/Swift/Networking/DefaultRateLimits.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/DefaultRateLimits.swift)
+- [`Sources/Swift/Core/Tools/URLSessionTaskHelper.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Core/Tools/URLSessionTaskHelper.swift)
+- [`Sources/Swift/Tools/SentryURLRequestFactory.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryURLRequestFactory.swift)
 
 **Spec:** RFC [9113 §8.2.1](https://www.rfc-editor.org/rfc/rfc9113#section-8.2.1) (HTTP/2) / RFC [9114 §4.2](https://www.rfc-editor.org/rfc/rfc9114#section-4.2) (HTTP/3) — field names are lowercase on the wire.
 
-**Check:** every single-header read. `allHeaderFields[...]` / `allHTTPHeaderFields[...]` subscripts are case-SENSITIVE → unsafe (especially on a response). `valueForHTTPHeaderField:` / `value(forHTTPHeaderFieldCaseInsensitive:)` are safe. Whole-dictionary iteration is fine. Also check the guards: [`.swiftlint.yml`](https://github.com/getsentry/sentry-cocoa/blob/main/.swiftlint.yml) `avoid_all_header_fields`, [`scripts/check-objc-banned-pattern.sh`](https://github.com/getsentry/sentry-cocoa/blob/main/scripts/check-objc-banned-pattern.sh), whether any CI workflow runs the ObjC linter.
+**Check:** every single-header read. `allHeaderFields[...]` / `allHTTPHeaderFields[...]` subscripts are case-SENSITIVE → unsafe (especially on a response). `valueForHTTPHeaderField:` / `value(forHTTPHeaderFieldCaseInsensitive:)` are safe. Whole-dictionary iteration is fine. Also check the guards: [`.swiftlint.yml`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/.swiftlint.yml) `avoid_all_header_fields`, [`scripts/check-objc-banned-pattern.sh`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/scripts/check-objc-banned-pattern.sh), whether any CI workflow runs the ObjC linter.
 
 ## 2. Rate-limit / Retry-After parsing
 
@@ -39,9 +39,9 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/Networking/RateLimitParser.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Networking/RateLimitParser.swift)
-- [`Sources/Swift/Networking/RetryAfterHeaderParser.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Networking/RetryAfterHeaderParser.swift)
-- [`Sources/Swift/Networking/DefaultRateLimits.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Networking/DefaultRateLimits.swift)
+- [`Sources/Swift/Networking/RateLimitParser.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/RateLimitParser.swift)
+- [`Sources/Swift/Networking/RetryAfterHeaderParser.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/RetryAfterHeaderParser.swift)
+- [`Sources/Swift/Networking/DefaultRateLimits.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/DefaultRateLimits.swift)
 
 **Relay / Spec:** [develop-docs: rate limiting](https://develop.sentry.dev/sdk/expected-features/rate-limiting/); Relay [`relay-quotas/`](https://github.com/getsentry/relay/tree/master/relay-quotas).
 
@@ -53,8 +53,8 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/Networking/SentryDataCategory.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Networking/SentryDataCategory.swift)
-- [`Sources/Swift/Networking/SentryDataCategory+EnvelopeItemType.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Networking/SentryDataCategory+EnvelopeItemType.swift)
+- [`Sources/Swift/Networking/SentryDataCategory.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/SentryDataCategory.swift)
+- [`Sources/Swift/Networking/SentryDataCategory+EnvelopeItemType.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/SentryDataCategory+EnvelopeItemType.swift)
 
 **Relay:** [`relay-base-schema/src/data_category.rs`](https://github.com/getsentry/relay/blob/master/relay-base-schema/src/data_category.rs) (`DataCategory` names + discriminants).
 
@@ -66,10 +66,10 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/Helper/SentryEnvelopeItemType.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Helper/SentryEnvelopeItemType.swift)
-- [`Sources/Swift/Tools/SentryEnvelopeItem.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/SentryEnvelopeItem.swift) (incl. replay msgpack keys)
-- [`Sources/Sentry/Profiling/SentryProfilerSerialization.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/Profiling/SentryProfilerSerialization.m)
-- [`Sources/Swift/Tools/TelemetryProcessor/TelemetryScheduler.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/TelemetryProcessor/TelemetryScheduler.swift)
+- [`Sources/Swift/Helper/SentryEnvelopeItemType.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Helper/SentryEnvelopeItemType.swift)
+- [`Sources/Swift/Tools/SentryEnvelopeItem.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryEnvelopeItem.swift) (incl. replay msgpack keys)
+- [`Sources/Sentry/Profiling/SentryProfilerSerialization.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/Profiling/SentryProfilerSerialization.m)
+- [`Sources/Swift/Tools/TelemetryProcessor/TelemetryScheduler.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/TelemetryProcessor/TelemetryScheduler.swift)
 
 **Relay / Spec:** [`relay-server/src/envelope/item.rs`](https://github.com/getsentry/relay/blob/master/relay-server/src/envelope/item.rs) (`ItemType::from_str`); [develop-docs: envelope items](https://develop.sentry.dev/sdk/data-model/envelope-items/).
 
@@ -81,10 +81,10 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/Helper/SentrySerializationSwift.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Helper/SentrySerializationSwift.swift) (envelope header write/parse)
-- [`Sources/Swift/Tools/SentryEnvelopeHeader.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/SentryEnvelopeHeader.swift)
-- [`Sources/Sentry/SentryEnvelopeItemHeader.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryEnvelopeItemHeader.m) (keys `type, length, content_type, filename, platform, item_count`)
-- [`Sources/Sentry/SentryEnvelopeAttachmentHeader.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryEnvelopeAttachmentHeader.m) + [`Sources/Sentry/SentryAttachment.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryAttachment.m) (`attachment_type` values)
+- [`Sources/Swift/Helper/SentrySerializationSwift.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Helper/SentrySerializationSwift.swift) (envelope header write/parse)
+- [`Sources/Swift/Tools/SentryEnvelopeHeader.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryEnvelopeHeader.swift)
+- [`Sources/Swift/Tools/SentryEnvelopeItemHeader.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryEnvelopeItemHeader.swift) (keys `type, length, content_type, filename, platform, item_count`)
+- [`Sources/Swift/Tools/SentryEnvelopeAttachmentHeader.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryEnvelopeAttachmentHeader.swift) + [`Sources/Sentry/SentryAttachment.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryAttachment.m) (`attachment_type` values)
 
 **Relay / Spec:** [`relay-server/src/envelope/item.rs`](https://github.com/getsentry/relay/blob/master/relay-server/src/envelope/item.rs) (`AttachmentType` enum, item-header parsing); [develop-docs: envelopes](https://develop.sentry.dev/sdk/data-model/envelopes/), [envelope items](https://develop.sentry.dev/sdk/data-model/envelope-items/).
 
@@ -96,10 +96,10 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/Protocol/SentryLog.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Protocol/SentryLog.swift) (keys `trace_id, span_id, severity_number, body, level`)
-- [`Sources/Swift/Protocol/SentryMetric.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Protocol/SentryMetric.swift) + [`SentryMetricValue.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Protocol/SentryMetricValue.swift) (`trace_id, span_id, name, value, type, unit, attributes`)
-- [`Sources/Swift/Protocol/SentryAttribute.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Protocol/SentryAttribute.swift) + [`SentryAttributeContent.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Protocol/SentryAttributeContent.swift) (attribute `type` strings `string, boolean, integer, double`, arrays → `array`)
-- [`Sources/Swift/Protocol/SentryUnit.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Protocol/SentryUnit.swift)
+- [`Sources/Swift/Protocol/SentryLog.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Protocol/SentryLog.swift) (keys `trace_id, span_id, severity_number, body, level`)
+- [`Sources/Swift/Protocol/SentryMetric.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Protocol/SentryMetric.swift) + [`SentryMetricValue.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Protocol/SentryMetricValue.swift) (`trace_id, span_id, name, value, type, unit, attributes`)
+- [`Sources/Swift/Protocol/SentryAttribute.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Protocol/SentryAttribute.swift) + [`SentryAttributeContent.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Protocol/SentryAttributeContent.swift) (attribute `type` strings `string, boolean, integer, double`, arrays → `array`)
+- [`Sources/Swift/Protocol/SentryUnit.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Protocol/SentryUnit.swift)
 
 **Spec:** [develop-docs: logs](https://develop.sentry.dev/sdk/telemetry/logs/), [attributes](https://develop.sentry.dev/sdk/telemetry/attributes/); Relay log/trace_metric item schemas.
 
@@ -111,12 +111,12 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Sentry/SentryDiscardReasonMapper.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryDiscardReasonMapper.m)
-- [`Sources/Swift/Networking/SentryDiscardReason.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Networking/SentryDiscardReason.swift)
-- [`Sources/Swift/Tools/SentryClientReport.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/SentryClientReport.swift)
-- [`Sources/Swift/Tools/SentryDiscardedEvent.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/SentryDiscardedEvent.swift)
-- [`Sources/Swift/Tools/SentryLogClientReport.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/SentryLogClientReport.swift), [`Sources/Swift/Tools/SentryMetricClientReport.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/SentryMetricClientReport.swift) (byte-count quantities for `log_byte`/`trace_metric_byte` discard reasons)
-- drop sites in [`SentryHttpTransport.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryHttpTransport.m), [`SentryClient.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryClient.m), [`SentryHub.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryHub.m), [`SentryTransportAdapter.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryTransportAdapter.m)
+- [`Sources/Swift/Networking/SentryDiscardReason.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/SentryDiscardReason.swift)
+- [`Sources/Swift/Networking/SentryDiscardReason.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/SentryDiscardReason.swift)
+- [`Sources/Swift/Tools/SentryClientReport.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryClientReport.swift)
+- [`Sources/Swift/Tools/SentryDiscardedEvent.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryDiscardedEvent.swift)
+- [`Sources/Swift/Tools/SentryLogClientReport.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryLogClientReport.swift), [`Sources/Swift/Tools/SentryMetricClientReport.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryMetricClientReport.swift) (byte-count quantities for `log_byte`/`trace_metric_byte` discard reasons)
+- drop sites in [`SentryHttpTransport.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryHttpTransport.m), [`SentryClient.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryClient.m), [`SentryHub.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryHub.m), [`SentryTransportAdapter.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/SentryTransportAdapter.swift)
 
 **Relay / Spec:** [develop-docs: client reports](https://develop.sentry.dev/sdk/telemetry/client-reports/); Relay [`relay-event-schema/src/protocol/client_report.rs`](https://github.com/getsentry/relay/blob/master/relay-event-schema/src/protocol/client_report.rs), [`relay-server/src/services/outcome.rs`](https://github.com/getsentry/relay/blob/master/relay-server/src/services/outcome.rs).
 
@@ -128,9 +128,9 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/Tools/SentryURLRequestFactory.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Tools/SentryURLRequestFactory.swift)
-- [`Sources/Swift/SentryDsn.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/SentryDsn.swift)
-- [`Sources/Swift/Networking/SentryNSURLRequestBuilder.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Networking/SentryNSURLRequestBuilder.swift)
+- [`Sources/Swift/Tools/SentryURLRequestFactory.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Tools/SentryURLRequestFactory.swift)
+- [`Sources/Swift/SentryDsn.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/SentryDsn.swift)
+- [`Sources/Swift/Networking/SentryNSURLRequestBuilder.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Networking/SentryNSURLRequestBuilder.swift)
 
 **Spec:** [develop-docs: overview / auth](https://develop.sentry.dev/sdk/overview/), [envelopes](https://develop.sentry.dev/sdk/data-model/envelopes/).
 
@@ -142,9 +142,9 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Sentry/SentryBaggage.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryBaggage.m) (`toHTTPHeaderWithOriginalBaggage:`)
-- [`Sources/Sentry/SentryTraceContext.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryTraceContext.m) (`initWithDict:`, `serialize`)
-- [`Sources/Swift/Core/Helper/SentryBaggageSerialization.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Core/Helper/SentryBaggageSerialization.swift)
+- [`Sources/Sentry/SentryBaggage.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryBaggage.m) (`toHTTPHeaderWithOriginalBaggage:`)
+- [`Sources/Sentry/SentryTraceContext.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryTraceContext.m) (`initWithDict:`, `serialize`)
+- [`Sources/Swift/Core/Helper/SentryBaggageSerialization.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Core/Helper/SentryBaggageSerialization.swift)
 
 **Spec:** [develop-docs: dynamic sampling context](https://develop.sentry.dev/sdk/foundations/trace-propagation/dynamic-sampling-context/).
 
@@ -156,7 +156,7 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Sentry/SentryTraceHeader.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryTraceHeader.m) (`value`)
+- [`Sources/Sentry/SentryTraceHeader.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryTraceHeader.m) (`value`)
 
 **Spec:** [develop-docs: trace propagation](https://develop.sentry.dev/sdk/foundations/trace-propagation/).
 
@@ -168,8 +168,8 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/SentrySession.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/SentrySession.swift)
-- [`Sources/Swift/Helper/SentryMigrateSessionInit.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Helper/SentryMigrateSessionInit.swift)
+- [`Sources/Swift/SentrySession.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/SentrySession.swift)
+- [`Sources/Swift/Helper/SentryMigrateSessionInit.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Helper/SentryMigrateSessionInit.swift)
 
 **Spec:** [develop-docs: sessions](https://develop.sentry.dev/sdk/telemetry/sessions/).
 
@@ -181,8 +181,8 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Sentry/SentrySampling.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentrySampling.m) (`_sentry_calcSample`)
-- [`Sources/Sentry/SentryTraceContext.m`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/SentryTraceContext.m)
+- [`Sources/Swift/Core/SentrySampling.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Core/SentrySampling.swift) (`_sentry_calcSample`)
+- [`Sources/Sentry/SentryTraceContext.m`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/SentryTraceContext.m)
 
 **Spec:** [develop-docs: dynamic sampling context](https://develop.sentry.dev/sdk/foundations/trace-propagation/dynamic-sampling-context/) — invariant `sample_rand < sample_rate ⟺ sampled`.
 
@@ -194,10 +194,10 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/Integrations/SessionReplay/RRWeb/SentryRRWebEvent.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Integrations/SessionReplay/RRWeb/SentryRRWebEvent.swift) (`SentryRRWebEventType` raw values `touch=3, meta=4, custom=5`)
-- [`Sources/Swift/Integrations/SessionReplay/SentryReplayRecording.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Integrations/SessionReplay/SentryReplayRecording.swift) (`segment_id` header; `encoding=h264`, `container=mp4`, `frameRateType=constant`)
-- [`Sources/Swift/Integrations/SessionReplay/SentryReplayEvent.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Integrations/SessionReplay/SentryReplayEvent.swift)
-- [`Sources/Swift/Integrations/SessionReplay/SentryReplayNetworkDetails.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Integrations/SessionReplay/SentryReplayNetworkDetails.swift) (keys `method, statusCode, requestBodySize, responseBodySize, request, response, body, warnings, headers`)
+- [`Sources/Swift/Integrations/SessionReplay/RRWeb/SentryRRWebEvent.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Integrations/SessionReplay/RRWeb/SentryRRWebEvent.swift) (`SentryRRWebEventType` raw values `touch=3, meta=4, custom=5`)
+- [`Sources/Swift/Integrations/SessionReplay/SentryReplayRecording.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Integrations/SessionReplay/SentryReplayRecording.swift) (`segment_id` header; `encoding=h264`, `container=mp4`, `frameRateType=constant`)
+- [`Sources/Swift/Integrations/SessionReplay/SentryReplayEvent.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Integrations/SessionReplay/SentryReplayEvent.swift)
+- [`Sources/Swift/Integrations/SessionReplay/SentryReplayNetworkDetails.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Integrations/SessionReplay/SentryReplayNetworkDetails.swift) (keys `method, statusCode, requestBodySize, responseBodySize, request, response, body, warnings, headers`)
 
 **Relay / Spec:** [`relay-server/src/envelope/item.rs`](https://github.com/getsentry/relay/blob/master/relay-server/src/envelope/item.rs) (`ItemType::ReplayEvent`, `ItemType::ReplayRecording`); [rrweb event types](https://github.com/rrweb-io/rrweb/blob/master/packages/types/src/index.ts); [sentry-javascript replay-internal constants](https://github.com/getsentry/sentry-javascript/blob/develop/packages/replay-internal/src/constants.ts) (the frontend contract these numeric/string constants must match, per the in-file comment).
 
@@ -209,7 +209,7 @@ Links track `main` (Cocoa) / `master` (Relay). If a linked path 404s, the file m
 
 **Cocoa:**
 
-- [`Sources/Swift/Integrations/UserFeedback/SentryFeedback.swift`](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Swift/Integrations/UserFeedback/SentryFeedback.swift) (keys `message, name, contact_email, associated_event_id, source`; `source` values `widget, custom`)
+- [`Sources/Swift/Integrations/UserFeedback/SentryFeedback.swift`](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Swift/Integrations/UserFeedback/SentryFeedback.swift) (keys `message, name, contact_email, associated_event_id, source`; `source` values `widget, custom`)
 
 **Relay / Spec:** [`relay-server/src/envelope/item.rs`](https://github.com/getsentry/relay/blob/master/relay-server/src/envelope/item.rs) (`ItemType::UserReportV2`); [develop-docs: user feedback](https://develop.sentry.dev/sdk/data-model/envelope-items/).
 

@@ -1,7 +1,7 @@
 #if os(iOS) || os(macOS) || os(visionOS)
 import MetricKit
 
-final class SentryMetricKitIntegration<Dependencies: SysctlProvider>: NSObject, SwiftIntegration {
+final class SentryMetricKitIntegration<Dependencies: SysctlProvider & EventSourceSinkProvider & CurrentRunProvider & FileManagerProvider & DateProviderProvider & DispatchQueueWrapperProvider>: NSObject, SwiftIntegration {
     
     /// Captures the enabled diagnostics, or `nil` when none is enabled.
     let diagnosticCapturer: SentryMXDiagnosticCapturer?
@@ -15,7 +15,7 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider>: NSObject, 
     let mxManager: SentryMXManager?
 
     init?(with options: Options, dependencies: Dependencies) {
-        let enabledDiagnostics = Self.enabledDiagnostics(for: options)
+        let enabledDiagnostics = options.enabledMetricKitDiagnostics
         let enabledMetricReports = options.experimental.metrickit.enabledMetricReports
         guard !enabledDiagnostics.isEmpty || !enabledMetricReports.isEmpty else {
             return nil
@@ -27,7 +27,9 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider>: NSObject, 
             enabledDiagnostics: enabledDiagnostics,
             releaseName: options.releaseName,
             hangReportingMode: options.experimental.metrickit.hangReportingMode,
-            processStartDate: dependencies.sysctlWrapper.processStartTimestamp
+            processStartDate: dependencies.sysctlWrapper.processStartTimestamp,
+            eventSourceSink: dependencies.eventSourceSink,
+            runIdDecoder: Self.recordRunId(dependencies: dependencies)
         )
         let metricRecorder = enabledMetricReports.isEmpty ? nil : SentryMXMetricRecorder(
             enabledMetricReports: enabledMetricReports,
@@ -59,6 +61,34 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider>: NSObject, 
     static var name: String {
         "SentryMetricKitIntegration"
     }
+
+    /// Spells the run ID into a parked thread so the diagnostics of this run carry it, records
+    /// it so a later run can read it back, and returns the decoder that does so.
+    ///
+    /// - Returns: `nil` without a file manager, because the record couldn't be kept.
+    private static func recordRunId(dependencies: Dependencies) -> SentryMXRunIdDecoding? {
+        guard let fileManager = dependencies.fileManager else {
+            SentrySDKLog.warning("MetricKit diagnostics can't be matched to their run without a file manager.")
+            return nil
+        }
+        let store = SentryMXRunIdRecordStore(fileManager: fileManager, dateProvider: dependencies.dateProvider)
+        let runId = dependencies.currentRun.id
+        let date = dependencies.dateProvider.date()
+        // Parking waits for the crumb's thread to spell the run ID, so it happens off the calling
+        // thread, which is the main thread when the SDK starts there. A crash before the crumb is
+        // parked has no run ID in its diagnostic, which is then sent as its own event.
+        dependencies.dispatchQueueWrapper.dispatchAsync {
+            // The crumb is parked once per process. On an SDK restart with the same run ID it
+            // returns the frames again, and the record is written once more.
+            do {
+                let addresses = try SentryMXRunIdThreadCrumb.shared.park(runId: runId)
+                store.add(SentryMXRunIdRecord(runId: runId, threadCrumbAddresses: addresses, date: date))
+            } catch {
+                SentrySDKLog.warning("Could not park the thread crumb for the run ID, so MetricKit diagnostics of this run can't be matched to it: \(error)")
+            }
+        }
+        return SentryMXRunIdDecoder(store: store)
+    }
     
     func uninstall() {
         metricManager?.pauseReports()
@@ -67,26 +97,26 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider>: NSObject, 
 
     /// Whether `MetricManager` delivers diagnostics, which it does on xOS 27 and later.
     ///
-    /// The availability check covers the OS the app runs on, and the compiler check the SDK it was
+    /// The availability check covers the OS the app runs on, and the SDK check the SDK it was
     /// built with: `SentryMetricManager` only exists when built with Xcode 27 or later, so an app
     /// built with Xcode 26 must keep the `MXMetricManager` subscriber even on xOS 27.
     private static var metricManagerDeliversDiagnostics: Bool {
-        #if compiler(>=6.4)
+        #if canImport(SwiftUI, _version: 8.0)
         if #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) {
             return true
         }
-        #endif // compiler(>=6.4)
+        #endif // canImport(SwiftUI, _version: 8.0)
         return false
     }
 
     /// Whether `MetricManager` delivers metrics, which it does on iOS and macOS 27 and later but
     /// not on visionOS.
     private static var metricManagerDeliversMetrics: Bool {
-        #if (os(iOS) || os(macOS)) && compiler(>=6.4)
+        #if (os(iOS) || os(macOS)) && canImport(SwiftUI, _version: 8.0)
         if #available(iOS 27.0, macOS 27.0, *) {
             return true
         }
-        #endif // (os(iOS) || os(macOS)) && compiler(>=6.4)
+        #endif // (os(iOS) || os(macOS)) && canImport(SwiftUI, _version: 8.0)
         return false
     }
 
@@ -96,26 +126,12 @@ final class SentryMetricKitIntegration<Dependencies: SysctlProvider>: NSObject, 
         diagnosticCapturer: SentryMXDiagnosticCapturer?,
         metricRecorder: SentryMXMetricRecorder?
     ) -> SentryMetricKitReportReceiver? {
-        #if compiler(>=6.4)
+        #if canImport(SwiftUI, _version: 8.0)
         if #available(iOS 27.0, macOS 27.0, visionOS 27.0, *), diagnosticCapturer != nil || metricRecorder != nil {
             return SentryMetricManager(diagnosticCapturer: diagnosticCapturer, metricRecorder: metricRecorder)
         }
-        #endif // compiler(>=6.4)
+        #endif // canImport(SwiftUI, _version: 8.0)
         return nil
-    }
-
-    private static func enabledDiagnostics(for options: Options) -> Set<SentryMXManager.Diagnostic> {
-        let enabledDiagnosticReports = options.experimental.metrickit.enabledDiagnosticReports
-        #if SDK_V10
-        return enabledDiagnosticReports
-        #else
-        // Before v10 the integration is opt-in, and enableMetricKit keeps capturing the
-        // diagnostics it always captured unless the app chooses its own set.
-        guard enabledDiagnosticReports.isEmpty else {
-            return enabledDiagnosticReports
-        }
-        return options.enableMetricKit ? [.cpuException, .diskWriteException, .hang] : []
-        #endif // SDK_V10
     }
 }
 

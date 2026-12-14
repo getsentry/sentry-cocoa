@@ -31,11 +31,15 @@ import Foundation
         super.init()
     }
 
-    /// Waits for optional replay recovery, then flushes with the remaining budget.
+    /// Waits for optional replay recovery, then flushes crash envelopes with the remaining budget.
     @objc public func flushAfterReplayRecoveryIdle() {
         let start = CFAbsoluteTimeGetCurrent()
         _ = idleGate.waitForIdle(timeout: Self.recoveryWaitTimeout)
         let elapsed = CFAbsoluteTimeGetCurrent() - start
-        SentrySDKInternal.flush(timeout: Self.flushTimeout(afterWaiting: elapsed))
+        // Only wait for crash envelopes so a large offline backlog doesn't stall app launch
+        // on the main thread for the full flush timeout.
+        SentrySDKInternal.currentHub().getClient()?.flushCrashEnvelopes(
+            timeout: Self.flushTimeout(afterWaiting: elapsed)
+        )
     }
 }

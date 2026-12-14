@@ -6,12 +6,14 @@
 #import "SentryLogC.h"
 #import "SentryProfilingConditionals.h"
 #import "SentrySDK+Private.h"
+#import "SentrySamplingContext.h"
 #import "SentryScope+Private.h"
 #import "SentrySerialization.h"
 #import "SentrySwift.h"
 #import "SentryTime.h"
 #import "SentryTraceOrigin.h"
 #import "SentryTracer.h"
+#import "SentryTransaction+Private.h"
 #import "SentryTransactionContext+Private.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -324,6 +326,26 @@ NS_ASSUME_NONNULL_BEGIN
     return [client captureFatalEvent:event withScope:scope];
 }
 
+- (SentryId *)captureFatalEventWithResult:(SentryEvent *)event
+                                withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                           crashedSession:
+                               (SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
+{
+    event.isFatalEvent = YES;
+
+    SentryClientInternal *client = self.client;
+    if (client == nil) {
+        return SentryId.empty;
+    }
+
+    if (crashedSession != nil) {
+        return [client captureFatalEvent:event
+                             withSession:(SentrySession *_Nonnull)crashedSession
+                               withScope:scope];
+    }
+    return [client captureFatalEvent:event withScope:scope];
+}
+
 - (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId client:(SentryClientInternal *)client
 {
     if (![eventId isEqual:SentryId.empty]) {
@@ -333,7 +355,7 @@ NS_ASSUME_NONNULL_BEGIN
     return !client.isDisabled && self.client == client;
 }
 
-#if SENTRY_HAS_UIKIT && !SDK_V10
+#if SENTRY_HAS_UIKIT
 
 /**
  * This method expects an abnormal session already stored to disk. For more info checkout: @c
@@ -367,21 +389,18 @@ NS_ASSUME_NONNULL_BEGIN
     [fileManager deleteAbnormalSession];
 }
 
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
+#endif
 
-- (void)captureTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction
-                 withScope:(SentryScope *)scope
+- (void)captureTransaction:(SentryTransaction *)transaction withScope:(SentryScope *)scope
 {
-    [self captureTransaction:(SentryTransaction *)transaction
-                      withScope:scope
-        additionalEnvelopeItems:@[]];
+    [self captureTransaction:transaction withScope:scope additionalEnvelopeItems:@[]];
 }
 
 - (void)captureTransaction:(SentryTransaction *)transaction
                   withScope:(SentryScope *)scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
 {
-    SentrySampleDecision decision = ((SentryTracer *)transaction.trace).sampled;
+    SentrySampleDecision decision = transaction.trace.sampled;
     if (decision != kSentrySampleDecisionYes) {
         [self.client recordLostEvent:SentryDataCategoryTransaction
                               reason:SentryDiscardReasonSampleRate];
@@ -451,10 +470,9 @@ NS_ASSUME_NONNULL_BEGIN
     return fmax(0.0, [deadline timeIntervalSinceNow]);
 }
 
-- (void)saveCrashTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction
+- (void)saveCrashTransaction:(SentryTransaction *)transaction
 {
-    SentryTransaction *typedTransaction = (SentryTransaction *)transaction;
-    SentrySampleDecision decision = ((SentryTracer *)typedTransaction.trace).sampled;
+    SentrySampleDecision decision = transaction.trace.sampled;
 
     if (decision != kSentrySampleDecisionYes) {
         // No need to update client reports when we're crashing cause they get lost anyways.

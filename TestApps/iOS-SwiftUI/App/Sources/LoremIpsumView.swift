@@ -1,10 +1,6 @@
 import Foundation
 import SentrySampleShared
-#if !SDK_V10
 import SentrySwift
-#else
-import Sentry
-#endif
 import SwiftUI
 
 struct LoremIpsumView: View {

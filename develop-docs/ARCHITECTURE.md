@@ -64,6 +64,46 @@ The SDK packages most feature areas in "integrations" that implement the `SwiftI
 - **SentryUserFeedbackIntegration**: User feedback UI (iOS 13+)
 - **SentryMetricKitIntegration**: Apple MetricKit integration (iOS 15+, macOS 12+)
 
+### Event Sources
+
+The crash handler, the watchdog termination integration and MetricKit each learn how a run of the app went or ended. They are event sources: instead of capturing events on the hub themselves, they hand a `SentryEventSourceReport` to a `SentryEventSourceSink`.
+
+```mermaid
+flowchart LR
+    Crash["Crash handler: SentryCrash"]
+    CrashSource["SentryCrashHandlerEventSource"]
+    Watchdog["Watchdog termination integration"]
+    MetricKit["MetricKit"]
+    Coordinator["SentryEventSourceCoordinator: records fatal runs, drops reports of runs already reported, holds watchdog terminations for MetricKit"]
+    HubSink["SentryHubEventSourceSink: captures on the current hub"]
+    FatalRuns[("fatal-runs.json: run ID and reporting source, 7 days")]
+    Held[("held-fatal-report.json: the watchdog termination waiting for its diagnostic")]
+    Orchestrator["SentryEventSourceOrchestrator: which source waits for which, for how long, and how the two merge"]
+    Hub["SentryHub"]
+
+    Crash --> CrashSource
+    CrashSource -- "source: crashHandler, run ID from the stored report" --> Coordinator
+    Watchdog -- "source: watchdogTermination, run ID from the persisted app state" --> Coordinator
+    MetricKit -- "source: metricKit, run ID from the thread crumb" --> Coordinator
+    Coordinator --> HubSink
+    Coordinator <--> FatalRuns
+    Coordinator <--> Held
+    Coordinator --> Orchestrator
+    Orchestrator -. "rules of a report" .-> Coordinator
+    HubSink --> Hub
+```
+
+- The sources are equal: each one converts its own format into an event, builds its own report and submits it through the same `SentryEventSourceSink` protocol. The crash handler converts in Objective-C, so `SentryCrashHandlerEventSource` builds the report for it. No sink has source-specific entry points.
+- A report identifies its pipeline (`source`) and, when the source can read it back, the run it belongs to (`runId`, the ID `SentryCurrentRun` creates for every run). The sink uses the pipeline to process the report the way that pipeline needs, and the run ID to find the reports of other pipelines that describe the same run. The crash handler reads the run ID from the user section of its stored report, the watchdog termination integration from the persisted app state, and MetricKit from the thread crumb the SDK parks at launch (`Sources/Swift/Core/MetricKit/RunId`). A diagnostic report also says how the run ended (`runEnd`), when it does.
+- `SentryEventSourceCoordinator` is the one place between the sources and the core SDK. It records every fatal report it lets through in a `SentryFatalRunRecordStore` for seven days, and drops a MetricKit crash diagnostic of a run the crash handler already reported, so one crash yields one event.
+- The sources report at different times, and only the watchdog termination gets better by waiting: MetricKit has the stack trace and the termination reason, but reports last. `SentryEventSourceOrchestrator` is the one place that names both sources, how long the early report waits and how the two reports merge, so neither integration knows about the other. The SDK starts it with the options before it installs the integrations, so holding doesn't depend on the order they install in.
+- While MetricKit crash or memory exception diagnostics are enabled, a watchdog termination is held on disk for up to 30 seconds, together with the crashed session of its run. A diagnostic of the same run is merged into it: the watchdog's event gets the threads, debug images and termination reason, and a crash with another reason turns it into a MetricKit crash with the previous run's data.
+- A held report is sent as it is when the deadline passes, the app moves to the background, or the app is launched again. A diagnostic that arrives after that is sent as its own event, so the reason is never lost. A report that is still held when the SDK starts counts as a fatal run for the last run status callbacks.
+- The coordinator keeps what it knows in files. Without a file manager there is no coordinator, and the sources submit to `SentryHubEventSourceSink` directly.
+- `SentryHubEventSourceSink` is the only place where a report reaches the hub. The hub and the client don't know which source an event came from.
+
+The types are in [`Sources/Swift/Core/EventSources`](../Sources/Swift/Core/EventSources).
+
 ### Spotlight
 
 In addition to the component that uploads data to the Sentry backend (`SentryHTTPTransport`), customers can also set `SentryOptions.enableSpotlight` to also send that data to a local running program to inspect the contents of the payloads. See more at https://spotlightjs.com and https://github.com/getsentry/spotlight.
@@ -98,18 +138,19 @@ The test apps are configured by default to use UI Profiling with trace lifecycle
 
 Key files:
 
+- `Sources/Sentry/SentrySDKInternal.m`: Pre-main launch profiling hook
 - `Sources/Swift/Profiling/SentryLaunchProfiling.swift`: Main launch profiling logic
 - `Sources/Sentry/SentryTimeToDisplayTracker.m`: TTID/TTFD tracking with profiling integration
 - `Sources/Sentry/Profiling/SentryProfiledTracerConcurrency.mm`: Profiler/tracer lifecycle management
 
 Order of operations:
 
-- `sentry_startLaunchProfile()` called early in app lifecycle from `SentryTracer.load`
+- `SentrySDKInternal.load` calls `SentryLaunchProfiling.startLaunchProfile` before `main`
   - for transaction profiling and trace lifecycle UI profiling, a tracer is created to manage profiling session
-- Configuration written to disk via `sentry_configureLaunchProfiling` during SentrySDK.start
+- Configuration written to disk via `SentryLaunchProfiling.configureLaunchProfilingForNextLaunch` during SentrySDK.start
 - Before SentrySDK.start completes, it checks to see if it should stop any running launch profiler
   - if TTID/TTFD tracking is enabled and the launch profile is a transaction profile or UI profile with trace lifecycle, stopping profiles is deferred until TTID/TTFD
-  - otherwise for transaction/trace profiles, `sentry_stopAndDiscardLaunchProfileTracer()` is called
+  - otherwise for transaction/trace profiles, `SentryLaunchProfiling.stopAndDiscardLaunchProfileTracer` is called
   - otherwise, the profile continues until SentrySDK.stopProfiler is called in consumer code
 
 ### Testing

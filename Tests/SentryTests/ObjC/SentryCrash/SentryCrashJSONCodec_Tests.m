@@ -25,15 +25,15 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
-#    import <float.h>
-#    import <math.h>
-#    import <stdint.h>
+#import <XCTest/XCTest.h>
+#import <float.h>
+#import <math.h>
+#import <stdint.h>
+#import <string.h>
 
-#    import "FileBasedTestCase.h"
+#import "FileBasedTestCase.h"
 @import SentryTestUtilsObjC;
-#    import "SentryInvalidJSONString.h"
+#import "SentryInvalidJSONString.h"
 
 @interface SentryCrashJSONCodec_Tests : FileBasedTestCase
 @end
@@ -1291,6 +1291,40 @@ toString(NSData *data)
     XCTAssertNotNil(error, @"");
 }
 
+static int
+acceptDecodedString(__unused const char *name, __unused const char *value, __unused void *userData)
+{
+    return SentryCrashJSON_OK;
+}
+
+static int
+finishDecoding(__unused void *userData)
+{
+    return SentryCrashJSON_OK;
+}
+
+- (void)testDecode_whenUnicodeEscapeHasNonHexDigit_shouldReturnInvalidCharacter
+{
+    // -- Arrange --
+    const char *inputs[] = { "\"\\u123g\"", "\"\\ud840\\udf2g\"" };
+    SentryCrashJSONDecodeCallbacks callbacks = {
+        .onStringElement = acceptDecodedString,
+        .onEndData = finishDecoding,
+    };
+
+    for (size_t index = 0; index < sizeof(inputs) / sizeof(inputs[0]); index++) {
+        const char *json = inputs[index];
+        char buffer[64];
+
+        // -- Act --
+        int result = sentrycrashjson_decode(
+            json, (int)strlen(json), buffer, sizeof(buffer), &callbacks, NULL, NULL);
+
+        // -- Assert --
+        XCTAssertEqual(result, SentryCrashJSON_ERROR_INVALID_CHARACTER, @"Failed for %s", json);
+    }
+}
+
 - (void)testDeserializeArrayUnterminatedEscape
 {
     NSError *error = (NSError *)self;
@@ -1936,5 +1970,3 @@ addJSONData(const char *data, int length, void *userData)
 }
 
 @end
-
-#endif // !SDK_V10

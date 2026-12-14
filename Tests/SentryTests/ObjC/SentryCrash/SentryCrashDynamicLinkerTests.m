@@ -1,13 +1,12 @@
-#if !SDK_V10
 @import _SentryPrivate;
 @import SentryTestUtilsObjC;
-#    import <XCTest/XCTest.h>
-#    import <mach-o/dyld.h>
-#    import <mach-o/dyld_images.h>
-#    if TARGET_OS_IOS
-#        import <UIKit/UIKit.h>
-#    endif
-#    import <Foundation/Foundation.h>
+#import <XCTest/XCTest.h>
+#import <mach-o/dyld.h>
+#import <mach-o/dyld_images.h>
+#if TARGET_OS_IOS
+#    import <UIKit/UIKit.h>
+#endif
+#import <Foundation/Foundation.h>
 
 @interface SentryCrashDynamicLinkerTests : XCTestCase
 @end
@@ -33,5 +32,3 @@
 }
 
 @end
-
-#endif // !SDK_V10

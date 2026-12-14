@@ -1,21 +1,17 @@
 #ifndef SentryCrashBinaryImageCacheTestHelper_h
 #define SentryCrashBinaryImageCacheTestHelper_h
 
-#if !SDK_V10
+#include "SentryCrashBinaryImageCache+Test.h"
 
-#    include "SentryCrashBinaryImageCache+Test.h"
-
-#    ifdef __cplusplus
+#ifdef __cplusplus
 extern "C" {
-#    endif
+#endif
 
 void sentrycrashbic_useFreshTestCacheState(void);
 void sentrycrashbic_useDefaultCacheState(void);
 
-#    ifdef __cplusplus
+#ifdef __cplusplus
 }
-#    endif
-
-#endif // !SDK_V10
+#endif
 
 #endif /* SentryCrashBinaryImageCacheTestHelper_h */

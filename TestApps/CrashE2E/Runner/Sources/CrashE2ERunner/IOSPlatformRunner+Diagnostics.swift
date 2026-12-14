@@ -167,7 +167,7 @@ extension IOSPlatformRunner {
 
             // The saved container belongs to this scenario. Snapshotting it requires no
             // further simulator query, which may itself have been the failing operation.
-            for name in ["io.sentry", "KSCrash", "SentryCrash"] {
+            for name in ["io.sentry", "SentryCrash"] {
                 let source = cache.appendingPathComponent(name)
                 if fileManager.fileExists(atPath: source.path) {
                     try fileManager.copyItem(at: source, to: destination.appendingPathComponent(name))

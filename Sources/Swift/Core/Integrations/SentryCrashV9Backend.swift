@@ -1,18 +1,28 @@
-#if !SDK_V10
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
 import Foundation
 
-#if SWIFT_PACKAGE
+#if SWIFT_PACKAGE && !SENTRY_BUILD_XCFRAMEWORK
 @_silgen_name("sentrycrash_v9_registerSwiftBackend")
 private func sentrycrash_v9_registerSwiftBackend()
 #endif
 
-/// Connects the V9-only Swift adapter module to the reporter-neutral SDK module.
+/// Global function to finish and save transaction when a crash occurs.
+/// This function is called from C crash reporting code.
+@_cdecl("sentry_finishAndSaveTransaction")
+public func sentry_finishAndSaveTransaction() {
+    let scope = SentrySDKInternal.currentHub().scope as Scope
+    guard let span = scope.getCastedInternalSpan() else {
+        SentrySDKLog.debug("No span found in current scope, skipping transaction finish and save")
+        return
+    }
+    span.tracer?.finishForCrash()
+}
+
+/// Connects the SentryCrash Swift adapter module to the SDK module.
 ///
-/// SwiftPM compiles the adapter as a separate target so V10 never schedules its sources. The
-/// registration function is a C symbol because a Swift module dependency in the opposite direction
-/// would introduce a target cycle.
+/// SwiftPM source builds call the adapter through a C symbol to avoid a module dependency
+/// cycle. Binary producers compile the adapter into Sentry and call it directly.
 @_spi(Private) public enum SentryCrashV9Backend {
     public typealias IntegrationInstaller = (Options, SentryDependencyContainer) -> SentryIntegrationProtocol?
     public typealias CrashWrapperProvider = (SentryDependencyContainer) -> SentryCrashReporter
@@ -83,4 +93,3 @@ private func sentrycrash_v9_registerSwiftBackend()
     }
 }
 // swiftlint:enable missing_docs
-#endif // !SDK_V10

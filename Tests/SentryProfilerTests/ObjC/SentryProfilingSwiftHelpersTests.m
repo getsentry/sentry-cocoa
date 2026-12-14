@@ -1,7 +1,9 @@
 @import XCTest;
-#import "SentryClient.h"
+#import "SentryProfiler+Private.h"
 #import "SentryProfilerTestConditionals.h"
 #import "SentryProfilingSwiftHelpers.h"
+#import "SentrySDKInternal.h"
+#import <objc/runtime.h>
 #if SWIFT_PACKAGE
 #    import "SentrySwift.h"
 #else
@@ -15,147 +17,44 @@
 
 #if SENTRY_PROFILER_TESTS_SUPPORTED
 
-- (void)testIsContinuousProfilingEnabled
+- (void)testLaunchBootstrap_whenSDKIsLinked_shouldBeOwnedBySDKNotProfiler
 {
-    SentryOptions *options = [[SentryOptions alloc] init];
-    options.dsn = @"https://username:password@app.getsentry.com/12345";
-    options.profiling = [[SentryProfileOptions alloc] init];
-    SentryClientInternal *client = [[SentryClientInternal alloc] initWithOptions:options];
-    XCTAssertEqual(
-        [client.options isContinuousProfilingEnabled], sentry_isContinuousProfilingEnabled(client));
+    // -- Act --
+    Method sdkLoad = class_getClassMethod([SentrySDKInternal class], @selector(load));
+    Method profilerLoad = class_getClassMethod([SentryProfiler class], @selector(load));
+    Method inheritedLoad = class_getClassMethod([NSObject class], @selector(load));
+
+    // -- Assert --
+    XCTAssertNotEqual(sdkLoad, (Method)NULL);
+    XCTAssertNotEqual(sdkLoad, inheritedLoad);
+    XCTAssertEqual(profilerLoad, inheritedLoad);
 }
 
-- (void)testIsProfilingCorrelatedToTraces
+- (void)testProfilingIdFromSentryId_whenConvertingSDKIdentifier_shouldPreserveUUID
 {
-    SentryOptions *options = [[SentryOptions alloc] init];
-    options.dsn = @"https://username:password@app.getsentry.com/12345";
-    options.profiling = [[SentryProfileOptions alloc] init];
-    options.profiling.lifecycle = SentryProfileLifecycleTrace;
-    SentryClientInternal *client = [[SentryClientInternal alloc] initWithOptions:options];
-    XCTAssertEqual([client.options isProfilingCorrelatedToTraces],
-        sentry_isProfilingCorrelatedToTraces(client));
+    // -- Arrange --
+    NSUUID *uuid = [[NSUUID alloc] initWithUUIDString:@"01234567-89AB-CDEF-0123-456789ABCDEF"];
+    SentryId *sentryId = [[SentryId alloc] initWithUuid:uuid];
+
+    // -- Act --
+    SentryProfilingId *profilingId = sentry_profilingIdFromSentryId(sentryId);
+
+    // -- Assert --
+    XCTAssertEqualObjects(profilingId.uuid, uuid);
+    XCTAssertEqualObjects(profilingId.stringValue, sentryId.sentryIdString);
+    XCTAssertEqualObjects(profilingId, sentry_profilingIdFromSentryId(sentryId));
 }
 
-- (void)testGetProfiling
+- (void)testProfilingIdFromSentryId_whenSDKIdentifierIsEmpty_shouldPreserveEmptyUUID
 {
-    SentryOptions *options = [[SentryOptions alloc] init];
-    options.dsn = @"https://username:password@app.getsentry.com/12345";
-    options.profiling = [[SentryProfileOptions alloc] init];
-    SentryClientInternal *client = [[SentryClientInternal alloc] initWithOptions:options];
-    XCTAssertEqual(client.options.profiling, sentry_getProfiling(client));
-}
+    // -- Arrange --
+    SentryId *sentryId = SentryId.empty;
 
-- (void)testGetProfiling_whenProfilingOptionsIsNil_shouldReturnNil
-{
-    SentryOptions *options = [[SentryOptions alloc] init];
-    options.dsn = @"https://username:password@app.getsentry.com/12345";
-    options.profiling = nil;
-    SentryClientInternal *client = [[SentryClientInternal alloc] initWithOptions:options];
-    XCTAssertNil(sentry_getProfiling(client));
-}
+    // -- Act --
+    SentryProfilingId *profilingId = sentry_profilingIdFromSentryId(sentryId);
 
-- (void)testStringFromSentryID
-{
-    SentryId *sentryId = [[SentryId alloc] init];
-    XCTAssertEqualObjects(sentryId.sentryIdString, sentry_stringFromSentryID(sentryId));
-}
-
-- (void)testGetSentryId
-{
-    XCTAssertNotNil(sentry_getSentryId());
-}
-
-- (void)testGetSentryProfileOptions
-{
-    XCTAssertNotNil(sentry_getSentryProfileOptions());
-}
-
-- (void)testIsTraceLifecycle
-{
-    SentryProfileOptions *options = [[SentryProfileOptions alloc] init];
-    options.lifecycle = SentryProfileLifecycleTrace;
-    XCTAssertTrue(sentry_isTraceLifecycle(options));
-
-    options.lifecycle = SentryProfileLifecycleManual;
-    XCTAssertFalse(sentry_isTraceLifecycle(options));
-}
-
-- (void)testSessionSampleRate
-{
-    SentryProfileOptions *options = [[SentryProfileOptions alloc] init];
-    options.sessionSampleRate = 0.2;
-    XCTAssertEqual(options.sessionSampleRate, sentry_sessionSampleRate(options));
-}
-
-- (void)testProfileAppStarts
-{
-    SentryProfileOptions *options = [[SentryProfileOptions alloc] init];
-    options.profileAppStarts = true;
-    XCTAssertTrue(sentry_profileAppStarts(options));
-
-    options.profileAppStarts = false;
-    XCTAssertFalse(sentry_profileAppStarts(options));
-}
-
-- (void)testIsManual
-{
-    SentryProfileOptions *options = [[SentryProfileOptions alloc] init];
-    options.profileAppStarts = true;
-    XCTAssertTrue(sentry_profileAppStarts(options));
-
-    options.profileAppStarts = false;
-    XCTAssertFalse(sentry_profileAppStarts(options));
-}
-
-- (void)testGetParentSpanID
-{
-    SentryTransactionContext *context =
-        [[SentryTransactionContext alloc] initWithTraceId:[[SentryId alloc] init]
-                                                   spanId:[[SentrySpanId alloc] init]
-                                                 parentId:[[SentrySpanId alloc] init]
-                                                operation:@""
-                                                  sampled:kSentrySampleDecisionNo];
-    XCTAssertEqual(context.parentSpanId, sentry_getParentSpanID(context));
-}
-
-- (void)testGetParentSpanID_whenParentIdIsNil_shouldReturnNil
-{
-    SentryTransactionContext *context =
-        [[SentryTransactionContext alloc] initWithTraceId:[[SentryId alloc] init]
-                                                   spanId:[[SentrySpanId alloc] init]
-                                                 parentId:nil
-                                                operation:@""
-                                                  sampled:kSentrySampleDecisionNo];
-    XCTAssertNil(sentry_getParentSpanID(context));
-}
-
-- (void)testGetTraceID
-{
-    SentryTransactionContext *context =
-        [[SentryTransactionContext alloc] initWithTraceId:[[SentryId alloc] init]
-                                                   spanId:[[SentrySpanId alloc] init]
-                                                 parentId:[[SentrySpanId alloc] init]
-                                                operation:@""
-                                                  sampled:kSentrySampleDecisionNo];
-    XCTAssertEqual(context.traceId, sentry_getTraceID(context));
-}
-
-- (void)testIsNotSampled
-{
-    SentryTransactionContext *context =
-        [[SentryTransactionContext alloc] initWithTraceId:[[SentryId alloc] init]
-                                                   spanId:[[SentrySpanId alloc] init]
-                                                 parentId:[[SentrySpanId alloc] init]
-                                                operation:@""
-                                                  sampled:kSentrySampleDecisionNo];
-    XCTAssertTrue(sentry_isNotSampled(context));
-
-    context = [[SentryTransactionContext alloc] initWithTraceId:[[SentryId alloc] init]
-                                                         spanId:[[SentrySpanId alloc] init]
-                                                       parentId:[[SentrySpanId alloc] init]
-                                                      operation:@""
-                                                        sampled:kSentrySampleDecisionYes];
-    XCTAssertFalse(sentry_isNotSampled(context));
+    // -- Assert --
+    XCTAssertEqualObjects(profilingId.stringValue, @"00000000000000000000000000000000");
 }
 
 #endif

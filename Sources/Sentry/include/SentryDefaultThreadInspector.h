@@ -1,9 +1,5 @@
-#if SDK_V10
-#    include "SentryThreadSnapshot.h"
-#else
-#    import "SentryCrashStackCursor.h"
-#    import "SentryCrashThread.h"
-#endif
+#import "SentryCrashStackCursor.h"
+#import "SentryCrashThread.h"
 #import <Foundation/Foundation.h>
 
 @class SentryStacktraceBuilder;
@@ -15,7 +11,6 @@ extern "C" {
 SentryStacktraceBuilder *_Nonnull sentryDefaultThreadInspectorCreateStacktraceBuilder(
     NSArray<NSString *> *_Nonnull inAppIncludes);
 
-#if !SDK_V10
 typedef struct SentryDefaultThreadInspectorThreadInfoBuffer
     SentryDefaultThreadInspectorThreadInfoBuffer;
 
@@ -39,8 +34,6 @@ SentryCrashStackEntry *_Nonnull sentryDefaultThreadInspectorGetStackEntries(
 
 unsigned int sentryDefaultThreadInspectorGetStackLength(
     const SentryDefaultThreadInspectorThreadInfoBuffer *_Nonnull buffer, unsigned int index);
-
-#endif // !SDK_V10
 
 #ifdef __cplusplus
 }

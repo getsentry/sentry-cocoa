@@ -25,18 +25,16 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#if defined(__x86_64__)
 
-#    if defined(__x86_64__)
+#    include "SentryCrashCPU.h"
+#    include "SentryCrashCPU_Apple.h"
+#    include "SentryCrashMachineContext.h"
+#    include "SentryCrashMachineContext_Apple.h"
 
-#        include "SentryCrashCPU.h"
-#        include "SentryCrashCPU_Apple.h"
-#        include "SentryCrashMachineContext.h"
-#        include "SentryCrashMachineContext_Apple.h"
+#    include <stdlib.h>
 
-#        include <stdlib.h>
-
-#        include "SentryAsyncSafeLog.h"
+#    include "SentryAsyncSafeLog.h"
 
 static const char *g_registerNames[] = { "rax", "rbx", "rcx", "rdx", "rdi", "rsi", "rbp", "rsp",
     "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15", "rip", "rflags", "cs", "fs", "gs" };
@@ -200,6 +198,4 @@ sentrycrashcpu_normaliseInstructionPointer(uintptr_t ip)
     return ip;
 }
 
-#    endif
-
-#endif // !SDK_V10
+#endif

@@ -2,7 +2,7 @@ import Foundation
 
 /// Objective-C compatible box for the Swift-only `SentryMetric` struct, so a metric can be passed
 /// across the ObjC boundary (e.g. into `SentryClientInternal`'s client-report drop path) and
-/// unwrapped again in Swift. See `SentryDataCollectionObjCOptions` for the same pattern.
+/// unwrapped again in Swift.
 @_spi(Private) @objc public final class SentryMetricObjC: NSObject {
     let wrapped: SentryMetric
 

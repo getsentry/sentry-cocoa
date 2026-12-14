@@ -1,6 +1,6 @@
 #if canImport(WebKit) && (os(iOS) || os(macOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -168,6 +168,24 @@ final class SentryWebViewTracePropagationIntegrationTests: XCTestCase {
         try assertInstallsScript { webView in
             webView.loadFileRequest(URLRequest(url: fileURL), allowingReadAccessTo: fileURL)
         }
+    }
+
+    /// The scope observer refreshes on a later main queue turn, so only the reload swizzle can give
+    /// a reload in the same turn as the trace change the new trace.
+    func testReload_whenTraceChangesInSameTurn_shouldInstallNewTraceBeforeReload() throws {
+        // -- Arrange --
+        try install()
+        let webView = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        webView.loadHTMLString("", baseURL: URL(string: "https://example.com/"))
+        let traceId = SentryId()
+
+        // -- Act --
+        scope.propagationContext = SentryPropagationContext(traceId: traceId, spanId: SpanId())
+        webView.reload()
+
+        // -- Assert --
+        let script = try XCTUnwrap(webView.configuration.userContentController.sentryScripts.first)
+        XCTAssertTrue(script.source.contains(traceId.sentryIdString))
     }
 
     func testLoadSimulatedRequestHTML_shouldInstallScriptBeforeLoad() throws {

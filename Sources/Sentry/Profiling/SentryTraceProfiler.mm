@@ -3,17 +3,16 @@
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 
 #    import "SentryInternalDefines.h"
-#    import "SentryLogC.h"
 #    import "SentryMetricProfiler.h"
 #    import "SentryProfiledTracerConcurrency.h"
 #    import "SentryProfiler+Private.h"
 #    import "SentryProfilerSDKAdapter.h"
-#    import "SentryProfilingSwiftHelpers.h"
+#    import "SentryProfilingLog.h"
 #    include <mutex>
 
 #    pragma mark - Private
 
-NSTimer *_Nullable _sentry_threadUnsafe_traceProfileTimeoutTimer;
+id<SentryProfilingCancellation> _Nullable _sentry_threadUnsafe_traceProfileTimeoutTimer;
 NSTimeInterval kSentryProfilerTimeoutInterval = 30;
 
 namespace {
@@ -28,14 +27,14 @@ SentryProfiler *_Nullable _threadUnsafe_gTraceProfiler;
 
 #    pragma mark - Public
 
-+ (BOOL)startWithTracer:(SentryId *)traceId
++ (BOOL)startWithTracer:(SentryProfilingId *)traceId
 {
     SentryProfiler *profiler;
     {
         std::lock_guard<std::mutex> l(_threadUnsafe_gTraceProfilerLock);
 
         if ([_threadUnsafe_gTraceProfiler isRunning]) {
-            SENTRY_LOG_DEBUG(@"A trace profiler is already running.");
+            SENTRY_PROFILING_LOG_DEBUG(@"A trace profiler is already running.");
             sentry_trackTransactionProfilerForTrace(
                 SENTRY_UNWRAP_NULLABLE(SentryProfiler, _threadUnsafe_gTraceProfiler), traceId);
             // record a new metric sample for every concurrent span start
@@ -43,16 +42,17 @@ SentryProfiler *_Nullable _threadUnsafe_gTraceProfiler;
             return YES;
         }
 
-        [_sentry_threadUnsafe_traceProfileTimeoutTimer invalidate];
+        [_sentry_threadUnsafe_traceProfileTimeoutTimer cancel];
         _sentry_threadUnsafe_traceProfileTimeoutTimer = nil;
         _threadUnsafe_gTraceProfiler =
             [[SentryProfiler alloc] initWithMode:SentryProfilerModeTrace];
         if (_threadUnsafe_gTraceProfiler == nil) {
-            SENTRY_LOG_WARN(@"Trace profiler was unable to be initialized, will not proceed.");
+            SENTRY_PROFILING_LOG_WARN(
+                @"Trace profiler was unable to be initialized, will not proceed.");
             return NO;
         }
 
-        _threadUnsafe_gTraceProfiler.profilerId = sentry_getSentryId();
+        _threadUnsafe_gTraceProfiler.profilerId = [[SentryProfilingId alloc] init];
         sentry_trackTransactionProfilerForTrace(
             SENTRY_UNWRAP_NULLABLE(SentryProfiler, _threadUnsafe_gTraceProfiler), traceId);
         profiler = _threadUnsafe_gTraceProfiler;
@@ -72,7 +72,7 @@ SentryProfiler *_Nullable _threadUnsafe_gTraceProfiler;
 {
     std::lock_guard<std::mutex> l(_threadUnsafe_gTraceProfilerLock);
     if (![_threadUnsafe_gTraceProfiler isRunning]) {
-        SENTRY_LOG_DEBUG(@"No trace profiler is currently running.");
+        SENTRY_PROFILING_LOG_DEBUG(@"No trace profiler is currently running.");
         return;
     }
 
@@ -97,9 +97,9 @@ SentryProfiler *_Nullable _threadUnsafe_gTraceProfiler;
         }
 
         _sentry_threadUnsafe_traceProfileTimeoutTimer = [SentryProfilerSDKAdapter.shared
-            scheduledTimerWithInterval:kSentryProfilerTimeoutInterval
-                               repeats:NO
-                                 block:^{ [self timeoutTimerExpiredForProfiler:profiler]; }];
+            scheduleTimerWithInterval:kSentryProfilerTimeoutInterval
+                              repeats:NO
+                                block:^{ [self timeoutTimerExpiredForProfiler:profiler]; }];
     }];
 }
 
@@ -112,17 +112,17 @@ SentryProfiler *_Nullable _threadUnsafe_gTraceProfiler;
     _sentry_threadUnsafe_traceProfileTimeoutTimer = nil;
 
     if (![_threadUnsafe_gTraceProfiler isRunning]) {
-        SENTRY_LOG_WARN(@"Current profiler is not running.");
+        SENTRY_PROFILING_LOG_WARN(@"Current profiler is not running.");
         return;
     }
 
-    SENTRY_LOG_DEBUG(@"Stopping profiler %@ due to timeout.", self);
+    SENTRY_PROFILING_LOG_DEBUG(@"Stopping profiler %@ due to timeout.", self);
     [_threadUnsafe_gTraceProfiler stopForReason:SentryProfilerTruncationReasonTimeout];
 }
 
 #    pragma mark - Testing helpers
 
-#    if defined(SENTRY_TEST) || defined(SENTRY_TEST_CI) || defined(DEBUG)
+#    if defined(DEBUG) // Test support.
 + (SentryProfiler *_Nullable)getCurrentProfiler
 {
     std::lock_guard<std::mutex> l(_threadUnsafe_gTraceProfilerLock);
@@ -138,7 +138,7 @@ SentryProfiler *_Nullable _threadUnsafe_gTraceProfiler;
 {
     return sentry_currentProfiledTracers();
 }
-#    endif // defined(SENTRY_TEST) || defined(SENTRY_TEST_CI) || defined(DEBUG)
+#    endif // defined(DEBUG)
 
 @end
 

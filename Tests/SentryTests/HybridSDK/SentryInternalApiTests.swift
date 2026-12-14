@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -57,7 +57,7 @@ class SentryInternalApiTests: XCTestCase {
     #if !os(tvOS) && !os(watchOS) && !os(visionOS)
     func testGetCurrentProfiler_whenProfilerLockHeld_shouldWaitForLock() throws {
         // -- Arrange --
-        XCTAssertTrue(SentryTraceProfiler.start(withTracer: SentryId()))
+        XCTAssertTrue(SentryTraceProfiler.start(withTracer: SentryProfilingId()))
         let profiler = try XCTUnwrap(SentryTraceProfiler.getCurrentProfiler())
         let blockingMetricProfiler = BlockingMetricProfiler(mode: .trace)
         profiler.metricProfiler = blockingMetricProfiler

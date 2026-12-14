@@ -1,24 +1,23 @@
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
+#import <XCTest/XCTest.h>
 
-#    import "SentryCrashMachineContext.h"
-#    import "SentryCrashMachineContext_Apple.h"
+#import "SentryCrashMachineContext.h"
+#import "SentryCrashMachineContext_Apple.h"
 @import _SentryPrivate;
 @import SentryTestUtilsObjC;
-#    import "TestThread.h"
-#    import <mach/mach.h>
-#    if defined(__arm64__)
-#        import <mach/arm/thread_status.h>
-#    endif
+#import "TestThread.h"
+#import <mach/mach.h>
+#if defined(__arm64__)
+#    import <mach/arm/thread_status.h>
+#endif
 
-#    if !TARGET_OS_WATCH
+#if !TARGET_OS_WATCH
 
 @interface SentryCrashMachineContextTests : XCTestCase
 @end
 
 @implementation SentryCrashMachineContextTests
 
-#        if defined(__arm64__)
+#    if defined(__arm64__)
 - (void)testStackCursor_WhenProgramCounterIsZero_ShouldRecoverLinkRegisterFrames
 {
     // -- Arrange --
@@ -51,7 +50,7 @@
     XCTAssertTrue(cursor.advanceCursor(&cursor), @"Should continue walking from FP");
     XCTAssertEqual(cursor.stackEntry.address, frameReturnAddress);
 }
-#        endif
+#    endif
 
 - (void)testGetContextForThread_NonCrashedContext_DoesNotPopulateThreadList
 {
@@ -193,6 +192,4 @@
 
 @end
 
-#    endif
-
-#endif // !SDK_V10
+#endif

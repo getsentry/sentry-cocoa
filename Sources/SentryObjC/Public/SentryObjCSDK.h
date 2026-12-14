@@ -64,14 +64,12 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (class, nonatomic, readonly) BOOL detectedStartUpCrash;
 
-#if !SDK_V10
 /**
  * Checks if the last program execution terminated with a crash.
  * @deprecated Use @c lastRunStatus instead.
  */
 @property (class, nonatomic, readonly) BOOL crashedLastRun
     __attribute__((deprecated("Use lastRunStatus instead.")));
-#endif
 
 #if SENTRY_OBJC_REPLAY_SUPPORTED
 /// API to control session replay.
@@ -577,7 +575,6 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)finishExtendedAppStart;
 #endif
 
-#if !SDK_V10
 /**
  * Pauses sending detected app hangs to Sentry.
  * @note This method doesn't close the detection of app hangs. Instead, the app hang detection
@@ -603,7 +600,6 @@ NS_ASSUME_NONNULL_BEGIN
                "it can produce less relevant stack traces and false positives. "
                "Enable the MetricKit integration using ``SentrySDKOptions/enableMetricKit`` for "
                "system-provided hang diagnostics.")));
-#endif
 
 /**
  * Waits synchronously for the SDK to flush out all queued and cached items for up to the

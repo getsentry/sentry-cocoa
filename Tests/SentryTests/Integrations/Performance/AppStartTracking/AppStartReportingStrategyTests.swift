@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -49,7 +49,6 @@ class AppStartReportingStrategyTests: XCTestCase {
 
     // MARK: - AttachToTransactionStrategy
 
-    #if !SDK_V10
     func testReport_whenColdStart_shouldSetMeasurementOnGlobalStatic() throws {
         XCTAssertNil(SentrySDKInternal.getAppStartMeasurement(), "Precondition: global measurement should be nil before test")
         addTeardownBlock { SentrySDKInternal.setAppStartMeasurement(nil) }
@@ -72,7 +71,6 @@ class AppStartReportingStrategyTests: XCTestCase {
         let stored = try XCTUnwrap(SentrySDKInternal.getAppStartMeasurement())
         XCTAssertEqual(stored.type, .warm)
     }
-    #endif
 
     // MARK: - StandaloneTransactionStrategy
 

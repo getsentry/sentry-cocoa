@@ -105,4 +105,17 @@ extension SentryMetricKit.DiagnosticReport {
         }
     }
 }
+extension SentryMXDiagnostic {
+    /// How the diagnostic says the run ended, for the event source report.
+    var runEnd: SentryEventSourceReport.RunEnd? {
+        switch report {
+        case .crash:
+            return .crash(terminationReason: terminationReason, hasWatchdogTerminationCategory: hasWatchdogTerminationCategory)
+        case .memoryException:
+            return .memoryTermination
+        case .hang, .cpuException, .diskWriteException, .appLaunch:
+            return nil
+        }
+    }
+}
 #endif // canImport(MetricKit) && !os(tvOS)

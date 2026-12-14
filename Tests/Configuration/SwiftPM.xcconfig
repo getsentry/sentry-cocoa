@@ -1,15 +1,8 @@
-// Opt in with xcodebuild test -configuration Test (or TestCI) -xcconfig <path>.
+// Opt in with xcodebuild test -configuration Debug -xcconfig <path>.
 // Never include this in consumer builds. Package schemes do not inherit SDK.xcconfig.
-// Named test configurations omit SwiftPM's automatic Swift DEBUG without replacing manifest
-// definitions. Xcode otherwise gives them release defaults, so restore the project's test settings
-// for the Sentry package only. Dependencies retain their own optimization and testability settings.
-SENTRY_PACKAGE_TEST_SWIFT_OPTIMIZATION_Sentry = -Onone
-SENTRY_PACKAGE_TEST_C_OPTIMIZATION_Sentry = 0
-SENTRY_PACKAGE_TEST_ENABLE_TESTABILITY_Sentry = YES
+// Debug supplies testability, unoptimized compilation, and DEBUG definitions.
+// Apply SDK-specific ABI and diagnostic checks without changing dependency settings.
 SENTRY_PACKAGE_TEST_COMPILATION_MODE_Sentry = singlefile
-SWIFT_OPTIMIZATION_LEVEL = $(SENTRY_PACKAGE_TEST_SWIFT_OPTIMIZATION_$(PROJECT_NAME):default=$(inherited))
-GCC_OPTIMIZATION_LEVEL = $(SENTRY_PACKAGE_TEST_C_OPTIMIZATION_$(PROJECT_NAME):default=$(inherited))
-ENABLE_TESTABILITY = $(SENTRY_PACKAGE_TEST_ENABLE_TESTABILITY_$(PROJECT_NAME):default=$(inherited))
 
 SENTRY_PACKAGE_TEST_COMPILATION_MODE_SentryObjCCompat = wholemodule
 SENTRY_PACKAGE_TEST_COMPILATION_MODE_SentryObjCCompatTests = wholemodule
@@ -20,6 +13,12 @@ SENTRY_PACKAGE_BUILD_FOR_DISTRIBUTION_Sentry = YES
 SENTRY_PACKAGE_BUILD_FOR_DISTRIBUTION_SentrySwift = YES
 SENTRY_PACKAGE_BUILD_FOR_DISTRIBUTION_SentryObjCCompat = YES
 BUILD_LIBRARY_FOR_DISTRIBUTION = $(SENTRY_PACKAGE_BUILD_FOR_DISTRIBUTION_$(TARGET_NAME):default=$(inherited))
+
+// Swift 6.1's interface verifier does not reuse the Clang importer's module-map flags.
+// Make prepares a discoverable module map in the copied public-header directory. Keep
+// verification enabled and expose that directory through Swift's import search paths.
+SENTRY_PACKAGE_SWIFT_INCLUDE_PATHS_Sentry = $(SRCROOT)/Sources/Sentry/Public
+SWIFT_INCLUDE_PATHS = $(inherited) $(SENTRY_PACKAGE_SWIFT_INCLUDE_PATHS_$(PROJECT_NAME))
 
 // -xcconfig applies to dependency projects too. Keep their diagnostic policy inherited;
 // SwiftPM dependencies can use -suppress-warnings, which conflicts with -warnings-as-errors.
@@ -54,6 +53,10 @@ CLANG_WARN_RANGE_LOOP_ANALYSIS = $(SENTRY_PACKAGE_WARNINGS_$(PROJECT_NAME):defau
 CLANG_WARN_SUSPICIOUS_MOVE = $(SENTRY_PACKAGE_WARNINGS_$(PROJECT_NAME):default=$(inherited))
 CLANG_WARN__DUPLICATE_METHOD_MATCH = $(SENTRY_PACKAGE_WARNINGS_$(PROJECT_NAME):default=$(inherited))
 GCC_WARN_UNDECLARED_SELECTOR = $(SENTRY_PACKAGE_WARNINGS_$(PROJECT_NAME):default=$(inherited))
+
+// The privacy manifest needs no runtime accessor. Skip Xcode's generated Objective-C source in SDK tests.
+SENTRY_PACKAGE_RESOURCE_ACCESSORS_Sentry_SentryObjCInternal = NO
+GENERATE_RESOURCE_ACCESSORS = $(SENTRY_PACKAGE_RESOURCE_ACCESSORS_$(PROJECT_NAME)_$(TARGET_NAME):default=$(inherited))
 
 // Qualify target-specific diagnostics by package as well, preserving all other targets' settings.
 SENTRY_PACKAGE_CONVERSION_WARNINGS_Sentry_SentryObjCInternal = YES

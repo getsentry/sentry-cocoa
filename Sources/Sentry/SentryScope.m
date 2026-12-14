@@ -14,8 +14,6 @@
 #import "SentrySpanInternal.h"
 #import "SentrySwift.h"
 #import "SentryTracer.h"
-#if SDK_V10
-#endif // SDK_V10
 #import "SentryTransactionContext.h"
 #import "SentryUser.h"
 
@@ -114,7 +112,10 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
         }
         NSArray<SentryBreadcrumb *> *crumbs = [scope breadcrumbs];
         _breadcrumbArray = [[NSMutableArray alloc] initWithCapacity:scope.maxBreadcrumbs];
-        _currentBreadcrumbIndex = crumbs.count;
+        // crumbs are oldest-first. A full ring has count == max, so the next write must
+        // wrap to 0 and overwrite the oldest crumb. A partial ring keeps count as the
+        // append slot. Skip the modulo when max is 0 to avoid division by zero.
+        _currentBreadcrumbIndex = _maxBreadcrumbs > 0 ? crumbs.count % _maxBreadcrumbs : 0;
         [_breadcrumbArray addObjectsFromArray:crumbs];
         [_fingerprintArray addObjectsFromArray:[scope fingerprints]];
         [_attachmentArray addObjectsFromArray:[scope attachments]];
@@ -132,6 +133,8 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
         self.levelEnum = scope.levelEnum;
         self.span = scope.span;
         self.replayId = scope.replayId;
+        // The new scope has no observers yet, so set the ivar directly.
+        _currentScreen = scope.currentScreen;
     }
     return self;
 }
@@ -725,9 +728,11 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
     }
 
     if (event.breadcrumbs == nil) {
+        // Breadcrumbs are ordered oldest first. Keep the newest ones when truncating.
         NSArray *breadcrumbs = [self breadcrumbs];
-        event.breadcrumbs = [breadcrumbs
-            subarrayWithRange:NSMakeRange(0, MIN(maxBreadcrumbs, [breadcrumbs count]))];
+        NSUInteger keepCount = MIN(maxBreadcrumbs, breadcrumbs.count);
+        event.breadcrumbs =
+            [breadcrumbs subarrayWithRange:NSMakeRange(breadcrumbs.count - keepCount, keepCount)];
     }
 
     SentryUser *user = self.userObject.copy;
@@ -867,18 +872,7 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
     NSMutableDictionary *context =
         [NSMutableDictionary dictionaryWithDictionary:event.context ?: @{ }];
     NSString *previousTraceId = context[@"trace"][@"trace_id"];
-#if SDK_V10
-    if ([event.type isEqualToString:SentryEnvelopeItemTypes.transaction] &&
-        [event isKindOfClass:[SentryTransaction class]]) {
-        // Transaction capture is asynchronous, so the scope may no longer hold its tracer.
-        // Use the same trace as transaction serialization, including in before-send callbacks.
-        context[@"trace"] = [((SentryTransaction *)event).trace serialize];
-    } else {
-        context[@"trace"] = [self buildTraceContext:span];
-    }
-#else
     context[@"trace"] = [self buildTraceContext:span];
-#endif // SDK_V10
     event.context = context;
 
     if ([event.type isEqualToString:SentryEnvelopeItemTypes.transaction]) {
@@ -989,12 +983,7 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
 
 - (NSDictionary *)buildTraceContext:(nullable id<SentrySpan>)span
 {
-#if SDK_V10
-    // Public spans no longer require the SDK's internal serialization contract.
-    if ([span conformsToProtocol:@protocol(SentryInternalSerializable)]) {
-#else
     if (span != nil) {
-#endif
         NSDictionary *dict = [(id<SentryInternalSerializable>)SENTRY_UNWRAP_NULLABLE_VALUE(
             id<SentrySpan>, span) serialize];
         if (dict[kSentryScopeSpanStatusSerializationKey] != nil) {

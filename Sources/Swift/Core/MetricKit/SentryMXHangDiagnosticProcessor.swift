@@ -25,7 +25,7 @@ enum SentryMXHangDiagnosticProcessor: SentryMXDiagnosticProcessor {
     }
 }
 
-#if compiler(>=6.4)
+#if canImport(SwiftUI, _version: 8.0)
 @available(iOS 27.0, macOS 27.0, visionOS 27.0, *)
 extension SentryMXHangDiagnosticProcessor {
     static func diagnostic(of hang: MetricKit.HangDiagnostic, in report: MetricKit.DiagnosticReport) -> SentryMXDiagnostic {
@@ -38,6 +38,6 @@ extension SentryMXHangDiagnosticProcessor {
         )
     }
 }
-#endif // compiler(>=6.4)
+#endif // canImport(SwiftUI, _version: 8.0)
 
 #endif // os(iOS) || os(macOS) || os(visionOS)

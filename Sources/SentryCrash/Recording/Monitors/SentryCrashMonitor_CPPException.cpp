@@ -23,39 +23,37 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
+#include "SentryCrashMonitor_CPPException.h"
+#include "SentryCompiler.h"
+#include "SentryCrashCxaThrowSwapper.h"
+#include "SentryCrashID.h"
+#include "SentryCrashMachineContext.h"
+#include "SentryCrashMonitorContext.h"
+#include "SentryCrashStackCursor_SelfThread.h"
+#include "SentryCrashThread.h"
 
-#    include "SentryCrashMonitor_CPPException.h"
-#    include "SentryCompiler.h"
-#    include "SentryCrashCxaThrowSwapper.h"
-#    include "SentryCrashID.h"
-#    include "SentryCrashMachineContext.h"
-#    include "SentryCrashMonitorContext.h"
-#    include "SentryCrashStackCursor_SelfThread.h"
-#    include "SentryCrashThread.h"
+#include "SentryAsyncSafeLog.h"
 
-#    include "SentryAsyncSafeLog.h"
+#include <atomic>
+#include <cxxabi.h>
+#include <dlfcn.h>
+#include <exception>
+#include <objc/runtime.h>
+#include <ptrauth.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <typeinfo>
 
-#    include <atomic>
-#    include <cxxabi.h>
-#    include <dlfcn.h>
-#    include <exception>
-#    include <objc/runtime.h>
-#    include <ptrauth.h>
-#    include <stdio.h>
-#    include <stdlib.h>
-#    include <string.h>
-#    include <typeinfo>
-
-#    define STACKTRACE_BUFFER_LENGTH 30
-#    define DESCRIPTION_BUFFER_LENGTH 1000
+#define STACKTRACE_BUFFER_LENGTH 30
+#define DESCRIPTION_BUFFER_LENGTH 1000
 
 // Compiler hints for "if" statements
-#    define likely_if(x) if (__builtin_expect(x, 1))
-#    define unlikely_if(x) if (__builtin_expect(x, 0))
+#define likely_if(x) if (__builtin_expect(x, 1))
+#define unlikely_if(x) if (__builtin_expect(x, 0))
 
 // ============================================================================
-#    pragma mark - Globals -
+#pragma mark - Globals -
 // ============================================================================
 
 /** True if this handler has been installed. */
@@ -77,9 +75,12 @@ static SentryCrash_MonitorContext g_monitorContext;
 // Keep both the throw-site backtrace and its cursor local to the throwing thread.
 static thread_local SentryCrashStackCursor g_stackCursor;
 static thread_local unsigned g_stackCursorGeneration = 0;
+// True if a throw/rethrow hook captured this thread's cursor in the current monitor generation.
+// Enables a terminate-time fallback when capture was missed.
+static thread_local bool g_stackCursorValid = false;
 
 // ============================================================================
-#    pragma mark - Helpers -
+#pragma mark - Helpers -
 // ============================================================================
 
 static SentryCrashStackCursor *
@@ -89,6 +90,7 @@ currentStackCursor(void)
     if (g_stackCursorGeneration != generation) {
         sentrycrashsc_initCursor(&g_stackCursor, NULL, NULL);
         g_stackCursorGeneration = generation;
+        g_stackCursorValid = false;
     }
     return &g_stackCursor;
 }
@@ -165,7 +167,7 @@ isNSException(const std::type_info *tinfo)
 }
 
 // ============================================================================
-#    pragma mark - Callbacks -
+#pragma mark - Callbacks -
 // ============================================================================
 
 static NEVER_INLINE void
@@ -180,6 +182,7 @@ captureStackTrace(void *, std::type_info *tinfo, void (*)(void *)) KEEP_FUNCTION
 
     if (g_isEnabled.load(std::memory_order_relaxed) && !g_isDiscoveringDescription) {
         sentrycrashsc_initSelfThread(currentStackCursor(), 2);
+        g_stackCursorValid = true;
     }
     THWART_TAIL_CALL_OPTIMISATION
 }
@@ -225,6 +228,7 @@ __sentry_cxa_rethrow()
 
     if (g_isEnabled.load(std::memory_order_relaxed) && !g_isDiscoveringDescription) {
         sentrycrashsc_initSelfThread(currentStackCursor(), 1);
+        g_stackCursorValid = true;
     }
 
     static cxa_rethrow_type orig_cxa_rethrow = NULL;
@@ -277,8 +281,8 @@ cpp_discoverDescription(
     } catch (std::exception &exc) {
         strlcpy(buffer, exc.what(), bufferLength);
     }
-#    define CATCH_VALUE(TYPE, PRINTFTYPE)                                                          \
-        catch (TYPE value) { snprintf(buffer, bufferLength, "%" #PRINTFTYPE, value); }
+#define CATCH_VALUE(TYPE, PRINTFTYPE)                                                              \
+    catch (TYPE value) { snprintf(buffer, bufferLength, "%" #PRINTFTYPE, value); }
     CATCH_VALUE(char, d)
     CATCH_VALUE(short, d)
     CATCH_VALUE(int, d)
@@ -327,6 +331,11 @@ CPPExceptionTerminate(void)
         if (tinfo == NULL) {
             SENTRY_ASYNC_SAFE_LOG_DEBUG("Terminate without exception.");
             sentrycrashsc_initSelfThread(stackCursor, 0);
+        } else if (!g_stackCursorValid) {
+            // The throw bypassed interception. Capture best-effort evidence from terminate
+            // instead of emitting an empty cursor. Match KSCrash's foreign-throw fallback:
+            // skip the terminate internals and __cxa_throw (the exact frames vary by platform).
+            sentrycrashsc_initSelfThread(stackCursor, 4);
         }
 
         thread_act_array_t threads = NULL;
@@ -365,7 +374,7 @@ CPPExceptionTerminate(void)
 }
 
 // ============================================================================
-#    pragma mark - Public API -
+#pragma mark - Public API -
 // ============================================================================
 
 static void
@@ -411,5 +420,3 @@ sentrycrashcm_cppexception_getAPI(void)
     static SentryCrashMonitorAPI api = { .setEnabled = setEnabled, .isEnabled = isEnabled };
     return &api;
 }
-
-#endif // !SDK_V10

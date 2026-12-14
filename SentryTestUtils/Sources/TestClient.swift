@@ -1,4 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -207,11 +207,7 @@ open class TestClient: SentryTestClientWrapper {
     }
     
     public var saveCrashTransactionInvocations = Invocations<(event: Event, scope: Scope)>()
-    public override func wrapper_saveCrashTransaction(transaction: Any, scope: Scope) {
-        guard let transaction = transaction as? Transaction else {
-            XCTFail("TestClient.wrapper_saveCrashTransaction: Expected Transaction, got \(type(of: transaction))")
-            return
-        }
+    public override func saveCrashTransaction(transaction: Transaction, scope: Scope) {
         saveCrashTransactionInvocations.record((transaction, scope))
     }
     
@@ -270,6 +266,11 @@ open class TestClient: SentryTestClientWrapper {
     public var flushInvocations = Invocations<TimeInterval>()
     public override func flush(timeout: TimeInterval) {
         flushInvocations.record(timeout)
+    }
+
+    public var flushCrashEnvelopesInvocations = Invocations<TimeInterval>()
+    public override func flushCrashEnvelopes(timeout: TimeInterval) {
+        flushCrashEnvelopesInvocations.record(timeout)
     }
     
     public var captureLogInvocations = Invocations<(log: SentryLog, scope: Scope)>()

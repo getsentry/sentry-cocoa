@@ -1,6 +1,6 @@
 // swiftlint:disable file_length
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -21,12 +21,10 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         return window
     }
 
-    #if !SDK_V10
     private let mockWindowFactory: SentryUserFeedbackWindowFactory = { config in
         let window = SentryUserFeedbackWidget.Window(config: config, windowScene: mockWindowScene)
         return window
     }
-    #endif
 
     override func tearDown() {
         super.tearDown()
@@ -42,11 +40,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     private struct TestDependencies: UserFeedbackIntegrationProvider {
         let screenshotSource: SentryScreenshotSource?
-        #if !SDK_V10
         var windowFactory: SentryUserFeedbackWindowFactory {
             SentryUserFeedbackWidget.defaultWindowFactory
         }
-        #endif
     }
 
     private func makeScreenshotSource() -> SentryScreenshotSource {
@@ -64,35 +60,24 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     @available(*, deprecated, message: "Testing deprecated widget configuration")
     func testWidgetAccessibilityLabel_whenLabelTextChangedBeforeAccess_shouldUseUpdatedLabelText() throws {
-        #if SDK_V10
-        throw XCTSkip("Not available in SDK version 10")
-        #else
         let sut = SentryUserFeedbackWidgetConfiguration()
 
         sut.labelText = "Send Feedback"
 
         XCTAssertEqual(sut.widgetAccessibilityLabel, "Send Feedback")
-        #endif
     }
 
     @available(*, deprecated, message: "Testing deprecated widget configuration")
     func testWidgetAccessibilityLabel_whenExplicitlySetToNil_shouldRemainNil() throws {
-        #if SDK_V10
-        throw XCTSkip("Not available in SDK version 10")
-        #else
         let sut = SentryUserFeedbackWidgetConfiguration()
 
         sut.widgetAccessibilityLabel = nil
 
         XCTAssertNil(sut.widgetAccessibilityLabel)
-        #endif
     }
 
     @available(*, deprecated, message: "Testing deprecated widget configuration")
     func testWidgetConfiguration_whenDeprecatedPropertiesAreSet_shouldRoundTripValues() throws {
-        #if SDK_V10
-        throw XCTSkip("Not available in SDK version 10")
-        #else
         let sut = SentryUserFeedbackWidgetConfiguration()
         let layoutOffset = UIOffset(horizontal: 10, vertical: 20)
         let windowLevel = UIWindow.Level.alert + 1
@@ -113,14 +98,10 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         XCTAssertEqual(sut.location, [.top, .leading])
         XCTAssertEqual(sut.layoutUIOffset.horizontal, layoutOffset.horizontal)
         XCTAssertEqual(sut.layoutUIOffset.vertical, layoutOffset.vertical)
-        #endif
     }
 
     @available(*, deprecated, message: "Testing deprecated widget configuration")
     func testConfigureWidget_whenSet_shouldStoreBuilder() throws {
-#if SDK_V10
-        throw XCTSkip("Widget is not available in V10")
-#else
         let sut = SentryUserFeedbackConfiguration()
         let widgetConfig = SentryUserFeedbackWidgetConfiguration()
 
@@ -130,7 +111,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         try XCTUnwrap(sut.configureWidget)(widgetConfig)
 
         XCTAssertFalse(widgetConfig.autoInject)
-#endif
     }
 
     func testInitializerFailsWhenNoScreenshotSource() {
@@ -286,9 +266,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     }
 
     func testShowForm_whenNoPresenterAvailable_shouldNotPresentForm() throws {
-#if SDK_V10
-        throw XCTSkip("Widget is not available in V10")
-#else
         let application = TestSentryUIApplication()
         application.windows = []
         SentryDependencyContainer.sharedInstance().applicationOverride = application
@@ -299,7 +276,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         sut.showForm()
 
         XCTAssertFalse(sut.displayingForm)
-#endif
     }
 
     func testPresentingViewController_whenApplicationAndExternalDisplayWindows_shouldExcludeExternalDisplay() throws {
@@ -567,9 +543,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     @available(*, deprecated, message: "Testing deprecated widget configuration")
     func testScreenshotTrigger_whenWidgetAutoInjectionDisabled_shouldUseFallbackPresenter() throws {
-#if SDK_V10
-        throw XCTSkip("Widget is not available in V10")
-#else
         let window = makeWindow()
         let viewController = TestPresentingViewController()
         let screenshot = UIImage()
@@ -591,7 +564,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         XCTAssertNil(widgetHost(for: sut))
 
         withExtendedLifetime(window) { }
-#endif
     }
 
     func testScreenshotTrigger_whenRetinaImageRendered_shouldPreserveResolution() throws {
@@ -689,9 +661,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     }
 
     func testShowForm_whenPresenterDoesNotShowForm_shouldKeepWidgetVisible() throws {
-#if SDK_V10
-        throw XCTSkip("Widget is not available in V10")
-#else
         let config = SentryUserFeedbackConfiguration()
         config.animations = false
         let sut = SentryUserFeedbackIntegrationDriver(
@@ -708,7 +677,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
         XCTAssertEqual(presenter.presentCallCount, 1)
         XCTAssertTrue(widgetHost.isWidgetVisible)
-#endif
     }
 
     func testPresentationControllerDidDismiss_whenFormWasPresented_shouldClearActiveForm() throws {
@@ -808,9 +776,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     }
 
     func testShowForm_whenWidgetIsPresenter_shouldHideWidgetUntilFormCloses() throws {
-#if SDK_V10
-        throw XCTSkip("Widget is not available in V10")
-#else
         let config = SentryUserFeedbackConfiguration()
         config.animations = false
         let sut = SentryUserFeedbackIntegrationDriver(
@@ -835,13 +800,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         form.presentationControllerDidDismiss(presentationController)
 
         XCTAssertTrue(widgetHost.isWidgetVisible)
-#endif
     }
 
     func testShowForm_whenWidgetWasHidden_shouldKeepWidgetHiddenAfterFormCloses() throws {
-#if SDK_V10
-        throw XCTSkip("Widget is not available in V10")
-#else
         let config = SentryUserFeedbackConfiguration()
         config.animations = false
         let sut = SentryUserFeedbackIntegrationDriver(
@@ -868,13 +829,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         form.presentationControllerDidDismiss(presentationController)
 
         XCTAssertFalse(widgetHost.isWidgetVisible)
-#endif
     }
 
     func testFeedbackFormController_whenPresentedDirectly_shouldHideWidgetUntilFormCloses() throws {
-#if SDK_V10
-        throw XCTSkip("Widget is not available in V10")
-#else
         let integration = try installFeedbackIntegration {
             $0.animations = false
         }
@@ -895,13 +852,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         sut.presentationControllerDidDismiss(presentationController)
 
         XCTAssertTrue(widgetHost.isWidgetVisible)
-#endif
     }
 
     func testFeedbackFormController_whenWidgetWasHiddenBeforeDirectPresentation_shouldKeepWidgetHiddenAfterFormCloses() throws {
-#if SDK_V10
-        throw XCTSkip("Widget is not available in V10")
-#else
         let integration = try installFeedbackIntegration {
             $0.animations = false
         }
@@ -923,7 +876,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         sut.presentationControllerDidDismiss(presentationController)
 
         XCTAssertFalse(widgetHost.isWidgetVisible)
-#endif
     }
 
     // MARK: - Helpers
@@ -934,9 +886,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         let options = Options()
         options.configureUserFeedback = configure
         SentrySDK.setStart(with: options)
-        #if !SDK_V10
         SentryDependencyContainer.sharedInstance().windowFactoryOverride = mockWindowFactory
-        #endif
         let integration = try XCTUnwrap(UserFeedbackIntegration<SentryDependencyContainer>(
             with: options,
             dependencies: SentryDependencyContainer.sharedInstance()))
@@ -946,7 +896,6 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         return integration
     }
 
-    #if !SDK_V10
     private func widgetHost(for driver: SentryUserFeedbackIntegrationDriver) -> SentryUserFeedbackWidget.RootViewController? {
         let widget = Mirror(reflecting: driver)
             .children
@@ -954,14 +903,11 @@ final class UserFeedbackIntegrationTests: XCTestCase {
             .value as? SentryUserFeedbackWidget
         return widget?.rootVC
     }
-    #endif
 
     private func addCustomButton(to viewController: UIViewController, configuration: SentryUserFeedbackConfiguration) {
-        #if !SDK_V10
         let customButton = UIButton()
         configuration._customButton = customButton
         viewController.view.addSubview(customButton)
-        #endif
     }
 
     private func useFallbackPresenter(_ viewController: UIViewController, in window: UIWindow) {

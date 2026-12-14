@@ -25,12 +25,11 @@
 // THE SOFTWARE.
 //
 
-#if !SDK_V10
-#    import <XCTest/XCTest.h>
-#    include <limits.h>
-#    include <stdbool.h>
-#    include <stddef.h>
-#    include <stdint.h>
+#import <XCTest/XCTest.h>
+#include <limits.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 @import _SentryPrivate;
 @import SentryTestUtilsObjC;
@@ -125,5 +124,3 @@ extern bool sentrycrashcm_nsexception_isValidFrameCount(size_t numFrames);
 }
 
 @end
-
-#endif // !SDK_V10

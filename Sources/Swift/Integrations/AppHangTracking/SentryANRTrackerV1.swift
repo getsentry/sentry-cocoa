@@ -1,4 +1,3 @@
-#if !SDK_V10
 import Foundation
 
 /// Detects app hangs with a dedicated watchdog thread that periodically schedules work on the main thread.
@@ -174,4 +173,3 @@ final class SentryANRTrackerV1: NSObject, SentryANRTrackerInternalProtocol {
         }
     }
 }
-#endif // !SDK_V10

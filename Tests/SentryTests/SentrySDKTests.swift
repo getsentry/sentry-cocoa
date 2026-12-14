@@ -1,5 +1,5 @@
 @_spi(Private) import SentryTestUtils
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -143,28 +143,16 @@ class SentrySDKTests: XCTestCase {
             "SentryMetricsIntegration",
             "SentryNetworkTrackingIntegration"
         ]
-#if !SDK_V10
         if !SentryDependencyContainer.sharedInstance().debuggerStatusProvider.isBeingTraced {
             expectedIntegrations.append("SentryANRTrackingIntegration")
         }
-#endif
-#if (os(iOS) || os(tvOS) || os(visionOS)) && !SDK_V10
+#if (os(iOS) || os(tvOS) || os(visionOS))
         expectedIntegrations.append("SentryFramesTrackingIntegration")
-#endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SDK_V10
+#endif
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         expectedIntegrations.append("SentrySessionReplayIntegration")
 #endif
-        #if SDK_V10
-        expectedIntegrations.append("SentryKSCrashIntegration")
-        #else
         expectedIntegrations.append("SentryCrashIntegration")
-        #endif
-        #if SDK_V10
-        expectedIntegrations.append("SentrySwiftAsyncIntegration")
-        #endif
-#if canImport(MetricKit) && !os(tvOS) && SDK_V10
-        expectedIntegrations.append("SentryMetricKitIntegration")
-#endif
 
         assertIntegrationsInstalled(integrations: expectedIntegrations)
     }
@@ -338,7 +326,6 @@ class SentrySDKTests: XCTestCase {
         XCTAssertEqual(fixture.options, SentrySDK.startOption)
     }
 
-    #if !SDK_V10
     @available(*, deprecated, message: "Testing deprecated crashedLastRun API")
     func testCrashedLastRun() {
         XCTAssertEqual(
@@ -346,20 +333,14 @@ class SentrySDKTests: XCTestCase {
             SentrySDK.crashedLastRun
         )
     }
-    #endif
 
     // MARK: - lastRunStatus
 
     func testLastRunStatus_whenCrashStateNotLoaded_shouldReturnUnknown() {
         // -- Arrange --
-#if SDK_V10
-        let mockQuery = MockKSCrashQuery.create(installed: false, crashedLastLaunch: false)
-        SentryDependencyContainer.sharedInstance().kscrashQuery = mockQuery
-#else
         let crashWrapper = TestSentryCrashWrapper(processInfoWrapper: ProcessInfo.processInfo)
         crashWrapper.internalInstalled = false
         SentryDependencyContainer.sharedInstance().crashWrapper = crashWrapper
-#endif
 
         // -- Act --
         let status = SentrySDK.lastRunStatus
@@ -370,15 +351,10 @@ class SentrySDKTests: XCTestCase {
 
     func testLastRunStatus_whenCrashStateLoadedAndNoCrash_shouldReturnDidNotCrash() {
         // -- Arrange --
-#if SDK_V10
-        let mockQuery = MockKSCrashQuery.create(installed: true, crashedLastLaunch: false)
-        SentryDependencyContainer.sharedInstance().kscrashQuery = mockQuery
-#else
         let crashWrapper = TestSentryCrashWrapper(processInfoWrapper: ProcessInfo.processInfo)
         crashWrapper.internalInstalled = true
         crashWrapper.internalCrashedLastLaunch = false
         SentryDependencyContainer.sharedInstance().crashWrapper = crashWrapper
-#endif
 
         // -- Act --
         let status = SentrySDK.lastRunStatus
@@ -389,15 +365,10 @@ class SentrySDKTests: XCTestCase {
 
     func testLastRunStatus_whenCrashStateLoadedAndCrashed_shouldReturnDidCrash() {
         // -- Arrange --
-#if SDK_V10
-        let mockQuery = MockKSCrashQuery.create(installed: true, crashedLastLaunch: true)
-        SentryDependencyContainer.sharedInstance().kscrashQuery = mockQuery
-#else
         let crashWrapper = TestSentryCrashWrapper(processInfoWrapper: ProcessInfo.processInfo)
         crashWrapper.internalInstalled = true
         crashWrapper.internalCrashedLastLaunch = true
         SentryDependencyContainer.sharedInstance().crashWrapper = crashWrapper
-#endif
 
         // -- Act --
         let status = SentrySDK.lastRunStatus
@@ -431,7 +402,6 @@ class SentrySDKTests: XCTestCase {
         // -- Act --
         SentrySDK.start { options in
             options.dsn = TestConstants.dsnAsString(username: "SentrySDKTests")
-            Self.givenDeterministicNoCrashState(options)
             options.onLastRunStatusDetermined = { status, event in
                 receivedStatus = status
                 receivedEvent = event
@@ -447,7 +417,6 @@ class SentrySDKTests: XCTestCase {
         // -- Act --
         SentrySDK.start { options in
             options.dsn = TestConstants.dsnAsString(username: "SentrySDKTests")
-            Self.givenDeterministicNoCrashState(options)
             options.onLastRunStatusDetermined = { _, _ in }
         }
 
@@ -459,7 +428,6 @@ class SentrySDKTests: XCTestCase {
         // -- Act & Assert -- (should not crash)
         SentrySDK.start { options in
             options.dsn = TestConstants.dsnAsString(username: "SentrySDKTests")
-            Self.givenDeterministicNoCrashState(options)
             options.onLastRunStatusDetermined = nil
         }
     }
@@ -740,9 +708,7 @@ class SentrySDKTests: XCTestCase {
     // MARK: - Logger Flush Tests
     
     func testFlush_CallsLoggerCaptureLogs() {
-        #if !SDK_V10
         fixture.client.options.enableLogs = true
-        #endif // !SDK_V10
         SentrySDKInternal.setCurrentHub(fixture.hub)
         SentrySDK.setStart(with: fixture.client.options)
         
@@ -761,9 +727,7 @@ class SentrySDKTests: XCTestCase {
     }
     
     func testClose_CallsLoggerCaptureLogs() {
-        #if !SDK_V10
         fixture.client.options.enableLogs = true
-        #endif // !SDK_V10
         SentrySDKInternal.setCurrentHub(fixture.hub)
         SentrySDK.setStart(with: fixture.client.options)
         
@@ -845,16 +809,6 @@ extension SentrySDKTests {
                 XCTAssertTrue(hub.hasIntegration(integration), "\(integration) not installed with legacy ObjC API nor Swift", file: file, line: line)
             }
         }
-    }
-
-    private static func givenDeterministicNoCrashState(_ options: Options) {
-#if SDK_V10
-        // KSCrash state is process-lifetime and may contain a crash from another test. Disable the
-        // real integration and inject the state required by these callback-focused tests.
-        options.enableCrashHandler = false
-        SentryDependencyContainer.sharedInstance().activeCrashReporterStateOverride =
-            MockKSCrashQuery.create(installed: true, crashedLastLaunch: false)
-#endif
     }
 
     private func givenSdkWithHubButNoClient() {

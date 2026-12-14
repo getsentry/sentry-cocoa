@@ -1,4 +1,4 @@
-#if SWIFT_PACKAGE && !SDK_V10
+#if SWIFT_PACKAGE
 @_spi(Private) @testable import SentrySwift
 #else
 @_spi(Private) @testable import Sentry
@@ -6,7 +6,7 @@
 import SentryTestUtils
 import XCTest
 
-#if (os(iOS) || os(macOS)) && compiler(>=6.4)
+#if (os(iOS) || os(macOS)) && canImport(SwiftUI, _version: 8.0)
 import MetricKit
 
 final class SentryMetricManagerMetricReportsTests: XCTestCase {
@@ -270,7 +270,8 @@ final class SentryMetricManagerMetricReportsTests: XCTestCase {
             .memoryPeakUsage, .memoryAverageSuspended,
             .displayAveragePixelLuminance,
             .diskSpaceBinaryFileSize, .diskSpaceBinaryFileCount, .diskSpaceDataFileSize, .diskSpaceDataFileCount,
-            .diskSpaceCacheFolderSize, .diskSpaceCloneSize, .diskSpaceTotalUsed, .diskSpaceTotalCapacity
+            .diskSpaceCacheFolderSize, .diskSpaceCloneSize, .diskSpaceTotalUsed, .diskSpaceTotalCapacity,
+            .cellularConditionTime
         ])
         #else
         return reports
@@ -322,6 +323,9 @@ final class SentryMetricManagerMetricReportsTests: XCTestCase {
         payload.overrides.displayMetrics = TestMXDisplayMetric()
         payload.overrides.animationMetrics = TestMXAnimationMetric()
         payload.overrides.applicationExitMetrics = TestMXAppExitMetric()
+        payload.overrides.applicationLaunchMetrics = TestMXAppLaunchMetric()
+        payload.overrides.applicationResponsivenessMetrics = TestMXAppResponsivenessMetric()
+        payload.overrides.cellularConditionMetrics = TestMXCellularConditionMetric()
         payload.overrides.diskSpaceUsageMetrics = TestMXDiskSpaceUsageMetric()
         return payload
     }
@@ -365,7 +369,12 @@ final class SentryMetricManagerMetricReportsTests: XCTestCase {
                 "watchdogTerminationCount": exitsInBackground.cumulativeAppWatchdogExitCount,
                 "fileLockTerminationCount": exitsInBackground.cumulativeSuspendedWithLockedFileExitCount,
                 "taskTimeoutTerminationCount": exitsInBackground.cumulativeBackgroundTaskAssertionTimeoutExitCount
-            ]]
+            ]],
+            ["timeToFirstDrawMetric": ["histogram": durationHistogram(from: 0.5, to: 0.6)]],
+            ["applicationResumeTimeMetric": ["histogram": durationHistogram(from: 0.1, to: 0.2)]],
+            ["optimizedTimeToFirstDrawMetric": ["histogram": durationHistogram(from: 0.3, to: 0.4)]],
+            ["extendedLaunchMetric": ["histogram": durationHistogram(from: 1, to: 2)]],
+            ["hangTimeMetric": ["histogram": durationHistogram(from: 0.25, to: 0.5)]]
         ]
         #if !os(macOS) && !targetEnvironment(macCatalyst)
         let appTime = TestMXAppRunTimeMetric()
@@ -401,7 +410,12 @@ final class SentryMetricManagerMetricReportsTests: XCTestCase {
             ["totalDiskSpaceCapacityMetric": [
                 "capacity": bytes(diskSpace.totalDiskSpaceCapacity),
                 "spaceUsed": bytes(diskSpace.totalDiskSpaceUsedSize)
-            ]]
+            ]],
+            ["cellularConditionTimeMetric": ["histogram": ["buckets": [[
+                "lowerBound": ["value": 3, "unit": "bars"],
+                "upperBound": ["value": 4, "unit": "bars"],
+                "count": 1
+            ]]]]]
         ]
         #endif // !os(macOS) && !targetEnvironment(macCatalyst)
         return values
@@ -461,6 +475,15 @@ final class SentryMetricManagerMetricReportsTests: XCTestCase {
         return try JSONDecoder().decode(MetricKit.MetricReport.self, from: data)
     }
 
+    /// A histogram with one sample between the bounds, in seconds.
+    private func durationHistogram(from lowerBound: Double, to upperBound: Double) -> [String: Any] {
+        ["buckets": [[
+            "lowerBound": seconds(Measurement(value: lowerBound, unit: .seconds)),
+            "upperBound": seconds(Measurement(value: upperBound, unit: .seconds)),
+            "count": 1
+        ]]]
+    }
+
     private func seconds(_ measurement: Measurement<UnitDuration>) -> [String: Any] {
         ["value": measurement.converted(to: .seconds).value, "unit": "s"]
     }
@@ -494,4 +517,4 @@ private final class TestMetricReportSource: SentryMetricManagerSource {
     }
 }
 
-#endif // (os(iOS) || os(macOS)) && compiler(>=6.4)
+#endif // (os(iOS) || os(macOS)) && canImport(SwiftUI, _version: 8.0)

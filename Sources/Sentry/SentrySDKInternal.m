@@ -6,6 +6,7 @@
 #import "SentryInternalDefines.h"
 #import "SentryLogC.h"
 #import "SentryProfilingConditionals.h"
+#import "SentryReplayApi.h"
 #import "SentryScope+Private.h"
 #import "SentryScope.h"
 #import "SentrySerialization.h"
@@ -15,20 +16,16 @@
 
 @class SentryAppStartMeasurement;
 
-#if SDK_V10
-// Keep the dlsym-only Unity C++ ABI compatibility symbols in static links.
-extern const void *_Nonnull sentry_cxa_throw_compatibility_linker_anchor(void)
-    __attribute__((visibility("hidden")));
-#endif
-
 #if TARGET_OS_OSX
 #    import "SentryCrashExceptionApplication.h"
 #endif // TARGET_OS_MAC
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 #    import "SentryContinuousProfiler.h"
+#    import "SentryFileManagerHelper.h"
 #    import "SentryProfileConfiguration.h"
 #    import "SentryProfiler+Private.h"
+#    import "SentryProfilerConfigurationBridge.h"
 #endif // SENTRY_TARGET_PROFILING_SUPPORTED
 
 @interface SentrySDKInternal ()
@@ -64,6 +61,34 @@ static NSUInteger startInvocations;
 static NSDate *_Nullable startTimestamp = nil;
 static BOOL sdkStarted;
 
+#if SENTRY_TARGET_PROFILING_SUPPORTED
+// Keep the early hook in the SDK entry-point object so static links retain it.
++ (void)load
+{
+#    if defined(DEBUG) || defined(SENTRY_UI_TEST_SUPPORT) // Test support.
+    // XCTest's launch configuration distinguishes unit tests from ordinary Debug consumers.
+    // The UI-test marker still allows launch profiling in test apps.
+    NSDictionary<NSString *, NSString *> *environment = NSProcessInfo.processInfo.environment;
+    if (environment[@"XCTestConfigurationFilePath"] != nil
+        && environment[@"--io.sentry.ui-test.test-name"] == nil) {
+        return;
+    }
+
+    // the samples apps may want to wipe the data like before UI test case runs, or manually during
+    // development, to remove any launch config files that might be present before launching the app
+    // initially, however we need to make sure to remove stale versions of the file before it gets
+    // used to potentially start a launch profile that shouldn't have started, so we check here for
+    // this. This is runtime-gated and safe to compile in unconditionally.
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--io.sentry.special.wipe-data"]) {
+        removeSentryStaticBasePath();
+    }
+#    endif // defined(DEBUG)
+
+    [SentryLaunchProfiling startLaunchProfile];
+}
+
+#endif // SENTRY_TARGET_PROFILING_SUPPORTED
+
 + (void)initialize
 {
     if (self == [SentrySDKInternal class]) {
@@ -89,6 +114,16 @@ static BOOL sdkStarted;
 {
     return SentryDependencyContainer.sharedInstance.startOptions;
 }
+
+#if SENTRY_TARGET_REPLAY_SUPPORTED
++ (SentryReplayApi *)replay
+{
+    static SentryReplayApi *replay;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{ replay = [[SentryReplayApi alloc] init]; });
+    return replay;
+}
+#endif
 
 /** Internal, only needed for testing. */
 + (void)setCurrentHub:(nullable SentryHubInternal *)hub
@@ -260,9 +295,6 @@ static BOOL sdkStarted;
 
 + (void)startWithOptions:(SentryOptions *)options
 {
-#if SDK_V10
-    (void)sentry_cxa_throw_compatibility_linker_anchor();
-#endif
 
     BOOL alreadyStarted = NO;
     @synchronized(currentHubLock) {
@@ -283,9 +315,9 @@ static BOOL sdkStarted;
     // thread could lead to deadlocks.
     SENTRY_LOG_DEBUG(@"Starting SDK...");
 
-#if defined(DEBUG) || defined(SENTRY_TEST) || defined(SENTRY_TEST_CI)
+#if defined(DEBUG) // Test support.
     SENTRY_LOG_DEBUG(@"Configured options: %@", options.debugDescription);
-#endif // defined(DEBUG) || defined(SENTRY_TEST) || defined(SENTRY_TEST_CI)
+#endif // defined(DEBUG)
 
 #if TARGET_OS_OSX && !SENTRY_NO_UI_FRAMEWORK
     // Reference to SentryCrashExceptionApplication to prevent compiler from stripping it
@@ -370,14 +402,14 @@ static BOOL sdkStarted;
     [SentrySDKInternal.currentHub captureFatalEvent:event withScope:scope];
 }
 
-#if SENTRY_HAS_UIKIT && !SDK_V10
+#if SENTRY_HAS_UIKIT
 
 + (void)captureFatalAppHangEvent:(SentryEvent *)event
 {
     [SentrySDKInternal.currentHub captureFatalAppHangEvent:event];
 }
 
-#endif // SENTRY_HAS_UIKIT && !SDK_V10
+#endif
 
 + (SentryId *)captureEvent:(SentryEvent *)event
 {
@@ -645,7 +677,6 @@ static BOOL sdkStarted;
     [SentrySDKInternal.currentHub reportFullyDisplayed];
 }
 
-#if !SDK_V10
 + (void)pauseAppHangTracking
 {
     SentryHangTrackerIntegrationObjC *anrTrackingIntegration
@@ -663,7 +694,6 @@ static BOOL sdkStarted;
 
     [anrTrackingIntegration resumeAppHangTracking];
 }
-#endif
 
 + (void)flush:(NSTimeInterval)timeout
 {
@@ -819,7 +849,7 @@ static BOOL sdkStarted;
 
 #if SENTRY_HAS_UIKIT
 
-/** Only needed for testing. We can't use `SENTRY_TEST || SENTRY_TEST_CI` because we call this from
+/** Only needed for testing. We can't use `DEBUG` because we call this from
  * the iOS-Swift sample app. */
 + (nullable NSArray<NSString *> *)relevantViewControllersNames
 {
@@ -827,7 +857,7 @@ static BOOL sdkStarted;
 }
 #endif // SENTRY_HAS_UIKIT
 
-/** Only needed for testing. We can't use `SENTRY_TEST || SENTRY_TEST_CI` because we call this from
+/** Only needed for testing. We can't use `DEBUG` because we call this from
  * the iOS-Swift sample app. */
 + (NSArray<NSString *> *)trimmedInstalledIntegrationNames
 {

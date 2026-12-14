@@ -1,13 +1,9 @@
 import _SentryPrivate
 #if SWIFT_PACKAGE
-#if !SDK_V10
 @testable import SentrySwift
-#else
-@testable import Sentry
-#endif
 import SentryHeaders
 #else
-@testable import Sentry
+import Sentry
 #endif
 import SentryTestUtilsObjC
 import XCTest
@@ -40,7 +36,7 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         XCTAssertEqual(geo.city, "Vienna")
     }
 
-    func testStatusCodeRange_whenImported_shouldExposeRangeCheck() {
+    func testStatusCodeHeader_whenImported_shouldExposeRangeCheck() {
         // -- Arrange --
         let range = HttpStatusCodeRange(min: 500, max: 599)
 
@@ -112,7 +108,6 @@ final class TestSdkHeaderImportsTests: XCTestCase {
     }
     #endif
 
-    #if !SDK_V10
     func testCrashContextHeader_whenImported_shouldExposeReportContext() {
         // -- Arrange --
         var context = SentryCrash_MonitorContext()
@@ -155,5 +150,4 @@ final class TestSdkHeaderImportsTests: XCTestCase {
         // -- Act & Assert --
         XCTAssertNil(doctor.diagnoseCrash([:]))
     }
-    #endif
 }

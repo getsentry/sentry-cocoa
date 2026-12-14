@@ -1,6 +1,4 @@
-#if !SDK_V10
-// V9-only compatibility implementation, including its 70-thread/100-frame/128-byte-name
-// limits. Remove this implementation and its machine-context seam when V9 is retired.
+// Thread inspection uses 70-thread/100-frame/128-byte-name limits.
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
 import Foundation
@@ -95,7 +93,8 @@ import Foundation
                 let thread = sentryDefaultThreadInspectorGetThread(threadInfoBuffer, index)
                 let sentryThread = SentryThread(threadId: NSNumber(value: index))
 
-                sentryThread.isMain = NSNumber(value: index == 0)
+                let isMain = machineContextWrapper.isMainThread(thread)
+                sentryThread.isMain = NSNumber(value: isMain)
                 sentryThread.name = getThreadName(thread)
 
                 sentryThread.crashed = NSNumber(value: false)
@@ -117,7 +116,7 @@ import Foundation
                     )
                 }
 
-                if machineContextWrapper.isMainThread(thread) {
+                if isMain {
                     threads.insert(sentryThread, at: 0)
                 } else {
                     threads.append(sentryThread)
@@ -152,4 +151,3 @@ import Foundation
     }
 }
 // swiftlint:enable missing_docs
-#endif

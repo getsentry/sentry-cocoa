@@ -44,6 +44,7 @@
 - [40. Develop V10 on main, then branch off V9](#40-develop-v10-on-main-then-branch-off-v9)
 - [41. Select SwiftPM V10 through the environment only](#41-select-swiftpm-v10-through-the-environment-only)
 - [42. Crash handler and MetricKit as parallel event sources](#42-crash-handler-and-metrickit-as-parallel-event-sources)
+- [43. Compile SDK test support under `DEBUG`](#43-compile-sdk-test-support-under-debug)
 
 ---
 
@@ -308,7 +309,7 @@ Comments:
 
 To report fatal app hangs and measure how long an app hangs lasts ([GH Epic](https://github.com/getsentry/sentry-cocoa/issues/4261)), we need to serialize events to disk, deserialize, modify, and send them to Sentry. As of January 14, 2025, the Cocoa SDK doesn’t support deserializing events. As the fatal app hangs must go through beforeSend, we can’t simply modify the serialized JSON stored on disk. Instead, we must deserialize the event JSON and initialize a SentryEvent so that it can go through beforeSend.
 
-As of January 14, 2025, all the serialization is custom-made with the [SentrySerializable](https://github.com/getsentry/sentry-cocoa/blob/main/Sources/Sentry/Public/SentrySerializable.h) protocol:
+As of January 14, 2025, all the serialization is custom-made with the [SentrySerializable](https://github.com/getsentry/sentry-cocoa/blob/v9.x/Sources/Sentry/Public/SentrySerializable.h) protocol:
 
 ```objectivec
 @protocol SentrySerializable <NSObject>
@@ -505,7 +506,7 @@ Work on the v9 SDK is being done behind the compiler flag `SDK_V9`. CI builds th
 Date: Oct 2nd, 2025
 Contributors: @philipphofmann, @philprime, @kahest, @noahsmartin, @itaybre
 
-As of Oct 1st 2025, the [main branch](https://github.com/getsentry/sentry-cocoa/tree/main) is for v9 and the branch [v8.x](https://github.com/getsentry/sentry-cocoa/tree/v8.x) is for v8.
+On Oct 1st 2025, `main` tracked v9 and [`v8.x`](https://github.com/getsentry/sentry-cocoa/tree/v8.x) tracked v8. The maintained v9 branch is now [`v9.x`](https://github.com/getsentry/sentry-cocoa/tree/v9.x).
 
 To continue supporting users on version 8, we have created a dedicated v8 branch. This is the first time in the SDK’s history that we’ve maintained a legacy branch. Since v8 was released over two years ago, and with new features like Session Replay shipped this year, we know some important customers still require bugfixes on v8 before moving to v9. Maintaining a separate branch allows us to deliver those fixes without complicating the v9 release process.
 
@@ -777,10 +778,12 @@ Pros:
 - V9 does not compile or link the new KSCrash integration
 - Easier code review — changes land in small, reviewable chunks
 
-### V10 recorder compile-out contract
+### V10 recorder compile-out contract (historical)
+
+This contract described dual-version development before the branch split. It does not apply to the V9 maintenance branch.
 
 - Ownership boundary: `Sources/SentryCrash/**` is the legacy implementation; SDK-owned code outside that tree remains SDK-owned regardless of historical names.
-- Preserve each SDK use case before excluding its current implementation; use the [migration ledger](SENTRYCRASH_V10_MIGRATION_LEDGER.md) as the source-level responsibility inventory.
+- Preserve each SDK use case before excluding its current implementation; use the [migration ledger](https://github.com/getsentry/sentry-cocoa/blob/f2ce34291fd7b557a7349f7692ca119f1c3a0821/develop-docs/SENTRYCRASH_V10_MIGRATION_LEDGER.md) as the source-level responsibility inventory.
 - `SDK_V10` selects permanent V9/V10 backend implementations.
 - `SENTRY_DISABLE_SENTRYCRASH_V10` marks only unresolved V10 migration behavior.
   - Every production marker has an explicit V10 path, `KSCRASH_TODO`, durable issue, ledger acceptance ID, and positive removal test.
@@ -888,6 +891,9 @@ Related links:
 
 ## 39. Native SwiftPM test plans
 
+> [!NOTE]
+> The V9 maintenance branch now retains only the V9 plans; dual selection described below is historical.
+
 Date: September 22, 2026
 Contributors: @denrase, @NinjaLikesCheez
 
@@ -904,6 +910,9 @@ Related links:
 - [Profiler migration](https://github.com/getsentry/sentry-cocoa/pull/9086)
 
 ## 40. Develop V10 on main, then branch off V9
+
+> [!NOTE]
+> The branch split is complete. `v9.x` retains V9 only; dual-version instructions below record the original decision.
 
 Date: October 5, 2026
 Contributors: Phil Niedertscheider, Itay Brenner, Mischan Toosarani-Hausberger
@@ -931,10 +940,13 @@ Related links:
 
 - [V10 backend isolation PR](https://github.com/getsentry/sentry-cocoa/pull/9182)
 - [Remove SentryCrash from V10](https://github.com/getsentry/sentry-cocoa/issues/8319)
-- [Files to remove or replace for V10](SENTRYCRASH_V10_MIGRATION_LEDGER.md)
-- [V10 build checks](BUILD.md#temporary-v10-development-verification)
+- [Files to remove or replace for V10](https://github.com/getsentry/sentry-cocoa/blob/f2ce34291fd7b557a7349f7692ca119f1c3a0821/develop-docs/SENTRYCRASH_V10_MIGRATION_LEDGER.md)
+- [V10 build checks during the transition](https://github.com/getsentry/sentry-cocoa/blob/e61790e308f40960ec5aafaa4d119c9f4852142e/develop-docs/BUILD.md#temporary-v10-development-verification)
 
 ## 41. Select SwiftPM V10 through the environment only
+
+> [!NOTE]
+> This temporary selector was retired from `v9.x` at the branch split.
 
 Date: October 30, 2026
 Contributors: @denrase
@@ -944,7 +956,7 @@ Superseding the SwiftPM selection in decisions [35](#35-kscrash-migration-strate
 Related links:
 
 - [V10 selection PR](https://github.com/getsentry/sentry-cocoa/pull/9458)
-- [SwiftPM V10 selection](BUILD.md#swiftpm-v10-selection)
+- [SwiftPM V10 selection during the transition](https://github.com/getsentry/sentry-cocoa/blob/e61790e308f40960ec5aafaa4d119c9f4852142e/develop-docs/BUILD.md#swiftpm-v10-selection)
 
 ## 42. Crash handler and MetricKit as parallel event sources
 
@@ -1065,3 +1077,27 @@ Related links:
 - [MetricKit crash fallback (#2627)](https://github.com/getsentry/sentry-cocoa/issues/2627)
 - [Watchdog termination stack traces (#7799)](https://github.com/getsentry/sentry-cocoa/issues/7799)
 - [Design issue (#9277)](https://github.com/getsentry/sentry-cocoa/issues/9277)
+
+## 43. Compile SDK test support under `DEBUG`
+
+Date: November 13, 2026
+Contributors: @philprime, @denrase, @noahsmartin, @itaybre
+
+Running the package tests from Xcode's UI with the `SentrySPM` scheme failed to compile. Many tests use SDK helpers, test-only initializers, and conditionally stripped protocols that were gated by `SENTRY_TEST || SENTRY_TEST_CI`. SwiftPM enables these only through the `_SentryTest`/`_SentryTestCI` package traits, and Xcode's package UI can't enable traits for tests ([Swift Forums](https://forums.swift.org/t/how-to-test-package-traits/78039/5)). `swift test --traits` works from the command line, but we want CMD+U, test diamonds, and the debugger in Xcode. The package-workspace migration ([#9601](https://github.com/getsentry/sentry-cocoa/pull/9601)) kept the existing test flags on purpose so the migration changed as little as possible, and its command-line workflow didn't hit the Xcode limitation.
+
+Short term, SDK test support compiles under `DEBUG`. [#9627](https://github.com/getsentry/sentry-cocoa/pull/9627) adds `DEBUG` to the existing guards and runs the `SentrySPM` Test action in Debug. [#9624](https://github.com/getsentry/sentry-cocoa/pull/9624) then makes `DEBUG` the only condition and removes `SENTRY_TEST`, `SENTRY_TEST_CI`, their package traits, and the Test/TestCI build configurations. One condition for local Xcode runs, package tests, and CI means fewer ways the same code can compile and behave differently. We prefer this over keeping a separate test flag, even though a test flag excludes the hooks from more builds.
+
+We accept that source-based consumers' Debug builds include these test hooks and debug-only behavior, such as synchronous V9 binary-image cache initialization and suppressing the original macOS `_crashOnException:` abort path. Release builds don't include them. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests).
+
+Long term, test-only code doesn't belong in production targets. `DEBUG` is an interim step, not the target design:
+
+- Test internal or public behavior, not private methods. If a test needs a private method, test it through the behavior that calls it or extract a type that owns it.
+- Tests may change interfaces, such as visibility through `@testable import`, but not logic. Don't add branches that make production code behave differently under test.
+- Replace test-only initializers, setters, and reset helpers with dependencies injected through [`SentryDependencyContainer`](../Sources/Swift/SentryDependencyContainer.swift) or initializers, following [decision 15](#15-dependency-injection-strategy).
+- Remove `DEBUG`-gated test support incrementally after the migration stack lands, starting with helpers that only expose state for assertions.
+
+Related links:
+
+- [Support package tests in Debug (#9627)](https://github.com/getsentry/sentry-cocoa/pull/9627)
+- [Remove SDK project test targets (#9613)](https://github.com/getsentry/sentry-cocoa/pull/9613)
+- [Use Debug for SDK test support (#9624)](https://github.com/getsentry/sentry-cocoa/pull/9624)
