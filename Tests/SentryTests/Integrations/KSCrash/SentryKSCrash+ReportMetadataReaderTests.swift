@@ -209,9 +209,9 @@ final class SentryKSCrashReportMetadataReaderTests: XCTestCase {
         readSystemContext: ((String) -> [AnyHashable: Any]?)? = nil
     ) -> SentryKSCrash.ReportMetadataReader {
         .init(
-            reportsPath: directory.path,
+            reportsPath: directory,
             appName: "Sentry",
-            runSidecarsPath: directory.path,
+            runSidecarsPath: directory,
             readSystemContext: readSystemContext ?? { [systemContext] _ in systemContext }
         )
     }
