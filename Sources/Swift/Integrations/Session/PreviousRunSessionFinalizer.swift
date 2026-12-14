@@ -21,20 +21,26 @@ final class PreviousRunSessionFinalizer {
     private let dateProvider: SentryCurrentDateProvider
 
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-    private let watchdogTerminationLogic: SentryWatchdogTerminationLogic?
-    #endif
+    enum HangEvidence {
+        case legacy
+        case v3
+    }
 
-    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+    private let hangEvidence: HangEvidence
+    private let watchdogTerminationLogic: SentryWatchdogTerminationLogic?
+
     init(
         crashedLastLaunch: Bool,
         activeDurationSinceLastCrash: TimeInterval,
         watchdogTerminationLogic: SentryWatchdogTerminationLogic?,
+        hangEvidence: HangEvidence,
         fileManager: SentryFileManager,
         dateProvider: SentryCurrentDateProvider
     ) {
         self.crashedLastLaunch = crashedLastLaunch
         self.activeDurationSinceLastCrash = activeDurationSinceLastCrash
         self.watchdogTerminationLogic = watchdogTerminationLogic
+        self.hangEvidence = hangEvidence
         self.fileManager = fileManager
         self.dateProvider = dateProvider
     }
@@ -75,6 +81,8 @@ final class PreviousRunSessionFinalizer {
         }
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        // V3 never consumes the legacy event file, which may belong to an earlier run.
+        guard case .legacy = hangEvidence else { return }
         guard fileManager.appHangEventExists() else {
             SentrySDKLog.debug("No app hang event found. Won't end current session.")
             return
