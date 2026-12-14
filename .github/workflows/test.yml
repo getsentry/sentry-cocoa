@@ -319,10 +319,14 @@ jobs:
       name: ${{matrix.name}}
       runs-on: ${{ matrix.runs-on }}
       timeout: ${{matrix.timeout || 20}}
+      # Matrix entries with `pr-label` run on PRs only when the PR carries that label (or comes
+      # from a release/** branch). Pushes to main, v9.x and release/** always run them.
+      # Compare `pr-label` with '': a bare `matrix.pr-label &&` yields null for entries without
+      # it, and null is not a valid boolean input, so those matrix legs never start.
       should_skip: >-
         ${{ github.event_name == 'pull_request' && (
           needs.files-changed.outputs.run_unit_tests_for_prs != 'true' ||
-          (matrix.pr-label && !startsWith(github.head_ref, 'release/') && !contains(github.event.pull_request.labels.*.name, matrix.pr-label))
+          (matrix.pr-label != '' && !startsWith(github.head_ref, 'release/') && !contains(github.event.pull_request.labels.*.name, matrix.pr-label))
         ) }}
       xcode: ${{matrix.xcode}}
       platform: ${{matrix.platform}}
