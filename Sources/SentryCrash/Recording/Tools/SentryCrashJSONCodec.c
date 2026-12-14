@@ -878,6 +878,15 @@ static const unsigned int g_hexConversion[] = {
     INV,
 };
 
+static unsigned int
+decodeHexQuad(const char *digits)
+{
+    // Index the table by byte value even when plain char is signed.
+    const unsigned char *bytes = (const unsigned char *)digits;
+    return g_hexConversion[bytes[0]] << 12 | g_hexConversion[bytes[1]] << 8
+        | g_hexConversion[bytes[2]] << 4 | g_hexConversion[bytes[3]];
+}
+
 /** Encode a UTF-16 character to UTF-8. The dest pointer gets incremented
  * by however many bytes were needed for the conversion (1-4).
  *
@@ -1076,8 +1085,7 @@ decodeString(SentryCrashJSONDecodeContext *context, char *dstBuffer, int dstBuff
                     SENTRY_ASYNC_SAFE_LOG_DEBUG("Premature end of data");
                     return SentryCrashJSON_ERROR_INCOMPLETE;
                 }
-                unsigned int accum = g_hexConversion[src[1]] << 12 | g_hexConversion[src[2]] << 8
-                    | g_hexConversion[src[3]] << 4 | g_hexConversion[src[4]];
+                unsigned int accum = decodeHexQuad(src + 1);
                 unlikely_if(accum > 0xffff)
                 {
                     SENTRY_ASYNC_SAFE_LOG_DEBUG(
@@ -1108,9 +1116,7 @@ decodeString(SentryCrashJSONDecodeContext *context, char *dstBuffer, int dstBuff
                         return SentryCrashJSON_ERROR_INVALID_CHARACTER;
                     }
                     src += 6;
-                    unsigned int accum2 = g_hexConversion[src[1]] << 12
-                        | g_hexConversion[src[2]] << 8 | g_hexConversion[src[3]] << 4
-                        | g_hexConversion[src[4]];
+                    unsigned int accum2 = decodeHexQuad(src + 1);
                     unlikely_if(accum2 < 0xdc00 || accum2 > 0xdfff)
                     {
                         SENTRY_ASYNC_SAFE_LOG_DEBUG("Invalid trail surrogate: 0x%04x", accum2);
