@@ -366,7 +366,7 @@ jobs:
       should_skip: >-
         ${{ github.event_name == 'pull_request' && (
           needs.files-changed.outputs.run_unit_tests_for_prs != 'true' ||
-          (matrix.pr-label != '' && !startsWith(github.head_ref, 'release/') && !contains(github.event.pull_request.labels.*.name, matrix.pr-label))
+          (matrix.required-pr-label != '' && !startsWith(github.head_ref, 'release/') && !contains(github.event.pull_request.labels.*.name, matrix.required-pr-label))
         ) }}
       xcode: ${{matrix.xcode}}
       platform: ${{matrix.platform}}
@@ -476,7 +476,7 @@ jobs:
             xcode: "27"
             platform: "visionOS"
             timeout: 30
-            pr-label: run-visionos-tests
+            required-pr-label: run-visionos-tests
 
   # This check validates that either all unit tests passed or were skipped, which allows us
   # to make unit tests a required check with only running the unit tests when required.
