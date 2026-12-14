@@ -21,7 +21,12 @@ final class SentryAppHangProfiler {
     private let queue: SentryDispatchQueueWrapper
     private let onFinished: Completion
 
-    private let active = SentryMutex(true)
+    private struct SamplingState {
+        var generation: UInt = 0
+        var isStopped = false
+    }
+
+    private let sampling = SentryMutex(SamplingState())
 
     // Accessed only from the sampling queue. Keep the graph after sampling stops so a later
     // reporting-threshold update can't start a second profile for the same hang.
@@ -40,28 +45,37 @@ final class SentryAppHangProfiler {
     }
 
     func observe(_ episode: SentryAppHangEpisode) {
-        queue.dispatchAsync { [self] in
-            switch episode.outcome {
-            case .ongoing:
-                guard episode.isSamplingEligible, graph == nil, active.withLock({ $0 }) else { return }
+        switch episode.outcome {
+        case .ongoing:
+            guard episode.isSamplingEligible else { return }
+            let generation = sampling.withLock { $0.generation }
+            queue.dispatchAsync { [self] in
+                guard graph == nil, canSample(generation) else { return }
                 graph = SentryAppHangFlameGraph()
-                sample(until: dateProvider.systemUptime() + maxDuration)
-            case .recovered, .interrupted:
-                finish(episode)
+                sample(generation: generation, until: dateProvider.systemUptime() + maxDuration)
             }
+        case .recovered, .interrupted:
+            // Invalidate queued and in-flight samples now. Another hang may start before
+            // the sampling queue processes this episode's terminal update.
+            sampling.withLock { $0.generation &+= 1 }
+            queue.dispatchAsync { [self] in finish(episode) }
         }
     }
 
     /// Closing a subscription must not wait for an in-flight unwind. The observer may still
     /// deliver an interruption afterward, so keep the partial diagnostics available to `finish`.
     func stop() {
-        active.withLock { $0 = false }
+        sampling.withLock { $0.isStopped = true }
     }
 
-    private func sample(until deadline: TimeInterval) {
+    private func canSample(_ generation: UInt) -> Bool {
+        sampling.withLock { !$0.isStopped && $0.generation == generation }
+    }
+
+    private func sample(generation: UInt, until deadline: TimeInterval) {
         nextSample = nil
         let started = dateProvider.systemUptime()
-        guard active.withLock({ $0 }) else { return }
+        guard canSample(generation) else { return }
         guard started < deadline else {
             SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
             return
@@ -70,7 +84,7 @@ final class SentryAppHangProfiler {
         let canContinue = autoreleasepool {
             let threads = inspector.getCurrentThreadsWithStackTrace()
             // Don't add this sample if observation ended while the inspector was unwinding stacks.
-            guard active.withLock({ $0 }) else { return false }
+            guard canSample(generation) else { return false }
             let images = imageProvider.getDebugImagesFromCacheForThreads(threads: threads)
             guard graph?.append(threads: threads, images: images) == true else {
                 SentrySDKLog.debug("App Hangs V3 sampling ended: flame graph no longer accepts samples")
@@ -86,7 +100,7 @@ final class SentryAppHangProfiler {
         }
         // Use one-shot work rather than a repeating timer so each capture can decide whether
         // to schedule another sample. Recovery or interruption only has one pending item to cancel.
-        let item = DispatchWorkItem { [weak self] in self?.sample(until: deadline) }
+        let item = DispatchWorkItem { [weak self] in self?.sample(generation: generation, until: deadline) }
         nextSample = item
         // The interval is between sample starts. Count capture and aggregation time toward it.
         queue.dispatch(after: min(max(0, interval - (now - started)), deadline - now), workItem: item)
