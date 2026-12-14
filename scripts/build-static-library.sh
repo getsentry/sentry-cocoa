@@ -124,7 +124,8 @@ log_info "  Destination:    $destination"
 log_info "  Archive path:   $archive_path"
 
 archive_settings=()
-# Package archives do not inherit the release assertion setting from SDK.xcconfig.
+# Match SDK.xcconfig for release binaries. Set this on the entire archive
+# to cover dependency targets without changing source package builds.
 if [[ "$CONFIGURATION" == Release ]]; then archive_settings+=(ENABLE_NS_ASSERTIONS=NO); fi
 if [[ -n "$ARCHS" ]]; then archive_settings+=("ARCHS=$ARCHS" ONLY_ACTIVE_ARCH=NO); fi
 if [[ -n "$SWIFT_OPTIMIZATION_LEVEL" ]]; then archive_settings+=("SWIFT_OPTIMIZATION_LEVEL=$SWIFT_OPTIMIZATION_LEVEL"); fi
