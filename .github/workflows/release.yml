@@ -470,3 +470,14 @@ jobs:
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: |
           echo "One of the release check jobs has failed." && exit 1
+
+  publish-documentation:
+    name: Publish SDK Documentation
+    needs: release-required-check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/documentation.yml

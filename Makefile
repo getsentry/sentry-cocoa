@@ -1437,6 +1437,31 @@ generate-public-api:
 	@echo "[MAKE] $@: Generating public API documentation"
 	./scripts/update-api.sh
 
+## Generate the static DocC site for the Sentry SDK
+#
+# Writes the site to .build/documentation. Set DOCC_HOSTING_BASE_PATH to host it under a URL subpath.
+.PHONY: build-docs
+build-docs:
+	@echo "[MAKE] $@: Building the Sentry DocC archive for iOS Simulator"
+	set -o pipefail && NSUnbufferedIO=YES xcrun xcodebuild docbuild \
+		-workspace Sentry.xcworkspace -scheme SentryV10 -configuration DebugV10 \
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath .build/docc-build \
+		ARCHS="$$(uname -m)" CODE_SIGNING_ALLOWED=NO 2>&1 | tee raw-build-docs-output.log \
+		| xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS) $(if $(filter true,$(FOR_AGENTS)),,--quiet)
+	@echo "[MAKE] $@: Generating the static DocC site in .build/documentation"
+	xcrun docc process-archive transform-for-static-hosting \
+		.build/docc-build/Build/Products/DebugV10-iphonesimulator/Sentry.doccarchive \
+		--hosting-base-path "$$DOCC_HOSTING_BASE_PATH" --output-path .build/documentation
+	cp develop-docs/github-pages/index.html .build/documentation/index.html
+
+## Build and serve the DocC site locally
+#
+# Open http://localhost:8000. Requires Python 3.
+.PHONY: preview-docs
+preview-docs:
+	"$(MAKE)" build-docs DOCC_HOSTING_BASE_PATH=
+	python3 -m http.server 8000 --bind 127.0.0.1 --directory .build/documentation
+
 ## Generate the Objective-C to Swift conversion diagram
 #
 # Requires Ruby and Graphviz. Writes JSON, DOT, and SVG files to Utils/SwiftConversion.
