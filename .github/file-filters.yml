@@ -40,7 +40,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - ".github/workflows/test.yml"
   - ".github/file-filters.yml"
   - ".github/workflows/unit-test-common.yml"
-  - ".github/workflows/fast-pr-checks.yml"
   - ".github/workflows/nightly-test.yml"
 
   # Scripts & actions
@@ -149,10 +148,10 @@ run_api_stability_for_prs: &run_api_stability_for_prs
 
   # Scripts
   - "scripts/build-xcframework-slice.sh"
+  - "scripts/build-xcframework-variant.sh"
   - "scripts/assemble-xcframework.sh"
   - "scripts/xcframework-utils.sh"
   - "scripts/update-api.sh"
-  - "scripts/build-xcframework-v10.sh"
   - "scripts/build-xcframework-sentry-spm.sh"
   - "scripts/build-static-library.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
@@ -245,7 +244,6 @@ run_release_for_prs: &run_release_for_prs
   - ".github/workflows/assemble-sentryobjc-static-xcframework.yml"
   - ".github/workflows/assemble-sentryobjc-dynamic-xcframework.yml"
   - ".github/workflows/ui-tests-common.yml"
-  - ".github/workflows/fast-pr-checks.yml"
   - ".github/file-filters.yml"
 
   # Scripts & actions
@@ -274,7 +272,6 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/generate_release_matrix.sh"
   - "scripts/xcframework-generated-run.sh"
   - "scripts/prepare-package.sh"
-  - "scripts/build-xcframework-v10.sh"
   - "scripts/remove-architectures.sh"
   - "scripts/resolve-sentryobjc-v10-headers.sh"
 
@@ -490,7 +487,7 @@ run_build_for_prs: &run_build_for_prs
   - ".github/actions/resolve-test-destination/**"
   - "scripts/resolve-test-destination.sh"
   - "scripts/build-xcframework-slice.sh"
-  - "scripts/build-xcframework-v10.sh"
+  - "scripts/build-xcframework-variant.sh"
   - "scripts/build-xcframework-sentryobjc.sh"
   - "scripts/build-static-library.sh"
   - "scripts/package-framework-slice.sh"

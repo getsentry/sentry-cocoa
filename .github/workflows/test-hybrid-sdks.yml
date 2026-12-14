@@ -43,10 +43,10 @@ jobs:
         wait: warm-coresimulator
       - name: Build XCFramework (Static)
         run: |
-          ./scripts/build-xcframework-v10.sh --mach-o-type staticlib --sdks iphonesimulator --slices-only
+          ./scripts/build-xcframework-variant.sh --scheme Sentry --mach-o-type staticlib --sdks iphonesimulator --slices-only
           ./scripts/assemble-xcframework.sh \
-            --scheme SentryV10 --product-name Sentry --sdks iphonesimulator \
-            --archive-template "$PWD/XCFrameworkBuildPath/archive/SentryV10/SDK_NAME.xcarchive" \
+            --scheme Sentry --sdks iphonesimulator \
+            --archive-template "$PWD/XCFrameworkBuildPath/archive/Sentry/SDK_NAME.xcarchive" \
             --output Sentry.xcframework
           ./scripts/validate-xcframework.sh --xcframework "Sentry.xcframework"
           ./scripts/compress-xcframework.sh --xcframework "Sentry.xcframework"

@@ -14,7 +14,7 @@ if CommandLine.arguments.contains("--validate-in-app-frames") {
         options.enableCrashHandler = false
         options.enableAutoSessionTracking = false
         options.attachStacktrace = true
-        options.beforeSend = { event in
+        options.beforeSend = { event, _ in
             let frames = event.threads?.flatMap { $0.stacktrace?.frames ?? [] } ?? []
             // The test oracle handles both reporters' path spellings. Production frame
             // mapping uses cached image identity rather than filesystem resolution.

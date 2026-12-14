@@ -190,7 +190,7 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.hangReportingMode, .flamegraphAttachment)
+        XCTAssertEqual(options.metrickit.hangReportingMode, .flamegraphAttachment)
         #else
         throw XCTSkip("MetricKit options are not parsed on this platform")
         #endif
@@ -207,7 +207,7 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.hangReportingMode, .legacy)
+        XCTAssertEqual(options.metrickit.hangReportingMode, .legacy)
     }
 
     func testInitWithDictionary_whenMetricKitHangReportingModeIsUnknown_shouldKeepDefault() throws {
@@ -221,7 +221,7 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.hangReportingMode, .legacy)
+        XCTAssertEqual(options.metrickit.hangReportingMode, .legacy)
     }
 
     func testInitWithDictionary_whenMetricKitHangReportingModeNotSet_shouldDefaultToLegacy() throws {
@@ -234,6 +234,6 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         let options = try Options(dictionary: dictionary)
 
         // -- Assert --
-        XCTAssertEqual(options.experimental.metrickit.hangReportingMode, .legacy)
+        XCTAssertEqual(options.metrickit.hangReportingMode, .legacy)
     }
 }

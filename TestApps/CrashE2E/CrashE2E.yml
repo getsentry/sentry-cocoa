@@ -20,9 +20,9 @@ targets:
     platform: iOS
     deploymentTarget: "16.0"
     dependencies:
-      - target: "Sentry/SentryV10"
-      - target: "Sentry/SentryObjCV10"
-      - target: "Sentry/SentryObjCCompatV10"
+      - target: "Sentry/Sentry"
+      - target: "Sentry/SentryObjC"
+      - target: "Sentry/SentryObjCCompat"
       - target: CrashE2EUnwindProbe-iOS
         embed: true
       - target: CrashE2EDynamicImageBefore-iOS
@@ -50,9 +50,9 @@ targets:
     platform: macOS
     deploymentTarget: "12.0"
     dependencies:
-      - target: "Sentry/SentryV10"
-      - target: "Sentry/SentryObjCV10"
-      - target: "Sentry/SentryObjCCompatV10"
+      - target: "Sentry/Sentry"
+      - target: "Sentry/SentryObjC"
+      - target: "Sentry/SentryObjCCompat"
       - target: CrashE2EUnwindProbe-macOS
       - target: CrashE2EDynamicImageBefore-macOS
         link: false

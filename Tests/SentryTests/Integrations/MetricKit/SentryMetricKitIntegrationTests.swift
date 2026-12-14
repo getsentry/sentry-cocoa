@@ -30,7 +30,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.crash]
+        options.metrickit.enabledDiagnosticReports = [.crash]
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
         let crashDiagnostic = TestMXCrashDiagnostic()
         crashDiagnostic.overrides.callStackTree.overrides.jsonRepresentation = try contentsOfResource("MetricKitCallstacks/per-thread")
@@ -111,7 +111,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
     func testInit_whenDiagnosticsEnabled_shouldReceiveThemFromOneAPI() throws {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.hang]
+        options.metrickit.enabledDiagnosticReports = [.hang]
 
         // -- Act --
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
@@ -131,8 +131,8 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         let options = Options()
         // V10 enables diagnostic reports by default.
-        options.experimental.metrickit.enabledDiagnosticReports = []
-        options.experimental.metrickit.enabledMetricReports = [.cpuCumulativeTime]
+        options.metrickit.enabledDiagnosticReports = []
+        options.metrickit.enabledMetricReports = [.cpuCumulativeTime]
 
         // -- Act --
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
@@ -152,8 +152,8 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
     func testInit_whenDiagnosticsAndMetricsEnabled_shouldReceiveEachFromOneAPI() throws {
         // -- Arrange --
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.hang]
-        options.experimental.metrickit.enabledMetricReports = [.cpuCumulativeTime]
+        options.metrickit.enabledDiagnosticReports = [.hang]
+        options.metrickit.enabledMetricReports = [.cpuCumulativeTime]
 
         // -- Act --
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
@@ -629,7 +629,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.appLaunch]
+        options.metrickit.enabledDiagnosticReports = [.appLaunch]
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
         let payload = TestMXDiagnosticPayload()
@@ -657,7 +657,7 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         // -- Arrange --
         givenSDKWithHubWithScope()
         let options = Options()
-        options.experimental.metrickit.enabledDiagnosticReports = [.hang]
+        options.metrickit.enabledDiagnosticReports = [.hang]
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
 
         let payload = TestMXDiagnosticPayload()

@@ -60,7 +60,8 @@ end_group
 export SDK_V10=1
 
 begin_group "Build Sentry XCFramework"
-"$SCRIPT_DIR/build-xcframework-v10.sh" \
+"$SCRIPT_DIR/build-xcframework-variant.sh" \
+    --scheme Sentry \
     --suffix "-Dynamic" \
     --sdks iphoneos
 end_group
@@ -69,7 +70,7 @@ begin_group "Extract Public API"
 "$SCRIPT_DIR/extract-swift-api.sh" \
     --module Sentry \
     --output sdk_api.json \
-    --framework-path "./SentryV10-Dynamic.xcframework/ios-arm64_arm64e"
+    --framework-path "./Sentry-Dynamic.xcframework/ios-arm64_arm64e"
 end_group
 
 begin_group "Extract SentryObjC Public API"
@@ -80,8 +81,7 @@ end_group
 
 begin_group "Extract SentryObjCCompat Public API"
 "$SCRIPT_DIR/extract-objc-compat-api.sh" \
-    --output sdk_api_objccompat.json \
-    --configuration ReleaseV10
+    --output sdk_api_objccompat.json
 end_group
 
 begin_group "Diff SentryObjC vs SentryObjCCompat"
