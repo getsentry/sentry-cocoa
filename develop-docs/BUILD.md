@@ -42,7 +42,7 @@ make build-xcframework-dynamic  # Build the Sentry-Dynamic XCFramework
 
 `assemble-xcframework.sh` accepts per-SDK XCArchives (`--archive-template` and `--scheme`), standalone frameworks (`--framework-template`), or static libraries (`--library-template` and `--headers`). Each template substitutes `SDK_NAME` for each entry in `--sdks`. Standalone slices can use `--output` without a scheme. Assembly fails if the output already exists. See [SentryObjC Build Process](SENTRY-OBJC-BUILD.md) for the wrapper's slice pipeline and its extra static-library validation.
 
-The [Release workflow](../.github/workflows/release.yml) builds the V10 `Sentry` variants below and both `SentryObjC` XCFrameworks in parallel with Xcode 26's toolchain. The V9 `WithoutUIKitOrAppKit` binaries are no longer built.
+The [Release workflow](../.github/workflows/release.yml) builds the `Sentry` variants below and both `SentryObjC` XCFrameworks in parallel with Xcode 26's toolchain.
 
 ### SDK XCFrameworks
 
