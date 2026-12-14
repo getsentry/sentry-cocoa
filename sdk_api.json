@@ -7,227 +7,6 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Error",
-                "printedName": "any Swift.Error",
-                "usr": "s:s5ErrorP"
-              }
-            ],
-            "kind": "TypeNominal",
-            "name": "Optional",
-            "printedName": "(any Swift.Error)?",
-            "usr": "s:Sq"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "SentryError",
-            "printedName": "Sentry.SentryError",
-            "usr": "c:@E@SentryError"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available",
-          "DiscardableResult"
-        ],
-        "declKind": "Func",
-        "deprecated": true,
-        "funcSelfKind": "NonMutating",
-        "kind": "Function",
-        "moduleName": "Sentry",
-        "name": "NSErrorFromSentryError",
-        "printedName": "NSErrorFromSentryError(_:_:)",
-        "usr": "c:@F@NSErrorFromSentryError"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "NSException",
-            "printedName": "Foundation.NSException",
-            "usr": "c:objc(cs)NSException"
-          },
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Error",
-                "printedName": "any Swift.Error",
-                "usr": "s:s5ErrorP"
-              }
-            ],
-            "kind": "TypeNominal",
-            "name": "Optional",
-            "printedName": "(any Swift.Error)?",
-            "usr": "s:Sq"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "SentryError",
-            "printedName": "Sentry.SentryError",
-            "usr": "c:@E@SentryError"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available",
-          "DiscardableResult"
-        ],
-        "declKind": "Func",
-        "deprecated": true,
-        "funcSelfKind": "NonMutating",
-        "kind": "Function",
-        "moduleName": "Sentry",
-        "name": "NSErrorFromSentryErrorWithException",
-        "printedName": "NSErrorFromSentryErrorWithException(_:_:_:)",
-        "usr": "c:@F@NSErrorFromSentryErrorWithException"
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Int32",
-                "printedName": "Swift.Int32",
-                "usr": "s:s5Int32V"
-              }
-            ],
-            "kind": "TypeNameAlias",
-            "name": "kern_return_t",
-            "printedName": "Darwin.kern_return_t"
-          },
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Error",
-                "printedName": "any Swift.Error",
-                "usr": "s:s5ErrorP"
-              }
-            ],
-            "kind": "TypeNominal",
-            "name": "Optional",
-            "printedName": "(any Swift.Error)?",
-            "usr": "s:Sq"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "SentryError",
-            "printedName": "Sentry.SentryError",
-            "usr": "c:@E@SentryError"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available",
-          "DiscardableResult"
-        ],
-        "declKind": "Func",
-        "deprecated": true,
-        "funcSelfKind": "NonMutating",
-        "kind": "Function",
-        "moduleName": "Sentry",
-        "name": "NSErrorFromSentryErrorWithKernelError",
-        "printedName": "NSErrorFromSentryErrorWithKernelError(_:_:_:)",
-        "usr": "c:@F@NSErrorFromSentryErrorWithKernelError"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "Error",
-            "printedName": "any Swift.Error",
-            "usr": "s:s5ErrorP"
-          },
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Error",
-                "printedName": "any Swift.Error",
-                "usr": "s:s5ErrorP"
-              }
-            ],
-            "kind": "TypeNominal",
-            "name": "Optional",
-            "printedName": "(any Swift.Error)?",
-            "usr": "s:Sq"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "SentryError",
-            "printedName": "Sentry.SentryError",
-            "usr": "c:@E@SentryError"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available",
-          "DiscardableResult"
-        ],
-        "declKind": "Func",
-        "deprecated": true,
-        "funcSelfKind": "NonMutating",
-        "kind": "Function",
-        "moduleName": "Sentry",
-        "name": "NSErrorFromSentryErrorWithUnderlyingError",
-        "printedName": "NSErrorFromSentryErrorWithUnderlyingError(_:_:_:)",
-        "usr": "c:@F@NSErrorFromSentryErrorWithUnderlyingError"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "SentrySpanStatus",
-            "printedName": "Sentry.SentrySpanStatus",
-            "usr": "c:@E@SentrySpanStatus"
-          },
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available",
-          "DiscardableResult"
-        ],
-        "declKind": "Func",
-        "deprecated": true,
-        "funcSelfKind": "NonMutating",
-        "kind": "Function",
-        "moduleName": "Sentry",
-        "name": "nameForSentrySpanStatus",
-        "printedName": "nameForSentrySpanStatus(_:)",
-        "usr": "c:@F@nameForSentrySpanStatus"
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
                 "name": "NSDictionary",
                 "printedName": "Foundation.NSDictionary",
                 "usr": "c:objc(cs)NSDictionary"
@@ -529,16 +308,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryDeprecated",
-        "printedName": "Sentry.SentryDeprecated"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryError",
         "printedName": "Sentry.SentryError"
       },
@@ -733,11 +502,55 @@
           {
             "children": [
               {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Breadcrumb",
+                    "printedName": "Sentry.Breadcrumb",
+                    "usr": "c:objc(cs)SentryBreadcrumb"
+                  }
+                ],
                 "kind": "TypeNominal",
-                "name": "Breadcrumb",
-                "printedName": "Sentry.Breadcrumb",
-                "usr": "c:objc(cs)SentryBreadcrumb"
+                "name": "Optional",
+                "printedName": "Sentry.Breadcrumb?",
+                "usr": "s:Sq"
               },
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Breadcrumb",
+                    "printedName": "Sentry.Breadcrumb",
+                    "usr": "c:objc(cs)SentryBreadcrumb"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Hint",
+                    "printedName": "Sentry.Hint",
+                    "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Tuple",
+                "printedName": "(Sentry.Breadcrumb, Sentry.Hint)"
+              }
+            ],
+            "kind": "TypeFunc",
+            "name": "Function",
+            "printedName": "(Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?"
+          }
+        ],
+        "declKind": "TypeAlias",
+        "kind": "TypeAlias",
+        "moduleName": "Sentry",
+        "name": "SentryBeforeBreadcrumbCallback",
+        "printedName": "SentryBeforeBreadcrumbCallback",
+        "usr": "c:@T@SentryBeforeBreadcrumbCallback"
+      },
+      {
+        "children": [
+          {
+            "children": [
               {
                 "children": [
                   {
@@ -751,19 +564,39 @@
                 "name": "Optional",
                 "printedName": "Sentry.Breadcrumb?",
                 "usr": "s:Sq"
+              },
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Breadcrumb",
+                    "printedName": "Sentry.Breadcrumb",
+                    "usr": "c:objc(cs)SentryBreadcrumb"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Hint",
+                    "printedName": "Sentry.Hint",
+                    "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Tuple",
+                "printedName": "(Sentry.Breadcrumb, Sentry.Hint)"
               }
             ],
             "kind": "TypeFunc",
             "name": "Function",
-            "printedName": "(Sentry.Breadcrumb) -> Sentry.Breadcrumb?"
+            "printedName": "(Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?"
           }
         ],
         "declKind": "TypeAlias",
         "kind": "TypeAlias",
+        "mangledName": "$s6Sentry0A24BeforeBreadcrumbCallbacka",
         "moduleName": "Sentry",
         "name": "SentryBeforeBreadcrumbCallback",
         "printedName": "SentryBeforeBreadcrumbCallback",
-        "usr": "c:@T@SentryBeforeBreadcrumbCallback"
+        "usr": "s:6Sentry0A24BeforeBreadcrumbCallbacka"
       },
       {
         "children": [
@@ -888,12 +721,6 @@
           {
             "children": [
               {
-                "kind": "TypeNominal",
-                "name": "Event",
-                "printedName": "Sentry.Event",
-                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-              },
-              {
                 "children": [
                   {
                     "kind": "TypeNominal",
@@ -906,11 +733,30 @@
                 "name": "Optional",
                 "printedName": "Sentry.Event?",
                 "usr": "s:Sq"
+              },
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Event",
+                    "printedName": "Sentry.Event",
+                    "usr": "c:@M@Sentry@objc(cs)SentryEvent"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Hint",
+                    "printedName": "Sentry.Hint",
+                    "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Tuple",
+                "printedName": "(Sentry.Event, Sentry.Hint)"
               }
             ],
             "kind": "TypeFunc",
             "name": "Function",
-            "printedName": "(Sentry.Event) -> Sentry.Event?"
+            "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
           }
         ],
         "declKind": "TypeAlias",
@@ -925,12 +771,6 @@
           {
             "children": [
               {
-                "kind": "TypeNominal",
-                "name": "Event",
-                "printedName": "Sentry.Event",
-                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-              },
-              {
                 "children": [
                   {
                     "kind": "TypeNominal",
@@ -943,11 +783,30 @@
                 "name": "Optional",
                 "printedName": "Sentry.Event?",
                 "usr": "s:Sq"
+              },
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Event",
+                    "printedName": "Sentry.Event",
+                    "usr": "c:@M@Sentry@objc(cs)SentryEvent"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Hint",
+                    "printedName": "Sentry.Hint",
+                    "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Tuple",
+                "printedName": "(Sentry.Event, Sentry.Hint)"
               }
             ],
             "kind": "TypeFunc",
             "name": "Function",
-            "printedName": "(Sentry.Event) -> Sentry.Event?"
+            "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
           }
         ],
         "declKind": "TypeAlias",
@@ -1067,22 +926,6 @@
         "name": "SentryBeforeSendTransactionCallback",
         "printedName": "SentryBeforeSendTransactionCallback",
         "usr": "c:@T@SentryBeforeSendTransactionCallback"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "SentryAttribute",
-            "printedName": "Sentry.SentryAttribute",
-            "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-          }
-        ],
-        "declKind": "TypeAlias",
-        "kind": "TypeAlias",
-        "moduleName": "Sentry",
-        "name": "SentryLogAttribute",
-        "printedName": "SentryLogAttribute",
-        "usr": "c:@SentryLogAttribute"
       },
       {
         "children": [
@@ -20881,12 +20724,6 @@
                           {
                             "children": [
                               {
-                                "kind": "TypeNominal",
-                                "name": "Breadcrumb",
-                                "printedName": "Sentry.Breadcrumb",
-                                "usr": "c:objc(cs)SentryBreadcrumb"
-                              },
-                              {
                                 "children": [
                                   {
                                     "kind": "TypeNominal",
@@ -20899,11 +20736,30 @@
                                 "name": "Optional",
                                 "printedName": "Sentry.Breadcrumb?",
                                 "usr": "s:Sq"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "kind": "TypeNominal",
+                                    "name": "Breadcrumb",
+                                    "printedName": "Sentry.Breadcrumb",
+                                    "usr": "c:objc(cs)SentryBreadcrumb"
+                                  },
+                                  {
+                                    "kind": "TypeNominal",
+                                    "name": "Hint",
+                                    "printedName": "Sentry.Hint",
+                                    "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                                  }
+                                ],
+                                "kind": "TypeNominal",
+                                "name": "Tuple",
+                                "printedName": "(Sentry.Breadcrumb, Sentry.Hint)"
                               }
                             ],
                             "kind": "TypeFunc",
                             "name": "Function",
-                            "printedName": "(Sentry.Breadcrumb) -> Sentry.Breadcrumb?"
+                            "printedName": "(Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?"
                           }
                         ],
                         "kind": "TypeNameAlias",
@@ -20924,7 +20780,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC16beforeBreadcrumbSo0aD0CSgAFcSgvg",
+                "mangledName": "$s6Sentry7OptionsC16beforeBreadcrumbSo0aD0CSgAF_AA4HintCtcSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -20940,12 +20796,6 @@
                           {
                             "children": [
                               {
-                                "kind": "TypeNominal",
-                                "name": "Breadcrumb",
-                                "printedName": "Sentry.Breadcrumb",
-                                "usr": "c:objc(cs)SentryBreadcrumb"
-                              },
-                              {
                                 "children": [
                                   {
                                     "kind": "TypeNominal",
@@ -20958,11 +20808,30 @@
                                 "name": "Optional",
                                 "printedName": "Sentry.Breadcrumb?",
                                 "usr": "s:Sq"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "kind": "TypeNominal",
+                                    "name": "Breadcrumb",
+                                    "printedName": "Sentry.Breadcrumb",
+                                    "usr": "c:objc(cs)SentryBreadcrumb"
+                                  },
+                                  {
+                                    "kind": "TypeNominal",
+                                    "name": "Hint",
+                                    "printedName": "Sentry.Hint",
+                                    "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                                  }
+                                ],
+                                "kind": "TypeNominal",
+                                "name": "Tuple",
+                                "printedName": "(Sentry.Breadcrumb, Sentry.Hint)"
                               }
                             ],
                             "kind": "TypeFunc",
                             "name": "Function",
-                            "printedName": "(Sentry.Breadcrumb) -> Sentry.Breadcrumb?"
+                            "printedName": "(Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?"
                           }
                         ],
                         "kind": "TypeNameAlias",
@@ -20988,7 +20857,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC16beforeBreadcrumbSo0aD0CSgAFcSgvs",
+                "mangledName": "$s6Sentry7OptionsC16beforeBreadcrumbSo0aD0CSgAF_AA4HintCtcSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -21003,12 +20872,6 @@
                       {
                         "children": [
                           {
-                            "kind": "TypeNominal",
-                            "name": "Breadcrumb",
-                            "printedName": "Sentry.Breadcrumb",
-                            "usr": "c:objc(cs)SentryBreadcrumb"
-                          },
-                          {
                             "children": [
                               {
                                 "kind": "TypeNominal",
@@ -21021,11 +20884,30 @@
                             "name": "Optional",
                             "printedName": "Sentry.Breadcrumb?",
                             "usr": "s:Sq"
+                          },
+                          {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Breadcrumb",
+                                "printedName": "Sentry.Breadcrumb",
+                                "usr": "c:objc(cs)SentryBreadcrumb"
+                              },
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Hint",
+                                "printedName": "Sentry.Hint",
+                                "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                              }
+                            ],
+                            "kind": "TypeNominal",
+                            "name": "Tuple",
+                            "printedName": "(Sentry.Breadcrumb, Sentry.Hint)"
                           }
                         ],
                         "kind": "TypeFunc",
                         "name": "Function",
-                        "printedName": "(Sentry.Breadcrumb) -> Sentry.Breadcrumb?"
+                        "printedName": "(Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?"
                       }
                     ],
                     "kind": "TypeNameAlias",
@@ -21048,212 +20930,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry7OptionsC16beforeBreadcrumbSo0aD0CSgAFcSgvp",
+            "mangledName": "$s6Sentry7OptionsC16beforeBreadcrumbSo0aD0CSgAF_AA4HintCtcSgvp",
             "moduleName": "Sentry",
             "name": "beforeBreadcrumb",
             "printedName": "beforeBreadcrumb",
             "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)beforeBreadcrumb"
-          },
-          {
-            "accessors": [
-              {
-                "accessorKind": "get",
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "children": [
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Breadcrumb",
-                                "printedName": "Sentry.Breadcrumb",
-                                "usr": "c:objc(cs)SentryBreadcrumb"
-                              }
-                            ],
-                            "kind": "TypeNominal",
-                            "name": "Optional",
-                            "printedName": "Sentry.Breadcrumb?",
-                            "usr": "s:Sq"
-                          },
-                          {
-                            "children": [
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Breadcrumb",
-                                "printedName": "Sentry.Breadcrumb",
-                                "usr": "c:objc(cs)SentryBreadcrumb"
-                              },
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Hint",
-                                "printedName": "Sentry.Hint",
-                                "usr": "c:@M@Sentry@objc(cs)SentryHint"
-                              }
-                            ],
-                            "kind": "TypeNominal",
-                            "name": "Tuple",
-                            "printedName": "(Sentry.Breadcrumb, Sentry.Hint)"
-                          }
-                        ],
-                        "kind": "TypeFunc",
-                        "name": "Function",
-                        "printedName": "(Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Optional",
-                    "printedName": "((Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?)?",
-                    "usr": "s:Sq"
-                  }
-                ],
-                "declAttributes": [
-                  "Final",
-                  "ObjC"
-                ],
-                "declKind": "Accessor",
-                "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC24beforeBreadcrumbWithHintSo0aD0CSgAF_AA0F0CtcSgvg",
-                "moduleName": "Sentry",
-                "name": "Get",
-                "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)beforeBreadcrumbWithHint"
-              },
-              {
-                "accessorKind": "set",
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "children": [
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Breadcrumb",
-                                "printedName": "Sentry.Breadcrumb",
-                                "usr": "c:objc(cs)SentryBreadcrumb"
-                              }
-                            ],
-                            "kind": "TypeNominal",
-                            "name": "Optional",
-                            "printedName": "Sentry.Breadcrumb?",
-                            "usr": "s:Sq"
-                          },
-                          {
-                            "children": [
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Breadcrumb",
-                                "printedName": "Sentry.Breadcrumb",
-                                "usr": "c:objc(cs)SentryBreadcrumb"
-                              },
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Hint",
-                                "printedName": "Sentry.Hint",
-                                "usr": "c:@M@Sentry@objc(cs)SentryHint"
-                              }
-                            ],
-                            "kind": "TypeNominal",
-                            "name": "Tuple",
-                            "printedName": "(Sentry.Breadcrumb, Sentry.Hint)"
-                          }
-                        ],
-                        "kind": "TypeFunc",
-                        "name": "Function",
-                        "printedName": "(Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Optional",
-                    "printedName": "((Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?)?",
-                    "usr": "s:Sq"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  }
-                ],
-                "declAttributes": [
-                  "Available",
-                  "Final",
-                  "ObjC"
-                ],
-                "declKind": "Accessor",
-                "deprecated": true,
-                "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC24beforeBreadcrumbWithHintSo0aD0CSgAF_AA0F0CtcSgvs",
-                "moduleName": "Sentry",
-                "name": "Set",
-                "objc_name": "setBeforeBreadcrumbWithHint:",
-                "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)setBeforeBreadcrumbWithHint:"
-              }
-            ],
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "Breadcrumb",
-                            "printedName": "Sentry.Breadcrumb",
-                            "usr": "c:objc(cs)SentryBreadcrumb"
-                          }
-                        ],
-                        "kind": "TypeNominal",
-                        "name": "Optional",
-                        "printedName": "Sentry.Breadcrumb?",
-                        "usr": "s:Sq"
-                      },
-                      {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "Breadcrumb",
-                            "printedName": "Sentry.Breadcrumb",
-                            "usr": "c:objc(cs)SentryBreadcrumb"
-                          },
-                          {
-                            "kind": "TypeNominal",
-                            "name": "Hint",
-                            "printedName": "Sentry.Hint",
-                            "usr": "c:@M@Sentry@objc(cs)SentryHint"
-                          }
-                        ],
-                        "kind": "TypeNominal",
-                        "name": "Tuple",
-                        "printedName": "(Sentry.Breadcrumb, Sentry.Hint)"
-                      }
-                    ],
-                    "kind": "TypeFunc",
-                    "name": "Function",
-                    "printedName": "(Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?"
-                  }
-                ],
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "((Sentry.Breadcrumb, Sentry.Hint) -> Sentry.Breadcrumb?)?",
-                "usr": "s:Sq"
-              }
-            ],
-            "declAttributes": [
-              "Final",
-              "ObjC"
-            ],
-            "declKind": "Var",
-            "kind": "Var",
-            "mangledName": "$s6Sentry7OptionsC24beforeBreadcrumbWithHintSo0aD0CSgAF_AA0F0CtcSgvp",
-            "moduleName": "Sentry",
-            "name": "beforeBreadcrumbWithHint",
-            "printedName": "beforeBreadcrumbWithHint",
-            "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)beforeBreadcrumbWithHint"
           },
           {
             "accessors": [
@@ -21589,12 +21270,6 @@
                           {
                             "children": [
                               {
-                                "kind": "TypeNominal",
-                                "name": "Event",
-                                "printedName": "Sentry.Event",
-                                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                              },
-                              {
                                 "children": [
                                   {
                                     "kind": "TypeNominal",
@@ -21607,11 +21282,30 @@
                                 "name": "Optional",
                                 "printedName": "Sentry.Event?",
                                 "usr": "s:Sq"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "kind": "TypeNominal",
+                                    "name": "Event",
+                                    "printedName": "Sentry.Event",
+                                    "usr": "c:@M@Sentry@objc(cs)SentryEvent"
+                                  },
+                                  {
+                                    "kind": "TypeNominal",
+                                    "name": "Hint",
+                                    "printedName": "Sentry.Hint",
+                                    "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                                  }
+                                ],
+                                "kind": "TypeNominal",
+                                "name": "Tuple",
+                                "printedName": "(Sentry.Event, Sentry.Hint)"
                               }
                             ],
                             "kind": "TypeFunc",
                             "name": "Function",
-                            "printedName": "(Sentry.Event) -> Sentry.Event?"
+                            "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
                           }
                         ],
                         "kind": "TypeNameAlias",
@@ -21632,7 +21326,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC10beforeSendAA5EventCSgAFcSgvg",
+                "mangledName": "$s6Sentry7OptionsC10beforeSendAA5EventCSgAF_AA4HintCtcSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -21648,12 +21342,6 @@
                           {
                             "children": [
                               {
-                                "kind": "TypeNominal",
-                                "name": "Event",
-                                "printedName": "Sentry.Event",
-                                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                              },
-                              {
                                 "children": [
                                   {
                                     "kind": "TypeNominal",
@@ -21666,11 +21354,30 @@
                                 "name": "Optional",
                                 "printedName": "Sentry.Event?",
                                 "usr": "s:Sq"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "kind": "TypeNominal",
+                                    "name": "Event",
+                                    "printedName": "Sentry.Event",
+                                    "usr": "c:@M@Sentry@objc(cs)SentryEvent"
+                                  },
+                                  {
+                                    "kind": "TypeNominal",
+                                    "name": "Hint",
+                                    "printedName": "Sentry.Hint",
+                                    "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                                  }
+                                ],
+                                "kind": "TypeNominal",
+                                "name": "Tuple",
+                                "printedName": "(Sentry.Event, Sentry.Hint)"
                               }
                             ],
                             "kind": "TypeFunc",
                             "name": "Function",
-                            "printedName": "(Sentry.Event) -> Sentry.Event?"
+                            "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
                           }
                         ],
                         "kind": "TypeNameAlias",
@@ -21696,7 +21403,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC10beforeSendAA5EventCSgAFcSgvs",
+                "mangledName": "$s6Sentry7OptionsC10beforeSendAA5EventCSgAF_AA4HintCtcSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -21711,12 +21418,6 @@
                       {
                         "children": [
                           {
-                            "kind": "TypeNominal",
-                            "name": "Event",
-                            "printedName": "Sentry.Event",
-                            "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                          },
-                          {
                             "children": [
                               {
                                 "kind": "TypeNominal",
@@ -21729,11 +21430,30 @@
                             "name": "Optional",
                             "printedName": "Sentry.Event?",
                             "usr": "s:Sq"
+                          },
+                          {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Event",
+                                "printedName": "Sentry.Event",
+                                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
+                              },
+                              {
+                                "kind": "TypeNominal",
+                                "name": "Hint",
+                                "printedName": "Sentry.Hint",
+                                "usr": "c:@M@Sentry@objc(cs)SentryHint"
+                              }
+                            ],
+                            "kind": "TypeNominal",
+                            "name": "Tuple",
+                            "printedName": "(Sentry.Event, Sentry.Hint)"
                           }
                         ],
                         "kind": "TypeFunc",
                         "name": "Function",
-                        "printedName": "(Sentry.Event) -> Sentry.Event?"
+                        "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
                       }
                     ],
                     "kind": "TypeNameAlias",
@@ -21756,7 +21476,7 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry7OptionsC10beforeSendAA5EventCSgAFcSgvp",
+            "mangledName": "$s6Sentry7OptionsC10beforeSendAA5EventCSgAF_AA4HintCtcSgvp",
             "moduleName": "Sentry",
             "name": "beforeSend",
             "printedName": "beforeSend",
@@ -22474,207 +22194,6 @@
             "name": "beforeSendTransaction",
             "printedName": "beforeSendTransaction",
             "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)beforeSendTransaction"
-          },
-          {
-            "accessors": [
-              {
-                "accessorKind": "get",
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "children": [
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Event",
-                                "printedName": "Sentry.Event",
-                                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                              }
-                            ],
-                            "kind": "TypeNominal",
-                            "name": "Optional",
-                            "printedName": "Sentry.Event?",
-                            "usr": "s:Sq"
-                          },
-                          {
-                            "children": [
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Event",
-                                "printedName": "Sentry.Event",
-                                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                              },
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Hint",
-                                "printedName": "Sentry.Hint",
-                                "usr": "c:@M@Sentry@objc(cs)SentryHint"
-                              }
-                            ],
-                            "kind": "TypeNominal",
-                            "name": "Tuple",
-                            "printedName": "(Sentry.Event, Sentry.Hint)"
-                          }
-                        ],
-                        "kind": "TypeFunc",
-                        "name": "Function",
-                        "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Optional",
-                    "printedName": "((Sentry.Event, Sentry.Hint) -> Sentry.Event?)?",
-                    "usr": "s:Sq"
-                  }
-                ],
-                "declAttributes": [
-                  "Final",
-                  "ObjC"
-                ],
-                "declKind": "Accessor",
-                "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC18beforeSendWithHintAA5EventCSgAF_AA0F0CtcSgvg",
-                "moduleName": "Sentry",
-                "name": "Get",
-                "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)beforeSendWithHint"
-              },
-              {
-                "accessorKind": "set",
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "children": [
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Event",
-                                "printedName": "Sentry.Event",
-                                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                              }
-                            ],
-                            "kind": "TypeNominal",
-                            "name": "Optional",
-                            "printedName": "Sentry.Event?",
-                            "usr": "s:Sq"
-                          },
-                          {
-                            "children": [
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Event",
-                                "printedName": "Sentry.Event",
-                                "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                              },
-                              {
-                                "kind": "TypeNominal",
-                                "name": "Hint",
-                                "printedName": "Sentry.Hint",
-                                "usr": "c:@M@Sentry@objc(cs)SentryHint"
-                              }
-                            ],
-                            "kind": "TypeNominal",
-                            "name": "Tuple",
-                            "printedName": "(Sentry.Event, Sentry.Hint)"
-                          }
-                        ],
-                        "kind": "TypeFunc",
-                        "name": "Function",
-                        "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Optional",
-                    "printedName": "((Sentry.Event, Sentry.Hint) -> Sentry.Event?)?",
-                    "usr": "s:Sq"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  }
-                ],
-                "declAttributes": [
-                  "Available",
-                  "Final",
-                  "ObjC"
-                ],
-                "declKind": "Accessor",
-                "deprecated": true,
-                "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC18beforeSendWithHintAA5EventCSgAF_AA0F0CtcSgvs",
-                "moduleName": "Sentry",
-                "name": "Set",
-                "objc_name": "setBeforeSendWithHint:",
-                "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)setBeforeSendWithHint:"
-              }
-            ],
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "Event",
-                            "printedName": "Sentry.Event",
-                            "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                          }
-                        ],
-                        "kind": "TypeNominal",
-                        "name": "Optional",
-                        "printedName": "Sentry.Event?",
-                        "usr": "s:Sq"
-                      },
-                      {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "Event",
-                            "printedName": "Sentry.Event",
-                            "usr": "c:@M@Sentry@objc(cs)SentryEvent"
-                          },
-                          {
-                            "kind": "TypeNominal",
-                            "name": "Hint",
-                            "printedName": "Sentry.Hint",
-                            "usr": "c:@M@Sentry@objc(cs)SentryHint"
-                          }
-                        ],
-                        "kind": "TypeNominal",
-                        "name": "Tuple",
-                        "printedName": "(Sentry.Event, Sentry.Hint)"
-                      }
-                    ],
-                    "kind": "TypeFunc",
-                    "name": "Function",
-                    "printedName": "(Sentry.Event, Sentry.Hint) -> Sentry.Event?"
-                  }
-                ],
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "((Sentry.Event, Sentry.Hint) -> Sentry.Event?)?",
-                "usr": "s:Sq"
-              }
-            ],
-            "declAttributes": [
-              "Final",
-              "ObjC"
-            ],
-            "declKind": "Var",
-            "kind": "Var",
-            "mangledName": "$s6Sentry7OptionsC18beforeSendWithHintAA5EventCSgAF_AA0F0CtcSgvp",
-            "moduleName": "Sentry",
-            "name": "beforeSendWithHint",
-            "printedName": "beforeSendWithHint",
-            "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)beforeSendWithHint"
           },
           {
             "accessors": [
@@ -26424,6 +25943,53 @@
             "name": "maxFeatureFlags",
             "printedName": "maxFeatureFlags",
             "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)maxFeatureFlags"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryMetricKitOptions",
+                    "printedName": "Sentry.SentryMetricKitOptions",
+                    "usr": "s:6Sentry0A16MetricKitOptionsC"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "implicit": true,
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry7OptionsC9metrickitAA0a9MetricKitB0Cvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry7OptionsC9metrickitAA0a9MetricKitB0Cvg"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryMetricKitOptions",
+                "printedName": "Sentry.SentryMetricKitOptions",
+                "usr": "s:6Sentry0A16MetricKitOptionsC"
+              }
+            ],
+            "declAttributes": [
+              "Final",
+              "HasStorage"
+            ],
+            "declKind": "Var",
+            "hasStorage": true,
+            "isLet": true,
+            "kind": "Var",
+            "mangledName": "$s6Sentry7OptionsC9metrickitAA0a9MetricKitB0Cvp",
+            "moduleName": "Sentry",
+            "name": "metrickit",
+            "printedName": "metrickit",
+            "usr": "s:6Sentry7OptionsC9metrickitAA0a9MetricKitB0Cvp"
           },
           {
             "accessors": [
@@ -38814,54 +38380,6 @@
             "name": "enableUIViewControllerInitSwizzling",
             "printedName": "enableUIViewControllerInitSwizzling",
             "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions(py)enableUIViewControllerInitSwizzling"
-          },
-          {
-            "accessors": [
-              {
-                "accessorKind": "get",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryMetricKitOptions",
-                    "printedName": "Sentry.SentryMetricKitOptions",
-                    "usr": "s:6Sentry0A16MetricKitOptionsC"
-                  }
-                ],
-                "declAttributes": [
-                  "Final"
-                ],
-                "declKind": "Accessor",
-                "implicit": true,
-                "kind": "Accessor",
-                "mangledName": "$s6Sentry0A19ExperimentalOptionsC9metrickitAA0a9MetricKitC0Cvg",
-                "moduleName": "Sentry",
-                "name": "Get",
-                "printedName": "Get()",
-                "usr": "s:6Sentry0A19ExperimentalOptionsC9metrickitAA0a9MetricKitC0Cvg"
-              }
-            ],
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "SentryMetricKitOptions",
-                "printedName": "Sentry.SentryMetricKitOptions",
-                "usr": "s:6Sentry0A16MetricKitOptionsC"
-              }
-            ],
-            "declAttributes": [
-              "Final",
-              "HasStorage",
-              "NonObjC"
-            ],
-            "declKind": "Var",
-            "hasStorage": true,
-            "isLet": true,
-            "kind": "Var",
-            "mangledName": "$s6Sentry0A19ExperimentalOptionsC9metrickitAA0a9MetricKitC0Cvp",
-            "moduleName": "Sentry",
-            "name": "metrickit",
-            "printedName": "metrickit",
-            "usr": "s:6Sentry0A19ExperimentalOptionsC9metrickitAA0a9MetricKitC0Cvp"
           }
         ],
         "conformances": [
@@ -46965,17 +46483,10 @@
               {
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryAttribute",
-                        "printedName": "Sentry.SentryAttribute",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Attribute",
-                    "printedName": "Sentry.SentryLog.Attribute"
+                    "kind": "TypeNominal",
+                    "name": "SentryAttribute",
+                    "printedName": "Sentry.SentryAttribute",
+                    "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                   },
                   {
                     "kind": "TypeNominal",
@@ -46986,7 +46497,7 @@
                 ],
                 "kind": "TypeNominal",
                 "name": "Dictionary",
-                "printedName": "[Swift.String : Sentry.SentryLog.Attribute]",
+                "printedName": "[Swift.String : Sentry.SentryAttribute]",
                 "usr": "s:SD"
               },
               {
@@ -47026,22 +46537,15 @@
               {
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryAttribute",
-                        "printedName": "Sentry.SentryAttribute",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Attribute",
-                    "printedName": "Sentry.SentryLog.Attribute"
+                    "kind": "TypeNominal",
+                    "name": "SentryAttribute",
+                    "printedName": "Sentry.SentryAttribute",
+                    "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Optional",
-                "printedName": "Sentry.SentryLog.Attribute?",
+                "printedName": "Sentry.SentryAttribute?",
                 "usr": "s:Sq"
               },
               {
@@ -47068,23 +46572,6 @@
             "name": "setAttribute",
             "printedName": "setAttribute(_:forKey:)",
             "usr": "c:@M@Sentry@objc(cs)SentryLog(im)setAttribute:forKey:"
-          },
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "SentryAttribute",
-                "printedName": "Sentry.SentryAttribute",
-                "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-              }
-            ],
-            "declKind": "TypeAlias",
-            "kind": "TypeAlias",
-            "mangledName": "$s6Sentry0A3LogC9Attributea",
-            "moduleName": "Sentry",
-            "name": "Attribute",
-            "printedName": "Attribute",
-            "usr": "s:6Sentry0A3LogC9Attributea"
           },
           {
             "children": [
@@ -47576,17 +47063,10 @@
                   {
                     "children": [
                       {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "SentryAttribute",
-                            "printedName": "Sentry.SentryAttribute",
-                            "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                          }
-                        ],
-                        "kind": "TypeNameAlias",
-                        "name": "Attribute",
-                        "printedName": "Sentry.SentryLog.Attribute"
+                        "kind": "TypeNominal",
+                        "name": "SentryAttribute",
+                        "printedName": "Sentry.SentryAttribute",
+                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                       },
                       {
                         "kind": "TypeNominal",
@@ -47597,7 +47077,7 @@
                     ],
                     "kind": "TypeNominal",
                     "name": "Dictionary",
-                    "printedName": "[Swift.String : Sentry.SentryLog.Attribute]",
+                    "printedName": "[Swift.String : Sentry.SentryAttribute]",
                     "usr": "s:SD"
                   }
                 ],
@@ -47620,17 +47100,10 @@
                   {
                     "children": [
                       {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "SentryAttribute",
-                            "printedName": "Sentry.SentryAttribute",
-                            "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                          }
-                        ],
-                        "kind": "TypeNameAlias",
-                        "name": "Attribute",
-                        "printedName": "Sentry.SentryLog.Attribute"
+                        "kind": "TypeNominal",
+                        "name": "SentryAttribute",
+                        "printedName": "Sentry.SentryAttribute",
+                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                       },
                       {
                         "kind": "TypeNominal",
@@ -47641,7 +47114,7 @@
                     ],
                     "kind": "TypeNominal",
                     "name": "Dictionary",
-                    "printedName": "[Swift.String : Sentry.SentryLog.Attribute]",
+                    "printedName": "[Swift.String : Sentry.SentryAttribute]",
                     "usr": "s:SD"
                   },
                   {
@@ -47668,17 +47141,10 @@
               {
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryAttribute",
-                        "printedName": "Sentry.SentryAttribute",
-                        "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Attribute",
-                    "printedName": "Sentry.SentryLog.Attribute"
+                    "kind": "TypeNominal",
+                    "name": "SentryAttribute",
+                    "printedName": "Sentry.SentryAttribute",
+                    "usr": "c:@M@Sentry@objc(cs)SentryAttribute"
                   },
                   {
                     "kind": "TypeNominal",
@@ -47689,7 +47155,7 @@
                 ],
                 "kind": "TypeNominal",
                 "name": "Dictionary",
-                "printedName": "[Swift.String : Sentry.SentryLog.Attribute]",
+                "printedName": "[Swift.String : Sentry.SentryAttribute]",
                 "usr": "s:SD"
               }
             ],
@@ -84144,28 +83610,6 @@
         "usr": "s:7SwiftUI4ViewP"
       },
       {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "SENTRY_BAGGAGE_HEADER",
-        "printedName": "SENTRY_BAGGAGE_HEADER",
-        "usr": "c:@SENTRY_BAGGAGE_HEADER"
-      },
-      {
         "accessors": [
           {
             "accessorKind": "get",
@@ -84418,50 +83862,6 @@
         "usr": "c:@macro@SENTRY_TARGET_REPLAY_SUPPORTED"
       },
       {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "SENTRY_TRACE_HEADER",
-        "printedName": "SENTRY_TRACE_HEADER",
-        "usr": "c:@SENTRY_TRACE_HEADER"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "SENTRY_TRACE_TYPE",
-        "printedName": "SENTRY_TRACE_TYPE",
-        "usr": "c:@SENTRY_TRACE_TYPE"
-      },
-      {
         "accessors": [
           {
             "accessorKind": "get",
@@ -84549,28 +83949,6 @@
         "children": [
           {
             "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "SentryErrorDomain",
-        "printedName": "SentryErrorDomain",
-        "usr": "c:@SentryErrorDomain"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
             "name": "Double",
             "printedName": "Swift.Double",
             "usr": "s:Sd"
@@ -84600,468 +83978,6 @@
         "name": "SentryVersionString",
         "printedName": "SentryVersionString",
         "usr": "c:@SentryVersionString"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "Int",
-            "printedName": "Swift.Int",
-            "usr": "s:Si"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "defaultMaxBreadcrumbs",
-        "printedName": "defaultMaxBreadcrumbs",
-        "usr": "c:@defaultMaxBreadcrumbs"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentryFalseString",
-        "printedName": "kSentryFalseString",
-        "usr": "c:@kSentryFalseString"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameAborted",
-        "printedName": "kSentrySpanStatusNameAborted",
-        "usr": "c:@kSentrySpanStatusNameAborted"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameAlreadyExists",
-        "printedName": "kSentrySpanStatusNameAlreadyExists",
-        "usr": "c:@kSentrySpanStatusNameAlreadyExists"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameCancelled",
-        "printedName": "kSentrySpanStatusNameCancelled",
-        "usr": "c:@kSentrySpanStatusNameCancelled"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameDataLoss",
-        "printedName": "kSentrySpanStatusNameDataLoss",
-        "usr": "c:@kSentrySpanStatusNameDataLoss"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameDeadlineExceeded",
-        "printedName": "kSentrySpanStatusNameDeadlineExceeded",
-        "usr": "c:@kSentrySpanStatusNameDeadlineExceeded"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameFailedPrecondition",
-        "printedName": "kSentrySpanStatusNameFailedPrecondition",
-        "usr": "c:@kSentrySpanStatusNameFailedPrecondition"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameInternalError",
-        "printedName": "kSentrySpanStatusNameInternalError",
-        "usr": "c:@kSentrySpanStatusNameInternalError"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameInvalidArgument",
-        "printedName": "kSentrySpanStatusNameInvalidArgument",
-        "usr": "c:@kSentrySpanStatusNameInvalidArgument"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameNotFound",
-        "printedName": "kSentrySpanStatusNameNotFound",
-        "usr": "c:@kSentrySpanStatusNameNotFound"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameOk",
-        "printedName": "kSentrySpanStatusNameOk",
-        "usr": "c:@kSentrySpanStatusNameOk"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameOutOfRange",
-        "printedName": "kSentrySpanStatusNameOutOfRange",
-        "usr": "c:@kSentrySpanStatusNameOutOfRange"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNamePermissionDenied",
-        "printedName": "kSentrySpanStatusNamePermissionDenied",
-        "usr": "c:@kSentrySpanStatusNamePermissionDenied"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameResourceExhausted",
-        "printedName": "kSentrySpanStatusNameResourceExhausted",
-        "usr": "c:@kSentrySpanStatusNameResourceExhausted"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameUnauthenticated",
-        "printedName": "kSentrySpanStatusNameUnauthenticated",
-        "usr": "c:@kSentrySpanStatusNameUnauthenticated"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameUnavailable",
-        "printedName": "kSentrySpanStatusNameUnavailable",
-        "usr": "c:@kSentrySpanStatusNameUnavailable"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameUndefined",
-        "printedName": "kSentrySpanStatusNameUndefined",
-        "usr": "c:@kSentrySpanStatusNameUndefined"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameUnimplemented",
-        "printedName": "kSentrySpanStatusNameUnimplemented",
-        "usr": "c:@kSentrySpanStatusNameUnimplemented"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentrySpanStatusNameUnknownError",
-        "printedName": "kSentrySpanStatusNameUnknownError",
-        "usr": "c:@kSentrySpanStatusNameUnknownError"
-      },
-      {
-        "children": [
-          {
-            "kind": "TypeNominal",
-            "name": "String",
-            "printedName": "Swift.String",
-            "usr": "s:SS"
-          }
-        ],
-        "declAttributes": [
-          "Available"
-        ],
-        "declKind": "Var",
-        "deprecated": true,
-        "hasStorage": true,
-        "isLet": true,
-        "kind": "Var",
-        "moduleName": "Sentry",
-        "name": "kSentryTrueString",
-        "printedName": "kSentryTrueString",
-        "usr": "c:@kSentryTrueString"
       }
     ],
     "json_format_version": 8,

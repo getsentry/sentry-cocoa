@@ -69,7 +69,6 @@ let sentryObjCInternalExcludes = [
     "Sentry/SentryDummyPublicEmptyClass.m",
     "Sentry/SentryDummyPrivateEmptyClass.m",
     "Swift",
-    "Resources",
     "Configuration",
     "SentryDistribution",
     "SentryDistributionTests",
@@ -80,7 +79,13 @@ let sentryObjCInternalExcludes = [
     "SentryTestUtilsObjCpp",
     "SentryNativeUtils",
     "SentryProfiling"
-]
+] + (buildXCFramework ? ["Resources"] : [
+    "Resources/Info.plist",
+    "Resources/Sentry.modulemap",
+    "Resources/SentrySPM.modulemap",
+    "Resources/SentryWithoutUIKit.modulemap",
+    "Resources/ThreadSanitizer.sup"
+])
 
 let sentryObjCInternalCSettings: [CSetting] = [
     .headerSearchPath("Sentry"),
@@ -130,6 +135,8 @@ targets += [
         dependencies: sentryObjCInternalDependencies,
         path: "Sources",
         exclude: sentryObjCInternalExcludes,
+        // XCFramework assembly embeds the manifest separately.
+        resources: buildXCFramework ? [] : [.process("Resources/PrivacyInfo.xcprivacy")],
         cSettings: sentryObjCInternalCSettings)
 ]
 
@@ -333,7 +340,7 @@ let packageDependencies: [Package.Dependency] = [
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     ),
     .package(
-        url: "https://github.com/getsentry/KSCrash.git", revision: "f99a59b1c6425ae2efddf52ff42ad28ddccc3113",
+        url: "https://github.com/getsentry/KSCrash.git", revision: "054badc5466f3a02b5076ef6234989990de2392e",
         traits: [.trait(name: "NoUIFramework", condition: .when(traits: ["NoUIFramework"]))]
     )
 ]

@@ -56,12 +56,12 @@ final class SentryCocoaLumberjackLoggerTests: XCTestCase {
             .error,
             "Test error message",
             [
-                "sentry.origin": SentryLog.Attribute(string: "auto.logging.cocoalumberjack"),
-                "cocoalumberjack.level": SentryLog.Attribute(string: "error"),
-                "code.file.path": SentryLog.Attribute(string: "TestFile.swift"),
-                "code.function.name": SentryLog.Attribute(string: "testFunction"),
-                "code.line.number": SentryLog.Attribute(integer: 100),
-                "cocoalumberjack.context": SentryLog.Attribute(string: "0")
+                "sentry.origin": SentryAttribute(string: "auto.logging.cocoalumberjack"),
+                "cocoalumberjack.level": SentryAttribute(string: "error"),
+                "code.file.path": SentryAttribute(string: "TestFile.swift"),
+                "code.function.name": SentryAttribute(string: "testFunction"),
+                "code.line.number": SentryAttribute(integer: 100),
+                "cocoalumberjack.context": SentryAttribute(string: "0")
             ]
         )
     }
@@ -88,12 +88,12 @@ final class SentryCocoaLumberjackLoggerTests: XCTestCase {
             .warn,
             "Test warning message",
             [
-                "sentry.origin": SentryLog.Attribute(string: "auto.logging.cocoalumberjack"),
-                "cocoalumberjack.level": SentryLog.Attribute(string: "warning"),
-                "code.file.path": SentryLog.Attribute(string: "TestFile.swift"),
-                "code.function.name": SentryLog.Attribute(string: "testFunction"),
-                "code.line.number": SentryLog.Attribute(integer: 75),
-                "cocoalumberjack.context": SentryLog.Attribute(string: "0")
+                "sentry.origin": SentryAttribute(string: "auto.logging.cocoalumberjack"),
+                "cocoalumberjack.level": SentryAttribute(string: "warning"),
+                "code.file.path": SentryAttribute(string: "TestFile.swift"),
+                "code.function.name": SentryAttribute(string: "testFunction"),
+                "code.line.number": SentryAttribute(integer: 75),
+                "cocoalumberjack.context": SentryAttribute(string: "0")
             ]
         )
     }
@@ -120,12 +120,12 @@ final class SentryCocoaLumberjackLoggerTests: XCTestCase {
             .info,
             "Test info message",
             [
-                "sentry.origin": SentryLog.Attribute(string: "auto.logging.cocoalumberjack"),
-                "cocoalumberjack.level": SentryLog.Attribute(string: "info"),
-                "code.file.path": SentryLog.Attribute(string: "TestFile.swift"),
-                "code.function.name": SentryLog.Attribute(string: "testFunction"),
-                "code.line.number": SentryLog.Attribute(integer: 42),
-                "cocoalumberjack.context": SentryLog.Attribute(string: "0")
+                "sentry.origin": SentryAttribute(string: "auto.logging.cocoalumberjack"),
+                "cocoalumberjack.level": SentryAttribute(string: "info"),
+                "code.file.path": SentryAttribute(string: "TestFile.swift"),
+                "code.function.name": SentryAttribute(string: "testFunction"),
+                "code.line.number": SentryAttribute(integer: 42),
+                "cocoalumberjack.context": SentryAttribute(string: "0")
             ]
         )
     }
@@ -152,12 +152,12 @@ final class SentryCocoaLumberjackLoggerTests: XCTestCase {
             .debug,
             "Test debug message",
             [
-                "sentry.origin": SentryLog.Attribute(string: "auto.logging.cocoalumberjack"),
-                "cocoalumberjack.level": SentryLog.Attribute(string: "debug"),
-                "code.file.path": SentryLog.Attribute(string: "TestFile.swift"),
-                "code.function.name": SentryLog.Attribute(string: "testFunction"),
-                "code.line.number": SentryLog.Attribute(integer: 50),
-                "cocoalumberjack.context": SentryLog.Attribute(string: "0")
+                "sentry.origin": SentryAttribute(string: "auto.logging.cocoalumberjack"),
+                "cocoalumberjack.level": SentryAttribute(string: "debug"),
+                "code.file.path": SentryAttribute(string: "TestFile.swift"),
+                "code.function.name": SentryAttribute(string: "testFunction"),
+                "code.line.number": SentryAttribute(integer: 50),
+                "cocoalumberjack.context": SentryAttribute(string: "0")
             ]
         )
     }
@@ -184,12 +184,12 @@ final class SentryCocoaLumberjackLoggerTests: XCTestCase {
             .trace,
             "Test verbose message",
             [
-                "sentry.origin": SentryLog.Attribute(string: "auto.logging.cocoalumberjack"),
-                "cocoalumberjack.level": SentryLog.Attribute(string: "verbose"),
-                "code.file.path": SentryLog.Attribute(string: "TestFile.swift"),
-                "code.function.name": SentryLog.Attribute(string: "testFunction"),
-                "code.line.number": SentryLog.Attribute(integer: 10),
-                "cocoalumberjack.context": SentryLog.Attribute(string: "0")
+                "sentry.origin": SentryAttribute(string: "auto.logging.cocoalumberjack"),
+                "cocoalumberjack.level": SentryAttribute(string: "verbose"),
+                "code.file.path": SentryAttribute(string: "TestFile.swift"),
+                "code.function.name": SentryAttribute(string: "testFunction"),
+                "code.line.number": SentryAttribute(integer: 10),
+                "cocoalumberjack.context": SentryAttribute(string: "0")
             ]
         )
     }
@@ -248,12 +248,12 @@ final class SentryCocoaLumberjackLoggerTests: XCTestCase {
             .info,
             "Test with context",
             [
-                "sentry.origin": SentryLog.Attribute(string: "auto.logging.cocoalumberjack"),
-                "cocoalumberjack.level": SentryLog.Attribute(string: "info"),
-                "code.file.path": SentryLog.Attribute(string: "TestFile.swift"),
-                "code.function.name": SentryLog.Attribute(string: "testFunction"),
-                "code.line.number": SentryLog.Attribute(integer: 30),
-                "cocoalumberjack.context": SentryLog.Attribute(string: "12345")
+                "sentry.origin": SentryAttribute(string: "auto.logging.cocoalumberjack"),
+                "cocoalumberjack.level": SentryAttribute(string: "info"),
+                "code.file.path": SentryAttribute(string: "TestFile.swift"),
+                "code.function.name": SentryAttribute(string: "testFunction"),
+                "code.line.number": SentryAttribute(integer: 30),
+                "cocoalumberjack.context": SentryAttribute(string: "12345")
             ]
         )
     }
@@ -321,7 +321,7 @@ final class SentryCocoaLumberjackLoggerTests: XCTestCase {
     private func assertLogCaptured(
         _ expectedLevel: SentryLog.Level,
         _ expectedBody: String,
-        _ expectedAttributes: [String: SentryLog.Attribute],
+        _ expectedAttributes: [String: SentryAttribute],
         file: StaticString = #filePath,
         line: UInt = #line
     ) throws {
