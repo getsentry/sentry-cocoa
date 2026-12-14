@@ -74,7 +74,10 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # The PR-only file detection job is skipped on main, even when the build succeeds.
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success' &&
+          github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
