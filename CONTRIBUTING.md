@@ -44,7 +44,7 @@ You are welcome to use whatever tools you prefer for making a contribution. Howe
 
 Run `make init` to get started. This will install `pre-commit`, `bundler` and `Homebrew` and their managed dependencies (see `Gemfile` and `Brewfile`).
 
-Please use `Sentry.xcworkspace` as the entry point when opening the project in Xcode. It also contains all test apps for different environments.
+Run `make xcode` to generate the test app projects and open `Sentry.xcworkspace` with the SDK and sample apps in one window. Run `make xcode-sdk` to open just the SDK’s `Package.swift` without generating any projects.
 
 ## PR reviews
 

@@ -100,18 +100,6 @@ platform :ios do
       key: "CFBundleShortVersionString",
       value: new_version
     )
-
-    sentryInfoPlistPath = "./Sources/Resources/Info.plist"
-    set_info_plist_value(
-      path: sentryInfoPlistPath,
-      key: "CFBundleShortVersionString",
-      value: new_version
-    )
-    set_info_plist_value(
-      path: sentryInfoPlistPath,
-      key: "CFBundleVersion",
-      value: new_version
-    )
   end
 
   desc "Build iOS-Swift with Release"

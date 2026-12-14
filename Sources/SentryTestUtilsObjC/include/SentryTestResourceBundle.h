@@ -2,8 +2,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Shared SwiftPM fixture bundle, or the calling test's bundle in the Xcode project.
-/// Pass the test class, not a helper class, to preserve Xcode's resource lookup.
+/// Returns the shared SwiftPM fixture bundle or, outside SwiftPM, the test class's bundle.
 FOUNDATION_EXPORT NSBundle *SentryTestResourceBundle(Class testClass)
     NS_SWIFT_NAME(sentryTestResourceBundle(for:));
 

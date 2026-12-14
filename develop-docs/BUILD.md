@@ -4,7 +4,9 @@ This document covers the build system and configuration details for the Sentry C
 
 ### SDK Build Configuration
 
-The SDK and Objective-C wrapper build from the root `Package*.swift` manifests. Use `make build-<platform>` and `make build-objc-<platform>` from the command line.
+The SDK and Objective-C wrapper build from the root `Package*.swift` manifests. Open `Package.swift` with `make xcode-sdk`, or use `make build-<platform>` and `make build-objc-<platform>` from the command line.
+
+To work on the SDK and sample apps together, run `make xcode`. It generates the app projects and opens `Sentry.xcworkspace`. The workspace is optional: SDK commands use the package directly, and CI builds each app from its generated project.
 
 SDK and wrapper builds, package tests, `make analyze`, and the CodeQL Release build share [SentryDiagnostics.xcconfig](../Tests/Configuration/SentryDiagnostics.xcconfig). They treat warnings as errors for Sentry, except for nullability warnings in `SentryNativeUtils`, `SentryProfiling`, and `SentryObjC`. Dependencies keep their own warning settings. `make analyze` uses Release with Objective-C assertions disabled, matching the shipped XCFrameworks.
 
@@ -12,7 +14,7 @@ SDK and wrapper builds, package tests, `make analyze`, and the CodeQL Release bu
 
 `SentryNativeUtils` contains Objective-C++ utilities only, with no Swift sources or Swift target dependencies. Its C, Objective-C, and C++ headers allow native and Swift consumers to call the utilities without requiring Swift in the library itself.
 
-SDK builds and package tests build both libraries as dependencies. SwiftPM resolves KSCrash `RecordingCore` for `SentryProfiling`. To build either target on your Mac, run:
+SDK builds and package tests build both libraries as dependencies. SwiftPM resolves KSCrash `RecordingCore` for `SentryProfiling`. These are internal targets, not Xcode schemes. To build either target on your Mac, run:
 
 ```sh
 swift build --target SentryNativeUtils
@@ -32,11 +34,6 @@ SwiftPM test targets are separate from published SDK products. The shared `Sentr
 ## UIKit Linking Control
 
 Some customers would like to not link UIKit for various reasons. Either they simply may not want to use our UIKit functionality, or they actually cannot link to it in certain circumstances, like a File Provider app extension.
-
-There are two build configurations they can use for this: `DebugWithoutUIKit` and `ReleaseWithoutUIKit`, that are essentially the same as `Debug` and `Release` with the following differences:
-
-- They set `CLANG_MODULES_AUTOLINK` to `NO`. This avoids a load command being automatically inserted for any UIKit API that make their way into the type system during compilation of SDK sources.
-- `GCC_PREPROCESSOR_DEFINITIONS` has an additional setting `SENTRY_NO_UI_FRAMEWORK=1`. This is now part of the definition of `SENTRY_HAS_UIKIT` in `SentryDefines.h` that is used to conditionally compile out any code that would otherwise use UIKit API and cause UIKit to be automatically linked as described above. There is another macro `SENTRY_UIKIT_AVAILABLE` defined as `SENTRY_HAS_UIKIT` used to be, meaning simply that compilation is targeting a platform where UIKit is available to be used. This is used in headers we deliver in the framework bundle to compile out declarations that rely on UIKit, and their corresponding implementations are switched over `SENTRY_HAS_UIKIT` to either provide the logic for configurations that link UIKit, or to provide a stub delivering a default value (`nil`, `0.0`, `NO` etc) and a warning log for publicly facing things like SentryOptions, or debug log for internal things like SentryDependencyContainer.
 
 SwiftPM consumers use the `NoUIFramework` trait. The [Build workflow](../.github/workflows/build.yml) builds and tests the V10 macOS CLI with that trait and verifies that its executable links neither AppKit nor UIKit.
 
@@ -97,7 +94,7 @@ For the separate `SentryObjC-Static` product in a pure Objective-C app, use the 
 
 The [API stability workflow](../.github/workflows/api-stability.yml) runs the same target and fails if a checked-in snapshot differs from the regenerated API.
 
-The extractor reads the iPhoneOS slice from `DerivedData/API`, excluding private SPI interfaces. It does not build the SDK Xcode project.
+The extractor reads the iPhoneOS slice from `DerivedData/API`, excluding private SPI interfaces.
 
 ## Platform-Specific Build Notes
 

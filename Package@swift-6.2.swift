@@ -35,7 +35,6 @@ let kscrashSwiftDependencies: [Target.Dependency] = kscrashDependencies + [
     .product(name: "RecordingCore", package: "KSCrash")
 ]
 
-// Match the wrapper targets' compiler settings in Sentry.xcodeproj.
 let objcCompatSwiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("MemberImportVisibility"),
     .enableUpcomingFeature("DisableOutwardActorInference"),
@@ -80,13 +79,7 @@ let sentryObjCInternalExcludes = [
     "SentryTestUtilsObjCpp",
     "SentryNativeUtils",
     "SentryProfiling"
-] + (buildXCFramework ? ["Resources"] : [
-    "Resources/Info.plist",
-    "Resources/Sentry.modulemap",
-    "Resources/SentrySPM.modulemap",
-    "Resources/SentryWithoutUIKit.modulemap",
-    "Resources/ThreadSanitizer.sup"
-])
+] + (buildXCFramework ? ["Resources"] : ["Resources/SentrySPM.modulemap"])
 
 let sentryObjCInternalCSettings: [CSetting] = [
     .headerSearchPath("Sentry"),

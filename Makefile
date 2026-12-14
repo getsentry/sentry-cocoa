@@ -1278,8 +1278,7 @@ analyze:
 
 ## Generate public API documentation
 #
-# Updates framework and SwiftPM API snapshots.
-# Fails if the generated SwiftPM API differs from its Xcode counterpart.
+# Updates the SDK and Objective-C wrapper API snapshots.
 .PHONY: generate-public-api
 generate-public-api:
 	@echo "[MAKE] $@: Generating public API documentation"
@@ -1357,13 +1356,15 @@ validate-xcframework-symbols:
 # XCODE PROJECT GENERATION
 # ============================================================================
 
-## Generate Xcode projects and open workspace
-#
-# Generates all testapp Xcode projects and opens the workspace in Xcode.
+## Generate the test app projects and open the development workspace
 .PHONY: xcode
 xcode: xcode-ci
-	@echo "[MAKE] $@: Opening workspace in Xcode"
 	xed Sentry.xcworkspace
+
+## Open just the SDK's Swift package in Xcode
+.PHONY: xcode-sdk
+xcode-sdk:
+	xed Package.swift
 
 ## Generate all testapp Xcode projects
 #
