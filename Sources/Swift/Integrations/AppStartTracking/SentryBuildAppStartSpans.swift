@@ -183,7 +183,7 @@ import Foundation
             parentId: parentId,
             operation: operation,
             spanDescription: description,
-            sampled: tracer.sampled
+            sampled: tracer.sampleDecision
         )
         context.origin = SentryTraceOriginAutoAppStart
 

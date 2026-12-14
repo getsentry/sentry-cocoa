@@ -13,13 +13,14 @@ At the highest level, the SDK is composed of a few key components:
 
 ### Native Library Boundaries
 
-The SDK links the native-only static libraries `SentryNativeUtils` and `SentryProfiling` in both Xcode and SwiftPM. `SentryNativeUtils` owns low-level utilities shared by the SDK and the profiling library. Its implementations belong in Objective-C++ (`.mm`) files, and the target does not depend on Swift targets. `SentryProfiling` owns native profiling code that is independent of the SDK and can use `SentryNativeUtils`. Neither library depends on SDK implementation code or KSCrash. The SDK owns the integration of profiling with its lifecycle and event pipeline.
+The SDK links the native-only static libraries `SentryNativeUtils` and `SentryProfiling` in both Xcode and SwiftPM. `SentryNativeUtils` owns low-level utilities shared by the SDK and the profiling library. Its implementations belong in Objective-C++ (`.mm`) files, and the target does not depend on Swift targets. `SentryProfiling` owns native profiling code and uses `SentryNativeUtils` and KSCrash `RecordingCore` for low-level primitives. Neither native library depends on SDK implementation code. `SentryNativeUtils` does not depend on KSCrash. The SDK owns crash-handler setup and integrates profiling with its lifecycle and event pipeline.
 
 ```mermaid
 flowchart TD
     SDK["Sentry SDK"] --> Profiling["SentryProfiling"]
     SDK --> NativeUtils["SentryNativeUtils"]
     Profiling --> NativeUtils
+    Profiling --> RecordingCore["KSCrash RecordingCore"]
     ProfilingTests["SentryProfilingTests"] --> Profiling
     NativeUtilsTests["SentryNativeUtilsTests"] --> NativeUtils
 ```

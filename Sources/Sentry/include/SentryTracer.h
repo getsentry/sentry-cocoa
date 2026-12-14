@@ -7,7 +7,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class SentryDispatchQueueWrapper;
 @class SentryHubInternal;
 @class SentryMeasurementValue;
-@class SentryTraceHeader;
 @class SentryTracer;
 @class SentryTracerConfiguration;
 

@@ -8,6 +8,24 @@ import Sentry
 import XCTest
 
 class SentryBaggageTests: XCTestCase {
+    func testDefaultInit_whenSerializingOriginalBaggage_shouldPreserveOnlyNonReservedValues() {
+        // -- Arrange --
+        let baggage = Baggage()
+
+        // -- Act --
+        let header = baggage.toHTTPHeader(withOriginalBaggage: [
+            "other": "value",
+            "sentry-release": "original release",
+            "sentry-public_key": "original key",
+            "sentry-trace_id": "original trace"
+        ])
+
+        // -- Assert --
+        XCTAssertEqual(header, "other=value,sentry-release=original%20release")
+        XCTAssertEqual(baggage.traceId, .empty)
+        XCTAssertEqual(baggage.publicKey, "")
+    }
+
     // MARK: - Tests without sampleRand
 
     func test_baggageToHeader_AppendToOriginal() {

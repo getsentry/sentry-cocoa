@@ -85,10 +85,11 @@ class SentrySpanContextTests: XCTestCase {
         XCTAssertNil(data["tags"])
     }
 
-    func testSamplerDecisionNames() {
-        XCTAssertNil(valueForSentrySampleDecision(.undecided))
-        XCTAssertFalse(valueForSentrySampleDecision(.no).boolValue)
-        XCTAssertTrue(valueForSentrySampleDecision(.yes).boolValue)
+    func testSampleDecision_whenReadingRawValues_shouldPreserveObjectiveCValues() {
+        // -- Act & Assert --
+        XCTAssertEqual(SentrySampleDecision.undecided.rawValue, 0)
+        XCTAssertEqual(SentrySampleDecision.yes.rawValue, 1)
+        XCTAssertEqual(SentrySampleDecision.no.rawValue, 2)
     }
     
     func testSampledNoSerialization() {

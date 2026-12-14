@@ -3,7 +3,6 @@
 #import "SentrySpanId.h"
 #import "SentrySpanInternal+Private.h"
 #import "SentrySwift.h"
-#import "SentryTraceHeader.h"
 #import "SentryTraceOrigin.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -54,12 +53,12 @@ NS_ASSUME_NONNULL_BEGIN
 {
 }
 
-- (SentrySampleDecision)sampled
+- (SENTRY_SWIFT_MIGRATION_VALUE(SentrySampleDecision))sampled
 {
     return kSentrySampleDecisionUndecided;
 }
 
-- (void)setSampled:(SentrySampleDecision)sampled
+- (void)setSampled:(SENTRY_SWIFT_MIGRATION_VALUE(SentrySampleDecision))sampled
 {
 }
 

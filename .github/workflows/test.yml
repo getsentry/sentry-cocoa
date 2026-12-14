@@ -144,7 +144,6 @@ jobs:
           name: raw-test-output-distribution
           path: |
             raw-test-output-distribution.log
-            raw-prepare-package-output.log
             raw-build-for-testing-output.log
             raw-test-output.log
 
@@ -268,7 +267,6 @@ jobs:
         with:
           name: raw-output-test-server-${{ matrix.platform }}
           path: |
-            raw-prepare-package-output.log
             raw-build-output.log
             raw-build-for-testing-output.log
             raw-test-output.log
@@ -437,9 +435,6 @@ jobs:
     needs: files-changed
     runs-on: ["bitrise_pool_name:tahoe"]
     timeout-minutes: 20
-    env:
-      # Resolve the local native utilities without downloading SDK release artifacts.
-      SDK_V10: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Git access

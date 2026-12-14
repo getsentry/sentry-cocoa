@@ -2,13 +2,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class SentryBaggage;
-@class SentryTraceHeader;
-
 @interface SentryTracePropagation : NSObject
 
-+ (void)addBaggageHeader:(nullable SentryBaggage *)baggage
-                traceHeader:(SentryTraceHeader *)traceHeader
++ (void)addBaggageHeader:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryBaggage))baggage
+                traceHeader:(SENTRY_SWIFT_MIGRATION_ID(SentryTraceHeader))traceHeader
        propagateTraceparent:(BOOL)propagateTraceparent
     tracePropagationTargets:(NSArray *_Nullable)tracePropagationTargets
                   toRequest:(NSURLSessionTask *)sessionTask;

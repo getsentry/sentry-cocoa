@@ -39,6 +39,9 @@ struct SentryMXDiagnostic {
     /// Why the OS ended the process, which only crash diagnostics report, or `nil` when the
     /// diagnostic doesn't say.
     let terminationReason: String?
+    /// Whether MetricKit categorizes the crash as a watchdog termination. Only the crash
+    /// diagnostics of xOS 27 report a category, the legacy ones only have the termination reason.
+    let hasWatchdogTerminationCategory: Bool
     let level: SentryLevel?
     /// The start of the time range MetricKit reports the diagnostic in.
     let timestamp: Date
@@ -54,6 +57,7 @@ struct SentryMXDiagnostic {
         report: SentryMetricKit.DiagnosticReport,
         exceptionValue: @escaping () -> String,
         terminationReason: String? = nil,
+        hasWatchdogTerminationCategory: Bool = false,
         level: SentryLevel? = nil,
         timestamp: Date,
         metadata: Metadata,
@@ -64,6 +68,7 @@ struct SentryMXDiagnostic {
         self.report = report
         self.exceptionValue = exceptionValue
         self.terminationReason = terminationReason
+        self.hasWatchdogTerminationCategory = hasWatchdogTerminationCategory
         self.level = level
         self.timestamp = timestamp
         self.metadata = metadata
