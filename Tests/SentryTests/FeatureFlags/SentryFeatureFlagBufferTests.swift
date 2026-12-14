@@ -141,35 +141,113 @@ final class SentryFeatureFlagBufferTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(spanData["flag.evaluation.second"] as? Bool), true)
     }
 
-    func testContextSnapshot_whenDropOldestOverflows_shouldReplaceSnapshot() throws {
+    func testUpdateContextIfNeeded_whenNewestFlagIsUnchanged_shouldSkipUpdate() {
         // -- Arrange --
-        let sut = SentryFeatureFlagBuffer.scopeBuffer(maxSize: 1)
-        sut.add(name: "first", value: true)
-        let previous = try XCTUnwrap(sut.contextSnapshot)
+        let sut = SentryFeatureFlagBuffer.scopeBuffer()
+        let context = NSMutableDictionary()
+        sut.add(name: "checkout", value: true)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
 
         // -- Act --
-        sut.add(name: "second", value: false)
+        sut.add(name: "checkout", value: true)
 
         // -- Assert --
-        let current = try XCTUnwrap(sut.contextSnapshot)
-        XCTAssertFalse(previous === current)
-        let oldValues = try XCTUnwrap(previous["values"] as? [[String: Any]])
-        let newValues = try XCTUnwrap(current["values"] as? [[String: Any]])
-        XCTAssertEqual(oldValues.compactMap { $0["flag"] as? String }, ["first"])
-        XCTAssertEqual(newValues.compactMap { $0["flag"] as? String }, ["second"])
+        XCTAssertFalse(sut.updateContextIfNeeded(in: context))
     }
 
-    func testContextSnapshot_whenNewFlagRejected_shouldReuseSnapshot() throws {
+    func testUpdateContextIfNeeded_whenFlagMovesToNewest_shouldUpdateOrder() throws {
         // -- Arrange --
-        let sut = SentryFeatureFlagBuffer(maxSize: 1, overflowBehavior: .rejectNew)
+        let sut = SentryFeatureFlagBuffer.scopeBuffer()
+        let context = NSMutableDictionary()
         sut.add(name: "first", value: true)
-        let previous = try XCTUnwrap(sut.contextSnapshot)
+        sut.add(name: "second", value: false)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+
+        // -- Act --
+        sut.add(name: "first", value: true)
+
+        // -- Assert --
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+        let flags = try XCTUnwrap(context["flags"] as? [String: [[String: Any]]])
+        XCTAssertEqual(flags["values"]?.compactMap { $0["flag"] as? String }, ["second", "first"])
+    }
+
+    func testUpdateContextIfNeeded_whenFlagEvicted_shouldReplaceContext() throws {
+        // -- Arrange --
+        let sut = SentryFeatureFlagBuffer.scopeBuffer(maxSize: 1)
+        let context = NSMutableDictionary()
+        sut.add(name: "first", value: true)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
 
         // -- Act --
         sut.add(name: "second", value: false)
 
         // -- Assert --
-        XCTAssertTrue(previous === sut.contextSnapshot)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+        let flags = try XCTUnwrap(context["flags"] as? [String: [[String: Any]]])
+        XCTAssertEqual(flags["values"]?.compactMap { $0["flag"] as? String }, ["second"])
+    }
+
+    func testUpdateContextIfNeeded_whenNewFlagRejected_shouldSkipUpdate() {
+        // -- Arrange --
+        let sut = SentryFeatureFlagBuffer(maxSize: 1, overflowBehavior: .rejectNew)
+        let context = NSMutableDictionary()
+        sut.add(name: "first", value: true)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+
+        // -- Act --
+        sut.add(name: "second", value: false)
+
+        // -- Assert --
+        XCTAssertFalse(sut.updateContextIfNeeded(in: context))
+    }
+
+    func testInvalidateContextCache_whenSerializedAgain_shouldStillUpdateOnce() {
+        // -- Arrange --
+        let sut = SentryFeatureFlagBuffer.scopeBuffer()
+        let context = NSMutableDictionary()
+        sut.add(name: "checkout", value: true)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+
+        // -- Act --
+        sut.invalidateContextCache()
+        let serialized = sut.serializeForContext()
+
+        // -- Assert --
+        XCTAssertNotNil(serialized)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+        XCTAssertFalse(sut.updateContextIfNeeded(in: context))
+    }
+
+    func testUpdateContextIfNeeded_whenContextReplacedDirectly_shouldRestoreFlags() throws {
+        // -- Arrange --
+        let sut = SentryFeatureFlagBuffer.scopeBuffer()
+        let context = NSMutableDictionary()
+        sut.add(name: "checkout", value: true)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+
+        // -- Act --
+        context["flags"] = ["custom": true]
+
+        // -- Assert --
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+        let flags = try XCTUnwrap(context["flags"] as? [String: [[String: Any]]])
+        XCTAssertEqual(flags["values"]?.first?["flag"] as? String, "checkout")
+    }
+
+    func testCopy_whenContextCached_shouldNotInheritCache() {
+        // -- Arrange --
+        let sut = SentryFeatureFlagBuffer.scopeBuffer()
+        let context = NSMutableDictionary()
+        sut.add(name: "checkout", value: true)
+        XCTAssertTrue(sut.updateContextIfNeeded(in: context))
+
+        // -- Act --
+        let copy = sut.copy()
+
+        // -- Assert --
+        XCTAssertTrue(copy.updateContextIfNeeded(in: context))
+        XCTAssertFalse(copy.updateContextIfNeeded(in: context))
     }
 
     func testScopeBuffer_whenNoMaxSizeGiven_shouldRetainOneHundredEvaluations() {

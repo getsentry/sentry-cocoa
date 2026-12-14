@@ -145,14 +145,14 @@ extension Scope {
     func storeContext(value: [String: Any], key: String) {
         synchronized(contextDictionary) {
             contextDictionary.setValue(value, forKey: key)
-            publishContextLocked()
+            notifyContextObserversLocked()
         }
     }
 
     func deleteContext(key: String) {
         synchronized(contextDictionary) {
             contextDictionary.removeObject(forKey: key)
-            publishContextLocked()
+            notifyContextObserversLocked()
         }
     }
 
@@ -208,9 +208,8 @@ extension Scope {
         }
         // Keep observer file I/O outside the context lock.
         notifyObservers { $0.clear() }
-        // A context published during the callbacks may have reached only some observers, or
-        // been cleared again. `nil` would claim they all saw no flags, so force a republish.
-        synchronized(contextDictionary) { lastPublishedFlags = NSNull() }
+        // An observer may have cleared a flag added concurrently during reset.
+        featureFlagBuffer.invalidateContextCache()
     }
 
     /// Attachments currently stored on the scope.
