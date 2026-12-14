@@ -338,8 +338,7 @@ run_documentation_for_prs:
   - ".github/file-filters.yml"
   - "develop-docs/github-pages/**"
   - "Makefile"
-  - "Sentry.xcodeproj/**"
-  - "Sentry.xcworkspace/**"
+  - "Package*.swift"
   - "Sources/**"
 
 run_validate_renovate_for_prs:
@@ -391,8 +390,7 @@ run_lint_xcode_analyze_for_prs: &run_lint_xcode_analyze_for_prs
   - "scripts/ci-utils.sh"
 
   # Project files
-  - "Sentry.xcodeproj/**"
-  - "Sentry.xcworkspace/**"
+  - "Package*.swift"
 
   # Build configuration
   - "Makefile"
@@ -568,8 +566,7 @@ run_codeql_analysis_for_prs: &run_codeql_analysis_for_prs
   - ".github/file-filters.yml"
 
   # Project files
-  - "Sentry.xcworkspace/**"
-  - "Sentry.xcodeproj/**"
+  - "Package*.swift"
 
   # Scripts
   - "scripts/ci-select-xcode.sh"
@@ -580,6 +577,7 @@ run_codeql_analysis_for_prs: &run_codeql_analysis_for_prs
 
   # Build configuration
   - "Makefile"
+  - "Tests/Configuration/SentryDiagnostics.xcconfig"
 
 run_version_bump_util_for_prs: &run_version_bump_util_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"

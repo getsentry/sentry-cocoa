@@ -156,182 +156,49 @@ clean:
 		':(glob)**/Packages' ':(glob)**/Packages/**' \
 		uikit-check-build analyzer fastlane/test_output fastlane/test_results
 
-## Build all platforms
-#
-# Convenience target that invokes all platform build targets.
+## Build the source SDK on all platforms
 .PHONY: build
 build: build-ios build-macos build-catalyst build-tvos build-visionos build-watchos
 
-## Build iOS target
-#
-# Builds the Sentry SDK for iOS Simulator using the Debug configuration.
-.PHONY: build-ios
-build-ios:
-	@echo "[MAKE] $@: Building for iOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform iOS \
-		--os $(IOS_SIMULATOR_OS) \
-		--device "$(IOS_DEVICE_NAME)" \
-		--command build \
-		--scheme Sentry \
-		--configuration Debug
-
-## Build macOS target
-#
-# Builds the Sentry SDK for macOS using the Debug configuration.
-.PHONY: build-macos
-build-macos:
-	@echo "[MAKE] $@: Building for macOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform macOS \
-		--os latest \
-		--command build \
-		--scheme Sentry \
-		--configuration Debug
-
-## Build Catalyst target
-#
-# Builds the Sentry SDK for Mac Catalyst using the Debug configuration.
-.PHONY: build-catalyst
-build-catalyst:
-	@echo "[MAKE] $@: Building for Catalyst"
-	./scripts/sentry-xcodebuild.sh \
-		--platform Catalyst \
-		--os latest \
-		--command build \
-		--scheme Sentry \
-		--configuration Debug \
-		--xcconfig Tests/Configuration/SentryCatalyst.xcconfig
-
-## Build tvOS target
-#
-# Builds the Sentry SDK for tvOS Simulator using the Debug configuration.
-.PHONY: build-tvos
-build-tvos:
-	@echo "[MAKE] $@: Building for tvOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform tvOS \
-		--os $(TVOS_SIMULATOR_OS) \
-		--device "$(TVOS_DEVICE_NAME)" \
-		--command build \
-		--scheme Sentry \
-		--configuration Debug
-
-## Build visionOS target
-#
-# Builds the Sentry SDK for visionOS Simulator using the Debug configuration.
-.PHONY: build-visionos
-build-visionos:
-	@echo "[MAKE] $@: Building for visionOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform visionOS \
-		--os $(VISIONOS_SIMULATOR_OS) \
-		--device "$(VISIONOS_DEVICE_NAME)" \
-		--command build \
-		--scheme Sentry \
-		--configuration Debug
-
-## Build watchOS target
-#
-# Builds the Sentry SDK for watchOS Simulator using the Debug configuration.
-.PHONY: build-watchos
-build-watchos:
-	@echo "[MAKE] $@: Building for watchOS"
-	set -o pipefail && NSUnbufferedIO=YES xcrun xcodebuild build \
-		-workspace Sentry.xcworkspace \
-		-scheme Sentry \
-		-destination 'platform=watchOS Simulator,OS=$(WATCHOS_SIMULATOR_OS),name=$(WATCHOS_DEVICE_NAME)' \
-		-configuration Debug \
-		CODE_SIGNING_ALLOWED="NO" 2>&1 | tee raw-build-output.log | xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS)
-
-## Build SentryObjC for all platforms
-#
-# Convenience target that invokes all platform build targets.
+## Build the Objective-C wrapper on all platforms
 .PHONY: build-objc
 build-objc: build-objc-ios build-objc-macos build-objc-catalyst build-objc-tvos build-objc-visionos build-objc-watchos
 
-## Build SentryObjC iOS target
-#
-# Builds SentryObjC for iOS Simulator using the Debug configuration.
-.PHONY: build-objc-ios
-build-objc-ios:
-	@echo "[MAKE] $@: Building SentryObjC for iOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform iOS \
-		--os $(IOS_SIMULATOR_OS) \
-		--device "$(IOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryObjC \
-		--configuration Debug
+# Both products build from the root Swift package. The wrapper also builds its SDK dependencies.
+SDK_BUILD_SCHEME := Sentry
+build-objc-ios build-objc-macos build-objc-catalyst build-objc-tvos build-objc-visionos build-objc-watchos: SDK_BUILD_SCHEME := SentryObjC
+SDK_BUILD = ./scripts/sentry-xcodebuild.sh --command build --scheme "$(SDK_BUILD_SCHEME)" \
+	--xcconfig Tests/Configuration/SentryDiagnostics.xcconfig
 
-## Build SentryObjC macOS target
-#
-# Builds SentryObjC for macOS using the Debug configuration.
-.PHONY: build-objc-macos
-build-objc-macos:
-	@echo "[MAKE] $@: Building SentryObjC for macOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform macOS \
-		--os latest \
-		--command build \
-		--scheme SentryObjC \
-		--configuration Debug
+## Build the SDK or Objective-C wrapper for iOS
+.PHONY: build-ios build-objc-ios
+build-ios build-objc-ios:
+	$(SDK_BUILD) --platform iOS --os "$(IOS_SIMULATOR_OS)" --device "$(IOS_DEVICE_NAME)"
 
-## Build SentryObjC Catalyst target
-#
-# Builds SentryObjC for Mac Catalyst using the Debug configuration.
-.PHONY: build-objc-catalyst
-build-objc-catalyst:
-	@echo "[MAKE] $@: Building SentryObjC for Catalyst"
-	./scripts/sentry-xcodebuild.sh \
-		--platform Catalyst \
-		--os latest \
-		--command build \
-		--scheme SentryObjC \
-		--configuration Debug \
-		--xcconfig Tests/Configuration/SentryCatalyst.xcconfig
+## Build the SDK or Objective-C wrapper for macOS
+.PHONY: build-macos build-objc-macos
+build-macos build-objc-macos:
+	$(SDK_BUILD) --platform macOS
 
-## Build SentryObjC tvOS target
-#
-# Builds SentryObjC for tvOS Simulator using the Debug configuration.
-.PHONY: build-objc-tvos
-build-objc-tvos:
-	@echo "[MAKE] $@: Building SentryObjC for tvOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform tvOS \
-		--os $(TVOS_SIMULATOR_OS) \
-		--device "$(TVOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryObjC \
-		--configuration Debug
+## Build the SDK or Objective-C wrapper for Catalyst
+.PHONY: build-catalyst build-objc-catalyst
+build-catalyst build-objc-catalyst:
+	$(SDK_BUILD) --platform Catalyst
 
-## Build SentryObjC visionOS target
-#
-# Builds SentryObjC for visionOS Simulator using the Debug configuration.
-.PHONY: build-objc-visionos
-build-objc-visionos:
-	@echo "[MAKE] $@: Building SentryObjC for visionOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform visionOS \
-		--os $(VISIONOS_SIMULATOR_OS) \
-		--device "$(VISIONOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryObjC \
-		--configuration Debug
+## Build the SDK or Objective-C wrapper for tvOS
+.PHONY: build-tvos build-objc-tvos
+build-tvos build-objc-tvos:
+	$(SDK_BUILD) --platform tvOS --os "$(TVOS_SIMULATOR_OS)" --device "$(TVOS_DEVICE_NAME)"
 
-## Build SentryObjC watchOS target
-#
-# Builds SentryObjC for watchOS Simulator using the Debug configuration.
-.PHONY: build-objc-watchos
-build-objc-watchos:
-	@echo "[MAKE] $@: Building SentryObjC for watchOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform watchOS \
-		--os $(WATCHOS_SIMULATOR_OS) \
-		--device "$(WATCHOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryObjC \
-		--configuration Debug
+## Build the SDK or Objective-C wrapper for visionOS
+.PHONY: build-visionos build-objc-visionos
+build-visionos build-objc-visionos:
+	$(SDK_BUILD) --platform visionOS --os "$(VISIONOS_SIMULATOR_OS)" --device "$(VISIONOS_DEVICE_NAME)"
+
+## Build the SDK or Objective-C wrapper for watchOS
+.PHONY: build-watchos build-objc-watchos
+build-watchos build-objc-watchos:
+	$(SDK_BUILD) --platform watchOS --os "$(WATCHOS_SIMULATOR_OS)" --device "$(WATCHOS_DEVICE_NAME)" -- CODE_SIGNING_ALLOWED=NO
 
 ## Build XCFramework validation testapp
 #
@@ -803,17 +670,15 @@ prepare-test-package:
 	fi
 
 
-## Run all platform tests
-#
-# Convenience target that invokes all platform package test targets.
+## Run package tests on all platforms
 .PHONY: test
 test: test-ios test-macos test-catalyst test-tvos test-visionos test-watchos
 
 
 
-## Run iOS tests
+## Run package tests on iOS Simulator
 #
-# Runs unit tests for iOS Simulator using the SentrySPM package scheme.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -830,7 +695,7 @@ test-ios: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pac
 	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform iOS \
 		--os "$(IOS_SIMULATOR_OS)" \
 		--device "$(IOS_DEVICE_NAME)" \
@@ -843,9 +708,9 @@ test-ios: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pac
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run macOS tests
+## Run package tests on macOS
 #
-# Runs unit tests for macOS using the SentrySPM package scheme.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -862,7 +727,7 @@ test-macos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-p
 	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform macOS \
 		--os latest \
 		--command "$(TEST_COMMAND)" \
@@ -874,9 +739,9 @@ test-macos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-p
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run Catalyst tests
+## Run package tests on Mac Catalyst
 #
-# Runs unit tests for Mac Catalyst using the SentrySPM package scheme.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -892,7 +757,7 @@ test-catalyst: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform Catalyst \
 		--os latest \
 		--command "$(TEST_COMMAND)" \
@@ -904,9 +769,9 @@ test-catalyst: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO ENABLE_CODE_COVERAGE=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run tvOS tests
+## Run package tests on tvOS Simulator
 #
-# Runs unit tests for tvOS Simulator using the SentrySPM package scheme.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -922,7 +787,7 @@ test-tvos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pa
 	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform tvOS \
 		--os "$(TVOS_SIMULATOR_OS)" \
 		--device "$(TVOS_DEVICE_NAME)" \
@@ -935,9 +800,9 @@ test-tvos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pa
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run visionOS tests
+## Run package tests on visionOS Simulator
 #
-# Runs unit tests for visionOS Simulator using the SentrySPM package scheme.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -953,7 +818,7 @@ test-visionos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform visionOS \
 		--os "$(VISIONOS_SIMULATOR_OS)" \
 		--device "$(VISIONOS_DEVICE_NAME)" \
@@ -966,9 +831,9 @@ test-visionos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run watchOS tests
+## Run package tests on watchOS Simulator
 #
-# Runs unit tests for watchOS Simulator using the SentrySPM package scheme.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -984,7 +849,7 @@ test-watchos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test
 	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform watchOS \
 		--os "$(WATCHOS_SIMULATOR_OS)" \
 		--device "$(WATCHOS_DEVICE_NAME)" \
@@ -1394,13 +1259,15 @@ analyze:
 	@echo "[MAKE] $@: Running Xcode static analyzer"
 	# Keep SDK and SwiftPM dependency slices aligned for universal macOS analysis.
 	set -o pipefail && NSUnbufferedIO=YES xcodebuild analyze \
-		-workspace Sentry.xcworkspace \
+		-workspace . \
 		-scheme Sentry \
 		-configuration Release \
 		-destination 'generic/platform=macOS' \
-		ARCHS="arm64 x86_64 arm64e" \
+		-xcconfig Tests/Configuration/SentryDiagnostics.xcconfig \
+		ARCHS="arm64 x86_64 arm64e" ENABLE_NS_ASSERTIONS=NO \
+		CLANG_ANALYZER_NONNULL=YES CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION=YES \
 		CLANG_ANALYZER_OUTPUT=html \
-		CLANG_ANALYZER_OUTPUT_DIR=analyzer \
+		CLANG_ANALYZER_OUTPUT_DIR="$(CURDIR)/analyzer" \
 		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 	@echo "[MAKE] $@: Checking static analyzer reports"
 	@if [[ -n `find analyzer -name "*.html"` ]]; then \
@@ -1429,7 +1296,7 @@ generate-public-api:
 build-docs:
 	@echo "[MAKE] $@: Building the Sentry DocC archive for iOS Simulator"
 	set -o pipefail && NSUnbufferedIO=YES xcrun xcodebuild docbuild \
-		-workspace Sentry.xcworkspace -scheme Sentry -configuration Debug \
+		-workspace . -scheme Sentry -configuration Debug \
 		-destination 'generic/platform=iOS Simulator' -derivedDataPath .build/docc-build \
 		ARCHS="$$(uname -m)" CODE_SIGNING_ALLOWED=NO 2>&1 | tee raw-build-docs-output.log \
 		| xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS) $(if $(filter true,$(FOR_AGENTS)),,--quiet)
@@ -1679,11 +1546,10 @@ BEGIN { summary = ""; detailsCount = 0; printed = 0; lookingForDeps = 0 } \
 	if (!found) { summary = ""; detailsCount = 0; delete details } \
 	next \
 } \
-lookingForDeps && /^[A-Za-z0-9_.-]+[ \t]*:/ && $$0 !~ /^\.PHONY:/ && $$0 !~ /^\t/ && index($$0,"=")==0 { \
+lookingForDeps && /^[A-Za-z0-9_. -]+:/ && $$0 !~ /^\.PHONY:/ && $$0 !~ /^\t/ && index($$0,"=")==0 { \
 	raw = $$0; \
 	split(raw, parts, ":"); \
-	tn = parts[1]; \
-	if (tn == T) { \
+	if (index(" " parts[1] " ", " " T " ")) { \
 		depStr = substr(raw, index(raw, ":")+1); \
 		gsub(/^[ \t]+|[ \t]+$$/, "", depStr); \
 		firstDep = depStr; \
