@@ -3,7 +3,8 @@ import Foundation
 
 typealias SentryHangTrackingV3IntegrationDependencies = AppHangTrackerProvider & ApplicationProvider & ExtensionDetectorProvider & NotificationCenterProvider & DispatchQueueWrapperProvider
 
-/// Observes main run-loop delays while the app is active. The SDK installs and uninstalls this integration on the main thread.
+/// Observes main run-loop delays while the app is active, or for the SDK lifetime on headless macOS.
+/// The SDK installs and uninstalls this integration on the main thread.
 final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3IntegrationDependencies>: NSObject, SwiftIntegration {
     static var name: String { "SentryHangTrackingV3Integration" }
 
@@ -36,6 +37,9 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         if dependencies.application()?.mainThread_isActive == true {
             startObserving()
         }
+        #elseif os(macOS)
+        // A CLI can drive the main run loop without posting AppKit lifecycle notifications.
+        startObserving()
         #endif
     }
 
