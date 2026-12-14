@@ -114,7 +114,6 @@
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
-    "schedule:weekly",
     ":semanticCommitTypeAll(chore)"
   ],
   "includePaths": [
@@ -224,6 +223,9 @@
     "enabled": true
   },
   "rebaseLabel": "renovate:rebase",
+  "schedule": [
+    "* 0-3 * * 6"
+  ],
   "semanticCommits": "enabled",
   "stopUpdatingLabel": "renovate:disabled",
   "timezone": "Europe/Vienna"

@@ -40,7 +40,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - ".github/workflows/test.yml"
   - ".github/file-filters.yml"
   - ".github/workflows/unit-test-common.yml"
-  - ".github/workflows/fast-pr-checks.yml"
   - ".github/workflows/nightly-test.yml"
 
   # Scripts & actions
@@ -245,7 +244,6 @@ run_release_for_prs: &run_release_for_prs
   - ".github/workflows/assemble-sentryobjc-static-xcframework.yml"
   - ".github/workflows/assemble-sentryobjc-dynamic-xcframework.yml"
   - ".github/workflows/ui-tests-common.yml"
-  - ".github/workflows/fast-pr-checks.yml"
   - ".github/file-filters.yml"
 
   # Scripts & actions
