@@ -129,6 +129,10 @@ import Foundation
         if !metricKitOptions.enabledMetricReports.isEmpty {
             features.append("metricKitMetricReports")
         }
+        // Keep the existing feature name for telemetry. It describes the configuration, not the event payload.
+        if metricKitOptions.enabledDiagnosticReports.contains(.hang) {
+            features.append("metricKitHangFlamegraphAttachment")
+        }
 #endif // os(iOS) || os(macOS) || os(visionOS)
 
         return features

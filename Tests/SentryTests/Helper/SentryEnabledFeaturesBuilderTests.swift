@@ -18,6 +18,7 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     #endif
     #if os(iOS) || os(macOS) || os(visionOS)
         expected.append("metricKitDiagnosticReports")
+        expected.append("metricKitHangFlamegraphAttachment")
     #endif
         XCTAssertEqual(features, expected)
     }
@@ -383,6 +384,18 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 
         // -- Assert --
         XCTAssertFalse(features.contains("metricKitMetricReports"))
+    }
+
+    func testMetricKitHangFlamegraphAttachment_whenHangReportsDisabled_shouldNotAddFeature() {
+        // -- Arrange --
+        let options = Options()
+        options.metrickit.enabledDiagnosticReports = [.crash]
+
+        // -- Act --
+        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
+
+        // -- Assert --
+        XCTAssertFalse(features.contains("metricKitHangFlamegraphAttachment"))
     }
     #else
     func testMetricKitFeatures_whenMetricKitIntegrationUnavailable_shouldNotAddFeatures() {

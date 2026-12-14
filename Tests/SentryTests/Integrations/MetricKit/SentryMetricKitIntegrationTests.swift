@@ -561,7 +561,12 @@ final class SentryMetricKitIntegrationTests: SentrySDKIntegrationTestsBase {
         XCTAssertNil(exception.stacktrace)
         XCTAssertTrue(event.threads?.isEmpty ?? true)
         XCTAssertTrue(event.debugMeta?.isEmpty ?? true)
-        XCTAssertTrue(try capturedHintAttachments().contains { $0.filename == "flamegraph.json" })
+
+        let attachment = try XCTUnwrap(capturedHintAttachments().first { $0.filename == "flamegraph.json" })
+        let data = try XCTUnwrap(attachment.data)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let nodes = try XCTUnwrap(json["nodes"] as? [[String: Any]])
+        XCTAssertEqual(nodes.map { $0["sample_count"] as? Int }, [92, 92])
     }
 
     func testHangDiagnostic_shouldSetLevelBasedOnDuration() throws {
