@@ -32,8 +32,10 @@
 #include <memory.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 // MARK: - Types
@@ -52,6 +54,16 @@ static pthread_t g_cacheThread;
 static atomic_bool g_hasThreadStarted;
 static atomic_bool g_isThreadStopping;
 static atomic_int g_quickPollCount;
+
+// Serialize start and close, including the join, so they cannot share or replace a thread handle.
+static pthread_mutex_t g_cacheLifecycleMutex = PTHREAD_MUTEX_INITIALIZER;
+// The stop request and the decision to wait use this mutex to avoid a lost wakeup.
+static pthread_mutex_t g_monitorMutex = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_monitorCondition = PTHREAD_COND_INITIALIZER;
+
+#if defined(DEBUG) // Test support.
+static atomic_bool g_monitorIsWaiting;
+#endif
 
 /** True once a cache has been successfully created. Used by updateCache()
  *  to distinguish g_activeCache == NULL meaning "frozen" vs "never created".
@@ -210,6 +222,45 @@ updateCache(void)
     }
 }
 
+static bool
+waitForNextPoll(unsigned pollInterval)
+{
+    const uint64_t nanosecondsPerSecond = 1000000000;
+    // Keep a single monotonic deadline across spurious wakeups.
+    const uint64_t deadline
+        = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + pollInterval * nanosecondsPerSecond;
+    int waitResult = 0;
+
+    pthread_mutex_lock(&g_monitorMutex);
+    while (!atomic_load(&g_isThreadStopping) && waitResult == 0) {
+        const uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+        if (now >= deadline) {
+            break;
+        }
+        const uint64_t remaining = deadline - now;
+        const struct timespec timeout = {
+            .tv_sec = (time_t)(remaining / nanosecondsPerSecond),
+            .tv_nsec = (long)(remaining % nanosecondsPerSecond),
+        };
+#if defined(DEBUG) // Test support.
+        atomic_store(&g_monitorIsWaiting, true);
+#endif
+        waitResult
+            = pthread_cond_timedwait_relative_np(&g_monitorCondition, &g_monitorMutex, &timeout);
+#if defined(DEBUG) // Test support.
+        atomic_store(&g_monitorIsWaiting, false);
+#endif
+    }
+    pthread_mutex_unlock(&g_monitorMutex);
+
+    if (waitResult != 0 && waitResult != ETIMEDOUT) {
+        SENTRY_ASYNC_SAFE_LOG_ERROR(
+            "pthread_cond_timedwait_relative_np: %s", SENTRY_STRERROR_R(waitResult));
+        return false;
+    }
+    return true;
+}
+
 static void *
 monitorThreadCache(__unused void *const userData)
 {
@@ -223,8 +274,8 @@ monitorThreadCache(__unused void *const userData)
             atomic_store(&g_quickPollCount, remainingQuickPolls - 1);
             pollInterval = 1;
         }
-        for (unsigned i = 0; i < pollInterval && !atomic_load(&g_isThreadStopping); i++) {
-            sleep(1);
+        if (!waitForNextPoll(pollInterval)) {
+            break;
         }
     }
     return NULL;
@@ -235,15 +286,19 @@ monitorThreadCache(__unused void *const userData)
 void
 sentrycrashccd_init(int pollingIntervalInSeconds)
 {
+    pthread_mutex_lock(&g_cacheLifecycleMutex);
     if (atomic_exchange(&g_hasThreadStarted, true)) {
+        pthread_mutex_unlock(&g_cacheLifecycleMutex);
         return;
     }
 
     atomic_store(&g_pollingIntervalInSeconds, pollingIntervalInSeconds);
     atomic_store(&g_frozenCache, NULL);
     atomic_store(&g_cacheEverCreated, false);
-    atomic_store(&g_isThreadStopping, false);
     atomic_store(&g_quickPollCount, 4);
+
+    // The lifecycle mutex ensures no previous monitor is running here.
+    atomic_store(&g_isThreadStopping, false);
 
     // Create initial cache
     SentryCrashThreadCacheData *initialCache = createCache();
@@ -268,6 +323,7 @@ sentrycrashccd_init(int pollingIntervalInSeconds)
         atomic_store(&g_hasThreadStarted, false);
     }
     pthread_attr_destroy(&attr);
+    pthread_mutex_unlock(&g_cacheLifecycleMutex);
 }
 
 void
@@ -328,9 +384,13 @@ sentrycrashccd_getQueueName(__unused SentryCrashThread thread)
 void
 sentrycrashccd_close(void)
 {
+    pthread_mutex_lock(&g_cacheLifecycleMutex);
     if (atomic_exchange(&g_hasThreadStarted, false)) {
-        // Signal the thread to exit and wait for it to finish.
+        pthread_mutex_lock(&g_monitorMutex);
         atomic_store(&g_isThreadStopping, true);
+        pthread_cond_signal(&g_monitorCondition);
+        pthread_mutex_unlock(&g_monitorMutex);
+
         pthread_join(g_cacheThread, NULL);
 
         // Free both caches. freeze() atomically moves the pointer from
@@ -343,6 +403,7 @@ sentrycrashccd_close(void)
 
         atomic_store(&g_cacheEverCreated, false);
     }
+    pthread_mutex_unlock(&g_cacheLifecycleMutex);
 }
 
 bool
@@ -354,6 +415,12 @@ sentrycrashccd_hasThreadStarted(void)
 // MARK: - Testing
 
 #if defined(DEBUG) // Test support.
+
+bool
+sentrycrashccd_test_isMonitorWaiting(void)
+{
+    return atomic_load(&g_monitorIsWaiting);
+}
 
 void
 sentrycrashccd_test_clearActiveCache(void)
