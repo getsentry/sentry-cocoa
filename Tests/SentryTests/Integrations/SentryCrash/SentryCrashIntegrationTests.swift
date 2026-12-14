@@ -550,6 +550,59 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
 
 #endif // os(iOS) || os(tvOS)
 
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+    func testFinalizePreviousRunSession_whenV3SelectedWithLegacyHang_shouldLeaveSessionForNormalFinalization() throws {
+        // -- Arrange --
+        let session = givenCurrentSession()
+        let fileManager = fixture.client.fileManager
+        fileManager.storeAppHang(Event())
+        fixture.options.experimental.hangs.enableV3 = true
+        fixture.options.enableWatchdogTerminationTracking = false
+        let finalizer = try XCTUnwrap(SentryDependencyContainer.sharedInstance().getPreviousRunSessionFinalizer(
+            options: fixture.options, crashedLastLaunch: false, activeDurationSinceLastCrash: 0
+        ))
+
+        // -- Act --
+        finalizer.finalizeIfNeeded()
+
+        // -- Assert --
+        XCTAssertNil(fileManager.readAbnormalSession())
+        XCTAssertNil(fileManager.readCrashedSession())
+        let currentSession = try XCTUnwrap(fileManager.readCurrentSession())
+        XCTAssertTrue(session.isEqual(to: currentSession))
+    }
+
+    func testFinalizePreviousRunSession_whenLegacyTrackingResumes_shouldUseNewLegacyHang() throws {
+        // -- Arrange --
+        let dependencies = SentryDependencyContainer.sharedInstance()
+        let fileManager = fixture.client.fileManager
+        fixture.options.enableWatchdogTerminationTracking = false
+        fixture.options.experimental.hangs.enableV3 = true
+        _ = givenCurrentSession()
+        fileManager.storeAppHang(Event())
+        let v3 = try XCTUnwrap(dependencies.getPreviousRunSessionFinalizer(
+            options: fixture.options, crashedLastLaunch: false, activeDurationSinceLastCrash: 0
+        ))
+        v3.finalizeIfNeeded()
+        XCTAssertNil(fileManager.readAbnormalSession())
+
+        // -- Act --
+        fixture.options.experimental.hangs.enableV3 = false
+        let session = givenCurrentSession()
+        fileManager.storeAppHang(Event())
+        let legacy = try XCTUnwrap(dependencies.getPreviousRunSessionFinalizer(
+            options: fixture.options, crashedLastLaunch: false, activeDurationSinceLastCrash: 0
+        ))
+        legacy.finalizeIfNeeded()
+
+        // -- Assert --
+        let abnormalSession = try XCTUnwrap(fileManager.readAbnormalSession())
+        XCTAssertEqual(abnormalSession.sessionId, session.sessionId)
+        XCTAssertEqual(abnormalSession.status, .abnormal)
+        XCTAssertNil(fileManager.readCurrentSession())
+    }
+#endif
+
     func testUninstall_DoesNotUpdateLocale_OnLocaleDidChangeNotification() throws {
 
         let (sut, hub) = try givenSutWithGlobalHubAndCrashWrapper()
@@ -1144,6 +1197,7 @@ class MockCrashDependencies: CrashIntegrationProvider {
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
             watchdogTerminationLogic: watchdogLogic,
+            hangEvidence: options.experimental.hangs.enableV3 ? .v3 : .legacy,
             fileManager: fileManager,
             dateProvider: dateProvider
         )
