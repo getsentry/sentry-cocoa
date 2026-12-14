@@ -23,7 +23,6 @@ PRIVATE_HEADERS=(
     SentryStoredCrashReportProcessor.h
     SentrySwift.h
     SentrySwizzle.h
-    SentryUser+Private.h
 )
 
 usage() {
