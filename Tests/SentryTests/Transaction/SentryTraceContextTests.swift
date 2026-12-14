@@ -118,7 +118,7 @@ class SentryTraceContextTests: XCTestCase {
     func testInitWithTracerNotSampled() {
         // Arrange
         let tracer = fixture.tracer
-        tracer.sampled = .no
+        tracer.sampleDecision = .no
         
         // Act
         let traceContext = TraceContext(tracer: tracer, scope: fixture.scope, options: fixture.options)

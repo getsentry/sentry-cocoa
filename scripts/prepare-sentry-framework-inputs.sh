@@ -66,8 +66,8 @@ prepare_headers() {
     # Reuse Xcode's umbrella so Foundation and the public submodules have identical exports.
     cp "$SOURCE_HEADERS_DIR"/*.h "$headers_dir/"
     if [ "${SDK_V10:-0}" = 1 ]; then
-        # Match SentryV10.xcconfig's COPY_HEADERS_RUN_UNIFDEF. Consumers must not need build
-        # flags, and defining SDK_V10 in the umbrella would export it as a Swift constant.
+        # Consumers must not need build flags, and defining SDK_V10 in the umbrella
+        # would export it as a Swift constant.
         for header in "$SOURCE_HEADERS_DIR"/*.h; do
             xcrun unifdef -DSDK_V10=1 -o "$headers_dir/${header##*/}" "$header" || [ $? -eq 1 ]
         done
@@ -75,7 +75,7 @@ prepare_headers() {
 }
 
 prepare_modules() {
-    local interface has_interface=false
+    local interface doc has_interface=false
     for interface in "$swift_products/Sentry.swiftmodule"/*.swiftinterface; do
         [ -f "$interface" ] || continue
         [[ "$interface" != *.package.swiftinterface ]] || continue
@@ -88,6 +88,15 @@ prepare_modules() {
         # Swift 6.4 qualifies module types with ::; preserve either compiler spelling.
         sed -E 's/(^|[^[:alnum:]_])SentryHeaders([.]|::|$)/\1Sentry\2/g' \
             "$interface" > "$modules_dir/Sentry.swiftmodule/${interface##*/}"
+        if [[ "$interface" != *.private.swiftinterface ]]; then
+            # Quick Help uses the compiler-generated documentation for this target triple.
+            doc="${interface%.swiftinterface}.swiftdoc"
+            if [[ ! -s "$doc" ]]; then
+                log_error "Missing Swift documentation for $interface: $doc"
+                exit 1
+            fi
+            cp "$doc" "$modules_dir/Sentry.swiftmodule/"
+        fi
         has_interface=true
     done
     if [ "$has_interface" = false ]; then

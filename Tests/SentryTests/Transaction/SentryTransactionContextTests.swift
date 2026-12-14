@@ -5,6 +5,7 @@
 #endif
 @_spi(Private) import SentryTestUtils
 import _SentryPrivate
+import Darwin
 import Foundation
 import XCTest
 
@@ -32,6 +33,19 @@ class SentryTransactionContextTests: XCTestCase {
         
         assertContext(context: context, transactionName: "")
     }
+
+#if !(os(watchOS) || os(tvOS) || os(visionOS))
+    func testInit_shouldCaptureCurrentMachThreadId() {
+        // -- Arrange --
+        let expected = NSNumber(value: pthread_mach_thread_np(pthread_self()))
+
+        // -- Act --
+        let context = TransactionContext(name: transactionName, operation: operation)
+
+        // -- Assert --
+        XCTAssertEqual(context.threadInfo?.threadId, expected)
+    }
+#endif
     
     func testPublicInit_WithNameOperation() {
         let context = TransactionContext(name: transactionName, operation: operation)

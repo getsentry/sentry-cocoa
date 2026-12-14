@@ -109,17 +109,12 @@
 @class SentryAttribute;
 @class SentryBreadcrumb;
 @class SentryEvent;
+@class SentryHint;
 @class SentryTransaction;
 @class SentrySamplingContext;
 @class SentryUserFeedbackConfiguration;
 @class SentryLog;
 @protocol SentrySpan;
-
-// Compatibility alias to maintain backward compatibility with existing Objective-C code.
-// SentryLogAttribute is an alias for SentryAttribute, allowing code like
-// [[SentryLogAttribute alloc] initWithString:...] to continue working, after `SentryLog.Attribute`
-// was renamed to `SentryAttribute`.
-@compatibility_alias SentryLogAttribute SentryAttribute;
 
 /**
  * Block used for returning after a request finished
@@ -137,13 +132,14 @@ typedef void (^SentryRequestOperationFinished)(
  * To avoid adding the breadcrumb altogether, return @c nil instead.
  */
 typedef SentryBreadcrumb *_Nullable (^SentryBeforeBreadcrumbCallback)(
-    SentryBreadcrumb *_Nonnull breadcrumb);
+    SentryBreadcrumb *_Nonnull breadcrumb, SentryHint *_Nonnull hint);
 
 /**
  * Block can be used to mutate event before it's sent.
  * To avoid sending the event altogether, return nil instead.
  */
-typedef SentryEvent *_Nullable (^SentryBeforeSendEventCallback)(SentryEvent *_Nonnull event);
+typedef SentryEvent *_Nullable (^SentryBeforeSendEventCallback)(
+    SentryEvent *_Nonnull event, SentryHint *_Nonnull hint);
 
 /**
  * Block can be used to mutate a transaction before it's sent.
@@ -192,14 +188,6 @@ typedef BOOL (^SentryShouldQueueEvent)(
  */
 typedef NSNumber *_Nullable (^SentryTracesSamplerCallback)(
     SentrySamplingContext *_Nonnull samplingContext);
-
-static NSUInteger const defaultMaxBreadcrumbs DEPRECATED_MSG_ATTRIBUTE(
-    "This constant will be removed in a future major version.") = 100;
-
-static NSString *_Nonnull const kSentryTrueString DEPRECATED_MSG_ATTRIBUTE(
-    "This constant will be removed in a future major version.") = @"true";
-static NSString *_Nonnull const kSentryFalseString DEPRECATED_MSG_ATTRIBUTE(
-    "This constant will be removed in a future major version.") = @"false";
 
 /**
  * Transaction name source.

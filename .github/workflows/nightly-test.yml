@@ -1,20 +1,18 @@
 name: Nightly Test
 
+# The nightly schedule lives in nightly-test-schedule.yml, which dispatches
+# this workflow on the branches in its matrix. Scheduled workflows only run
+# on the default branch, so this workflow cannot schedule itself on v9.x.
 on:
-  schedule:
-    # Run nightly at 2:00 AM UTC, offset from other scheduled workflows
-    # (auto-update-tools runs at 0:00 UTC, CodeQL at 4:40 UTC Saturday)
-    - cron: "0 2 * * *"
-
   workflow_dispatch:
 
 # Concurrency configuration:
 # - Nightly tests should never be cancelled to ensure complete validation
 #   of additional platform/device coverage beyond our regular CI matrix.
-# - For workflow_dispatch, each manual run gets its own group via run_id
-#   to allow concurrent manual triggers without cancellation.
+# - Each branch gets its own group via github.ref, so runs on different
+#   branches run in parallel, while runs on the same branch queue.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

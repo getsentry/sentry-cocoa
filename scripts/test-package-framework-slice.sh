@@ -14,11 +14,12 @@ echo 'int fixture(void) { return 1; }' > "$work/fixture.c"
 xcrun --sdk macosx clang -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 -g -c "$work/fixture.c" -o "$work/fixture.o"
 xcrun libtool -static -o "$work/libFixture.a" "$work/fixture.o"
 
+fixture_version=1.0.0
 build_fixture() {
     "$SCRIPT_DIR/package-framework-slice.sh" \
         --sdk macosx \
         --framework-name Fixture \
-        --version 1.0.0 \
+        --version "$fixture_version" \
         --static-lib "$work/libFixture.a" \
         --headers "$work/headers" \
         --output-dir "$work" \
@@ -154,7 +155,17 @@ EOF
 xcrun --sdk macosx clang -arch "$arch" -mmacosx-version-min=12.0 -c "$work/category.m" -o "$work/category.o"
 xcrun lipo "$work/fixture.o" -thin "$arch" -output "$work/native.o"
 xcrun libtool -static -o "$work/libFixture.a" "$work/native.o" "$work/category.o"
-build_fixture --archs "$arch" --product-type static
+fixture_version=1.2.3+abc123
+for linkage in dynamic static; do
+    build_fixture --archs "$arch" --product-type "$linkage" --preserve-version
+    for key in CFBundleVersion CFBundleShortVersionString; do
+        actual="$(plutil -extract "$key" raw "$framework/Resources/Info.plist")"
+        if [[ "$actual" != "$fixture_version" ]]; then
+            log_error "$linkage: $key is '$actual', expected '$fixture_version'"
+            exit 1
+        fi
+    done
+done
 cat > "$work/consumer.m" <<'EOF'
 #import <Foundation/Foundation.h>
 #import <Fixture/Fixture.h>
@@ -165,3 +176,52 @@ EOF
 xcrun --sdk macosx clang -arch "$arch" -F "$work/framework/Fixture/macosx" "$work/consumer.m" \
     -framework Fixture -framework Foundation -o "$work/consumer"
 "$work/consumer"
+
+# A validator running in a fresh checkout must check the release input, not the checkout's version.
+xcframework="$work/Fixture.xcframework"
+xcodebuild -create-xcframework -framework "$framework" -output "$xcframework"
+module="$xcframework/macos-$arch/Fixture.framework/Modules/Fixture.swiftmodule"
+mkdir -p "$module"
+printf '// swift-module-flags: -module-name Fixture -user-module-version 1.2.3\n' > "$module/$arch-apple-macos.swiftinterface"
+"$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected-version '1.2.3-rc.1+abc123'
+if "$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected-version '1.2.4'; then
+    log_error 'Validation accepted the wrong release version'
+    exit 1
+fi
+
+# A header with extended attributes must not acquire a second ._*.h in the module.
+xattr -w com.example.fixture value "$xcframework/macos-$arch/Fixture.framework/Headers/Fixture.h"
+"$SCRIPT_DIR/compress-xcframework.sh" --xcframework "$xcframework"
+entries="$(unzip -Z1 "$xcframework.zip")"
+if grep -Eq '^Fixture\.xcframework/.*/Headers/\._' <<< "$entries"; then
+    log_error 'Static ZIP exposes AppleDouble metadata as public headers'
+    exit 1
+fi
+
+# Swift consumers need a documentation sidecar for each public interface, not for SPI.
+archive="$work/Sentry.xcarchive"
+module="$archive/Products/Swift/Sentry.swiftmodule"
+mkdir -p "$module"
+touch "$archive/Products/Swift/Sentry-Swift.h"
+for triple in arm64-apple-macos x86_64-apple-macos; do
+    printf '// swift-module-flags: -module-name Sentry\n' > "$module/$triple.swiftinterface"
+    cp "$module/$triple.swiftinterface" "$module/$triple.private.swiftinterface"
+    printf 'Documentation for %s\n' "$triple" > "$module/$triple.swiftdoc"
+done
+prepare_sentry() {
+    "$SCRIPT_DIR/prepare-sentry-framework-inputs.sh" --product-type "$1" \
+        --swift-archive "$archive" --output-dir "$work/prepared-$1"
+}
+for linkage in static dynamic; do
+    prepare_sentry "$linkage"
+    for doc in "$module"/*.swiftdoc; do
+        cmp "$doc" "$work/prepared-$linkage/Modules/Sentry.swiftmodule/${doc##*/}"
+    done
+done
+rm "$module/arm64-apple-macos.swiftdoc"
+for linkage in static dynamic; do
+    if prepare_sentry "$linkage"; then
+        log_error "$linkage preparation accepted a public interface without its documentation"
+        exit 1
+    fi
+done

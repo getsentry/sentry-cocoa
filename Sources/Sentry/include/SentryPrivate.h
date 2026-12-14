@@ -49,6 +49,7 @@
 #import "SentryDeviceContextKeys.h"
 #import "SentryFileIOTrackerHelper.h"
 #import "SentryFileManagerHelper.h"
+#import "SentryGeo+Private.h"
 #import "SentryMsgPackSerializer.h"
 #import "SentryNSDataSwizzlingHelper.h"
 #import "SentryNSFileManagerSwizzlingHelper.h"
@@ -74,5 +75,4 @@
 #import "SentryUIViewControllerSwizzlingHelper.h"
 #import "SentryURLRequestWrapper.h"
 #import "SentryUncaughtNSExceptions.h"
-#import "SentryUser+Private.h"
 #import "SentryWeakMap.h"

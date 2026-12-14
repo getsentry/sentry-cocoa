@@ -626,8 +626,9 @@ static BOOL sdkStarted;
     [SentrySDKInternal.currentHub configureScope:callback];
 }
 
-+ (void)setUser:(SentryUser *_Nullable)user
++ (void)setUser:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryUser))untypedUser
 {
+    SentryUser *user = untypedUser;
     if (![SentrySDKInternal isEnabled]) {
         // We must log with level fatal because only fatal messages get logged even when the SDK
         // isn't started. We've seen multiple times that users try to set the user before starting
