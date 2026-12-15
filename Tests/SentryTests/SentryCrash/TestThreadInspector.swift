@@ -57,4 +57,8 @@ class TestThreadInspector: SentryThreadInspector {
         return allThreads ?? [TestData.thread]
     }
 
+    override func getCurrentHangThreads() -> [SentryThread] {
+        getCurrentThreadsWithStackTrace()
+    }
+
 }
