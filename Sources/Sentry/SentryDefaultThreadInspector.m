@@ -4,6 +4,7 @@
 #import "SentryCrashStackEntryMapper.h"
 #import "SentryStacktraceBuilder.h"
 #import "SentrySwift.h"
+#include "SentryThreadSnapshot.h"
 #include <stdlib.h>
 
 // V9-only compatibility limits. Remove this helper when V9 is retired.
@@ -67,6 +68,12 @@ SentryDefaultThreadInspectorThreadInfoBuffer *_Nullable sentryDefaultThreadInspe
     thread_act_array_t suspendedThreads = NULL;
     mach_msg_type_number_t numSuspendedThreads = 0;
 
+    // A different inspector or the sampling profiler may already be suspending this thread.
+    // Skip this snapshot rather than risk the two collectors suspending each other.
+    if (!sentryThreadSuspensionTryAcquire()) {
+        free(buffer);
+        return NULL;
+    }
     sentrycrashmc_suspendEnvironment_upToMaxSupportedThreads(
         &suspendedThreads, &numSuspendedThreads, maxSupportedThreads);
     // DANGER: Do not try to allocate memory in the heap or call Objective-C code in this section.
@@ -85,6 +92,7 @@ SentryDefaultThreadInspectorThreadInfoBuffer *_Nullable sentryDefaultThreadInspe
     if (numSuspendedThreads > 0) {
         sentrycrashmc_resumeEnvironment(suspendedThreads, numSuspendedThreads);
     }
+    sentryThreadSuspensionRelease();
     // DANGER END: You may call Objective-C code again or allocate memory.
 
     buffer->threadCount = numSuspendedThreads;

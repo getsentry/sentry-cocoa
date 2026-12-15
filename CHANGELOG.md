@@ -8,6 +8,7 @@
 - Identify the actual main thread when capturing all thread stack traces, even when it is not first in the capture order (#10081)
 - Wake the SentryCrash cache worker during SDK shutdown to avoid a main-thread stall of up to one second (#10101)
 - Prevent SDK startup crashes when stored SentryCrash reports or app state contain malformed Unicode escapes (#10102)
+- Avoid deadlocks between SDK thread collectors by skipping bulk stack snapshots while another collector is suspending threads (#10138)
 
 ### Improvements
 
