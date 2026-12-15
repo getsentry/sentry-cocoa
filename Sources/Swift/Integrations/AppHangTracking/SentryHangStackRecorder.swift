@@ -3,7 +3,7 @@ import Foundation
 /// Aggregates sampled thread stacks into bounded call trees for one hang, not a time-ordered profile.
 /// Images and frames are shared across threads, but each thread has its own call paths. Repeated
 /// observations reuse those records and increment only the count where the stack ended.
-final class SentryHangCollectionManager {
+final class SentryHangStackRecorder {
     private typealias Records = SentryHangPersistence
 
     private struct State {

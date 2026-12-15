@@ -27,14 +27,14 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
             let backend = try SentryMmapHangPersistence(
                 id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: capacities, store: store
             )
-            let manager = SentryHangCollectionManager(backend: backend)
+            let recorder = SentryHangStackRecorder(backend: backend)
             let stack: [Records.CapturedFrame] = [
                 .init(instructionAddress: 0x1100, image: image),
                 .init(instructionAddress: 0x1200, image: nil)
             ]
-            try manager.recordStack(stack, forThread: 8)
-            try manager.recordStack(stack, forThread: 8)
-            try manager.recordStack([.init(instructionAddress: 0x3100, image: secondImage)], forThread: UInt64.max)
+            try recorder.recordStack(stack, forThread: 8)
+            try recorder.recordStack(stack, forThread: 8)
+            try recorder.recordStack([.init(instructionAddress: 0x3100, image: secondImage)], forThread: UInt64.max)
         }
 
         // -- Act --
@@ -69,12 +69,12 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
             let backend = try SentryMmapHangPersistence(
                 id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: limits, store: store
             )
-            let manager = SentryHangCollectionManager(backend: backend)
-            try manager.recordStack([root], forThread: 1)
+            let recorder = SentryHangStackRecorder(backend: backend)
+            try recorder.recordStack([root], forThread: 1)
 
             // -- Act --
             let longerStack: [Records.CapturedFrame] = [root, .init(instructionAddress: 0x1200, image: nil), .init(instructionAddress: 0x1300, image: nil)]
-            XCTAssertThrowsError(try manager.recordStack(longerStack, forThread: 1)) {
+            XCTAssertThrowsError(try recorder.recordStack(longerStack, forThread: 1)) {
                 XCTAssertEqual($0 as? Records.WriteError, .capacityExceeded)
             }
         }
