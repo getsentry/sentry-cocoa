@@ -7,7 +7,8 @@ artifactProvider:
   name: github
   config:
     artifacts:
-      Release: xcframeworks
+      # Craft matches the run name, which includes the commit SHA on release branch pushes.
+      "Release *": xcframeworks
 targets:
   - name: github
     excludeNames: /\.tgz$/
