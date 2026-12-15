@@ -62,6 +62,7 @@ public class SpanId: NSObject, NSCopying {
         (value as NSString).hash
     }
 
+    /// Returns a copy with the same span id string.
     public func copy(with zone: NSZone? = nil) -> Any {
         SpanId(value: value)
     }
