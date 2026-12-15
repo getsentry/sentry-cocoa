@@ -365,19 +365,15 @@ platform :ios do
 end
 
 desc "Build and Upload for Size Analysis"
-lane :build_ios_for_size_analysis do |options|
-  skip_codesigning = options[:skip_codesigning] || false
+lane :build_ios_for_size_analysis do
+  setup_ci if is_ci
 
-  setup_ci if is_ci && !skip_codesigning
-
-  unless skip_codesigning
-    sync_code_signing(
-      type: "appstore",
-      app_identifier: [
-        "io.sentry.sample.SDK-Size"
-      ],
-    )
-  end
+  sync_code_signing(
+    type: "appstore",
+    app_identifier: [
+      "io.sentry.sample.SDK-Size"
+    ],
+  )
 
   build_ios_app(
     workspace: "Sentry.xcworkspace",
@@ -386,21 +382,18 @@ lane :build_ios_for_size_analysis do |options|
     configuration: 'Release',
     skip_package_ipa: true,
     archive_path: './build/SDK-Size.xcarchive',
-    xcargs: skip_codesigning ? "CODE_SIGNING_ALLOWED=NO" : nil,
   )
 
-  unless skip_codesigning
-    sentry_upload_build(
-      xcarchive_path: './build/SDK-Size.xcarchive',
-      auth_token: ENV['SENTRY_AUTH_TOKEN'],
-      org_slug: 'sentry-sdks',
-      project_slug: 'sentry-cocoa',
-      build_configuration: 'Release',
-      log_level: 'debug'
-    )
-  end
+  sentry_upload_build(
+    xcarchive_path: './build/SDK-Size.xcarchive',
+    auth_token: ENV['SENTRY_AUTH_TOKEN'],
+    org_slug: 'sentry-sdks',
+    project_slug: 'sentry-cocoa',
+    build_configuration: 'Release',
+    log_level: 'debug'
+  )
 
-  delete_keychain(name: "fastlane_tmp_keychain") if is_ci && !skip_codesigning
+  delete_keychain(name: "fastlane_tmp_keychain") if is_ci
 end
 
 # SKIP_SPM_RESOLUTION_NOTE:

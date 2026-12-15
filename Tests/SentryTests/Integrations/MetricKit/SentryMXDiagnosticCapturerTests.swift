@@ -57,6 +57,35 @@ final class SentryMXDiagnosticCapturerTests: XCTestCase {
         XCTAssertEqual(runEnd, .crash(terminationReason: nil))
     }
 
+    func testCapture_whenCrashHasATerminationReason_shouldAddItToTheMechanismData() throws {
+        // -- Arrange --
+        let eventSourceSink = TestEventSourceSink()
+        let sut = givenSut(attachDiagnosticAsAttachment: false, eventSourceSink: eventSourceSink)
+
+        // -- Act --
+        sut.capture(try givenDiagnostic(report: .crash, terminationReason: "Namespace SPRINGBOARD, Code 0x8badf00d"))
+
+        // -- Assert --
+        let report = try XCTUnwrap(eventSourceSink.submittedReports.first)
+        let exception = try XCTUnwrap(report.event.exceptions?.first)
+        XCTAssertEqual(exception.type, "MXCrashDiagnostic")
+        XCTAssertEqual(exception.mechanism?.data?["termination_reason"] as? String, "Namespace SPRINGBOARD, Code 0x8badf00d")
+    }
+
+    func testCapture_whenCrashHasNoTerminationReason_shouldNotAddMechanismData() throws {
+        // -- Arrange --
+        let eventSourceSink = TestEventSourceSink()
+        let sut = givenSut(attachDiagnosticAsAttachment: false, eventSourceSink: eventSourceSink)
+
+        // -- Act --
+        sut.capture(try givenDiagnostic(report: .crash))
+
+        // -- Assert --
+        let report = try XCTUnwrap(eventSourceSink.submittedReports.first)
+        let exception = try XCTUnwrap(report.event.exceptions?.first)
+        XCTAssertNil(exception.mechanism?.data)
+    }
+
     func testCapture_whenDiagnosticIsAMemoryException_shouldSubmitReportThatEndsTheRunWithAMemoryTermination() throws {
         // -- Arrange --
         let eventSourceSink = TestEventSourceSink()
@@ -195,11 +224,12 @@ final class SentryMXDiagnosticCapturerTests: XCTestCase {
         }
     }
 
-    private func givenDiagnostic(report: SentryMetricKit.DiagnosticReport) throws -> SentryMXDiagnostic {
+    private func givenDiagnostic(report: SentryMetricKit.DiagnosticReport, terminationReason: String? = nil) throws -> SentryMXDiagnostic {
         let callStackTreeJSON = try contentsOfResource("MetricKitCallstacks/per-thread")
         return SentryMXDiagnostic(
             report: report,
             exceptionValue: { "MachException Type:nil Code:nil Signal:nil" },
+            terminationReason: terminationReason,
             timestamp: Date(),
             metadata: SentryMXDiagnostic.Metadata(
                 pid: nil,

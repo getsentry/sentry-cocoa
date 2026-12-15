@@ -71,7 +71,7 @@ case "$SDKS" in
     *) IFS=',' read -r -a sdks <<< "$SDKS" ;;
 esac
 
-optimization="$(read_xcconfig_value_or_exit --key SWIFT_OPTIMIZATION_LEVEL_ReleaseV10 \
+optimization="$(read_xcconfig_value_or_exit --key SWIFT_OPTIMIZATION_LEVEL_Release \
     --file "$PACKAGE_PATH/Sources/Configuration/SDK.xcconfig")"
 
 version="$(read_xcconfig_value_or_exit \

@@ -209,9 +209,9 @@ jobs:
       # === Build and validation ===
       - name: Wait for CoreSimulator warmup
         wait: warm-coresimulator
-      - name: Build and validate dynamic V10 XCFramework
+      - name: Build and validate dynamic XCFramework
         run: make build-xcframework-dynamic SDKS=${{ matrix.sdk }}
-      - name: Build and validate static V10 XCFramework
+      - name: Build and validate static XCFramework
         run: make build-xcframework-static SDKS=${{ matrix.sdk }}
       - name: Build and validate V10 SentryObjC XCFrameworks
         run: make build-xcframework-sentryobjc SDKS=${{ matrix.sdk }}
@@ -234,8 +234,7 @@ jobs:
   ios-swift-release:
     name: Release Build of iOS Swift
     # Run the job for PRs with related changes (including external contributors) or non-PR events.
-    # Don't run this on release branches.
-    if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
+    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
     steps:
@@ -259,7 +258,7 @@ jobs:
         continue-on-error: true
         run: xcrun simctl list runtimes -j > /dev/null
       - name: Setup Ruby
-        uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           bundler-cache: true
       - run: make init-ci-build
@@ -278,8 +277,7 @@ jobs:
 
   build-testapp-spm:
     name: Test App SPM ${{ matrix.name }}
-    # Don't run this on release branches.
-    if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
+    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
     strategy:
@@ -297,6 +295,8 @@ jobs:
             make-target: build-testapp-tvOS-SwiftUI-SPM
           - name: macOS
             make-target: build-testapp-macOS-SwiftUI-SPM
+          - name: Validate macOS
+            make-target: validate-macos-spm
           - name: visionOS
             make-target: build-testapp-visionOS-SwiftUI-SPM
     steps:
@@ -441,8 +441,7 @@ jobs:
 
   check-macOS-CLI-Xcode-no-UI-framework:
     name: macOS CLI (NoUIFramework) builds and has no AppKit/UIKit
-    # Don't run this on release branches.
-    if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
+    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
     steps:

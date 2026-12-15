@@ -17,10 +17,8 @@ SENTRY_WITHOUT_UIKIT_MODULE_NAME = SentryWithoutUIKit
 HEADER_SEARCH_PATHS = $(SRCROOT)/Sources/Sentry/include/** $(SRCROOT)/Sources/Sentry/Public $(SRCROOT)/Sources/SentryNativeUtils/include $(SRCROOT)/Sources/SentryProfiling/include
 
 PRODUCT_MODULE_NAME_Debug = $(SENTRY_MODULE_NAME)
-PRODUCT_MODULE_NAME_DebugV10 = $(SENTRY_MODULE_NAME)
 PRODUCT_MODULE_NAME_DebugWithoutUIKit = $(SENTRY_WITHOUT_UIKIT_MODULE_NAME)
 PRODUCT_MODULE_NAME_Release = $(SENTRY_MODULE_NAME)
-PRODUCT_MODULE_NAME_ReleaseV10 = $(SENTRY_MODULE_NAME)
 PRODUCT_MODULE_NAME_ReleaseWithoutUIKit = $(SENTRY_WITHOUT_UIKIT_MODULE_NAME)
 PRODUCT_MODULE_NAME = $(PRODUCT_MODULE_NAME_$(CONFIGURATION))
 
@@ -30,6 +28,23 @@ VERSIONING_SYSTEM = apple-generic
 MODULEMAP_FILE = $(SRCROOT)/Sources/Resources/$(PRODUCT_MODULE_NAME_$(CONFIGURATION)).modulemap
 ARCHS = $(ARCHS_STANDARD) arm64e
 ARCHS[sdk=*simulator] = $(ARCHS_STANDARD)
+
+// There is a 'bug' in Xcode that doesn't build arm64e slices for SPM depedendencies
+// regardless of the Xcode settings. This can somewhat be worked around
+// by setting iOSPackagesShouldBuildARM64e to true in the workspace settings
+// however that only applies to iOS, macOS, and visionOS
+// see https://github.com/getsentry/sentry-cocoa/pull/8426 for more context
+ARCHS[sdk=appletvos*] = $(ARCHS_STANDARD)
+ARCHS[sdk=watchos*] = $(ARCHS_STANDARD)
+
+// Mac Catalyst is not affected by iOSPackagesShouldBuildARM64e, so KSCrash SPM packages
+// never produce arm64e slices for maccatalyst. Mac Catalyst also doesn't have
+// it's own SDK name, we so we need to do some working around to use the one
+// build setting that shows Mac Catalyst is being build for: IS_MACCATALYST.
+// Key off it via nested macro substitution instead.
+SENTRY_KSCRASH_ARM64E_IF_NOT_CATALYST_YES =
+SENTRY_KSCRASH_ARM64E_IF_NOT_CATALYST_NO = arm64e
+ARCHS[sdk=macosx*] = arm64 x86_64 $(SENTRY_KSCRASH_ARM64E_IF_NOT_CATALYST_$(IS_MACCATALYST))
 
 BUILD_LIBRARY_FOR_DISTRIBUTION = YES
 INSTALL_PATH = $(LOCAL_LIBRARY_DIR)/Frameworks
@@ -57,10 +72,3 @@ GCC_WARN_SHADOW = YES
 
 SWIFT_VERSION = 5.0
 CLANG_WARN_ASSIGN_ENUM = NO
-
-// Both SDK targets produce a module and framework named Sentry. Keep implicit dependency
-// discovery for this target separate from the V10 KSCrash-backed target.
-IMPLICIT_DEPENDENCY_DOMAIN = SentryV9
-
-// Both source configurations compile the KSCrash integration.
-EXCLUDED_SOURCE_FILE_NAMES =

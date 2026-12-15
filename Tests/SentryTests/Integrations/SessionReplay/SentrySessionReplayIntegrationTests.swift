@@ -1135,7 +1135,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         try createLastSessionReplay(writeSessionInfo: false)
         
         startSDK(sessionSampleRate: 1, errorSampleRate: 1, configure: { options in
-            options.beforeSend = { _ in
+            options.beforeSend = { _, _ in
                 return nil
             }
         })

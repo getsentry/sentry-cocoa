@@ -49,7 +49,7 @@ end_group
 # API extraction uses the KSCrash-backed SDK target.
 export SDK_V10=1
 
-API_BUILD_DIR="$(pwd)/DerivedData/API-V10"
+API_BUILD_DIR="$(pwd)/DerivedData/API"
 begin_group "Build Sentry XCFramework"
 "$SCRIPT_DIR/build-xcframework-sentry.sh" \
     --variant Sentry --sdks iphoneos --output-dir "$API_BUILD_DIR"
@@ -70,8 +70,7 @@ end_group
 
 begin_group "Extract SentryObjCCompat Public API"
 "$SCRIPT_DIR/extract-objc-compat-api.sh" \
-    --output sdk_api_objccompat.json \
-    --configuration ReleaseV10
+    --output sdk_api_objccompat.json
 end_group
 
 begin_group "Diff SentryObjC vs SentryObjCCompat"

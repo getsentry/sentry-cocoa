@@ -19,7 +19,6 @@
 #import "SentryLogC.h"
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
-#import "SentryMessage.h"
 #import "SentryMsgPackSerializer.h"
 #import "SentryNSError.h"
 #import "SentrySDK+Private.h"
@@ -29,7 +28,6 @@
 #import "SentrySwift.h"
 #import "SentryTracer.h"
 #import "SentryTransportFactory.h"
-#import "SentryUser.h"
 
 #if SENTRY_HAS_UIKIT
 #    import <UIKit/UIKit.h>
@@ -197,33 +195,30 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     return self.options;
 }
 
-- (nullable SentryTraceContext *)
-    getTraceStateWithEvent:(SentryEvent *)event
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-              currentScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))currentScope
+- (nullable SentryTraceContext *)getTraceStateWithEvent:(SentryEvent *)event
+                                              withScope:(SentryScope *)scope
+                                           currentScope:(nullable SentryScope *)currentScope
 {
-    SentryScope *typedScope = scope;
-    SentryScope *typedCurrentScope = currentScope;
-    id<SentrySpan> currentScopeSpan = typedCurrentScope.span;
+    id<SentrySpan> currentScopeSpan = currentScope.span;
     id<SentrySpan> span;
     if ([event isKindOfClass:[SentryTransaction class]]) {
         span = [(SentryTransaction *)event trace];
     } else {
         // Even envelopes without transactions can contain the trace state, allowing Sentry to
         // eventually sample attachments belonging to a transaction.
-        span = currentScopeSpan ?: typedScope.span;
+        span = currentScopeSpan ?: scope.span;
     }
 
     SentryTracer *tracer = [SentryTracer getTracer:span];
     if (tracer != nil) {
-        return [[SentryTraceContext alloc] initWithTracer:tracer scope:typedScope options:_options];
+        return [[SentryTraceContext alloc] initWithTracer:tracer scope:scope options:_options];
     }
 
     if (event.error || event.exceptions.count > 0) {
-        SentryId *traceId = currentScopeSpan.traceId ?: typedScope.propagationContext.traceId;
+        SentryId *traceId = currentScopeSpan.traceId ?: scope.propagationContext.traceId;
         return [[SentryTraceContext alloc] initWithTraceId:traceId
                                                    options:self.options
-                                                  replayId:typedScope.replayId];
+                                                  replayId:scope.replayId];
     }
 
     return nil;
@@ -291,10 +286,10 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 }
 
 - (SentryEvent *_Nullable)prepareEvent:(SentryEvent *_Nullable)event
-                             withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                             withScope:(SentryScope *)scope
                 alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
                           isFatalEvent:(BOOL)isFatalEvent
-                          currentScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope)_Nullable)currentScope
+                          currentScope:(SentryScope *_Nullable)currentScope
                                   hint:(SentryHint *)hint
 {
     NSParameterAssert(event);
@@ -480,11 +475,8 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
                          withCurrentSpanCount:&currentSpanCount];
         }
     } else if (eventIsNotUserFeedback && !eventIsATransaction && event != nil) {
-        if (self.options.beforeSendWithHint != nil) {
-            event
-                = self.options.beforeSendWithHint(SENTRY_UNWRAP_NULLABLE(SentryEvent, event), hint);
-        } else if (self.options.beforeSend != nil) {
-            event = self.options.beforeSend(SENTRY_UNWRAP_NULLABLE(SentryEvent, event));
+        if (self.options.beforeSend != nil) {
+            event = self.options.beforeSend(SENTRY_UNWRAP_NULLABLE(SentryEvent, event), hint);
         }
         if (event == nil) {
             [self recordLost:YES reason:SentryDiscardReasonBeforeSend];
@@ -555,8 +547,9 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
 @end
 
-// Event, Exception, and Request are Swift classes. The internal serializable conformance
-// stays in Objective-C so the public Swift interfaces do not expose the private protocol.
+// Event, Exception, Message, Thread, User, and Request are Swift classes. The
+// internal serializable conformance stays in Objective-C so the public Swift
+// interfaces do not expose the private protocol.
 @interface SentryEvent (SentryInternalSerializableConformance) <SentryInternalSerializable>
 @end
 
@@ -567,6 +560,32 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 @end
 
 @implementation SentryException (SentryInternalSerializableConformance)
+@end
+
+@interface SentryMessage (SentryInternalSerializableConformance) <SentryInternalSerializable>
+@end
+
+@implementation SentryMessage (SentryInternalSerializableConformance)
+
+// The public header never declared this override. Keeping it in Objective-C preserves
+// NSDictionary's description format without adding a Swift API member.
+- (NSString *)description
+{
+    return [NSString stringWithFormat:@"<%@: %p, %@>", [self class], self, [self serialize]];
+}
+
+@end
+
+@interface SentryThread (SentryInternalSerializableConformance) <SentryInternalSerializable>
+@end
+
+@implementation SentryThread (SentryInternalSerializableConformance)
+@end
+
+@interface SentryUser (SentryInternalSerializableConformance) <SentryInternalSerializable>
+@end
+
+@implementation SentryUser (SentryInternalSerializableConformance)
 @end
 
 @interface SentryRequest (SentryInternalSerializableConformance) <SentryInternalSerializable>

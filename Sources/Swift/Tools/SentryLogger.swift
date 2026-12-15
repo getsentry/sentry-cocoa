@@ -184,8 +184,8 @@ public final class SentryLogger: NSObject {
         guard let delegate else {
             return
         }
-        // Convert provided attributes to SentryLog.Attribute format
-        var logAttributes = attributes.mapValues { SentryLog.Attribute(value: $0) }
+        // Convert provided attributes to SentryAttribute format
+        var logAttributes = attributes.mapValues { SentryAttribute(value: $0) }
         
         // Add template string if there are interpolations
         if !logMessage.attributes.isEmpty {

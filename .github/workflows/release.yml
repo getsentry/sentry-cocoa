@@ -322,14 +322,20 @@ jobs:
           merge-multiple: true
           path: distribution/apple-binaries
       - name: Prepare Package.swift
-        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
+        run: ./scripts/prepare-binary-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
 
       # === Toolchain preparation ===
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
           version: "26"
-          resolve-simulators: "false"
+      - name: Resolve test destination
+        id: resolve-test-destination
+        uses: ./.github/actions/resolve-test-destination
+        with:
+          platform: iOS
+      # Installs XcodeGen for the iOS-ObjectiveC-Static project.
+      - run: make init-ci-build
 
       - name: Wait for XCFramework downloads
         wait: download-xcframeworks
@@ -338,6 +344,13 @@ jobs:
       - name: Link and run static Objective-C consumer
         run: swift run --build-system xcode --configuration release SPM-ObjC-Static
         working-directory: TestApps/SPM-ObjC-Static
+      # The only SwiftPM consumer of the SentryObjC-Static product. No other workflow builds it,
+      # because its project is not part of Sentry.xcworkspace.
+      - name: Build Objective-C static test app
+        env:
+          IOS_SIMULATOR_OS: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
+          IOS_DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
+        run: make build-testapp-iOS-ObjectiveC-Static
       - name: Run CI Diagnostics
         uses: ./.github/actions/ci-diagnostics
         if: failure()
@@ -364,7 +377,7 @@ jobs:
           merge-multiple: true
           path: distribution/apple-binaries
       - name: Prepare Package.swift
-        run: ./scripts/prepare-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
+        run: ./scripts/prepare-binary-package.sh --package-file distribution/apple-binaries/Package.swift --change-path true
 
       # === Toolchain preparation ===
       - name: Setup Xcode

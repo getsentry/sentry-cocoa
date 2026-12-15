@@ -40,7 +40,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - ".github/workflows/test.yml"
   - ".github/file-filters.yml"
   - ".github/workflows/unit-test-common.yml"
-  - ".github/workflows/fast-pr-checks.yml"
   - ".github/workflows/nightly-test.yml"
 
   # Scripts & actions
@@ -218,32 +217,6 @@ run_objc_conversion_analysis_for_prs: &run_objc_conversion_analysis_for_prs
   - "Gemfile.lock"
   - "Brewfile*"
 
-run_auto_update_tools_for_prs: &run_auto_update_tools_for_prs
-  - ".github/workflows/run-full-ci-workflow.yml"
-  - ".github/workflows/auto-update-tools.yml"
-  - ".github/file-filters.yml"
-
-  # Tool configuration
-  - ".pre-commit-config.yaml"
-  - "scripts/.clang-format-version"
-  - "scripts/.swiftlint-version"
-  - "scripts/.xcodegen-version"
-  - "linters/SwiftLintCustomRules/MODULE.bazel"
-  - "linters/SwiftLintCustomRules/MODULE.bazel.lock"
-
-  # Scripts
-  - "scripts/check-tooling-versions.sh"
-  - "scripts/ci-diagnostics.sh"
-  - "scripts/ci-utils.sh"
-  - "scripts/update-tooling-versions.sh"
-
-  # Build configuration
-  - "Brewfile*"
-  - "Makefile"
-
-  - "Gemfile.lock"
-  - ".swiftlint.yml"
-
 run_release_for_prs: &run_release_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"
@@ -266,7 +239,6 @@ run_release_for_prs: &run_release_for_prs
   - ".github/workflows/assemble-sentryobjc-static-xcframework.yml"
   - ".github/workflows/assemble-sentryobjc-dynamic-xcframework.yml"
   - ".github/workflows/ui-tests-common.yml"
-  - ".github/workflows/fast-pr-checks.yml"
   - ".github/file-filters.yml"
 
   # Scripts & actions
@@ -296,7 +268,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/create-apple-binaries-archive.sh"
   - "scripts/create-3rd-party-integration-archive.sh"
   - ".craft.yml"
-  - "scripts/prepare-package.sh"
+  - "scripts/prepare-binary-package.sh"
   - "scripts/remove-architectures.sh"
   - "scripts/resolve-sentryobjc-v10-headers.sh"
 
@@ -307,12 +279,14 @@ run_release_for_prs: &run_release_for_prs
   - "distribution/apple-binaries/**"
 
   # Test Apps
+  - "TestApps/iOS-ObjectiveC-Static/**"
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
   - "TestApps/SPM-Swift-Static/**"
   - "TestApps/SPM-ObjC-Static/**"
   - "TestApps/visionOS-SPM/**"
 
   # Build configuration
+  - "Brewfile-ci-build"
   - ".ruby-version"
   - "Gemfile.lock"
   - "fastlane/**"
@@ -363,6 +337,21 @@ run_lint_dprint_for_prs: &run_lint_dprint_for_prs
 
   # Formatting
   - "dprint.json"
+
+run_documentation_for_prs:
+  - ".github/workflows/documentation.yml"
+  - ".github/workflows/run-full-ci-workflow.yml"
+  - ".github/file-filters.yml"
+  - "develop-docs/github-pages/**"
+  - "Makefile"
+  - "Sentry.xcodeproj/**"
+  - "Sentry.xcworkspace/**"
+  - "Sources/**"
+
+run_validate_renovate_for_prs:
+  - "renovate.json"
+  - ".github/workflows/validate-renovate.yml"
+  - ".github/file-filters.yml"
 
 run_lint_changelog_for_prs: &run_lint_changelog_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
@@ -456,7 +445,6 @@ run_thread_inspection_harness_for_prs:
   - "Sources/Sentry/SentryThreadSnapshotKSCrash.c"
   - "Sources/Sentry/include/SentryThreadSnapshot.h"
   - "Sources/SentryNativeUtils/**"
-  - "Package*.swift"
   - "Tests/ThreadInspectionHarness/**"
 
   # GH Actions

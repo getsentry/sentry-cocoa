@@ -11,19 +11,6 @@ on:
         default: '["iphoneos", "iphonesimulator", "macosx", "maccatalyst", "appletvos", "appletvsimulator", "watchos", "watchsimulator", "xros", "xrsimulator"]'
         type: string
 
-      name:
-        description: |-
-          Legacy scheme name, accepted for compatibility. All slices build Sentry.
-        required: false
-        type: string
-
-      sdk-v10:
-        description: |-
-          Retained for compatibility. All slices are built from the V10 SDK.
-        required: false
-        type: boolean
-        default: false
-
       suffix:
         description: |-
           The suffix to add to the build product name.
@@ -34,16 +21,10 @@ on:
       macho-type:
         description: |-
           The Mach-O type of the build product.
-          Possible values: mh_dylib, staticlib, inherit (dynamic for V10 slices).
+          Possible values: mh_dylib, staticlib, inherit (equivalent to mh_dylib).
         required: false
         type: string
         default: "mh_dylib"
-
-      configuration-suffix:
-        description: |-
-          Legacy configuration suffix. The package builds the standard configuration (empty suffix).
-        required: false
-        type: string
 
       variant-id:
         description: |-
@@ -88,6 +69,7 @@ jobs:
           ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
 
       # === Toolchain and simulator preparation ===
+      # We build the XCFrameworks with Xcode 26, the oldest Xcode major the SDK supports.
       # The setup-xcode action picks the newest minor available on the runner image.
       - name: Setup Xcode
         uses: ./.github/actions/setup-xcode
@@ -118,13 +100,8 @@ jobs:
         env:
           MATRIX_SDK: ${{ matrix.sdk }}
           INPUT_MACHO_TYPE: ${{ inputs.macho-type }}
-          INPUT_CONFIG_SUFFIX: ${{ inputs.configuration-suffix }}
         run: |
           case "$INPUT_MACHO_TYPE" in staticlib|mh_dylib|inherit) ;; *) echo "Unsupported Mach-O type: $INPUT_MACHO_TYPE" >&2; exit 1 ;; esac
-          if [[ -n "$INPUT_CONFIG_SUFFIX" ]]; then
-            echo "The package does not provide the $INPUT_CONFIG_SUFFIX configuration." >&2
-            exit 1
-          fi
           ./scripts/build-xcframework-sentry.sh --sdks "$MATRIX_SDK" --variant "$PACKAGE_VARIANT" --slices-only
         shell: bash
 

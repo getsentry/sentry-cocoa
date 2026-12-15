@@ -19,7 +19,7 @@ public struct SentryLogMessage: ExpressibleByStringInterpolation {
     /// The final formatted message with all interpolations resolved
     let message: String
     /// Structured attributes extracted from interpolated values
-    let attributes: [SentryLog.Attribute]
+    let attributes: [SentryAttribute]
     /// Template string with placeholders for interpolated values
     let template: String
     
@@ -42,7 +42,7 @@ public struct SentryLogMessage: ExpressibleByStringInterpolation {
     /// Handles string interpolation for `SentryLogMessage`, capturing interpolated values as structured attributes.
     public struct StringInterpolation: StringInterpolationProtocol {
         var message: String = ""
-        var attributes: [SentryLog.Attribute] = []
+        var attributes: [SentryAttribute] = []
         var template: String = ""
         private var interpolationCount = 0
         
@@ -113,7 +113,7 @@ public struct SentryLogMessage: ExpressibleByStringInterpolation {
         
         private mutating func appendInterpolationValue(
             stringValue: String,
-            attributeFactory: @autoclosure () -> SentryLog.Attribute
+            attributeFactory: @autoclosure () -> SentryAttribute
         ) {
             // Add the value to the message
             message.append(stringValue)

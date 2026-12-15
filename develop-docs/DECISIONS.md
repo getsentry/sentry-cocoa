@@ -48,7 +48,9 @@
 - [44. v9.x Branch](#44-v9x-branch)
 - [45. Use KSCrash RecordingCore for profiler memory checks](#45-use-kscrash-recordingcore-for-profiler-memory-checks)
 - [46. Do not namespace the KSCrash dependency](#46-do-not-namespace-the-kscrash-dependency)
-- [47. Build V10 XCFrameworks from the Swift package](#47-build-v10-xcframeworks-from-the-swift-package)
+- [47. Use Renovate for dependency updates](#47-use-renovate-for-dependency-updates)
+- [48. Track pinned tools and dependencies with Renovate custom managers](#48-track-pinned-tools-and-dependencies-with-renovate-custom-managers)
+- [49. Build V10 XCFrameworks from the Swift package](#49-build-v10-xcframeworks-from-the-swift-package)
 
 ---
 
@@ -1139,9 +1141,33 @@ We have decided not to pursue shipping a namespaced copy of KSCrash for now. Run
 
 This decision may be revisited if demand increases.
 
-## 47. Build V10 XCFrameworks from the Swift package
+## 47. Use Renovate for dependency updates
+
+Date: December 7, 2026
+Contributors: @philprime
+
+Dependabot added the `dependencies` and `github_actions` labels immediately after opening [#10010](https://github.com/getsentry/sentry-cocoa/pull/10010), despite the `labels: []` opt-out from [#9710](https://github.com/getsentry/sentry-cocoa/pull/9710). The label events triggered competing CI runs. A Testflight run was canceled before it created any jobs, so it did not report the required `Testflight` check. The approved PR could not auto-merge until the workflow was rerun manually. The label behavior matches [an open Dependabot bug](https://github.com/dependabot/dependabot-core/issues/12345).
+
+We choose Renovate rather than adding another workaround for Dependabot's label behavior. Renovate lets us control update scope, scheduling, and approvals in [repository configuration](../renovate.json), without assigning routine labels when dependency PRs are opened. It also covers pre-commit hooks and follows the approach already used by [Sentry Python](https://github.com/getsentry/sentry-python/blob/master/renovate.json) and the [Sentry Android Gradle plugin](https://github.com/getsentry/sentry-android-gradle-plugin/blob/main/renovate.json).
+
+Renovate owns version and security update PRs after the cutover. GitHub's dependency graph and Dependabot alerts remain enabled as the source for vulnerability reports. The Homebrew tooling workflow remains responsible for versions tied to the installed macOS tools. The temporary KSCrash fork stays pinned manually until it can use versioned releases again.
+
+## 48. Track pinned tools and dependencies with Renovate custom managers
+
+Date: December 9, 2026
+Contributors: @philprime
+
+This supersedes the tooling part of [decision 47](#47-use-renovate-for-dependency-updates).
+
+The daily `auto-update-tools` workflow installed the latest Homebrew formulas and opened its own PRs for `clang-format`, SwiftLint, and XcodeGen. Several other pins had no updater at all: the dprint plugins, the Ruby used by the hybrid SDK jobs, and the Bazel and `rules_swift` versions of the SwiftLint custom rules.
+
+Renovate now tracks these with [custom managers](https://docs.renovatebot.com/modules/manager/regex/) in [`renovate.json`](../renovate.json), so one Dependency Dashboard lists every pending update and the workflow is removed. The Homebrew tools read their versions from the [Homebrew formula API](https://formulae.brew.sh/docs/api/), so the recorded versions match what `make init` installs and `make check-versions` keeps passing. They update outside the weekly schedule and without approval, because Homebrew already installs the new version. SwiftLint updates `scripts/.swiftlint-version` and `linters/SwiftLintCustomRules/MODULE.bazel` in one PR.
+
+The hybrid SDK Ruby requires approval on the Dependency Dashboard, because it matches the Ruby that sentry-react-native's CI uses. The temporary KSCrash fork stays pinned manually.
+
+## 49. Build V10 XCFrameworks from the Swift package
 
 Date: December 7, 2026
 Contributors: @denrase
 
-The [release workflow](RELEASE.md#release-workflow-steps) builds the static and dynamic V10 XCFrameworks from the Swift package. This preserves the V10 asset names and removes the separate [Xcode-project producer](https://github.com/getsentry/sentry-cocoa/issues/7925), including its V9 no-UI binaries. [API generation](BUILD.md#public-api-generation) uses the same package as the release. The [pre-switch checks](https://github.com/getsentry/sentry-cocoa/pull/10018) verified that existing static consumers can keep their imports and linker settings.
+The [release workflow](RELEASE.md#release-workflow-steps) builds the static and dynamic V10 XCFrameworks from the Swift package. This preserves the V10 asset names and removes the separate [Xcode-project producer](https://github.com/getsentry/sentry-cocoa/issues/7925), including its `WithoutUIKitOrAppKit` binaries. [API generation](BUILD.md#public-api-generation) uses the same package as the release. The [pre-switch checks](https://github.com/getsentry/sentry-cocoa/pull/10018) verified that existing static consumers can keep their imports and linker settings.

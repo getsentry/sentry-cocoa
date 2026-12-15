@@ -17,8 +17,9 @@ This is a collection of documents that can help you develop for the SentrySDK.
 - OBJC-LOAD-AND-LINKING.md: how Objective-C +load interacts with build configurations and distribution formats
 - SDK_HISTORY.md: historical context and FAQ for the SDK
 - SPEC_COMPLIANCE.md: SDK specification compliance manifest maintenance
-- [Language Trends Report](https://getsentry.github.io/sentry-cocoa/language-trends.html): interactive chart of the repository's language breakdown over time, updated on every merge to main via GitHub Pages
 
-## GitHub Pages
+## API documentation
 
-We use [GitHub Pages](https://getsentry.github.io/sentry-cocoa/) to host generated developer reports. The site is deployed automatically by the [Analyze Language Trends](../.github/workflows/analyze-language-trends.yml) workflow, which builds the report and pushes it via `actions/upload-pages-artifact` + `actions/deploy-pages`. Pages is configured to deploy from GitHub Actions (Settings > Pages > Source > "GitHub Actions"). Currently the only report hosted there is the language trends analysis; more reports can be added by extending the site preparation step in the workflow.
+Run `make build-docs` to generate the static DocC site in `.build/documentation`, or run `make preview-docs` to build and serve it at <http://localhost:8000>.
+
+The [Documentation workflow](../.github/workflows/documentation.yml) validates documentation changes on eligible pull requests and publishes the [SDK API reference](https://getsentry.github.io/sentry-cocoa/) on pushes to `main`. You can also run the workflow manually from `main` to republish the site.
