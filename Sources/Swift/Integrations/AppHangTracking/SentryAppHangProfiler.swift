@@ -6,6 +6,11 @@ typealias SentryAppHangProfilerDependencies = ThreadInspectorProvider & DebugIma
 /// Collects one profile at a time for an active V3 subscription. Capture and aggregation run
 /// on the sampling queue, never in the run-loop observer or on main.
 final class SentryAppHangProfiler {
+    private typealias Records = SentryHangPersistence
+    // Reserve zero for the attributed tree, independently of the kernel's ID for the main thread.
+    private static let mainThreadID: UInt64 = 0
+    private static let capacities = Records.Capacities(images: 20_000, frames: 20_000, nodes: 20_000, stringBytes: 4 * 1_024 * 1_024)
+
     enum Failure: Error {
         case missingMainThread
     }
@@ -28,9 +33,10 @@ final class SentryAppHangProfiler {
 
     private let sampling = SentryMutex(SamplingState())
 
-    // Accessed only from the sampling queue. Keep the graph after sampling stops so a later
+    // Accessed only from the sampling queue. Keep the recording after sampling stops so a later
     // reporting-threshold update can't start a second profile for the same hang.
-    private var graph: SentryAppHangFlameGraph?
+    private var recording: (backend: SentryInMemoryHangPersistence, recorder: SentryHangStackRecorder)?
+    private var inApp: [Records.Image: Bool] = [:]
     private var nextSample: DispatchWorkItem?
 
     init(interval: TimeInterval, maxDuration: TimeInterval, dependencies: SentryAppHangProfilerDependencies,
@@ -50,8 +56,9 @@ final class SentryAppHangProfiler {
             guard episode.isSamplingEligible else { return }
             let generation = sampling.withLock { $0.generation }
             queue.dispatchAsync { [self] in
-                guard graph == nil, canSample(generation) else { return }
-                graph = SentryAppHangFlameGraph()
+                guard recording == nil, canSample(generation) else { return }
+                let backend = SentryInMemoryHangPersistence(capacities: Self.capacities)
+                recording = (backend, SentryHangStackRecorder(backend: backend))
                 sample(generation: generation, until: dateProvider.systemUptime() + maxDuration)
             }
         case .recovered, .interrupted:
@@ -82,15 +89,16 @@ final class SentryAppHangProfiler {
         }
         // Release temporary capture objects per sample rather than retaining them across a long hang.
         let canContinue = autoreleasepool {
-            let threads = inspector.getCurrentThreadsWithStackTrace()
+            let threads = inspector.getCurrentHangThreads()
             // Don't add this sample if observation ended while the inspector was unwinding stacks.
-            guard canSample(generation) else { return false }
-            let images = imageProvider.getDebugImagesFromCacheForThreads(threads: threads)
-            guard graph?.append(threads: threads, images: images) == true else {
-                SentrySDKLog.debug("App Hangs V3 sampling ended: flame graph no longer accepts samples")
+            guard canSample(generation), let recorder = recording?.recorder else { return false }
+            do {
+                try record(threads: threads, using: recorder)
+                return true
+            } catch {
+                SentrySDKLog.debug("App Hangs V3 sampling ended: stack recorder no longer accepts samples")
                 return false
             }
-            return true
         }
         guard canContinue else { return }
         let now = dateProvider.systemUptime()
@@ -106,12 +114,55 @@ final class SentryAppHangProfiler {
         queue.dispatch(after: min(max(0, interval - (now - started)), deadline - now), workItem: item)
     }
 
+    private func record(threads: [SentryThread], using recorder: SentryHangStackRecorder) throws {
+        // Worker stacks alone cannot provide the attributed hang stack.
+        guard let mainFrames = threads.first(where: { $0.isMain?.boolValue == true })?.stacktrace?.frames else { return }
+        var imagesByAddress: [UInt64: Records.Image] = [:]
+        for image in imageProvider.getDebugImagesFromCacheForThreads(threads: threads) {
+            guard let address = image.imageAddress.flatMap(Self.address), let path = image.codeFile else { continue }
+            imagesByAddress[address] = .init(
+                path: path, debugUUID: image.debugID.flatMap(UUID.init(uuidString:)), loadAddress: address,
+                size: image.imageSize?.uint64Value ?? 0, preferredLoadAddress: image.imageVmAddress.flatMap(Self.address)
+            )
+        }
+        let mainStack = capturedStack(mainFrames, images: imagesByAddress)
+        guard !mainStack.isEmpty else { return }
+        try recorder.recordStack(mainStack, forThread: Self.mainThreadID)
+
+        for thread in threads where thread.isMain?.boolValue != true && thread.current?.boolValue != true {
+            guard let threadID = thread.threadId?.uint64Value, threadID != Self.mainThreadID,
+                  let frames = thread.stacktrace?.frames else { continue }
+            try recorder.recordStack(capturedStack(frames, images: imagesByAddress), forThread: threadID)
+        }
+    }
+
+    private func capturedStack(_ frames: [Frame], images: [UInt64: Records.Image]) -> [Records.CapturedFrame] {
+        frames.compactMap { frame in
+            guard let address = frame.instructionAddress.flatMap(Self.address) else { return nil }
+            let image = frame.imageAddress.flatMap(Self.address).flatMap { images[$0] }
+            if let image, let isInApp = frame.inApp?.boolValue { inApp[image] = isInApp }
+            return .init(instructionAddress: address, image: image)
+        }
+    }
+
+    private static func address(_ value: String) -> UInt64? {
+        guard value.hasPrefix("0x") || value.hasPrefix("0X") else { return nil }
+        return UInt64(value.dropFirst(2), radix: 16)
+    }
+
     private func finish(_ episode: SentryAppHangEpisode) {
         nextSample?.cancel()
         nextSample = nil
-        defer { graph = nil }
+        defer {
+            recording = nil
+            inApp.removeAll()
+        }
         guard episode.isReportingEligible else { return }
-        guard let payload = graph?.makePayload() else {
+        guard let backend = recording?.backend,
+              let payload = SentryAppHangFlameGraph.makePayload(
+                images: backend.images, frames: backend.frames, nodes: backend.nodes,
+                attributedThreadID: Self.mainThreadID, inApp: inApp
+              ) else {
             onFinished(episode, .failure(.missingMainThread))
             return
         }

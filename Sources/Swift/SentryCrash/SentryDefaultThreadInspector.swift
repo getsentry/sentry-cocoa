@@ -73,8 +73,12 @@ import Foundation
     }
 
     @objc public func getCurrentThreadsWithStackTrace() -> [SentryThread] {
+        getCurrentThreadsWithStackTrace(usingStableIDs: false)
+    }
+
+    func getCurrentThreadsWithStackTrace(usingStableIDs: Bool) -> [SentryThread] {
         threadCaptureLock.withLock { _ in
-            guard let threadInfoBuffer = sentryDefaultThreadInspectorCaptureThreads() else {
+            guard let threadInfoBuffer = sentryDefaultThreadInspectorCaptureThreads(usingStableIDs) else {
                 return []
             }
             defer {
@@ -91,7 +95,9 @@ import Foundation
 
             for index in 0..<threadCount {
                 let thread = sentryDefaultThreadInspectorGetThread(threadInfoBuffer, index)
-                let sentryThread = SentryThread(threadId: NSNumber(value: index))
+                let stableID = usingStableIDs ? sentryDefaultThreadInspectorGetStableThreadID(threadInfoBuffer, index) : 0
+                let threadID = usingStableIDs ? (stableID == 0 ? nil : NSNumber(value: stableID)) : NSNumber(value: index)
+                let sentryThread = SentryThread(threadId: threadID)
 
                 let isMain = machineContextWrapper.isMainThread(thread)
                 sentryThread.isMain = NSNumber(value: isMain)

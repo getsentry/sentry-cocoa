@@ -1,158 +1,94 @@
-internal import _SentryPrivate
-import Foundation
-
-/// Aggregates snapshots directly into the flat flame graph tables. No raw snapshots are retained.
-/// - SeeAlso: https://develop.sentry.dev/sdk/telemetry/attachments/#flame-graph-validation-and-limits
-struct SentryAppHangFlameGraph {
+/// Builds the wire payload from trusted collection records, without retaining their writer or recorder.
+/// Disk recovery must validate references and parent ordering before projecting recovered records.
+enum SentryAppHangFlameGraph {
     typealias Payload = SentryRelayWireFormat.Attachments.FlameGraph
-    private typealias WireFrame = SentryRelayWireFormat.Profiling.V2.Frame
-    private typealias WireImage = SentryRelayWireFormat.EventPayloads.DebugMeta.Image
 
-    /// At the default cadence (50 ms for 10 seconds), the iPhone 14 benchmark suggests
-    /// about 19,000 frame occurrences before deduplication. A 20,000-node cap covers that
-    /// workload while staying below the jump in heap usage observed at 24,577 unique frames
-    /// on macOS. Count nodes rather than unique frames because each distinct path costs memory.
-    /// - SeeAlso: https://github.com/getsentry/sentry-cocoa/pull/9864 for the benchmark and results.
-    private static let maxNodes = 20_000
+    static func makePayload(
+        images: [SentryHangPersistence.Image], frames: [SentryHangPersistence.Frame],
+        nodes: [SentryHangPersistence.Node], attributedThreadID: UInt64,
+        inApp: [SentryHangPersistence.Image: Bool]
+    ) -> Payload? {
+        guard let counts = inclusiveCounts(for: nodes) else { return nil }
+        var nodeIndices: [Int: Int] = [:]
+        var frameIndices: [Int: Int] = [:]
+        var retainedFrames: [SentryHangPersistence.Frame] = []
+        var indicesByThread: [UInt64: Int] = [:]
+        var trees: [(threadID: UInt64, roots: [Payload.Node.Index])] = []
+        var children: [[Payload.Node.Index]] = []
+        var payloadNodes: [(frame: Payload.FrameIndex, count: Int)] = []
 
-    private enum ThreadKey: Hashable {
-        case main
-        // The inspector supplies an enumeration index, not a process-lifetime thread ID.
-        case worker(index: NSNumber?, name: String?)
-    }
+        for index in nodes.indices where counts[index] > 0 {
+            // A failed observation can leave records with no samples ending at or below them.
+            let identity = nodes[index].identity
+            let frameIndex = identity.frameID.rawValue
+            let payloadFrameIndex = frameIndices[frameIndex] ?? retainedFrames.count
+            if payloadFrameIndex == retainedFrames.count {
+                frameIndices[frameIndex] = payloadFrameIndex
+                retainedFrames.append(frames[frameIndex])
+            }
 
-    private struct FrameKey: Hashable {
-        let frame: WireFrame
-        let imageAddress: String?
-    }
-
-    private struct Tree {
-        let isMain: Bool
-        var roots: [Int: Int] = [:]
-    }
-
-    private struct Node {
-        let frame: Int
-        var sampleCount = 1
-        var children: [Int: Int] = [:]
-    }
-
-    private var frames: [WireFrame] = []
-    private var frameIndices: [FrameKey: Int] = [:]
-    private var images: [WireImage] = []
-    private var imageAddresses: Set<String> = []
-    private var nodes: [Node] = []
-    private var trees: [Tree] = []
-    private var treeIndices: [ThreadKey: Int] = [:]
-
-    /// Returns false at a collection limit, retaining the valid prefix for the terminal update.
-    mutating func append(threads: [SentryThread], images: [DebugMeta]) -> Bool {
-        guard nodes.count < Self.maxNodes else { return false }
-        // Worker stacks alone can't provide the attributed hang stack, so skip the entire snapshot
-        // if the main thread has no usable frames.
-        guard let main = threads.first(where: { $0.isMain?.boolValue == true }),
-              let mainStack = main.stacktrace?.frames,
-              mainStack.contains(where: { $0.instructionAddress != nil }) else { return true }
-        var imagesByAddress: [String: DebugMeta] = [:]
-        for image in images {
-            if let address = image.imageAddress { imagesByAddress[address] = image }
+            let nodeIndex = payloadNodes.count
+            nodeIndices[index] = nodeIndex
+            payloadNodes.append((.init(payloadFrameIndex), Int(counts[index])))
+            children.append([])
+            switch identity.parent {
+            case .root(let threadID):
+                let treeIndex = indicesByThread[threadID] ?? trees.count
+                if treeIndex == trees.count {
+                    indicesByThread[threadID] = treeIndex
+                    trees.append((threadID, []))
+                }
+                trees[treeIndex].roots.append(.init(nodeIndex))
+            case .node(let parent):
+                if let parentIndex = nodeIndices[parent.rawValue] {
+                    children[parentIndex].append(.init(nodeIndex))
+                }
+            }
         }
-        guard append(stack: mainStack, thread: .main, images: imagesByAddress) else { return false }
-        for thread in threads where thread.isMain?.boolValue != true {
-            guard let stack = thread.stacktrace?.frames else { continue }
-            guard append(stack: stack, thread: .worker(index: thread.threadId, name: thread.name), images: imagesByAddress) else { return false }
-        }
-        return true
-    }
 
-    /// Returns a snapshot that callers can retain without ending collection.
-    func makePayload() -> Payload? {
-        guard treeIndices[.main] != nil else { return nil }
+        guard indicesByThread[attributedThreadID] != nil else { return nil }
         return Payload(
-            frames: frames,
-            nodes: nodes.map { node in
-                Payload.Node(
-                    frameID: .init(node.frame),
-                    sampleCount: node.sampleCount,
-                    children: node.children.isEmpty ? nil : node.children.values.sorted().map {
-                        .init($0)
-                    }
-                )
+            frames: retainedFrames.map { frame in
+                let image = frame.imageID.map { images[$0.rawValue] }
+                return .init(instructionAddress: address(frame.instructionAddress), package: image?.path, inApp: image.flatMap { inApp[$0] })
             },
-            trees: trees.map { tree in
-                Payload.Tree(roots: tree.roots.values.sorted().map { .init($0) }, threadAttributed: tree.isMain)
+            nodes: payloadNodes.enumerated().map { index, node in
+                .init(frameID: node.frame, sampleCount: node.count, children: children[index].isEmpty ? nil : children[index])
             },
-            debugMeta: .init(images: images)
+            trees: trees.map { .init(roots: $0.roots, threadAttributed: $0.threadID == attributedThreadID) },
+            debugMeta: debugMeta(images: images, frames: retainedFrames)
         )
     }
 
-    private mutating func append(stack: [Frame], thread: ThreadKey, images: [String: DebugMeta]) -> Bool {
-        var parent: Int?
-        for frame in stack {
-            guard let address = frame.instructionAddress else { continue }
-            let key = FrameKey(
-                frame: .init(
-                    instructionAddress: address,
-                    package: frame.package,
-                    inApp: frame.inApp?.boolValue
-                ),
-                imageAddress: frame.imageAddress
-            )
-            let knownFrame = frameIndices[key]
-            if let frameIndex = knownFrame, let existing = existingNode(for: frameIndex, thread: thread, parent: parent) {
-                let count = nodes[existing].sampleCount
-                // The wire format caps sample counts at JavaScript's largest safe integer.
-                guard count < Int.max, Int64(count) < 9_007_199_254_740_991 else { return false }
-                nodes[existing].sampleCount += 1
-                parent = existing
-                continue
+    private static func inclusiveCounts(for nodes: [SentryHangPersistence.Node]) -> [UInt64]? {
+        let maximumCount = min(UInt64(Int.max), 9_007_199_254_740_991)
+        var counts = nodes.map(\.exclusiveSampleCount)
+        for index in nodes.indices.reversed() {
+            guard counts[index] <= maximumCount else { return nil }
+            if case .node(let parent) = nodes[index].identity.parent {
+                // The recorder appends a parent before its children, so a reverse pass sums each subtree.
+                guard counts[parent.rawValue] <= maximumCount - counts[index] else { return nil }
+                counts[parent.rawValue] += counts[index]
             }
-            parent = insert(frame: key, images: images, knownFrame: knownFrame, thread: thread, parent: parent)
-            guard nodes.count < Self.maxNodes else { return false }
         }
-        return true
+        return counts
     }
 
-    private func existingNode(for frame: Int, thread: ThreadKey, parent: Int?) -> Int? {
-        if let parent { return nodes[parent].children[frame] }
-        return treeIndices[thread].flatMap { trees[$0].roots[frame] }
+    private static func debugMeta(
+        images: [SentryHangPersistence.Image], frames: [SentryHangPersistence.Frame]
+    ) -> SentryRelayWireFormat.EventPayloads.DebugMeta {
+        let imageIndices = Set(frames.compactMap { $0.imageID?.rawValue })
+        return .init(images: imageIndices.sorted().map { index in
+            let image = images[index]
+            return .init(
+                type: "macho", debugID: image.debugUUID?.uuidString.lowercased(), codeFile: image.path,
+                imageAddress: address(image.loadAddress), imageSize: image.size,
+                imageVmAddress: image.preferredLoadAddress.map(address)
+            )
+        })
     }
 
-    private mutating func insert(frame: FrameKey, images: [String: DebugMeta], knownFrame: Int?, thread: ThreadKey, parent: Int?) -> Int {
-        let knownTree = treeIndices[thread]
-        let imageAddress = frame.imageAddress
-        let newImage = imageAddress.flatMap { imageAddresses.contains($0) ? nil : images[$0] }.map { image in
-            WireImage(
-                type: image.type,
-                debugID: image.debugID,
-                codeFile: image.codeFile,
-                imageAddress: image.imageAddress,
-                imageSize: image.imageSize?.uint64Value,
-                imageVmAddress: image.imageVmAddress
-            )
-        }
-        if let newImage, let imageAddress {
-            self.images.append(newImage)
-            imageAddresses.insert(imageAddress)
-        }
-        let frameIndex = knownFrame ?? frames.count
-        if knownFrame == nil {
-            frames.append(frame.frame)
-            frameIndices[frame] = frameIndex
-        }
-        let index = nodes.count
-        nodes.append(.init(frame: frameIndex))
-        // Each node has one incoming reference: either from its caller or from its tree's roots.
-        if let parent {
-            nodes[parent].children[frameIndex] = index
-        } else {
-            let treeIndex = knownTree ?? trees.count
-            if knownTree == nil {
-                treeIndices[thread] = treeIndex
-                trees.append(.init(isMain: thread == .main))
-            }
-            trees[treeIndex].roots[frameIndex] = index
-        }
-        return index
+    private static func address(_ value: UInt64) -> String {
+        "0x" + String(value, radix: 16)
     }
 }
