@@ -9,27 +9,28 @@ class BaseUITest: XCTestCase {
     var automaticallyLaunchAndTerminateApp: Bool { get { true } }
     // swiftlint:enable implicit_getter
     var capturesSentryEnvelopes: Bool { false }
-    private(set) var envelopeReceiver: LocalEnvelopeReceiver?
+    private var envelopeReceiver: LocalEnvelopeReceiver?
+
+    @MainActor
+    override func setUp() async throws {
+        try await super.setUp()
+        guard capturesSentryEnvelopes else { return }
+
+        let receiver = try LocalEnvelopeReceiver()
+        envelopeReceiver = receiver
+        let port = try await receiver.start()
+        app.launchEnvironment[SentrySDKOverrides.Special.dsn.rawValue] = "http://public@127.0.0.1:\(port)/1"
+    }
 
     override func setUp() {
         super.setUp()
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
-        app.launchEnvironment[SentrySDKOverrides.Scope.environment.rawValue] = "ui-tests"
+        // The exact `ui-tests` environment disables HTTP transport in Debug builds.
+        app.launchEnvironment[SentrySDKOverrides.Scope.environment.rawValue] = capturesSentryEnvelopes ? "ui-tests-local" : "ui-tests"
         app.launchArguments.append(SentrySDKOverrides.Special.wipeDataOnLaunch.rawValue)
         if capturesSentryEnvelopes {
-            do {
-                let receiver = try LocalEnvelopeReceiver()
-                envelopeReceiver = receiver
-                let port = try receiver.start()
-                app.launchEnvironment[SentrySDKOverrides.Special.dsn.rawValue] = "http://public@127.0.0.1:\(port)/1"
-                // The exact `ui-tests` environment disables HTTP transport in Debug builds.
-                app.launchEnvironment[SentrySDKOverrides.Scope.environment.rawValue] = "ui-tests-local"
-                app.launchArguments.append(SentrySDKOverrides.WatchdogTerminations.disableTracking.rawValue)
-            } catch {
-                XCTFail("Could not start the loopback envelope receiver: \(error)")
-                return
-            }
+            app.launchArguments.append(SentrySDKOverrides.WatchdogTerminations.disableTracking.rawValue)
         }
         if automaticallyLaunchAndTerminateApp {
             launchApp(activateBeforeLaunch: !capturesSentryEnvelopes)
@@ -37,18 +38,27 @@ class BaseUITest: XCTestCase {
     }
 
     override func tearDown() {
-        defer {
-            envelopeReceiver?.stop()
-            envelopeReceiver = nil
-            super.tearDown()
-        }
         if automaticallyLaunchAndTerminateApp || capturesSentryEnvelopes {
             app.terminate()
         }
+        super.tearDown()
+    }
+
+    @MainActor
+    override func tearDown() async throws {
+        await envelopeReceiver?.stop()
+        envelopeReceiver = nil
+        try await super.tearDown()
     }
 }
 
 extension BaseUITest {
+    @MainActor
+    func awaitEvent(timeout: TimeInterval, where matches: @escaping @Sendable (LocalEnvelopeReceiver.Event) -> Bool) async throws -> LocalEnvelopeReceiver.Event {
+        let receiver = try XCTUnwrap(envelopeReceiver, "Enable capturesSentryEnvelopes to receive events")
+        return try await receiver.awaitEvent(timeout: timeout, where: matches)
+    }
+
     func newAppSession() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["--io.sentry.ui-test.test-name"] = name

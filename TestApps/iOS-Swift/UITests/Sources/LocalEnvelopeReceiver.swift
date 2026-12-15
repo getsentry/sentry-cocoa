@@ -4,20 +4,27 @@ import Network
 import zlib
 
 /// A one-request-per-connection HTTP endpoint for the SDK's gzip envelope uploads.
-final class LocalEnvelopeReceiver {
-    struct Upload {
+actor LocalEnvelopeReceiver {
+    private struct Upload {
         let envelope: SentryEnvelope
         let attachmentHeaders: [AttachmentHeader]
     }
 
-    struct AttachmentHeader {
+    struct AttachmentHeader: Sendable {
         let filename: String?
         let type: String?
+        let contentType: String?
         let byteCount: Int
     }
 
     private enum ReceiverError: Error {
-        case listenerTimedOut, missingPort, invalidRequest, invalidGzip, invalidEnvelope
+        case listenerTimedOut, missingPort, incompleteRequest, invalidRequest, invalidGzip, invalidEnvelope
+    }
+
+    private struct EventTimeout: LocalizedError {
+        let diagnostics: String
+
+        var errorDescription: String? { "Timed out waiting for a matching event. Received: \(diagnostics)" }
     }
 
     private struct Request {
@@ -30,6 +37,7 @@ final class LocalEnvelopeReceiver {
         let bodyLength: Int
         let isGzip: Bool
         let bodyStart: Int
+        var isEnvelopeUpload: Bool { method == "POST" && path == "/api/1/envelope/" }
 
         init(buffer: Data, headerEnd: Range<Int>) throws {
             let lines = String(decoding: buffer[..<headerEnd.lowerBound], as: UTF8.self).components(separatedBy: "\r\n")
@@ -50,21 +58,18 @@ final class LocalEnvelopeReceiver {
         }
     }
 
-    private final class Client {
-        let connection: NWConnection
-        var buffer = Data()
-        var request: Request?
-
-        init(connection: NWConnection) {
-            self.connection = connection
-        }
+    private struct EventWaiter {
+        let id: UUID
+        let matches: @Sendable (Event) -> Bool
+        let continuation: CheckedContinuation<Event, Error>
     }
 
     private let listener: NWListener
-    private let queue = DispatchQueue(label: "io.sentry.ui-test.envelope-receiver")
-    private var startup: Result<UInt16, Error>?
-    private var clients: [ObjectIdentifier: Client] = [:]
-    private var uploads: [Upload] = []
+    private var startup: CheckedContinuation<UInt16, Error>?
+    private var isStopped = false
+    private var connections: [ObjectIdentifier: NWConnection] = [:]
+    private var events: [Event] = []
+    private var waiters: [EventWaiter] = []
     private var requests: [String] = []
 
     init() throws {
@@ -73,112 +78,181 @@ final class LocalEnvelopeReceiver {
         listener = try NWListener(using: parameters)
     }
 
-    func start(timeout: TimeInterval = 5) throws -> UInt16 {
-        let ready = DispatchSemaphore(value: 0)
-        listener.stateUpdateHandler = { [weak self] state in
-            guard let self, self.startup == nil else { return }
-            switch state {
-            case .ready:
-                self.startup = self.listener.port.map { .success($0.rawValue) } ?? .failure(ReceiverError.missingPort)
-            case .failed(let error):
-                self.startup = .failure(error)
-            default:
-                return
+    func start(timeout: TimeInterval = 5) async throws -> UInt16 {
+        let timeoutTask = Task { [weak self] in
+            try await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+            await self?.finishStartup(with: .failure(ReceiverError.listenerTimedOut))
+        }
+        defer {
+            timeoutTask.cancel()
+            listener.stateUpdateHandler = nil
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            startup = continuation
+            listener.stateUpdateHandler = { [weak self] state in
+                Task { await self?.handleListenerState(state) }
             }
-            ready.signal()
-        }
-        listener.newConnectionHandler = { [weak self] connection in
-            guard let self else {
-                connection.cancel()
-                return
+            listener.newConnectionHandler = { [weak self] connection in
+                Task {
+                    guard let self else {
+                        connection.cancel()
+                        return
+                    }
+                    await self.serve(connection)
+                }
             }
-            let client = Client(connection: connection)
-            self.clients[ObjectIdentifier(client)] = client
-            connection.start(queue: self.queue)
-            self.receive(client)
+            // Network.framework delivers callbacks on a queue, but the actor owns all receiver state.
+            listener.start(queue: .global(qos: .utility))
         }
-        listener.start(queue: queue)
-        guard ready.wait(timeout: .now() + timeout) == .success else { throw ReceiverError.listenerTimedOut }
-        return try queue.sync {
-            guard let startup else { throw ReceiverError.missingPort }
-            return try startup.get()
+    }
+
+    private func handleListenerState(_ state: NWListener.State) {
+        switch state {
+        case .ready:
+            finishStartup(with: listener.port.map { .success($0.rawValue) } ?? .failure(ReceiverError.missingPort))
+        case .failed(let error):
+            finishStartup(with: .failure(error))
+        case .cancelled:
+            finishStartup(with: .failure(CancellationError()))
+        default:
+            break
         }
+    }
+
+    private func finishStartup(with result: Result<UInt16, Error>) {
+        let continuation = startup
+        startup = nil
+        continuation?.resume(with: result)
     }
 
     func stop() {
-        queue.sync {
-            listener.newConnectionHandler = nil
-            listener.cancel()
-            for client in clients.values {
-                client.connection.cancel()
+        isStopped = true
+        listener.newConnectionHandler = nil
+        listener.cancel()
+        finishStartup(with: .failure(CancellationError()))
+        for connection in connections.values { connection.cancel() }
+        connections.removeAll()
+        for waiter in waiters { waiter.continuation.resume(throwing: CancellationError()) }
+        waiters.removeAll()
+    }
+
+    /// Consumes the earliest matching event, including uploads that arrived before the wait began.
+    func awaitEvent(timeout: TimeInterval, where matches: @escaping @Sendable (Event) -> Bool) async throws -> Event {
+        try Task.checkCancellation()
+        guard !isStopped else { throw CancellationError() }
+        if let index = events.firstIndex(where: matches) {
+            return events.remove(at: index)
+        }
+        let id = UUID()
+        let timeoutTask = Task { [weak self] in
+            try await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+            await self?.timeOutWaiter(id)
+        }
+        defer { timeoutTask.cancel() }
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                waiters.append(EventWaiter(id: id, matches: matches, continuation: continuation))
             }
-            clients.removeAll()
+        } onCancel: {
+            Task { await self.failWaiter(id, with: CancellationError()) }
         }
     }
 
-    var receivedUploads: [Upload] { queue.sync { uploads } }
-
-    var diagnostics: String {
-        queue.sync { requests.isEmpty ? "No HTTP requests received" : requests.joined(separator: ", ") }
+    private func timeOutWaiter(_ id: UUID) {
+        let diagnostics = requests.isEmpty ? "No HTTP requests received" : requests.joined(separator: ", ")
+        failWaiter(id, with: EventTimeout(diagnostics: diagnostics))
     }
 
-    private func receive(_ client: Client) {
-        client.connection.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1_024) { [weak self, weak client] data, _, isComplete, error in
-            guard let self, let client else { return }
-            if let data { client.buffer.append(data) }
-            do {
-                if try self.processRequest(client) { return }
-                if isComplete || error != nil {
-                    self.requests.append("\(client.request?.path ?? "Unknown path"): incomplete request")
-                    self.close(client)
-                } else {
-                    self.receive(client)
+    private func failWaiter(_ id: UUID, with error: Error) {
+        guard let index = waiters.firstIndex(where: { $0.id == id }) else { return }
+        waiters.remove(at: index).continuation.resume(throwing: error)
+    }
+
+    private func publish(_ event: Event) {
+        if let index = waiters.firstIndex(where: { $0.matches(event) }) {
+            waiters.remove(at: index).continuation.resume(returning: event)
+        } else {
+            events.append(event)
+        }
+    }
+
+    private func serve(_ connection: NWConnection) async {
+        guard !isStopped else {
+            connection.cancel()
+            return
+        }
+        let id = ObjectIdentifier(connection)
+        connections[id] = connection
+        defer {
+            connection.cancel()
+            connections.removeValue(forKey: id)
+        }
+        connection.start(queue: .global(qos: .utility))
+        var buffer = Data()
+        var request: Request?
+        do {
+            while !isStopped {
+                let (data, isComplete) = try await receive(from: connection)
+                guard !isStopped else { return }
+                if let data { buffer.append(data) }
+                request = try request ?? Self.parseRequest(in: buffer)
+                if let request {
+                    if !request.isEnvelopeUpload {
+                        requests.append("\(request.method) \(request.path): not an envelope route")
+                        await respond(to: connection, status: "404 Not Found")
+                        return
+                    }
+                    let bodyEnd = request.bodyStart + request.bodyLength
+                    if buffer.count >= bodyEnd {
+                        let body = Data(buffer[request.bodyStart..<bodyEnd])
+                        try record(body, for: request)
+                        await respond(to: connection, status: "200 OK")
+                        return
+                    }
                 }
-            } catch {
-                self.requests.append("\(client.request?.path ?? "Unknown path"): \(error)")
-                self.respond(to: client, status: "400 Bad Request")
+                if isComplete { throw ReceiverError.incompleteRequest }
             }
+        } catch {
+            guard !isStopped else { return }
+            requests.append("\(request?.path ?? "Unknown path"): \(error)")
+            await respond(to: connection, status: "400 Bad Request")
         }
     }
 
-    private func processRequest(_ client: Client) throws -> Bool {
-        if client.request == nil {
-            guard let headerEnd = client.buffer.range(of: Request.headerEnd) else {
-                if client.buffer.count > Request.maxHeaderSize { throw ReceiverError.invalidRequest }
-                return false
-            }
-            guard headerEnd.lowerBound <= Request.maxHeaderSize else { throw ReceiverError.invalidRequest }
-            client.request = try Request(buffer: client.buffer, headerEnd: headerEnd)
+    private static func parseRequest(in buffer: Data) throws -> Request? {
+        guard let headerEnd = buffer.range(of: Request.headerEnd) else {
+            if buffer.count > Request.maxHeaderSize { throw ReceiverError.invalidRequest }
+            return nil
         }
-        guard let request = client.request else { return false }
-        guard request.method == "POST", request.path == "/api/1/envelope/" else {
-            requests.append("\(request.method) \(request.path): not an envelope route")
-            respond(to: client, status: "404 Not Found")
-            return true
-        }
-        let bodyEnd = request.bodyStart + request.bodyLength
-        guard client.buffer.count >= bodyEnd else { return false }
-        let body = Data(client.buffer[request.bodyStart..<bodyEnd])
+        guard headerEnd.lowerBound <= Request.maxHeaderSize else { throw ReceiverError.invalidRequest }
+        return try Request(buffer: buffer, headerEnd: headerEnd)
+    }
+
+    private func record(_ body: Data, for request: Request) throws {
         let decoded = try request.isGzip ? Self.gunzip(body) : body
         let upload = try Self.parseEnvelope(decoded)
-        uploads.append(upload)
         let itemTypes = upload.envelope.items.map { $0.type() }.joined(separator: ", ")
         requests.append("\(request.path): [\(itemTypes)]")
-        respond(to: client, status: "200 OK")
-        return true
+        Self.decodeEvents(in: upload).forEach { publish($0) }
     }
 
-    private func respond(to client: Client, status: String) {
+    private func receive(from connection: NWConnection) async throws -> (Data?, Bool) {
+        try await withCheckedThrowingContinuation { continuation in
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1_024) { data, _, isComplete, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume(returning: (data, isComplete))
+                }
+            }
+        }
+    }
+
+    private func respond(to connection: NWConnection, status: String) async {
         let response = Data("HTTP/1.1 \(status)\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".utf8)
-        client.connection.send(content: response, completion: .contentProcessed { [weak self, weak client] _ in
-            guard let self, let client else { return }
-            self.close(client)
-        })
-    }
-
-    private func close(_ client: Client) {
-        client.connection.cancel()
-        clients.removeValue(forKey: ObjectIdentifier(client))
+        await withCheckedContinuation { continuation in
+            connection.send(content: response, completion: .contentProcessed { _ in continuation.resume() })
+        }
     }
 
     private static func parseEnvelope(_ data: Data) throws -> Upload {
@@ -199,12 +273,21 @@ final class LocalEnvelopeReceiver {
                 attachmentHeaders.append(AttachmentHeader(
                     filename: header?["filename"] as? String,
                     type: header?["attachment_type"] as? String,
+                    contentType: header?["content_type"] as? String,
                     byteCount: length
                 ))
             }
             headerStart = headerEnd + 1 + length + 1
         }
         return Upload(envelope: envelope, attachmentHeaders: attachmentHeaders)
+    }
+
+    private static func decodeEvents(in upload: Upload) -> [Event] {
+        let eventId = upload.envelope.header.eventId?.sentryIdString
+        return upload.envelope.items.compactMap { item in
+            guard item.type() == "event", let data = item.data else { return nil }
+            return try? Event(data: data, envelopeEventId: eventId, attachments: upload.attachmentHeaders)
+        }
     }
 
     private static func gunzip(_ data: Data) throws -> Data {

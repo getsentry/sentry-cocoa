@@ -1,4 +1,3 @@
-@_spi(Private) import SentrySwift
 import SentrySampleShared
 import XCTest
 
@@ -6,13 +5,14 @@ final class HangsViewControllerTests: BaseUITest {
     override var automaticallyLaunchAndTerminateApp: Bool { false }
     override var capturesSentryEnvelopes: Bool { true }
 
-    func testCatalogHang_whenNonFatal_shouldRecoverWithoutRestarting() throws {
+    @MainActor
+    func testCatalogHang_whenNonFatal_shouldRecoverWithoutRestarting() async throws {
         // -- Arrange --
-        let receiver = try XCTUnwrap(envelopeReceiver)
         launchApp(activateBeforeLaunch: false)
         openHangs()
 
         // -- Act --
+        let triggeredAt = Date()
         app.buttons["io.sentry.ui-test.hangs.non-fatal.catalog"].tap()
 
         // -- Assert --
@@ -20,60 +20,66 @@ final class HangsViewControllerTests: BaseUITest {
         flushEvents()
         app.buttons["Extra"].tap()
         XCTAssertTrue(app.buttons["TOPVCBTN"].waitForExistence(timeout: 5))
-        try assertHangUpload(in: receiver, handled: true)
+
+        let event = try await awaitEvent(timeout: 5) { $0.mechanism == "AppHangV3" }
+        XCTAssertEqual(event.level, "error")
+        XCTAssertEqual(event.exception?.type, "App Hang")
+        XCTAssertEqual(event.exception?.value, "The main run loop was unresponsive and recovered.")
+        XCTAssertEqual(event.exception?.mechanism?.handled, true)
+        try assertCommonFields(event, during: triggeredAt...Date())
     }
 
-    func testCheckoutHang_whenFatal_shouldTerminateAndAllowRelaunch() throws {
+    @MainActor
+    func testCheckoutHang_whenFatal_shouldTerminateAndAllowRelaunch() async throws {
         // -- Arrange --
-        let receiver = try XCTUnwrap(envelopeReceiver)
         launchApp(activateBeforeLaunch: false)
         openHangs()
 
         // -- Act --
+        let triggeredAt = Date()
         app.buttons["io.sentry.ui-test.hangs.fatal.checkout"].tap()
 
         // -- Assert --
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
         app.launchArguments.removeAll { $0 == SentrySDKOverrides.Special.wipeDataOnLaunch.rawValue }
-        launchApp(activateBeforeLaunch: false)
+        let relaunchStartedAt = Date()
+        launchApp(env: [SentrySDKOverrides.Scope.environment.rawValue: "ui-tests-local-relaunch"], activateBeforeLaunch: false)
         openHangs()
         flushEvents()
-        try assertHangUpload(in: receiver, handled: false)
+
+        let event = try await awaitEvent(timeout: 5) { $0.mechanism == "AppHangV3" }
+        XCTAssertEqual(event.level, "fatal")
+        XCTAssertEqual(event.exception?.type, "Fatal App Hang")
+        XCTAssertEqual(event.exception?.value, "The app terminated while the main run loop was unresponsive.")
+        XCTAssertEqual(event.exception?.mechanism?.handled, false)
+        try assertCommonFields(event, during: triggeredAt...relaunchStartedAt)
     }
 
-    private struct Event: Decodable {
-        struct Exception: Decodable {
-            struct Value: Decodable {
-                struct Mechanism: Decodable {
-                    let type: String
-                    let handled: Bool?
-                }
-                let mechanism: Mechanism?
-            }
-            let values: [Value]
-        }
-        let exception: Exception?
-    }
+    private func assertCommonFields(_ event: LocalEnvelopeReceiver.Event, during episode: ClosedRange<Date>) throws {
+        let eventID = try XCTUnwrap(event.eventId)
+        XCTAssertEqual(eventID, event.envelopeEventId)
+        let timestamp = try XCTUnwrap(event.timestamp)
+        XCTAssertTrue(episode.contains(timestamp), "The event timestamp should belong to the run that hung")
+        XCTAssertEqual(event.platform, "cocoa")
+        XCTAssertEqual(event.environment, "ui-tests-local", "Use the original run's environment")
+        XCTAssertNil(event.title)
+        XCTAssertNil(event.message)
+        XCTAssertNil(event.stacktrace)
+        XCTAssertNil(event.threads)
 
-    private func assertHangUpload(in receiver: LocalEnvelopeReceiver, handled: Bool) throws {
-        var match: (upload: LocalEnvelopeReceiver.Upload, mechanism: Event.Exception.Value.Mechanism)?
-        let receivedHang = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            for upload in receiver.receivedUploads {
-                for item in upload.envelope.items where item.type() == "event" {
-                    guard let data = item.data,
-                          let event = try? JSONDecoder().decode(Event.self, from: data),
-                          let mechanism = event.exception?.values.compactMap(\.mechanism).first(where: { $0.type == "AppHangV3" }) else { continue }
-                    match = (upload, mechanism)
-                    return true
-                }
-            }
-            return false
-        }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [receivedHang], timeout: 15), .completed, "Expected an AppHangV3 upload. Received: \(receiver.diagnostics)")
-        let hang = try XCTUnwrap(match)
-        XCTAssertEqual(hang.mechanism.handled, handled)
-        let attachment = try XCTUnwrap(hang.upload.attachmentHeaders.first { $0.filename == "flamegraph.json" })
+        XCTAssertEqual(event.exceptions.count, 1)
+        let exception = try XCTUnwrap(event.exception)
+        XCTAssertNil(exception.stacktrace, "Relay derives the exception stack from the flame graph")
+        XCTAssertNil(exception.threadId)
+        let mechanism = try XCTUnwrap(exception.mechanism)
+        XCTAssertEqual(mechanism.synthetic, true)
+        let duration = try XCTUnwrap(mechanism.data?.appHangDuration)
+        XCTAssertGreaterThan(duration, 0)
+        XCTAssertLessThanOrEqual(duration, episode.upperBound.timeIntervalSince(episode.lowerBound), "Hang duration is measured in seconds")
+
+        let attachment = try XCTUnwrap(event.attachments.first { $0.filename == "flamegraph.json" })
         XCTAssertEqual(attachment.type, "event.flamegraph")
+        XCTAssertEqual(attachment.contentType, "application/json")
         XCTAssertGreaterThan(attachment.byteCount, 0)
     }
 
