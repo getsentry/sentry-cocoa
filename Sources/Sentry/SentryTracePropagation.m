@@ -1,5 +1,4 @@
 #import "SentryDeprecated+Private.h"
-#import <SentryBaggage.h>
 #import <SentryInternalDefines.h>
 #import <SentryLogC.h>
 #import <SentrySwift.h>

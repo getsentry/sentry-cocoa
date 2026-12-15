@@ -13,13 +13,12 @@ extension SentryKSCrash {
     ///
     /// The caller provides the boundary between its report representation and the dictionary
     /// consumed by `SentryStoredCrashReportProcessor`. Each invocation accepts at most one report
-    /// so KSCrash can apply cleanup and retry decisions to that report independently.
+    /// so the caller can apply cleanup and retry decisions to that report independently.
     ///
-    /// Completion contract used with KSCrash's `.onSuccess` cleanup policy:
-    /// - Captured report: return `.success` containing the report; KSCrash deletes it.
-    /// - Unsupported or permanently invalid report: return `.success` with no reports; KSCrash
-    ///   consumes it so it cannot permanently block delivery.
-    /// - Retryable failure: return `.failure`; KSCrash retains the report for a later launch.
+    /// - Captured report: return `.success` containing the report so the caller can delete it.
+    /// - Unsupported or permanently invalid report: return `.success` with no reports so the
+    ///   caller can delete it without blocking delivery.
+    /// - Retryable failure: return `.failure` so the caller retains the report for a later launch.
     final class ReportFilterCore {
         private static let startupCrashDurationThreshold: TimeInterval = 2
         private static let nanosecondsPerSecond: TimeInterval = 1_000_000_000
@@ -177,31 +176,25 @@ extension SentryKSCrash {
         }
 
         static func isStartupCrash(_ report: [AnyHashable: Any]) -> Bool {
-            guard let duration = durationSinceCrashHandlerInitialization(report) else {
-                return false
-            }
-            // KSCrash can serialize both timestamps with second precision. In that case, a crash
-            // during the initialization second has a valid duration of zero. Missing timestamps
-            // return nil above, so zero is not an "unknown duration" sentinel here.
-            return duration >= 0 && duration <= startupCrashDurationThreshold
-        }
-
-        private static func durationSinceCrashHandlerInitialization(
-            _ report: [AnyHashable: Any]
-        ) -> TimeInterval? {
             guard
                 let reportContext = report["report"] as? [AnyHashable: Any],
                 let systemContext = report["system"] as? [AnyHashable: Any],
                 let crashDate = date(from: reportContext["timestamp"]),
                 let crashHandlerInitDate = crashHandlerInitializationDate(from: systemContext)
             else {
-                return nil
+                return false
             }
 
-            return crashDate.timeIntervalSince(crashHandlerInitDate)
+            return isStartupCrash(crashDate: crashDate, initializationDate: crashHandlerInitDate)
         }
 
-        private static func crashHandlerInitializationDate(
+        static func isStartupCrash(crashDate: Date, initializationDate: Date) -> Bool {
+            let duration = crashDate.timeIntervalSince(initializationDate)
+            // A crash during the initialization second can have a valid duration of zero.
+            return duration >= 0 && duration <= startupCrashDurationThreshold
+        }
+
+        static func crashHandlerInitializationDate(
             from systemContext: [AnyHashable: Any]
         ) -> Date? {
             // KSCrash samples this wall-clock value alongside app_start_time, but preserves

@@ -357,7 +357,7 @@ class SentrySDKInternalTests: XCTestCase {
         SentrySDK.setUser(User(userId: "persisted-user"))
         SentrySDK.close()
         var capturedUser: User?
-        options.beforeSend = { event in
+        options.beforeSend = { event, _ in
             capturedUser = event.user
             return nil
         }

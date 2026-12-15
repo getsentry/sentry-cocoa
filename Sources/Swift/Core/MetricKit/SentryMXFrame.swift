@@ -53,21 +53,6 @@ extension SentryMXFrame {
         }
         return result
     }
-
-    /// Converts this frame to a SentryFrame.
-    func toSentryFrameWithTreeData(parentFrameIndex: Int) -> Frame {
-        let frame = Frame()
-        frame.package = binaryName
-        frame.instructionAddress = sentry_formatHexAddressUInt64Swift(address)
-        if binaryUUID != nil {
-            frame.imageAddress = SentryMetricKit.imageAddress(address: address, offsetIntoBinaryTextSegment: offsetIntoBinaryTextSegment)
-        }
-
-        frame.parentIndex = parentFrameIndex as NSNumber
-        frame.sampleCount = sampleCount as NSNumber?
-
-        return frame
-    }
 }
 
 extension SentryMetricKit {
