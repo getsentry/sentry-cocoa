@@ -267,6 +267,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     }()
 
     private var _appHangProfilingQueue: SentryDispatchQueueWrapper?
+    private var _appHangPersistenceQueue: SentryDispatchQueueWrapper?
     private var _appHangStore: SentryAppHangStore?
 
     private func getAppHangStore(_ options: Options) -> SentryAppHangStore? {
@@ -292,7 +293,12 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                     store.classifyPreviousRun(currentAppState: appStateManager.buildCurrentAppState(), crashedLastLaunch: nil)
                 }
                 #endif
-                return SentryAppHangProfiler.Persistence(store: store) {
+                // All subscriptions share one writer so a previous hang's final write
+                // cannot overtake the next hang's first checkpoint.
+                let writer = getLazyVar(\._appHangPersistenceQueue) {
+                    dispatchFactory.createUtilityQueue("io.sentry.app-hang-persistence", relativePriority: 0)
+                }
+                return SentryAppHangProfiler.Persistence(store: store, queue: writer) {
                     .init(release: release, environment: environment, dist: dist,
                           scope: SentrySerializationSwift.data(withJSONObject: scope.serialize()), crashHandlerEnabled: crashHandlerEnabled)
                 }

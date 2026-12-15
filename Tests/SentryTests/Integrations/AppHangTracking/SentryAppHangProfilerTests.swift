@@ -262,16 +262,138 @@ final class SentryAppHangProfilerTests: XCTestCase {
         XCTAssertEqual(payload.nodes.map(\.sampleCount), [1])
     }
 
+    func testObserve_whenWriterIsBusy_shouldKeepSamplingAndFlushLatestGraphAtDeadline() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let files = try makeFiles(fixture)
+        defer { files.deleteAllFolders() }
+        let store = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id)
+        let writer = TestSentryDispatchQueueWrapper()
+        writer.dispatchAsyncExecutesBlock = false
+        let persistence = SentryAppHangProfiler.Persistence(store: store, queue: writer) {
+            .init(release: nil, environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
+        }
+        let profiler = SentryAppHangProfiler(interval: 0.25, maxDuration: 3, dependencies: fixture, queue: fixture.queue, persistence: persistence) { _, _ in
+            XCTFail("Reaching the sampling deadline must not end observation")
+        }
+
+        // -- Act --
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+        let initialWrites = writer.dispatchAsyncInvocations.invocations
+        for second in 1...3 {
+            fixture.date.advance(by: 1)
+            fixture.date.setSystemUptime(TimeInterval(second))
+            fixture.queue.invokeLastDispatchAfterWorkItem()
+        }
+
+        // -- Assert --
+        XCTAssertEqual(fixture.inspector.captures, 3)
+        XCTAssertThrowsError(try files.readData(fromPath: store.recordPath))
+        XCTAssertFalse(initialWrites.isEmpty)
+        XCTAssertEqual(writer.dispatchAsyncCalled, initialWrites.count)
+        initialWrites.forEach { $0() }
+        XCTAssertEqual(try storedSampleCount(files), 1)
+        XCTAssertEqual(writer.dispatchAsyncCalled, initialWrites.count + 1)
+        writer.invokeLastDispatchAsync()
+        XCTAssertEqual(try storedSampleCount(files), 3)
+        let record = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: files.readData(fromPath: store.recordPath))
+        XCTAssertEqual(record.state, .unresolved)
+        XCTAssertEqual(record.duration, 4)
+    }
+
+    func testObserve_whenSamplingContinues_shouldThrottleAndReplaceTheCumulativeGraph() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let files = try makeFiles(fixture)
+        defer { files.deleteAllFolders() }
+        let store = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id)
+        let writer = TestSentryDispatchQueueWrapper()
+        let persistence = SentryAppHangProfiler.Persistence(store: store, queue: writer) {
+            .init(release: nil, environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
+        }
+        let profiler = SentryAppHangProfiler(interval: 0.25, maxDuration: 10, dependencies: fixture, queue: fixture.queue, persistence: persistence) { _, _ in }
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+
+        // -- Act and assert --
+        XCTAssertEqual(try storedSampleCount(files), 1)
+        for tick in 1...3 {
+            fixture.date.setSystemUptime(Double(tick) * 0.25)
+            fixture.queue.invokeLastDispatchAfterWorkItem()
+        }
+        XCTAssertEqual(try storedSampleCount(files), 1)
+        fixture.date.setSystemUptime(1)
+        fixture.queue.invokeLastDispatchAfterWorkItem()
+        XCTAssertEqual(try storedSampleCount(files), 5)
+    }
+
+    func testObserve_whenCheckpointWriteFails_shouldRetryAtDeadlineWithoutNewSamples() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let files = try makeFiles(fixture)
+        defer { files.deleteAllFolders() }
+        let store = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id)
+        let writer = TestSentryDispatchQueueWrapper()
+        let persistence = SentryAppHangProfiler.Persistence(store: store, queue: writer) {
+            .init(release: nil, environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
+        }
+        let profiler = SentryAppHangProfiler(interval: 0.25, maxDuration: 2, dependencies: fixture, queue: fixture.queue, persistence: persistence) { _, _ in }
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+        let path = files.getSentryPathAsURL().appendingPathComponent("app-hang-v3.flamegraph").path
+        files.removeFile(atPath: path)
+        try SentryFileManager.createDirectory(atPath: path)
+        writer.dispatchAsyncExecutesBlock = false
+        fixture.date.setSystemUptime(1.75)
+        fixture.queue.invokeLastDispatchAfterWorkItem()
+
+        // -- Act --
+        fixture.date.setSystemUptime(2)
+        fixture.queue.invokeLastDispatchAfterWorkItem()
+        let beforeFailure = writer.dispatchAsyncCalled
+        writer.invokeLastDispatchAsync()
+        files.removeFile(atPath: path)
+
+        // -- Assert --
+        XCTAssertEqual(writer.dispatchAsyncCalled, beforeFailure + 1)
+        writer.invokeLastDispatchAsync()
+        XCTAssertEqual(try storedSampleCount(files), 2)
+        XCTAssertEqual(fixture.inspector.captures, 2)
+    }
+
+    func testObserve_whenInitialRecordWriteFails_shouldRetryWithOriginalStartTime() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let files = try makeFiles(fixture)
+        defer { files.deleteAllFolders() }
+        let store = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id)
+        let persistence = SentryAppHangProfiler.Persistence(store: store, queue: TestSentryDispatchQueueWrapper()) {
+            .init(release: nil, environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
+        }
+        let profiler = SentryAppHangProfiler(interval: 0.25, maxDuration: 10, dependencies: fixture, queue: fixture.queue, persistence: persistence) { _, _ in }
+        try SentryFileManager.createDirectory(atPath: store.recordPath)
+        let start = fixture.date.date().addingTimeInterval(-1)
+        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+
+        // -- Act --
+        files.removeFile(atPath: store.recordPath)
+        fixture.date.advance(by: 1)
+        fixture.date.setSystemUptime(1)
+        fixture.queue.invokeLastDispatchAfterWorkItem()
+
+        // -- Assert --
+        let record = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: files.readData(fromPath: store.recordPath))
+        XCTAssertEqual(record.startedAt, start)
+        XCTAssertEqual(record.duration, 2)
+        XCTAssertEqual(try storedSampleCount(files), 2)
+    }
+
     func testObserve_whenReportable_shouldPersistUnresolvedAndRecordRecoveryBeforeHandoff() throws {
         // -- Arrange --
         let fixture = Fixture()
-        let options = Options()
-        options.dsn = "https://test@example.invalid/1"
-        options.cacheDirectoryPath = NSTemporaryDirectory().appending(UUID().uuidString)
-        let files = try SentryFileManager(options: options, dateProvider: fixture.date, dispatchQueueWrapper: fixture.queue)
+        let files = try makeFiles(fixture)
         defer { files.deleteAllFolders() }
         let store = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id)
-        let persistence = SentryAppHangProfiler.Persistence(store: store) {
+        let writer = TestSentryDispatchQueueWrapper()
+        let persistence = SentryAppHangProfiler.Persistence(store: store, queue: writer) {
             .init(release: "example@1", environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
         }
         let onHandoff = Invocations<SentryAppHangRecord.State>()
@@ -292,9 +414,22 @@ final class SentryAppHangProfilerTests: XCTestCase {
         profiler.observe(.init(id: id, duration: .seconds(1), isSamplingEligible: true, isReportingEligible: true, outcome: .ongoing))
         let unresolved = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: files.readData(fromPath: store.recordPath))
         XCTAssertEqual(unresolved.state, .unresolved)
+        XCTAssertEqual(try storedSampleCount(files), 1)
         XCTAssertTrue(onHandoff.isEmpty)
 
+        writer.dispatchAsyncExecutesBlock = false
+        fixture.date.setSystemUptime(1)
+        fixture.queue.invokeLastDispatchAfterWorkItem()
+        let pendingCheckpoint = try XCTUnwrap(writer.dispatchAsyncInvocations.last)
+        fixture.date.setSystemUptime(1.25)
+        fixture.queue.invokeLastDispatchAfterWorkItem()
         profiler.observe(.init(id: id, duration: .seconds(2), isSamplingEligible: true, isReportingEligible: true, outcome: .recovered))
+        XCTAssertTrue(onHandoff.isEmpty)
+        pendingCheckpoint()
+        XCTAssertEqual(try storedSampleCount(files), 2)
+        XCTAssertTrue(onHandoff.isEmpty)
+        writer.invokeLastDispatchAsync()
+        XCTAssertEqual(try storedSampleCount(files), 3)
         XCTAssertEqual(onHandoff.first, .recovered)
     }
 
@@ -312,6 +447,21 @@ final class SentryAppHangProfilerTests: XCTestCase {
         guard case .failure(.missingMainThread) = try XCTUnwrap(fixture.results.first) else {
             return XCTFail("Expected a missing main-thread diagnostic")
         }
+    }
+
+    private func makeFiles(_ fixture: Fixture) throws -> SentryFileManager {
+        let options = Options()
+        options.dsn = "https://test@example.invalid/1"
+        options.cacheDirectoryPath = NSTemporaryDirectory().appending(UUID().uuidString)
+        return try SentryFileManager(options: options, dateProvider: fixture.date, dispatchQueueWrapper: fixture.queue)
+    }
+
+    private func storedSampleCount(_ files: SentryFileManager) throws -> Int {
+        let path = files.getSentryPathAsURL().appendingPathComponent("app-hang-v3.flamegraph").path
+        let json = try JSONSerialization.jsonObject(with: files.readData(fromPath: path))
+        let graph = try XCTUnwrap(json as? [String: Any])
+        let nodes = try XCTUnwrap(graph["nodes"] as? [[String: Any]])
+        return try XCTUnwrap(nodes.first?["sample_count"] as? Int)
     }
 
     private func episode(_ outcome: SentryAppHangEpisode.Outcome, sampling: Bool, reporting: Bool) -> SentryAppHangEpisode {

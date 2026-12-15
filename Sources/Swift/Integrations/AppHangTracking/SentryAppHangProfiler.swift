@@ -13,7 +13,7 @@ final class SentryAppHangProfiler {
 
     enum Failure: Error {
         case missingMainThread
-        case persistence(SentryAppHangStore.DiagnosticEncodingFailure)
+        case persistence(SentryAppHangStore.DiagnosticFailure)
     }
 
     typealias Diagnostic = Result<SentryAppHangFlameGraph.Payload, Failure>
@@ -21,7 +21,18 @@ final class SentryAppHangProfiler {
 
     struct Persistence {
         let store: SentryAppHangStore
+        let queue: SentryDispatchQueueWrapper
         let context: () -> SentryAppHangRecord.Context
+    }
+
+    private struct Checkpoint {
+        static let interval: TimeInterval = 1
+
+        let episode: SentryAppHangEpisode
+        let firstObservedAt: Date
+        var lastAttempt: TimeInterval?
+        var isWriting = false
+        var pendingFinal: Date?
     }
 
     private let interval: TimeInterval
@@ -45,8 +56,7 @@ final class SentryAppHangProfiler {
     private var recording: (backend: SentryInMemoryHangPersistence, recorder: SentryHangStackRecorder)?
     private var inApp: [Records.Image: Bool] = [:]
     private var nextSample: DispatchWorkItem?
-    private var persistedEpisodeID: UUID?
-    private var lastCheckpoint: TimeInterval?
+    private var checkpoint: Checkpoint?
     private var graphChanged = false
 
     init(interval: TimeInterval, maxDuration: TimeInterval, dependencies: SentryAppHangProfilerDependencies,
@@ -62,14 +72,20 @@ final class SentryAppHangProfiler {
     }
 
     func observe(_ episode: SentryAppHangEpisode) {
+        let observedAt = dateProvider.date()
         switch episode.outcome {
         case .ongoing:
             let generation = sampling.withLock { $0.generation }
             queue.dispatchAsync { [self] in
                 guard canSample(generation) else { return }
-                if episode.isReportingEligible, persistedEpisodeID == nil, let persistence {
-                    persistedEpisodeID = persistence.store.record(episode, observedAt: dateProvider.date(), context: persistence.context)?.id
-                    checkpoint(now: dateProvider.systemUptime())
+                if episode.isReportingEligible, checkpoint == nil, let persistence {
+                    checkpoint = Checkpoint(episode: episode, firstObservedAt: observedAt)
+                    // Start writing the evidence before preparing the graph. A reportable
+                    // hang may not have a usable stack yet, or sampling may already be over.
+                    persistence.queue.dispatchAsync {
+                        _ = persistence.store.record(episode, observedAt: observedAt, context: persistence.context)
+                    }
+                    saveCheckpoint(now: dateProvider.systemUptime())
                 }
                 guard episode.isSamplingEligible, recording == nil else { return }
                 let backend = SentryInMemoryHangPersistence(capacities: Self.capacities)
@@ -80,7 +96,7 @@ final class SentryAppHangProfiler {
             // Invalidate queued and in-flight samples now. Another hang may start before
             // the sampling queue processes this episode's terminal update.
             sampling.withLock { $0.generation &+= 1 }
-            queue.dispatchAsync { [self] in finish(episode) }
+            queue.dispatchAsync { [self] in finish(episode, observedAt: observedAt) }
         }
     }
 
@@ -100,7 +116,7 @@ final class SentryAppHangProfiler {
         guard canSample(generation) else { return }
         guard started < deadline else {
             SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
-            checkpoint(now: started)
+            saveCheckpoint(now: started, final: true)
             return
         }
         // Release temporary capture objects per sample rather than retaining them across a long hang.
@@ -116,15 +132,15 @@ final class SentryAppHangProfiler {
                 return false
             }
         }
-        let now = dateProvider.systemUptime()
-        if lastCheckpoint.map({ now - $0 >= 1 }) != false || now >= deadline || !canContinue {
-            checkpoint(now: now)
-        }
+        guard canSample(generation) else { return }
+        let sampledAt = dateProvider.systemUptime()
+        saveCheckpoint(now: sampledAt, final: !canContinue || sampledAt >= deadline)
         guard canContinue else { return }
-        guard now < deadline else {
+        guard sampledAt < deadline else {
             SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
             return
         }
+        let now = min(dateProvider.systemUptime(), deadline)
         // Use one-shot work rather than a repeating timer so each capture can decide whether
         // to schedule another sample. Recovery or interruption only has one pending item to cancel.
         let item = DispatchWorkItem { [weak self] in self?.sample(generation: generation, until: deadline) }
@@ -170,45 +186,79 @@ final class SentryAppHangProfiler {
         return UInt64(value.dropFirst(2), radix: 16)
     }
 
-    private func checkpoint(now: TimeInterval) {
-        guard let persistence, let persistedEpisodeID, graphChanged else { return }
-        lastCheckpoint = now
-        graphChanged = false
-        if let payload = makePayload() {
-            _ = persistence.store.writeDiagnostic(payload, episodeID: persistedEpisodeID, observedAt: dateProvider.date())
-        }
-    }
-
-    private func makePayload() -> SentryAppHangFlameGraph.Payload? {
-        guard let backend = recording?.backend else { return nil }
-        return SentryAppHangFlameGraph.makePayload(
+    private static func makePayload(
+        backend: SentryInMemoryHangPersistence, inApp: [Records.Image: Bool]
+    ) -> SentryAppHangFlameGraph.Payload? {
+        SentryAppHangFlameGraph.makePayload(
             images: backend.images, frames: backend.frames, nodes: backend.nodes,
             attributedThreadID: Self.mainThreadID, inApp: inApp
         )
     }
 
-    private func finish(_ episode: SentryAppHangEpisode) {
+    private func saveCheckpoint(now: TimeInterval, final: Bool = false) {
+        guard let persistence, let checkpoint else { return }
+        if checkpoint.isWriting {
+            // Periodic updates can wait for the next sample. At the limit there won't
+            // be another sample, so remember when we stopped, not a second snapshot.
+            if final { self.checkpoint?.pendingFinal = dateProvider.date() }
+            return
+        }
+        guard graphChanged else { return }
+        if !final, let last = checkpoint.lastAttempt, now - last < Checkpoint.interval { return }
+        guard let backend = recording?.backend, let payload = Self.makePayload(backend: backend, inApp: inApp) else { return }
+        let observedAt = checkpoint.pendingFinal ?? dateProvider.date()
+        self.checkpoint?.pendingFinal = nil
+        self.checkpoint?.lastAttempt = now
+        self.checkpoint?.isWriting = true
+        graphChanged = false
+
+        persistence.queue.dispatchAsync { [weak self, queue] in
+            let result = persistence.store.checkpoint(
+                payload, for: checkpoint.episode, firstObservedAt: checkpoint.firstObservedAt,
+                observedAt: observedAt, context: persistence.context
+            )
+            queue.dispatchAsync { [weak self] in
+                guard let self, self.checkpoint?.episode.id == checkpoint.episode.id else { return }
+                self.checkpoint?.isWriting = false
+                if case .failure = result { graphChanged = true }
+                if self.checkpoint?.pendingFinal != nil {
+                    saveCheckpoint(now: dateProvider.systemUptime(), final: true)
+                }
+            }
+        }
+    }
+
+    private func finish(_ episode: SentryAppHangEpisode, observedAt: Date) {
         nextSample?.cancel()
         nextSample = nil
         defer {
             recording = nil
             inApp.removeAll()
             graphChanged = false
-            persistedEpisodeID = nil
-            lastCheckpoint = nil
+            checkpoint = nil
         }
         guard episode.isReportingEligible else { return }
+        // The backend is no longer mutated. Transfer it to the writer, behind any
+        // outstanding checkpoint, and persist the outcome before handing off to capture.
+        let needsWrite = graphChanged || checkpoint?.isWriting == true
+        let complete = { [backend = recording?.backend, inApp, persistence, onFinished] in
+            if let persistence {
+                guard persistence.store.record(episode, observedAt: observedAt, context: persistence.context) != nil else { return }
+            }
+            guard let backend, let payload = Self.makePayload(backend: backend, inApp: inApp) else {
+                onFinished(episode, .failure(.missingMainThread))
+                return
+            }
+            if let persistence, needsWrite, case .failure(let failure) = persistence.store.writeDiagnostic(payload, episodeID: episode.id) {
+                onFinished(episode, .failure(.persistence(failure)))
+                return
+            }
+            onFinished(episode, .success(payload))
+        }
         if let persistence {
-            guard persistence.store.record(episode, observedAt: dateProvider.date(), context: persistence.context) != nil else { return }
+            persistence.queue.dispatchAsync(complete)
+        } else {
+            complete()
         }
-        guard let payload = makePayload() else {
-            onFinished(episode, .failure(.missingMainThread))
-            return
-        }
-        if let persistence, case .failure(let failure) = persistence.store.writeDiagnostic(payload, episodeID: episode.id) {
-            onFinished(episode, .failure(.persistence(failure)))
-            return
-        }
-        onFinished(episode, .success(payload))
     }
 }
