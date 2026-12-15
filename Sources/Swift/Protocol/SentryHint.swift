@@ -21,6 +21,10 @@ public final class Hint: NSObject {
         var urlRequest: SentryURLRequestWrapper?
         var httpResponse: HTTPURLResponse?
         var attachments: [Attachment] = []
+        var isUnhandledException = false
+        #if os(iOS) || os(macOS) || os(visionOS)
+        var isMetricKitEvent = false
+        #endif
         var extra: [String: Any] = [:]
     }
 
@@ -71,6 +75,51 @@ public final class Hint: NSObject {
     public var attachments: [Attachment] {
         get { state.withLock { $0.attachments } }
         set { state.withLock { $0.attachments = newValue } }
+    }
+
+    /// Whether the event contains an unhandled exception.
+    ///
+    /// An exception is unhandled when its mechanism has `handled` set to `false`. This is the case
+    /// for crashes, and for other fatal app terminations the SDK reports, such as watchdog
+    /// terminations. Use it in ``Options/beforeSend`` to tell such events apart from handled
+    /// errors and messages.
+    ///
+    /// The SDK sets the value from the event right before it invokes ``Options/beforeSend``, so
+    /// changing the event in the callback doesn't change it. It is always `false` for
+    /// transactions and breadcrumbs.
+    public var isUnhandledException: Bool {
+        state.withLock { $0.isUnhandledException }
+    }
+
+    #if os(iOS) || os(macOS) || os(visionOS)
+    /// Whether the event was created from a MetricKit diagnostic, such as a hang, a CPU or disk
+    /// write exception, or a crash that MetricKit reported.
+    ///
+    /// MetricKit delivers diagnostics after the fact, often in a later app run, so these events
+    /// describe something that happened earlier. A watchdog termination that the SDK merged with
+    /// a MetricKit diagnostic keeps its watchdog mechanism, so this is `false` for it.
+    ///
+    /// The SDK sets the value from the event right before it invokes ``Options/beforeSend``. It
+    /// is always `false` for transactions and breadcrumbs. Available on iOS, Mac Catalyst, macOS
+    /// and visionOS, the platforms where the SDK captures MetricKit diagnostics.
+    public var isMetricKitEvent: Bool {
+        state.withLock { $0.isMetricKitEvent }
+    }
+    #endif
+
+    /// Sets the values the SDK derives from the event, such as ``isUnhandledException``.
+    @_spi(Private) @objc(updateFromEvent:)
+    public func update(from event: Event) {
+        let isUnhandledException = event.exceptions?.contains { $0.mechanism?.handled?.boolValue == false } ?? false
+        #if os(iOS) || os(macOS) || os(visionOS)
+        let isMetricKitEvent = event.isMetricKitEvent()
+        #endif
+        state.withLock {
+            $0.isUnhandledException = isUnhandledException
+            #if os(iOS) || os(macOS) || os(visionOS)
+            $0.isMetricKitEvent = isMetricKitEvent
+            #endif
+        }
     }
 
     public override init() {

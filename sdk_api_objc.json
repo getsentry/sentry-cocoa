@@ -4667,13 +4667,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "isCrashed",
-    "parent": "SentryObjCEvent",
-    "returnType": "BOOL",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "isDistribution",
     "parent": "SentryObjCMetricValue",
     "returnType": "BOOL",
@@ -4737,6 +4730,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "isMetricKitEvent",
+    "parent": "SentryObjCHint",
+    "returnType": "BOOL",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "isNameRequired",
     "parent": "SentryObjCUserFeedbackFormConfiguration",
     "returnType": "BOOL",
@@ -4753,6 +4753,13 @@
     "kind": "ObjCMethodDecl",
     "name": "isTracingEnabled",
     "parent": "SentryObjCOptions",
+    "returnType": "BOOL",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "isUnhandledException",
+    "parent": "SentryObjCHint",
     "returnType": "BOOL",
     "instance": true
   },
@@ -11046,12 +11053,6 @@
   },
   {
     "kind": "ObjCPropertyDecl",
-    "name": "isCrashed",
-    "parent": "SentryObjCEvent",
-    "type": "BOOL"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
     "name": "isDistribution",
     "parent": "SentryObjCMetricValue",
     "type": "BOOL"
@@ -11100,6 +11101,12 @@
   },
   {
     "kind": "ObjCPropertyDecl",
+    "name": "isMetricKitEvent",
+    "parent": "SentryObjCHint",
+    "type": "BOOL"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
     "name": "isNameRequired",
     "parent": "SentryObjCUserFeedbackFormConfiguration",
     "type": "BOOL"
@@ -11114,6 +11121,12 @@
     "kind": "ObjCPropertyDecl",
     "name": "isTracingEnabled",
     "parent": "SentryObjCOptions",
+    "type": "BOOL"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "isUnhandledException",
+    "parent": "SentryObjCHint",
     "type": "BOOL"
   },
   {
