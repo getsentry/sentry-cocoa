@@ -2855,7 +2855,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "enableUIViewControllerInitSwizzling",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "returnType": "BOOL",
     "instance": true
   },
@@ -7097,7 +7097,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setEnableUIViewControllerInitSwizzling:",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "returnType": "void",
     "instance": true
   },
@@ -10560,7 +10560,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "enableUIViewControllerInitSwizzling",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "type": "BOOL"
   },
   {
