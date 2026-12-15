@@ -6,7 +6,6 @@
 #import "SentryDateUtils.h"
 #import "SentryFrame.h"
 #import "SentryId.h"
-#import "SentryMechanism.h"
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
 

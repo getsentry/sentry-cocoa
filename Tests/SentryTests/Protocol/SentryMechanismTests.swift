@@ -43,7 +43,15 @@ class SentryMechanismTests: XCTestCase {
     }
     
     func testSerialize_Bools() {
-        SentryBooleanSerialization.test(Mechanism(type: ""), property: "handled")
+        let mechanism = Mechanism(type: "")
+        let handled = NSNumber(value: 2)
+        mechanism.handled = handled
+
+        let serialized = mechanism.serialize()["handled"] as? NSNumber
+
+        // `handled` is stored as a boolean, not the original NSNumber object.
+        XCTAssertEqual(true, serialized?.boolValue)
+        XCTAssertNotEqual(handled, serialized)
     }
     
     func testDecode_WithAllProperties() throws {
