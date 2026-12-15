@@ -66,36 +66,8 @@ class SentryTransportAdapterTests: XCTestCase {
         try assertSentEnvelope(expected: expectedEnvelope)
     }
     
-    func testSendEvent_whenEventIsCrash_shouldMarkEnvelopeAsContainingCrashEvent() throws {
+    func testSendEvent_whenEventIsFatal_shouldMarkEnvelopeAsHighPriority() throws {
         // -- Arrange --
-        let event = Event(level: .fatal)
-        event.isCrashEvent = true
-
-        // -- Act --
-        sut.send(event: event, traceContext: nil, attachments: [])
-
-        // -- Assert --
-        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
-        XCTAssertTrue(envelope.containsCrashEvent)
-    }
-
-    func testSendEventWithSession_whenEventIsCrash_shouldMarkEnvelopeAsContainingCrashEvent() throws {
-        // -- Arrange --
-        let event = Event(level: .fatal)
-        event.isCrashEvent = true
-        let session = SentrySession(releaseName: "1.0.1", distinctId: "some-id")
-
-        // -- Act --
-        sut.send(event, session: session, attachments: [])
-
-        // -- Assert --
-        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
-        XCTAssertTrue(envelope.containsCrashEvent)
-    }
-
-    func testSendEvent_whenFatalEventIsNotCrash_shouldNotMarkEnvelopeAsContainingCrashEvent() throws {
-        // -- Arrange --
-        // For example, a watchdog termination or a fatal app hang.
         let event = Event(level: .fatal)
         event.isFatalEvent = true
 
@@ -104,12 +76,38 @@ class SentryTransportAdapterTests: XCTestCase {
 
         // -- Assert --
         let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
-        XCTAssertFalse(envelope.containsCrashEvent)
+        XCTAssertTrue(envelope.isHighPriority)
     }
 
-    func testFlushCrashEnvelopes_whenTransportDoesNotImplementIt_shouldFallBackToFlush() {
+    func testSendEventWithSession_whenEventIsFatal_shouldMarkEnvelopeAsHighPriority() throws {
+        // -- Arrange --
+        let event = Event(level: .fatal)
+        event.isFatalEvent = true
+        let session = SentrySession(releaseName: "1.0.1", distinctId: "some-id")
+
         // -- Act --
-        sut.flushCrashEnvelopes(3.5)
+        sut.send(event, session: session, attachments: [])
+
+        // -- Assert --
+        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
+        XCTAssertTrue(envelope.isHighPriority)
+    }
+
+    func testSendEvent_whenEventIsNotFatal_shouldNotMarkEnvelopeAsHighPriority() throws {
+        // -- Arrange --
+        let event = Event(level: .error)
+
+        // -- Act --
+        sut.send(event: event, traceContext: nil, attachments: [])
+
+        // -- Assert --
+        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
+        XCTAssertFalse(envelope.isHighPriority)
+    }
+
+    func testFlushHighPriorityEnvelopes_whenTransportDoesNotImplementIt_shouldFallBackToFlush() {
+        // -- Act --
+        sut.flushHighPriorityEnvelopes(3.5)
 
         // -- Assert --
         XCTAssertEqual(fixture.transport1.flushInvocations.invocations, [3.5])

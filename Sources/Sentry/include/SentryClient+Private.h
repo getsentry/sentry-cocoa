@@ -60,7 +60,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)captureEnvelope:(SentryEnvelope *)envelope;
 
-- (void)flushCrashEnvelopes:(NSTimeInterval)timeout NS_SWIFT_NAME(flushCrashEnvelopes(timeout:));
+- (void)flushHighPriorityEnvelopes:(NSTimeInterval)timeout
+    NS_SWIFT_NAME(flushHighPriorityEnvelopes(timeout:));
 
 - (void)recordLostEvent:(SentryDataCategory)category reason:(SentryDiscardReason)reason;
 - (void)recordLostEvent:(SentryDataCategory)category

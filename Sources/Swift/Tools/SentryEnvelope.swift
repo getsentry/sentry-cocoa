@@ -26,25 +26,25 @@ internal import _SentryPrivate
     }
     
     @objc(initWithHeader:items:) public convenience init(header: SentryEnvelopeHeader, items: [SentryEnvelopeItem]) {
-        self.init(header: header, items: items, containsCrashEvent: false)
+        self.init(header: header, items: items, isHighPriority: false)
     }
 
-    init(header: SentryEnvelopeHeader, items: [SentryEnvelopeItem], containsCrashEvent: Bool) {
+    init(header: SentryEnvelopeHeader, items: [SentryEnvelopeItem], isHighPriority: Bool) {
         self.header = header
         self.items = items
-        self.containsCrashEvent = containsCrashEvent
+        self.isHighPriority = isHighPriority
     }
 
     convenience init(event: Event) {
         let item = SentryEnvelopeItem(event: event)
         self.init(header: SentryEnvelopeHeader(id: event.eventId), singleItem: item)
     }
-    
+
     @objc public let header: SentryEnvelopeHeader
     @objc public let items: [SentryEnvelopeItem]
 
-    /// Whether the envelope contains a crash event, so the transport sends it before older cached
-    /// envelopes. Only kept in memory; it isn't serialized.
-    @objc public let containsCrashEvent: Bool
+    /// Whether the envelope should be sent before older cached envelopes (for example, fatal
+    /// events from a previous run). Only kept in memory; it isn't serialized.
+    @objc public let isHighPriority: Bool
 }
 // swiftlint:enable missing_docs

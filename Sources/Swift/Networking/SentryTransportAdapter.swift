@@ -39,7 +39,7 @@ open class SentryTransportAdapter: NSObject {
         let envelope = SentryEnvelope(
             header: SentryEnvelopeHeader(id: event.eventId, traceContext: traceContext),
             items: items,
-            containsCrashEvent: event.isCrashEvent
+            isHighPriority: event.isFatalEvent
         )
         send(envelope: envelope)
     }
@@ -57,7 +57,7 @@ open class SentryTransportAdapter: NSObject {
         let envelope = SentryEnvelope(
             header: SentryEnvelopeHeader(id: event.eventId, traceContext: traceContext),
             items: items,
-            containsCrashEvent: event.isCrashEvent
+            isHighPriority: event.isFatalEvent
         )
         send(envelope: envelope)
     }
@@ -91,11 +91,11 @@ open class SentryTransportAdapter: NSObject {
         transports.forEach { _ = $0.flush(timeout) }
     }
 
-    @objc(flushCrashEnvelopes:)
-    public func flushCrashEnvelopes(_ timeout: TimeInterval) {
+    @objc(flushHighPriorityEnvelopes:)
+    public func flushHighPriorityEnvelopes(_ timeout: TimeInterval) {
         for transport in transports {
-            if let flushCrashEnvelopes = transport.flushCrashEnvelopes {
-                _ = flushCrashEnvelopes(timeout)
+            if let flushHighPriorityEnvelopes = transport.flushHighPriorityEnvelopes {
+                _ = flushHighPriorityEnvelopes(timeout)
             } else {
                 _ = transport.flush(timeout)
             }

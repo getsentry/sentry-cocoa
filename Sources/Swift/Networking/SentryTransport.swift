@@ -30,8 +30,8 @@ public protocol Transport: NSObjectProtocol {
     func flush(_ timeout: TimeInterval) -> SentryFlushResult
 
     @discardableResult
-    @objc(flushCrashEnvelopes:)
-    optional func flushCrashEnvelopes(_ timeout: TimeInterval) -> SentryFlushResult
+    @objc(flushHighPriorityEnvelopes:)
+    optional func flushHighPriorityEnvelopes(_ timeout: TimeInterval) -> SentryFlushResult
 
     #if DEBUG // Test support.
     @objc(setStartFlushCallback:)

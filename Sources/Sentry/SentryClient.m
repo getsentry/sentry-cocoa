@@ -282,9 +282,9 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     [self.transportAdapter flush:remainingTimeout];
 }
 
-- (void)flushCrashEnvelopes:(NSTimeInterval)timeout
+- (void)flushHighPriorityEnvelopes:(NSTimeInterval)timeout
 {
-    [self.transportAdapter flushCrashEnvelopes:timeout];
+    [self.transportAdapter flushHighPriorityEnvelopes:timeout];
 }
 
 - (void)closeWithTimeout:(NSTimeInterval)timeout

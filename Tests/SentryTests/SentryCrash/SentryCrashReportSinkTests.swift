@@ -93,8 +93,8 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
 
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
-        XCTAssertEqual(1, client.flushCrashEnvelopesInvocations.count)
-        XCTAssertEqual(try XCTUnwrap(client.flushCrashEnvelopesInvocations.first), 5, accuracy: 0.001)
+        XCTAssertEqual(1, client.flushHighPriorityEnvelopesInvocations.count)
+        XCTAssertEqual(try XCTUnwrap(client.flushHighPriorityEnvelopesInvocations.first), 5, accuracy: 0.001)
         XCTAssertEqual(0, fixture.dispatchQueue.dispatchAsyncCalled)
     }
 
@@ -113,8 +113,8 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
 
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
-        XCTAssertEqual(1, client.flushCrashEnvelopesInvocations.count)
-        XCTAssertEqual(try XCTUnwrap(client.flushCrashEnvelopesInvocations.first), 5, accuracy: 0.001)
+        XCTAssertEqual(1, client.flushHighPriorityEnvelopesInvocations.count)
+        XCTAssertEqual(try XCTUnwrap(client.flushHighPriorityEnvelopesInvocations.first), 5, accuracy: 0.001)
         XCTAssertEqual(0, fixture.dispatchQueue.dispatchAsyncCalled)
     }
 
@@ -125,7 +125,7 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
 
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
-        XCTAssertEqual(0, client.flushCrashEnvelopesInvocations.count)
+        XCTAssertEqual(0, client.flushHighPriorityEnvelopesInvocations.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
 
@@ -136,7 +136,7 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
 
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
-        XCTAssertEqual(0, client.flushCrashEnvelopesInvocations.count)
+        XCTAssertEqual(0, client.flushHighPriorityEnvelopesInvocations.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
 
@@ -147,7 +147,7 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
 
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
-        XCTAssertEqual(0, client.flushCrashEnvelopesInvocations.count)
+        XCTAssertEqual(0, client.flushHighPriorityEnvelopesInvocations.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
     

@@ -30,13 +30,13 @@
 @property (nonatomic) BOOL hasFlushDrainStarted;
 
 /**
- * Whether the flush in progress only waits for crash envelopes instead of draining the whole
- * cache. Guarded by synchronizing on @c self.
+ * Whether the flush in progress only waits for high-priority envelopes instead of draining the
+ * whole cache. Guarded by synchronizing on @c self.
  */
-@property (nonatomic) BOOL isFlushingCrashEnvelopesOnly;
+@property (nonatomic) BOOL isFlushingHighPriorityOnly;
 
 /**
- * Whether the request currently in flight is a crash envelope popped from @c notStoredEnvelopes.
+ * Whether the request currently in flight is an envelope popped from @c notStoredEnvelopes.
  * Guarded by synchronizing on @c self.
  */
 @property (nonatomic) BOOL isSendingNotStoredEnvelope;
@@ -61,13 +61,13 @@
 @property (nonatomic, strong) NSMutableArray<SentryEnvelope *> *notStoredEnvelopes;
 
 /**
- * Paths of stored envelopes with a crash event that are sent before the oldest cached envelope.
- * Crash events are created on the launch after the crash, so they are always the newest envelopes
- * and would otherwise be sent last. This is only kept in memory and doesn't change the
- * eviction order. If the app terminates before sending them, the next launch sends them in the
- * regular oldest-first order.
+ * Paths of stored high-priority envelopes (for example, fatal events from a previous run) that are
+ * sent before the oldest cached envelope. Fatal events are created on the launch after the exit, so
+ * they are always the newest envelopes and would otherwise be sent last. This is only kept in
+ * memory and doesn't change the eviction order. If the app terminates before sending them, the next
+ * launch sends them in the regular oldest-first order.
  */
-@property (nonatomic, strong) NSMutableArray<NSString *> *crashEnvelopePaths;
+@property (nonatomic, strong) NSMutableArray<NSString *> *highPriorityEnvelopePaths;
 
 /**
  * Synching with a dispatch queue to have concurrent reads and writes as barrier blocks is roughly
@@ -106,7 +106,7 @@
         _isSending = NO;
         self.discardedEvents = [[NSMutableDictionary alloc] init];
         self.notStoredEnvelopes = [[NSMutableArray alloc] init];
-        self.crashEnvelopePaths = [[NSMutableArray alloc] init];
+        self.highPriorityEnvelopePaths = [[NSMutableArray alloc] init];
         [self.envelopeRateLimit setDelegate:self];
         typeof(self) __weak weakSelf = self;
         [self.fileManager
@@ -141,7 +141,7 @@
 {
     // Read this before removing rate-limited items or adding a client report, because both
     // create a new envelope.
-    BOOL containsCrashEvent = envelope.containsCrashEvent;
+    BOOL isHighPriority = envelope.isHighPriority;
     envelope = [self.envelopeRateLimit removeRateLimitedItems:envelope];
 
     if (envelope.items.count == 0) {
@@ -162,10 +162,11 @@
             @synchronized(weakSelf.notStoredEnvelopes) {
                 [weakSelf.notStoredEnvelopes addObject:envelopeToStore];
             }
-        } else if (containsCrashEvent) {
-            SENTRY_LOG_DEBUG(@"Stored envelope with crash event. Schedule for sending first.");
-            @synchronized(weakSelf.crashEnvelopePaths) {
-                [weakSelf.crashEnvelopePaths addObject:SENTRY_UNWRAP_NULLABLE(NSString, path)];
+        } else if (isHighPriority) {
+            SENTRY_LOG_DEBUG(@"Stored high-priority envelope. Schedule for sending first.");
+            @synchronized(weakSelf.highPriorityEnvelopePaths) {
+                [weakSelf.highPriorityEnvelopePaths
+                    addObject:SENTRY_UNWRAP_NULLABLE(NSString, path)];
             }
         }
         [weakSelf sendAllCachedEnvelopes];
@@ -224,15 +225,15 @@
 
 - (SentryFlushResult)flush:(NSTimeInterval)timeout
 {
-    return [self flush:timeout crashEnvelopesOnly:NO];
+    return [self flush:timeout highPriorityOnly:NO];
 }
 
-- (SentryFlushResult)flushCrashEnvelopes:(NSTimeInterval)timeout
+- (SentryFlushResult)flushHighPriorityEnvelopes:(NSTimeInterval)timeout
 {
-    return [self flush:timeout crashEnvelopesOnly:YES];
+    return [self flush:timeout highPriorityOnly:YES];
 }
 
-- (SentryFlushResult)flush:(NSTimeInterval)timeout crashEnvelopesOnly:(BOOL)crashEnvelopesOnly
+- (SentryFlushResult)flush:(NSTimeInterval)timeout highPriorityOnly:(BOOL)highPriorityOnly
 {
     // Calculate the dispatch time of the flush duration as early as possible to guarantee an exact
     // flush duration. Any code up to the dispatch_group_wait can take a couple of ms, adding up to
@@ -253,7 +254,7 @@
         dispatch_group_enter(flushGroup);
         self.flushGroup = flushGroup;
         self.hasFlushDrainStarted = NO;
-        self.isFlushingCrashEnvelopesOnly = crashEnvelopesOnly;
+        self.isFlushingHighPriorityOnly = highPriorityOnly;
 #if defined(DEBUG) // Test support.
         if (self.startFlushCallback != nil) {
             self.startFlushCallback();
@@ -302,7 +303,7 @@
     @synchronized(self) {
         if (self.flushGroup == flushGroup) {
             self.hasFlushDrainStarted = YES;
-            [self stopCrashFlushIfDoneLocked];
+            [self stopHighPriorityFlushIfDoneLocked];
         }
     }
 }
@@ -313,19 +314,19 @@
         if (self.flushGroup == flushGroup) {
             SENTRY_LOG_DEBUG(@"Stop flushing.");
             self.flushGroup = nil;
-            self.isFlushingCrashEnvelopesOnly = NO;
+            self.isFlushingHighPriorityOnly = NO;
             dispatch_group_leave(flushGroup);
         }
     }
 }
 
-- (BOOL)hasPendingCrashEnvelopesLocked
+- (BOOL)hasPendingHighPriorityEnvelopesLocked
 {
     if (self.isSendingNotStoredEnvelope) {
         return YES;
     }
-    @synchronized(self.crashEnvelopePaths) {
-        if (self.crashEnvelopePaths.count > 0) {
+    @synchronized(self.highPriorityEnvelopePaths) {
+        if (self.highPriorityEnvelopePaths.count > 0) {
             return YES;
         }
     }
@@ -337,11 +338,11 @@
     return NO;
 }
 
-- (void)stopCrashFlushIfDoneLocked
+- (void)stopHighPriorityFlushIfDoneLocked
 {
     dispatch_group_t flushGroup = self.flushGroup;
-    if (flushGroup != nil && self.hasFlushDrainStarted && self.isFlushingCrashEnvelopesOnly
-        && ![self hasPendingCrashEnvelopesLocked]) {
+    if (flushGroup != nil && self.hasFlushDrainStarted && self.isFlushingHighPriorityOnly
+        && ![self hasPendingHighPriorityEnvelopesLocked]) {
         [self stopFlushingGroup:flushGroup];
     }
 }
@@ -435,10 +436,10 @@
     }
 
     if (envelope == nil) {
-        SentryFileContents *envelopeFileContents = [self getNextCrashEnvelope];
+        SentryFileContents *envelopeFileContents = [self getNextHighPriorityEnvelope];
         if (nil == envelopeFileContents) {
             @synchronized(self) {
-                [self stopCrashFlushIfDoneLocked];
+                [self stopHighPriorityFlushIfDoneLocked];
             }
             envelopeFileContents = [self.fileManager getOldestEnvelope];
         }
@@ -486,15 +487,15 @@
 }
 
 /**
- * Returns the oldest stored envelope with a crash event that still exists. Paths of envelopes that
+ * Returns the oldest stored high-priority envelope that still exists. Paths of envelopes that
  * were deleted in the meantime, for example to stay within @c maxCacheItems, are dropped.
  */
-- (nullable SentryFileContents *)getNextCrashEnvelope
+- (nullable SentryFileContents *)getNextHighPriorityEnvelope
 {
     while (YES) {
         NSString *_Nullable nullablePath;
-        @synchronized(self.crashEnvelopePaths) {
-            nullablePath = self.crashEnvelopePaths.firstObject;
+        @synchronized(self.highPriorityEnvelopePaths) {
+            nullablePath = self.highPriorityEnvelopePaths.firstObject;
         }
         if (nullablePath == nil) {
             return nil;
@@ -509,9 +510,9 @@
                                                 contents:SENTRY_UNWRAP_NULLABLE(NSData, contents)];
         }
 
-        SENTRY_LOG_DEBUG(@"Could not read envelope with crash event at %@: %@", path, error);
-        @synchronized(self.crashEnvelopePaths) {
-            [self.crashEnvelopePaths removeObject:path];
+        SENTRY_LOG_DEBUG(@"Could not read high-priority envelope at %@: %@", path, error);
+        @synchronized(self.highPriorityEnvelopePaths) {
+            [self.highPriorityEnvelopePaths removeObject:path];
         }
     }
 }
@@ -521,14 +522,15 @@
     SENTRY_LOG_DEBUG(@"Deleting envelope and sending next.");
     if (envelopePath != nil) {
         [self.fileManager removeFileAtPath:SENTRY_UNWRAP_NULLABLE(NSString, envelopePath)];
-        @synchronized(self.crashEnvelopePaths) {
-            [self.crashEnvelopePaths removeObject:SENTRY_UNWRAP_NULLABLE(NSString, envelopePath)];
+        @synchronized(self.highPriorityEnvelopePaths) {
+            [self.highPriorityEnvelopePaths
+                removeObject:SENTRY_UNWRAP_NULLABLE(NSString, envelopePath)];
         }
     }
     @synchronized(self) {
         self.isSending = NO;
         self.isSendingNotStoredEnvelope = NO;
-        [self stopCrashFlushIfDoneLocked];
+        [self stopHighPriorityFlushIfDoneLocked];
     }
 
     __weak SentryHttpTransport *weakSelf = self;

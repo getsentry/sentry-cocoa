@@ -268,9 +268,9 @@ open class TestClient: SentryTestClientWrapper {
         flushInvocations.record(timeout)
     }
 
-    public var flushCrashEnvelopesInvocations = Invocations<TimeInterval>()
-    public override func flushCrashEnvelopes(timeout: TimeInterval) {
-        flushCrashEnvelopesInvocations.record(timeout)
+    public var flushHighPriorityEnvelopesInvocations = Invocations<TimeInterval>()
+    public override func flushHighPriorityEnvelopes(timeout: TimeInterval) {
+        flushHighPriorityEnvelopesInvocations.record(timeout)
     }
     
     public var captureLogInvocations = Invocations<(log: SentryLog, scope: Scope)>()
