@@ -39,7 +39,7 @@ open class SentryTransportAdapter: NSObject {
         let envelope = SentryEnvelope(
             header: SentryEnvelopeHeader(id: event.eventId, traceContext: traceContext),
             items: items,
-            isHighPriority: event.isFatalEvent
+            isHighPriority: event.isFatalEvent || event.isHighPriority
         )
         send(envelope: envelope)
     }
@@ -57,7 +57,7 @@ open class SentryTransportAdapter: NSObject {
         let envelope = SentryEnvelope(
             header: SentryEnvelopeHeader(id: event.eventId, traceContext: traceContext),
             items: items,
-            isHighPriority: event.isFatalEvent
+            isHighPriority: event.isFatalEvent || event.isHighPriority
         )
         send(envelope: envelope)
     }

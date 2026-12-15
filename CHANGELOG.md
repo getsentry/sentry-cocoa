@@ -13,7 +13,7 @@
 
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10079)
 - Raise the default of `options.maxCacheItems` from 30 to 100 envelopes, so devices that are offline for a while drop fewer envelopes (#9617)
-- Send fatal envelopes (crashes, watchdog terminations, and fatal app hangs) captured in the current launch before older cached envelopes, and only block the startup crash flush until high-priority envelopes finish sending so a large offline cache doesn't stall app launch. The SDK still deletes the oldest envelopes first when the cache is full (#9617)
+- Send fatal envelopes (crashes, watchdog terminations, fatal app hangs, and MetricKit crash and memory exception diagnostics) captured in the current launch before older cached envelopes, and only block the startup crash flush until high-priority envelopes finish sending so a large offline cache doesn't stall app launch. The SDK still deletes the oldest envelopes first when the cache is full (#9617)
 
 ## 9.37.0
 

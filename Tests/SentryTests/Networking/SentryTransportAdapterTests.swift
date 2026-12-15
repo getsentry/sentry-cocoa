@@ -93,6 +93,20 @@ class SentryTransportAdapterTests: XCTestCase {
         XCTAssertTrue(envelope.isHighPriority)
     }
 
+    func testSendEvent_whenNonFatalEventIsHighPriority_shouldMarkEnvelopeAsHighPriority() throws {
+        // -- Arrange --
+        // For example, a MetricKit crash diagnostic, which isn't marked as fatal.
+        let event = Event(level: .error)
+        event.isHighPriority = true
+
+        // -- Act --
+        sut.send(event: event, traceContext: nil, attachments: [])
+
+        // -- Assert --
+        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
+        XCTAssertTrue(envelope.isHighPriority)
+    }
+
     func testSendEvent_whenEventIsNotFatal_shouldNotMarkEnvelopeAsHighPriority() throws {
         // -- Arrange --
         let event = Event(level: .error)
