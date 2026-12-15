@@ -77662,7 +77662,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry11SpanContextC9operationSSvg",
                 "moduleName": "Sentry",
@@ -77683,7 +77682,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry11SpanContextC9operationSSvp",
             "moduleName": "Sentry",
@@ -77708,7 +77706,6 @@
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry11SpanContextC6originSSvg",
                 "moduleName": "Sentry",
@@ -77736,7 +77733,6 @@
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry11SpanContextC6originSSvs",
                 "moduleName": "Sentry",
@@ -77759,7 +77755,6 @@
             ],
             "declKind": "Var",
             "hasStorage": true,
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry11SpanContextC6originSSvp",
             "moduleName": "Sentry",
@@ -77791,7 +77786,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry11SpanContextC06parentB2IdSo0abE0CSgvg",
                 "moduleName": "Sentry",
@@ -77820,7 +77814,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry11SpanContextC06parentB2IdSo0abE0CSgvp",
             "moduleName": "Sentry",
@@ -77844,7 +77837,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry11SpanContextC7sampledAA0A14SampleDecisionOvg",
                 "moduleName": "Sentry",
@@ -77865,7 +77857,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry11SpanContextC7sampledAA0A14SampleDecisionOvp",
             "moduleName": "Sentry",
@@ -77897,7 +77888,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry11SpanContextC15spanDescriptionSSSgvg",
                 "moduleName": "Sentry",
@@ -77926,7 +77916,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry11SpanContextC15spanDescriptionSSSgvp",
             "moduleName": "Sentry",
@@ -77950,7 +77939,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry11SpanContextC6spanIdSo0abE0Cvg",
                 "moduleName": "Sentry",
@@ -77971,7 +77959,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry11SpanContextC6spanIdSo0abE0Cvp",
             "moduleName": "Sentry",
@@ -77995,7 +77982,6 @@
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry11SpanContextC7traceIdSo0aE0Cvg",
                 "moduleName": "Sentry",
@@ -78016,7 +78002,6 @@
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
             "mangledName": "$s6Sentry11SpanContextC7traceIdSo0aE0Cvp",
             "moduleName": "Sentry",
@@ -78087,7 +78072,6 @@
         ],
         "declKind": "Class",
         "hasMissingDesignatedInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry11SpanContextC",
         "moduleName": "Sentry",
