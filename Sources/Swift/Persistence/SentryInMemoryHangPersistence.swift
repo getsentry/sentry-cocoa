@@ -1,6 +1,6 @@
 /// In-memory storage for one hang, intended as a fallback when disk-backed collection cannot
 /// start. The same collection limits apply, but the data does not survive process termination.
-/// The manager serializes access. Retain the arrays only after writes stop to avoid copying them
+/// The caller serializes access. Retain the arrays only after writes stop to avoid copying them
 /// during sampling.
 final class SentryInMemoryHangPersistence: SentryHangPersistenceBackend {
     private typealias Records = SentryHangPersistence

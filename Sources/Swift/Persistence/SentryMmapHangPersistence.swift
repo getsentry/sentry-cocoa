@@ -1,6 +1,6 @@
 import Foundation
 
-/// Disk-backed storage for one hang. The manager owns the writer and serializes whole stack
+/// Disk-backed storage for one hang. The caller owns the writer and serializes whole stack
 /// observations. Only start recovery after that writer has stopped or its process has ended.
 final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
     private typealias Records = SentryHangPersistence
@@ -130,7 +130,7 @@ final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
         let offset = try files.nodes.committedOffset(at: terminalNodeID.rawValue) + NodeRecord.Offset.sampleCount
         let (nextCount, overflowed) = files.nodes.file.counter(at: offset).addingReportingOverflow(1)
         guard !overflowed else { throw Records.WriteError.capacityExceeded }
-        // The manager serializes writers. The aligned release store publishes the whole count
+        // The caller serializes writes. The aligned release store publishes the whole count
         // without exposing a torn value or implying any order of writeback across the files.
         files.nodes.file.publishCounter(nextCount, at: offset)
     }
