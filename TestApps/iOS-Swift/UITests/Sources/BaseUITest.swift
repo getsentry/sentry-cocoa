@@ -8,25 +8,43 @@ class BaseUITest: XCTestCase {
     // swiftlint:disable implicit_getter
     var automaticallyLaunchAndTerminateApp: Bool { get { true } }
     // swiftlint:enable implicit_getter
+    var capturesSentryEnvelopes: Bool { false }
+    private(set) var envelopeReceiver: LocalEnvelopeReceiver?
 
     override func setUp() {
         super.setUp()
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
-        app.launchEnvironment["--io.sentry.scope.sdk-environment"] = "ui-tests"
-        app.launchArguments.append(contentsOf: [
-            SentrySDKOverrides.Special.wipeDataOnLaunch.rawValue
-        ])
+        app.launchEnvironment[SentrySDKOverrides.Scope.environment.rawValue] = "ui-tests"
+        app.launchArguments.append(SentrySDKOverrides.Special.wipeDataOnLaunch.rawValue)
+        if capturesSentryEnvelopes {
+            do {
+                let receiver = try LocalEnvelopeReceiver()
+                envelopeReceiver = receiver
+                let port = try receiver.start()
+                app.launchEnvironment[SentrySDKOverrides.Special.dsn.rawValue] = "http://public@127.0.0.1:\(port)/1"
+                // The exact `ui-tests` environment disables HTTP transport in Debug builds.
+                app.launchEnvironment[SentrySDKOverrides.Scope.environment.rawValue] = "ui-tests-local"
+                app.launchArguments.append(SentrySDKOverrides.WatchdogTerminations.disableTracking.rawValue)
+            } catch {
+                XCTFail("Could not start the loopback envelope receiver: \(error)")
+                return
+            }
+        }
         if automaticallyLaunchAndTerminateApp {
-            launchApp()
+            launchApp(activateBeforeLaunch: !capturesSentryEnvelopes)
         }
     }
 
     override func tearDown() {
-        if automaticallyLaunchAndTerminateApp {
+        defer {
+            envelopeReceiver?.stop()
+            envelopeReceiver = nil
+            super.tearDown()
+        }
+        if automaticallyLaunchAndTerminateApp || capturesSentryEnvelopes {
             app.terminate()
         }
-        super.tearDown()
     }
 }
 
