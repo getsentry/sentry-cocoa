@@ -1,9 +1,5 @@
 import Foundation
 
-enum SentryHangPersistence {
-    typealias ID = SentryIdentifier<SentryHangPersistence, UUID>
-}
-
 #if DEBUG // Test support.
 protocol SentryHangCollectionStore {
     func createDirectory(for collectionID: SentryHangPersistence.ID) throws -> URL
