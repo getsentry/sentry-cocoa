@@ -359,7 +359,15 @@ jobs:
       name: ${{matrix.name}}
       runs-on: ${{ matrix.runs-on }}
       timeout: ${{matrix.timeout || 20}}
-      should_skip: ${{ github.event_name == 'pull_request' && needs.files-changed.outputs.run_unit_tests_for_prs != 'true' }}
+      # Matrix entries with `pr-label` run on PRs only when the PR carries that label (or comes
+      # from a release/** branch). Pushes to main, v9.x and release/** always run them.
+      # Compare `pr-label` with '': a bare `matrix.pr-label &&` yields null for entries without
+      # it, and null is not a valid boolean input, so those matrix legs never start.
+      should_skip: >-
+        ${{ github.event_name == 'pull_request' && (
+          needs.files-changed.outputs.run_unit_tests_for_prs != 'true' ||
+          (matrix.required-pr-label != '' && !startsWith(github.head_ref, 'release/') && !contains(github.event.pull_request.labels.*.name, matrix.required-pr-label))
+        ) }}
       xcode: ${{matrix.xcode}}
       platform: ${{matrix.platform}}
       device: ${{matrix.device || ''}}
@@ -462,11 +470,13 @@ jobs:
           # simulators. Unanswered, it makes the simulator's backboardd crash-loop and the tests
           # take 10 to 60 minutes instead of 4.
           # See https://github.com/getsentry/sentry-cocoa/pull/9644 for the investigation.
+          # tahoe-xl runners are scarce, so PRs run this only with the `run-visionos-tests` label.
           - name: visionOS 27 Sentry
             runs-on: tahoe-xl
             xcode: "27"
             platform: "visionOS"
             timeout: 30
+            required-pr-label: run-visionos-tests
 
   # This check validates that either all unit tests passed or were skipped, which allows us
   # to make unit tests a required check with only running the unit tests when required.
