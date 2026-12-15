@@ -226,16 +226,6 @@
   },
   {
     "kind": "EnumConstantDecl",
-    "name": "SentryObjCMetricKitHangReportingModeFlamegraphAttachment",
-    "parent": "SentryObjCMetricKitHangReportingMode"
-  },
-  {
-    "kind": "EnumConstantDecl",
-    "name": "SentryObjCMetricKitHangReportingModeLegacy",
-    "parent": "SentryObjCMetricKitHangReportingMode"
-  },
-  {
-    "kind": "EnumConstantDecl",
     "name": "SentryObjCMetricKitMetricReportAll",
     "parent": "SentryObjCMetricKitMetricReport"
   },
@@ -772,10 +762,6 @@
   },
   {
     "kind": "EnumDecl",
-    "name": "SentryObjCMetricKitHangReportingMode"
-  },
-  {
-    "kind": "EnumDecl",
     "name": "SentryObjCMetricKitMetricReport"
   },
   {
@@ -1145,6 +1131,12 @@
   {
     "kind": "ObjCInterfaceDecl",
     "name": "SentryObjCProfileOptions",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCPropagationContext",
     "super": "NSObject",
     "has_inner": true
   },
@@ -1541,14 +1533,7 @@
     "kind": "ObjCMethodDecl",
     "name": "beforeBreadcrumb",
     "parent": "SentryObjCOptions",
-    "returnType": "SentryObjCBreadcrumb * _Nullable (^ _Nullable)(SentryObjCBreadcrumb * _Nonnull)",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "beforeBreadcrumbWithHint",
-    "parent": "SentryObjCOptions",
-    "returnType": "DEPRECATED_MSG_ATTRIBUTE SentryObjCBreadcrumb * _Nullable (^)(SentryObjCBreadcrumb * _Nonnull, SentryObjCHint * _Nonnull)",
+    "returnType": "SentryObjCBreadcrumb * _Nullable (^ _Nullable)(SentryObjCBreadcrumb * _Nonnull, SentryObjCHint * _Nonnull)",
     "instance": true
   },
   {
@@ -1569,7 +1554,7 @@
     "kind": "ObjCMethodDecl",
     "name": "beforeSend",
     "parent": "SentryObjCOptions",
-    "returnType": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull)",
+    "returnType": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)",
     "instance": true
   },
   {
@@ -1598,13 +1583,6 @@
     "name": "beforeSendTransaction",
     "parent": "SentryObjCOptions",
     "returnType": "SentryObjCTransaction * _Nullable (^ _Nullable)(SentryObjCTransaction * _Nonnull, SentryObjCHint * _Nonnull)",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "beforeSendWithHint",
-    "parent": "SentryObjCOptions",
-    "returnType": "DEPRECATED_MSG_ATTRIBUTE SentryObjCEvent * _Nullable (^)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)",
     "instance": true
   },
   {
@@ -2877,7 +2855,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "enableUIViewControllerInitSwizzling",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "returnType": "BOOL",
     "instance": true
   },
@@ -3390,13 +3368,6 @@
     "name": "handled",
     "parent": "SentryObjCMechanism",
     "returnType": "NSNumber * _Nullable",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "hangReportingMode",
-    "parent": "SentryObjCMetricKitOptions",
-    "returnType": "SentryObjCMetricKitHangReportingMode",
     "instance": true
   },
   {
@@ -3984,6 +3955,13 @@
     "kind": "ObjCMethodDecl",
     "name": "init",
     "parent": "SentryObjCProfileOptions",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
+    "parent": "SentryObjCPropagationContext",
     "returnType": "instancetype _Nonnull",
     "instance": true
   },
@@ -5040,7 +5018,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "metrickit",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "returnType": "SentryObjCMetricKitOptions * _Nonnull",
     "instance": true
   },
@@ -5516,6 +5494,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "new",
+    "parent": "SentryObjCPropagationContext",
+    "returnType": "instancetype _Nonnull",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "new",
     "parent": "SentryObjCReplayApi",
     "returnType": "instancetype _Nonnull",
     "instance": false
@@ -5781,13 +5766,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "parentIndex",
-    "parent": "SentryObjCFrame",
-    "returnType": "NSNumber * _Nullable",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "parentSampleRand",
     "parent": "SentryObjCTransactionContext",
     "returnType": "NSNumber * _Nullable",
@@ -5952,6 +5930,13 @@
     "name": "profiling",
     "parent": "SentryObjCInternalApi",
     "returnType": "SentryObjCInternalProfilingApi * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "propagationContext",
+    "parent": "SentryObjCScope",
+    "returnType": "SentryObjCPropagationContext * _Nonnull",
     "instance": true
   },
   {
@@ -6204,13 +6189,6 @@
     "name": "resumeTouchTracking",
     "parent": "SentryObjCReplayApi",
     "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "sampleCount",
-    "parent": "SentryObjCFrame",
-    "returnType": "NSNumber * _Nullable",
     "instance": true
   },
   {
@@ -6572,13 +6550,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "setBeforeBreadcrumbWithHint:",
-    "parent": "SentryObjCOptions",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "setBeforeCaptureScreenshot:",
     "parent": "SentryObjCOptions",
     "returnType": "void",
@@ -6622,13 +6593,6 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setBeforeSendTransaction:",
-    "parent": "SentryObjCOptions",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "setBeforeSendWithHint:",
     "parent": "SentryObjCOptions",
     "returnType": "void",
     "instance": true
@@ -7133,7 +7097,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setEnableUIViewControllerInitSwizzling:",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "returnType": "void",
     "instance": true
   },
@@ -7379,13 +7343,6 @@
     "kind": "ObjCMethodDecl",
     "name": "setHandled:",
     "parent": "SentryObjCMechanism",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "setHangReportingMode:",
-    "parent": "SentryObjCMetricKitOptions",
     "returnType": "void",
     "instance": true
   },
@@ -7979,13 +7936,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "setParentIndex:",
-    "parent": "SentryObjCFrame",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "setParentSampleRand:",
     "parent": "SentryObjCTransactionContext",
     "returnType": "void",
@@ -8149,13 +8099,6 @@
     "kind": "ObjCMethodDecl",
     "name": "setResponse:",
     "parent": "SentryObjCDataCollectionHttpHeaderCollectionOptions",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "setSampleCount:",
-    "parent": "SentryObjCFrame",
     "returnType": "void",
     "instance": true
   },
@@ -8988,6 +8931,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "spanId",
+    "parent": "SentryObjCPropagationContext",
+    "returnType": "SentryObjCSpanId * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "spanId",
     "parent": "SentryObjCSpan",
     "returnType": "SentryObjCSpanId * _Nonnull",
     "instance": true
@@ -9527,6 +9477,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "traceId",
+    "parent": "SentryObjCPropagationContext",
+    "returnType": "SentryObjCId * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "traceId",
     "parent": "SentryObjCSpan",
     "returnType": "SentryObjCId * _Nonnull",
     "instance": true
@@ -10034,13 +9991,7 @@
     "kind": "ObjCPropertyDecl",
     "name": "beforeBreadcrumb",
     "parent": "SentryObjCOptions",
-    "type": "SentryObjCBreadcrumb * _Nullable (^ _Nullable)(SentryObjCBreadcrumb * _Nonnull)"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "beforeBreadcrumbWithHint",
-    "parent": "SentryObjCOptions",
-    "type": "DEPRECATED_MSG_ATTRIBUTE SentryObjCBreadcrumb * _Nullable (^)(SentryObjCBreadcrumb * _Nonnull, SentryObjCHint * _Nonnull)"
+    "type": "SentryObjCBreadcrumb * _Nullable (^ _Nullable)(SentryObjCBreadcrumb * _Nonnull, SentryObjCHint * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10058,7 +10009,7 @@
     "kind": "ObjCPropertyDecl",
     "name": "beforeSend",
     "parent": "SentryObjCOptions",
-    "type": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull)"
+    "type": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10083,12 +10034,6 @@
     "name": "beforeSendTransaction",
     "parent": "SentryObjCOptions",
     "type": "SentryObjCTransaction * _Nullable (^ _Nullable)(SentryObjCTransaction * _Nonnull, SentryObjCHint * _Nonnull)"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "beforeSendWithHint",
-    "parent": "SentryObjCOptions",
-    "type": "DEPRECATED_MSG_ATTRIBUTE SentryObjCEvent * _Nullable (^)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10615,7 +10560,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "enableUIViewControllerInitSwizzling",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "type": "BOOL"
   },
   {
@@ -10911,12 +10856,6 @@
     "name": "handled",
     "parent": "SentryObjCMechanism",
     "type": "NSNumber * _Nullable"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "hangReportingMode",
-    "parent": "SentryObjCMetricKitOptions",
-    "type": "SentryObjCMetricKitHangReportingMode"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -11389,7 +11328,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "metrickit",
-    "parent": "SentryObjCExperimentalOptions",
+    "parent": "SentryObjCOptions",
     "type": "SentryObjCMetricKitOptions * _Nonnull"
   },
   {
@@ -11688,12 +11627,6 @@
   },
   {
     "kind": "ObjCPropertyDecl",
-    "name": "parentIndex",
-    "parent": "SentryObjCFrame",
-    "type": "NSNumber * _Nullable"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
     "name": "parentSampleRand",
     "parent": "SentryObjCTransactionContext",
     "type": "NSNumber * _Nullable"
@@ -11811,6 +11744,12 @@
     "name": "profiling",
     "parent": "SentryObjCInternalApi",
     "type": "SentryObjCInternalProfilingApi * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "propagationContext",
+    "parent": "SentryObjCScope",
+    "type": "SentryObjCPropagationContext * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -11943,12 +11882,6 @@
     "name": "response",
     "parent": "SentryObjCDataCollectionHttpHeaderCollectionOptions",
     "type": "SentryObjCDataCollectionKeyValueCollectionBehavior * _Nonnull"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "sampleCount",
-    "parent": "SentryObjCFrame",
-    "type": "NSNumber * _Nullable"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -12223,6 +12156,12 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "spanId",
+    "parent": "SentryObjCPropagationContext",
+    "type": "SentryObjCSpanId * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "spanId",
     "parent": "SentryObjCSpan",
     "type": "SentryObjCSpanId * _Nonnull"
   },
@@ -12476,6 +12415,12 @@
     "kind": "ObjCPropertyDecl",
     "name": "traceId",
     "parent": "SentryObjCMetric",
+    "type": "SentryObjCId * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "traceId",
+    "parent": "SentryObjCPropagationContext",
     "type": "SentryObjCId * _Nonnull"
   },
   {
@@ -12798,11 +12743,6 @@
     "kind": "TypedefDecl",
     "name": "SentryObjCMetricKitDiagnosticReport",
     "type": "enum SentryObjCMetricKitDiagnosticReport"
-  },
-  {
-    "kind": "TypedefDecl",
-    "name": "SentryObjCMetricKitHangReportingMode",
-    "type": "enum SentryObjCMetricKitHangReportingMode"
   },
   {
     "kind": "TypedefDecl",

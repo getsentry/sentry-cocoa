@@ -9,7 +9,6 @@
 #import "SentryMechanism.h"
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
-#import "SentryUser.h"
 
 @interface SentryInterfacesTests : XCTestCase
 

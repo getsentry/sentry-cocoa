@@ -759,7 +759,10 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Act --
-    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event) { return event; };
+    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
+    {
+        return event;
+    };
 
     // -- Assert --
     XCTAssertNotNil(options.beforeSend);
@@ -769,7 +772,10 @@
 {
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event) { return event; };
+    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
+    {
+        return event;
+    };
 
     // -- Act --
     options.beforeSend = nil;
@@ -825,7 +831,8 @@
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
 
     // -- Act --
-    options.beforeBreadcrumb = ^SentryObjCBreadcrumb *_Nullable(SentryObjCBreadcrumb *breadcrumb)
+    options.beforeBreadcrumb
+        = ^SentryObjCBreadcrumb *_Nullable(SentryObjCBreadcrumb *breadcrumb, SentryObjCHint *hint)
     {
         return breadcrumb;
     };
@@ -838,7 +845,8 @@
 {
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    options.beforeBreadcrumb = ^SentryObjCBreadcrumb *_Nullable(SentryObjCBreadcrumb *breadcrumb)
+    options.beforeBreadcrumb
+        = ^SentryObjCBreadcrumb *_Nullable(SentryObjCBreadcrumb *breadcrumb, SentryObjCHint *hint)
     {
         return breadcrumb;
     };
@@ -1117,6 +1125,27 @@
 
     // -- Assert --
     XCTAssertTrue(options.enableUIViewControllerTracing);
+}
+
+- (void)testEnableUIViewControllerInitSwizzling_whenDefault_shouldReturnYes
+{
+    // -- Arrange --
+    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
+
+    // -- Act & Assert --
+    XCTAssertTrue(options.enableUIViewControllerInitSwizzling);
+}
+
+- (void)testEnableUIViewControllerInitSwizzling_whenSetToNo_shouldReturnNo
+{
+    // -- Arrange --
+    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
+
+    // -- Act --
+    options.enableUIViewControllerInitSwizzling = NO;
+
+    // -- Assert --
+    XCTAssertFalse(options.enableUIViewControllerInitSwizzling);
 }
 
 - (void)testAttachScreenshot_whenSetToYes_shouldReturnYes

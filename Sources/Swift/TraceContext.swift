@@ -146,11 +146,12 @@ public final class TraceContext: NSObject {
         let serializedSampleRate = tracer.transactionContext.sampleRate.map {
             String(format: "%f", $0.doubleValue)
         }
+        let sampleDecision = tracer.sampleDecision
         let sampled: String?
-        if tracer.sampled == .undecided {
+        if sampleDecision == .undecided {
             sampled = nil
         } else {
-            sampled = tracer.sampled == .yes ? "true" : "false"
+            sampled = sampleDecision == .yes ? "true" : "false"
         }
 
         self.init(

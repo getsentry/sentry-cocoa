@@ -135,19 +135,13 @@
     @objc public var maxCacheItems: UInt = 30
 
     /// This block can be used to modify the event before it will be serialized and sent.
-    @objc public var beforeSend: SentryBeforeSendEventCallback?
-
-    /// This block can be used to modify the event with access to the hint before it will be sent.
-    /// If set, this takes precedence over ``beforeSend``.
+    /// Return `nil` to drop the event.
     ///
-    /// - Warning: Deprecated. This is a transitional API: in the next major version, the hint
-    ///   parameter will be added to ``beforeSend`` directly and this callback will be removed.
-    @objc public var beforeSendWithHint: ((Event, Hint) -> Event?)? {
-        get { _beforeSendWithHint }
-        @available(*, deprecated, message: "In the next major version, the hint parameter will be added to `beforeSend` directly and this callback will be removed. Use this only to adopt hints ahead of the next major version.")
-        set { _beforeSendWithHint = newValue }
-    }
-    private var _beforeSendWithHint: ((Event, Hint) -> Event?)?
+    /// The hint carries the source material of the event, such as the original error, and the
+    /// attachments that will be sent with it. The list left in ``Hint/attachments`` when the
+    /// callback returns is what the SDK sends, so attachments can be both added and removed in
+    /// the callback.
+    @objc public var beforeSend: SentryBeforeSendEventCallback?
 
     /// This block can be used to modify a transaction before it will be serialized and sent.
     /// Return `nil` to drop the transaction.
@@ -165,20 +159,12 @@
     /// drop the log.
     @objc public var beforeSendLog: ((SentryLog) -> SentryLog?)?
 
-    /// This block can be used to modify the breadcrumb before it will be serialized and sent.
-    @objc public var beforeBreadcrumb: SentryBeforeBreadcrumbCallback?
-
-    /// This block can be used to modify the breadcrumb with access to the hint before it is added.
-    /// If set, this takes precedence over ``beforeBreadcrumb``.
+    /// This block can be used to modify the breadcrumb before it is added to the scope.
+    /// Return `nil` to drop the breadcrumb.
     ///
-    /// - Warning: Deprecated. This is a transitional API: in the next major version, the hint
-    ///   parameter will be added to ``beforeBreadcrumb`` directly and this callback will be removed.
-    @objc public var beforeBreadcrumbWithHint: ((Breadcrumb, Hint) -> Breadcrumb?)? {
-        get { _beforeBreadcrumbWithHint }
-        @available(*, deprecated, message: "In the next major version, the hint parameter will be added to `beforeBreadcrumb` directly and this callback will be removed. Use this only to adopt hints ahead of the next major version.")
-        set { _beforeBreadcrumbWithHint = newValue }
-    }
-    private var _beforeBreadcrumbWithHint: ((Breadcrumb, Hint) -> Breadcrumb?)?
+    /// The hint carries the source material of the breadcrumb, such as the request and response
+    /// of a network breadcrumb. It is empty when the breadcrumb has none.
+    @objc public var beforeBreadcrumb: SentryBeforeBreadcrumbCallback?
 
     /// You can use this callback to decide if the SDK should capture a screenshot or not. Return @c true
     /// if the SDK should capture a screenshot, return @c false if not. This callback doesn't work for
@@ -307,6 +293,27 @@
     /// configurations even when targeting iOS or tvOS platforms.
     /// @note The default is @c true.
     @objc public var enableUIViewControllerTracing: Bool = true
+
+    /// When enabled, the SDK swizzles each `UIViewController` subclass lazily, the first time an
+    /// instance of it is created, instead of discovering and swizzling every subclass when the SDK
+    /// starts.
+    ///
+    /// Only classes the app actually instantiates are touched, which keeps SDK start cheap in apps
+    /// with many view controllers and never realizes `@available`-gated subclasses on OS versions
+    /// below their gate. In-app superclasses of an instantiated view controller are swizzled with
+    /// it, so lifecycle methods they implement are part of the `ui.load` transaction.
+    ///
+    /// When disabled, the SDK scans the in-app binary images for all `UIViewController` subclasses
+    /// at start and swizzles them up front. This realizes every subclass, including
+    /// `@available`-gated ones that reference newer-framework types, which can crash on OS versions
+    /// below the gate.
+    ///
+    /// Requires `enableUIViewControllerTracing` and `enableSwizzling`. Configure this option before
+    /// starting the SDK.
+    /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
+    /// configurations even when targeting iOS or tvOS platforms.
+    /// @note The default is @c true.
+    @objc public var enableUIViewControllerInitSwizzling: Bool = true
 
     /// Automatically attaches a screenshot when capturing an error or exception.
     /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
@@ -625,6 +632,9 @@
     @objc public var enableMetricKitRawPayload = false
 
     #endif
+
+    /// Options for the MetricKit integration, such as which diagnostic reports the SDK captures.
+    public let metrickit = SentryMetricKitOptions()
 
     /// @brief By enabling this, every UIViewController tracing transaction will wait
     /// for a call to @c SentrySDK.reportFullyDisplayed().

@@ -54,6 +54,10 @@ CLANG_WARN_SUSPICIOUS_MOVE = $(SENTRY_PACKAGE_WARNINGS_$(PROJECT_NAME):default=$
 CLANG_WARN__DUPLICATE_METHOD_MATCH = $(SENTRY_PACKAGE_WARNINGS_$(PROJECT_NAME):default=$(inherited))
 GCC_WARN_UNDECLARED_SELECTOR = $(SENTRY_PACKAGE_WARNINGS_$(PROJECT_NAME):default=$(inherited))
 
+// The privacy manifest needs no runtime accessor. Skip Xcode's generated Objective-C source in SDK tests.
+SENTRY_PACKAGE_RESOURCE_ACCESSORS_Sentry_SentryObjCInternal = NO
+GENERATE_RESOURCE_ACCESSORS = $(SENTRY_PACKAGE_RESOURCE_ACCESSORS_$(PROJECT_NAME)_$(TARGET_NAME):default=$(inherited))
+
 // Qualify target-specific diagnostics by package as well, preserving all other targets' settings.
 SENTRY_PACKAGE_CONVERSION_WARNINGS_Sentry_SentryObjCInternal = YES
 SENTRY_PACKAGE_CONVERSION_WARNINGS_Sentry_SentryTestUtilsObjCpp = YES

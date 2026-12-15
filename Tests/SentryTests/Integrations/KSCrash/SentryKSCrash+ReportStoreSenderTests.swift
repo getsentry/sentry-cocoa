@@ -1,8 +1,56 @@
+@_spi(Private) import SentryTestUtils
 @_spi(Private) @testable import Sentry
 import Foundation
 import XCTest
 
 final class SentryKSCrashReportStoreSenderTests: XCTestCase {
+    private var dispatchQueue: TestSentryDispatchQueueWrapper!
+
+    override func setUp() {
+        super.setUp()
+        dispatchQueue = TestSentryDispatchQueueWrapper()
+    }
+
+    override func tearDown() {
+        dispatchQueue.dispatchAsyncInvocations.removeAll()
+        dispatchQueue = nil
+        super.tearDown()
+    }
+
+    func testSendAllReports_whenNoReportsArePrioritized_shouldDeferDelivery() throws {
+        // -- Arrange --
+        var sentReports: [Int64] = []
+        var didFinishPrioritizedReports = false
+        dispatchQueue.dispatchAsyncExecutesBlock = false
+        let sut = SentryKSCrash.ReportStoreSender(
+            sendReport: { reportID, onCompletion in
+                sentReports.append(reportID)
+                onCompletion(1, nil)
+            },
+            cleanupOrphanedSidecars: {},
+            processingSession: SentryKSCrash.ReportProcessingSession(),
+            dispatchQueue: dispatchQueue
+        )
+
+        // -- Act --
+        sut.sendAllReports(
+            [1, 2],
+            prioritizing: { _ in false },
+            onPrioritizedReportsCompleted: { didFinishPrioritizedReports = true }
+        )
+
+        // -- Assert --
+        XCTAssertTrue(sentReports.isEmpty)
+        XCTAssertFalse(didFinishPrioritizedReports)
+        XCTAssertEqual(dispatchQueue.dispatchAsyncInvocations.count, 1)
+
+        // -- Act --
+        try XCTUnwrap(dispatchQueue.dispatchAsyncInvocations.first)()
+
+        // -- Assert --
+        XCTAssertEqual(sentReports, [1, 2])
+    }
+
     func testSendAllReports_whenReportIDsAreEmpty_shouldCleanupWithoutSending() {
         // -- Arrange --
         var sentReportIDs: [Int64] = []
@@ -16,7 +64,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -49,7 +98,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
         let error = NSError(domain: "test", code: 1)
 
@@ -114,7 +164,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -182,7 +233,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
         sut.sendAllReports(
             [1, 2],
@@ -192,7 +244,9 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
 
         // -- Act --
         processingSession.cancel()
-        try XCTUnwrap(pendingCompletion)(0, SentryKSCrash.ReportProcessingSession.cancellationError)
+        let completion = try XCTUnwrap(pendingCompletion)
+        pendingCompletion = nil
+        completion(0, SentryKSCrash.ReportProcessingSession.cancellationError)
 
         // -- Assert --
         XCTAssertEqual(sentReportIDs, [1])
@@ -212,7 +266,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -232,10 +287,11 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
         XCTAssertEqual(cleanupInvocationCount, 0)
     }
 
-    func testSendAllReports_whenMultipleReportsArePrioritized_shouldCompletePhaseBeforeRemainingReports() {
+    func testSendAllReports_whenMultipleReportsArePrioritized_shouldCompletePhaseBeforeSchedulingRemainingReports() throws {
         // -- Arrange --
         var deliveryEvents: [String] = []
         var cleanupInvocationCount = 0
+        dispatchQueue.dispatchAsyncExecutesBlock = false
         let processingSession = SentryKSCrash.ReportProcessingSession()
         let sut = SentryKSCrash.ReportStoreSender(
             sendReport: { reportID, onCompletion in
@@ -245,7 +301,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
 
         // -- Act --
@@ -256,6 +313,14 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
                 deliveryEvents.append("prioritized-completed")
             }
         )
+
+        // -- Assert --
+        XCTAssertEqual(deliveryEvents, ["report-2", "report-4", "prioritized-completed"])
+        XCTAssertEqual(cleanupInvocationCount, 0)
+        XCTAssertEqual(dispatchQueue.dispatchAsyncInvocations.count, 1)
+
+        // -- Act --
+        try XCTUnwrap(dispatchQueue.dispatchAsyncInvocations.first)()
 
         // -- Assert --
         XCTAssertEqual(
@@ -279,7 +344,8 @@ final class SentryKSCrashReportStoreSenderTests: XCTestCase {
             cleanupOrphanedSidecars: {
                 cleanupInvocationCount += 1
             },
-            processingSession: processingSession
+            processingSession: processingSession,
+            dispatchQueue: dispatchQueue
         )
         let error = NSError(domain: "test", code: 1)
 

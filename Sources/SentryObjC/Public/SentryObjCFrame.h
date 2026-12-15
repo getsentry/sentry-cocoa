@@ -43,12 +43,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Source code line at the error location. Mostly used for Godot errors.
 @property (nonatomic, copy, nullable) NSString *contextLine;
 
-/// Index of the parent frame used for flamegraphs.
-@property (nonatomic, copy, nullable) NSNumber *parentIndex;
-
-/// Number of samples recorded that contained this frame, used for flamegraphs.
-@property (nonatomic, copy, nullable) NSNumber *sampleCount;
-
 /// Source code lines before the error location (up to 5 lines). Mostly used for Godot errors.
 @property (nonatomic, copy, nullable) NSArray<NSString *> *preContext;
 

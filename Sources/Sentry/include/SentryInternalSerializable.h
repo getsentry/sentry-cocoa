@@ -4,10 +4,8 @@
 #import "SentryGeo.h"
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
-#import "SentryMessage.h"
 #import "SentryNSError.h"
 #import "SentryStacktrace.h"
-#import "SentryUser.h"
 #if __has_include(<Sentry/SentryDefines.h>)
 #    import <Sentry/SentryDefines.h>
 #else
@@ -32,9 +30,6 @@ SENTRY_NO_INIT
 @interface SentryGeo () <SentryInternalSerializable>
 @end
 
-@interface SentryUser () <SentryInternalSerializable>
-@end
-
 @interface SentryStacktrace () <SentryInternalSerializable>
 @end
 
@@ -51,9 +46,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryMechanismContext () <SentryInternalSerializable>
-@end
-
-@interface SentryMessage () <SentryInternalSerializable>
 @end
 
 NS_ASSUME_NONNULL_END
