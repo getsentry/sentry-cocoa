@@ -5,9 +5,10 @@ import Foundation
 final class SentryAppHangStore {
     typealias Diagnostic = SentryRelayWireFormat.Attachments.FlameGraph
 
-    enum DiagnosticEncodingFailure: Error {
+    enum DiagnosticFailure: Error {
         case encodingFailed
         case attachmentTooLarge
+        case writeFailed
     }
 
     private struct State {
@@ -35,6 +36,9 @@ final class SentryAppHangStore {
     /// Records recovery or interruption before handing the result off to any consumer.
     func record(_ episode: SentryAppHangEpisode, observedAt: Date, context: () -> SentryAppHangRecord.Context) -> SentryAppHangRecord? {
         guard episode.isReportingEligible else { return nil }
+        // Scope serialization can acquire other locks. Never invoke it under the store mutex.
+        let existingContext = state.withLock { $0.current?.id == episode.id ? $0.current?.context : nil }
+        let episodeContext = existingContext ?? context()
         return state.withLock { state in
             let outcome: SentryAppHangRecord.State
             switch episode.outcome {
@@ -53,7 +57,7 @@ final class SentryAppHangStore {
                 // A late terminal callback from an older subscription cannot resolve a newer hang.
                 guard outcome == .unresolved || state.current?.state != .unresolved else { return nil }
                 fileManager.removeFile(atPath: diagnosticPath)
-                record = SentryAppHangRecord(episode: episode, runId: runId, observedAt: observedAt, state: outcome, context: context())
+                record = SentryAppHangRecord(episode: episode, runId: runId, observedAt: observedAt, state: outcome, context: episodeContext)
             }
             guard write(record) else {
                 if outcome != .unresolved {
@@ -68,24 +72,35 @@ final class SentryAppHangStore {
         }
     }
 
-    func writeDiagnostic(_ payload: Diagnostic, episodeID: UUID, observedAt: Date? = nil) -> Result<Void, DiagnosticEncodingFailure> {
-        guard let data = try? JSONEncoder().encode(payload) else { return .failure(.encodingFailed) }
-        guard data.count <= Diagnostic.maximumAttachmentBytes else { return .failure(.attachmentTooLarge) }
-        writeDiagnostic(data, episodeID: episodeID, observedAt: observedAt)
-        return .success(())
+    /// Retry a failed initial record write with the original observation time, not the
+    /// checkpoint time. The writer serializes this with recovery and subsequent episodes.
+    func checkpoint(_ payload: Diagnostic, for episode: SentryAppHangEpisode, firstObservedAt: Date,
+                    observedAt: Date, context: () -> SentryAppHangRecord.Context) -> Result<Void, DiagnosticFailure> {
+        if !state.withLock({ $0.current?.id == episode.id }) {
+            guard record(episode, observedAt: firstObservedAt, context: context) != nil else { return .failure(.writeFailed) }
+        }
+        return writeDiagnostic(payload, episodeID: episode.id, observedAt: observedAt)
     }
 
-    func writeDiagnostic(_ data: Data, episodeID: UUID, observedAt: Date? = nil) {
-        guard !data.isEmpty, data.count <= Diagnostic.maximumAttachmentBytes else { return }
-        state.withLock { state in
+    func writeDiagnostic(_ payload: Diagnostic, episodeID: UUID, observedAt: Date? = nil) -> Result<Void, DiagnosticFailure> {
+        guard let data = try? JSONEncoder().encode(payload) else { return .failure(.encodingFailed) }
+        return writeDiagnostic(data, episodeID: episodeID, observedAt: observedAt)
+    }
+
+    @discardableResult
+    func writeDiagnostic(_ data: Data, episodeID: UUID, observedAt: Date? = nil) -> Result<Void, DiagnosticFailure> {
+        guard !data.isEmpty else { return .failure(.encodingFailed) }
+        guard data.count <= Diagnostic.maximumAttachmentBytes else { return .failure(.attachmentTooLarge) }
+        return state.withLock { state in
             guard var current = state.current, current.id == episodeID,
-                  fileManager.write(data, toPath: diagnosticPath) else { return }
+                  fileManager.write(data, toPath: diagnosticPath) else { return .failure(.writeFailed) }
             if let observedAt, current.state == .unresolved, observedAt > current.updatedAt {
                 current.updatedAt = observedAt
-                if write(current) {
-                    state.current = current
-                }
+                current.duration = max(current.duration, observedAt.timeIntervalSince(current.startedAt))
+                guard write(current) else { return .failure(.writeFailed) }
+                state.current = current
             }
+            return .success(())
         }
     }
 

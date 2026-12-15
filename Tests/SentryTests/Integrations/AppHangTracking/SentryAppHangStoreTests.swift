@@ -159,6 +159,36 @@ final class SentryAppHangStoreTests: XCTestCase {
         }
     }
 
+    func testWriteDiagnostic_whenDiskWriteFails_shouldNotReportSuccess() throws {
+        // -- Arrange --
+        let store = makeStore(run: oldRun)
+        let episode = try XCTUnwrap(record(.ongoing, in: store))
+        let path = fileManager.getSentryPathAsURL().appendingPathComponent("app-hang-v3.flamegraph").path
+        // A directory at the destination prevents atomic replacement even on a writable volume.
+        try SentryFileManager.createDirectory(atPath: path)
+        let payload = SentryAppHangStore.Diagnostic(frames: [], nodes: [], trees: [], debugMeta: .init(images: []))
+
+        // -- Act --
+        let result = store.writeDiagnostic(payload, episodeID: episode.id)
+
+        // -- Assert --
+        XCTAssertThrowsError(try result.get())
+    }
+
+    func testWriteDiagnostic_whenCheckpointAdvances_shouldPersistElapsedHangDuration() throws {
+        // -- Arrange --
+        let store = makeStore(run: oldRun)
+        let episode = try XCTUnwrap(record(.ongoing, in: store))
+
+        // -- Act --
+        store.writeDiagnostic(Data("graph".utf8), episodeID: episode.id, observedAt: time.addingTimeInterval(3))
+
+        // -- Assert --
+        let updated = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: fileManager.readData(fromPath: store.recordPath))
+        XCTAssertEqual(updated.duration, 5)
+        XCTAssertEqual(updated.updatedAt, time.addingTimeInterval(3))
+    }
+
     func testClassifyPreviousRun_whenEvidenceIsCorrupt_shouldNotInferFatality() {
         // -- Arrange --
         let store = makeStore(run: oldRun)
