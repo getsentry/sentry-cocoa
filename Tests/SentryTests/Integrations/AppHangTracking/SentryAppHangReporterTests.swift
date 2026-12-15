@@ -158,13 +158,12 @@ final class SentryAppHangReporterTests: XCTestCase {
     }
 
     private func flamegraph() throws -> Data {
-        var graph = SentryAppHangFlameGraph()
-        let frame = Frame()
-        frame.instructionAddress = "0x1000"
-        let thread = SentryThread(threadId: 0)
-        thread.isMain = true
-        thread.stacktrace = SentryStacktrace(frames: [frame], registers: [:])
-        XCTAssertTrue(graph.append(threads: [thread], images: []))
-        return try JSONEncoder().encode(XCTUnwrap(graph.makePayload()))
+        let payload = SentryRelayWireFormat.Attachments.FlameGraph(
+            frames: [.init(instructionAddress: "0x1000", package: nil, inApp: nil)],
+            nodes: [.init(frameID: .init(0), sampleCount: 1, children: nil)],
+            trees: [.init(roots: [.init(0)], threadAttributed: true)],
+            debugMeta: .init(images: [])
+        )
+        return try JSONEncoder().encode(payload)
     }
 }
