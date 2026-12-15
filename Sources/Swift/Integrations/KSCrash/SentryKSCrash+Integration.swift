@@ -44,24 +44,25 @@ extension SentryKSCrash {
                 return nil
             }
 
+            // To match KSCrash & SentryCrash, we need to add 'KSCrash/<bundlename>' to the cacheDirectoryPath
+            let bundleInfo = Bundle.main.infoDictionary
+            let installer = dependencies.makeKSCrashInstaller(configuration: .init(
+                installPath: Self.installPath(for: options.cacheDirectoryPath, bundleInfo: bundleInfo),
+                appName: bundleInfo?["CFBundleName"] as? String ?? "Unknown",
+                monitors: productionSafeMonitors,
+                enableMemoryIntrospection: options.enableMemoryIntrospection,
+                enableSwapCxaThrow: options.enableUnhandledCPPExceptionsV2,
+                enableSwiftAsyncStackTraces: options.swiftAsyncStacktraces,
+                managedRuntimeBuild: sentrykscrash_isManagedRuntimeBuild()
+            ))
             self.options = options
-            let installer = dependencies.getKSCrashInstaller()
             self.installer = installer
             super.init()
-
-            // To match KSCrash & SentryCrash, we need to add 'KSCrash/<bundlename>' to the cacheDirectoryPath
-            let installPath = Self.installPath(for: options.cacheDirectoryPath, bundleInfo: Bundle.main.infoDictionary)
 
             // SIGTERM is deliberately not configurable here. KSCrash catches and re-raises it as a
             // clean exit without writing a report.
             do {
-                try installer.install(
-                    installPath: installPath.path,
-                    monitors: productionSafeMonitors,
-                    enableMemoryIntrospection: options.enableMemoryIntrospection,
-                    enableSwapCxaThrow: options.enableUnhandledCPPExceptionsV2,
-                    enableSwiftAsyncStackTraces: options.swiftAsyncStacktraces
-                )
+                try installer.install()
             } catch {
                 SentrySDKLog.error("KSCrash install failed: \(error)")
                 return nil
@@ -112,7 +113,7 @@ extension SentryKSCrash {
                 crashHandlerEventSource: dependencies.crashHandlerEventSource,
                 preserveCrashedSessionOnCaptureFailure: true
             )
-            // The report filter dispatches regular reports itself. Keep this call synchronous so
+            // The installer dispatches regular reports. Keep this call synchronous so
             // startup crashes can be captured and flushed before SDK initialization returns.
             installer.sendAllReports(
                 reportProcessor: reportProcessor,
@@ -140,9 +141,9 @@ extension SentryKSCrash {
         /// This method exists to centralize path building to save rebuilding it manually in tests
         static func installPath(for cacheDirectoryPath: String, bundleInfo: [String: Any]?) -> URL {
             let bundleName = bundleInfo?["CFBundleName"] as? String ?? "Unknown"
-            return URL(fileURLWithPath: cacheDirectoryPath)
-                .appendingPathComponent("KSCrash")
-                .appendingPathComponent(bundleName.replacingOccurrences(of: "/", with: "-"))
+            return URL(fileURLWithPath: cacheDirectoryPath, isDirectory: true)
+                .appendingPathComponent("KSCrash", isDirectory: true)
+                .appendingPathComponent(bundleName.replacingOccurrences(of: "/", with: "-"), isDirectory: true)
                 .absoluteURL
         }
     }

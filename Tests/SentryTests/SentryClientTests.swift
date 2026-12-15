@@ -794,7 +794,7 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNil(event.extra)
         XCTAssertNil(event.breadcrumbs)
         XCTAssertNil(event.user?.email)
-        XCTAssertEqual(capture.attachments.count, 0)
+        XCTAssertEqual(capture.attachments.map(\.attachmentType), [.flamegraph])
         XCTAssertEqual(fixture.eventContextEnricher.enrichWithAppStateInvocations.count, 0)
         // The hub's scope stays as it was.
         XCTAssertEqual(scope.tags, ["tag": "value"])
@@ -827,7 +827,8 @@ final class SentryClientTests: XCTestCase {
         let deviceContext = try XCTUnwrap(contextEntry(event.context?["device"]))
         XCTAssertEqual(deviceContext["model"] as? String, "iPhone17,1")
         XCTAssertEqual(deviceContext[SentryDeviceContextFreeMemoryKey] as? Int, 123_456)
-        XCTAssertEqual(capture.attachments, [TestData.dataAttachment])
+        XCTAssertEqual(capture.attachments.filter { $0.attachmentType == .flamegraph }.map(\.filename), ["flamegraph.json"])
+        XCTAssertEqual(capture.attachments.filter { $0.attachmentType != .flamegraph }, [TestData.dataAttachment])
     }
 
     private static let metricKitProcessIdentifier: pid_t = 4_242

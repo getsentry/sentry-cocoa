@@ -43,14 +43,12 @@ final class SentryScreenshotIntegration<Dependencies: ScreenshotIntegrationProvi
         }
 
         globalScreenshotSource = screenshotSource
-        SentryDependencyContainer.sharedInstance().getKSCrashInstaller().setScreenshotProvider(
-            crashTimeScreenshotWriter
-        )
+        SentryKSCrash.Installer.setScreenshotProvider(crashTimeScreenshotWriter)
     }
 
     func uninstall() {
         globalScreenshotSource = nil
-        SentryDependencyContainer.sharedInstance().getKSCrashInstaller().setScreenshotProvider(nil)
+        SentryKSCrash.Installer.setScreenshotProvider(nil)
         client?.removeAttachmentProcessor(self)
     }
 

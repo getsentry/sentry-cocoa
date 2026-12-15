@@ -399,7 +399,6 @@ build-xcframework-sentryobjc:
 build-testapps: \
 	build-testapp-DistributionSample \
 	build-testapp-iOS-ObjectiveC \
-	build-testapp-iOS-ObjectiveC-Dynamic \
 	build-testapp-iOS-ObjectiveC-Static \
 	build-testapp-iOS-ObjectiveCpp-NoModules \
 	build-testapp-iOS-Swift \
@@ -637,25 +636,13 @@ build-testapp-iOS-ObjectiveC:
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
-## Build the iOS-ObjectiveC-Dynamic test app
-#
-# Builds the iOS-ObjectiveC-Dynamic test app for the iOS Simulator.
-# This testapp uses the pre-built SentryObjC-Dynamic xcframework via SPM.
-.PHONY: build-testapp-iOS-ObjectiveC-Dynamic
-build-testapp-iOS-ObjectiveC-Dynamic:
-	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml"
-	xcodegen --spec TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml
-	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && xcodebuild \
-		-project "TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.xcodeproj" \
-		-scheme iOS-ObjectiveC-Dynamic \
-		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
-
 ## Build the iOS-ObjectiveC-Static test app
 #
 # Builds the iOS-ObjectiveC-Static test app for the iOS Simulator.
-# This testapp uses the pre-built SentryObjC-Static xcframework via SPM.
+# This testapp uses the pre-built SentryObjC-Static xcframework through the
+# binary distribution package in distribution/apple-binaries.
+# It builds from its own project because it is not part of Sentry.xcworkspace.
+# See TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml for the reason.
 .PHONY: build-testapp-iOS-ObjectiveC-Static
 build-testapp-iOS-ObjectiveC-Static:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml"
@@ -1437,6 +1424,31 @@ generate-public-api:
 	@echo "[MAKE] $@: Generating public API documentation"
 	./scripts/update-api.sh
 
+## Generate the static DocC site for the Sentry SDK
+#
+# Writes the site to .build/documentation. Set DOCC_HOSTING_BASE_PATH to host it under a URL subpath.
+.PHONY: build-docs
+build-docs:
+	@echo "[MAKE] $@: Building the Sentry DocC archive for iOS Simulator"
+	set -o pipefail && NSUnbufferedIO=YES xcrun xcodebuild docbuild \
+		-workspace Sentry.xcworkspace -scheme Sentry -configuration Debug \
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath .build/docc-build \
+		ARCHS="$$(uname -m)" CODE_SIGNING_ALLOWED=NO 2>&1 | tee raw-build-docs-output.log \
+		| xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS) $(if $(filter true,$(FOR_AGENTS)),,--quiet)
+	@echo "[MAKE] $@: Generating the static DocC site in .build/documentation"
+	xcrun docc process-archive transform-for-static-hosting \
+		.build/docc-build/Build/Products/Debug-iphonesimulator/Sentry.doccarchive \
+		--hosting-base-path "$$DOCC_HOSTING_BASE_PATH" --output-path .build/documentation
+	cp develop-docs/github-pages/index.html .build/documentation/index.html
+
+## Build and serve the DocC site locally
+#
+# Open http://localhost:8000. Requires Python 3.
+.PHONY: preview-docs
+preview-docs:
+	"$(MAKE)" build-docs DOCC_HOSTING_BASE_PATH=
+	python3 -m http.server 8000 --bind 127.0.0.1 --directory .build/documentation
+
 ## Generate the Objective-C to Swift conversion diagram
 #
 # Requires Ruby and Graphviz. Writes JSON, DOT, and SVG files to Utils/SwiftConversion.
@@ -1499,7 +1511,6 @@ xcode: xcode-ci
 .PHONY: xcode-ci
 xcode-ci: xcode-ci-SPM \
 	xcode-ci-iOS-ObjectiveC \
-	xcode-ci-iOS-ObjectiveC-Dynamic \
 	xcode-ci-iOS-ObjectiveC-Static \
 	xcode-ci-iOS-ObjectiveCpp-NoModules \
 	xcode-ci-iOS-Swift \
@@ -1536,11 +1547,6 @@ xcode-ci-SPM:
 xcode-ci-iOS-ObjectiveC:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml"
 	xcodegen --spec TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml
-
-.PHONY: xcode-ci-iOS-ObjectiveC-Dynamic
-xcode-ci-iOS-ObjectiveC-Dynamic:
-	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml"
-	xcodegen --spec TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml
 
 .PHONY: xcode-ci-iOS-ObjectiveC-Static
 xcode-ci-iOS-ObjectiveC-Static:

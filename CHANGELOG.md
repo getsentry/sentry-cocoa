@@ -73,6 +73,7 @@
 - Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
 - Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
 - Swizzle `UIViewController` subclasses on first instantiation by default, instead of scanning binary images for every subclass when the SDK starts. This avoids crashes from realizing `@available`-gated subclasses below their gate. Move `experimental.enableUIViewControllerInitSwizzling` to the stable `options.enableUIViewControllerInitSwizzling` API, which now defaults to `true`; set it to `false` to restore the previous behavior (#10013)
+- Remove the `SentryUser.h` public header and stop shipping `SentryUser+Private.h`. `User` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `User` or override its members. Swift callers use the `hash` property instead of `hash()` (#10042)
 - Remove the `SentryMessage.h` public header. `SentryMessage` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9983)
 - Remove the `SentryThread.h` public header. `SentryThread` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9986)
 - Remove the `SentryRequest.h` public header. `SentryRequest` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it or override its members (#9982)
@@ -84,6 +85,7 @@
 - Add the `Hint` parameter to `beforeSend` and `beforeBreadcrumb`, and remove the transitional `beforeSendWithHint` and `beforeBreadcrumbWithHint` options. Add a second closure parameter to existing callbacks, for example `options.beforeSend = { event, _ in event }`. `SentryObjC` changes the same way with `SentryObjCHint` (#10061)
 - Remove the `SentryLog.Attribute` typealias and the Objective-C `SentryLogAttribute` compatibility alias. Use `SentryAttribute` instead (#10065)
 - Move MetricKit configuration from `options.experimental.metrickit` to `options.metrickit` in Swift and `SentryObjC`. Hybrid SDKs using the options dictionary keep the top-level `metrickit` key (#10083)
+- Always report MetricKit hangs as flame graph attachments and remove the legacy hang reporting, which sent every frame of the call stack tree. Remove `SentryMetricKitOptions.hangReportingMode`, `SentryObjCMetricKitOptions.hangReportingMode`, the `metricKitHangReportingMode` options dictionary key, and the `parentIndex` and `sampleCount` frame properties it used. A hang whose flame graph can't be created is reported with its most sampled stack (#10084)
 
 ### Improvements
 

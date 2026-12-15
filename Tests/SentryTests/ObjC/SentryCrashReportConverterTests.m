@@ -10,7 +10,6 @@
 #import "SentryMechanismContext.h"
 #import "SentryStacktrace.h"
 #import "SentrySwift.h"
-#import "SentryUser.h"
 #import <XCTest/XCTest.h>
 #import <signal.h>
 #import <stdint.h>

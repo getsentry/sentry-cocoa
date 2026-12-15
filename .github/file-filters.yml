@@ -264,7 +264,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/ci-arrange-xcframework-slices.sh"
   - "scripts/generate_release_matrix.sh"
   - "scripts/xcframework-generated-run.sh"
-  - "scripts/prepare-package.sh"
+  - "scripts/prepare-binary-package.sh"
   - "scripts/remove-architectures.sh"
   - "scripts/resolve-sentryobjc-v10-headers.sh"
 
@@ -275,12 +275,14 @@ run_release_for_prs: &run_release_for_prs
   - "distribution/apple-binaries/**"
 
   # Test Apps
+  - "TestApps/iOS-ObjectiveC-Static/**"
   - "TestApps/macOS-ObjectiveC-Static-CMake/**"
   - "TestApps/SPM-Swift-Static/**"
   - "TestApps/SPM-ObjC-Static/**"
   - "TestApps/visionOS-SPM/**"
 
   # Build configuration
+  - "Brewfile-ci-build"
   - ".ruby-version"
   - "Gemfile.lock"
   - "fastlane/**"
@@ -331,6 +333,16 @@ run_lint_dprint_for_prs: &run_lint_dprint_for_prs
 
   # Formatting
   - "dprint.json"
+
+run_documentation_for_prs:
+  - ".github/workflows/documentation.yml"
+  - ".github/workflows/run-full-ci-workflow.yml"
+  - ".github/file-filters.yml"
+  - "develop-docs/github-pages/**"
+  - "Makefile"
+  - "Sentry.xcodeproj/**"
+  - "Sentry.xcworkspace/**"
+  - "Sources/**"
 
 run_validate_renovate_for_prs:
   - "renovate.json"
