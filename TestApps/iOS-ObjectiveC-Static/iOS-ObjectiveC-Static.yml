@@ -1,8 +1,18 @@
 # yaml-language-server: $schema=../../schema/xcodegen.schema.json
 #
-# This test app uses the pre-built SentryObjC-Static xcframework from
-# Package.swift. It validates that the binary target works end-to-end
-# via SPM in a plain Objective-C iOS app.
+# This test app uses the pre-built SentryObjC-Static xcframework from the
+# binary distribution package in distribution/apple-binaries. It validates
+# that the binary target works end-to-end via SPM in a plain Objective-C
+# iOS app.
+#
+# The generated project is intentionally not part of Sentry.xcworkspace.
+# Xcode resolves the packages of every project in a workspace together,
+# and the distribution package would break that for all test apps:
+# - It is named "Sentry" like the root package, and Xcode rejects two
+#   top-level packages with the same name.
+# - Its binary targets are downloaded during resolution, which fails on
+#   commits whose version is not released yet, such as release branches.
+# Build it standalone with `make build-testapp-iOS-ObjectiveC-Static`.
 
 name: iOS-ObjectiveC-Static
 configs:
@@ -10,7 +20,7 @@ configs:
   Release: release
 packages:
   Sentry:
-    path: ../..
+    path: ../../distribution/apple-binaries
 options:
   createIntermediateGroups: true
   generateEmptyDirectories: true

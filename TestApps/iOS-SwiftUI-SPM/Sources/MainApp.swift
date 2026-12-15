@@ -13,7 +13,6 @@ struct MainApp: App {
             options.enableUserInteractionTracing = true
             options.enableTimeToFullDisplayTracing = true
             options.attachScreenshot = true
-            options.metrickit.hangReportingMode = .flamegraphAttachment
 
             #if targetEnvironment(simulator)
             options.enableSpotlight = true

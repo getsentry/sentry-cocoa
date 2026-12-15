@@ -40,7 +40,7 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         ])
 
         // -- Act & Assert --
-        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic")
+        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic", expectsFlamegraph: true)
     }
 
     func testProcess_whenCrashReport_shouldCaptureSameEventAsLegacyDiagnostic() throws {
@@ -389,7 +389,7 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         )
 
         // -- Act & Assert --
-        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic")
+        try assertSameEvent(legacyPayload: legacyPayload, report: report, exceptionType: "MXHangDiagnostic", expectsFlamegraph: true)
     }
 
     func testProcess_whenReportFromRunningProcess_shouldKeepEventInCurrentAppRun() throws {
@@ -487,10 +487,9 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         )
     }
 
-    /// Captures the legacy payload and the report with the same capturer and asserts that both
-    /// produce the same event.
+    /// Verifies parity between diagnostics received from MXMetricManager and MetricManager.
     @available(iOS 27.0, macOS 27.0, visionOS 27.0, *)
-    private func assertSameEvent(legacyPayload: TestMXDiagnosticPayload, report: MetricKit.DiagnosticReport, exceptionType: String) throws {
+    private func assertSameEvent(legacyPayload: TestMXDiagnosticPayload, report: MetricKit.DiagnosticReport, exceptionType: String, expectsFlamegraph: Bool = false) throws {
         givenSdkWithHub()
         let client = try XCTUnwrap(SentrySDKInternal.currentHub().getClient() as? TestClient)
         let diagnosticCapturer = givenDiagnosticCapturer(enabledDiagnostics: SentryMXManager.Diagnostic.all)
@@ -506,8 +505,23 @@ final class SentryMetricManagerTests: SentrySDKIntegrationTestsBase {
         let legacyEvent = try XCTUnwrap(events.first)
         let event = try XCTUnwrap(events.last)
         XCTAssertEqual(event.exceptions?.first?.type, exceptionType)
-        XCTAssertFalse(try XCTUnwrap(event.threads).isEmpty)
         XCTAssertEqual(Self.comparableSerialization(of: event), Self.comparableSerialization(of: legacyEvent))
+
+        if expectsFlamegraph {
+            XCTAssertNil(event.threads)
+            XCTAssertNil(event.exceptions?.first?.stacktrace)
+            let captures = client.captureEventWithScopeAndHintInvocations.invocations
+            XCTAssertEqual(captures.count, 2)
+            let flamegraphs = try captures.map { capture in
+                let attachments = try XCTUnwrap(capture.hint?.attachments)
+                XCTAssertEqual(attachments.map(\.attachmentType), [.flamegraph])
+                let data = try XCTUnwrap(attachments.first?.data)
+                return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? NSDictionary)
+            }
+            XCTAssertEqual(try XCTUnwrap(flamegraphs.first), try XCTUnwrap(flamegraphs.last))
+        } else {
+            XCTAssertFalse(try XCTUnwrap(event.threads).isEmpty)
+        }
     }
 
     private static func comparableSerialization(of event: Event) -> NSDictionary {

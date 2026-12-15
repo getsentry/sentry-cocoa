@@ -31,6 +31,7 @@
 		2CC64625538247BE9E5E1D92 /* SentryAppStartMeasurementProvider.h in Headers */ = {isa = PBXBuildFile; fileRef = 85AE23B0FFFD4830A3D05EBB /* SentryAppStartMeasurementProvider.h */; };
 		33EB2A912C3412E4004FED3D /* SentryWithoutUIKit.h in Headers */ = {isa = PBXBuildFile; fileRef = 33EB2A8F2C3411AE004FED3D /* SentryWithoutUIKit.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		33EB2A922C341300004FED3D /* Sentry.h in Headers */ = {isa = PBXBuildFile; fileRef = 63AA76931EB9C1C200D153DE /* Sentry.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		74FE53C0312055BE00A7D602 /* SentryKSCrashReportMetadata.m in Sources */ = {isa = PBXBuildFile; fileRef = 74FE53C0312055BE00A7D600 /* SentryKSCrashReportMetadata.m */; };
 		3CBD19E33046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c in Sources */ = {isa = PBXBuildFile; fileRef = 3CBD19E03046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c */; };
 		6271ADF32BA06D9B0098D2E9 /* SentryInternalSerializable.h in Headers */ = {isa = PBXBuildFile; fileRef = 6271ADF22BA06D9B0098D2E9 /* SentryInternalSerializable.h */; settings = {ATTRIBUTES = (Private, ); }; };
 		627E7589299F6FE40085504D /* SentryInternalDefines.h in Headers */ = {isa = PBXBuildFile; fileRef = 627E7588299F6FE40085504D /* SentryInternalDefines.h */; };
@@ -352,6 +353,7 @@
 		33EB2A8F2C3411AE004FED3D /* SentryWithoutUIKit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryWithoutUIKit.h; path = Public/SentryWithoutUIKit.h; sourceTree = "<group>"; };
 		3A4F0BD857F7789790DE18EE /* SentryURLRequestWrapper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryURLRequestWrapper.m; sourceTree = "<group>"; };
 		3CBD19E03046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = SentryKSCrashReportWriterCallbacks.c; sourceTree = "<group>"; };
+		74FE53C0312055BE00A7D600 /* SentryKSCrashReportMetadata.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryKSCrashReportMetadata.m; sourceTree = "<group>"; };
 		4688371380F1360CC363010F /* SentryObjC.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SentryObjC.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		4BAD9EEF039B46468356FDDF /* SentryDefaultTelemetryProcessorTransport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryDefaultTelemetryProcessorTransport.m; sourceTree = "<group>"; };
 		4C9555891A245F345E6E9991 /* SentryURLRequestWrapper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryURLRequestWrapper.h; path = include/SentryURLRequestWrapper.h; sourceTree = "<group>"; };
@@ -802,6 +804,7 @@
 			isa = PBXGroup;
 			children = (
 				BCE05CEB1000000000000003 /* SentryKSCrashManagedSignal.c */,
+				74FE53C0312055BE00A7D600 /* SentryKSCrashReportMetadata.m */,
 				3CBD19E03046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c */,
 			);
 			path = KSCrash;
@@ -1849,6 +1852,7 @@
 				8454CF8D293EAF9A006AC140 /* SentryMetricProfiler.m in Sources */,
 				D43B26DA2D70A612007747FD /* SentrySpanDataKey.m in Sources */,
 				BCE05CEB1000000000000002 /* SentryKSCrashManagedSignal.c in Sources */,
+				74FE53C0312055BE00A7D602 /* SentryKSCrashReportMetadata.m in Sources */,
 				3CBD19E33046D57400569F6D /* SentryKSCrashReportWriterCallbacks.c in Sources */,
 				03F84D3527DD4191008FE43F /* SentryThreadHandle.cpp in Sources */,
 				0A2D8DA9289BC905008720F6 /* SentryViewHierarchyProviderHelper.m in Sources */,

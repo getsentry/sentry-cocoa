@@ -12,12 +12,13 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
 
         // -- Assert --
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        var expected = ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "watchdogTerminationsV2"]
+        var expected = ["swiftAsyncStacktraces", "scopePersistence", "standaloneAppStartTracing", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics", "experimentalViewRenderer", "uiViewControllerInitSwizzling", "watchdogTerminationsV2"]
     #else
         var expected = ["swiftAsyncStacktraces", "scopePersistence", "dataSwizzling", "fileManagerSwizzling", "captureFailedRequests", "metrics"]
     #endif
     #if os(iOS) || os(macOS) || os(visionOS)
         expected.append("metricKitDiagnosticReports")
+        expected.append("metricKitHangFlamegraphAttachment")
     #endif
         XCTAssertEqual(features, expected)
     }
@@ -385,23 +386,10 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains("metricKitMetricReports"))
     }
 
-    func testMetricKitHangReportingMode_whenFlamegraphAttachment_shouldAddFeature() {
+    func testMetricKitHangFlamegraphAttachment_whenHangReportsDisabled_shouldNotAddFeature() {
         // -- Arrange --
         let options = Options()
-        options.metrickit.hangReportingMode = .flamegraphAttachment
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertTrue(features.contains("metricKitHangFlamegraphAttachment"))
-    }
-
-    func testMetricKitHangReportingMode_whenFlamegraphAttachmentAndHangReportsDisabled_shouldNotAddFeature() {
-        // -- Arrange --
-        let options = Options()
-        options.metrickit.enabledDiagnosticReports = [.cpuException]
-        options.metrickit.hangReportingMode = .flamegraphAttachment
+        options.metrickit.enabledDiagnosticReports = [.crash]
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -413,7 +401,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     func testMetricKitFeatures_whenMetricKitIntegrationUnavailable_shouldNotAddFeatures() {
         // -- Arrange --
         let options = Options()
-        options.metrickit.hangReportingMode = .flamegraphAttachment
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
@@ -422,18 +409,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertFalse(features.contains { $0.hasPrefix("metricKit") })
     }
     #endif // os(iOS) || os(macOS) || os(visionOS)
-
-    func testMetricKitHangReportingMode_whenLegacy_shouldNotAddFeature() {
-        // -- Arrange --
-        let options = Options()
-        options.metrickit.hangReportingMode = .legacy
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertFalse(features.contains("metricKitHangFlamegraphAttachment"))
-    }
 
     func testEnableGraphQLOperationTracking_whenEnabled_shouldAddFeature() {
         // -- Arrange --
@@ -566,32 +541,39 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
     }
 
     func testEnableUIViewControllerInitSwizzling_isEnabled_shouldAddFeature() throws {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let options = Options()
-
-        options.experimental.enableUIViewControllerInitSwizzling = true
+        options.enableUIViewControllerInitSwizzling = true
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
         XCTAssertTrue(features.contains("uiViewControllerInitSwizzling"))
+#else
+        throw XCTSkip("Test not supported on this platform")
+#endif
     }
 
     func testEnableUIViewControllerInitSwizzling_isDisabled_shouldNotAddFeature() throws {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let options = Options()
-
-        options.experimental.enableUIViewControllerInitSwizzling = false
+        options.enableUIViewControllerInitSwizzling = false
 
         // -- Act --
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
         XCTAssertFalse(features.contains("uiViewControllerInitSwizzling"))
+#else
+        throw XCTSkip("Test not supported on this platform")
+#endif
     }
 
-    func testEnableUIViewControllerInitSwizzling_whenDefault_shouldNotAddFeature() throws {
+    func testEnableUIViewControllerInitSwizzling_whenDefault_shouldAddFeature() throws {
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         // -- Arrange --
         let options = Options()
 
@@ -599,7 +581,10 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
 
         // -- Assert --
-        XCTAssertFalse(features.contains("uiViewControllerInitSwizzling"))
+        XCTAssertTrue(features.contains("uiViewControllerInitSwizzling"))
+#else
+        throw XCTSkip("Test not supported on this platform")
+#endif
     }
 
     func testUIUpdateLinkFramesTracking_whenFramesTrackingEnabled_shouldAddFeature() throws {

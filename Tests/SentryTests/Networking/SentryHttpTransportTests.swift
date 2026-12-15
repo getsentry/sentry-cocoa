@@ -1319,7 +1319,9 @@ class SentryHttpTransportTests: XCTestCase {
     
     func testFlush_BlocksCallingThread_TimesOut() {
         givenCachedEvents(amount: 5)
-        fixture.requestManager.responseDelay = fixture.flushTimeout * 2
+        // The response only has to outlast the flush timeout below. Ten times that timeout keeps
+        // the margin wide without making the test wait for several seconds.
+        fixture.requestManager.responseDelay = 1.0
 
         let expectation = XCTestExpectation(description: "Flush should time out")
         DispatchQueue.global().async {
