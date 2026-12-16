@@ -11,7 +11,7 @@ PLATFORM=""
 
 usage() {
     log_info "Usage: $0 --workspace <path> --derived-data <path> --configuration <name> --platform <platform>"
-    log_info "Build and embed the unlinked V10 binary-image unload fixture in package test bundles."
+    log_info "Build and embed the unlinked binary-image unload fixture in package test bundles."
     exit 1
 }
 
