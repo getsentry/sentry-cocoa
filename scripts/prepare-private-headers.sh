@@ -23,13 +23,11 @@ PRIVATE_HEADERS=(
     SentryStoredCrashReportProcessor.h
     SentrySwift.h
     SentrySwizzle.h
-    SentryUser+Private.h
 )
 
 usage() {
     log_info "Usage: $0"
     log_info "  -o, --output-dir <path>  Directory to fill with the private headers (required)"
-    log_info "Use the same SDK_V10 environment setting as the framework's public headers."
     exit 1
 }
 
@@ -52,11 +50,6 @@ for header in "${PRIVATE_HEADERS[@]}"; do
         log_error "Missing private header: $source_header"
         exit 1
     fi
-    if [ "${SDK_V10:-0}" = 1 ]; then
-        # Resolve SDK_V10 in private headers just as we do in public headers.
-        xcrun unifdef -DSDK_V10=1 -o "$OUTPUT_DIR/$header" "$source_header" || [ $? -eq 1 ]
-    else
-        cp "$source_header" "$OUTPUT_DIR/"
-    fi
+    cp "$source_header" "$OUTPUT_DIR/"
 done
 log_info "Prepared ${#PRIVATE_HEADERS[@]} private headers: $OUTPUT_DIR"

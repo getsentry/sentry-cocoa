@@ -229,7 +229,6 @@ public struct SentrySDKWrapper {
             options.metrickit.enabledDiagnosticReports = []
         }
         options.metrickit.enabledMetricReports = enableMetricKit ? .all : []
-        options.metrickit.hangReportingMode = .flamegraphAttachment
         options.enableMetricKitRawPayload =
             enableMetricKit && !SentrySDKOverrides.MetricKit.disableRawPayloads.boolValue
 #endif // !os(tvOS) && !os(watchOS)
@@ -253,7 +252,7 @@ public struct SentrySDKWrapper {
 
         options.enablePreWarmedAppStartTracing = !isBenchmarking && !SentrySDKOverrides.AppStart.disablePrewarmedTracing.boolValue
         options.enableUIViewControllerTracing = !SentrySDKOverrides.UIViewControllerTracing.disable.boolValue
-        options.experimental.enableUIViewControllerInitSwizzling = SentrySDKOverrides.UIViewControllerTracing.enableInitSwizzling.boolValue
+        options.enableUIViewControllerInitSwizzling = !SentrySDKOverrides.UIViewControllerTracing.disableInitSwizzling.boolValue
 
         // -- Screenshot Options --
         options.attachScreenshot = !SentrySDKOverrides.Screenshot.disableAttachment.boolValue

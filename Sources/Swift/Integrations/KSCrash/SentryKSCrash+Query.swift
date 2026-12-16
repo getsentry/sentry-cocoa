@@ -1,3 +1,5 @@
+internal import KSCrashRecording
+
 extension SentryKSCrash {
     protocol QueryProvider {
         associatedtype Querying: SentryKSCrashQuerying
@@ -26,9 +28,16 @@ public final class SentryKSCrashQuery: NSObject, SentryKSCrashQuerying {
     private let _installed: () -> Bool
     private let _crashedLastLaunch: () -> Bool
 
-    init(installer: some SentryKSCrash.Installing) {
-        _installed = { installer.installed }
-        _crashedLastLaunch = { installer.crashedLastLaunch }
+    init(
+        installed: @escaping () -> Bool,
+        crashedLastLaunch: @escaping () -> Bool = { KSCrash.shared.crashedLastLaunch }
+    ) {
+        _installed = installed
+        _crashedLastLaunch = crashedLastLaunch
+    }
+
+    convenience init(installer: some SentryKSCrash.Installing) {
+        self.init(installed: { installer.installed }, crashedLastLaunch: { installer.crashedLastLaunch })
     }
 
     // swiftlint:disable missing_docs

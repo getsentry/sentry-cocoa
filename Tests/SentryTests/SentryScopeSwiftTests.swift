@@ -759,6 +759,19 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(fixture.user, actual?.user)
     }
     
+    func testIsEqual_whenOnlyReceiverHasUser_shouldReturnFalse() {
+        // -- Arrange --
+        let scopeWithUser = Scope()
+        scopeWithUser.setUser(User(userId: "id"))
+        let scopeWithoutUser = Scope()
+
+        // -- Act --
+        let result = scopeWithUser.isEqual(scopeWithoutUser)
+
+        // -- Assert --
+        XCTAssertFalse(result)
+    }
+
     func testApplyToEvent_ScopeWithoutDist() {
         let scope = fixture.scope
         scope.setDist(nil)

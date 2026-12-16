@@ -114,42 +114,8 @@ jobs:
         uses: ./.github/actions/ci-diagnostics
         if: ${{ failure() || cancelled() }}
 
-  verify-no-binary-targets:
-    name: Verify no binary targets with SDK_V10
-    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
-    needs: files-changed
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Git access
-        uses: ./.github/actions/setup-git-access
-        with:
-          ssh-key-base64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
-          ssh-key-passphrase: ${{ secrets.GIT_SSH_KEY_PASSPHRASE }}
-      - name: Setup Xcode
-        uses: ./.github/actions/setup-xcode
-        with:
-          version: "26"
-          resolve-simulators: "false"
-      - name: Verify no binary targets in package manifest
-        env:
-          SDK_V10: "1"
-        run: |
-          echo "Dumping package manifest with SDK_V10=1..."
-          swift package dump-package 2>/dev/null | jq . > package-dump.json
-
-          binary_count=$(jq '[.targets[] | select(.type == "binary")] | length' package-dump.json)
-          if [ "$binary_count" -ne 0 ]; then
-            echo "::error::Found $binary_count binary target(s) when SDK_V10=1. Binary targets must be gated behind the V10 flag."
-            jq '[.targets[] | select(.type == "binary") | .name]' package-dump.json
-            exit 1
-          fi
-          echo "No binary targets found — OK"
-
   build-spm:
-    name: Build SPM ${{ matrix.mode }}
-    env:
-      SDK_V10: "1"
+    name: Build SPM ${{ matrix.manifest }}
     if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
@@ -160,7 +126,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [environment, base-manifest]
+        manifest: [default, base]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Git access
@@ -173,30 +139,31 @@ jobs:
         with:
           version: "26"
           resolve-simulators: "false"
-      - name: Build Swift with environment
-        if: matrix.mode == 'environment'
-        run: swift build -v --target Sentry --scratch-path .build/v10-environment 2>&1 | tee v10-environment.log
-      - name: Build source SDK with environment
-        if: matrix.mode == 'environment'
+      - name: Select base manifest
+        if: matrix.manifest == 'base'
+        run: rm Package@swift-*.swift
+      - name: Check that the package declares no binary targets
+        run: swift package dump-package | jq -e 'all(.targets[]; .type != "binary")'
+      - name: Build source targets
         run: |
-          swift build -v --target SentryObjCInternal --scratch-path .build/v10-environment 2>&1 | tee -a v10-environment.log
-          swift build -v --target SentryTestUtils --scratch-path .build/v10-environment 2>&1 | tee -a v10-environment.log
-      - name: Build Swift with base manifest
-        if: matrix.mode == 'base-manifest'
+          for target in Sentry SentryObjCInternal SentryTestUtils; do
+            swift build --target "$target" 2>&1 | tee -a spm-build.log
+          done
+      - name: Verify swift test works from the repo root
+        if: matrix.manifest == 'default'
         run: |
-          rm Package@swift-6.1.swift Package@swift-6.2.swift
-          swift build -v --target Sentry --scratch-path .build/v10-base-manifest 2>&1 | tee v10-base-manifest.log
-      - name: Build source SDK with base manifest
-        if: matrix.mode == 'base-manifest'
-        run: |
-          swift build -v --target SentryObjCInternal --scratch-path .build/v10-base-manifest 2>&1 | tee -a v10-base-manifest.log
-          swift build -v --target SentryTestUtils --scratch-path .build/v10-base-manifest 2>&1 | tee -a v10-base-manifest.log
+          swift test --filter 'SentryIdTests/testInitFromString$' 2>&1 | tee -a spm-build.log
+          # swift test exits successfully even when its filter matches nothing.
+          if ! grep -Fq 'Executed 1 test, with 0 failures' spm-build.log; then
+            echo "::error::The SwiftPM smoke test did not run."
+            exit 1
+          fi
       - name: Upload build logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: spm-build-${{ matrix.mode }}
-          path: v10-*.log
+          name: spm-build-${{ matrix.manifest }}
+          path: spm-build.log
 
   package-sdk:
     name: Package ${{ matrix.sdk }}
@@ -265,12 +232,9 @@ jobs:
   # We had issues that the release build was broken on main.
   # With this we catch potential issues already in the PR.
   ios-swift-release:
-    env:
-      SDK_V10: "1"
     name: Release Build of iOS Swift
     # Run the job for PRs with related changes (including external contributors) or non-PR events.
-    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
-    if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
+    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
     steps:
@@ -298,7 +262,13 @@ jobs:
         with:
           bundler-cache: true
       - run: make init-ci-build
-      - run: make xcode-ci
+      # Only iOS-Swift is built here. The other samples have no separate build or UI test job.
+      - name: Generate sample projects
+        run: >-
+          make xcode-ci-iOS-Swift
+          xcode-ci-iOS-SwiftUI-Widgets
+          xcode-ci-iOS15-SwiftUI
+          xcode-ci-iOS-ObjectiveC-Static
 
       # === Build and validation ===
       - name: Wait for CoreSimulator warmup
@@ -313,8 +283,7 @@ jobs:
 
   build-testapp-spm:
     name: Test App SPM ${{ matrix.name }}
-    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
-    if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
+    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
     strategy:
@@ -450,8 +419,6 @@ jobs:
         with:
           platform: ${{ matrix.platform }}
       - run: make init-ci-build
-      # Note: Due to complexity in implementing the CODE_SIGNING_ALLOWED flag in the sentry-xcodebuild.sh script,
-      #       we did not yet migrate this step to use the script yet.
       - run: make ${{ matrix.make-target }}
         env:
           IOS_SIMULATOR_OS: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
@@ -477,11 +444,8 @@ jobs:
         if: ${{ failure() || cancelled() }}
 
   check-macOS-CLI-Xcode-no-UI-framework:
-    env:
-      SDK_V10: "1"
     name: macOS CLI (NoUIFramework) builds and has no AppKit/UIKit
-    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
-    if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true')
+    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_build_for_prs == 'true'
     needs: files-changed
     runs-on: macos-26
     steps:
@@ -543,7 +507,6 @@ jobs:
         build-testapp-spm,
         package-sdk,
         check-macOS-CLI-Xcode-no-UI-framework,
-        verify-no-binary-targets,
         run-full-ci-gate,
       ]
     name: Build

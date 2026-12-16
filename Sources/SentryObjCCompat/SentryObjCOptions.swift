@@ -320,6 +320,11 @@ import Foundation
         set { wrapped.enableUIViewControllerTracing = newValue }
     }
 
+    @objc public var enableUIViewControllerInitSwizzling: Bool {
+        get { wrapped.enableUIViewControllerInitSwizzling }
+        set { wrapped.enableUIViewControllerInitSwizzling = newValue }
+    }
+
     @objc public var attachScreenshot: Bool {
         get { wrapped.attachScreenshot }
         set { wrapped.attachScreenshot = newValue }

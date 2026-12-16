@@ -304,8 +304,7 @@ Sources/
 │   │   ├── SentryObjCFeedbackApi.h
 │   │   ├── SentryObjCLevel.h         # Enums
 │   │   └── …                         # (~60 headers total)
-│   ├── SentryObjCDummy.m             # Empty — satisfies SPM
-│   └── Info.plist
+│   └── SentryObjCDummy.m             # Empty — satisfies SPM
 ├── SentryObjCCompat/
 │   ├── SentryObjCSDK.swift           # One .swift per wrapped type
 │   ├── SentryObjCOptions.swift

@@ -60,8 +60,6 @@ jobs:
           exit 0
 
   build:
-    env:
-      SDK_V10: "1"
     name: Build and Analyze SDK Size
     runs-on: macos-26
     # Run for PRs with related changes or non-PR events.
@@ -105,7 +103,7 @@ jobs:
 
       - run: make init-ci-build
 
-      - run: make xcode-ci
+      - run: make xcode-ci-SDK-Size
 
       # === Build and validation ===
       - name: Wait for CoreSimulator warmup
