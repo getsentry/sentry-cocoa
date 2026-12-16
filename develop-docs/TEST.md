@@ -74,7 +74,7 @@ For CI-equivalent ABI and diagnostic checks, apply the package test xcconfig to 
 
 ```sh
 package_dir="$(mktemp -d)"
-package_test_config="$PWD/Tests/Configuration/SwiftPM.xcconfig"
+package_test_config="$PWD/Tests/Configuration/SentryTests.xcconfig"
 rsync -a Package*.swift Sources Tests Plans "$package_dir/"
 package_schemes=.swiftpm/xcode/xcshareddata/xcschemes
 mkdir -p "$package_dir/$package_schemes"
@@ -107,11 +107,11 @@ grep -E 'Executed|error:|TEST SUCCEEDED|TEST FAILED' "$package_dir/package-tests
 > [!NOTE]
 > Package test bundles only report the compiled sources `xcodebuild` exports, which omits inline header code. The [test wrapper](../scripts/sentry-xcodebuild.sh) adds each `Sources/<Module>` header to the bundles reporting most of that module's sources.
 
-#### Compiler settings and project parity
+#### Package test compiler settings
 
 Plain `swift test` uses SwiftPM's Debug configuration and ABI defaults. The package manifests explicitly define `DEBUG=1` in Debug `cSettings` because SwiftPM's native build system doesn't pass Swift's `DEBUG` flag to the Clang importer. Without it, Swift tests can't see test hooks in Objective-C headers.
 
-The opt-in [SwiftPM test configuration](../Tests/Configuration/SwiftPM.xcconfig) aligns package-workspace tests with the project:
+The opt-in [SentryTests.xcconfig](../Tests/Configuration/SentryTests.xcconfig) includes [SentryDiagnostics.xcconfig](../Tests/Configuration/SentryDiagnostics.xcconfig) and adds test-specific settings:
 
 - **Test compilation:** Local Xcode and Make/CI tests use `Debug`, which supplies `DEBUG`, testability, and unoptimized compilation while preserving manifest definitions.
 - **Target settings:** `SentryObjCCompat` and `SentryObjCCompatTests` use whole-module compilation. The SDK Swift target (`Sentry`) and `SentryObjCCompat` use library evolution and verify their textual interfaces.

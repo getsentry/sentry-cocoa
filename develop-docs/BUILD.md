@@ -4,23 +4,30 @@ This document covers the build system and configuration details for the Sentry C
 
 ### SDK Build Configuration
 
-- XCConfig files in `Sources/Configuration/` for SDK settings; settings should not be modified in pbxproj files
+The SDK and Objective-C wrapper build from the root `Package*.swift` manifests. Use `make build-<platform>` and `make build-objc-<platform>` from the command line.
+
+SDK and wrapper builds, package tests, `make analyze`, and the CodeQL Release build share [SentryDiagnostics.xcconfig](../Tests/Configuration/SentryDiagnostics.xcconfig). They treat warnings as errors for Sentry, except for nullability warnings in `SentryNativeUtils`, `SentryProfiling`, and `SentryObjC`. Dependencies keep their own warning settings. `make analyze` uses Release with Objective-C assertions disabled, matching the shipped XCFrameworks.
 
 ## Native Library Targets
 
 `SentryNativeUtils` contains Objective-C++ utilities only, with no Swift sources or Swift target dependencies. Its C, Objective-C, and C++ headers allow native and Swift consumers to call the utilities without requiring Swift in the library itself.
 
-`SentryNativeUtils` and `SentryProfiling` have shared Xcode build schemes and target settings in `Sources/Configuration/`. SDK builds and package tests build both libraries as dependencies. For standalone builds, use the `--scheme` option of `scripts/sentry-xcodebuild.sh` to select either library. SwiftPM resolves KSCrash `RecordingCore` for `SentryProfiling`. In Xcode, the final SDK links it through `Recording`, so the static SDK contains only one copy. If linking the standalone Xcode profiling archive, the consumer must also link `RecordingCore`.
+SDK builds and package tests build both libraries as dependencies. SwiftPM resolves KSCrash `RecordingCore` for `SentryProfiling`. To build either target on your Mac, run:
+
+```sh
+swift build --target SentryNativeUtils
+swift build --target SentryProfiling
+```
 
 Tests run through SwiftPM, not Xcode test targets. `make test-native-utils` and `make test-profiling` select their suites across the platform matrix. A focused run uses the existing selectors, for example `make test-macos ONLY_TESTING=SentryNativeUtilsTests`. SwiftPM builds each test target's library dependencies automatically.
 
 ## SDK Test Configurations
 
-SDK tests use `Debug`, for Xcode project builds and for SwiftPM tests. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make/CI adds the [package test xcconfig](../Tests/Configuration/SwiftPM.xcconfig) for ABI and diagnostic checks. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
+SDK tests use the package’s `Debug` configuration. Debug builds enable testability and SDK test helpers through `DEBUG`; no test traits or separate test configurations are required. Make and CI use [SentryTests.xcconfig](../Tests/Configuration/SentryTests.xcconfig) to add ABI checks and atomic coverage counters to the shared diagnostics. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests). Release builds exclude debug/test helpers. Do not explicitly enable `DEBUG` in production builds.
 
 ## SwiftPM Test Targets
 
-SwiftPM test targets are separate from published SDK products. The shared `SentrySPM` scheme uses the `SentrySPM_Base` test plan by default. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests) for local and CI commands and [compiler settings and project parity](TEST.md#compiler-settings-and-project-parity).
+SwiftPM test targets are separate from published SDK products. The shared `SentrySPM` scheme uses the `SentrySPM_Base` test plan by default. See [SwiftPM SDK Tests](TEST.md#swiftpm-sdk-tests) for local and CI commands and [package test compiler settings](TEST.md#package-test-compiler-settings).
 
 ## UIKit Linking Control
 
