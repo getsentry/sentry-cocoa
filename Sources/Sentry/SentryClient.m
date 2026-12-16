@@ -547,7 +547,7 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
 @end
 
-// Event, Exception, Message, Thread, User, and Request are Swift classes. The
+// Event, Exception, DebugMeta, Message, Thread, User, and Request are Swift classes. The
 // internal serializable conformance stays in Objective-C so the public Swift
 // interfaces do not expose the private protocol.
 @interface SentryEvent (SentryInternalSerializableConformance) <SentryInternalSerializable>
@@ -560,6 +560,12 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 @end
 
 @implementation SentryException (SentryInternalSerializableConformance)
+@end
+
+@interface SentryDebugMeta (SentryInternalSerializableConformance) <SentryInternalSerializable>
+@end
+
+@implementation SentryDebugMeta (SentryInternalSerializableConformance)
 @end
 
 @interface SentryMessage (SentryInternalSerializableConformance) <SentryInternalSerializable>
