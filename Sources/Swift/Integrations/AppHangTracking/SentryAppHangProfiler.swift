@@ -7,13 +7,11 @@ typealias SentryAppHangProfilerDependencies = ThreadInspectorProvider & DebugIma
 /// on the sampling queue, never in the run-loop observer or on main.
 final class SentryAppHangProfiler {
     private typealias Records = SentryHangPersistence
-    // Reserve zero for the attributed tree, independently of the kernel's ID for the main thread.
-    private static let mainThreadID: UInt64 = 0
-    private static let capacities = Records.Capacities(images: 20_000, frames: 20_000, nodes: 20_000, stringBytes: 4 * 1_024 * 1_024)
+    private static let mainThreadID = SentryAppHangFlameGraph.mainThreadID
 
     enum Failure: Error {
         case missingMainThread
-        case persistence(SentryAppHangStore.DiagnosticFailure)
+        case persistence(Error)
     }
 
     typealias Diagnostic = Result<SentryAppHangFlameGraph.Payload, Failure>
@@ -25,14 +23,17 @@ final class SentryAppHangProfiler {
         let context: () -> SentryAppHangRecord.Context
     }
 
-    private struct Checkpoint {
-        static let interval: TimeInterval = 1
+    private enum RecordedSamples {
+        case mapped(Records.ID)
+        case memory(SentryInMemoryHangPersistence)
+    }
+
+    private struct Observation {
+        static let writeInterval: TimeInterval = 1
 
         let episode: SentryAppHangEpisode
         let firstObservedAt: Date
-        var lastAttempt: TimeInterval?
-        var isWriting = false
-        var pendingFinal: Date?
+        var lastWriteUptime: TimeInterval
     }
 
     private let interval: TimeInterval
@@ -53,11 +54,10 @@ final class SentryAppHangProfiler {
 
     // Accessed only from the sampling queue. Keep the recording after sampling stops so a later
     // reporting-threshold update can't start a second profile for the same hang.
-    private var recording: (backend: SentryInMemoryHangPersistence, recorder: SentryHangStackRecorder)?
+    private var recording: (samples: RecordedSamples, recorder: SentryHangStackRecorder)?
     private var inApp: [Records.Image: Bool] = [:]
     private var nextSample: DispatchWorkItem?
-    private var checkpoint: Checkpoint?
-    private var graphChanged = false
+    private var observation: Observation?
 
     init(interval: TimeInterval, maxDuration: TimeInterval, dependencies: SentryAppHangProfilerDependencies,
          queue: SentryDispatchQueueWrapper, persistence: Persistence? = nil, onFinished: @escaping Completion) {
@@ -78,18 +78,15 @@ final class SentryAppHangProfiler {
             let generation = sampling.withLock { $0.generation }
             queue.dispatchAsync { [self] in
                 guard canSample(generation) else { return }
-                if episode.isReportingEligible, checkpoint == nil, let persistence {
-                    checkpoint = Checkpoint(episode: episode, firstObservedAt: observedAt)
-                    // Start writing the evidence before preparing the graph. A reportable
-                    // hang may not have a usable stack yet, or sampling may already be over.
+                if episode.isReportingEligible, observation == nil, let persistence {
+                    observation = Observation(episode: episode, firstObservedAt: observedAt, lastWriteUptime: dateProvider.systemUptime())
+                    // A reportable hang may have no usable stack yet, or sampling may already be over.
                     persistence.queue.dispatchAsync {
                         _ = persistence.store.record(episode, observedAt: observedAt, context: persistence.context)
                     }
-                    saveCheckpoint(now: dateProvider.systemUptime())
                 }
                 guard episode.isSamplingEligible, recording == nil else { return }
-                let backend = SentryInMemoryHangPersistence(capacities: Self.capacities)
-                recording = (backend, SentryHangStackRecorder(backend: backend))
+                startRecording(id: .init(rawValue: episode.id), createdAt: observedAt)
                 sample(generation: generation, until: dateProvider.systemUptime() + maxDuration)
             }
         case .recovered, .interrupted:
@@ -110,13 +107,30 @@ final class SentryAppHangProfiler {
         sampling.withLock { !$0.isStopped && $0.generation == generation }
     }
 
+    private func startRecording(id: Records.ID, createdAt: Date) {
+        let capacities = SentryAppHangStore.capacities
+        if let persistence {
+            do {
+                let backend = try SentryMmapHangPersistence(
+                    id: id, createdAt: createdAt, sdkVersion: SentryMeta.versionString, capacities: capacities, store: persistence.store.collections
+                )
+                recording = (.mapped(id), SentryHangStackRecorder(backend: backend))
+                return
+            } catch {
+                // The mapped backend logs the initialization failure and cleans up its partial files.
+            }
+        }
+        let backend = SentryInMemoryHangPersistence(capacities: capacities)
+        recording = (.memory(backend), SentryHangStackRecorder(backend: backend))
+    }
+
     private func sample(generation: UInt, until deadline: TimeInterval) {
         nextSample = nil
         let started = dateProvider.systemUptime()
         guard canSample(generation) else { return }
         guard started < deadline else {
             SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
-            saveCheckpoint(now: started, final: true)
+            saveObservation(now: started, final: true)
             return
         }
         // Release temporary capture objects per sample rather than retaining them across a long hang.
@@ -134,7 +148,7 @@ final class SentryAppHangProfiler {
         }
         guard canSample(generation) else { return }
         let sampledAt = dateProvider.systemUptime()
-        saveCheckpoint(now: sampledAt, final: !canContinue || sampledAt >= deadline)
+        saveObservation(now: sampledAt, final: !canContinue || sampledAt >= deadline)
         guard canContinue else { return }
         guard sampledAt < deadline else {
             SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
@@ -163,7 +177,6 @@ final class SentryAppHangProfiler {
         let mainStack = capturedStack(mainFrames, images: imagesByAddress)
         guard !mainStack.isEmpty else { return }
         try recorder.recordStack(mainStack, forThread: Self.mainThreadID)
-        graphChanged = true
 
         for thread in threads where thread.isMain?.boolValue != true && thread.current?.boolValue != true {
             guard let threadID = thread.threadId?.uint64Value, threadID != Self.mainThreadID,
@@ -186,74 +199,50 @@ final class SentryAppHangProfiler {
         return UInt64(value.dropFirst(2), radix: 16)
     }
 
-    private static func makePayload(
-        backend: SentryInMemoryHangPersistence, inApp: [Records.Image: Bool]
-    ) -> SentryAppHangFlameGraph.Payload? {
-        SentryAppHangFlameGraph.makePayload(
-            images: backend.images, frames: backend.frames, nodes: backend.nodes,
-            attributedThreadID: Self.mainThreadID, inApp: inApp
-        )
-    }
-
-    private func saveCheckpoint(now: TimeInterval, final: Bool = false) {
-        guard let persistence, let checkpoint else { return }
-        if checkpoint.isWriting {
-            // Periodic updates can wait for the next sample. At the limit there won't
-            // be another sample, so remember when we stopped, not a second snapshot.
-            if final { self.checkpoint?.pendingFinal = dateProvider.date() }
-            return
-        }
-        guard graphChanged else { return }
-        if !final, let last = checkpoint.lastAttempt, now - last < Checkpoint.interval { return }
-        guard let backend = recording?.backend, let payload = Self.makePayload(backend: backend, inApp: inApp) else { return }
-        let observedAt = checkpoint.pendingFinal ?? dateProvider.date()
-        self.checkpoint?.pendingFinal = nil
-        self.checkpoint?.lastAttempt = now
-        self.checkpoint?.isWriting = true
-        graphChanged = false
-
-        persistence.queue.dispatchAsync { [weak self, queue] in
-            let result = persistence.store.checkpoint(
-                payload, for: checkpoint.episode, firstObservedAt: checkpoint.firstObservedAt,
-                observedAt: observedAt, context: persistence.context
-            )
-            queue.dispatchAsync { [weak self] in
-                guard let self, self.checkpoint?.episode.id == checkpoint.episode.id else { return }
-                self.checkpoint?.isWriting = false
-                if case .failure = result { graphChanged = true }
-                if self.checkpoint?.pendingFinal != nil {
-                    saveCheckpoint(now: dateProvider.systemUptime(), final: true)
-                }
-            }
+    private func saveObservation(now: TimeInterval, final: Bool = false) {
+        guard let persistence, let observation, final || now - observation.lastWriteUptime >= Observation.writeInterval else { return }
+        self.observation?.lastWriteUptime = now
+        let observedAt = dateProvider.date()
+        persistence.queue.dispatchAsync {
+            persistence.store.updateObservation(of: observation.episode, firstObservedAt: observation.firstObservedAt,
+                                                observedAt: observedAt, context: persistence.context)
         }
     }
 
     private func finish(_ episode: SentryAppHangEpisode, observedAt: Date) {
         nextSample?.cancel()
         nextSample = nil
-        defer {
-            recording = nil
-            inApp.removeAll()
-            graphChanged = false
-            checkpoint = nil
+        observation = nil
+        let samples = recording?.samples
+        // Drop the recorder (and its mmap writer) before opening a read-only view.
+        recording = nil
+        let inApp = self.inApp
+        self.inApp.removeAll()
+        guard episode.isReportingEligible else {
+            if case .mapped(let id) = samples { persistence?.store.collections.removeDirectory(for: id) }
+            return
         }
-        guard episode.isReportingEligible else { return }
-        // The backend is no longer mutated. Transfer it to the writer, behind any
-        // outstanding checkpoint, and persist the outcome before handing off to capture.
-        let needsWrite = graphChanged || checkpoint?.isWriting == true
-        let complete = { [backend = recording?.backend, inApp, persistence, onFinished] in
+        let complete = { [persistence, onFinished] in
             if let persistence {
                 guard persistence.store.record(episode, observedAt: observedAt, context: persistence.context) != nil else { return }
             }
-            guard let backend, let payload = Self.makePayload(backend: backend, inApp: inApp) else {
-                onFinished(episode, .failure(.missingMainThread))
+            let payload: SentryAppHangFlameGraph.Payload?
+            do {
+                switch samples {
+                case .mapped(let id):
+                    payload = try persistence.map { try $0.store.readCollection(id: id) }
+                        .flatMap { try SentryAppHangFlameGraph.makePayload(from: $0) { inApp[$0] } }
+                case .memory(let backend):
+                    payload = SentryAppHangFlameGraph.makePayload(images: backend.images, frames: backend.frames, nodes: backend.nodes,
+                                                                 attributedThreadID: Self.mainThreadID, inApp: inApp)
+                case nil:
+                    payload = nil
+                }
+            } catch {
+                onFinished(episode, .failure(.persistence(error)))
                 return
             }
-            if let persistence, needsWrite, case .failure(let failure) = persistence.store.writeDiagnostic(payload, episodeID: episode.id) {
-                onFinished(episode, .failure(.persistence(failure)))
-                return
-            }
-            onFinished(episode, .success(payload))
+            onFinished(episode, payload.map { .success($0) } ?? .failure(.missingMainThread))
         }
         if let persistence {
             persistence.queue.dispatchAsync(complete)

@@ -1,15 +1,9 @@
 import Foundation
 
-/// Stores one reportable episode and rotates the previous run's diagnostic before the new run writes.
-/// The small metadata record can be classified at startup without loading the graph.
+/// Stores evidence for the current reportable episode independently of its stack collection.
+/// Startup can classify an episode without opening the mapped sample tables.
 final class SentryAppHangStore {
-    typealias Diagnostic = SentryRelayWireFormat.Attachments.FlameGraph
-
-    enum DiagnosticFailure: Error {
-        case encodingFailed
-        case attachmentTooLarge
-        case writeFailed
-    }
+    static let capacities = SentryHangPersistence.Capacities(images: 20_000, frames: 20_000, nodes: 20_000, stringBytes: 4 * 1_024 * 1_024)
 
     private struct State {
         var current: SentryAppHangRecord?
@@ -21,16 +15,34 @@ final class SentryAppHangStore {
     private let runId: SentryCurrentRun.ID
     private let state = SentryMutex(State())
     let recordPath: String
-    private let diagnosticPath: String
-    private let previousDiagnosticPath: String
+    let collections: SentryDefaultHangCollectionStore
 
     init(fileManager: SentryFileManager, runId: SentryCurrentRun.ID) {
         self.fileManager = fileManager
         self.runId = runId
-        let directory = fileManager.getSentryPathAsURL()
-        recordPath = directory.appendingPathComponent("app-hang-v3.plist").path
-        diagnosticPath = directory.appendingPathComponent("app-hang-v3.flamegraph").path
-        previousDiagnosticPath = directory.appendingPathComponent("previous.app-hang-v3.flamegraph").path
+        recordPath = fileManager.getSentryPathAsURL().appendingPathComponent("app-hang-v3.plist").path
+        collections = SentryDefaultHangCollectionStore(fileManager: fileManager)
+    }
+
+    func readCollection(id: SentryHangPersistence.ID) throws -> SentryMmapHangPersistence.ReadView {
+        try SentryMmapHangPersistence.openReadView(id: id, maximumCapacities: Self.capacities, store: collections)
+    }
+
+    /// Run once at startup, on the owner's queue before any collections can be created.
+    func pruneCollections(now: Date) {
+        let cutoff = now.addingTimeInterval(-30 * 24 * 60 * 60)
+        for id in collections.listCollectionIDs() {
+            guard let directory = collections.existingDirectory(for: id) else { continue }
+            do {
+                let metadata = try SentryMmapHangPersistence.Metadata.Reader().read(from: directory, id: id)
+                if metadata.createdAt < cutoff { collections.removeDirectory(for: id) }
+            } catch SentryHangMappedStorageError.unsupportedVersion {
+                // A different SDK release may still be able to read this collection.
+            } catch {
+                SentrySDKLog.warning("Removing unreadable mapped app hang \(id): \(error)")
+                collections.removeDirectory(for: id)
+            }
+        }
     }
 
     /// Records recovery or interruption before handing the result off to any consumer.
@@ -56,7 +68,6 @@ final class SentryAppHangStore {
             } else {
                 // A late terminal callback from an older subscription cannot resolve a newer hang.
                 guard outcome == .unresolved || state.current?.state != .unresolved else { return nil }
-                fileManager.removeFile(atPath: diagnosticPath)
                 record = SentryAppHangRecord(episode: episode, runId: runId, observedAt: observedAt, state: outcome, context: episodeContext)
             }
             guard write(record) else {
@@ -72,35 +83,19 @@ final class SentryAppHangStore {
         }
     }
 
-    /// Retry a failed initial record write with the original observation time, not the
-    /// checkpoint time. The writer serializes this with recovery and subsequent episodes.
-    func checkpoint(_ payload: Diagnostic, for episode: SentryAppHangEpisode, firstObservedAt: Date,
-                    observedAt: Date, context: () -> SentryAppHangRecord.Context) -> Result<Void, DiagnosticFailure> {
+    /// Sample records go directly to mmap. Only timing evidence needs a periodic update.
+    func updateObservation(of episode: SentryAppHangEpisode, firstObservedAt: Date,
+                           observedAt: Date, context: () -> SentryAppHangRecord.Context) {
+        // Retry a failed initial write without shifting the original hang start time.
         if !state.withLock({ $0.current?.id == episode.id }) {
-            guard record(episode, observedAt: firstObservedAt, context: context) != nil else { return .failure(.writeFailed) }
+            guard record(episode, observedAt: firstObservedAt, context: context) != nil else { return }
         }
-        return writeDiagnostic(payload, episodeID: episode.id, observedAt: observedAt)
-    }
-
-    func writeDiagnostic(_ payload: Diagnostic, episodeID: UUID, observedAt: Date? = nil) -> Result<Void, DiagnosticFailure> {
-        guard let data = try? JSONEncoder().encode(payload) else { return .failure(.encodingFailed) }
-        return writeDiagnostic(data, episodeID: episodeID, observedAt: observedAt)
-    }
-
-    @discardableResult
-    func writeDiagnostic(_ data: Data, episodeID: UUID, observedAt: Date? = nil) -> Result<Void, DiagnosticFailure> {
-        guard !data.isEmpty else { return .failure(.encodingFailed) }
-        guard data.count <= Diagnostic.maximumAttachmentBytes else { return .failure(.attachmentTooLarge) }
-        return state.withLock { state in
-            guard var current = state.current, current.id == episodeID,
-                  fileManager.write(data, toPath: diagnosticPath) else { return .failure(.writeFailed) }
-            if let observedAt, current.state == .unresolved, observedAt > current.updatedAt {
-                current.updatedAt = observedAt
-                current.duration = max(current.duration, observedAt.timeIntervalSince(current.startedAt))
-                guard write(current) else { return .failure(.writeFailed) }
-                state.current = current
-            }
-            return .success(())
+        state.withLock { state in
+            guard var current = state.current, current.id == episode.id,
+                  current.state == .unresolved, observedAt > current.updatedAt else { return }
+            current.updatedAt = observedAt
+            current.duration = max(current.duration, observedAt.timeIntervalSince(current.startedAt))
+            if write(current) { state.current = current }
         }
     }
 
@@ -127,21 +122,26 @@ final class SentryAppHangStore {
             fileManager.removeFile(atPath: recordPath)
             if let record, crashedLastLaunch == false, let previous = fileManager.readPreviousAppState(),
                record.isFatal(previous: previous, current: currentAppState) {
-                fileManager.moveState(diagnosticPath, toPreviousState: previousDiagnosticPath)
                 state.previousFatal = record
                 SentrySDKLog.debug("Inferred a fatal V3 app hang from the previous run's unresolved episode.")
-            } else {
-                fileManager.removeFile(atPath: diagnosticPath)
-                fileManager.removeFile(atPath: previousDiagnosticPath)
             }
             return state.previousFatal
         }
     }
 
     func readPreviousDiagnostic(for record: SentryAppHangRecord) -> Data? {
-        guard state.withLock({ $0.previousFatal?.id == record.id }),
-              let data = try? fileManager.readData(fromPath: previousDiagnosticPath),
-              !data.isEmpty, data.count <= Diagnostic.maximumAttachmentBytes else { return nil }
-        return data
+        guard state.withLock({ $0.previousFatal?.id == record.id }) else { return nil }
+        do {
+            let view = try readCollection(id: .init(rawValue: record.id))
+            let inApp = record.context.inAppIncludes.map { SentryInAppLogic(inAppIncludes: $0) }
+            let payload = try SentryAppHangFlameGraph.makePayload(from: view) { inApp?.is(inApp: $0.path) }
+            guard let graph = payload,
+                  let data = try? JSONEncoder().encode(graph),
+                  data.count <= SentryAppHangFlameGraph.Payload.maximumAttachmentBytes else { return nil }
+            return data
+        } catch {
+            SentrySDKLog.warning("Unable to reconstruct mapped app hang \(record.id): \(error)")
+            return nil
+        }
     }
 }

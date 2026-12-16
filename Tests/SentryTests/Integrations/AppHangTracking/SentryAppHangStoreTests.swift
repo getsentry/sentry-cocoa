@@ -31,8 +31,8 @@ final class SentryAppHangStoreTests: XCTestCase {
         // -- Arrange --
         let original = makeStore(run: oldRun)
         let previous = appState(run: oldRun)
-        let diagnostic = Data("original graph with debug images".utf8)
-        XCTAssertNotNil(record(.ongoing, in: original, diagnostic: diagnostic))
+        XCTAssertNotNil(record(.ongoing, in: original))
+        try writeCollection(in: original, id: episodeId, address: 0x1234)
         fileManager.store(previous)
         fileManager.moveAppStateToPreviousAppState()
         let relaunched = makeStore(run: newRun)
@@ -40,7 +40,9 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Act --
         let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: current, crashedLastLaunch: false))
-        XCTAssertNotNil(record(.ongoing, in: relaunched, diagnostic: Data("new graph".utf8)))
+        let nextID = UUID()
+        XCTAssertNotNil(record(.ongoing, in: relaunched, id: nextID))
+        try writeCollection(in: relaunched, id: nextID, address: 0x4567)
 
         // -- Assert --
         XCTAssertEqual(fatal.runId, oldRun.id)
@@ -49,7 +51,13 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertEqual(fatal.updatedAt, time)
         XCTAssertEqual(fatal.context.release, "example@1")
         XCTAssertEqual(fatal.context.scope, Data("{\"tags\":{\"origin\":\"old\"}}".utf8))
-        XCTAssertEqual(relaunched.readPreviousDiagnostic(for: fatal), diagnostic)
+        let data = try XCTUnwrap(relaunched.readPreviousDiagnostic(for: fatal))
+        let graph = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let frames = try XCTUnwrap(graph["frames"] as? [[String: Any]])
+        let nodes = try XCTUnwrap(graph["nodes"] as? [[String: Any]])
+        XCTAssertEqual(frames.compactMap { $0["instruction_addr"] as? String }, ["0x1234"])
+        XCTAssertEqual(frames.compactMap { $0["in_app"] as? Bool }, [true])
+        XCTAssertEqual(nodes.compactMap { $0["sample_count"] as? Int }, [1])
     }
 
     func testClassifyPreviousRun_whenInterruptedOrRecovered_shouldNotInferFatality() {
@@ -159,34 +167,50 @@ final class SentryAppHangStoreTests: XCTestCase {
         }
     }
 
-    func testWriteDiagnostic_whenDiskWriteFails_shouldNotReportSuccess() throws {
+    func testReadPreviousDiagnostic_whenMappedTreeIsInvalid_shouldDropTheDiagnosticNotTheOutcome() throws {
         // -- Arrange --
         let store = makeStore(run: oldRun)
-        let episode = try XCTUnwrap(record(.ongoing, in: store))
-        let path = fileManager.getSentryPathAsURL().appendingPathComponent("app-hang-v3.flamegraph").path
-        // A directory at the destination prevents atomic replacement even on a writable volume.
-        try SentryFileManager.createDirectory(atPath: path)
-        let payload = SentryAppHangStore.Diagnostic(frames: [], nodes: [], trees: [], debugMeta: .init(images: []))
+        XCTAssertNotNil(record(.ongoing, in: store))
+        try writeCollection(in: store, id: episodeId, address: 0x1234, parent: .node(.init(rawValue: 0)))
+        fileManager.store(appState(run: oldRun))
+        fileManager.moveAppStateToPreviousAppState()
+        let relaunched = makeStore(run: newRun)
 
-        // -- Act --
-        let result = store.writeDiagnostic(payload, episodeID: episode.id)
-
-        // -- Assert --
-        XCTAssertThrowsError(try result.get())
+        // -- Act and assert --
+        let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
+        XCTAssertNil(relaunched.readPreviousDiagnostic(for: fatal))
     }
 
-    func testWriteDiagnostic_whenCheckpointAdvances_shouldPersistElapsedHangDuration() throws {
+    func testUpdateObservation_whenSamplingAdvances_shouldPersistElapsedHangDuration() throws {
         // -- Arrange --
         let store = makeStore(run: oldRun)
-        let episode = try XCTUnwrap(record(.ongoing, in: store))
+        XCTAssertNotNil(record(.ongoing, in: store))
+        let episode = SentryAppHangEpisode(id: episodeId, duration: .seconds(2), isSamplingEligible: true, isReportingEligible: true, outcome: .ongoing)
 
         // -- Act --
-        store.writeDiagnostic(Data("graph".utf8), episodeID: episode.id, observedAt: time.addingTimeInterval(3))
+        store.updateObservation(of: episode, firstObservedAt: time, observedAt: time.addingTimeInterval(3)) { [self] in context }
 
         // -- Assert --
         let updated = try PropertyListDecoder().decode(SentryAppHangRecord.self, from: fileManager.readData(fromPath: store.recordPath))
         XCTAssertEqual(updated.duration, 5)
         XCTAssertEqual(updated.updatedAt, time.addingTimeInterval(3))
+    }
+
+    func testPruneCollections_whenOldOrIncomplete_shouldRetainRecentCollections() throws {
+        // -- Arrange --
+        let store = makeStore(run: newRun)
+        let recent = UUID()
+        let expired = UUID()
+        let incomplete = SentryHangPersistence.ID(rawValue: UUID())
+        try writeCollection(in: store, id: recent, address: 0x1234)
+        try writeCollection(in: store, id: expired, address: 0x1234, createdAt: time.addingTimeInterval(-31 * 24 * 60 * 60))
+        _ = try store.collections.createDirectory(for: incomplete)
+
+        // -- Act --
+        store.pruneCollections(now: time)
+
+        // -- Assert --
+        XCTAssertEqual(store.collections.listCollectionIDs(), [.init(rawValue: recent)])
     }
 
     func testClassifyPreviousRun_whenEvidenceIsCorrupt_shouldNotInferFatality() {
@@ -219,11 +243,24 @@ final class SentryAppHangStoreTests: XCTestCase {
         SentryAppHangStore(fileManager: fileManager, runId: run.id)
     }
 
-    private func record(_ outcome: SentryAppHangEpisode.Outcome, in store: SentryAppHangStore, diagnostic: Data? = nil) -> SentryAppHangRecord? {
-        let record = store.record(.init(id: episodeId, duration: .seconds(2), isSamplingEligible: true, isReportingEligible: true, outcome: outcome), observedAt: time) {
-            .init(release: "example@1", environment: "production", dist: nil, scope: Data("{\"tags\":{\"origin\":\"old\"}}".utf8), crashHandlerEnabled: true)
-        }
-        if let record, let diagnostic { store.writeDiagnostic(diagnostic, episodeID: record.id) }
-        return record
+    private var context: SentryAppHangRecord.Context {
+        .init(release: "example@1", environment: "production", dist: nil, scope: Data("{\"tags\":{\"origin\":\"old\"}}".utf8),
+              crashHandlerEnabled: true, inAppIncludes: ["Sample"])
+    }
+
+    private func record(_ outcome: SentryAppHangEpisode.Outcome, in store: SentryAppHangStore, id: UUID? = nil) -> SentryAppHangRecord? {
+        store.record(.init(id: id ?? episodeId, duration: .seconds(2), isSamplingEligible: true, isReportingEligible: true, outcome: outcome), observedAt: time) { [self] in context }
+    }
+
+    private func writeCollection(in store: SentryAppHangStore, id: UUID, address: UInt64, createdAt: Date? = nil,
+                                 parent: SentryHangPersistence.Node.Parent = .root(threadID: 0)) throws {
+        let backend = try SentryMmapHangPersistence(
+            id: .init(rawValue: id), createdAt: createdAt ?? time, sdkVersion: "1.2.3",
+            capacities: .init(images: 1, frames: 1, nodes: 1, stringBytes: 32), store: store.collections
+        )
+        let image = try backend.appendImage(.init(path: "/app/Sample", debugUUID: nil, loadAddress: address, size: 1, preferredLoadAddress: nil))
+        let frame = try backend.appendFrame(.init(instructionAddress: address, imageID: image))
+        let node = try backend.appendNode(.init(parent: parent, frameID: frame))
+        try backend.recordSample(endingAt: node)
     }
 }

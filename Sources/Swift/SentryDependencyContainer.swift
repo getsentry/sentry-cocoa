@@ -273,14 +273,22 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private func getAppHangStore(_ options: Options) -> SentryAppHangStore? {
         guard options.experimental.hangs.enableV3 else { return nil }
         return getOptionalLazyVar(\._appHangStore) {
-            fileManager.map { SentryAppHangStore(fileManager: $0, runId: currentRun.id) }
+            guard let fileManager else { return nil }
+            let store = SentryAppHangStore(fileManager: fileManager, runId: currentRun.id)
+            let now = dateProvider.date()
+            appHangProfilingQueue.dispatchAsync { store.pruneCollections(now: now) }
+            return store
+        }
+    }
+
+    private var appHangProfilingQueue: SentryDispatchQueueWrapper {
+        getLazyVar(\._appHangProfilingQueue) {
+            dispatchFactory.createUtilityQueue("io.sentry.app-hang-profiling", relativePriority: 0)
         }
     }
 
     func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
-        let queue = getLazyVar(\._appHangProfilingQueue) {
-            dispatchFactory.createUtilityQueue("io.sentry.app-hang-profiling", relativePriority: 0)
-        }
+        let queue = appHangProfilingQueue
         let persistence = startOptions.flatMap { options in
             getAppHangStore(options).map { store in
                 let scope = SentrySDKInternal.currentHub().scope
@@ -288,19 +296,20 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                 let environment = options.environment
                 let dist = options.dist
                 let crashHandlerEnabled = SentrySDKInternal.crashReporterInstalled
+                let inAppIncludes = options.inAppIncludes
                 #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
                 if !crashHandlerEnabled, SentrySDKInternal.startInvocations == 1 {
                     store.classifyPreviousRun(currentAppState: appStateManager.buildCurrentAppState(), crashedLastLaunch: nil)
                 }
                 #endif
-                // All subscriptions share one writer so a previous hang's final write
-                // cannot overtake the next hang's first checkpoint.
+                // All subscriptions share one writer so a resolved episode cannot overwrite the next hang's evidence.
                 let writer = getLazyVar(\._appHangPersistenceQueue) {
                     dispatchFactory.createUtilityQueue("io.sentry.app-hang-persistence", relativePriority: 0)
                 }
                 return SentryAppHangProfiler.Persistence(store: store, queue: writer) {
                     .init(release: release, environment: environment, dist: dist,
-                          scope: SentrySerializationSwift.data(withJSONObject: scope.serialize()), crashHandlerEnabled: crashHandlerEnabled)
+                          scope: SentrySerializationSwift.data(withJSONObject: scope.serialize()), crashHandlerEnabled: crashHandlerEnabled,
+                          inAppIncludes: inAppIncludes)
                 }
             }
         }
