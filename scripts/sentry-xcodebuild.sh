@@ -360,7 +360,7 @@ if [ $RUN_BUILD_FOR_TESTING == true ]; then
 
     run_build raw-build-for-testing-output.log "${BFT_ARGS[@]}" build-for-testing
 
-    if [[ "$TEST_SCHEME" == SentrySPM && "${SDK_V10:-0}" == 1 ]]; then
+    if [[ "$TEST_SCHEME" == SentrySPM ]]; then
         bash "$(dirname "$0")/build-package-test-fixture.sh" \
             --workspace "$WORKSPACE" \
             --derived-data "$DERIVED_DATA_PATH" \

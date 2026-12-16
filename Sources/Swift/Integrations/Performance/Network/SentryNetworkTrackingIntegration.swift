@@ -98,28 +98,31 @@ final class SentryNetworkTrackingIntegration<Dependencies: NetworkTrackerProvide
     // MARK: - Swizzling
 
     private static func swizzleURLSessionTasks() {
-        for classToSwizzle in SentryNSURLSessionTaskSearch.urlSessionTaskClassesToTrack() {
-            SentryTypedSwizzle.instanceMethod(
-                in: classToSwizzle,
-                method: .urlSessionTaskResume(URLSessionTask.self),
-                mode: .oncePerClassAndSuperclasses,
-                key: SentryNetworkTrackingSwizzleKeys.resume
-            ) { task, original in
-                keepTaskAliveDuringSwizzle(task)
-                SentryNetworkTrackerProxy.shared.target?.urlSessionTaskResume(task)
-                original()
-            }
+        // `setState:` is the only way to see a task finish, because KVO on `state` crashed apps
+        // (#1328, #1448). Up to iOS 13 a private subclass implemented it; since iOS 14
+        // `NSURLSessionTask` does, so we swizzle it directly.
+        let classToSwizzle: AnyClass = URLSessionTask.self
 
-            SentryTypedSwizzle.instanceMethod(
-                in: classToSwizzle,
-                method: .urlSessionTaskState(URLSessionTask.self),
-                mode: .oncePerClassAndSuperclasses,
-                key: SentryNetworkTrackingSwizzleKeys.state
-            ) { task, state, original in
-                keepTaskAliveDuringSwizzle(task)
-                SentryNetworkTrackerProxy.shared.target?.urlSessionTask(task, setState: state)
-                original(state)
-            }
+        SentryTypedSwizzle.instanceMethod(
+            in: classToSwizzle,
+            method: .urlSessionTaskResume(URLSessionTask.self),
+            mode: .oncePerClassAndSuperclasses,
+            key: SentryNetworkTrackingSwizzleKeys.resume
+        ) { task, original in
+            keepTaskAliveDuringSwizzle(task)
+            SentryNetworkTrackerProxy.shared.target?.urlSessionTaskResume(task)
+            original()
+        }
+
+        SentryTypedSwizzle.instanceMethod(
+            in: classToSwizzle,
+            method: .urlSessionTaskState(URLSessionTask.self),
+            mode: .oncePerClassAndSuperclasses,
+            key: SentryNetworkTrackingSwizzleKeys.state
+        ) { task, state, original in
+            keepTaskAliveDuringSwizzle(task)
+            SentryNetworkTrackerProxy.shared.target?.urlSessionTask(task, setState: state)
+            original(state)
         }
     }
 

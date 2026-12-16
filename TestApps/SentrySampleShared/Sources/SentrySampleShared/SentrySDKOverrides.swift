@@ -192,7 +192,7 @@ public enum SentrySDKOverrides: String, CaseIterable {
 
     public enum UIViewControllerTracing: String, SentrySDKOverride {
         case disable = "--io.sentry.uiviewcontroller-tracing.disable"
-        case enableInitSwizzling = "--io.sentry.uiviewcontroller-tracing.init-swizzling"
+        case disableInitSwizzling = "--io.sentry.uiviewcontroller-tracing.disable-init-swizzling"
     }
     case uiViewControllerTracing = "UIViewController Tracing"
 
@@ -504,7 +504,7 @@ extension SentrySDKOverrides.UIEventTracking {
 extension SentrySDKOverrides.UIViewControllerTracing {
     public var overrideType: OverrideType {
         switch self {
-        case .disable, .enableInitSwizzling: return .boolean
+        case .disable, .disableInitSwizzling: return .boolean
         }
     }
 }
@@ -748,7 +748,9 @@ extension SentrySDKOverrides.UIViewControllerTracing {
     public var ignoresDisableEverything: Bool {
         switch self {
         case .disable: return false
-        case .enableInitSwizzling: return true
+        // Keeps the default deferred swizzling when everything else is disabled: the eager scan
+        // crashes samples with `@available`-gated UIViewController subclasses (GH-8548).
+        case .disableInitSwizzling: return true
         }
     }
 }

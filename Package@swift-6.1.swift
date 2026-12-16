@@ -27,8 +27,11 @@ let kscrashSwiftDependencies: [Target.Dependency] = kscrashDependencies + [
     .product(name: "RecordingCore", package: "KSCrash")
 ]
 let swiftSettings: [SwiftSetting] = [.define("SWIFT_PACKAGE")] + frameworkSwiftSettings
-// SwiftPM's defaults do not reach Swift's Clang importer.
-let cSettings: [CSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCSettings
+// SwiftPM's native build system doesn't pass these defaults to Swift's Clang importer.
+let cSettings: [CSetting] = [
+    .define("SWIFT_PACKAGE", to: "1"),
+    .define("DEBUG", to: "1", .when(configuration: .debug))
+] + frameworkCSettings
 let cxxSettings: [CXXSetting] = [.define("SWIFT_PACKAGE", to: "1")] + frameworkCxxSettings
 
 // Match the wrapper targets' compiler settings in Sentry.xcodeproj.

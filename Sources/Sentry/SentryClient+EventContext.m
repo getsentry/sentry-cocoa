@@ -3,7 +3,6 @@
 #import "SentryInternalDefines.h"
 #import "SentryMechanism.h"
 #import "SentrySwift.h"
-#import "SentryUser.h"
 
 NS_ASSUME_NONNULL_BEGIN
 

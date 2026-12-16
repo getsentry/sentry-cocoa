@@ -11,7 +11,6 @@
 #import "SentryMechanismContext.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySwift.h"
-#import "SentryUser.h"
 #import <signal.h>
 #import <stdint.h>
 
