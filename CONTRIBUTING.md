@@ -73,6 +73,7 @@ Our different types of reviews:
 
 - `h` (high) comments **must be resolved by the reviewer** who left them — the author should not self-resolve these.
 - `m` (medium) and `l` (low) comments may be resolved by the PR author once they believe the concern has been appropriately addressed.
+- AI reviewers, such as Warden and Junior, also leave findings as review threads. Before you resolve one, reply in the thread with whether the finding is real, a false positive, or partially correct, and a short reason. We re-read these replies to improve our review skills, so don't resolve an AI finding without one.
 
 ### After Addressing PR Feedback
 
