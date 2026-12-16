@@ -125,7 +125,7 @@ The package manifests are V10-only. They expose the `Sentry` source product, who
 
 Do not use `canImport` to select a module name: cached modules can survive mode switches.
 
-Source-based test apps use V10 product references and app compiler definitions in their checked-in XcodeGen specs. Use `make xcode` to generate projects and open Xcode with the package graph. Binary-distribution validation and CrashE2E retain their separate generation coverage.
+Source-based test apps use V10 product references and app compiler definitions in their checked-in XcodeGen specs. Generate an app project with `make xcode-ci-<name>` and open it directly in Xcode. Binary-distribution validation and CrashE2E retain their separate generation coverage.
 
 ### Build and test coverage
 

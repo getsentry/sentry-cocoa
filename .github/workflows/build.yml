@@ -262,7 +262,13 @@ jobs:
         with:
           bundler-cache: true
       - run: make init-ci-build
-      - run: make xcode-ci
+      # Only iOS-Swift is built here. The other samples have no separate build or UI test job.
+      - name: Generate sample projects
+        run: >-
+          make xcode-ci-iOS-Swift
+          xcode-ci-iOS-SwiftUI-Widgets
+          xcode-ci-iOS15-SwiftUI
+          xcode-ci-iOS-ObjectiveC-Static
 
       # === Build and validation ===
       - name: Wait for CoreSimulator warmup
@@ -413,8 +419,6 @@ jobs:
         with:
           platform: ${{ matrix.platform }}
       - run: make init-ci-build
-      # Note: Due to complexity in implementing the CODE_SIGNING_ALLOWED flag in the sentry-xcodebuild.sh script,
-      #       we did not yet migrate this step to use the script yet.
       - run: make ${{ matrix.make-target }}
         env:
           IOS_SIMULATOR_OS: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
