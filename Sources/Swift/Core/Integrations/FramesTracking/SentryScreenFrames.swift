@@ -9,8 +9,7 @@ import Foundation
 
 /// Represents screen frame metrics including total, slow, and frozen frames.
 ///
-/// - Warning: This feature is not available in `DebugWithoutUIKit` and `ReleaseWithoutUIKit`
-/// configurations even when targeting iOS or tvOS platforms.
+/// - Warning: Frame tracking is unavailable when the SwiftPM `NoUIFramework` trait is enabled.
 @objc @_spi(Private)
 public final class SentryScreenFrames: NSObject, NSCopying {
     

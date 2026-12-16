@@ -6,7 +6,7 @@ How `SentryObjC-Static.xcframework` and `SentryObjC-Dynamic.xcframework` are bui
 
 The main SDK and SentryObjC both build from the package and use `assemble-xcframework.sh`. The wrapper builds its own slices because it must embed its dependencies behind a pure Objective-C interface.
 
-1. **SPM dependency chain.** The SentryObjC SPM product resolves as `SentryObjC → SentryObjCCompat → SentryObjCInternal`, where `SentryObjCInternal` compiles the full SDK from source. The Xcode project scheme builds `SentryObjC.framework` as a thin shell with `SentryObjCCompat.framework` as an embedded dependency, but does not re-export its symbols — so consumers get linker errors for all `SentryObjC*` wrapper classes.
+1. **SPM dependency chain.** The SentryObjC SPM product resolves as `SentryObjC → SentryObjCCompat → SentryObjCInternal`, where `SentryObjCInternal` compiles the full SDK from source.
 
 2. **Single-binary requirement.** The design goal ([SENTRY-OBJC.md §Design Goals](SENTRY-OBJC.md#design-goals)) is a single library to link. Building via SPM and merging all object files into one static library achieves this without framework embedding or re-export flags.
 
