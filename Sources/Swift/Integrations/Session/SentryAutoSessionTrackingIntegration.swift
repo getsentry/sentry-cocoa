@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 protocol AutoSessionTrackingProvider {
     func getSessionTracker(with options: Options) -> SessionTracker

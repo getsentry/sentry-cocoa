@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 /// The sink at the end of the chain, which captures a report on the current hub.
 ///

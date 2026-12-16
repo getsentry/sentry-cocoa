@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 protocol SentryDispatchQueueWrapperProtocol {
     func dispatchSync(_ block: @escaping () -> Void)

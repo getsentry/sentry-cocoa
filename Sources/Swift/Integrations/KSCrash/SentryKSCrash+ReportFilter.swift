@@ -1,9 +1,17 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+@_implementationOnly import KSCrashRecording
+#else
 internal import _SentryPrivate
 internal import KSCrashRecording
+#endif
 import Foundation
 
 extension SentryKSCrash {
     /// Terminal KSCrash filter that converts dictionary reports into fatal Sentry events.
+    #if hasFeature(CheckImplementationOnly)
+    @_implementationOnly
+    #endif
     final class ReportFilter: NSObject, CrashReportFilter {
         private let core: ReportFilterCore
 

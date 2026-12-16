@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 // Declare this alias in both builds: SwiftPM's Clang importer drops the Objective-C

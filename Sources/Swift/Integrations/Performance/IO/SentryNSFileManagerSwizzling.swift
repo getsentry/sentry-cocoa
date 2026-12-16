@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 final class SentryNSFileManagerSwizzling: NSObject {
     func start(withOptions options: Options, tracker: SentryFileIOTracker) {

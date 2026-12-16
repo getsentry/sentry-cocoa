@@ -1,7 +1,12 @@
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+@_implementationOnly import SentryNativeUtils
+#else
 internal import _SentryPrivate
 internal import SentryNativeUtils
+#endif
 import Foundation
 
 /// The frame source for OS versions that have `UIUpdateLink`.

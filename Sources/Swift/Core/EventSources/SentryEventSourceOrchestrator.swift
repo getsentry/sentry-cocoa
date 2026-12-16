@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 /// Knows which event sources report on the same run at different times, and how their reports

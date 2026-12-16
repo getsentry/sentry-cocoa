@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 final class SwiftAsyncIntegration<Dependencies>: NSObject, SwiftIntegration {
     init?(with options: Options, dependencies: Dependencies) {

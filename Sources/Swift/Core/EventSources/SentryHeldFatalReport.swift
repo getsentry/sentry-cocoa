@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 /// A fatal report the coordinator holds back, waiting for another source to report on the same

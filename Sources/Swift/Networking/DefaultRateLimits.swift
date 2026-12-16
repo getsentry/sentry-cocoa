@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 /// Parses HTTP responses from the Sentry server for rate limits and stores them

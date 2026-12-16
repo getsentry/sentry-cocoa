@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 /// The trace the SDK propagates to downstream services, such as outgoing HTTP requests or
 /// web content in a WebView.

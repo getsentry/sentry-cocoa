@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import KSCrashRecordingCore
+#else
 internal import KSCrashRecordingCore
+#endif
 
 private final class SentryKSCrashWeakBinaryImageRegistry {
     weak var value: (any SentryBinaryImageRegistry)?

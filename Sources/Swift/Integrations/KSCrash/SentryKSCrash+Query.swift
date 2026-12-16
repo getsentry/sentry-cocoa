@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import KSCrashRecording
+#else
 internal import KSCrashRecording
+#endif
 
 extension SentryKSCrash {
     protocol QueryProvider {

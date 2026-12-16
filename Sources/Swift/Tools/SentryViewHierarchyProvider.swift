@@ -1,7 +1,11 @@
 // swiftlint:disable missing_docs
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import UIKit
 
 @_spi(Private) @objc public class SentryViewHierarchyProvider: NSObject {

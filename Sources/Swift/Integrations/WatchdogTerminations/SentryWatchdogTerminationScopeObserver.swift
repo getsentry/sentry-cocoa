@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 /**
  * This scope observer is used by the Watchdog Termination integration to write breadcrumbs to disk.

@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 extension SentryScopePersistentStore {
     func encode(tags: [String: String]) -> Data? {

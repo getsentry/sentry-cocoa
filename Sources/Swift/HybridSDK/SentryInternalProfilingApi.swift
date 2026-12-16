@@ -1,6 +1,11 @@
 // swiftlint:disable missing_docs
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+@_implementationOnly import SentryProfiling
+#else
 internal import _SentryPrivate
 internal import SentryProfiling
+#endif
 import Foundation
 
 #if !(os(watchOS) || os(tvOS) || os(visionOS))

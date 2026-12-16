@@ -1,5 +1,9 @@
 // swiftlint:disable file_length
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 /// The scope holds useful information that should be sent along with the event.

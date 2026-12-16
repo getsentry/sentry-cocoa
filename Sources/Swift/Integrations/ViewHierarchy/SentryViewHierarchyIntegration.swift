@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
@@ -19,6 +23,9 @@ private let crashTimeViewHierarchyWriter: @convention(c) (UnsafePointer<CChar>) 
     sentrykscrash_attachments_log("view-hierarchy writer: returned")
 }
 
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly
+#endif
 final class SentryViewHierarchyIntegration<Dependencies: SentryViewHierarchyIntegrationProvider>: NSObject, SwiftIntegration, SentryClientAttachmentProcessor {
     private let options: Options
     private let viewHierarchyProvider: SentryViewHierarchyProvider

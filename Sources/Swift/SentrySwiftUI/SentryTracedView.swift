@@ -3,7 +3,11 @@
 import Foundation
 import SwiftUI
 
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 class SentryTraceViewModel {
     private var transactionId: SpanId?

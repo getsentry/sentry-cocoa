@@ -1,11 +1,13 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 /// Context of a transaction that the SDK uses to start a trace.
-@objc(SentryTransactionContext)
-@objcMembers
+@objc(SentryTransactionContext) @objcMembers
 public class TransactionContext: SpanContext {
-
     /// Transaction name.
     public let name: String
 

@@ -1,5 +1,9 @@
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 internal import PhotosUI
 import Foundation
 import UIKit

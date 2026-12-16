@@ -1,6 +1,12 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+@_implementationOnly import KSCrashRecording
+@_implementationOnly import KSCrashRecordingCore
+#else
 internal import _SentryPrivate
 internal import KSCrashRecording
 internal import KSCrashRecordingCore
+#endif
 import Foundation
 
 // MARK: - Monitor
@@ -24,6 +30,9 @@ extension SentryKSCrash {
     /// Attachments are arbitrary files, so they cannot live in the sidecar without unpacking
     /// at stitch time. They live in a Sentry-owned sibling directory. KSCrash deletes the report
     /// and `.ksscr` marker; Sentry sweeps leftover payload directories after delivery.
+    #if hasFeature(CheckImplementationOnly)
+    @_implementationOnly
+    #endif
     final class AttachmentsMonitor: NSObject, MonitorPlugin, @unchecked Sendable {
         typealias Context = UnsafeMutableRawPointer?
         typealias InitCallback = @convention(c) (UnsafeMutablePointer<KSCrash_ExceptionHandlerCallbacks>?, Context) -> Void

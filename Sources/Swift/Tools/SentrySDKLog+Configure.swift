@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 // This helper class exists because if it was just an extension on SentrySDKLog the linker would strip this code unless the "-ObjC" flag was passed.

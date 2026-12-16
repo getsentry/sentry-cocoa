@@ -1,5 +1,10 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+@_implementationOnly import KSCrashRecordingCore
+#else
 internal import _SentryPrivate
 internal import KSCrashRecordingCore
+#endif
 import Foundation
 
 extension SentryKSCrash {

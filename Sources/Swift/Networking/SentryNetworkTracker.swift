@@ -1,5 +1,9 @@
 // swiftlint:disable type_body_length file_length
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 #if DEBUG // Test support.
 protocol SentryNetworkTrackerProtocol: AnyObject {

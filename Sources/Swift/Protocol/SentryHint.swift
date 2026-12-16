@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 /// Provides metadata about the origin of an event or breadcrumb.
 ///
@@ -13,6 +17,9 @@ internal import _SentryPrivate
 @objcMembers
 public final class Hint: NSObject {
 
+    #if hasFeature(CheckImplementationOnly)
+    @_implementationOnly
+    #endif
     private struct State {
         var originalError: Error?
         var originalException: NSException?

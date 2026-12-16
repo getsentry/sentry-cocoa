@@ -1,5 +1,9 @@
 #if os(iOS) || os(macOS) || os(visionOS)
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 /// Spells the run ID into the call stack of a parked thread, so a MetricKit diagnostic that holds
 /// the call stacks of all threads carries the run ID with it.

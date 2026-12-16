@@ -151,7 +151,7 @@ custom_rules:
   no_implementation_only_import:
     name: "No @_implementationOnly import"
     message: "Use `internal import` (SE-0409) instead of `@_implementationOnly import`."
-    regex: "@_implementationOnly import"
+    regex: '@_implementationOnly import (?!(?:_SentryPrivate|KSCrashRecording(?:Core)?|SentryProfiling|SentryNativeUtils)\b)'
     severity: error
   no_breadcrumb_data_setter:
     name: "Avoid the Breadcrumb.data setter"

@@ -1,5 +1,10 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+@_implementationOnly import KSCrashRecording
+#else
 internal import _SentryPrivate
 internal import KSCrashRecording
+#endif
 import Foundation
 
 extension SentryKSCrash {
@@ -41,6 +46,9 @@ extension SentryKSCrash {
 
     /// Configures and installs a crash handler.
     final class Installer: SentryKSCrash.Installing {
+        #if hasFeature(CheckImplementationOnly)
+        @_implementationOnly
+        #endif
         struct Configuration {
             let installPath: URL
             let appName: String
@@ -103,6 +111,9 @@ extension SentryKSCrash {
 
         /// Replaces KSCrash's built-in Signal monitor so the constructor-installed handler stays
         /// below Mono/.NET for the entire process lifetime.
+        #if hasFeature(CheckImplementationOnly)
+        @_implementationOnly
+        #endif
         private final class ManagedSignalMonitor: NSObject, MonitorPlugin, @unchecked Sendable {
             let api = sentrykscrash_managedSignal_getAPI()
         }

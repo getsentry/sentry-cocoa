@@ -1,5 +1,9 @@
 // swiftlint:disable file_length
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 /// The main entry point for the Sentry SDK.

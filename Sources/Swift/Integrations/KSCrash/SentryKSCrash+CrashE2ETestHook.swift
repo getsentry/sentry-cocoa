@@ -1,5 +1,9 @@
 #if SENTRY_CRASH_E2E
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 private nonisolated(unsafe) var crashE2EScreenshotPNG = Data()

@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 @_spi(Private) @objc public class SentryThreadInspector: NSObject {
     private let internalHelper: SentryDefaultThreadInspector

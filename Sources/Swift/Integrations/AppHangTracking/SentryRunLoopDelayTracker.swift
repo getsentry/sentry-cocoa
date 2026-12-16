@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 #if canImport(UIKit) && !SENTRY_NO_UI_FRAMEWORK
 import UIKit
 #endif

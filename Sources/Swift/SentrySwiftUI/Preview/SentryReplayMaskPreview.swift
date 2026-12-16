@@ -2,7 +2,11 @@
 import SwiftUI
 import UIKit
 
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 struct SentryReplayMaskPreview: ViewModifier {
     let redactOptions: SentryRedactOptions

@@ -56,6 +56,13 @@ var targets: [Target] = buildXCFramework ? [] : [
 
 products.append(.library(name: "Sentry", targets: ["SentryObjCInternal"]))
 
+// Only source builds need the non-resilient layout checks. Keep XCFramework builds unchanged.
+#if compiler(>=6.4)
+let privateImportChecks: [SwiftSetting] = buildXCFramework ? [] : [.enableExperimentalFeature("CheckImplementationOnly")]
+#else
+let privateImportChecks: [SwiftSetting] = []
+#endif
+
 let sentrySwiftTarget: Target = .target(
     name: "Sentry",
     dependencies: ["_SentryPrivate", "SentryHeaders", "SentryNativeUtils", "SentryProfiling"] + kscrashSwiftDependencies,
@@ -63,7 +70,7 @@ let sentrySwiftTarget: Target = .target(
     cSettings: cSettings,
     swiftSettings: [
         .define("SENTRY_NO_UI_FRAMEWORK", .when(traits: ["NoUIFramework"]))
-    ] + swiftSettings
+    ] + swiftSettings + privateImportChecks
 )
 
 let sentryObjCInternalExcludes = [

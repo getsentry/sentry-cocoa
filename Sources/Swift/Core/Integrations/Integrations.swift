@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 // We cannot expose `SwiftIntegration` to objc due to the associated type, so we have this base integration protocol
 @_spi(Private) @objc public protocol SentryIntegrationProtocol: NSObjectProtocol {

@@ -1,7 +1,11 @@
 // swiftlint:disable file_length missing_docs
 import Foundation
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import UIKit
 
 /// Tracks full-session segment boundaries while video rendering happens asynchronously.

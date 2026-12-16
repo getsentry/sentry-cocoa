@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import KSCrashRecordingCore
+#else
 internal import KSCrashRecordingCore
+#endif
 import Foundation
 
 extension SentryKSCrash {

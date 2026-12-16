@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 #if os(iOS) || os(macOS)
@@ -21,6 +25,9 @@ enum SentryLaunchProfileConfigKey {
 /// the typed members.
 @_spi(Private) @objc public final class SentryLaunchProfiling: NSObject {
 
+    #if hasFeature(CheckImplementationOnly)
+    @_implementationOnly
+    #endif
     private struct State {
         var isTracingAppLaunch = false
         var launchTracer: SentryTracer?

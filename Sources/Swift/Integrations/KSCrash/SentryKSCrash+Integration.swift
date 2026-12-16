@@ -1,5 +1,10 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+@_implementationOnly import KSCrashRecording
+#else
 internal import _SentryPrivate
 internal import KSCrashRecording
+#endif
 import Foundation
 
 /// Best-effort crash-time persistence of the span bound to the current scope.

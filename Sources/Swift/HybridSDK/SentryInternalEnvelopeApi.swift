@@ -1,5 +1,9 @@
 // swiftlint:disable missing_docs
+#if hasFeature(CheckImplementationOnly)
+@_spi(Private) @_implementationOnly import _SentryPrivate
+#else
 @_spi(Private) internal import _SentryPrivate
+#endif
 import Foundation
 
 /// Provides envelope operations for hybrid SDKs.

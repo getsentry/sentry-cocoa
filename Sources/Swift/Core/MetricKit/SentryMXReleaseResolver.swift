@@ -1,5 +1,9 @@
 #if os(iOS) || os(macOS) || os(visionOS)
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 /// Reconstructs the release of the app version and build MetricKit recorded a report with.

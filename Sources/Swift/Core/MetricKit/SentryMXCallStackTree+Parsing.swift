@@ -1,6 +1,10 @@
 #if os(iOS) || os(macOS) || os(visionOS)
 
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 
 extension SentryMXCallStackTree {
     func flamegraphAttachment(inAppLogic: SentryInAppLogic) -> Attachment? {

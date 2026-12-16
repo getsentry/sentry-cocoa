@@ -1,4 +1,8 @@
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 
 /// Tracks performance spans and waits for their children before finishing transactions.
@@ -212,6 +216,9 @@ import Foundation
 
 // The public Swift type cannot expose a conformance imported from _SentryPrivate.
 // Keep the delegate weak, as it was when the tracer referenced the tracker directly.
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly
+#endif
 private final class PerformanceTrackerDelegate: NSObject, SentryTracerDelegate {
     weak var tracker: SentryPerformanceTracker?
 

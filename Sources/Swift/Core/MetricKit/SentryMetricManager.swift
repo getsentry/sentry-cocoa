@@ -1,6 +1,10 @@
 // MetricManager only exists in the SDKs of Xcode 27 and later.
 #if (os(iOS) || os(macOS) || os(visionOS)) && compiler(>=6.4)
+#if hasFeature(CheckImplementationOnly)
+@_implementationOnly import _SentryPrivate
+#else
 internal import _SentryPrivate
+#endif
 import Foundation
 import MetricKit
 
