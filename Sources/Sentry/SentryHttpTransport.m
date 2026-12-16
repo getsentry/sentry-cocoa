@@ -35,12 +35,6 @@
  */
 @property (nonatomic) BOOL isFlushingHighPriorityOnly;
 
-/**
- * Whether the request currently in flight is an envelope popped from @c notStoredEnvelopes.
- * Guarded by synchronizing on @c self.
- */
-@property (nonatomic) BOOL isSendingNotStoredEnvelope;
-
 @property (nonatomic, strong) id<SentryCurrentDateProvider> dateProvider;
 @property (nonatomic, strong) SentryReachability *reachability;
 
@@ -320,22 +314,16 @@
     }
 }
 
+/**
+ * A path stays in @c highPriorityEnvelopePaths until its send finishes, so this also covers the
+ * request in flight. Envelopes that couldn't be stored aren't tracked here: they are sent before
+ * any cached envelope anyway.
+ */
 - (BOOL)hasPendingHighPriorityEnvelopesLocked
 {
-    if (self.isSendingNotStoredEnvelope) {
-        return YES;
-    }
     @synchronized(self.highPriorityEnvelopePaths) {
-        if (self.highPriorityEnvelopePaths.count > 0) {
-            return YES;
-        }
+        return self.highPriorityEnvelopePaths.count > 0;
     }
-    @synchronized(self.notStoredEnvelopes) {
-        if (self.notStoredEnvelopes.count > 0) {
-            return YES;
-        }
-    }
-    return NO;
 }
 
 - (void)stopHighPriorityFlushIfDoneLocked
@@ -425,13 +413,10 @@
     SentryEnvelope *envelope;
     NSString *envelopeFilePath;
 
-    @synchronized(self) {
-        @synchronized(self.notStoredEnvelopes) {
-            if (self.notStoredEnvelopes.count > 0) {
-                envelope = self.notStoredEnvelopes[0];
-                [self.notStoredEnvelopes removeObjectAtIndex:0];
-                self.isSendingNotStoredEnvelope = YES;
-            }
+    @synchronized(self.notStoredEnvelopes) {
+        if (self.notStoredEnvelopes.count > 0) {
+            envelope = self.notStoredEnvelopes[0];
+            [self.notStoredEnvelopes removeObjectAtIndex:0];
         }
     }
 
@@ -529,7 +514,6 @@
     }
     @synchronized(self) {
         self.isSending = NO;
-        self.isSendingNotStoredEnvelope = NO;
         [self stopHighPriorityFlushIfDoneLocked];
     }
 
@@ -614,7 +598,6 @@
 {
     @synchronized(self) {
         self.isSending = NO;
-        self.isSendingNotStoredEnvelope = NO;
         dispatch_group_t flushGroup = self.flushGroup;
         if (flushGroup != nil && self.hasFlushDrainStarted) {
             [self stopFlushingGroup:flushGroup];

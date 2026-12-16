@@ -564,6 +564,34 @@ class SentryHttpTransportTests: XCTestCase {
         assertRequestsSent(requestCount: 1)
     }
 
+    func testSendEnvelope_whenHighPriorityEnvelopeCantBeStored_shouldSendItBeforeOlderCachedEnvelopes() throws {
+        // -- Arrange --
+        let fileManager = try TestFileManager(options: fixture.options, dateProvider: fixture.currentDateProvider, dispatchQueueWrapper: fixture.dispatchQueueWrapper)
+        let sut = try fixture.getSut(fileManager: fileManager)
+        let olderEnvelope = SentryEnvelope(event: Event())
+        let highPriorityEnvelope = fixture.getHighPriorityEnvelope()
+
+        givenNoInternetConnection()
+        sut.send(envelope: olderEnvelope)
+        waitForAllRequests()
+
+        // -- Act --
+        givenOkResponse()
+        fileManager.storeEnvelopePathNil = true
+        sut.send(envelope: highPriorityEnvelope)
+        waitForAllRequests()
+
+        // -- Assert --
+        // Envelopes that can't be stored are sent before any cached envelope, so the high-priority
+        // envelope doesn't need to be tracked by path.
+        let expectedEventIds = [
+            olderEnvelope.header.eventId,
+            highPriorityEnvelope.header.eventId,
+            olderEnvelope.header.eventId
+        ]
+        XCTAssertEqual(expectedEventIds, try sentEnvelopeEventIds())
+    }
+
     func testSendCachedEnvelopesFirst() throws {
         givenNoInternetConnection()
         sendEvent()
