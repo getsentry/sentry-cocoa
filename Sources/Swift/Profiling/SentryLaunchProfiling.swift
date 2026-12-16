@@ -78,13 +78,36 @@ enum SentryLaunchProfileConfigKey {
     static func stopAndDiscardLaunchProfileTracer(hub: SentryHubInternal?) {
         SentrySDKLog.debug("Finishing launch tracer.")
 
-        // Finishing the tracer reads the launch state, so the tracer must stay set until it is
-        // finished and the lock must not be held meanwhile.
+        // Capture the launch configuration before finishing the tracer.
+        let launchConfiguration = sentry_getProfileConfiguration()
+
+        // Finishing the tracer reads the launch state, so keep the launch
+        // configuration installed until the tracer has finished.
         if let tracer = launchTracer {
             tracer.hub = hub
             tracer.finish()
         }
-        sentry_setProfileConfiguration(nil)
+
+        // Transition from launch profiling to regular trace profiling.
+        let currentProfileOptions =
+            (hub?.getClient()?.getOptions() as? Options)?.profiling
+
+        if let launchConfiguration,
+           launchConfiguration.isProfilingThisLaunch,
+           let currentProfileOptions,
+           currentProfileOptions.lifecycle == .trace,
+           let samplerDecision = launchConfiguration.profilerSessionSampleDecision {
+
+            sentry_setProfileConfiguration(
+                SentryProfileConfiguration(
+                    profileOptions: currentProfileOptions,
+                    samplerDecision: samplerDecision
+                )
+            )
+        } else {
+            sentry_setProfileConfiguration(nil)
+        }
+
         state.withLock {
             $0.isTracingAppLaunch = false
             $0.launchTracer = nil

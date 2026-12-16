@@ -637,6 +637,70 @@ class SentryTimeToDisplayTrackerTest: XCTestCase {
         tracer.finish()
         XCTAssertTrue(tracer.isFinished)
     }
+
+    #if os(iOS)
+    func testReportInitialDisplay_whenNoPersistedLaunchProfile_shouldNotClearSessionConfiguration() throws {
+        // -- Arrange --
+        let options = Options()
+        options.dsn = TestConstants.dsnForTestCase(type: SentryTimeToDisplayTrackerTest.self)
+        options.tracesSampleRate = 1.0
+        options.configureProfiling = {
+            $0.profileAppStarts = true
+            $0.sessionSampleRate = 1.0
+            $0.lifecycle = .trace
+        }
+        sentry_configureContinuousProfiling(options)
+        let sessionConfig = try XCTUnwrap(sentry_getProfileConfiguration())
+        let sessionDecision = try XCTUnwrap(sessionConfig.profilerSessionSampleDecision as AnyObject?)
+        XCTAssertFalse(sessionConfig.isProfilingThisLaunch)
+
+        let sut = fixture.getSut(name: "UIViewController", waitForFullDisplay: false)
+        let tracer = try fixture.getTracer()
+        XCTAssertTrue(sut.start(for: tracer))
+
+        // -- Act --
+        sut.reportInitialDisplay()
+        fixture.displayLinkWrapper.normalFrame()
+
+        // -- Assert --
+        let currentConfig = try XCTUnwrap(sentry_getProfileConfiguration())
+        XCTAssertTrue(currentConfig === sessionConfig)
+        XCTAssertTrue(currentConfig.profilerSessionSampleDecision as AnyObject === sessionDecision)
+        XCTAssertFalse(sentry_isLaunchProfileCorrelatedToTraces())
+    }
+
+    func testReportFullyDisplayed_whenNoPersistedLaunchProfile_shouldNotClearSessionConfiguration() throws {
+        // -- Arrange --
+        let options = Options()
+        options.dsn = TestConstants.dsnForTestCase(type: SentryTimeToDisplayTrackerTest.self)
+        options.tracesSampleRate = 1.0
+        options.configureProfiling = {
+            $0.profileAppStarts = true
+            $0.sessionSampleRate = 1.0
+            $0.lifecycle = .trace
+        }
+        sentry_configureContinuousProfiling(options)
+        let sessionConfig = try XCTUnwrap(sentry_getProfileConfiguration())
+        let sessionDecision = try XCTUnwrap(sessionConfig.profilerSessionSampleDecision as AnyObject?)
+        XCTAssertFalse(sessionConfig.isProfilingThisLaunch)
+
+        let sut = fixture.getSut(name: "UIViewController", waitForFullDisplay: true)
+        let tracer = try fixture.getTracer()
+        XCTAssertTrue(sut.start(for: tracer))
+
+        // -- Act --
+        sut.reportInitialDisplay()
+        fixture.displayLinkWrapper.normalFrame()
+        sut.reportFullyDisplayed()
+        fixture.displayLinkWrapper.normalFrame()
+
+        // -- Assert --
+        let currentConfig = try XCTUnwrap(sentry_getProfileConfiguration())
+        XCTAssertTrue(currentConfig === sessionConfig)
+        XCTAssertTrue(currentConfig.profilerSessionSampleDecision as AnyObject === sessionDecision)
+        XCTAssertFalse(sentry_isLaunchProfileCorrelatedToTraces())
+    }
+    #endif // os(iOS)
 }
 
 #endif // os(iOS) || os(tvOS)

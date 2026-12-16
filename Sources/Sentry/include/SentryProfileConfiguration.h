@@ -32,12 +32,22 @@ SENTRY_NO_INIT
 @property (strong, nonatomic, nullable, readonly)
     SentrySamplerDecision *profilerSessionSampleDecision;
 
+@property (strong, nonatomic, nullable, readonly) SENTRY_SWIFT_MIGRATION_ID(SentrySamplerDecision)
+    profilerSessionSampleDecisionObject NS_SWIFT_NAME(profilerSessionSampleDecision);
+
 @property (strong, nonatomic, nullable, readonly) SentryProfileOptions *profileOptions;
 
 - (void)reevaluateSessionSampleRate;
 
 /** Initializer for SDK start if a configuration hasn't already been loaded for a launch profile. */
 - (instancetype)initWithProfileOptions:(SentryProfileOptions *)options;
+
+/**
+ * Initializer for the session configuration after a launch profile finishes.
+ * Preserves the existing session sampling decision.
+ */
+- (instancetype)initWithProfileOptions:(SENTRY_SWIFT_MIGRATION_ID(SentryProfileOptions))options
+                       samplerDecision:(SENTRY_SWIFT_MIGRATION_ID(SentrySamplerDecision))decision;
 
 /** Initializer for launch UI profiles (aka continuous V2). */
 - (instancetype)initContinuousProfilingV2WaitingForFullDisplay:(BOOL)shouldWaitForFullDisplay

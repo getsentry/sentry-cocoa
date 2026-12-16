@@ -113,7 +113,7 @@
     SentryProfilingConfiguration configuration = sentry_profilerConfigurationSnapshot();
 
     // -- Assert --
-    XCTAssertTrue(configuration.launchProfileCorrelatedToTraces);
+    XCTAssertFalse(configuration.launchProfileCorrelatedToTraces);
     XCTAssertFalse(configuration.traceLaunchConfigured);
 }
 

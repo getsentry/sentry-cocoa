@@ -60,6 +60,19 @@ sentry_reevaluateSessionSampleRate(void)
     return self;
 }
 
+- (instancetype)initWithProfileOptions:(SENTRY_SWIFT_MIGRATION_ID(SentryProfileOptions))options
+                       samplerDecision:(SENTRY_SWIFT_MIGRATION_ID(SentrySamplerDecision))decision
+{
+    if (!(self = [super init])) {
+        return nil;
+    }
+
+    _profileOptions = options;
+    _profilerSessionSampleDecision = decision;
+
+    return self;
+}
+
 - (instancetype)initWaitingForFullDisplay:(BOOL)shouldWaitForFullDisplay
 {
     if (!(self = [super init])) {
@@ -92,6 +105,11 @@ sentry_reevaluateSessionSampleRate(void)
     @synchronized(self) {
         return _profilerSessionSampleDecision;
     }
+}
+
+- (id _Nullable)profilerSessionSampleDecisionObject
+{
+    return self.profilerSessionSampleDecision;
 }
 
 - (void)setProfilerSessionSampleDecision:(SentrySamplerDecision *_Nullable)decision

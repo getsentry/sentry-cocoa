@@ -15,9 +15,13 @@ sentry_profilerConfigurationSnapshot(void)
 {
     SentryProfileConfiguration *configuration = sentry_getProfileConfiguration();
     SentryProfileOptions *options = configuration.profileOptions;
-    return (SentryProfilingConfiguration) { configuration != nil
-            && (options == nil
-                || (options.profileAppStarts && options.lifecycle == SentryProfileLifecycleTrace)),
+
+    BOOL launchProfileCorrelatedToTraces = configuration != nil
+        && configuration.isProfilingThisLaunch
+        && (options == nil
+            || (options.profileAppStarts && options.lifecycle == SentryProfileLifecycleTrace));
+
+    return (SentryProfilingConfiguration) { launchProfileCorrelatedToTraces,
         configuration.isProfilingThisLaunch && options != nil
             && options.lifecycle == SentryProfileLifecycleTrace };
 }
