@@ -87,6 +87,7 @@ See [SDK architecture](develop-docs/ARCHITECTURE.md) for core components and eve
 - Create draft pull requests by default unless explicitly requested otherwise
 - Assign every newly created pull request to its creator. Use `gh pr create --assignee @me` when authenticated as the creator, and verify the assignee after creation
 - Read the complete issue or pull request description and all comments, including review threads and later clarifications, before acting
+- Before resolving a review thread from an AI reviewer (Warden, Junior, etc.), reply in it with whether the finding is real, a false positive, or partially correct, and a short reason. Never resolve one without that reply. See [CONTRIBUTING.md](CONTRIBUTING.md#pr-reviews)
 - Keep independent fixes in separate pull requests and exclude unrelated commits or generated test artifacts
 - Follow [the pull request template](.github/pull_request_template.md) and check boxes only when supported by the work performed
 - Add `run-full-ci` only when the pull request is ready for comprehensive testing
