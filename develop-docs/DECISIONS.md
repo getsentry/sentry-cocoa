@@ -51,6 +51,7 @@
 - [47. Use Renovate for dependency updates](#47-use-renovate-for-dependency-updates)
 - [48. Track pinned tools and dependencies with Renovate custom managers](#48-track-pinned-tools-and-dependencies-with-renovate-custom-managers)
 - [49. Build V10 XCFrameworks from the Swift package](#49-build-v10-xcframeworks-from-the-swift-package)
+- [50. Remove the SDK Xcode project](#50-remove-the-sdk-xcode-project)
 
 ---
 
@@ -1171,3 +1172,12 @@ Date: December 7, 2026
 Contributors: @denrase
 
 The [release workflow](RELEASE.md#release-workflow-steps) builds the static and dynamic V10 XCFrameworks from the Swift package. This preserves the V10 asset names and removes the separate [Xcode-project producer](https://github.com/getsentry/sentry-cocoa/issues/7925), including its `WithoutUIKitOrAppKit` binaries. [API generation](BUILD.md#public-api-generation) uses the same package as the release. The [pre-switch checks](https://github.com/getsentry/sentry-cocoa/pull/10018) verified that existing static consumers can keep their imports and linker settings.
+
+## 50. Remove the SDK Xcode project
+
+Date: December 8, 2026
+Contributors: @denrase
+
+With [release packaging](https://github.com/getsentry/sentry-cocoa/pull/10022) and SDK tests already using SwiftPM, we [removed `Sentry.xcodeproj`](https://github.com/getsentry/sentry-cocoa/pull/10031) to avoid maintaining a second set of SDK targets and build settings. SDK builds and analysis now use the same source package as consumers.
+
+We kept `Sentry.xcworkspace` so contributors can work on the package and sample apps together without making builds or tests depend on it. See [Build Configuration](BUILD.md).
