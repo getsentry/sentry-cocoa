@@ -70,7 +70,7 @@ class SentryNoOpSpanTests: XCTestCase {
         
         XCTAssertEqual(SentryId.empty, actual.traceId)
         XCTAssertEqual(SpanId.empty, actual.spanId)
-        XCTAssertEqual(SentrySampleDecision.undecided, actual.sampled)
+        XCTAssertEqual(SentrySampleDecision.undecided, actual.sampleDecision)
         XCTAssertEqual(SentryTraceOriginManual, actual.origin)
     }
 
@@ -97,7 +97,7 @@ class SentryNoOpSpanTests: XCTestCase {
         sut.traceId = SentryId()
         sut.spanId = SpanId()
         sut.parentSpanId = SpanId()
-        sut.sampled = .yes
+        sut.sampleDecision = .yes
         sut.operation = "http.client"
         sut.origin = SentryTraceOriginAutoHttpNSURLSession
         sut.spanDescription = "GET https://sentry.io"
@@ -111,7 +111,7 @@ class SentryNoOpSpanTests: XCTestCase {
         XCTAssertEqual(SentryId.empty, shared.traceId)
         XCTAssertEqual(SpanId.empty, shared.spanId)
         XCTAssertNil(shared.parentSpanId)
-        XCTAssertEqual(SentrySampleDecision.undecided, shared.sampled)
+        XCTAssertEqual(SentrySampleDecision.undecided, shared.sampleDecision)
         XCTAssertEqual("", shared.operation)
         XCTAssertEqual(SentryTraceOriginManual, shared.origin)
         XCTAssertNil(shared.spanDescription)

@@ -19,7 +19,7 @@ EXPECTED_VERSION=""
 usage() {
     log_info "Usage: $0 --xcframework <path> [--expected-version <version>]"
     log_info "  --xcframework <path>          XCFramework bundle to validate (required)"
-    log_info "  --expected-version <version>  Expected version (default: MARKETING_VERSION from Versioning.xcconfig)"
+    log_info "  --expected-version <version>  SDK version, ignoring pre-release and build suffixes (default: checkout version)"
     exit 1
 }
 
@@ -56,6 +56,8 @@ require_xcframework "$XCFRAMEWORK_PATH"
 if [ -z "$EXPECTED_VERSION" ]; then
     EXPECTED_VERSION="$(read_swift_user_module_version \
         --file "$SCRIPT_DIR/../Sources/Configuration/Versioning.xcconfig")"
+else
+    EXPECTED_VERSION="$(swift_user_module_version "$EXPECTED_VERSION")"
 fi
 
 begin_group "Validate XCFramework Swift module version: $XCFRAMEWORK_PATH"

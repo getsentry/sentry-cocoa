@@ -174,6 +174,10 @@ extension Options {
             self.enableUIViewControllerTracing = enableUIViewControllerTracing
         }
 
+        if let enableUIViewControllerInitSwizzling = boolValue(dictionary["enableUIViewControllerInitSwizzling"]) {
+            self.enableUIViewControllerInitSwizzling = enableUIViewControllerInitSwizzling
+        }
+
         if let attachScreenshot = boolValue(dictionary["attachScreenshot"]) {
             self.attachScreenshot = attachScreenshot
         }
@@ -196,10 +200,6 @@ extension Options {
 
         if let enablePreWarmedAppStartTracing = boolValue(dictionary["enablePreWarmedAppStartTracing"]) {
             self.enablePreWarmedAppStartTracing = enablePreWarmedAppStartTracing
-        }
-
-        if let enableUIUpdateLinkFramesTracking = boolValue(dictionary["enableUIUpdateLinkFramesTracking"]) {
-            self.experimental.enableUIUpdateLinkFramesTracking = enableUIUpdateLinkFramesTracking
         }
 
         #endif
@@ -296,7 +296,7 @@ extension Options {
             self.enableMetricKitRawPayload = enableMetricKitRawPayload
         }
 
-        self.experimental.metrickit.apply(optionsDictionary: dictionary)
+        self.metrickit.apply(optionsDictionary: dictionary)
         #endif
 
         if let strictTraceContinuation = boolValue(dictionary["strictTraceContinuation"]) {

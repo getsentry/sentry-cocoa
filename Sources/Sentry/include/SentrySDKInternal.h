@@ -11,7 +11,6 @@
 @class SentryFeedback;
 @class SentryFeedbackAPI;
 @class SentryId;
-@class SentryUser;
 @class SentryLogger;
 @class UIView;
 
@@ -343,7 +342,7 @@ SENTRY_NO_INIT
  *
  * @note You must start the SDK before calling this method, otherwise it doesn't set the user.
  */
-+ (void)setUser:(nullable SentryUser *)user;
++ (void)setUser:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryUser))user;
 
 /**
  * Starts a new SentrySession. If there's a running @c SentrySession, it ends it before starting the

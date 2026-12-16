@@ -32,11 +32,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         SentrySDKWrapper.spanCaptureHandler = { LaunchVCTransactionCapture.shared.capture($0) }
 
-        // Required: this sample has @available-gated UIViewController subclasses that would crash
-        // at launch without deferred swizzling. Also acts as a safety gate for the feature itself,
-        // since this sample's UI tests cover automatic transactions/instrumentation. (GH-8548)
-        var enableInitSwizzling = SentrySDKOverrides.UIViewControllerTracing.enableInitSwizzling
-        enableInitSwizzling.boolValue = true
+        // This sample has @available-gated UIViewController subclasses that would crash at launch
+        // without deferred swizzling, which `enableUIViewControllerInitSwizzling` enables by default.
+        // Don't launch it with `--io.sentry.uiviewcontroller-tracing.disable-init-swizzling`. This
+        // sample's UI tests cover automatic transactions/instrumentation with it. (GH-8548)
 
         // Lets UI tests try the `swizzleClassNameExcludes` workaround, e.g. for GH-9536.
         if let excludes = env["--io.sentry.ui-test.swizzle-class-name-excludes"] {

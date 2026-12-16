@@ -11,7 +11,6 @@
 #import "../../Sentry/include/SentryCrashStackEntryMapper.h"
 #import "../../Sentry/include/SentryGeo+Private.h"
 #import "../../Sentry/include/SentryInternalNotificationNames.h"
-#import "../../Sentry/include/SentrySampleDecision+Private.h"
 #import "../../Sentry/include/SentryTracer+Private.h"
 #import "../../Sentry/include/SentryTransportFactory.h"
 #import "../../Sentry/include/SentryWeakMap.h"

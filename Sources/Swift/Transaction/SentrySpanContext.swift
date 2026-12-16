@@ -5,26 +5,26 @@ import Foundation
 ///
 /// The Objective-C name is `SentrySpanContext`.
 @objc(SentrySpanContext)
-open class SpanContext: NSObject {
+public class SpanContext: NSObject {
 
     /// Determines which trace the span belongs to.
-    @objc open private(set) var traceId: SentryId
+    @objc public private(set) var traceId: SentryId
 
     /// Span id.
-    @objc open private(set) var spanId: SpanId
+    @objc public private(set) var spanId: SpanId
 
     /// Id of a parent span.
-    @objc open private(set) var parentSpanId: SpanId?
+    @objc public private(set) var parentSpanId: SpanId?
 
     /// If trace is sampled.
-    @objc open private(set) var sampled: SentrySampleDecision
+    @objc public private(set) var sampled: SentrySampleDecision
 
     /// Short code identifying the type of operation the span is measuring.
-    @objc open private(set) var operation: String
+    @objc public private(set) var operation: String
 
     /// Longer description of the span's operation, which uniquely identifies the span but is
     /// consistent across instances of the span.
-    @objc open private(set) var spanDescription: String?
+    @objc public private(set) var spanDescription: String?
 
     /// The origin of the span indicates what created the span.
     ///
@@ -32,7 +32,7 @@ open class SpanContext: NSObject {
     /// allows this value to be optional, we make it nonnullable as we always send the value.
     ///
     /// See [the trace origin documentation](https://develop.sentry.dev/sdk/performance/trace-origin).
-    @objc open var origin: String
+    @objc public var origin: String
 
     // These stay designated. `TransactionContext` overrides each one, and calls two of them with
     // `super.init`. Swift can only override a designated initializer, and `super.init` can only

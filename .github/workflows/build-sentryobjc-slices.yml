@@ -26,10 +26,6 @@ jobs:
   build-sentryobjc-static-slice:
     name: ${{ matrix.sdk }}
     runs-on: macos-26
-    # Package.swift reads SDK_V10 from the environment of every xcodebuild invocation, which swaps
-    # SentryCrash for KSCrash and embeds the KSCrash objects into the library.
-    env:
-      SDK_V10: "1"
 
     strategy:
       matrix:
@@ -67,12 +63,6 @@ jobs:
         env:
           VERSION: ${{ env.VERSION }}
         run: ./scripts/bump-version.sh --version "$VERSION"
-
-      - name: Strip binary targets from Package.swift
-        run: ./scripts/prepare-package.sh --strip-binary-targets true
-
-      - name: Resolve V10 headers
-        run: ./scripts/resolve-sentryobjc-v10-headers.sh --output-dir XCFrameworkBuildPath/headers/SentryObjC-V10
 
       # === Build and validation ===
       - name: Build SentryObjC static library for ${{ matrix.sdk }}
@@ -116,7 +106,7 @@ jobs:
             --sdk "$SDK" \
             --archs "$archs" \
             --static-lib "XCFrameworkBuildPath/lib/SentryObjC/$SDK/libSentryObjC-Debug.a" \
-            --headers XCFrameworkBuildPath/headers/SentryObjC-V10 \
+            --headers Sources/SentryObjC/Public \
             --output-dir XCFrameworkBuildPath
 
       # Tar preserves macOS framework symlinks that actions/upload-artifact

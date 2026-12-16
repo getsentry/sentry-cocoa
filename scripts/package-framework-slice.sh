@@ -20,6 +20,7 @@ FRAMEWORK_NAME=""
 MODULES_DIR=""
 RESOURCES_DIR=""
 VERSION=""
+PRESERVE_VERSION=false
 ARCHS=""
 MERGEABLE=false
 PRODUCT_TYPE=""
@@ -31,6 +32,7 @@ usage() {
     log_info "  -H, --headers <path>          Path to public headers directory (required)"
     log_info "  -o, --output-dir <path>       Output directory (required)"
     log_info "  -v, --version <semver>        Framework version string (required)"
+    log_info "  -V, --preserve-version        Use --version verbatim for both bundle version keys (always enabled for static slices)"
     log_info "  -n, --framework-name <name>   Framework/module name (required)"
     log_info "  -t, --product-type <type>     Framework linkage: static or dynamic (required)"
     log_info "  -A, --archs <list>            Space-separated architectures to link (required)"
@@ -42,6 +44,11 @@ usage() {
 }
 
 while [[ $# -gt 0 ]]; do
+    if [[ "$1" == -V || "$1" == --preserve-version ]]; then
+        PRESERVE_VERSION=true
+        shift
+        continue
+    fi
     if [[ "$1" != -h && "$1" != --help ]] && [[ $# -lt 2 || "$2" == --* ]]; then
         log_error "Missing value for $1"
         usage
@@ -136,8 +143,14 @@ if [ -n "$RESOURCES_DIR" ] && [ ! -d "$RESOURCES_DIR" ]; then
     exit 1
 fi
 
-BUNDLE_SHORT_VERSION="${VERSION%%+*}"
-BUNDLE_VERSION="${BUNDLE_SHORT_VERSION%%-*}"
+if [[ "$PRODUCT_TYPE" == static || "$PRESERVE_VERSION" == true ]]; then
+    # The SDK producer stamps non-release CI builds with +SHA to distinguish commits.
+    BUNDLE_SHORT_VERSION="$VERSION"
+    BUNDLE_VERSION="$VERSION"
+else
+    BUNDLE_SHORT_VERSION="${VERSION%%+*}"
+    BUNDLE_VERSION="${BUNDLE_SHORT_VERSION%%-*}"
+fi
 
 deployment_targets_xcconfig="$SCRIPT_DIR/../Sources/Configuration/DeploymentTargets.xcconfig"
 if [ ! -f "$deployment_targets_xcconfig" ]; then

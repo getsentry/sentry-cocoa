@@ -3,7 +3,7 @@ on:
   push:
     branches:
       - main
-      - v8.x
+      - v9.x
       - release/**
 
   pull_request:
@@ -101,9 +101,7 @@ jobs:
   distribution-tests:
     name: SPM Tests
     runs-on: ["bitrise_pool_name:tahoe"]
-    # Don't run this on release branches, cause the SPM Package.swift points to the unreleased versions.
-    # Also, skip when PR changes don't require running tests to save CI time.
-    if: startsWith(github.ref, 'refs/heads/release/') == false && (github.event_name != 'pull_request' || needs.files-changed.outputs.run_distribution_tests_for_prs == 'true')
+    if: github.event_name != 'pull_request' || needs.files-changed.outputs.run_distribution_tests_for_prs == 'true'
     needs: files-changed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -129,13 +127,14 @@ jobs:
           PLATFORM: "iOS"
         run: ./scripts/ci-ensure-runtime-loaded.sh --os-version "$OS_VERSION" --platform "$PLATFORM"
 
-      - name: Run package tests
+      - name: Run SentryDistribution tests
         env:
           IOS_SIMULATOR_OS: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
           IOS_DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
         run: |
           make test-ios \
             TEST_INCLUDE_DISTRIBUTION=true \
+            ONLY_TESTING=SentryDistributionTests \
             TEST_DERIVED_DATA="$RUNNER_TEMP/distribution-derived-data" 2>&1 | tee raw-test-output-distribution.log
       - name: Upload Distribution Test Logs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -144,7 +143,6 @@ jobs:
           name: raw-test-output-distribution
           path: |
             raw-test-output-distribution.log
-            raw-prepare-package-output.log
             raw-build-for-testing-output.log
             raw-test-output.log
 
@@ -268,7 +266,6 @@ jobs:
         with:
           name: raw-output-test-server-${{ matrix.platform }}
           path: |
-            raw-prepare-package-output.log
             raw-build-output.log
             raw-build-for-testing-output.log
             raw-test-output.log
@@ -322,7 +319,15 @@ jobs:
       name: ${{matrix.name}}
       runs-on: ${{ matrix.runs-on }}
       timeout: ${{matrix.timeout || 20}}
-      should_skip: ${{ github.event_name == 'pull_request' && needs.files-changed.outputs.run_unit_tests_for_prs != 'true' }}
+      # Matrix entries with `pr-label` run on PRs only when the PR carries that label (or comes
+      # from a release/** branch). Pushes to main, v9.x and release/** always run them.
+      # Compare `pr-label` with '': a bare `matrix.pr-label &&` yields null for entries without
+      # it, and null is not a valid boolean input, so those matrix legs never start.
+      should_skip: >-
+        ${{ github.event_name == 'pull_request' && (
+          needs.files-changed.outputs.run_unit_tests_for_prs != 'true' ||
+          (matrix.required-pr-label != '' && !startsWith(github.head_ref, 'release/') && !contains(github.event.pull_request.labels.*.name, matrix.required-pr-label))
+        ) }}
       xcode: ${{matrix.xcode}}
       platform: ${{matrix.platform}}
       device: ${{matrix.device || ''}}
@@ -425,11 +430,13 @@ jobs:
           # simulators. Unanswered, it makes the simulator's backboardd crash-loop and the tests
           # take 10 to 60 minutes instead of 4.
           # See https://github.com/getsentry/sentry-cocoa/pull/9644 for the investigation.
+          # tahoe-xl runners are scarce, so PRs run this only with the `run-visionos-tests` label.
           - name: visionOS 27 Sentry
             runs-on: tahoe-xl
             xcode: "27"
             platform: "visionOS"
             timeout: 30
+            required-pr-label: run-visionos-tests
 
   thread-inspection-harness:
     name: Test Thread Inspection
@@ -437,9 +444,6 @@ jobs:
     needs: files-changed
     runs-on: ["bitrise_pool_name:tahoe"]
     timeout-minutes: 20
-    env:
-      # Resolve the local native utilities without downloading SDK release artifacts.
-      SDK_V10: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Git access

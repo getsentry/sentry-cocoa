@@ -9,8 +9,8 @@ inputs:
     description: >-
       Base64 encoded SSH private key of a GitHub account. Composite actions
       can't read secrets, so pass secrets.GIT_SSH_PRIVATE_KEY_BASE64. When
-      empty, which is the case for pull requests from forks and Dependabot,
-      the action leaves git untouched and fetches stay anonymous.
+      empty, which is the case for pull requests from forks, the action
+      leaves git untouched and fetches stay anonymous.
     required: false
     default: ""
   ssh-key-passphrase:

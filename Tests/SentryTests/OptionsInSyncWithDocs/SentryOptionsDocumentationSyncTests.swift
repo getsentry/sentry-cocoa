@@ -19,11 +19,13 @@ final class SentryOptionsDocumentationSyncTests: XCTestCase {
             "parsedDsn",
             "experimental",
             "enableScopePersistence", // Docs update pending for user persistence across launches.
+            "metrickit", // Moves out of experimental in v10. Document the top-level option for the major release.
             "effectiveOrgId" // @_spi(Private) - internal computed property, not a user-facing option
         ]
 
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         options.insert("screenshot")
+        options.insert("enableUIViewControllerInitSwizzling") // Stable in v10; docs update pending
         options.insert("privacy") // Shared V10 masking options. Docs update pending for the major release.
         #endif
 
