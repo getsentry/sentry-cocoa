@@ -64,8 +64,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - ".swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme"
 
   # Project files
-  - "Sentry.xcodeproj/**"
-  - "Sentry.xcworkspace/**"
   - "Package*.swift"
 
   # Build configuration
@@ -120,7 +118,6 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
 
   # Project files
   - "Package*.swift"
-  - "Sentry.xcodeproj/**"
 
 run_api_stability_for_prs: &run_api_stability_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
@@ -267,8 +264,6 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/remove-architectures.sh"
 
   # Project files
-  - "Sentry.xcworkspace/**"
-  - "Sentry.xcodeproj/**"
   - "Package*.swift"
   - "distribution/apple-binaries/**"
 
@@ -459,7 +454,6 @@ run_build_for_prs: &run_build_for_prs
 
   # Project files
   - "Sentry.xcworkspace/**"
-  - "Sentry.xcodeproj/**"
   - "Package*.swift"
 
   # Scripts
@@ -611,7 +605,6 @@ run_version_bump_util_for_prs: &run_version_bump_util_for_prs
   - "distribution/**/Package.swift"
 
   # Configuration files
-  - "Sources/Configuration/SDK.xcconfig"
   - "Sources/Configuration/Versioning.xcconfig"
 
 run_apple_binaries_archive_for_prs: &run_apple_binaries_archive_for_prs
@@ -769,9 +762,6 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
 
   # Custom SwiftLint extra rules (Bazel)
   - "linters/SwiftLintCustomRules/**"
-
-  # Project files
-  - "Sentry.xcodeproj/**"
 
   # Build configuration
   - "Makefile"

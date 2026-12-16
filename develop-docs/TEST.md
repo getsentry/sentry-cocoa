@@ -47,7 +47,7 @@ Same-named forwarding headers exist only where an original SDK header needs to r
 
 ### SwiftPM SDK Tests
 
-Open the repository's `Package.swift` in Xcode, select the `SentrySPM` scheme and an available simulator, then press CMD+U. The scheme's Test action uses Debug, which enables testability and exposes the SDK's test hooks through `DEBUG`. Breakpoints and test diamonds operate on the original checkout.
+Open the SDK package (`make xcode-sdk`) or the development workspace (`make xcode`). Select the `SentrySPM` scheme and an available simulator, then press CMD+U. The scheme's Test action uses Debug, which enables testability and exposes the SDK's test hooks through `DEBUG`. Breakpoints and test diamonds operate on the original checkout.
 
 Use `SentrySPM`, not the aggregate `Sentry-Package` scheme. Test JSON fixtures live under `Tests/Fixtures` so the package resource bundle does not contain a top-level `Resources` directory that codesign rejects.
 
