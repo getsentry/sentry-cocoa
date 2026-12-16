@@ -136,7 +136,7 @@ class SentryInternalDebugApiTests: XCTestCase {
 private final class NoOpBinaryImageSource: SentryBinaryImageSource {
     func start() { }
     func stop() { }
-    func currentRevision() -> UInt64? { 1 }
+    func currentRevision() -> SentryBinaryImageRevision? { 1 }
     func acquireImages() -> SentryBinaryImageAcquisition {
         SentryBinaryImageAcquisition(status: .complete, revision: 1, records: [])
     }

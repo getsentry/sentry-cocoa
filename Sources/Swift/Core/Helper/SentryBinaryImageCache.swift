@@ -61,7 +61,7 @@ import Foundation
     private struct State {
         var isStarted = false
         var isDebug = false
-        var acknowledgedRevision: UInt64?
+        var acknowledgedRevision: SentryBinaryImageRevision?
         var snapshot: SentryBinaryImageSnapshot = .empty
         var resolvedProcessURL: URL?
         var mainExecutableAddress: UInt64?
@@ -315,7 +315,7 @@ private extension SentryBinaryImageCache {
 
         let nextSnapshot: SentryBinaryImageSnapshot
         let added: [SentryBinaryImageRecord]
-        let nextRevision: UInt64?
+        let nextRevision: SentryBinaryImageRevision?
 
         switch acquisition.status {
         case .unavailable:

@@ -6,6 +6,7 @@
 #include <stddef.h>
 
 // Cached process-lifetime pointer from idempotent TASK_DYLD_INFO.
+// Atomic for lock-free fast-path reads.
 static _Atomic(const struct dyld_all_image_infos *) g_dyldAllImageInfos = NULL;
 
 static const struct dyld_all_image_infos *
@@ -35,7 +36,7 @@ sentry_getDyldAllImageInfos(void)
 }
 
 bool
-sentry_dyldImageListRevision(uint64_t *outRevision)
+sentry_dyldImageListRevision(SentryDyldImageListRevision *outRevision)
 {
     if (outRevision == NULL) {
         return false;
@@ -46,6 +47,10 @@ sentry_dyldImageListRevision(uint64_t *outRevision)
         return false;
     }
 
-    *outRevision = __atomic_load_n(&infos->infoArrayChangeTimestamp, __ATOMIC_ACQUIRE);
+    outRevision->changeTimestamp
+        = __atomic_load_n(&infos->infoArrayChangeTimestamp, __ATOMIC_ACQUIRE);
+    outRevision->infoArrayAddress
+        = (uint64_t)(uintptr_t)__atomic_load_n(&infos->infoArray, __ATOMIC_ACQUIRE);
+    outRevision->imageCount = __atomic_load_n(&infos->infoArrayCount, __ATOMIC_ACQUIRE);
     return true;
 }

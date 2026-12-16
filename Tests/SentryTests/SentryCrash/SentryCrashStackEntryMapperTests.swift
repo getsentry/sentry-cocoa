@@ -197,7 +197,7 @@ private final class MapperBinaryImageSource: SentryBinaryImageSource {
 
     func start() { }
     func stop() { }
-    func currentRevision() -> UInt64? { 1 }
+    func currentRevision() -> SentryBinaryImageRevision? { 1 }
 
     func acquireImages() -> SentryBinaryImageAcquisition {
         refreshInvocations += 1

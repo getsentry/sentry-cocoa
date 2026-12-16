@@ -4,7 +4,7 @@ import XCTest
 
 private final class TestBinaryImageSource: SentryBinaryImageSource {
     private struct State {
-        var revision: UInt64? = 1
+        var revision: SentryBinaryImageRevision? = 1
         var status: SentryBinaryImageAcquisition.Status = .complete
         var records: [SentryBinaryImageRecord] = []
         var startInvocations = 0
@@ -14,7 +14,7 @@ private final class TestBinaryImageSource: SentryBinaryImageSource {
 
     private let state = SentryMutex(State())
 
-    var revision: UInt64? {
+    var revision: SentryBinaryImageRevision? {
         get { state.withLock { $0.revision } }
         set { state.withLock { $0.revision = newValue } }
     }
@@ -35,7 +35,7 @@ private final class TestBinaryImageSource: SentryBinaryImageSource {
 
     func setImages(
         _ images: [SentryBinaryImageInfo],
-        revision: UInt64?,
+        revision: SentryBinaryImageRevision?,
         status: SentryBinaryImageAcquisition.Status = .complete
     ) {
         state.withLock {
@@ -53,14 +53,14 @@ private final class TestBinaryImageSource: SentryBinaryImageSource {
         state.withLock { $0.stopInvocations += 1 }
     }
 
-    func currentRevision() -> UInt64? {
+    func currentRevision() -> SentryBinaryImageRevision? {
         state.withLock { $0.revision }
     }
 
     func acquireImages() -> SentryBinaryImageAcquisition {
         state.withLock { state in
             state.acquireInvocations += 1
-            let ackRev: UInt64? = (state.status == .complete || state.status == .delta) ? state.revision : nil
+            let ackRev: SentryBinaryImageRevision? = (state.status == .complete || state.status == .delta) ? state.revision : nil
             return SentryBinaryImageAcquisition(status: state.status, revision: ackRev, records: state.records)
         }
     }

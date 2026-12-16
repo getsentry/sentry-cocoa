@@ -46,12 +46,16 @@ extension SentryKSCrash {
             lastCompleteDyldKey = nil
         }
 
-        func currentRevision() -> UInt64? {
-            var revision: UInt64 = 0
+        func currentRevision() -> SentryBinaryImageRevision? {
+            var revision = SentryDyldImageListRevision()
             guard sentry_dyldImageListRevision(&revision) else {
                 return nil
             }
-            return revision
+            return SentryBinaryImageRevision(
+                changeTimestamp: revision.changeTimestamp,
+                infoArrayAddress: revision.infoArrayAddress,
+                imageCount: revision.imageCount
+            )
         }
 
         func acquireImages() -> SentryBinaryImageAcquisition {
@@ -146,7 +150,7 @@ extension SentryKSCrash {
             records: [SentryBinaryImageRecord],
             nextKeys: [EntryKey],
             dyldKey: EntryKey?,
-            revBefore: UInt64?
+            revBefore: SentryBinaryImageRevision?
         ) -> SentryBinaryImageAcquisition {
             let revAfter = currentRevision()
 
@@ -171,7 +175,7 @@ extension SentryKSCrash {
         private func tryAcquireAppendOnlyDelta(
             copiedImages: [ks_dyld_image_info],
             currentDyldKey: EntryKey?,
-            revBefore: UInt64?
+            revBefore: SentryBinaryImageRevision?
         ) -> SentryBinaryImageAcquisition? {
             let prefixCount = lastCompleteKeys.count
             guard prefixCount > 0,

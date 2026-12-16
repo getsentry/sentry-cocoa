@@ -62,6 +62,23 @@ struct SentryBinaryImageRecord: Equatable {
     }
 }
 
+/// Opaque revision token representing the observed state of dyld's image list.
+struct SentryBinaryImageRevision: Equatable, ExpressibleByIntegerLiteral {
+    let changeTimestamp: UInt64
+    let infoArrayAddress: UInt64
+    let imageCount: UInt32
+
+    init(changeTimestamp: UInt64, infoArrayAddress: UInt64 = 0, imageCount: UInt32 = 0) {
+        self.changeTimestamp = changeTimestamp
+        self.infoArrayAddress = infoArrayAddress
+        self.imageCount = imageCount
+    }
+
+    init(integerLiteral value: UInt64) {
+        self.init(changeTimestamp: value)
+    }
+}
+
 /// Result of one scan of the process's loaded binary images, including whether the scan
 /// finished cleanly, saw only appended images, changed mid-scan, or failed.
 struct SentryBinaryImageAcquisition {
@@ -79,7 +96,7 @@ struct SentryBinaryImageAcquisition {
     }
 
     let status: Status
-    let revision: UInt64?
+    let revision: SentryBinaryImageRevision?
     let records: [SentryBinaryImageRecord]
 }
 
@@ -88,7 +105,7 @@ protocol SentryBinaryImageSource: AnyObject {
     func start()
     func stop()
     /// Returns dyld's current image-list revision token (atomic acquire load), or `nil` if unavailable.
-    func currentRevision() -> UInt64?
+    func currentRevision() -> SentryBinaryImageRevision?
     /// Copies the loader's current image list, reads each image's metadata without dereferencing
     /// unmapped memory, and returns the scan outcome alongside the extracted records.
     func acquireImages() -> SentryBinaryImageAcquisition
