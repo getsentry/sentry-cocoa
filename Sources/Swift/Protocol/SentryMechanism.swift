@@ -32,12 +32,31 @@ public class Mechanism: NSObject, Decodable {
 
     /// Flag indicating whether the exception has been handled by the user
     /// (for example via try/catch).
-    @NSCopying public var handled: NSNumber?
+    ///
+    /// `nil` omits the key. A missing flag is not the same as `false`.
+    @nonobjc public var handled: Bool?
 
     /// An optional flag indicating a synthetic exception.
     ///
+    /// `nil` omits the key. A missing flag is not the same as `false`.
     /// See https://develop.sentry.dev/sdk/event-payloads/exception/#exception-mechanism.
-    @NSCopying public var synthetic: NSNumber?
+    @nonobjc public var synthetic: Bool?
+
+    /// Objective-C view of ``handled``. `nil`, `@(YES)`, and `@(NO)` map to the Swift `Bool?`.
+    @_spi(Private)
+    @objc(handled)
+    public var handledObjC: NSNumber? {
+        get { handled.map { NSNumber(value: $0) } }
+        set { handled = newValue?.boolValue }
+    }
+
+    /// Objective-C view of ``synthetic``. `nil`, `@(YES)`, and `@(NO)` map to the Swift `Bool?`.
+    @_spi(Private)
+    @objc(synthetic)
+    public var syntheticObjC: NSNumber? {
+        get { synthetic.map { NSNumber(value: $0) } }
+        set { synthetic = newValue?.boolValue }
+    }
 
     /// Fully qualified URL to an online help resource, possibly interpolated
     /// with error parameters.
@@ -77,8 +96,8 @@ public class Mechanism: NSObject, Decodable {
         self.data = decodeArbitraryData {
             try container.decodeIfPresent([String: ArbitraryData].self, forKey: .data)
         }
-        self.handled = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .handled)?.value
-        self.synthetic = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .synthetic)?.value
+        self.handled = try container.decodeIfPresent(Bool.self, forKey: .handled)
+        self.synthetic = try container.decodeIfPresent(Bool.self, forKey: .synthetic)
         self.helpLink = try container.decodeIfPresent(String.self, forKey: .helpLink)
         self.meta = try container.decodeIfPresent(MechanismContextDecodable.self, forKey: .meta)
     }
@@ -89,9 +108,8 @@ public class Mechanism: NSObject, Decodable {
     /// generated header so the Objective-C serializable category can see it.
     @_spi(Private) @objc public func serialize() -> [String: Any] {
         var serializedData: [String: Any] = ["type": type]
-        // `handled` is written as a JSON boolean. `synthetic` keeps the NSNumber.
         if let handled {
-            serializedData["handled"] = NSNumber(value: handled.boolValue)
+            serializedData["handled"] = handled
         }
         if let synthetic {
             serializedData["synthetic"] = synthetic

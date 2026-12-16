@@ -18673,28 +18673,25 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "NSNumber",
-                        "printedName": "Foundation.NSNumber",
-                        "usr": "c:objc(cs)NSNumber"
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "Foundation.NSNumber?",
+                    "printedName": "Swift.Bool?",
                     "usr": "s:Sq"
                   }
-                ],
-                "declAttributes": [
-                  "ObjC"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9MechanismC7handledSo8NSNumberCSgvg",
+                "mangledName": "$s6Sentry9MechanismC7handledSbSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)handled"
+                "usr": "s:6Sentry9MechanismC7handledSbSgvg"
               },
               {
                 "accessorKind": "set",
@@ -18703,14 +18700,14 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "NSNumber",
-                        "printedName": "Foundation.NSNumber",
-                        "usr": "c:objc(cs)NSNumber"
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "Foundation.NSNumber?",
+                    "printedName": "Swift.Bool?",
                     "usr": "s:Sq"
                   },
                   {
@@ -18719,17 +18716,14 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9MechanismC7handledSo8NSNumberCSgvs",
+                "mangledName": "$s6Sentry9MechanismC7handledSbSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)setHandled:"
+                "usr": "s:6Sentry9MechanismC7handledSbSgvs"
               }
             ],
             "children": [
@@ -18737,31 +18731,30 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "NSNumber",
-                    "printedName": "Foundation.NSNumber",
-                    "usr": "c:objc(cs)NSNumber"
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Optional",
-                "printedName": "Foundation.NSNumber?",
+                "printedName": "Swift.Bool?",
                 "usr": "s:Sq"
               }
             ],
             "declAttributes": [
               "HasInitialValue",
               "HasStorage",
-              "NSCopying",
-              "ObjC"
+              "NonObjC"
             ],
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9MechanismC7handledSo8NSNumberCSgvp",
+            "mangledName": "$s6Sentry9MechanismC7handledSbSgvp",
             "moduleName": "Sentry",
             "name": "handled",
             "printedName": "handled",
-            "usr": "c:@M@Sentry@objc(cs)SentryMechanism(py)handled"
+            "usr": "s:6Sentry9MechanismC7handledSbSgvp"
           },
           {
             "accessors": [
@@ -18968,28 +18961,25 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "NSNumber",
-                        "printedName": "Foundation.NSNumber",
-                        "usr": "c:objc(cs)NSNumber"
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "Foundation.NSNumber?",
+                    "printedName": "Swift.Bool?",
                     "usr": "s:Sq"
                   }
-                ],
-                "declAttributes": [
-                  "ObjC"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9MechanismC9syntheticSo8NSNumberCSgvg",
+                "mangledName": "$s6Sentry9MechanismC9syntheticSbSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)synthetic"
+                "usr": "s:6Sentry9MechanismC9syntheticSbSgvg"
               },
               {
                 "accessorKind": "set",
@@ -18998,14 +18988,14 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "NSNumber",
-                        "printedName": "Foundation.NSNumber",
-                        "usr": "c:objc(cs)NSNumber"
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "Foundation.NSNumber?",
+                    "printedName": "Swift.Bool?",
                     "usr": "s:Sq"
                   },
                   {
@@ -19014,17 +19004,14 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9MechanismC9syntheticSo8NSNumberCSgvs",
+                "mangledName": "$s6Sentry9MechanismC9syntheticSbSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)setSynthetic:"
+                "usr": "s:6Sentry9MechanismC9syntheticSbSgvs"
               }
             ],
             "children": [
@@ -19032,31 +19019,30 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "NSNumber",
-                    "printedName": "Foundation.NSNumber",
-                    "usr": "c:objc(cs)NSNumber"
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Optional",
-                "printedName": "Foundation.NSNumber?",
+                "printedName": "Swift.Bool?",
                 "usr": "s:Sq"
               }
             ],
             "declAttributes": [
               "HasInitialValue",
               "HasStorage",
-              "NSCopying",
-              "ObjC"
+              "NonObjC"
             ],
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9MechanismC9syntheticSo8NSNumberCSgvp",
+            "mangledName": "$s6Sentry9MechanismC9syntheticSbSgvp",
             "moduleName": "Sentry",
             "name": "synthetic",
             "printedName": "synthetic",
-            "usr": "c:@M@Sentry@objc(cs)SentryMechanism(py)synthetic"
+            "usr": "s:6Sentry9MechanismC9syntheticSbSgvp"
           },
           {
             "accessors": [

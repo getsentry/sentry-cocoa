@@ -17,8 +17,8 @@ class SentryMechanismTests: XCTestCase {
         let expected = TestData.mechanism
         XCTAssertEqual(expected.type, try XCTUnwrap(actual["type"] as? String))
         XCTAssertEqual(expected.desc, actual["description"] as? String)
-        XCTAssertEqual(expected.handled, actual["handled"] as? NSNumber)
-        XCTAssertEqual(expected.synthetic, actual["synthetic"] as? NSNumber)
+        XCTAssertEqual(expected.handled, actual["handled"] as? Bool)
+        XCTAssertEqual(expected.synthetic, actual["synthetic"] as? Bool)
         XCTAssertEqual(expected.helpLink, actual["help_link"] as? String)
 
         guard let something = (actual["data"] as? [String: Any])?["something"] as? [String: Any] else {
@@ -43,15 +43,17 @@ class SentryMechanismTests: XCTestCase {
     }
     
     func testSerialize_Bools() {
-        let mechanism = Mechanism(type: "")
-        let handled = NSNumber(value: 2)
-        mechanism.handled = handled
+        let present = Mechanism(type: "")
+        present.handled = true
+        present.synthetic = false
 
-        let serialized = mechanism.serialize()["handled"] as? NSNumber
+        let serialized = present.serialize()
+        XCTAssertEqual(serialized["handled"] as? Bool, true)
+        XCTAssertEqual(serialized["synthetic"] as? Bool, false)
 
-        // `handled` is stored as a boolean, not the original NSNumber object.
-        XCTAssertEqual(true, serialized?.boolValue)
-        XCTAssertNotEqual(handled, serialized)
+        let absent = Mechanism(type: "")
+        XCTAssertNil(absent.serialize()["handled"])
+        XCTAssertNil(absent.serialize()["synthetic"])
     }
     
     func testDecode_WithAllProperties() throws {

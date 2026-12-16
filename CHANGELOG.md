@@ -89,6 +89,7 @@
 - Move MetricKit configuration from `options.experimental.metrickit` to `options.metrickit` in Swift and `SentryObjC`. Hybrid SDKs using the options dictionary keep the top-level `metrickit` key (#10083)
 - Always report MetricKit hangs as flame graph attachments and remove the legacy hang reporting, which sent every frame of the call stack tree. Remove `SentryMetricKitOptions.hangReportingMode`, `SentryObjCMetricKitOptions.hangReportingMode`, the `metricKitHangReportingMode` options dictionary key, and the `parentIndex` and `sampleCount` frame properties it used. A hang whose flame graph can't be created is reported with its most sampled stack (#10084)
 - Stop shipping the `PrivateHeaders` directory in `Sentry.framework`. Hybrid SDKs should use `SentrySDK.internal` or `SentryObjCSDK.internal` instead of importing private headers (#10137)
+- Remove the `SentryMechanism.h` public header. `Mechanism` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. Swift `handled` and `synthetic` are `Bool?`. Objective-C still uses `NSNumber`.
 
 ### Improvements
 
