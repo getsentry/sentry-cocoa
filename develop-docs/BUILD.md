@@ -59,7 +59,7 @@ make build-xcframework SDKS=macosx FOR_AGENTS=true
 XCFRAMEWORK_VARIANT=Sentry-Dynamic-WithARM64e make build-xcframework SDKS=macosx FOR_AGENTS=true
 ```
 
-The [build script](../scripts/build-xcframework-sentry.sh) automatically sets `SDK_V10=1` and the producer-only `SENTRY_BUILD_XCFRAMEWORK=1`. The manifests omit downloaded binary targets and compile the main SDK as module/product `Sentry` with the KSCrash backend. Wrapper and test targets are excluded from this packaging graph; ordinary source builds remain unchanged. This setting is not required by consumers or defined in distributed public headers.
+The [build script](../scripts/build-xcframework-sentry.sh) automatically sets the producer-only `SENTRY_BUILD_XCFRAMEWORK=1`. The manifests omit downloaded binary targets and compile the main SDK as module/product `Sentry` with the KSCrash backend. Wrapper and test targets are excluded from this packaging graph; ordinary source builds remain unchanged. This setting is not required by consumers or defined in distributed public headers.
 
 Output: `XCFrameworkBuildPath/<variant>.xcframework.zip`. The intermediates for each variant are kept under `build/<variant>` in the output directory. Both linkage types use the SDK's release Swift optimization setting, ship a `.swiftdoc` for every public Swift interface, and retain the CI commit stamp in both bundle version keys on non-release builds. See [input preparation](../scripts/prepare-sentry-framework-inputs.sh) for framework assembly details.
 
@@ -107,14 +107,14 @@ The extractor reads the iPhoneOS slice from `DerivedData/API`, excluding private
 
 ## Crash Handling
 
-The source SDK uses KSCrash with or without `SDK_V10`. The previously bundled SentryCrash recorder and its adapters, headers, targets and tests have been removed. SDK-side compatibility interfaces remain, including `SentryCrashExceptionApplication`, the Unity C++ handoff, scope sync, report conversion and stack mapping. That might change until the release of V10.
+The source SDK always uses KSCrash. The previously bundled SentryCrash recorder and its adapters, headers, targets and tests have been removed. SDK-side compatibility interfaces remain, including `SentryCrashExceptionApplication`, the Unity C++ handoff, scope sync, report conversion and stack mapping. That might change until the release of V10.
 
 > [!NOTE]
 > Existing published binary products are not rebuilt by changing the source checkout. See [decision 40](DECISIONS.md#40-develop-v10-on-main-then-branch-off-v9) for the release boundary.
 
 ### SwiftPM package
 
-The package manifests are V10-only. They expose the `Sentry` source product, whose Swift module is also `Sentry`. They do not read the `SDK_V10` environment variable or define `SDK_V10`, because no source checks it. KSCrash dependencies are unconditional. There is no backend-version trait. Decision [41](DECISIONS.md#41-select-swiftpm-v10-through-the-environment-only) records the earlier environment-based selection.
+The package manifests are V10-only. They expose the `Sentry` source product, whose Swift module is also `Sentry`. They do not read a backend-version environment variable or define one, because no source checks it. KSCrash dependencies are unconditional. There is no backend-version trait. Decision [41](DECISIONS.md#41-select-swiftpm-v10-through-the-environment-only) records the earlier environment-based selection.
 
 Do not use `canImport` to select a module name: cached modules can survive mode switches.
 

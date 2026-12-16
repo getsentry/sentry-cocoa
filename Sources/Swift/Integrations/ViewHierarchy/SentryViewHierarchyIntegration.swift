@@ -50,13 +50,11 @@ final class SentryViewHierarchyIntegration<Dependencies: SentryViewHierarchyInte
         client.addAttachmentProcessor(self)
 
         globalViewHierarchyProvider = viewHierarchyProvider
-        SentryDependencyContainer.sharedInstance().getKSCrashInstaller().setViewHierarchyProvider(
-            crashTimeViewHierarchyWriter
-        )
+        SentryKSCrash.Installer.setViewHierarchyProvider(crashTimeViewHierarchyWriter)
     }
 
     func uninstall() {
-        SentryDependencyContainer.sharedInstance().getKSCrashInstaller().setViewHierarchyProvider(nil)
+        SentryKSCrash.Installer.setViewHierarchyProvider(nil)
         globalViewHierarchyProvider = nil
         client?.removeAttachmentProcessor(self)
     }

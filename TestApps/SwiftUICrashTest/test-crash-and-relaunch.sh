@@ -144,7 +144,7 @@ log "This test crashes the app and validates that it can relaunch after a crash 
 
 log "🔨 Building SwiftUI Crash Test app for simulator 🔨"
 
-SDK_V10=1 xcodebuild -workspace Sentry.xcworkspace \
+xcodebuild -workspace Sentry.xcworkspace \
     -scheme SwiftUICrashTest \
     -destination "platform=iOS Simulator,id=$DEVICE_ID" \
     -derivedDataPath DerivedData \

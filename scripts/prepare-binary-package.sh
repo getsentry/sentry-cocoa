@@ -97,6 +97,6 @@ if is_enabled "$CHANGE_PATH"; then
   sed -i '' '/^[[:space:]]*,$/d' "$PACKAGE_FILE"
 fi
 
-begin_group "$PACKAGE_FILE (after prepare-package.sh)"
+begin_group "$PACKAGE_FILE (after $(basename "$0"))"
 cat "$PACKAGE_FILE"
 end_group

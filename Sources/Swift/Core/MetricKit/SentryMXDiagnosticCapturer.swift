@@ -13,7 +13,6 @@ final class SentryMXDiagnosticCapturer {
     let attachDiagnosticAsAttachment: Bool
     let enabledDiagnostics: Set<Diagnostic>
     let releaseResolver: SentryMXReleaseResolver
-    let hangReportingMode: SentryMetricKitHangReportingMode
     let processIdentifier: pid_t
     let processStartDate: Date
     let eventSourceSink: SentryEventSourceSink
@@ -27,7 +26,6 @@ final class SentryMXDiagnosticCapturer {
         enabledDiagnostics: Set<Diagnostic> = Diagnostic.all.subtracting([.crash, .memoryException]),
         releaseName: String? = nil,
         bundleInfo: [String: Any] = Bundle.main.infoDictionary ?? [:],
-        hangReportingMode: SentryMetricKitHangReportingMode = .legacy,
         processIdentifier: pid_t = ProcessInfo.processInfo.processIdentifier,
         processStartDate: Date,
         eventSourceSink: SentryEventSourceSink,
@@ -37,7 +35,6 @@ final class SentryMXDiagnosticCapturer {
         self.attachDiagnosticAsAttachment = attachDiagnosticAsAttachment
         self.enabledDiagnostics = enabledDiagnostics
         self.releaseResolver = SentryMXReleaseResolver(releaseName: releaseName, bundleInfo: bundleInfo)
-        self.hangReportingMode = hangReportingMode
         self.processIdentifier = processIdentifier
         self.processStartDate = processStartDate
         self.eventSourceSink = eventSourceSink
@@ -111,7 +108,7 @@ final class SentryMXDiagnosticCapturer {
             let flamegraph = apply(
                 callStackTree: callStackTree,
                 toEvent: &event,
-                useFullCallStackTree: diagnostic.report == .hang,
+                attachFlamegraph: diagnostic.report == .hang,
                 isHandled: isHandled
             )
             // The run ID is spelled by the thread crumb in the call stacks, which only diagnostics
@@ -141,26 +138,21 @@ final class SentryMXDiagnosticCapturer {
         return attachments
     }
 
-    private func apply(callStackTree decodedCallStackTree: SentryMXCallStackTree, toEvent event: inout Event, useFullCallStackTree: Bool, isHandled: Bool) -> Attachment? {
+    private func apply(callStackTree decodedCallStackTree: SentryMXCallStackTree, toEvent event: inout Event, attachFlamegraph: Bool, isHandled: Bool) -> Attachment? {
         SentrySDKLog.debug("Applying MetricKit call stack tree to event with id: \(event.eventId)")
         guard let exception = event.exceptions?.first else {
             SentrySDKLog.warning("MetricKit event does not have an exception set, skipping call stack tree decoding")
             return nil
         }
 
-        if useFullCallStackTree && hangReportingMode == .flamegraphAttachment,
-           let attachment = decodedCallStackTree.flamegraphAttachment(inAppLogic: inAppLogic) {
+        // Without a flame graph, for example when its sample counts are invalid, a hang is reported
+        // with its most sampled stack like any other diagnostic.
+        if attachFlamegraph, let attachment = decodedCallStackTree.flamegraphAttachment(inAppLogic: inAppLogic) {
             return attachment
         }
 
         let debugMeta = decodedCallStackTree.toDebugMeta()
-        let threads: [SentryThread]
-        if useFullCallStackTree {
-            // Legacy hang reporting preserves every sampled frame and its tree metadata.
-            threads = decodedCallStackTree.flattenedBacktrace(inAppLogic: inAppLogic, handled: isHandled)
-        } else {
-            threads = decodedCallStackTree.sentryMXBacktrace(inAppLogic: inAppLogic, handled: isHandled)
-        }
+        let threads = decodedCallStackTree.sentryMXBacktrace(inAppLogic: inAppLogic, handled: isHandled)
 
         // First look for the crashing thread, but for events that were not a crash (like a hang) take the first thread
         // since those events only report one thread
