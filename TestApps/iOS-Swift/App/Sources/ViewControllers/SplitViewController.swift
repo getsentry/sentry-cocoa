@@ -48,6 +48,7 @@ class SecondarySplitViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor.white
+        view.accessibilityIdentifier = "secondarySplitView"
         
         assertView = AssertView().forAutoLayout()
         assertView.autoHide = false
