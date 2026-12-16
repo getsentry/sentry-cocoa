@@ -4,7 +4,17 @@ import Foundation
 /// How an error was generated and handled.
 @objc(SentryMechanism)
 @objcMembers
-public class Mechanism: NSObject {
+public class Mechanism: NSObject, Decodable {
+
+    private enum CodingKeys: String, CodingKey {
+        case type
+        case handled
+        case synthetic
+        case desc = "description"
+        case data
+        case helpLink = "help_link"
+        case meta
+    }
 
     /// A unique identifier of this mechanism determining rendering and processing
     /// of the mechanism data.
@@ -50,6 +60,27 @@ public class Mechanism: NSObject {
     public init(type: String) {
         self.type = type
         super.init()
+    }
+
+    /// Creates a mechanism by decoding its type and optional fields.
+    public required convenience init(from decoder: any Decoder) throws {
+        try self.init(decodedFrom: decoder)
+    }
+
+    private convenience init(decodedFrom decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        let type = try container.decode(String.self, forKey: .type)
+        self.init(type: type)
+
+        self.desc = try container.decodeIfPresent(String.self, forKey: .desc)
+        self.data = decodeArbitraryData {
+            try container.decodeIfPresent([String: ArbitraryData].self, forKey: .data)
+        }
+        self.handled = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .handled)?.value
+        self.synthetic = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .synthetic)?.value
+        self.helpLink = try container.decodeIfPresent(String.self, forKey: .helpLink)
+        self.meta = try container.decodeIfPresent(MechanismContextDecodable.self, forKey: .meta)
     }
 
     /// Serializes the mechanism into the Sentry payload dictionary.

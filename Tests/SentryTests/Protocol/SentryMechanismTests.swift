@@ -60,7 +60,7 @@ class SentryMechanismTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: expected.serialize()))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as MechanismDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as Mechanism?)
         
         // Assert
         XCTAssertEqual(expected.type, decoded.type)
@@ -79,7 +79,7 @@ class SentryMechanismTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: expected.serialize()))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as MechanismDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as Mechanism?)
         
         // Assert
         XCTAssertEqual(expected.type, decoded.type)
