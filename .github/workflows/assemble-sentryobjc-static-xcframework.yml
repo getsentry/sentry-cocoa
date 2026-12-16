@@ -95,16 +95,14 @@ jobs:
           done
 
       # === Build and validation ===
-      # The slices are V10 builds, so package headers with the SDK_V10 gates resolved to match.
       - name: Assemble XCFramework
         env:
           SDKS: ${{ inputs.sdks }}
         run: |
-          ./scripts/resolve-sentryobjc-v10-headers.sh --output-dir XCFrameworkBuildPath/headers/SentryObjC-V10
           ./scripts/assemble-xcframework-sentryobjc.sh \
             --sdks "$SDKS" \
             --lib-path-template "XCFrameworkBuildPath/lib/SentryObjC/SDK_NAME/libSentryObjC.a" \
-            --headers XCFrameworkBuildPath/headers/SentryObjC-V10 \
+            --headers Sources/SentryObjC/Public \
             --output-name "SentryObjC-Static"
 
       - name: Validate XCFramework

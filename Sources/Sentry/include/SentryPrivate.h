@@ -18,7 +18,6 @@
 #import "SentryNSDataUtils.h"
 #import "SentryNSExceptionCaptureHelper.h"
 #import "SentryNSFileManagerSwizzlingHelper.h"
-#import "SentryNSURLSessionTaskSearch.h"
 #import "SentryNativeReportFields.h"
 #import "SentryNoOpSpan.h"
 #import "SentryObjCExceptionHelper.h"

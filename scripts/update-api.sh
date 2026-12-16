@@ -46,9 +46,6 @@ if [[ "$XCODE_MAJOR_VERSION" != "16" ]]; then
 fi
 end_group
 
-# API extraction uses the KSCrash-backed SDK target.
-export SDK_V10=1
-
 API_BUILD_DIR="$(pwd)/DerivedData/API"
 begin_group "Build Sentry XCFramework"
 "$SCRIPT_DIR/build-xcframework-sentry.sh" \
@@ -64,8 +61,7 @@ end_group
 
 begin_group "Extract SentryObjC Public API"
 "$SCRIPT_DIR/extract-objc-api.sh" \
-    --output sdk_api_objc.json \
-    --define SDK_V10=1
+    --output sdk_api_objc.json
 end_group
 
 begin_group "Extract SentryObjCCompat Public API"

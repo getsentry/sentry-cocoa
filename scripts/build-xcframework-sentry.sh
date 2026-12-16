@@ -53,8 +53,6 @@ scheme=Sentry
 framework_name=Sentry
 linkage=dynamic
 with_arm64e=false
-# Resolve the V10 header gates before distributing the framework.
-export SDK_V10=1
 export SENTRY_BUILD_XCFRAMEWORK=1
 case "$variant" in
     Sentry) linkage=static; with_arm64e=true ;;
