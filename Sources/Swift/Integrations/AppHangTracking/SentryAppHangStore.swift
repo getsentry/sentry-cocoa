@@ -107,7 +107,7 @@ final class SentryAppHangStore {
                   current.state == .unresolved, observedAt > current.updatedAt else { return }
             current.updatedAt = observedAt
             current.duration = max(current.duration, observedAt.timeIntervalSince(current.startedAt))
-            if write(current) { state.current = current }
+            if write(current, to: recordPath) { state.current = current }
         }
     }
 
