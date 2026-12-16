@@ -165,12 +165,11 @@ DT_WATCHOS="$(read_xcconfig_value_or_exit --key WATCHOS_DEPLOYMENT_TARGET --file
 DT_XROS="$(read_xcconfig_value_or_exit --key XROS_DEPLOYMENT_TARGET --file "$deployment_targets_xcconfig")"
 
 SYSTEM_LIBS=( z c++ )
-# Match the Xcode project's link inputs, so the load commands are the same as in the
-# Xcode-built framework. Autolinking adds every other framework the archive uses, as a
+# Preserve the shipped framework's load commands. Autolinking adds every other framework as a
 # strong dependency. Do not list UI frameworks here: that links them into no-UI variants.
 # Foundation comes first so NSURL* symbols bind to it instead of adding a CFNetwork load.
 REQUIRED_FRAMEWORKS=( Foundation CoreData )
-# The Xcode project links SystemConfiguration on iOS, Mac Catalyst, macOS and tvOS only.
+# Link SystemConfiguration only on iOS, Mac Catalyst, macOS and tvOS.
 case "$SDK" in
     watchos|watchsimulator|xros|xrsimulator) ;;
     *) REQUIRED_FRAMEWORKS+=( SystemConfiguration ) ;;

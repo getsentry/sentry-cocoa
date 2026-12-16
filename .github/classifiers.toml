@@ -17,7 +17,7 @@ kind = "dependencies"
 
 [[kind]]
 paths = [
-  "Package*.swift", "**/Package.swift", "Sentry.xcodeproj/**", "Sentry.xcworkspace/**",
+  "Package*.swift", "**/Package.swift",
   "Makefile", "fastlane/**", "scripts/**", "Utils/**", ".craft.yml", "Gemfile*", "Brewfile*",
   ".ruby-version", ".swiftpm/**", "Sources/Configuration/**", "Sources/Resources/**",
   "distribution/**", "schema/**",
@@ -43,7 +43,7 @@ kind = "docs"
 
 [[kind]]
 paths = [
-  "linters/**", "skills/**", ".clang-format",
+  "Sentry.xcworkspace/**", "linters/**", "skills/**", ".clang-format",
   ".swiftlint.yml", "Utils/VersionBump/.swiftlint.yml", "dprint.json", ".markdownlint-cli2.jsonc",
   ".spi.yml", "3rd-party-integrations/*/.spi.yml",
   ".git-blame-ignore-revs", "agents.toml",

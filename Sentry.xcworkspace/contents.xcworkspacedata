@@ -63,7 +63,7 @@
       </FileRef>
    </Group>
    <FileRef
-      location = "group:Sentry.xcodeproj">
+      location = "group:.">
    </FileRef>
    <FileSystemSynchronizedGroup
       location = "group:Utils"
