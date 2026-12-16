@@ -68,7 +68,7 @@ class SentryInternalDebugApiTests: XCTestCase {
 
     func testImagesForAddresses_shouldPopulateRawAddresses() {
         // -- Arrange --
-        let cache = SentryBinaryImageCache(provider: NoOpBinaryImageProvider(), processInfoWrapper: MockSentryProcessInfo())
+        let cache = SentryBinaryImageCache(source: NoOpBinaryImageSource(), processInfoWrapper: MockSentryProcessInfo())
         cache.start(false)
         let uuid: [UInt8] = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
                              0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10]
@@ -95,7 +95,7 @@ class SentryInternalDebugApiTests: XCTestCase {
 
     func testImagesForAddresses_whenVmAddressIsZero_shouldSetRawToZero() {
         // -- Arrange --
-        let cache = SentryBinaryImageCache(provider: NoOpBinaryImageProvider(), processInfoWrapper: MockSentryProcessInfo())
+        let cache = SentryBinaryImageCache(source: NoOpBinaryImageSource(), processInfoWrapper: MockSentryProcessInfo())
         cache.start(false)
         let uuid: [UInt8] = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
                              0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10]
@@ -133,10 +133,13 @@ class SentryInternalDebugApiTests: XCTestCase {
 
 // MARK: - Mock
 
-private final class NoOpBinaryImageProvider: SentryBinaryImageProvider {
-    func start(registry: SentryBinaryImageRegistry) { }
-    func refresh() { }
+private final class NoOpBinaryImageSource: SentryBinaryImageSource {
+    func start() { }
     func stop() { }
+    func currentRevision() -> UInt64? { 1 }
+    func acquireImages() -> SentryBinaryImageAcquisition {
+        SentryBinaryImageAcquisition(status: .complete, revision: 1, records: [])
+    }
 }
 
 private struct MockDebugProvider: DebugImageProvider, BinaryImageCacheProvider {
@@ -145,7 +148,7 @@ private struct MockDebugProvider: DebugImageProvider, BinaryImageCacheProvider {
 
     init(
         debugImageProvider: SentryDebugImageProvider = SentryDebugImageProvider(),
-        binaryImageCache: SentryBinaryImageCache = SentryBinaryImageCache(provider: NoOpBinaryImageProvider(), processInfoWrapper: MockSentryProcessInfo())
+        binaryImageCache: SentryBinaryImageCache = SentryBinaryImageCache(source: NoOpBinaryImageSource(), processInfoWrapper: MockSentryProcessInfo())
     ) {
         self.debugImageProvider = debugImageProvider
         self.binaryImageCache = binaryImageCache

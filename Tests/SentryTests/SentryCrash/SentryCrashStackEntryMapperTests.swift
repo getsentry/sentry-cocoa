@@ -44,10 +44,10 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         // -- Arrange --
         let processInfo = MockSentryProcessInfo()
         processInfo.overrides.processPath = "/opt/bin/cli"
-        let provider = MapperBinaryImageProvider(images: [
+        let source = MapperBinaryImageSource(images: [
             SentryBinaryImageInfo(name: "/opt/bin/cli", uuid: "main", vmAddress: 0, address: 100, size: 100)
         ])
-        let cache = SentryBinaryImageCache(provider: provider, processInfoWrapper: processInfo)
+        let cache = SentryBinaryImageCache(source: source, processInfoWrapper: processInfo)
         SentryDependencyContainer.sharedInstance().binaryImageCache = cache
         cache.start(false)
         defer { cache.stop() }
@@ -166,14 +166,14 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         XCTAssertFalse(isInApp)
     }
 
-    private func startCache(images: [SentryBinaryImageInfo]) -> (SentryBinaryImageCache, MockSentryProcessInfo, MapperBinaryImageProvider) {
+    private func startCache(images: [SentryBinaryImageInfo]) -> (SentryBinaryImageCache, MockSentryProcessInfo, MapperBinaryImageSource) {
         let processInfo = MockSentryProcessInfo()
         processInfo.overrides.processPath = "/opt/bin/cli"
-        let provider = MapperBinaryImageProvider(images: images)
-        let cache = SentryBinaryImageCache(provider: provider, processInfoWrapper: processInfo)
+        let source = MapperBinaryImageSource(images: images)
+        let cache = SentryBinaryImageCache(source: source, processInfoWrapper: processInfo)
         SentryDependencyContainer.sharedInstance().binaryImageCache = cache
         cache.start(false)
-        return (cache, processInfo, provider)
+        return (cache, processInfo, source)
     }
 
     private func createBinaryImage(_ address: UInt64) -> SentryBinaryImageInfo {
@@ -187,28 +187,20 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
     }
 }
 
-private final class MapperBinaryImageProvider: SentryBinaryImageProvider {
-    private let images: [SentryBinaryImageInfo]
-    private weak var registry: (any SentryBinaryImageRegistry)?
+private final class MapperBinaryImageSource: SentryBinaryImageSource {
+    private let records: [SentryBinaryImageRecord]
     private(set) var refreshInvocations = 0
 
     init(images: [SentryBinaryImageInfo]) {
-        self.images = images
+        self.records = images.map(SentryBinaryImageRecord.init(info:))
     }
 
-    func start(registry: any SentryBinaryImageRegistry) {
-        self.registry = registry
-    }
+    func start() { }
+    func stop() { }
+    func currentRevision() -> UInt64? { 1 }
 
-    func refresh() {
+    func acquireImages() -> SentryBinaryImageAcquisition {
         refreshInvocations += 1
-        guard let registry else { return }
-        for image in images {
-            registry.binaryImageAdded(image)
-        }
-    }
-
-    func stop() {
-        registry = nil
+        return SentryBinaryImageAcquisition(status: .complete, revision: 1, records: records)
     }
 }

@@ -3,10 +3,13 @@
 import _SentryPrivate
 import XCTest
 
-private final class NoOpBinaryImageProvider: SentryBinaryImageProvider {
-    func start(registry: SentryBinaryImageRegistry) { }
-    func refresh() { }
+private final class NoOpBinaryImageSource: SentryBinaryImageSource {
+    func start() { }
     func stop() { }
+    func currentRevision() -> UInt64? { 1 }
+    func acquireImages() -> SentryBinaryImageAcquisition {
+        SentryBinaryImageAcquisition(status: .complete, revision: 1, records: [])
+    }
 }
 
 /**
@@ -20,7 +23,7 @@ class SentryDebugImageProviderTests: XCTestCase {
         let cache: SentryBinaryImageCache
         
         init() {
-            cache = SentryBinaryImageCache(provider: NoOpBinaryImageProvider(), processInfoWrapper: MockSentryProcessInfo())
+            cache = SentryBinaryImageCache(source: NoOpBinaryImageSource(), processInfoWrapper: MockSentryProcessInfo())
         }
         
         func getSut(images: [SentryBinaryImageInfo] = []) -> SentryDebugImageProvider {

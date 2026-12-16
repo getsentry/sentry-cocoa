@@ -14,19 +14,19 @@ private final class TestSystemInfoProvider: SentrySystemInfoProvider {
     }
 }
 
-private final class ScopeContextBinaryImageProvider: SentryBinaryImageProvider {
-    private let images: [SentryBinaryImageInfo]
+private final class ScopeContextBinaryImageSource: SentryBinaryImageSource {
+    private let records: [SentryBinaryImageRecord]
 
     init(images: [SentryBinaryImageInfo]) {
-        self.images = images
+        self.records = images.map(SentryBinaryImageRecord.init(info:))
     }
 
-    func start(registry: SentryBinaryImageRegistry) {
-        images.forEach(registry.binaryImageAdded)
-    }
-
-    func refresh() { }
+    func start() { }
     func stop() { }
+    func currentRevision() -> UInt64? { 1 }
+    func acquireImages() -> SentryBinaryImageAcquisition {
+        SentryBinaryImageAcquisition(status: .complete, revision: 1, records: records)
+    }
 }
 
 final class SentryDefaultScopeContextEnricherTests: XCTestCase {
@@ -228,7 +228,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
             size: 1
         )
         let binaryImageCache = SentryBinaryImageCache(
-            provider: ScopeContextBinaryImageProvider(images: [image]),
+            source: ScopeContextBinaryImageSource(images: [image]),
             processInfoWrapper: MockSentryProcessInfo()
         )
         binaryImageCache.start(false)
