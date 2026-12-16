@@ -159,14 +159,19 @@ let sentryObjCInternalExcludes = [
     "SentryCrashV9Swift",
     "Swift",
     "SentrySwiftUI",
-    "Resources",
     "Configuration",
     "SentryCppHelper",
     "SentryDistribution",
     "SentryDistributionTests",
     "SentryObjC",
     "SentryObjCCompat"
-]
+] + (buildXCFramework ? ["Resources"] : [
+    "Resources/Info.plist",
+    "Resources/Sentry.modulemap",
+    "Resources/SentrySPM.modulemap",
+    "Resources/SentryWithoutUIKit.modulemap",
+    "Resources/ThreadSanitizer.sup"
+])
 
 let sentryObjCInternalCSettings: [CSetting] = [
     .headerSearchPath("Sentry"),
@@ -254,6 +259,8 @@ targets += [
         dependencies: sentryObjCInternalDependencies,
         path: "Sources",
         exclude: sentryObjCInternalExcludes,
+        // XCFramework assembly embeds the manifest separately.
+        resources: buildXCFramework ? [] : [.process("Resources/PrivacyInfo.xcprivacy")],
         cSettings: sentryObjCInternalCSettings)
 ]
 
