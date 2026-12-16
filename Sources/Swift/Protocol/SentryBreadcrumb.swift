@@ -1,11 +1,6 @@
 internal import _SentryPrivate
 import Foundation
 
-// SwiftPM's header module does not import the SentryDefines.h block typedef that names
-// Breadcrumb. The alias is unconditional so the Xcode and SwiftPM API dumps publish the same name.
-/// Mutates a breadcrumb before the SDK stores it. Return `nil` to drop the breadcrumb.
-public typealias SentryBeforeBreadcrumbCallback = (Breadcrumb) -> Breadcrumb?
-
 /// A breadcrumb recorded alongside an event.
 @objc(SentryBreadcrumb)
 @objcMembers
