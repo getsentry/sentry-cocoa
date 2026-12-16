@@ -14,6 +14,7 @@ struct SentryAppHangRecord: Codable {
         let dist: String?
         let scope: Data?
         let crashHandlerEnabled: Bool
+        var inAppIncludes: [String]?
     }
 
     let id: UUID

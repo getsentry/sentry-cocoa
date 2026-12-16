@@ -30,7 +30,15 @@ final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
         }
 
         init(reading directory: URL, id: SentryHangPersistence.ID, maximumCapacities: SentryHangPersistence.Capacities) throws {
-            metadata = try .init(
+            metadata = try Self.readMetadata(in: directory, id: id)
+            images = try .init(reading: directory, layout: .images, maximumCapacity: maximumCapacities.records.images)
+            frames = try .init(reading: directory, layout: .frames, maximumCapacity: maximumCapacities.records.frames)
+            nodes = try .init(reading: directory, layout: .nodes, maximumCapacity: maximumCapacities.records.nodes)
+            strings = try .init(reading: directory, layout: .strings, maximumCapacity: maximumCapacities.stringBytes)
+        }
+
+        static func readMetadata(in directory: URL, id: SentryHangPersistence.ID) throws -> SentryMappedBytes {
+            let metadata = try SentryMappedBytes(
                 reading: directory.appendingPathComponent(Metadata.name),
                 minimumByteCount: Metadata.byteCount,
                 maximumByteCount: Metadata.byteCount
@@ -42,10 +50,7 @@ final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
                   Double(bitPattern: metadata.word(at: Metadata.Offset.createdAt)).isFinite else {
                 throw SentryHangMappedStorageError.invalidLayout
             }
-            images = try .init(reading: directory, layout: .images, maximumCapacity: maximumCapacities.records.images)
-            frames = try .init(reading: directory, layout: .frames, maximumCapacity: maximumCapacities.records.frames)
-            nodes = try .init(reading: directory, layout: .nodes, maximumCapacity: maximumCapacities.records.nodes)
-            strings = try .init(reading: directory, layout: .strings, maximumCapacity: maximumCapacities.stringBytes)
+            return metadata
         }
     }
 
