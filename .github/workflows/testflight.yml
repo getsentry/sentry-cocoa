@@ -108,7 +108,7 @@ jobs:
           bundler-cache: true
 
       - run: make init-ci-build
-      - run: make xcode-ci
+      - run: make xcode-ci-iOS-Swift
 
       # We upload a new version to TestFlight on every commit on main
       # So we need to bump the build number each time

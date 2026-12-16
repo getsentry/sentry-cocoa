@@ -1,0 +1,25 @@
+// Make/CI package tests only. Add ABI checks and atomic coverage counters to the
+// shared diagnostics without changing ordinary SDK or consumer builds.
+SENTRY_PACKAGE_TEST_COMPILATION_MODE_Sentry = singlefile
+
+SENTRY_PACKAGE_TEST_COMPILATION_MODE_SentryObjCCompat = wholemodule
+SENTRY_PACKAGE_TEST_COMPILATION_MODE_SentryObjCCompatTests = wholemodule
+SWIFT_COMPILATION_MODE = $(SENTRY_PACKAGE_TEST_COMPILATION_MODE_$(TARGET_NAME):default=$(SENTRY_PACKAGE_TEST_COMPILATION_MODE_$(PROJECT_NAME):default=$(inherited)))
+
+// Match the frameworks' resilient ABI and verify their emitted textual interfaces.
+SENTRY_PACKAGE_BUILD_FOR_DISTRIBUTION_Sentry = YES
+SENTRY_PACKAGE_BUILD_FOR_DISTRIBUTION_SentryObjCCompat = YES
+BUILD_LIBRARY_FOR_DISTRIBUTION = $(SENTRY_PACKAGE_BUILD_FOR_DISTRIBUTION_$(TARGET_NAME):default=$(inherited))
+
+// Swift 6.1's interface verifier does not reuse the Clang importer's module-map flags.
+// Make prepares a discoverable module map in the copied public-header directory. Keep
+// verification enabled and expose that directory through Swift's import search paths.
+SENTRY_PACKAGE_SWIFT_INCLUDE_PATHS_Sentry = $(SRCROOT)/Sources/Sentry/Public
+SWIFT_INCLUDE_PATHS = $(inherited) $(SENTRY_PACKAGE_SWIFT_INCLUDE_PATHS_$(PROJECT_NAME))
+
+#include "SentryDiagnostics.xcconfig"
+
+SENTRY_PACKAGE_ATOMIC_PROFILE_C_Sentry = -fprofile-update=atomic
+SENTRY_PACKAGE_ATOMIC_PROFILE_SWIFT_Sentry = -Xllvm -instrprof-atomic-counter-update-all
+OTHER_CFLAGS = $(inherited) $(SENTRY_PACKAGE_ATOMIC_PROFILE_C_$(PROJECT_NAME))
+OTHER_SWIFT_FLAGS = $(inherited) $(SENTRY_PACKAGE_ATOMIC_PROFILE_SWIFT_$(PROJECT_NAME))

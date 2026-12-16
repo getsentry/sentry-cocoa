@@ -72,11 +72,11 @@ fi
 end_group
 
 begin_group "Available destinations (best effort)"
-if [ -d "Sentry.xcworkspace" ] && command -v xcodebuild >/dev/null 2>&1; then
+if [ -f Package.swift ] && command -v xcodebuild >/dev/null 2>&1; then
   # Do not fail if scheme isn't configured; this is best-effort
-  xcodebuild -workspace Sentry.xcworkspace -scheme Sentry -showdestinations 2>/dev/null || true
+  xcodebuild -workspace . -scheme Sentry -showdestinations 2>/dev/null || true
 else
-  log_warning "Skipping: workspace or xcodebuild not available"
+  log_warning "Skipping: package manifest or xcodebuild not available"
 fi
 end_group
 

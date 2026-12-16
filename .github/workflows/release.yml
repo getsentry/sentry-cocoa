@@ -358,7 +358,7 @@ jobs:
         if: failure()
 
   duplication-tests:
-    name: Test Sentry Duplication V4
+    name: Test Sentry Duplication
     uses: ./.github/workflows/ui-tests-common.yml
     secrets:
       GIT_SSH_PRIVATE_KEY_BASE64: ${{ secrets.GIT_SSH_PRIVATE_KEY_BASE64 }}
