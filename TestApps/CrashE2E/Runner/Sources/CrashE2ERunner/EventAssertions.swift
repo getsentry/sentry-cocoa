@@ -59,7 +59,7 @@ enum EventAssertions {
                        "Expected exception thread id for \(platform)/\(scenario.rawValue)")
             try assertCrashedThread(threadValues, expectedThreadID: exceptionThreadID,
                                     platform: platform, scenario: scenario)
-        case .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
+        case .signal, .crashDuringHang, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass,
              .mallocZoneLockedSignal, .crashTimeScope, .memoryIntrospectionEnabled,
@@ -157,8 +157,7 @@ enum EventAssertions {
 
         case .ignoredSignal, .closedSignal, .closedNSException, .managedRuntimeHandledSignal,
              .managedRuntimeIgnoreNextSignalSwift, .managedRuntimeIgnoreNextSignalObjC,
-             .sigterm:
-            // No-event scenarios never reach this point.
+             .sigterm, .crashDuringHang:
             return
         }
     }
@@ -423,7 +422,7 @@ enum EventAssertions {
         value as? [String: Any] ?? [:]
     }
 
-    private static func valuesArray(_ parent: Any?, key: String) -> [[String: Any]] {
+    static func valuesArray(_ parent: Any?, key: String) -> [[String: Any]] {
         guard let dict = parent as? [String: Any], let values = dict[key] as? [Any] else {
             return []
         }

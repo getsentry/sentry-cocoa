@@ -1,5 +1,6 @@
 // swiftlint:disable file_length function_body_length
 
+import Darwin
 import SentrySwift
 
 #if !os(macOS)
@@ -170,11 +171,16 @@ public struct SentrySDKWrapper {
         options.experimental.hangs.enableV3 = shouldReportHangEvents
         options.experimental.hangs.profilingThreshold = .milliseconds(250)
         options.experimental.hangs.profilingSampleInterval = .milliseconds(50)
-        options.experimental.hangs.reportingThreshold = .seconds(1)
-        options.experimental.hangs.profilingMaxDuration = .seconds(10)
+        options.experimental.hangs.reportingThreshold = .milliseconds(env["--io.sentry.ui-test.hangs.reporting-threshold-ms"].flatMap(Int.init) ?? 1_000)
+        options.experimental.hangs.profilingMaxDuration = .milliseconds(env["--io.sentry.ui-test.hangs.profiling-max-duration-ms"].flatMap(Int.init) ?? 10_000)
         let shouldSendHang = shouldReportHangEvents && !args.contains("--io.sentry.app-hangs.drop-events")
+        let terminateBeforeEnqueue = args.contains("--io.sentry.ui-test.hangs.terminate-before-enqueue")
         options.experimental.hangs.beforeSendHang = { event, _ in
-            shouldSendHang ? event : nil
+            if shouldSendHang, terminateBeforeEnqueue, event.level != .fatal {
+                // The recovered episode should be durable before its envelope reaches the transport.
+                kill(getpid(), SIGKILL)
+            }
+            return shouldSendHang ? event : nil
         }
 
         // UI tests generate false OOMs

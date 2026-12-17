@@ -32,6 +32,9 @@ struct ConfigArgumentParser {
         while index < arguments.count {
             try parseCurrentArgument()
         }
+        if config.scenarios.contains(.crashDuringHang), config.platform != .ios {
+            try fail("crash-during-hang requires --platform ios")
+        }
         return config
     }
 

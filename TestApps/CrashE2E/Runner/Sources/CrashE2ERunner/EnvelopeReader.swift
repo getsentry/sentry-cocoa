@@ -2,21 +2,13 @@ import Foundation
 
 enum EnvelopeReader {
     static func exceptionEvents(in cacheRoot: URL) throws -> [[String: Any]] {
+        try envelopes(in: cacheRoot).flatMap { $0.compactMap(exceptionEvent(from:)) }
+    }
+
+    static func envelopes(in cacheRoot: URL) throws -> [[EnvelopeItem]] {
         let sentryRoot = cacheRoot.appendingPathComponent("io.sentry", isDirectory: true)
-        guard FileManager.default.fileExists(atPath: sentryRoot.path) else {
-            return []
-        }
-
-        let fileURLs = try envelopeFileURLs(in: sentryRoot)
-        var events: [[String: Any]] = []
-
-        for url in fileURLs {
-            let data = try Data(contentsOf: url)
-            let items = envelopeItems(in: data)
-            events.append(contentsOf: items.compactMap(exceptionEvent(from:)))
-        }
-
-        return events
+        guard FileManager.default.fileExists(atPath: sentryRoot.path) else { return [] }
+        return try envelopeFileURLs(in: sentryRoot).map { try envelopeItems(in: Data(contentsOf: $0)) }
     }
 
     private static func envelopeFileURLs(in sentryRoot: URL) throws -> [URL] {
@@ -39,9 +31,13 @@ enum EnvelopeReader {
         return urls.sorted { $0.path < $1.path }
     }
 
-    private struct EnvelopeItem {
+    struct EnvelopeItem {
         let header: [String: Any]
         let payload: Data
+
+        var json: [String: Any]? {
+            try? JSONSerialization.jsonObject(with: payload) as? [String: Any]
+        }
     }
 
     private static func envelopeItems(in data: Data) -> [EnvelopeItem] {
@@ -56,7 +52,7 @@ enum EnvelopeReader {
                 break
             }
             let length = header["length"] as? Int ?? 0
-            guard offset + length <= data.count else { break }
+            guard length >= 0, length <= data.count - offset else { break }
             let payload = data.subdata(in: offset..<(offset + length))
             offset += length
             if offset < data.count, data[offset] == UInt8(ascii: "\n") {
@@ -67,10 +63,9 @@ enum EnvelopeReader {
         return items
     }
 
-    private static func exceptionEvent(from item: EnvelopeItem) -> [String: Any]? {
+    static func exceptionEvent(from item: EnvelopeItem) -> [String: Any]? {
         guard item.header["type"] as? String == "event",
-              let object = try? JSONSerialization.jsonObject(with: item.payload),
-              let event = object as? [String: Any],
+              let event = item.json,
               isExceptionEvent(event)
         else {
             return nil
