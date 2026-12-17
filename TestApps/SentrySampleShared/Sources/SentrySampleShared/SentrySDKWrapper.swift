@@ -1,5 +1,6 @@
 // swiftlint:disable file_length function_body_length
 
+import Darwin
 import SentrySwift
 
 #if !os(macOS)
@@ -65,10 +66,15 @@ public struct SentrySDKWrapper {
         options.attachAllThreads = SentrySDKOverrides.Events.attachAllThreads.boolValue
         let shouldReportHangEvents = !isBenchmarking && !SentrySDKOverrides.AppHangs.disableTracking.boolValue
         let dropHangEvents = !shouldReportHangEvents || args.contains("--io.sentry.app-hangs.drop-events")
+        let terminateBeforeEnqueue = args.contains("--io.sentry.ui-test.hangs.terminate-before-enqueue")
         options.beforeSendWithHint = { event, hint in
             guard !SentrySDKOverrides.Events.rejectAll.boolValue else { return nil }
-            if dropHangEvents, event.exceptions?.contains(where: { $0.mechanism?.type == "AppHangV3" }) == true {
-                return nil
+            if (dropHangEvents || terminateBeforeEnqueue), event.exceptions?.contains(where: { $0.mechanism?.type == "AppHangV3" }) == true {
+                guard !dropHangEvents else { return nil }
+                if terminateBeforeEnqueue, event.level != .fatal {
+                    // The recovered episode should be durable before its envelope reaches the transport.
+                    kill(getpid(), SIGKILL)
+                }
             }
             Self.logHint(hint, callback: "beforeSendWithHint")
             return event
@@ -174,8 +180,8 @@ public struct SentrySDKWrapper {
         options.experimental.hangs.enableV3 = shouldReportHangEvents
         options.experimental.hangs.profilingThreshold = .milliseconds(250)
         options.experimental.hangs.profilingSampleInterval = .milliseconds(50)
-        options.experimental.hangs.reportingThreshold = .seconds(1)
-        options.experimental.hangs.profilingMaxDuration = .seconds(10)
+        options.experimental.hangs.reportingThreshold = .milliseconds(env["--io.sentry.ui-test.hangs.reporting-threshold-ms"].flatMap(Int.init) ?? 1_000)
+        options.experimental.hangs.profilingMaxDuration = .milliseconds(env["--io.sentry.ui-test.hangs.profiling-max-duration-ms"].flatMap(Int.init) ?? 10_000)
 
         // UI tests generate false OOMs
         options.enableWatchdogTerminationTracking = !isUITest && !isBenchmarking && !SentrySDKOverrides.WatchdogTerminations.disableTracking.boolValue
