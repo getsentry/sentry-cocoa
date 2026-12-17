@@ -1,6 +1,5 @@
 #import "SentryClient+ErrorEvents.h"
 #import "SentryLogC.h"
-#import "SentryMechanismContext.h"
 #import "SentryNSError.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySwift.h"
