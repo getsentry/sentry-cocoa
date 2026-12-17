@@ -7,10 +7,15 @@ struct SentryAppHangEpisode {
         case ongoing
         /// The tracker observed the main run loop return to waiting.
         case recovered
-        /// Observation stopped before recovery was seen, for example when the app
-        /// became inactive. The episode may have recovered later or ended in termination.
+        /// The app lost activity. Keep the foreground evidence but no longer count elapsed time.
+        case paused
+        /// UIKit confirmed the app entered the background. This is not recovery.
+        case backgrounded
+        /// Observation ended without seeing recovery, for example after SDK shutdown.
         case interrupted
     }
+
+    let id: UUID
 
     /// The observed elapsed time of the delay. On interruption, this is the last
     /// measured duration, not an estimate of how long the hang ultimately lasted.
@@ -27,4 +32,17 @@ struct SentryAppHangEpisode {
     let isReportingEligible: Bool
 
     let outcome: Outcome
+
+    init(id: UUID = UUID(), duration: SentryDuration, isSamplingEligible: Bool, isReportingEligible: Bool, outcome: Outcome) {
+        self.id = id
+        self.duration = duration
+        self.isSamplingEligible = isSamplingEligible
+        self.isReportingEligible = isReportingEligible
+        self.outcome = outcome
+    }
+
+    func endingObservation(with outcome: Outcome) -> Self {
+        .init(id: id, duration: duration, isSamplingEligible: isSamplingEligible,
+              isReportingEligible: isReportingEligible, outcome: outcome)
+    }
 }

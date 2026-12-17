@@ -7,7 +7,9 @@ typealias SentryAppHangTrackerObserverToken = UUID
 #if DEBUG // Test support.
 protocol SentryAppHangTracker {
     func addObserver(threshold: TimeInterval, handler: @escaping SentryAppHangTrackerHandler) -> SentryAppHangTrackerObserverToken
-    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken
+    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, tracksProgress: Bool, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken
+    func pauseEpisodeObserver(token: SentryAppHangTrackerObserverToken, backgrounded: Bool) -> Bool
+    func resumeEpisodeObserver(token: SentryAppHangTrackerObserverToken)
     func removeObserver(token: SentryAppHangTrackerObserverToken)
 }
 
@@ -91,9 +93,30 @@ final class SentryDefaultAppHangTracker {
     /// Observes profiling and reporting eligibility changes and recovery on the polling queue.
     /// Removal interrupts an ongoing episode. If a callback is pending, it delivers the interruption next.
     /// - Precondition: Must be called on main queue.
-    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken {
-        let observation = SentryAppHangObservation(profilingThreshold: profilingThreshold, reportingThreshold: reportingThreshold)
+    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, tracksProgress: Bool = false,
+                     handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken {
+        let observation = SentryAppHangObservation(profilingThreshold: profilingThreshold, reportingThreshold: reportingThreshold, tracksProgress: tracksProgress)
         return addObserver(.episode(observation, EpisodeDelivery(handler)))
+    }
+
+    /// Keep a reportable episode subscribed only for its eventual recovery.
+    func pauseEpisodeObserver(token: SentryAppHangTrackerObserverToken, backgrounded: Bool) -> Bool {
+        let (retained, deliver) = observers.withLock { state -> (Bool, (() -> Void)?) in
+            guard case .episode(var observation, let delivery)? = state.entries[token] else { return (false, nil) }
+            let (retained, update) = observation.pause(backgrounded: backgrounded)
+            state.entries[token] = .episode(observation, delivery)
+            return (retained, update.flatMap(delivery.enqueue))
+        }
+        deliver?()
+        return retained
+    }
+
+    func resumeEpisodeObserver(token: SentryAppHangTrackerObserverToken) {
+        observers.withLock { state in
+            guard case .episode(var observation, let delivery)? = state.entries[token] else { return }
+            observation.resume()
+            state.entries[token] = .episode(observation, delivery)
+        }
     }
 
     private func addObserver(_ entry: ObserverEntry) -> SentryAppHangTrackerObserverToken {
