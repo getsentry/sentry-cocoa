@@ -1451,7 +1451,7 @@ final class SentryClientTests: XCTestCase {
         event.message = fixture.message
 
         // -- Act --
-        let eventId = sut.capture(event: event, scope: Scope(), hint: Hint())
+        let eventId = sentryId(from: sut.capture(event: event, scope: Scope(), hint: Hint()))
 
         // -- Assert --
         eventId.assertIsNotEmpty()
@@ -1567,7 +1567,7 @@ final class SentryClientTests: XCTestCase {
         let user = fixture.user
         scope.setUser(user)
 
-        let eventId = fixture.getSut().captureFatalEvent(fixture.event, with: fixture.session, with: scope)
+        let eventId = sentryId(from: fixture.getSut().captureFatalEvent(fixture.event, with: fixture.session, with: scope))
 
         eventId.assertIsNotEmpty()
 
@@ -1622,7 +1622,7 @@ final class SentryClientTests: XCTestCase {
         let scope = fixture.scope
 
         // -- Act --
-        let eventId = fixture.getSut().captureFatalEvent(fixture.event, with: fixture.session, with: scope)
+        let eventId = sentryId(from: fixture.getSut().captureFatalEvent(fixture.event, with: fixture.session, with: scope))
 
         // -- Assert --
         eventId.assertIsNotEmpty()
@@ -1736,7 +1736,7 @@ final class SentryClientTests: XCTestCase {
         scope.setUser(user)
 
         // Act
-        let eventId = fixture.getSut().captureFatalEvent(fixture.eventWithCrash, with: fixture.session, with: scope)
+        let eventId = sentryId(from: fixture.getSut().captureFatalEvent(fixture.eventWithCrash, with: fixture.session, with: scope))
 
         // Assert
         eventId.assertIsNotEmpty()
@@ -1756,7 +1756,7 @@ final class SentryClientTests: XCTestCase {
         let event = fixture.eventWithCrash
 
         // Act
-        let eventId = fixture.getSut().captureFatalEvent(event, with: fixture.session, with: scope)
+        let eventId = sentryId(from: fixture.getSut().captureFatalEvent(event, with: fixture.session, with: scope))
 
         // Assert
         eventId.assertIsNotEmpty()
@@ -1990,7 +1990,7 @@ final class SentryClientTests: XCTestCase {
 
         sut.capture(exception: exception, scope: Scope())
             .assertIsNotEmpty()
-        sut.captureFatalEvent(fixture.event, with: session, with: Scope())
+        sentryId(from: sut.captureFatalEvent(fixture.event, with: session, with: Scope()))
             .assertIsNotEmpty()
 
         // No sessions sent
@@ -2921,7 +2921,7 @@ final class SentryClientTests: XCTestCase {
         })
         let sessionDelegate = SentryTestSessionDelegate { self.fixture.session }
         sut.sessionDelegate = sessionDelegate
-        let eventId = sut.captureFatalEvent(fixture.event, with: fixture.session, with: fixture.scope)
+        let eventId = sentryId(from: sut.captureFatalEvent(fixture.event, with: fixture.session, with: fixture.scope))
 
         eventId.assertIsEmpty()
         assertNothingSent()

@@ -7,7 +7,6 @@
 #endif
 @class SentryClientInternal;
 @class SentryFeedback;
-@class SentryId;
 
 NS_ASSUME_NONNULL_BEGIN
 @interface SentryHubInternal : NSObject
@@ -41,7 +40,7 @@ SENTRY_NO_INIT
  * @param event The event to send to Sentry.
  * @return The SentryId of the event or SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
     NS_SWIFT_NAME(capture(event:));
 
 /**
@@ -50,8 +49,8 @@ SENTRY_NO_INIT
  * @param scope The scope containing event metadata.
  * @return The SentryId of the event or SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     NS_SWIFT_NAME(capture(event:scope:));
 
 /**
@@ -128,7 +127,8 @@ SENTRY_NO_INIT
  * @param error The error to send to Sentry.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureError:(NSError *)error NS_SWIFT_NAME(capture(error:));
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
+    NS_SWIFT_NAME(captureErrorObject(_:));
 
 /**
  * Captures an error event and sends it to Sentry.
@@ -136,8 +136,8 @@ SENTRY_NO_INIT
  * @param scope The scope containing event metadata.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureError:(NSError *)error
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     NS_SWIFT_NAME(capture(error:scope:));
 
 /**
@@ -145,7 +145,8 @@ SENTRY_NO_INIT
  * @param exception The exception to send to Sentry.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureException:(NSException *)exception NS_SWIFT_NAME(capture(exception:));
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureException:(NSException *)exception
+    NS_SWIFT_NAME(captureExceptionObject(_:));
 
 /**
  * Captures an exception event and sends it to Sentry.
@@ -153,8 +154,9 @@ SENTRY_NO_INIT
  * @param scope The scope containing event metadata.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureException:(NSException *)exception
-                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureException:(NSException *)exception
+                                              withScope:
+                                                  (SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     NS_SWIFT_NAME(capture(exception:scope:));
 
 /**
@@ -162,7 +164,8 @@ SENTRY_NO_INIT
  * @param message The message to send to Sentry.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureMessage:(NSString *)message NS_SWIFT_NAME(capture(message:));
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
+    NS_SWIFT_NAME(captureMessageObject(_:));
 
 /**
  * Captures a message event and sends it to Sentry.
@@ -170,8 +173,8 @@ SENTRY_NO_INIT
  * @param scope The scope containing event metadata.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
+                                            withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     NS_SWIFT_NAME(capture(message:scope:));
 
 /**
@@ -181,9 +184,9 @@ SENTRY_NO_INIT
  * @param hint The hint providing additional context for callbacks.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                      hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                               hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(event:scope:hint:));
 
 /**
@@ -193,9 +196,9 @@ SENTRY_NO_INIT
  * @param hint The hint providing additional context for callbacks.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureError:(NSError *)error
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                      hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                               hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(error:scope:hint:));
 
 /**
@@ -205,9 +208,10 @@ SENTRY_NO_INIT
  * @param hint The hint providing additional context for callbacks.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureException:(NSException *)exception
-                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                          hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureException:(NSException *)exception
+                                              withScope:(SENTRY_SWIFT_MIGRATION_ID(
+                                                            SentryScope))scope
+                                                   hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(exception:scope:hint:));
 
 /**
@@ -217,9 +221,9 @@ SENTRY_NO_INIT
  * @param hint The hint providing additional context for callbacks.
  * @return The @c SentryId of the event or @c SentryId.empty if the event is not sent.
  */
-- (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                        hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
+                                            withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                                 hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(message:scope:hint:));
 
 /**

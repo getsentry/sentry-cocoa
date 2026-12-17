@@ -45,7 +45,8 @@
     // to record the invocation without capturing a real session.
 }
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
 {
@@ -55,7 +56,8 @@
               additionalEnvelopeItems:additionalEnvelopeItems];
 }
 
-- (SentryId *)wrapper_captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))wrapper_captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
            additionalEnvelopeItems:(NSArray *)additionalEnvelopeItems
 {
@@ -65,15 +67,17 @@
     return event.eventId;
 }
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                      hint:(SentryHint *_Nullable)hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                        SentryEvent))untypedEvent
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                               hint:(SentryHint *_Nullable)hint
 {
     SentryEvent *event = untypedEvent;
     return [self wrapper_captureEvent:event withScope:scope hint:hint];
 }
 
-- (SentryId *)wrapper_captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))wrapper_captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                               hint:(id _Nullable)hint
 {
@@ -81,7 +85,8 @@
     return event.eventId;
 }
 
-- (SentryId *)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                     withSession:(SentrySession *)session
                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
@@ -89,7 +94,8 @@
     return [self wrapper_captureFatalEvent:event withSession:session withScope:scope];
 }
 
-- (SentryId *)wrapper_captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))wrapper_captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                             withSession:(id)session
                               withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {

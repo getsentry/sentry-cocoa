@@ -56,7 +56,7 @@ final class SentryExtendedAppLaunchManager {
             return
         }
 
-        let traceId = SentryAppStartMeasurementProvider.appStartTraceId() ?? SentryId()
+        let traceId = optionalSentryId(from: SentryAppStartMeasurementProvider.appStartTraceId()) ?? SentryId()
         let newTracer = StandaloneTransactionStrategy.createTracer(traceId: traceId, configuration: config)
 
         let child = newTracer.startChild(

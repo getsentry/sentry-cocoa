@@ -4,7 +4,6 @@
 
 @class SentryClientInternal;
 @class SentryEnvelopeItem;
-@class SentryId;
 @class SentryTransaction;
 @class SentryDispatchQueueWrapper;
 @class SentrySession;
@@ -47,7 +46,8 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * Captures a fatal event and returns its ID, or @c SentryId.empty when no event was accepted.
  */
-- (SentryId *)captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
           preserveCrashedSessionOnFailure:(BOOL)preserveCrashedSessionOnFailure
     NS_SWIFT_NAME(captureFatalEvent(_:scope:preserveCrashedSessionOnFailure:));
@@ -57,17 +57,18 @@ NS_ASSUME_NONNULL_BEGIN
  * when there is none, and returns its ID, or @c SentryId.empty when no event was accepted. The
  * crashed session stored for the previous run stays where it is, for the fatal event of that run.
  */
-- (SentryId *)captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                                withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                           crashedSession:
-                               (SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))
+    captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                 crashedSession:(SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
     NS_SWIFT_NAME(captureFatalEvent(_:scope:crashedSession:));
 
 /**
  * Returns YES when a fatal-event capture was accepted or intentionally discarded. Returns NO when
  * the snapshotted client became unavailable, making the capture retryable.
  */
-- (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId client:(SentryClientInternal *)client;
+- (BOOL)isFatalEventCaptureResultTerminal:(SENTRY_SWIFT_MIGRATION_ID(SentryId))eventId
+                                   client:(SentryClientInternal *)client;
 
 - (void)closeCachedSessionWithTimestamp:(NSDate *_Nullable)timestamp;
 
@@ -79,34 +80,37 @@ NS_ASSUME_NONNULL_BEGIN
                                                   SentryTracerConfiguration))configuration
     NS_SWIFT_NAME(startTransaction(with:bindToScope:customSamplingContext:configuration:));
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-    additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                            additionalEnvelopeItems:
+                                (NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
     NS_SWIFT_NAME(capture(event:scope:additionalEnvelopeItems:));
 
-- (SentryId *)captureErrorEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-    NS_SWIFT_NAME(captureErrorEvent(event:));
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureErrorEvent:
+    (SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event NS_SWIFT_NAME(captureErrorEvent(event:));
 
-- (SentryId *)captureErrorEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureErrorEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                        withHint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint)_Nullable)hint;
 
 - (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb
              withHint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint)_Nullable)hint
     NS_SWIFT_NAME(add(_:withHint:));
 
-- (SentryId *)captureError:(NSError *)error
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-          attachAllThreads:(nullable NSNumber *)attachAllThreads
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                   attachAllThreads:(nullable NSNumber *)attachAllThreads
     NS_SWIFT_NAME(captureError(_:with:attachAllThreads:));
 
-- (SentryId *)captureException:(NSException *)exception
-                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-              attachAllThreads:(nullable NSNumber *)attachAllThreads
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureException:(NSException *)exception
+                                              withScope:(SENTRY_SWIFT_MIGRATION_ID(
+                                                            SentryScope))scope
+                                       attachAllThreads:(nullable NSNumber *)attachAllThreads
     NS_SWIFT_NAME(capture(_:with:attachAllThreads:));
 
-- (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-            attachAllThreads:(nullable NSNumber *)attachAllThreads
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
+                                            withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                     attachAllThreads:(nullable NSNumber *)attachAllThreads
     NS_SWIFT_NAME(captureMessage(_:with:attachAllThreads:));
 
 - (void)captureTransaction:(SENTRY_SWIFT_MIGRATION_ID(SentryTransaction))transaction

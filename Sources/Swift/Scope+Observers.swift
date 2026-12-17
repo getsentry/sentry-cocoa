@@ -103,25 +103,25 @@ extension SentrySDKInternal {
     /// Captures an event, mutating a copy of the current scope for this call only.
     @discardableResult
     static func capture(event: Event, block: @escaping (Scope) -> Void) -> SentryId {
-        capture(event: event, scopeBlockObject: scopeBlock(block))
+        sentryId(from: capture(event: event, scopeBlockObject: scopeBlock(block)))
     }
 
     /// Captures an error, mutating a copy of the current scope for this call only.
     @discardableResult
     static func capture(error: Error, block: @escaping (Scope) -> Void) -> SentryId {
-        capture(error: error as NSError, scopeBlockObject: scopeBlock(block))
+        sentryId(from: capture(error: error as NSError, scopeBlockObject: scopeBlock(block)))
     }
 
     /// Captures an exception, mutating a copy of the current scope for this call only.
     @discardableResult
     static func capture(exception: NSException, block: @escaping (Scope) -> Void) -> SentryId {
-        capture(exception: exception, scopeBlockObject: scopeBlock(block))
+        sentryId(from: capture(exception: exception, scopeBlockObject: scopeBlock(block)))
     }
 
     /// Captures a message, mutating a copy of the current scope for this call only.
     @discardableResult
     static func capture(message: String, block: @escaping (Scope) -> Void) -> SentryId {
-        capture(message: message, scopeBlockObject: scopeBlock(block))
+        sentryId(from: capture(message: message, scopeBlockObject: scopeBlock(block)))
     }
 
     private static func scopeBlock(_ block: @escaping (Scope) -> Void) -> (Any) -> Void {

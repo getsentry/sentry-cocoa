@@ -3,7 +3,6 @@
 #if SENTRY_HAS_UIKIT
 
 #    import "SentryAppStartMeasurement.h"
-#    import "SentryId.h"
 #    import "SentryInternalCDefines.h"
 #    import "SentryInternalDefines.h"
 #    import "SentryLogC.h"
@@ -103,14 +102,14 @@ static NSString *_Nullable appStartScreen;
     }
 }
 
-+ (void)setAppStartTraceId:(nullable SentryId *)traceId
++ (void)setAppStartTraceId:(SENTRY_SWIFT_MIGRATION_ID(SentryId)_Nullable)traceId
 {
     @synchronized(appStartMeasurementLock) {
         appStartTraceId = traceId;
     }
 }
 
-+ (nullable SentryId *)consumeAppStartTraceId
++ (SENTRY_SWIFT_MIGRATION_ID(SentryId)_Nullable)consumeAppStartTraceId
 {
     @synchronized(appStartMeasurementLock) {
         SentryId *traceId = appStartTraceId;
@@ -137,7 +136,7 @@ static NSString *_Nullable appStartScreen;
     }
 }
 
-+ (nullable SentryId *)appStartTraceId
++ (SENTRY_SWIFT_MIGRATION_ID(SentryId)_Nullable)appStartTraceId
 {
     @synchronized(appStartMeasurementLock) {
         return appStartTraceId;
