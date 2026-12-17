@@ -104,7 +104,7 @@ extension SentryEventDecodable {
         
         self.stacktrace = try container.decodeIfPresent(SentryStacktrace.self, forKey: .stacktrace)
         
-        if let rawDebugMeta = try container.decodeIfPresent([String: [DebugImageDecodable]].self, forKey: .debugMeta) {
+        if let rawDebugMeta = try container.decodeIfPresent([String: [DebugImage]].self, forKey: .debugMeta) {
             self.debugMeta = rawDebugMeta["images"]
         }
         

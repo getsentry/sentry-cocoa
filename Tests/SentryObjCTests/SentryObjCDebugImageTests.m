@@ -17,6 +17,20 @@
     XCTAssertNotNil(meta);
 }
 
+#pragma mark - Deprecated name
+
+- (void)testDeprecatedName_whenUsed_shouldCreateDebugImage
+{
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    // -- Act --
+    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+#pragma clang diagnostic pop
+
+    // -- Assert --
+    XCTAssertEqualObjects([meta class], [SentryObjCDebugImage class]);
+}
+
 #pragma mark - debugID
 
 - (void)testDebugID_whenDefault_shouldBeNil

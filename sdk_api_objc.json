@@ -12716,6 +12716,11 @@
   },
   {
     "kind": "TypedefDecl",
+    "name": "SentryObjCDebugMeta",
+    "type": "SentryObjCDebugImage"
+  },
+  {
+    "kind": "TypedefDecl",
     "name": "SentryObjCErrorCode",
     "type": "enum SentryObjCErrorCode"
   },

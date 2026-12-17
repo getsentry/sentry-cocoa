@@ -56,4 +56,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+/// Deprecated name of @c SentryObjCDebugImage.
+typedef SentryObjCDebugImage SentryObjCDebugMeta
+    __attribute__((deprecated("Use SentryObjCDebugImage instead.", "SentryObjCDebugImage")));
+
 NS_ASSUME_NONNULL_END

@@ -26,7 +26,7 @@ class SentryDebugImageTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: actual))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImageDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImage?)
 
         // Assert
         XCTAssertEqual(debugMeta.debugID, decoded.debugID)
@@ -44,7 +44,7 @@ class SentryDebugImageTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: actual))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImageDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImage?)
 
         // Assert
         XCTAssertNil(decoded.debugID)
@@ -78,7 +78,7 @@ class SentryDebugImageTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: actual))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImageDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as DebugImage?)
 
         // Assert
         XCTAssertEqual(debugMeta.debugID, decoded.debugID)

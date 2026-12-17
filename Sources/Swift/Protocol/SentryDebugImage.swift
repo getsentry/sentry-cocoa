@@ -9,7 +9,16 @@ import Foundation
 /// See https://develop.sentry.dev/sdk/event-payloads/debugmeta/#debug-images.
 @objc(SentryDebugImage)
 @objcMembers
-public class DebugImage: NSObject {
+public class DebugImage: NSObject, Decodable {
+
+    private enum CodingKeys: String, CodingKey {
+        case debugID = "debug_id"
+        case type
+        case imageSize = "image_size"
+        case imageAddress = "image_addr"
+        case imageVmAddress = "image_vmaddr"
+        case codeFile = "code_file"
+    }
 
     /// Identifier of the dynamic library or executable.
     ///
@@ -52,6 +61,22 @@ public class DebugImage: NSObject {
 
     /// Creates a debug image with no fields set. Initializer isn't `required` since that would leave Objective-C's `+new` callable.
     @objc public override init() {
+        super.init()
+    }
+
+    /// Creates a debug image by decoding it from the supplied decoder.
+    ///
+    /// The payload doesn't contain the raw addresses, so they keep their default value.
+    public required init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        debugID = try container.decodeIfPresent(String.self, forKey: .debugID)
+        type = try container.decodeIfPresent(String.self, forKey: .type)
+        imageSize = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .imageSize)?.value
+        imageAddress = try container.decodeIfPresent(String.self, forKey: .imageAddress)
+        imageVmAddress = try container.decodeIfPresent(String.self, forKey: .imageVmAddress)
+        codeFile = try container.decodeIfPresent(String.self, forKey: .codeFile)
+
         super.init()
     }
 
