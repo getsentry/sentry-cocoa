@@ -318,16 +318,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryGeo",
-        "printedName": "Sentry.SentryGeo"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryId",
         "printedName": "Sentry.SentryId"
       },
@@ -14195,7 +14185,7 @@
                 "kind": "TypeNominal",
                 "name": "Geo",
                 "printedName": "Sentry.Geo",
-                "usr": "c:objc(cs)SentryGeo"
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo"
               }
             ],
             "declAttributes": [
@@ -14204,39 +14194,51 @@
               "Override"
             ],
             "declKind": "Constructor",
-            "implicit": true,
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry3GeoCACycfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "init",
             "overriding": true,
             "printedName": "init()",
-            "usr": "c:objc(cs)NSObject(im)init"
+            "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)init"
           },
           {
             "children": [
               {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "NSZone",
+                    "printedName": "ObjectiveC.NSZone",
+                    "usr": "s:10ObjectiveC6NSZoneV"
+                  }
+                ],
+                "hasDefaultArg": true,
                 "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
+                "name": "Optional",
+                "printedName": "ObjectiveC.NSZone?",
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ProtocolComposition",
+                "printedName": "Any"
               }
             ],
             "declAttributes": [
-              "DiscardableResult",
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
+            "mangledName": "$s6Sentry3GeoC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
             "moduleName": "Sentry",
-            "name": "hash",
-            "objc_name": "hash",
-            "printedName": "hash()",
-            "usr": "c:objc(cs)SentryGeo(im)hash"
+            "name": "copy",
+            "objc_name": "copyWithZone:",
+            "printedName": "copy(with:)",
+            "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)copyWithZone:"
           },
           {
             "children": [
@@ -14261,21 +14263,20 @@
               }
             ],
             "declAttributes": [
-              "DiscardableResult",
               "Dynamic",
               "ObjC",
               "Override"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
+            "mangledName": "$s6Sentry3GeoC7isEqualySbypSgF",
             "moduleName": "Sentry",
             "name": "isEqual",
             "objc_name": "isEqual:",
             "overriding": true,
             "printedName": "isEqual(_:)",
-            "usr": "c:objc(cs)SentryGeo(im)isEqual:"
+            "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)isEqual:"
           },
           {
             "children": [
@@ -14289,23 +14290,22 @@
                 "kind": "TypeNominal",
                 "name": "Geo",
                 "printedName": "Sentry.Geo",
-                "usr": "c:objc(cs)SentryGeo"
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo"
               }
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
+            "mangledName": "$s6Sentry3GeoC7isEqual2toSbAC_tF",
             "moduleName": "Sentry",
             "name": "isEqual",
             "objc_name": "isEqualToGeo:",
             "printedName": "isEqual(to:)",
-            "usr": "c:objc(cs)SentryGeo(im)isEqualToGeo:"
+            "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)isEqualToGeo:"
           },
           {
             "accessors": [
@@ -14328,34 +14328,19 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry3GeoC4citySSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "city",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryGeo(im)city"
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)city"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -14369,20 +14354,24 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry3GeoC4citySSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "objc_name": "setCity:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryGeo(im)setCity:"
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)setCity:"
               }
             ],
             "children": [
@@ -14402,17 +14391,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry3GeoC4citySSSgvp",
             "moduleName": "Sentry",
             "name": "city",
-            "objc_name": "city",
             "printedName": "city",
-            "usr": "c:objc(cs)SentryGeo(py)city"
+            "usr": "c:@M@Sentry@objc(cs)SentryGeo(py)city"
           },
           {
             "accessors": [
@@ -14435,34 +14422,19 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry3GeoC11countryCodeSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "countryCode",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryGeo(im)countryCode"
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)countryCode"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -14476,20 +14448,24 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry3GeoC11countryCodeSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "objc_name": "setCountryCode:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryGeo(im)setCountryCode:"
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)setCountryCode:"
               }
             ],
             "children": [
@@ -14509,17 +14485,66 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry3GeoC11countryCodeSSSgvp",
             "moduleName": "Sentry",
             "name": "countryCode",
-            "objc_name": "countryCode",
             "printedName": "countryCode",
-            "usr": "c:objc(cs)SentryGeo(py)countryCode"
+            "usr": "c:@M@Sentry@objc(cs)SentryGeo(py)countryCode"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declAttributes": [
+                  "Dynamic",
+                  "ObjC",
+                  "Override"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry3GeoC4hashSivg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "objc_name": "hash",
+                "overriding": true,
+                "printedName": "Get()",
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)hash"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declAttributes": [
+              "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry3GeoC4hashSivp",
+            "moduleName": "Sentry",
+            "name": "hash",
+            "objc_name": "hash",
+            "overriding": true,
+            "printedName": "hash",
+            "usr": "c:@M@Sentry@objc(cs)SentryGeo(py)hash"
           },
           {
             "accessors": [
@@ -14542,34 +14567,19 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry3GeoC6regionSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "region",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryGeo(im)region"
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)region"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -14583,20 +14593,24 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry3GeoC6regionSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "objc_name": "setRegion:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryGeo(im)setRegion:"
+                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)setRegion:"
               }
             ],
             "children": [
@@ -14616,17 +14630,15 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry3GeoC6regionSSSgvp",
             "moduleName": "Sentry",
             "name": "region",
-            "objc_name": "region",
             "printedName": "region",
-            "usr": "c:objc(cs)SentryGeo(py)region"
+            "usr": "c:@M@Sentry@objc(cs)SentryGeo(py)region"
           }
         ],
         "conformances": [
@@ -14693,13 +14705,12 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
           "ObjC"
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry3GeoC",
         "moduleName": "Sentry",
         "name": "Geo",
         "objc_name": "SentryGeo",
@@ -14708,7 +14719,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryGeo"
+        "usr": "c:@M@Sentry@objc(cs)SentryGeo"
       },
       {
         "children": [
@@ -82223,7 +82234,7 @@
                         "kind": "TypeNominal",
                         "name": "Geo",
                         "printedName": "Sentry.Geo",
-                        "usr": "c:objc(cs)SentryGeo"
+                        "usr": "c:@M@Sentry@objc(cs)SentryGeo"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -82237,7 +82248,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4UserC3geoSo0A3GeoCSgvg",
+                "mangledName": "$s6Sentry4UserC3geoAA3GeoCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -82252,7 +82263,7 @@
                         "kind": "TypeNominal",
                         "name": "Geo",
                         "printedName": "Sentry.Geo",
-                        "usr": "c:objc(cs)SentryGeo"
+                        "usr": "c:@M@Sentry@objc(cs)SentryGeo"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -82271,7 +82282,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4UserC3geoSo0A3GeoCSgvs",
+                "mangledName": "$s6Sentry4UserC3geoAA3GeoCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "objc_name": "setGeo:",
@@ -82286,7 +82297,7 @@
                     "kind": "TypeNominal",
                     "name": "Geo",
                     "printedName": "Sentry.Geo",
-                    "usr": "c:objc(cs)SentryGeo"
+                    "usr": "c:@M@Sentry@objc(cs)SentryGeo"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -82300,7 +82311,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry4UserC3geoSo0A3GeoCSgvp",
+            "mangledName": "$s6Sentry4UserC3geoAA3GeoCSgvp",
             "moduleName": "Sentry",
             "name": "geo",
             "printedName": "geo",
