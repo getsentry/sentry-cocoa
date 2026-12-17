@@ -20,8 +20,8 @@ public class Frame: NSObject {
 
     /// Module of the frame, mostly unused.
     ///
-    /// `@objc(module)` keeps the Objective-C getter and setter. The generated header
-    /// prints the property as `module_` because `module` is an Objective-C keyword.
+    /// The generated header prints this property as `module_` because `module` is an
+    /// Objective-C keyword. `@objc(module)` keeps `module` as the name in the API dump.
     @objc(module) public var module: String?
 
     /// Corresponding package.
