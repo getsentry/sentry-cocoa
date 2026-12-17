@@ -13,8 +13,8 @@ import Foundation
         wrapped.value.serialize(scope: scope.wrapped)
     }
 
-    @objc public func serializeDebugMeta(_ debugMeta: SentryObjCDebugMeta) -> [String: Any] {
-        wrapped.value.serialize(debugMeta: debugMeta.wrapped)
+    @objc public func serializeDebugImage(_ debugImage: SentryObjCDebugImage) -> [String: Any] {
+        wrapped.value.serialize(debugImage: debugImage.wrapped)
     }
 
     @objc public func serializeEvent(_ event: SentryObjCEvent) -> [String: Any] {

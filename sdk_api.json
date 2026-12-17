@@ -450,6 +450,27 @@
       {
         "children": [
           {
+            "kind": "TypeNominal",
+            "name": "DebugImage",
+            "printedName": "Sentry.DebugImage",
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
+          }
+        ],
+        "declAttributes": [
+          "Available"
+        ],
+        "declKind": "TypeAlias",
+        "deprecated": true,
+        "kind": "TypeAlias",
+        "mangledName": "$s6Sentry9DebugMetaa",
+        "moduleName": "Sentry",
+        "name": "DebugMeta",
+        "printedName": "DebugMeta",
+        "usr": "s:6Sentry9DebugMetaa"
+      },
+      {
+        "children": [
+          {
             "children": [
               {
                 "children": [
@@ -6218,9 +6239,9 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "DebugMeta",
-                "printedName": "Sentry.DebugMeta",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+                "name": "DebugImage",
+                "printedName": "Sentry.DebugImage",
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
               }
             ],
             "declAttributes": [
@@ -6231,13 +6252,41 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry9DebugMetaCACycfc",
+            "mangledName": "$s6Sentry10DebugImageCACycfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "init",
             "overriding": true,
             "printedName": "init()",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)init"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)init"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DebugImage",
+                "printedName": "Sentry.DebugImage",
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Decoder",
+                "printedName": "any Swift.Decoder",
+                "usr": "s:s7DecoderP"
+              }
+            ],
+            "declAttributes": [
+              "Required"
+            ],
+            "declKind": "Constructor",
+            "init_kind": "Designated",
+            "kind": "Constructor",
+            "mangledName": "$s6Sentry10DebugImageC4fromACs7Decoder_p_tKcfc",
+            "moduleName": "Sentry",
+            "name": "init",
+            "printedName": "init(from:)",
+            "throwing": true,
+            "usr": "s:6Sentry10DebugImageC4fromACs7Decoder_p_tKcfc"
           },
           {
             "accessors": [
@@ -6265,11 +6314,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC8codeFileSSSgvg",
+                "mangledName": "$s6Sentry10DebugImageC8codeFileSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)codeFile"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)codeFile"
               },
               {
                 "accessorKind": "set",
@@ -6300,11 +6349,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC8codeFileSSSgvs",
+                "mangledName": "$s6Sentry10DebugImageC8codeFileSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)setCodeFile:"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)setCodeFile:"
               }
             ],
             "children": [
@@ -6331,11 +6380,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9DebugMetaC8codeFileSSSgvp",
+            "mangledName": "$s6Sentry10DebugImageC8codeFileSSSgvp",
             "moduleName": "Sentry",
             "name": "codeFile",
             "printedName": "codeFile",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(py)codeFile"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(py)codeFile"
           },
           {
             "accessors": [
@@ -6363,11 +6412,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC7debugIDSSSgvg",
+                "mangledName": "$s6Sentry10DebugImageC7debugIDSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)debugID"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)debugID"
               },
               {
                 "accessorKind": "set",
@@ -6398,11 +6447,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC7debugIDSSSgvs",
+                "mangledName": "$s6Sentry10DebugImageC7debugIDSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)setDebugID:"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)setDebugID:"
               }
             ],
             "children": [
@@ -6429,11 +6478,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9DebugMetaC7debugIDSSSgvp",
+            "mangledName": "$s6Sentry10DebugImageC7debugIDSSSgvp",
             "moduleName": "Sentry",
             "name": "debugID",
             "printedName": "debugID",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(py)debugID"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(py)debugID"
           },
           {
             "accessors": [
@@ -6461,11 +6510,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC12imageAddressSSSgvg",
+                "mangledName": "$s6Sentry10DebugImageC12imageAddressSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)imageAddress"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)imageAddress"
               },
               {
                 "accessorKind": "set",
@@ -6496,11 +6545,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC12imageAddressSSSgvs",
+                "mangledName": "$s6Sentry10DebugImageC12imageAddressSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)setImageAddress:"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)setImageAddress:"
               }
             ],
             "children": [
@@ -6527,11 +6576,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9DebugMetaC12imageAddressSSSgvp",
+            "mangledName": "$s6Sentry10DebugImageC12imageAddressSSSgvp",
             "moduleName": "Sentry",
             "name": "imageAddress",
             "printedName": "imageAddress",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(py)imageAddress"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(py)imageAddress"
           },
           {
             "accessors": [
@@ -6551,11 +6600,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC15imageAddressRaws6UInt64Vvg",
+                "mangledName": "$s6Sentry10DebugImageC15imageAddressRaws6UInt64Vvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)imageAddressRaw"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)imageAddressRaw"
               },
               {
                 "accessorKind": "set",
@@ -6578,11 +6627,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC15imageAddressRaws6UInt64Vvs",
+                "mangledName": "$s6Sentry10DebugImageC15imageAddressRaws6UInt64Vvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)setImageAddressRaw:"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)setImageAddressRaw:"
               }
             ],
             "children": [
@@ -6600,11 +6649,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9DebugMetaC15imageAddressRaws6UInt64Vvp",
+            "mangledName": "$s6Sentry10DebugImageC15imageAddressRaws6UInt64Vvp",
             "moduleName": "Sentry",
             "name": "imageAddressRaw",
             "printedName": "imageAddressRaw",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(py)imageAddressRaw"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(py)imageAddressRaw"
           },
           {
             "accessors": [
@@ -6632,11 +6681,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC9imageSizeSo8NSNumberCSgvg",
+                "mangledName": "$s6Sentry10DebugImageC9imageSizeSo8NSNumberCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)imageSize"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)imageSize"
               },
               {
                 "accessorKind": "set",
@@ -6667,11 +6716,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC9imageSizeSo8NSNumberCSgvs",
+                "mangledName": "$s6Sentry10DebugImageC9imageSizeSo8NSNumberCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)setImageSize:"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)setImageSize:"
               }
             ],
             "children": [
@@ -6698,11 +6747,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9DebugMetaC9imageSizeSo8NSNumberCSgvp",
+            "mangledName": "$s6Sentry10DebugImageC9imageSizeSo8NSNumberCSgvp",
             "moduleName": "Sentry",
             "name": "imageSize",
             "printedName": "imageSize",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(py)imageSize"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(py)imageSize"
           },
           {
             "accessors": [
@@ -6730,11 +6779,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC14imageVmAddressSSSgvg",
+                "mangledName": "$s6Sentry10DebugImageC14imageVmAddressSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)imageVmAddress"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)imageVmAddress"
               },
               {
                 "accessorKind": "set",
@@ -6765,11 +6814,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC14imageVmAddressSSSgvs",
+                "mangledName": "$s6Sentry10DebugImageC14imageVmAddressSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)setImageVmAddress:"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)setImageVmAddress:"
               }
             ],
             "children": [
@@ -6796,11 +6845,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9DebugMetaC14imageVmAddressSSSgvp",
+            "mangledName": "$s6Sentry10DebugImageC14imageVmAddressSSSgvp",
             "moduleName": "Sentry",
             "name": "imageVmAddress",
             "printedName": "imageVmAddress",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(py)imageVmAddress"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(py)imageVmAddress"
           },
           {
             "accessors": [
@@ -6820,11 +6869,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC17imageVmAddressRaws6UInt64Vvg",
+                "mangledName": "$s6Sentry10DebugImageC17imageVmAddressRaws6UInt64Vvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)imageVmAddressRaw"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)imageVmAddressRaw"
               },
               {
                 "accessorKind": "set",
@@ -6847,11 +6896,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC17imageVmAddressRaws6UInt64Vvs",
+                "mangledName": "$s6Sentry10DebugImageC17imageVmAddressRaws6UInt64Vvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)setImageVmAddressRaw:"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)setImageVmAddressRaw:"
               }
             ],
             "children": [
@@ -6869,11 +6918,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9DebugMetaC17imageVmAddressRaws6UInt64Vvp",
+            "mangledName": "$s6Sentry10DebugImageC17imageVmAddressRaws6UInt64Vvp",
             "moduleName": "Sentry",
             "name": "imageVmAddressRaw",
             "printedName": "imageVmAddressRaw",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(py)imageVmAddressRaw"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(py)imageVmAddressRaw"
           },
           {
             "accessors": [
@@ -6901,11 +6950,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC4typeSSSgvg",
+                "mangledName": "$s6Sentry10DebugImageC4typeSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)type"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)type"
               },
               {
                 "accessorKind": "set",
@@ -6936,11 +6985,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9DebugMetaC4typeSSSgvs",
+                "mangledName": "$s6Sentry10DebugImageC4typeSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(im)setType:"
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(im)setType:"
               }
             ],
             "children": [
@@ -6967,11 +7016,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9DebugMetaC4typeSSSgvp",
+            "mangledName": "$s6Sentry10DebugImageC4typeSSSgvp",
             "moduleName": "Sentry",
             "name": "type",
             "printedName": "type",
-            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta(py)type"
+            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage(py)type"
           }
         ],
         "conformances": [
@@ -7002,6 +7051,13 @@
             "name": "CustomStringConvertible",
             "printedName": "CustomStringConvertible",
             "usr": "s:s23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$sSe",
+            "name": "Decodable",
+            "printedName": "Decodable",
+            "usr": "s:Se"
           },
           {
             "kind": "Conformance",
@@ -7038,16 +7094,16 @@
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
         "kind": "TypeDecl",
-        "mangledName": "$s6Sentry9DebugMetaC",
+        "mangledName": "$s6Sentry10DebugImageC",
         "moduleName": "Sentry",
-        "name": "DebugMeta",
-        "objc_name": "SentryDebugMeta",
-        "printedName": "DebugMeta",
+        "name": "DebugImage",
+        "objc_name": "SentryDebugImage",
+        "printedName": "DebugImage",
         "superclassNames": [
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+        "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
       },
       {
         "children": [
@@ -7928,20 +7984,20 @@
                         "children": [
                           {
                             "kind": "TypeNominal",
-                            "name": "DebugMeta",
-                            "printedName": "Sentry.DebugMeta",
-                            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+                            "name": "DebugImage",
+                            "printedName": "Sentry.DebugImage",
+                            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
                           }
                         ],
                         "kind": "TypeNominal",
                         "name": "Array",
-                        "printedName": "[Sentry.DebugMeta]",
+                        "printedName": "[Sentry.DebugImage]",
                         "usr": "s:Sa"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "[Sentry.DebugMeta]?",
+                    "printedName": "[Sentry.DebugImage]?",
                     "usr": "s:Sq"
                   }
                 ],
@@ -7952,7 +8008,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC9debugMetaSayAA05DebugD0CGSgvg",
+                "mangledName": "$s6Sentry5EventC9debugMetaSayAA10DebugImageCGSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -7967,20 +8023,20 @@
                         "children": [
                           {
                             "kind": "TypeNominal",
-                            "name": "DebugMeta",
-                            "printedName": "Sentry.DebugMeta",
-                            "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+                            "name": "DebugImage",
+                            "printedName": "Sentry.DebugImage",
+                            "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
                           }
                         ],
                         "kind": "TypeNominal",
                         "name": "Array",
-                        "printedName": "[Sentry.DebugMeta]",
+                        "printedName": "[Sentry.DebugImage]",
                         "usr": "s:Sa"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "[Sentry.DebugMeta]?",
+                    "printedName": "[Sentry.DebugImage]?",
                     "usr": "s:Sq"
                   },
                   {
@@ -7996,7 +8052,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC9debugMetaSayAA05DebugD0CGSgvs",
+                "mangledName": "$s6Sentry5EventC9debugMetaSayAA10DebugImageCGSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -8010,20 +8066,20 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "DebugMeta",
-                        "printedName": "Sentry.DebugMeta",
-                        "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+                        "name": "DebugImage",
+                        "printedName": "Sentry.DebugImage",
+                        "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Array",
-                    "printedName": "[Sentry.DebugMeta]",
+                    "printedName": "[Sentry.DebugImage]",
                     "usr": "s:Sa"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Optional",
-                "printedName": "[Sentry.DebugMeta]?",
+                "printedName": "[Sentry.DebugImage]?",
                 "usr": "s:Sq"
               }
             ],
@@ -8036,7 +8092,7 @@
             "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry5EventC9debugMetaSayAA05DebugD0CGSgvp",
+            "mangledName": "$s6Sentry5EventC9debugMetaSayAA10DebugImageCGSgvp",
             "moduleName": "Sentry",
             "name": "debugMeta",
             "printedName": "debugMeta",
@@ -43123,14 +43179,14 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "DebugMeta",
-                    "printedName": "Sentry.DebugMeta",
-                    "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+                    "name": "DebugImage",
+                    "printedName": "Sentry.DebugImage",
+                    "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Array",
-                "printedName": "[Sentry.DebugMeta]",
+                "printedName": "[Sentry.DebugImage]",
                 "usr": "s:Sa"
               },
               {
@@ -43151,11 +43207,11 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A16InternalDebugApiV6images12forAddressesSayAA0C4MetaCGSays6UInt64VG_tF",
+            "mangledName": "$s6Sentry0A16InternalDebugApiV6images12forAddressesSayAA0C5ImageCGSays6UInt64VG_tF",
             "moduleName": "Sentry",
             "name": "images",
             "printedName": "images(forAddresses:)",
-            "usr": "s:6Sentry0A16InternalDebugApiV6images12forAddressesSayAA0C4MetaCGSays6UInt64VG_tF"
+            "usr": "s:6Sentry0A16InternalDebugApiV6images12forAddressesSayAA0C5ImageCGSays6UInt64VG_tF"
           },
           {
             "accessors": [
@@ -43166,24 +43222,24 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "DebugMeta",
-                        "printedName": "Sentry.DebugMeta",
-                        "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+                        "name": "DebugImage",
+                        "printedName": "Sentry.DebugImage",
+                        "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Array",
-                    "printedName": "[Sentry.DebugMeta]",
+                    "printedName": "[Sentry.DebugImage]",
                     "usr": "s:Sa"
                   }
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A16InternalDebugApiV6imagesSayAA0C4MetaCGvg",
+                "mangledName": "$s6Sentry0A16InternalDebugApiV6imagesSayAA0C5ImageCGvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A16InternalDebugApiV6imagesSayAA0C4MetaCGvg"
+                "usr": "s:6Sentry0A16InternalDebugApiV6imagesSayAA0C5ImageCGvg"
               }
             ],
             "children": [
@@ -43191,24 +43247,24 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "DebugMeta",
-                    "printedName": "Sentry.DebugMeta",
-                    "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+                    "name": "DebugImage",
+                    "printedName": "Sentry.DebugImage",
+                    "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Array",
-                "printedName": "[Sentry.DebugMeta]",
+                "printedName": "[Sentry.DebugImage]",
                 "usr": "s:Sa"
               }
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry0A16InternalDebugApiV6imagesSayAA0C4MetaCGvp",
+            "mangledName": "$s6Sentry0A16InternalDebugApiV6imagesSayAA0C5ImageCGvp",
             "moduleName": "Sentry",
             "name": "images",
             "printedName": "images",
-            "usr": "s:6Sentry0A16InternalDebugApiV6imagesSayAA0C4MetaCGvp"
+            "usr": "s:6Sentry0A16InternalDebugApiV6imagesSayAA0C5ImageCGvp"
           }
         ],
         "conformances": [
@@ -44674,9 +44730,9 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "DebugMeta",
-                "printedName": "Sentry.DebugMeta",
-                "usr": "c:@M@Sentry@objc(cs)SentryDebugMeta"
+                "name": "DebugImage",
+                "printedName": "Sentry.DebugImage",
+                "usr": "c:@M@Sentry@objc(cs)SentryDebugImage"
               },
               {
                 "children": [
@@ -44701,11 +44757,11 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A21InternalSerializerApiV9serialize9debugMetaSDySSypGAA05DebugG0C_tF",
+            "mangledName": "$s6Sentry0A21InternalSerializerApiV9serialize10debugImageSDySSypGAA05DebugG0C_tF",
             "moduleName": "Sentry",
             "name": "serialize",
-            "printedName": "serialize(debugMeta:)",
-            "usr": "s:6Sentry0A21InternalSerializerApiV9serialize9debugMetaSDySSypGAA05DebugG0C_tF"
+            "printedName": "serialize(debugImage:)",
+            "usr": "s:6Sentry0A21InternalSerializerApiV9serialize10debugImageSDySSypGAA05DebugG0C_tF"
           },
           {
             "children": [

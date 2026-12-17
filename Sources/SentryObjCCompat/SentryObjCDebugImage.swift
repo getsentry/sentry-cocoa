@@ -2,15 +2,15 @@
 internal import Sentry
 import Foundation
 
-@objc(SentryObjCDebugMeta) public final class SentryObjCDebugMeta: NSObject {
-    internal let wrapped: DebugMeta
+@objc(SentryObjCDebugImage) public final class SentryObjCDebugImage: NSObject {
+    internal let wrapped: DebugImage
 
-    internal init(_ wrapped: DebugMeta) {
+    internal init(_ wrapped: DebugImage) {
         self.wrapped = wrapped
     }
 
     @objc public override init() {
-        self.wrapped = DebugMeta()
+        self.wrapped = DebugImage()
     }
 
     @objc public var debugID: String? {
