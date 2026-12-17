@@ -1,5 +1,4 @@
 #import "SentryBreadcrumb.h"
-#import "SentryDebugMeta.h"
 #import "SentryFrame.h"
 #import "SentryGeo.h"
 #import "SentryMechanism.h"
@@ -22,9 +21,6 @@ SENTRY_NO_INIT
 
 - (NSDictionary<NSString *, id> *)serialize;
 
-@end
-
-@interface SentryDebugMeta () <SentryInternalSerializable>
 @end
 
 @interface SentryGeo () <SentryInternalSerializable>
