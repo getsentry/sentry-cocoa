@@ -1,6 +1,5 @@
 #import "SentrySDKInternal.h"
 #import "SentryAppStartMeasurement.h"
-#import "SentryBreadcrumb.h"
 #import "SentryClient+Private.h"
 #import "SentryHub+Private.h"
 #import "SentryInternalDefines.h"
@@ -600,12 +599,12 @@ static BOOL sdkStarted;
 
 #endif // TARGET_OS_IOS && SENTRY_HAS_UIKIT
 
-+ (void)addBreadcrumb:(SentryBreadcrumb *)crumb
++ (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb
 {
     [self addBreadcrumb:crumb withHint:nil];
 }
 
-+ (void)addBreadcrumb:(SentryBreadcrumb *)crumb withHint:(id _Nullable)hint
++ (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb withHint:(id _Nullable)hint
 {
     if (![SentrySDKInternal isEnabled]) {
         // We must log with level fatal because only fatal messages get logged even when the SDK

@@ -8,7 +8,6 @@
 #import SENTRY_HEADER(SentryProfilingConditionals)
 #import "SentryOptionsObjC.h"
 
-@class SentryBreadcrumb;
 @class SentryFeedback;
 @class SentryFeedbackAPI;
 @class SentryId;
@@ -303,10 +302,12 @@ SENTRY_NO_INIT
  * exceeds the @c SentryOptions.maxBreadcrumbs  the SDK removes the oldest breadcrumb.
  * @param crumb The Breadcrumb to add to the current Scope of the current Hub.
  */
-+ (void)addBreadcrumb:(SentryBreadcrumb *)crumb NS_SWIFT_NAME(addBreadcrumb(_:));
++ (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb
+    NS_SWIFT_NAME(addBreadcrumb(_:));
 
-+ (void)addBreadcrumb:(SentryBreadcrumb *)crumb
-             withHint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint)_Nullable)hint;
++ (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb
+             withHint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint)_Nullable)hint
+    NS_SWIFT_NAME(add(_:withHint:));
 
 /**
  * Use this method to modify the current Scope of the current Hub. The SDK uses the Scope to attach
