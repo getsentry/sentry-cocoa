@@ -1,6 +1,5 @@
 #include "SentryKSCrashBinaryImageRevision.h"
 
-#include <mach-o/dyld_images.h>
 #include <mach/mach.h>
 #include <stdatomic.h>
 #include <stddef.h>
@@ -53,4 +52,18 @@ sentry_dyldImageListRevision(SentryDyldImageListRevision *outRevision)
         = (uint64_t)(uintptr_t)__atomic_load_n(&infos->infoArray, __ATOMIC_ACQUIRE);
     outRevision->imageCount = __atomic_load_n(&infos->infoArrayCount, __ATOMIC_ACQUIRE);
     return true;
+}
+
+const struct dyld_uuid_info *
+sentry_dyldImageUUIDs(uintptr_t *count)
+{
+    const struct dyld_all_image_infos *infos = sentry_getDyldAllImageInfos();
+    if (infos == NULL || infos->version < 8 || count == NULL) {
+        return NULL;
+    }
+
+    // dyld clears uuidArray during updates and publishes it again after updating the count.
+    const struct dyld_uuid_info *entries = __atomic_load_n(&infos->uuidArray, __ATOMIC_ACQUIRE);
+    *count = __atomic_load_n(&infos->uuidArrayCount, __ATOMIC_ACQUIRE);
+    return entries;
 }
