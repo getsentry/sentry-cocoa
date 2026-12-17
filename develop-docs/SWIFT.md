@@ -4,15 +4,13 @@ Rules for the mixed-language SDK, and for converting a public type in `Sources/S
 
 ## Glossary
 
-- **`Sentry`** — The framework users import. The Xcode target `Sentry` in `Sentry.xcodeproj` builds `Sentry.framework` from source.
+- **`Sentry`** — The Swift module users import, whether they build the package from source or link the prebuilt `Sentry.framework`.
 - **`Sentry` (SwiftPM target)** — SwiftPM target for `Sources/Swift`. Its module is also named `Sentry`.
 - **`SentryObjCInternal`** — SwiftPM target for the Objective-C and C implementation under `Sources/Sentry`.
-- **`SentryHeaders`** — Public Objective-C headers in `Sources/Sentry/Public`. Umbrella: `Sentry.h` in `Sources/Resources/Sentry.modulemap`.
+- **`SentryHeaders`** — Public Objective-C headers in `Sources/Sentry/Public`. The prebuilt framework exports `Sentry.h` through `Sources/Resources/SentrySPM.modulemap`.
 - **`_SentryPrivate`** — Private Objective-C headers for SDK Swift. List: `Sources/Sentry/include/SentryPrivate.h`. Users do not import this module.
 - **`SentrySwift.h`** — Shim at `Sources/Sentry/include/SentrySwift.h`. Objective-C imports this to call Swift.
 - **`SentryObjC`** — Separate Objective-C client API. Update a wrapper only when a converted type is mirrored. See [SENTRY-OBJC.md](./SENTRY-OBJC.md).
-
-Depending on how you interact with building the SDK, it's likely that you'll typically only build `Sentry` from within the `.xcodeproj` file. The list above is mainly meant to help navigate the different moving parts of migrating Objective-C code to Swift.
 
 ## Rules
 
@@ -22,7 +20,7 @@ Depending on how you interact with building the SDK, it's likely that you'll typ
 - A type from `_SentryPrivate` may be used in Swift code. However, it must not appear in a public signature. Convert private types before using them in public Swift signatures.
 - A public `.h` referenced through `Sentry.h` must not contain code that uses a Swift type. Doing so will lead to Swift seeing a duplicate definition of the Swift type which breaks the import.
 - `@objc` signatures in Swift cannot use generics, structs, Swift enums, tuples, or non-`@objc` protocols. Using these features is fine on internal Swift and on public API that is already Swift-only.
-- This migration keeps `@objc` on converted public types and does not change the API they expose. Declare classes `open`. Do not use `final`. Nothing here is gated on `SDK_V10`.
+- This migration keeps `@objc` on converted public types and does not change the API they expose. Declare classes `open`. Do not use `final`.
 - Members from a `+Private.h` that `.m` files call become `@_spi(Private) @objc public`. Leave public API unmarked. Hybrid SPI is described in [`Sources/AGENTS.md`](../Sources/AGENTS.md).
 - Package test targets declare `_SentryPrivate` as a dependency in the manifests.
 
@@ -109,7 +107,7 @@ Build `SentryObjC` and `SentryObjCCompat`. When the type is mirrored, the wrappe
 
 - Objective-C can no longer subclass a converted class, because Objective-C cannot subclass a Swift class. Swift subclassing still works because the class is `open`. `SentryCrashExceptionApplication` stays Objective-C so Objective-C apps can keep subclassing it.
 - Public C functions and constants get Swift equivalents and are deprecated, so callers see a warning. Removing the deprecated C API is a follow-up. A plain type conversion has no changelog entry. Deprecating a C function or constant, or adding a renamed typealias, does.
-- Block typedefs in `SentryDefines.h` get new Swift names. The old names stay as deprecated aliases. Both names must build under Xcode, SwiftPM, and CocoaPods.
+- Block typedefs in `SentryDefines.h` get new Swift names. The old names stay as deprecated aliases. Both names must build under Xcode and SwiftPM.
 
 ### Out of scope
 

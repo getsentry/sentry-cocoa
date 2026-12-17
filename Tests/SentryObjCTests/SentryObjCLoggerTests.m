@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 @interface SentryObjCLoggerTests : XCTestCase
 @property (nonatomic, strong, nullable) SentryObjCLog *capturedLog;
 @end
@@ -13,6 +15,7 @@
     __weak typeof(self) weakSelf = self;
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
         options.beforeSendLog = ^SentryObjCLog *(SentryObjCLog *log) {
             weakSelf.capturedLog = log;

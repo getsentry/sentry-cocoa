@@ -156,182 +156,49 @@ clean:
 		':(glob)**/Packages' ':(glob)**/Packages/**' \
 		uikit-check-build analyzer fastlane/test_output fastlane/test_results
 
-## Build all platforms with SDK_V10 flag
-#
-# Convenience target that invokes all V10 platform build targets.
+## Build the source SDK on all platforms
 .PHONY: build
 build: build-ios build-macos build-catalyst build-tvos build-visionos build-watchos
 
-## Build iOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for iOS Simulator using the DebugV10 configuration.
-.PHONY: build-ios
-build-ios:
-	@echo "[MAKE] $@: Building V10 for iOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform iOS \
-		--os $(IOS_SIMULATOR_OS) \
-		--device "$(IOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryV10 \
-		--configuration DebugV10
-
-## Build macOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for macOS using the DebugV10 configuration.
-.PHONY: build-macos
-build-macos:
-	@echo "[MAKE] $@: Building V10 for macOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform macOS \
-		--os latest \
-		--command build \
-		--scheme SentryV10 \
-		--configuration DebugV10
-
-## Build Catalyst target with SDK_V10 flag
-#
-# Builds the Sentry SDK for Mac Catalyst using the DebugV10 configuration.
-.PHONY: build-catalyst
-build-catalyst:
-	@echo "[MAKE] $@: Building V10 for Catalyst"
-	./scripts/sentry-xcodebuild.sh \
-		--platform Catalyst \
-		--os latest \
-		--command build \
-		--scheme SentryV10 \
-		--configuration DebugV10 \
-		--xcconfig Tests/Configuration/SentryV10Catalyst.xcconfig
-
-## Build tvOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for tvOS Simulator using the DebugV10 configuration.
-.PHONY: build-tvos
-build-tvos:
-	@echo "[MAKE] $@: Building V10 for tvOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform tvOS \
-		--os $(TVOS_SIMULATOR_OS) \
-		--device "$(TVOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryV10 \
-		--configuration DebugV10
-
-## Build visionOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for visionOS Simulator using the DebugV10 configuration.
-.PHONY: build-visionos
-build-visionos:
-	@echo "[MAKE] $@: Building V10 for visionOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform visionOS \
-		--os $(VISIONOS_SIMULATOR_OS) \
-		--device "$(VISIONOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryV10 \
-		--configuration DebugV10
-
-## Build watchOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for watchOS Simulator using the DebugV10 configuration.
-.PHONY: build-watchos
-build-watchos:
-	@echo "[MAKE] $@: Building V10 for watchOS"
-	set -o pipefail && NSUnbufferedIO=YES xcrun xcodebuild build \
-		-workspace Sentry.xcworkspace \
-		-scheme SentryV10 \
-		-destination 'platform=watchOS Simulator,OS=$(WATCHOS_SIMULATOR_OS),name=$(WATCHOS_DEVICE_NAME)' \
-		-configuration DebugV10 \
-		CODE_SIGNING_ALLOWED="NO" 2>&1 | tee raw-build-output.log | xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS)
-
-## Build SentryObjC for all platforms with SDK_V10 flag
-#
-# Convenience target that invokes all V10 platform build targets.
+## Build the Objective-C wrapper on all platforms
 .PHONY: build-objc
 build-objc: build-objc-ios build-objc-macos build-objc-catalyst build-objc-tvos build-objc-visionos build-objc-watchos
 
-## Build iOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for iOS Simulator using the DebugV10 configuration.
-.PHONY: build-objc-ios
-build-objc-ios:
-	@echo "[MAKE] $@: Building SentryObjC V10 for iOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform iOS \
-		--os $(IOS_SIMULATOR_OS) \
-		--device "$(IOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryObjCV10 \
-		--configuration DebugV10
+# Both products build from the root Swift package. The wrapper also builds its SDK dependencies.
+SDK_BUILD_SCHEME := Sentry
+build-objc-ios build-objc-macos build-objc-catalyst build-objc-tvos build-objc-visionos build-objc-watchos: SDK_BUILD_SCHEME := SentryObjC
+SDK_BUILD = ./scripts/sentry-xcodebuild.sh --command build --scheme "$(SDK_BUILD_SCHEME)" \
+	--xcconfig Tests/Configuration/SentryDiagnostics.xcconfig
 
-## Build macOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for macOS using the DebugV10 configuration.
-.PHONY: build-objc-macos
-build-objc-macos:
-	@echo "[MAKE] $@: Building SentryObjC V10 for macOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform macOS \
-		--os latest \
-		--command build \
-		--scheme SentryObjCV10 \
-		--configuration DebugV10
+## Build the SDK or Objective-C wrapper for iOS
+.PHONY: build-ios build-objc-ios
+build-ios build-objc-ios:
+	$(SDK_BUILD) --platform iOS --os "$(IOS_SIMULATOR_OS)" --device "$(IOS_DEVICE_NAME)"
 
-## Build Catalyst target with SDK_V10 flag
-#
-# Builds the Sentry SDK for Mac Catalyst using the DebugV10 configuration.
-.PHONY: build-objc-catalyst
-build-objc-catalyst:
-	@echo "[MAKE] $@: Building SentryObjC V10 for Catalyst"
-	./scripts/sentry-xcodebuild.sh \
-		--platform Catalyst \
-		--os latest \
-		--command build \
-		--scheme SentryObjCV10 \
-		--configuration DebugV10 \
-		--xcconfig Tests/Configuration/SentryV10Catalyst.xcconfig
+## Build the SDK or Objective-C wrapper for macOS
+.PHONY: build-macos build-objc-macos
+build-macos build-objc-macos:
+	$(SDK_BUILD) --platform macOS
 
-## Build tvOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for tvOS Simulator using the DebugV10 configuration.
-.PHONY: build-objc-tvos
-build-objc-tvos:
-	@echo "[MAKE] $@: Building SentryObjC V10 for tvOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform tvOS \
-		--os $(TVOS_SIMULATOR_OS) \
-		--device "$(TVOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryObjCV10 \
-		--configuration DebugV10
+## Build the SDK or Objective-C wrapper for Catalyst
+.PHONY: build-catalyst build-objc-catalyst
+build-catalyst build-objc-catalyst:
+	$(SDK_BUILD) --platform Catalyst
 
-## Build visionOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for visionOS Simulator using the DebugV10 configuration.
-.PHONY: build-objc-visionos
-build-objc-visionos:
-	@echo "[MAKE] $@: Building SentryObjC V10 for visionOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform visionOS \
-		--os $(VISIONOS_SIMULATOR_OS) \
-		--device "$(VISIONOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryObjCV10 \
-		--configuration DebugV10
+## Build the SDK or Objective-C wrapper for tvOS
+.PHONY: build-tvos build-objc-tvos
+build-tvos build-objc-tvos:
+	$(SDK_BUILD) --platform tvOS --os "$(TVOS_SIMULATOR_OS)" --device "$(TVOS_DEVICE_NAME)"
 
-## Build watchOS target with SDK_V10 flag
-#
-# Builds the Sentry SDK for watchOS Simulator using the DebugV10 configuration.
-.PHONY: build-objc-watchos
-build-objc-watchos:
-	@echo "[MAKE] $@: Building SentryObjC V10 for watchOS"
-	./scripts/sentry-xcodebuild.sh \
-		--platform watchOS \
-		--os $(WATCHOS_SIMULATOR_OS) \
-		--device "$(WATCHOS_DEVICE_NAME)" \
-		--command build \
-		--scheme SentryObjCV10 \
-		--configuration DebugV10
+## Build the SDK or Objective-C wrapper for visionOS
+.PHONY: build-visionos build-objc-visionos
+build-visionos build-objc-visionos:
+	$(SDK_BUILD) --platform visionOS --os "$(VISIONOS_SIMULATOR_OS)" --device "$(VISIONOS_DEVICE_NAME)"
+
+## Build the SDK or Objective-C wrapper for watchOS
+.PHONY: build-watchos build-objc-watchos
+build-watchos build-objc-watchos:
+	$(SDK_BUILD) --platform watchOS --os "$(WATCHOS_SIMULATOR_OS)" --device "$(WATCHOS_DEVICE_NAME)" -- CODE_SIGNING_ALLOWED=NO
 
 ## Build XCFramework validation testapp
 #
@@ -341,28 +208,33 @@ build-xcframework-testapp:
 	@echo "[MAKE] $@: Building test app with xcodebuild"
 	xcodebuild -project "TestApps/XCFramework-Validation/XCFramework.xcodeproj" -configuration Release CODE_SIGNING_ALLOWED="NO" build
 
-## Package the SPM SDK as a dynamic XCFramework
+## Package the SDK as a static or dynamic XCFramework.
 #
-# Builds the Sentry module. CI validates these artifacts
-# separately from the existing Xcode-project release products.
-SPM_XCFRAMEWORK_VARIANT ?= Sentry-Dynamic
-SPM_XCFRAMEWORK_BUILD_PATH ?= $(CURDIR)/XCFrameworkBuildPath/SPM
-.PHONY: build-xcframework-spm
-build-xcframework-spm:
-	@echo "[MAKE] $@: Creating SPM SDK xcframework (SDKs: $(SDKS))"
-	./scripts/build-xcframework-sentry-spm.sh --variant "$(SPM_XCFRAMEWORK_VARIANT)" --sdks "$(SDKS)" --output-dir "$(SPM_XCFRAMEWORK_BUILD_PATH)"
-	@echo "[MAKE] $@: Validating $(SPM_XCFRAMEWORK_VARIANT).xcframework"
-	./scripts/validate-xcframework.sh --xcframework "$(SPM_XCFRAMEWORK_BUILD_PATH)/$(SPM_XCFRAMEWORK_VARIANT).xcframework"
-	@echo "[MAKE] $@: Compressing $(SPM_XCFRAMEWORK_VARIANT).xcframework"
-	./scripts/compress-xcframework.sh --xcframework "$(SPM_XCFRAMEWORK_BUILD_PATH)/$(SPM_XCFRAMEWORK_VARIANT).xcframework"
+# SDKS is a comma-separated list of SDK names (default: all).
+#
+# Examples:
+#   make build-xcframework-static
+#   make build-xcframework-static SDKS=iphoneos
+#   make build-xcframework-dynamic
+#   make build-xcframework-dynamic SDKS=iphoneos
+XCFRAMEWORK_VARIANT ?= Sentry-Dynamic
+XCFRAMEWORK_BUILD_PATH ?= $(CURDIR)/XCFrameworkBuildPath
+.PHONY: build-xcframework build-xcframework-static build-xcframework-dynamic
+build-xcframework-static: override XCFRAMEWORK_VARIANT := Sentry
+build-xcframework-dynamic: override XCFRAMEWORK_VARIANT := Sentry-Dynamic
+build-xcframework build-xcframework-static build-xcframework-dynamic:
+	@echo "[MAKE] $@: Creating SDK xcframework (SDKs: $(SDKS))"
+	./scripts/build-xcframework-sentry.sh --variant "$(XCFRAMEWORK_VARIANT)" --sdks "$(SDKS)" --output-dir "$(XCFRAMEWORK_BUILD_PATH)"
+	@echo "[MAKE] $@: Validating $(XCFRAMEWORK_VARIANT).xcframework"
+	./scripts/validate-xcframework.sh --xcframework "$(XCFRAMEWORK_BUILD_PATH)/$(XCFRAMEWORK_VARIANT).xcframework"
+	@echo "[MAKE] $@: Compressing $(XCFRAMEWORK_VARIANT).xcframework"
+	./scripts/compress-xcframework.sh --xcframework "$(XCFRAMEWORK_BUILD_PATH)/$(XCFRAMEWORK_VARIANT).xcframework"
 
-## Build V10 SentryObjC XCFrameworks locally for debugging downstream SDKs
+## Build SentryObjC XCFrameworks locally for debugging downstream SDKs
 #
-# Builds SentryObjC with SDK_V10=1, which embeds KSCrash, and packages headers
-# with every SDK_V10 gate resolved. The Release workflow builds the same slices
-# in parallel jobs. Output lands in
-# SentryObjC-Static.xcframework and SentryObjC-Dynamic.xcframework, replacing
-# any V9 output.
+# Builds SentryObjC, which embeds KSCrash. The Release workflow builds the same
+# slices in parallel jobs. Output lands in SentryObjC-Static.xcframework and
+# SentryObjC-Dynamic.xcframework.
 #
 # SDKS is a comma-separated list of SDK names. Defaults to all SDKS.
 #
@@ -371,8 +243,8 @@ build-xcframework-spm:
 #   make build-xcframework-sentryobjc SDKS=iphoneos,iphonesimulator,macosx
 .PHONY: build-xcframework-sentryobjc
 build-xcframework-sentryobjc:
-	@echo "[MAKE] $@: Creating V10 SentryObjC xcframeworks (SDKs: $(SDKS))"
-	./scripts/build-xcframework-sentryobjc.sh --sdks "$(SDKS)" --variant both --v10 \
+	@echo "[MAKE] $@: Creating SentryObjC xcframeworks (SDKs: $(SDKS))"
+	./scripts/build-xcframework-sentryobjc.sh --sdks "$(SDKS)" --variant both \
 		--output-dir XCFrameworkBuildPath/V10
 	@echo "[MAKE] $@: Validating SentryObjC-Static.xcframework"
 	./scripts/validate-xcframework.sh --xcframework "SentryObjC-Static.xcframework"
@@ -380,46 +252,6 @@ build-xcframework-sentryobjc:
 	./scripts/validate-xcframework-sentryobjc-static.sh --xcframework "SentryObjC-Static.xcframework"
 	@echo "[MAKE] $@: Validating SentryObjC-Dynamic.xcframework"
 	./scripts/validate-xcframework.sh --xcframework "SentryObjC-Dynamic.xcframework"
-
-## Build V10 Dynamic XCFramework
-#
-# Builds the V10 SDK as a dynamic xcframework. Overrides the arm64e xcconfig
-# restriction for tvOS, watchOS, and Mac Catalyst, which exists only to work
-# around an Xcode UI bug that does not affect xcodebuild.
-#
-# SDKS is a comma-separated list of SDK names (default: all).
-#
-# Examples:
-#   make build-xcframework-dynamic
-#   make build-xcframework-dynamic SDKS=iphoneos
-.PHONY: build-xcframework-dynamic
-build-xcframework-dynamic:
-	@echo "[MAKE] $@: Creating SentryV10-Dynamic xcframework (SDKs: $(SDKS))"
-	./scripts/build-xcframework-v10.sh --suffix "-Dynamic" --sdks "$(SDKS)"
-	@echo "[MAKE] $@: Validating SentryV10-Dynamic.xcframework"
-	./scripts/validate-xcframework.sh --xcframework "SentryV10-Dynamic.xcframework"
-	@echo "[MAKE] $@: Compressing SentryV10-Dynamic.xcframework"
-	./scripts/compress-xcframework.sh --xcframework "SentryV10-Dynamic.xcframework"
-
-## Build V10 Static XCFramework
-#
-# Builds the V10 SDK as a static xcframework. Overrides the arm64e xcconfig
-# restriction for tvOS, watchOS, and Mac Catalyst, which exists only to work
-# around an Xcode UI bug that does not affect xcodebuild.
-#
-# SDKS is a comma-separated list of SDK names (default: all).
-#
-# Examples:
-#   make build-xcframework-static
-#   make build-xcframework-static SDKS=iphoneos
-.PHONY: build-xcframework-static
-build-xcframework-static:
-	@echo "[MAKE] $@: Creating SentryV10 Static xcframework (SDKs: $(SDKS))"
-	./scripts/build-xcframework-v10.sh --mach-o-type "staticlib" --sdks "$(SDKS)"
-	@echo "[MAKE] $@: Validating SentryV10.xcframework"
-	./scripts/validate-xcframework.sh --xcframework "SentryV10.xcframework"
-	@echo "[MAKE] $@: Compressing SentryV10.xcframework"
-	./scripts/compress-xcframework.sh --xcframework "SentryV10.xcframework"
 
 # ============================================================================
 # TEST APPS
@@ -432,7 +264,6 @@ build-xcframework-static:
 build-testapps: \
 	build-testapp-DistributionSample \
 	build-testapp-iOS-ObjectiveC \
-	build-testapp-iOS-ObjectiveC-Dynamic \
 	build-testapp-iOS-ObjectiveC-Static \
 	build-testapp-iOS-ObjectiveCpp-NoModules \
 	build-testapp-iOS-Swift \
@@ -457,7 +288,7 @@ build-testapps: \
 ## Test the macOS CLI in a subprocess with NoUIFramework
 .PHONY: test-testapp-macOS-CLI-Xcode
 test-testapp-macOS-CLI-Xcode: xcode-ci-macOS-CLI-Xcode
-	set -o pipefail && SDK_V10=1 xcodebuild \
+	set -o pipefail && xcodebuild \
 		-project "TestApps/macOS-CLI-Xcode/macOS-CLI-Xcode.xcodeproj" \
 		-scheme macOS-CLI-Xcode \
 		-configuration Debug \
@@ -473,7 +304,7 @@ build-testapp-iOS-SwiftUI-SPM:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-SwiftUI-SPM/iOS-SwiftUI-SPM.yml"
 	xcodegen --spec TestApps/iOS-SwiftUI-SPM/iOS-SwiftUI-SPM.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
+	set -o pipefail && xcodebuild \
 		-project "TestApps/iOS-SwiftUI-SPM/iOS-SwiftUI-SPM.xcodeproj" \
 		-scheme iOS-SwiftUI-SPM \
 		-configuration '$(IOS_SPM_BUILD_CONFIGURATION)' \
@@ -488,7 +319,7 @@ build-testapp-watchOS-SwiftUI-SPM:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-SwiftUI-SPM/iOS-SwiftUI-SPM.yml"
 	xcodegen --spec TestApps/iOS-SwiftUI-SPM/iOS-SwiftUI-SPM.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
+	set -o pipefail && xcodebuild \
 		-project "TestApps/iOS-SwiftUI-SPM/iOS-SwiftUI-SPM.xcodeproj" \
 		-scheme watchOS-SwiftUI-SPM \
 		-destination 'platform=watchOS Simulator,OS=$(WATCHOS_SIMULATOR_OS),name=$(WATCHOS_DEVICE_NAME)' \
@@ -502,7 +333,7 @@ build-testapp-tvOS-SwiftUI-SPM:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/tvOS-SwiftUI-SPM/tvOS-SwiftUI-SPM.yml"
 	xcodegen --spec TestApps/tvOS-SwiftUI-SPM/tvOS-SwiftUI-SPM.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
+	set -o pipefail && xcodebuild \
 		-project "TestApps/tvOS-SwiftUI-SPM/tvOS-SwiftUI-SPM.xcodeproj" \
 		-scheme tvOS-SwiftUI-SPM \
 		-destination 'platform=tvOS Simulator,OS=$(TVOS_SIMULATOR_OS),name=$(TVOS_DEVICE_NAME)' \
@@ -516,10 +347,29 @@ build-testapp-macOS-SwiftUI-SPM:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/macOS-SwiftUI-SPM/macOS-SwiftUI-SPM.yml"
 	xcodegen --spec TestApps/macOS-SwiftUI-SPM/macOS-SwiftUI-SPM.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
+	set -o pipefail && xcodebuild \
 		-project "TestApps/macOS-SwiftUI-SPM/macOS-SwiftUI-SPM.xcodeproj" \
 		-scheme macOS-SwiftUI-SPM \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
+
+## Validate the source-built macOS SwiftPM integration
+#
+# Archives the test app and verifies it bundles the SDK privacy manifest.
+MACOS_SPM_ARCHIVE_PATH ?= $(CURDIR)/.build/macOS-SwiftUI-SPM.xcarchive
+.PHONY: validate-macos-spm
+validate-macos-spm: xcode-ci-macOS-SwiftUI-SPM
+	set -o pipefail && xcodebuild \
+		-project "TestApps/macOS-SwiftUI-SPM/macOS-SwiftUI-SPM.xcodeproj" \
+		-scheme macOS-SwiftUI-SPM \
+		-destination 'generic/platform=macOS' \
+		-archivePath "$(MACOS_SPM_ARCHIVE_PATH)" \
+		CODE_SIGNING_ALLOWED=NO archive 2>&1 | tee raw-macos-spm-archive-output.log | xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS)
+	@manifest=$$(find "$(MACOS_SPM_ARCHIVE_PATH)/Products/Applications/macOS-SwiftUI-SPM.app" \
+		-type f -name PrivacyInfo.xcprivacy -exec cmp -s {} Sources/Resources/PrivacyInfo.xcprivacy \; -print); \
+		if [ -z "$$manifest" ]; then \
+			echo "Sentry's PrivacyInfo.xcprivacy is missing from the macOS test app archive." >&2; \
+			exit 1; \
+		fi
 
 ## Build the macOS-CLI-Xcode testapp (command-line tool with NoUIFramework)
 #
@@ -529,7 +379,7 @@ build-testapp-macOS-CLI-Xcode:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/macOS-CLI-Xcode/macOS-CLI-Xcode.yml"
 	xcodegen --spec TestApps/macOS-CLI-Xcode/macOS-CLI-Xcode.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
+	set -o pipefail && xcodebuild \
 		-project "TestApps/macOS-CLI-Xcode/macOS-CLI-Xcode.xcodeproj" \
 		-scheme macOS-CLI-Xcode \
 		-configuration Debug \
@@ -559,7 +409,7 @@ build-testapp-visionOS-SwiftUI-SPM:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/visionOS-SwiftUI-SPM/visionOS-SwiftUI-SPM.yml"
 	xcodegen --spec TestApps/visionOS-SwiftUI-SPM/visionOS-SwiftUI-SPM.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
+	set -o pipefail && xcodebuild \
 		-project "TestApps/visionOS-SwiftUI-SPM/visionOS-SwiftUI-SPM.xcodeproj" \
 		-scheme visionOS-SwiftUI-SPM \
 		-destination 'platform=visionOS Simulator,OS=$(VISIONOS_SIMULATOR_OS),name=$(VISIONOS_DEVICE_NAME)' \
@@ -574,8 +424,8 @@ build-testapp-iOS-ObjectiveCpp-NoModules:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveCpp-NoModules/iOS-ObjectiveCpp-NoModules.yml"
 	xcodegen --spec TestApps/iOS-ObjectiveCpp-NoModules/iOS-ObjectiveCpp-NoModules.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/iOS-ObjectiveCpp-NoModules/iOS-ObjectiveCpp-NoModules.xcodeproj \
 		-scheme iOS-ObjectiveCpp-NoModules \
 		-configuration Debug \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
@@ -589,8 +439,8 @@ build-testapp-iOS-Swift:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-Swift/iOS-Swift.yml"
 	xcodegen --spec TestApps/iOS-Swift/iOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/iOS-Swift/iOS-Swift.xcodeproj \
 		-scheme iOS-Swift \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -603,8 +453,8 @@ build-testapp-iOS-Swift6:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-Swift6/iOS-Swift6.yml"
 	xcodegen --spec TestApps/iOS-Swift6/iOS-Swift6.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/iOS-Swift6/iOS-Swift6.xcodeproj \
 		-scheme iOS-Swift6 \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -617,8 +467,8 @@ build-testapp-iOS-SwiftUI:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-SwiftUI/iOS-SwiftUI.yml"
 	xcodegen --spec TestApps/iOS-SwiftUI/iOS-SwiftUI.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/iOS-SwiftUI/iOS-SwiftUI.xcodeproj \
 		-scheme iOS-SwiftUI \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -631,8 +481,8 @@ build-testapp-iOS-SwiftUI-Widgets:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-SwiftUI-Widgets/iOS-SwiftUI-Widgets.yml"
 	xcodegen --spec TestApps/iOS-SwiftUI-Widgets/iOS-SwiftUI-Widgets.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/iOS-SwiftUI-Widgets/iOS-SwiftUI-Widgets.xcodeproj \
 		-scheme iOS-SwiftUI-Widgets \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -645,31 +495,19 @@ build-testapp-iOS-ObjectiveC:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml"
 	xcodegen --spec TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
-		-scheme iOS-ObjectiveC \
-		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
-
-## Build the iOS-ObjectiveC-Dynamic test app
-#
-# Builds the iOS-ObjectiveC-Dynamic test app for the iOS Simulator.
-# This testapp uses the pre-built SentryObjC-Dynamic xcframework via SPM.
-.PHONY: build-testapp-iOS-ObjectiveC-Dynamic
-build-testapp-iOS-ObjectiveC-Dynamic:
-	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml"
-	xcodegen --spec TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml
-	@echo "[MAKE] $@: Building test app with xcodebuild"
 	set -o pipefail && xcodebuild \
-		-project "TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.xcodeproj" \
-		-scheme iOS-ObjectiveC-Dynamic \
+		-project TestApps/iOS-ObjectiveC/iOS-ObjectiveC.xcodeproj \
+		-scheme iOS-ObjectiveC \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
 ## Build the iOS-ObjectiveC-Static test app
 #
 # Builds the iOS-ObjectiveC-Static test app for the iOS Simulator.
-# This testapp uses the pre-built SentryObjC-Static xcframework via SPM.
+# This testapp uses the pre-built SentryObjC-Static xcframework through the
+# binary distribution package in distribution/apple-binaries.
+# It builds from its own project because it is not part of Sentry.xcworkspace.
+# See TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml for the reason.
 .PHONY: build-testapp-iOS-ObjectiveC-Static
 build-testapp-iOS-ObjectiveC-Static:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Static/iOS-ObjectiveC-Static.yml"
@@ -689,8 +527,8 @@ build-testapp-iOS15-SwiftUI:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS15-SwiftUI/iOS15-SwiftUI.yml"
 	xcodegen --spec TestApps/iOS15-SwiftUI/iOS15-SwiftUI.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/iOS15-SwiftUI/iOS15-SwiftUI.xcodeproj \
 		-scheme iOS15-SwiftUI \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -703,8 +541,8 @@ build-testapp-macOS-Swift:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/macOS-Swift/macOS-Swift.yml"
 	xcodegen --spec TestApps/macOS-Swift/macOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/macOS-Swift/macOS-Swift.xcodeproj \
 		-scheme macOS-Swift \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
@@ -716,8 +554,8 @@ build-testapp-macOS-SwiftUI:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/macOS-SwiftUI/macOS-SwiftUI.yml"
 	xcodegen --spec TestApps/macOS-SwiftUI/macOS-SwiftUI.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/macOS-SwiftUI/macOS-SwiftUI.xcodeproj \
 		-scheme macOS-SwiftUI \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
@@ -729,8 +567,8 @@ build-testapp-tvOS-Swift:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/tvOS-Swift/tvOS-Swift.yml"
 	xcodegen --spec TestApps/tvOS-Swift/tvOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/tvOS-Swift/tvOS-Swift.xcodeproj \
 		-scheme tvOS-Swift \
 		-destination 'platform=tvOS Simulator,OS=$(TVOS_SIMULATOR_OS),name=$(TVOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -743,8 +581,8 @@ build-testapp-visionOS-Swift:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/visionOS-Swift/visionOS-Swift.yml"
 	xcodegen --spec TestApps/visionOS-Swift/visionOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/visionOS-Swift/visionOS-Swift.xcodeproj \
 		-scheme visionOS-Swift \
 		-destination 'platform=visionOS Simulator,OS=$(VISIONOS_SIMULATOR_OS),name=$(VISIONOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -757,8 +595,8 @@ build-testapp-watchOS-Swift:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/watchOS-Swift/watchOS-Swift.yml"
 	xcodegen --spec TestApps/watchOS-Swift/watchOS-Swift.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/watchOS-Swift/watchOS-Swift.xcodeproj \
 		-scheme 'watchOS-Swift WatchKit App' \
 		-destination 'platform=watchOS Simulator,OS=$(WATCHOS_SIMULATOR_OS),name=$(WATCHOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -771,8 +609,8 @@ build-testapp-SPM:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/SPM/SPM.yml"
 	xcodegen --spec TestApps/SPM/SPM.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/SPM/SPM.xcodeproj \
 		-scheme SPM \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
@@ -784,8 +622,8 @@ build-testapp-DistributionSample:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/DistributionSample/DistributionSample.yml"
 	xcodegen --spec TestApps/DistributionSample/DistributionSample.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/DistributionSample/DistributionSample.xcodeproj \
 		-scheme DistributionSample \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
 
@@ -797,8 +635,8 @@ build-testapp-SDK-Size:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/SDK-Size/SDK-Size.yml"
 	xcodegen --spec TestApps/SDK-Size/SDK-Size.yml
 	@echo "[MAKE] $@: Building test app with xcodebuild"
-	set -o pipefail && SDK_V10=1 xcodebuild \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild \
+		-project TestApps/SDK-Size/SDK-Size.xcodeproj \
 		-scheme SDK-Size \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
 		CODE_SIGNING_ALLOWED="NO" build | xcbeautify --preserve-unbeautified
@@ -830,22 +668,17 @@ prepare-test-package:
 				mv "$$plan.tmp" "$$plan" || exit $$?; \
 		done; \
 	fi
-	@for manifest in "$(TEST_WORKSPACE)"/Package*.swift; do \
-		./scripts/prepare-package.sh --package-file "$$manifest" --remove-binary-targets true || exit $$?; \
-	done > raw-prepare-package-output.log
 
 
-## Run all platform tests with SDK_V10 flag
-#
-# Convenience target that invokes all V10 platform package test targets.
+## Run package tests on all platforms
 .PHONY: test
 test: test-ios test-macos test-catalyst test-tvos test-visionos test-watchos
 
 
 
-## Run iOS tests with SDK_V10 flag
+## Run package tests on iOS Simulator
 #
-# Runs unit tests for iOS Simulator using the SentrySPM package scheme with SDK_V10=1.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -859,10 +692,10 @@ test: test-ios test-macos test-catalyst test-tvos test-visionos test-watchos
 .PHONY: test-ios
 test-ios: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running iOS package tests ($(TEST_COMMAND))"
-	SDK_V10=1 ./scripts/sentry-xcodebuild.sh \
+	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform iOS \
 		--os "$(IOS_SIMULATOR_OS)" \
 		--device "$(IOS_DEVICE_NAME)" \
@@ -875,9 +708,9 @@ test-ios: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pac
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run macOS tests with SDK_V10 flag
+## Run package tests on macOS
 #
-# Runs unit tests for macOS using the SentrySPM package scheme with SDK_V10=1.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -891,10 +724,10 @@ test-ios: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pac
 .PHONY: test-macos
 test-macos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running macOS package tests ($(TEST_COMMAND))"
-	SDK_V10=1 ./scripts/sentry-xcodebuild.sh \
+	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform macOS \
 		--os latest \
 		--command "$(TEST_COMMAND)" \
@@ -906,9 +739,9 @@ test-macos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-p
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run Catalyst tests with SDK_V10 flag
+## Run package tests on Mac Catalyst
 #
-# Runs unit tests for Mac Catalyst using the SentrySPM package scheme with SDK_V10=1.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -921,10 +754,10 @@ test-macos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-p
 .PHONY: test-catalyst
 test-catalyst: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running Catalyst package tests ($(TEST_COMMAND))"
-	SDK_V10=1 ./scripts/sentry-xcodebuild.sh \
+	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform Catalyst \
 		--os latest \
 		--command "$(TEST_COMMAND)" \
@@ -936,9 +769,9 @@ test-catalyst: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO ENABLE_CODE_COVERAGE=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run tvOS tests with SDK_V10 flag
+## Run package tests on tvOS Simulator
 #
-# Runs unit tests for tvOS Simulator using the SentrySPM package scheme with SDK_V10=1.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -951,10 +784,10 @@ test-catalyst: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 .PHONY: test-tvos
 test-tvos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running tvOS package tests ($(TEST_COMMAND))"
-	SDK_V10=1 ./scripts/sentry-xcodebuild.sh \
+	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform tvOS \
 		--os "$(TVOS_SIMULATOR_OS)" \
 		--device "$(TVOS_DEVICE_NAME)" \
@@ -967,9 +800,9 @@ test-tvos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pa
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run visionOS tests with SDK_V10 flag
+## Run package tests on visionOS Simulator
 #
-# Runs unit tests for visionOS Simulator using the SentrySPM package scheme with SDK_V10=1.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -982,10 +815,10 @@ test-tvos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-pa
 .PHONY: test-visionos
 test-visionos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running visionOS package tests ($(TEST_COMMAND))"
-	SDK_V10=1 ./scripts/sentry-xcodebuild.sh \
+	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform visionOS \
 		--os "$(VISIONOS_SIMULATOR_OS)" \
 		--device "$(VISIONOS_DEVICE_NAME)" \
@@ -998,9 +831,9 @@ test-visionos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 		-- -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$$(inherited) SENTRY_PACKAGE_TEST_FIXTURES'
 
-## Run watchOS tests with SDK_V10 flag
+## Run package tests on watchOS Simulator
 #
-# Runs unit tests for watchOS Simulator using the SentrySPM package scheme with SDK_V10=1.
+# Uses the SentrySPM scheme.
 # Outputs logs and uses xcbeautify for formatted output.
 #
 # Optional: ONLY_TESTING=Target[/Class[/testMethod]] to select a suite, class, or method
@@ -1013,10 +846,10 @@ test-visionos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-tes
 .PHONY: test-watchos
 test-watchos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test-package)
 	@echo "[MAKE] $@: Running watchOS package tests ($(TEST_COMMAND))"
-	SDK_V10=1 ./scripts/sentry-xcodebuild.sh \
+	./scripts/sentry-xcodebuild.sh \
 		--workspace "$(TEST_WORKSPACE)" \
 		--scheme SentrySPM \
-		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SwiftPM.xcconfig" \
+		--xcconfig "$(TEST_WORKSPACE)/Tests/Configuration/SentryTests.xcconfig" \
 		--platform watchOS \
 		--os "$(WATCHOS_SIMULATOR_OS)" \
 		--device "$(WATCHOS_DEVICE_NAME)" \
@@ -1033,9 +866,9 @@ test-watchos: $(if $(filter test-without-building,$(TEST_COMMAND)),,prepare-test
 #
 # Runs important UI test suites for validation.
 .PHONY: test-ui-critical
-test-ui-critical:
+test-ui-critical: xcode-ci-SwiftUITestSample
 	@echo "[MAKE] $@: Running critical UI tests"
-	SDK_V10=1 ./scripts/test-ui-critical.sh
+	./scripts/test-ui-critical.sh
 
 ## Run all test app UI tests
 #
@@ -1055,14 +888,13 @@ test-testapps-ui: \
 .PHONY: test-testapp-iOS-Swift-ui
 test-testapp-iOS-Swift-ui: xcode-ci-iOS-Swift
 	@echo "[MAKE] $@: Running iOS-Swift UI tests"
-	set -o pipefail && SDK_V10=1 xcodebuild test \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild test \
+		-project TestApps/iOS-Swift/iOS-Swift.xcodeproj \
 		-scheme iOS-Swift \
 		-testPlan iOS-Swift_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" \
-		'ARCHS=$$(ARCHS_STANDARD)' 2>&1 | xcbeautify --preserve-unbeautified
+		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
 ## Run iOS-SwiftUI testapp UI tests
 #
@@ -1070,14 +902,13 @@ test-testapp-iOS-Swift-ui: xcode-ci-iOS-Swift
 .PHONY: test-testapp-iOS-SwiftUI-ui
 test-testapp-iOS-SwiftUI-ui: xcode-ci-iOS-SwiftUI
 	@echo "[MAKE] $@: Running iOS-SwiftUI UI tests"
-	set -o pipefail && SDK_V10=1 xcodebuild test \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild test \
+		-project TestApps/iOS-SwiftUI/iOS-SwiftUI.xcodeproj \
 		-scheme iOS-SwiftUI \
 		-testPlan iOS-SwiftUI_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" \
-		'ARCHS=$$(ARCHS_STANDARD)' 2>&1 | xcbeautify --preserve-unbeautified
+		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
 ## Run iOS-Swift6 testapp UI tests
 #
@@ -1085,14 +916,13 @@ test-testapp-iOS-SwiftUI-ui: xcode-ci-iOS-SwiftUI
 .PHONY: test-testapp-iOS-Swift6-ui
 test-testapp-iOS-Swift6-ui: xcode-ci-iOS-Swift6
 	@echo "[MAKE] $@: Running iOS-Swift6 UI tests"
-	set -o pipefail && SDK_V10=1 xcodebuild test \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild test \
+		-project TestApps/iOS-Swift6/iOS-Swift6.xcodeproj \
 		-scheme iOS-Swift6 \
 		-testPlan iOS-Swift6_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" \
-		'ARCHS=$$(ARCHS_STANDARD)' 2>&1 | xcbeautify --preserve-unbeautified
+		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
 ## Run iOS-ObjectiveC testapp UI tests
 #
@@ -1100,14 +930,13 @@ test-testapp-iOS-Swift6-ui: xcode-ci-iOS-Swift6
 .PHONY: test-testapp-iOS-ObjectiveC-ui
 test-testapp-iOS-ObjectiveC-ui: xcode-ci-iOS-ObjectiveC
 	@echo "[MAKE] $@: Running iOS-ObjectiveC UI tests"
-	set -o pipefail && SDK_V10=1 xcodebuild test \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild test \
+		-project TestApps/iOS-ObjectiveC/iOS-ObjectiveC.xcodeproj \
 		-scheme iOS-ObjectiveC \
 		-testPlan iOS-ObjectiveC_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
 		-destination 'platform=iOS Simulator,OS=$(IOS_SIMULATOR_OS),name=$(IOS_DEVICE_NAME)' \
-		CODE_SIGNING_ALLOWED="NO" \
-		'ARCHS=$$(ARCHS_STANDARD)' 2>&1 | xcbeautify --preserve-unbeautified
+		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 
 ## Run macOS-Swift testapp UI tests
 #
@@ -1123,8 +952,8 @@ test-testapp-macOS-Swift-ui: xcode-ci-macOS-Swift
 	@echo "[MAKE] $@: Removing previous macOS UI test results"
 	rm -rf macos-swift-ui-results.xcresult
 	@echo "[MAKE] $@: Running macOS-Swift UI tests"
-	set -o pipefail && SDK_V10=1 xcodebuild test \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild test \
+		-project TestApps/macOS-Swift/macOS-Swift.xcodeproj \
 		-scheme macOS-Swift \
 		-testPlan macOS-Swift_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
@@ -1141,8 +970,8 @@ test-testapp-macOS-Swift-ui: xcode-ci-macOS-Swift
 .PHONY: test-testapp-tvOS-Swift-ui
 test-testapp-tvOS-Swift-ui: xcode-ci-tvOS-Swift
 	@echo "[MAKE] $@: Running tvOS-Swift UI tests"
-	set -o pipefail && SDK_V10=1 xcodebuild test \
-		-workspace Sentry.xcworkspace \
+	set -o pipefail && xcodebuild test \
+		-project TestApps/tvOS-Swift/tvOS-Swift.xcodeproj \
 		-scheme tvOS-Swift \
 		-testPlan tvOS-Swift_Base \
 		DEBUG_INFORMATION_FORMAT=dwarf-with-dsym VALIDATE_PRODUCT=YES \
@@ -1426,13 +1255,15 @@ analyze:
 	@echo "[MAKE] $@: Running Xcode static analyzer"
 	# Keep SDK and SwiftPM dependency slices aligned for universal macOS analysis.
 	set -o pipefail && NSUnbufferedIO=YES xcodebuild analyze \
-		-workspace Sentry.xcworkspace \
-		-scheme SentryV10 \
-		-configuration ReleaseV10 \
+		-workspace . \
+		-scheme Sentry \
+		-configuration Release \
 		-destination 'generic/platform=macOS' \
-		ARCHS="arm64 x86_64 arm64e" \
+		-xcconfig Tests/Configuration/SentryDiagnostics.xcconfig \
+		ARCHS="arm64 x86_64 arm64e" ENABLE_NS_ASSERTIONS=NO \
+		CLANG_ANALYZER_NONNULL=YES CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION=YES \
 		CLANG_ANALYZER_OUTPUT=html \
-		CLANG_ANALYZER_OUTPUT_DIR=analyzer \
+		CLANG_ANALYZER_OUTPUT_DIR="$(CURDIR)/analyzer" \
 		CODE_SIGNING_ALLOWED="NO" 2>&1 | xcbeautify --preserve-unbeautified
 	@echo "[MAKE] $@: Checking static analyzer reports"
 	@if [[ -n `find analyzer -name "*.html"` ]]; then \
@@ -1447,12 +1278,36 @@ analyze:
 
 ## Generate public API documentation
 #
-# Updates framework and SwiftPM API snapshots.
-# Fails if the generated SwiftPM API differs from its Xcode counterpart.
+# Updates the SDK and Objective-C wrapper API snapshots.
 .PHONY: generate-public-api
 generate-public-api:
 	@echo "[MAKE] $@: Generating public API documentation"
 	./scripts/update-api.sh
+
+## Generate the static DocC site for the Sentry SDK
+#
+# Writes the site to .build/documentation. Set DOCC_HOSTING_BASE_PATH to host it under a URL subpath.
+.PHONY: build-docs
+build-docs:
+	@echo "[MAKE] $@: Building the Sentry DocC archive for iOS Simulator"
+	set -o pipefail && NSUnbufferedIO=YES xcrun xcodebuild docbuild \
+		-workspace . -scheme Sentry -configuration Debug \
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath .build/docc-build \
+		ARCHS="$$(uname -m)" CODE_SIGNING_ALLOWED=NO 2>&1 | tee raw-build-docs-output.log \
+		| xcbeautify $(XCBEAUTIFY_OUTPUT_FLAGS) $(if $(filter true,$(FOR_AGENTS)),,--quiet)
+	@echo "[MAKE] $@: Generating the static DocC site in .build/documentation"
+	xcrun docc process-archive transform-for-static-hosting \
+		.build/docc-build/Build/Products/Debug-iphonesimulator/Sentry.doccarchive \
+		--hosting-base-path "$$DOCC_HOSTING_BASE_PATH" --output-path .build/documentation
+	cp develop-docs/github-pages/index.html .build/documentation/index.html
+
+## Build and serve the DocC site locally
+#
+# Open http://localhost:8000. Requires Python 3.
+.PHONY: preview-docs
+preview-docs:
+	"$(MAKE)" build-docs DOCC_HOSTING_BASE_PATH=
+	python3 -m http.server 8000 --bind 127.0.0.1 --directory .build/documentation
 
 ## Generate the Objective-C to Swift conversion diagram
 #
@@ -1501,13 +1356,15 @@ validate-xcframework-symbols:
 # XCODE PROJECT GENERATION
 # ============================================================================
 
-## Generate Xcode projects and open workspace
-#
-# Generates all testapp Xcode projects and opens the workspace in Xcode.
+## Generate the test app projects and open the development workspace
 .PHONY: xcode
 xcode: xcode-ci
-	@echo "[MAKE] $@: Opening workspace in Xcode"
-	SDK_V10=1 xed Sentry.xcworkspace
+	xed Sentry.xcworkspace
+
+## Open just the SDK's Swift package in Xcode
+.PHONY: xcode-sdk
+xcode-sdk:
+	xed Package.swift
 
 ## Generate all testapp Xcode projects
 #
@@ -1516,7 +1373,6 @@ xcode: xcode-ci
 .PHONY: xcode-ci
 xcode-ci: xcode-ci-SPM \
 	xcode-ci-iOS-ObjectiveC \
-	xcode-ci-iOS-ObjectiveC-Dynamic \
 	xcode-ci-iOS-ObjectiveC-Static \
 	xcode-ci-iOS-ObjectiveCpp-NoModules \
 	xcode-ci-iOS-Swift \
@@ -1553,11 +1409,6 @@ xcode-ci-SPM:
 xcode-ci-iOS-ObjectiveC:
 	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml"
 	xcodegen --spec TestApps/iOS-ObjectiveC/iOS-ObjectiveC.yml
-
-.PHONY: xcode-ci-iOS-ObjectiveC-Dynamic
-xcode-ci-iOS-ObjectiveC-Dynamic:
-	@echo "[MAKE] $@: Generating Xcode project from TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml"
-	xcodegen --spec TestApps/iOS-ObjectiveC-Dynamic/iOS-ObjectiveC-Dynamic.yml
 
 .PHONY: xcode-ci-iOS-ObjectiveC-Static
 xcode-ci-iOS-ObjectiveC-Static:
@@ -1692,11 +1543,10 @@ BEGIN { summary = ""; detailsCount = 0; printed = 0; lookingForDeps = 0 } \
 	if (!found) { summary = ""; detailsCount = 0; delete details } \
 	next \
 } \
-lookingForDeps && /^[A-Za-z0-9_.-]+[ \t]*:/ && $$0 !~ /^\.PHONY:/ && $$0 !~ /^\t/ && index($$0,"=")==0 { \
+lookingForDeps && /^[A-Za-z0-9_. -]+:/ && $$0 !~ /^\.PHONY:/ && $$0 !~ /^\t/ && index($$0,"=")==0 { \
 	raw = $$0; \
 	split(raw, parts, ":"); \
-	tn = parts[1]; \
-	if (tn == T) { \
+	if (index(" " parts[1] " ", " " T " ")) { \
 		depStr = substr(raw, index(raw, ":")+1); \
 		gsub(/^[ \t]+|[ \t]+$$/, "", depStr); \
 		firstDep = depStr; \

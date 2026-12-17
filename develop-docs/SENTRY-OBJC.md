@@ -169,11 +169,11 @@ When SDK types use callbacks that accept/return SDK types, the wrapper intercept
 
 ```swift
 // In SentryObjCOptions
-@objc public var beforeSend: ((SentryObjCEvent) -> SentryObjCEvent?)? {
+@objc public var beforeSend: ((SentryObjCEvent, SentryObjCHint) -> SentryObjCEvent?)? {
     didSet {
         if let beforeSend = beforeSend {
-            wrapped.beforeSend = { event in
-                guard let result = beforeSend(SentryObjCEvent(event)) else { return nil }
+            wrapped.beforeSend = { event, hint in
+                guard let result = beforeSend(SentryObjCEvent(event), SentryObjCHint(hint)) else { return nil }
                 return result.wrapped
             }
         } else {
@@ -304,8 +304,7 @@ Sources/
 │   │   ├── SentryObjCFeedbackApi.h
 │   │   ├── SentryObjCLevel.h         # Enums
 │   │   └── …                         # (~60 headers total)
-│   ├── SentryObjCDummy.m             # Empty — satisfies SPM
-│   └── Info.plist
+│   └── SentryObjCDummy.m             # Empty — satisfies SPM
 ├── SentryObjCCompat/
 │   ├── SentryObjCSDK.swift           # One .swift per wrapped type
 │   ├── SentryObjCOptions.swift

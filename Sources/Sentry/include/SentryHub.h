@@ -5,11 +5,9 @@
 #else
 #    import <SentryDefines.h>
 #endif
-@class SentryBreadcrumb;
 @class SentryClientInternal;
 @class SentryFeedback;
 @class SentryId;
-@class SentryUser;
 
 NS_ASSUME_NONNULL_BEGIN
 @interface SentryHubInternal : NSObject
@@ -242,7 +240,7 @@ SENTRY_NO_INIT
  * Adds a breadcrumb to the Scope of the Hub.
  * @param crumb The Breadcrumb to add to the Scope of the Hub.
  */
-- (void)addBreadcrumb:(SentryBreadcrumb *)crumb;
+- (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb NS_SWIFT_NAME(add(_:));
 
 /**
  * Returns a client if there is a bound client on the Hub.
@@ -276,7 +274,7 @@ SENTRY_NO_INIT
  * Set user to the Scope of the Hub.
  * @param user The user to set to the Scope.
  */
-- (void)setUser:(SentryUser *_Nullable)user;
+- (void)setUser:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryUser))user;
 
 /**
  * Reports to the ongoing UIViewController transaction

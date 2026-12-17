@@ -366,7 +366,7 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 - (void)captureTransaction:(SentryTransaction *)transaction
-                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                  withScope:(SentryScope *)scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
 {
     SentrySampleDecision decision = ((SentryTracer *)transaction.trace).sampled;
@@ -806,26 +806,23 @@ NS_ASSUME_NONNULL_BEGIN
     }
 }
 
-- (void)addBreadcrumb:(SentryBreadcrumb *)crumb
+- (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb
 {
     [self addBreadcrumb:crumb withHint:nil];
 }
 
-- (void)addBreadcrumb:(SentryBreadcrumb *)crumb withHint:(id _Nullable)hint
+- (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb withHint:(id _Nullable)hint
 {
     SentryOptions *options = [[self client] options];
     if (options.maxBreadcrumbs < 1) {
         return;
     }
-    SentryBreadcrumb *_Nullable nullableCrumb = crumb;
-    if (options.beforeBreadcrumbWithHint != nil) {
+    SentryBreadcrumb *typedCrumb = crumb;
+    SentryBreadcrumb *_Nullable nullableCrumb = typedCrumb;
+    SentryBeforeBreadcrumbCallback callback = [options beforeBreadcrumb];
+    if (callback != nil) {
         SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
-        nullableCrumb = options.beforeBreadcrumbWithHint(crumb, resolvedHint);
-    } else {
-        SentryBeforeBreadcrumbCallback callback = [options beforeBreadcrumb];
-        if (callback != nil) {
-            nullableCrumb = callback(crumb);
-        }
+        nullableCrumb = callback(typedCrumb, resolvedHint);
     }
     if (nullableCrumb == nil) {
         SENTRY_LOG_DEBUG(@"Discarded Breadcrumb in `beforeBreadcrumb`");
@@ -952,8 +949,9 @@ NS_ASSUME_NONNULL_BEGIN
     }
 }
 
-- (void)setUser:(nullable SentryUser *)user
+- (void)setUser:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryUser))untypedUser
 {
+    SentryUser *user = untypedUser;
     SentryScope *scope = self.scope;
     if (scope != nil) {
         [scope setUser:user];
@@ -1192,15 +1190,15 @@ NS_ASSUME_NONNULL_BEGIN
     NSString *scopeReplayId = self.scope.replayId;
     if (scopeReplayId != nil) {
         // Session mode: use scope replay ID
-        [log setAttribute:[[SentryLogAttribute alloc] initWithString:scopeReplayId]
+        [log setAttribute:[[SentryAttribute alloc] initWithString:scopeReplayId]
                    forKey:@"sentry.replay_id"];
     } else {
         // Buffer mode: check if hub has a session replay ID
         NSString *sessionReplayId = [self getSessionReplayId];
         if (sessionReplayId != nil) {
-            [log setAttribute:[[SentryLogAttribute alloc] initWithString:sessionReplayId]
+            [log setAttribute:[[SentryAttribute alloc] initWithString:sessionReplayId]
                        forKey:@"sentry.replay_id"];
-            [log setAttribute:[[SentryLogAttribute alloc] initWithBoolean:YES]
+            [log setAttribute:[[SentryAttribute alloc] initWithBoolean:YES]
                        forKey:@"sentry._internal.replay_is_buffering"];
         }
     }

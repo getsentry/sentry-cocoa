@@ -4,9 +4,9 @@ name: CrashE2E
 configs:
   Debug: debug
   Release: release
-projectReferences:
+packages:
   Sentry:
-    path: ../../Sentry.xcodeproj
+    path: ../..
 options:
   createIntermediateGroups: true
   generateEmptyDirectories: true
@@ -20,9 +20,10 @@ targets:
     platform: iOS
     deploymentTarget: "16.0"
     dependencies:
-      - target: "Sentry/SentryV10"
-      - target: "Sentry/SentryObjCV10"
-      - target: "Sentry/SentryObjCCompatV10"
+      - package: Sentry
+        products:
+          - Sentry
+          - SentryObjC
       - target: CrashE2EUnwindProbe-iOS
         embed: true
       - target: CrashE2EDynamicImageBefore-iOS
@@ -50,9 +51,10 @@ targets:
     platform: macOS
     deploymentTarget: "12.0"
     dependencies:
-      - target: "Sentry/SentryV10"
-      - target: "Sentry/SentryObjCV10"
-      - target: "Sentry/SentryObjCCompatV10"
+      - package: Sentry
+        products:
+          - Sentry
+          - SentryObjC
       - target: CrashE2EUnwindProbe-macOS
       - target: CrashE2EDynamicImageBefore-macOS
         link: false

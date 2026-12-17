@@ -1,16 +1,11 @@
 #import "SentryInternalSerializable.h"
 #import <XCTest/XCTest.h>
 
-#import "SentryBreadcrumb+Private.h"
-#import "SentryBreadcrumb.h"
 #import "SentryDateUtils.h"
 #import "SentryFrame.h"
 #import "SentryId.h"
 #import "SentryMechanism.h"
-#import "SentryStacktrace.h"
 #import "SentrySwift.h"
-#import "SentryThread.h"
-#import "SentryUser.h"
 
 @interface SentryInterfacesTests : XCTestCase
 

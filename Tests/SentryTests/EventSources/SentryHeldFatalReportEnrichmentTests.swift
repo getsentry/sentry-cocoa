@@ -99,7 +99,7 @@ final class SentryHeldFatalReportEnrichmentTests: XCTestCase {
         exception.threadId = thread.threadId
         event.exceptions = [exception]
         event.threads = [thread]
-        event.debugMeta = [DebugMeta()]
+        event.debugMeta = [DebugImage()]
         return SentryEventSourceReport(
             source: .metricKit,
             kind: .diagnostic(attachments: [], runEnd: nil),

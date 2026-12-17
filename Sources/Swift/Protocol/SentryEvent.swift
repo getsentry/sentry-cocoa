@@ -2,10 +2,13 @@ internal import _SentryPrivate
 import Foundation
 
 // SwiftPM's header module does not import the SentryDefines.h block typedefs
-// that name Event. The aliases are unconditional so the Xcode and SwiftPM
+// that name Event or Hint. The aliases are unconditional so the Xcode and SwiftPM
 // API dumps publish the same names.
 /// Mutates an event before it is sent. Return `nil` to drop the event.
-public typealias SentryBeforeSendEventCallback = (Event) -> Event?
+public typealias SentryBeforeSendEventCallback = (Event, Hint) -> Event?
+
+/// Mutates a breadcrumb before it is added to the scope. Return `nil` to drop the breadcrumb.
+public typealias SentryBeforeBreadcrumbCallback = (Breadcrumb, Hint) -> Breadcrumb?
 
 /// Decides whether the SDK captures a screenshot for an event.
 public typealias SentryBeforeCaptureScreenshotCallback = (Event) -> Bool
@@ -109,7 +112,7 @@ open class Event: NSObject {
     open var stacktrace: SentryStacktrace?
 
     /// Images loaded during runtime.
-    open var debugMeta: [DebugMeta]?
+    open var debugMeta: [DebugImage]?
 
     /// Breadcrumbs available when the event occurred.
     open var breadcrumbs: [Breadcrumb]?

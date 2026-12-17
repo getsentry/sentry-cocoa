@@ -4,7 +4,7 @@ import Foundation
 /// Context of a transaction that the SDK uses to start a trace.
 @objc(SentryTransactionContext)
 @objcMembers
-open class TransactionContext: SpanContext {
+public class TransactionContext: SpanContext {
 
     /// Transaction name.
     public let name: String
@@ -193,7 +193,7 @@ open class TransactionContext: SpanContext {
 
     private func captureThreadInfo() {
 #if !(os(watchOS) || os(tvOS) || os(visionOS))
-        threadInfo = sentry_currentThreadInfo()
+        threadInfo = SentryThread(threadId: NSNumber(value: sentry_currentMachThreadId()))
 #endif
     }
 }

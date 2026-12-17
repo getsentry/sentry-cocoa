@@ -1,14 +1,12 @@
 #import "SentryDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryProfilingConditionals.h"
-#import "SentrySampleDecision.h"
 #import "SentrySpanStatus.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class SentryFrame;
 @class SentryId;
-@class SentrySpanId;
 @class SentryTracer;
 
 #if SENTRY_HAS_UIKIT
@@ -26,19 +24,9 @@ SENTRY_NO_INIT
 @property (nonatomic) SentryId *traceId;
 
 /**
- * Span id.
- */
-@property (nonatomic) SentrySpanId *spanId;
-
-/**
- * Id of a parent span.
- */
-@property (nullable, nonatomic) SentrySpanId *parentSpanId;
-
-/**
  * If trace is sampled.
  */
-@property (nonatomic) SentrySampleDecision sampled;
+@property (nonatomic) SENTRY_SWIFT_MIGRATION_VALUE(SentrySampleDecision) sampled;
 
 /**
  * Short code identifying the type of operation the span is measuring.

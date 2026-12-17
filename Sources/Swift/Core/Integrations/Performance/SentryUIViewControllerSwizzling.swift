@@ -70,9 +70,9 @@ class SentryUIViewControllerSwizzling: NSObject, SentryUIViewControllerInitSwizz
     }
 
     func start() {
-        if options.experimental.enableUIViewControllerInitSwizzling {
-            // Opt-in: instead of the eager image scan below, swizzle each view controller when it's
-            // first instantiated. A never-instantiated `@available`-gated subclass is never swizzled,
+        if options.enableUIViewControllerInitSwizzling {
+            // Instead of the eager image scan below, swizzle each view controller when it's first
+            // instantiated. A never-instantiated `@available`-gated subclass is never swizzled,
             // so it's never realized below its gate — avoiding the GH-8152 / GH-8548 crashes.
             SentryUIViewControllerSwizzlingHelper.swizzleUIViewControllerInits(withDelegate: self)
         } else {
@@ -166,7 +166,7 @@ class SentryUIViewControllerSwizzling: NSObject, SentryUIViewControllerInitSwizz
         // UIViewController subclass in it, including `@available`-gated ones, which is exactly the
         // crash the funnel exists to avoid (GH-8152 / GH-8548). Callers already branch on the option,
         // so this is a backstop that keeps the guarantee here rather than spread across call sites.
-        if options.experimental.enableUIViewControllerInitSwizzling {
+        if options.enableUIViewControllerInitSwizzling {
             SentrySDKLog.debug("Skipping subclass finder for image \(imageName): view controllers are swizzled on first instantiation.")
             return
         }
@@ -273,7 +273,7 @@ class SentryUIViewControllerSwizzling: NSObject, SentryUIViewControllerInitSwizz
             if let viewControllerClass {
                 SentrySDKLog.debug("Calling swizzleRootViewController for \(viewController)")
 
-                if options.experimental.enableUIViewControllerInitSwizzling {
+                if options.enableUIViewControllerInitSwizzling {
                     // These instances already exist, so the init funnel never reports them. Share its
                     // entry point so a class reached by both is only considered once, and skip the
                     // image fallback below — the funnel swizzles every later instance directly.
@@ -303,18 +303,32 @@ class SentryUIViewControllerSwizzling: NSObject, SentryUIViewControllerInitSwizz
         swizzleViewControllerSubClassOnce(viewControllerClass)
     }
 
-    /// Same as `swizzleViewControllerSubClass`, but skips classes it has already been given, so
-    /// repeated reports of the same class cost nothing. Both callers report classes that already have
-    /// a live instance: the base-init funnel on every initializer call, and the root-hierarchy walk
-    /// for the view controllers UIKit created before the SDK started.
+    /// Same as `swizzleViewControllerSubClass`, but also covers the superclasses of the class and
+    /// skips classes it has already been given, so repeated reports of the same class cost nothing.
+    /// Both callers report classes that already have a live instance: the base-init funnel on every
+    /// initializer call, and the root-hierarchy walk for the view controllers UIKit created before
+    /// the SDK started.
+    ///
+    /// The superclasses matter because both callers only report the concrete class. A lifecycle
+    /// method implemented by an in-app base class that is never instantiated itself would stay
+    /// unwrapped: `swizzleLoadView` skips a subclass that inherits `loadView`, since its
+    /// implementation is the same as its superclass'. The eager image scan swizzles such a base
+    /// class because it finds every subclass. Walking up is safe below an `@available` gate, because
+    /// the runtime already realized the superclasses of a class with a live instance.
     private func swizzleViewControllerSubClassOnce(_ targetClass: AnyClass) {
-        if consideredForSwizzlingUIViewControllerSubClasses.contains(targetClass) {
-            return
-        }
-        // Mark before filtering so rejected classes aren't reconsidered.
-        consideredForSwizzlingUIViewControllerSubClasses.add(targetClass)
+        var currentClass: AnyClass? = targetClass
+        while let viewControllerClass = currentClass, viewControllerClass != UIViewController.self {
+            if consideredForSwizzlingUIViewControllerSubClasses.contains(viewControllerClass) {
+                // Its superclasses were walked when it was added.
+                return
+            }
+            // Mark before filtering so rejected classes aren't reconsidered.
+            consideredForSwizzlingUIViewControllerSubClasses.add(viewControllerClass)
 
-        swizzleViewControllerSubClass(targetClass)
+            swizzleViewControllerSubClass(viewControllerClass)
+
+            currentClass = class_getSuperclass(viewControllerClass)
+        }
     }
 
     private func swizzleViewControllerSubClass(_ targetClass: AnyClass) {

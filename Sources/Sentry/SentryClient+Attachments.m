@@ -14,14 +14,14 @@ NS_ASSUME_NONNULL_BEGIN
 
 @implementation SentryClientInternal (Attachments)
 
-// The hint's attachments must be populated before prepareEvent runs the beforeSendWithHint
+// The hint's attachments must be populated before prepareEvent runs the beforeSend
 // callback, so the callback can add and remove attachments. After the callback returns, the
 // hint's attachment list is authoritative and is what the SDK sends.
 //
 // Fatal events and other events from a previous process are captured on a later launch, so the
 // scope's attachments belong to the running process and not to the one they describe. Only
 // attachments the SDK captured for the event, such as crash-time screenshots, are sent with them;
-// the beforeSendWithHint callback can still add more.
+// the beforeSend callback can still add more.
 - (void)populateHintAttachments:(SentryHint *)hint
                           scope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
           isFromPreviousProcess:(BOOL)isFromPreviousProcess

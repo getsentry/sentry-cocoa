@@ -28,12 +28,12 @@ struct SentryMXFrame: Decodable {
 }
 
 extension SentryMXFrame {
-    func toDebugMeta() -> [DebugMeta] {
+    func toDebugMeta() -> [DebugImage] {
         // MetricKit can omit binary metadata while still providing a frame's address and samples.
         guard let binaryUUID else {
             return subFrames?.flatMap { $0.toDebugMeta() } ?? []
         }
-        let result = DebugMeta()
+        let result = DebugImage()
         result.type = "macho"
         result.debugID = binaryUUID.uuidString
         result.codeFile = binaryName
@@ -52,21 +52,6 @@ extension SentryMXFrame {
             result.append(SentryMXSample(count: selfCount, frames: [selfFrame]))
         }
         return result
-    }
-
-    /// Converts this frame to a SentryFrame.
-    func toSentryFrameWithTreeData(parentFrameIndex: Int) -> Frame {
-        let frame = Frame()
-        frame.package = binaryName
-        frame.instructionAddress = sentry_formatHexAddressUInt64Swift(address)
-        if binaryUUID != nil {
-            frame.imageAddress = SentryMetricKit.imageAddress(address: address, offsetIntoBinaryTextSegment: offsetIntoBinaryTextSegment)
-        }
-
-        frame.parentIndex = parentFrameIndex as NSNumber
-        frame.sampleCount = sampleCount as NSNumber?
-
-        return frame
     }
 }
 

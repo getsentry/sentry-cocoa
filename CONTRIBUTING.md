@@ -44,7 +44,7 @@ You are welcome to use whatever tools you prefer for making a contribution. Howe
 
 Run `make init` to get started. This will install `pre-commit`, `bundler` and `Homebrew` and their managed dependencies (see `Gemfile` and `Brewfile`).
 
-Please use `Sentry.xcworkspace` as the entry point when opening the project in Xcode. It also contains all test apps for different environments.
+Run `make xcode` to generate the test app projects and open `Sentry.xcworkspace` with the SDK and sample apps in one window. Run `make xcode-sdk` to open just the SDK’s `Package.swift` without generating any projects.
 
 ## PR reviews
 
@@ -73,6 +73,7 @@ Our different types of reviews:
 
 - `h` (high) comments **must be resolved by the reviewer** who left them — the author should not self-resolve these.
 - `m` (medium) and `l` (low) comments may be resolved by the PR author once they believe the concern has been appropriately addressed.
+- AI reviewers, such as Warden and Junior, also leave findings as review threads. Before you resolve one, reply in the thread with whether the finding is real, a false positive, or partially correct, and a short reason. We re-read these replies to improve our review skills, so don't resolve an AI finding without one.
 
 ### After Addressing PR Feedback
 
@@ -116,9 +117,35 @@ make lint
 
 ## Changelog entries and linked issues
 
-Changelog entries are generated from merged PRs (see Danger and release tooling). If a PR should
-trigger a comment on a linked issue after a release ships, use a GitHub closing keyword in the PR
-description, such as `Fixes #123`, `Closes #123`, or `Resolves #123`. The release notification
+Pull requests that change what SDK users get need an entry in [`CHANGELOG.md`](CHANGELOG.md),
+added by hand in the same pull request:
+
+| Pull request type                             | Changelog                                      |
+| --------------------------------------------- | ---------------------------------------------- |
+| `feat`, `fix`, `impr`                         | Add an entry under `## Unreleased`             |
+| Everything else (`ref`, `test`, `docs`, `ci`) | Add `#skip-changelog` to the pull request body |
+
+When adding an entry:
+
+- Put it under the matching heading in `## Unreleased`: `### Features`, `### Fixes`, or
+  `### Improvements`. Add the heading if it is missing
+- Append it to the end of that section
+- Describe the change from the SDK user's point of view in one sentence
+- End it with the pull request number in parentheses, not the issue number and not a Markdown link
+
+```markdown
+### Features
+
+- Add HTTP request and response headers to `http.client` spans (#1234)
+```
+
+The pull request number is only known once the pull request exists, so either add the entry in a
+follow-up commit or estimate the number from the latest issue or pull request. Put `#skip-changelog`
+in the pull request description, never in a commit message. Danger checks for the entry in CI, but it
+may not run on pull requests from forks until a maintainer approves the workflows.
+
+If a PR should trigger a comment on a linked issue after a release ships, use a GitHub closing
+keyword in the PR description, such as `Fixes #123`, `Closes #123`, or `Resolves #123`. The release notification
 workflow only comments on issues GitHub recognizes as closed by the released PR; mentioning an issue
 without a closing keyword is not enough.
 

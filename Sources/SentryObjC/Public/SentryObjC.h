@@ -52,7 +52,7 @@
 // --- Leaf types (no wrapper dependencies) ---
 #if !__has_include(<SentryObjC/SentryObjCDefines.h>)
 #    import "SentryObjCBaggage.h"
-#    import "SentryObjCDebugMeta.h"
+#    import "SentryObjCDebugImage.h"
 #    import "SentryObjCFrame.h"
 #    import "SentryObjCGeo.h"
 #    import "SentryObjCHttpStatusCodeRange.h"
@@ -61,12 +61,13 @@
 #    import "SentryObjCMechanismContext.h"
 #    import "SentryObjCMessage.h"
 #    import "SentryObjCNSError.h"
+#    import "SentryObjCPropagationContext.h"
 #    import "SentryObjCRequest.h"
 #    import "SentryObjCSpanId.h"
 #    import "SentryObjCTraceHeader.h"
 #else
 #    import <SentryObjC/SentryObjCBaggage.h>
-#    import <SentryObjC/SentryObjCDebugMeta.h>
+#    import <SentryObjC/SentryObjCDebugImage.h>
 #    import <SentryObjC/SentryObjCFrame.h>
 #    import <SentryObjC/SentryObjCGeo.h>
 #    import <SentryObjC/SentryObjCHttpStatusCodeRange.h>
@@ -75,6 +76,7 @@
 #    import <SentryObjC/SentryObjCMechanismContext.h>
 #    import <SentryObjC/SentryObjCMessage.h>
 #    import <SentryObjC/SentryObjCNSError.h>
+#    import <SentryObjC/SentryObjCPropagationContext.h>
 #    import <SentryObjC/SentryObjCRequest.h>
 #    import <SentryObjC/SentryObjCSpanId.h>
 #    import <SentryObjC/SentryObjCTraceHeader.h>

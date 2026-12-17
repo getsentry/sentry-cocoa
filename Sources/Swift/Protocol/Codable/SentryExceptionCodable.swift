@@ -29,6 +29,6 @@ extension ExceptionDecodable: Decodable {
         self.mechanism = try container.decodeIfPresent(MechanismDecodable.self, forKey: .mechanism)
         self.module = try container.decodeIfPresent(String.self, forKey: .module)
         self.threadId = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .threadId)?.value
-        self.stacktrace = try container.decodeIfPresent(SentryStacktraceDecodable.self, forKey: .stacktrace)
+        self.stacktrace = try container.decodeIfPresent(SentryStacktrace.self, forKey: .stacktrace)
     }
 }
