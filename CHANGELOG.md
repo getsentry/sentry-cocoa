@@ -72,6 +72,7 @@
 - Remove the `SentryEvent.h` public header. `Event` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9574)
 - Remove the `SentryException.h` public header. `Exception` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9682)
 - Remove the `SentrySpanProtocol.h` public header. `Span` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#9897)
+- Remove the `SentryDebugMeta.h` public header. `DebugMeta` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9988)
 - Swizzle `UIViewController` subclasses on first instantiation by default, instead of scanning binary images for every subclass when the SDK starts. This avoids crashes from realizing `@available`-gated subclasses below their gate. Move `experimental.enableUIViewControllerInitSwizzling` to the stable `options.enableUIViewControllerInitSwizzling` API, which now defaults to `true`; set it to `false` to restore the previous behavior (#10013)
 - Remove the `SentryUser.h` public header and stop shipping `SentryUser+Private.h`. `User` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `User` or override its members. Swift callers use the `hash` property instead of `hash()` (#10042)
 - Remove the `SentryMessage.h` public header. `SentryMessage` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9983)
@@ -89,6 +90,7 @@
 - Move MetricKit configuration from `options.experimental.metrickit` to `options.metrickit` in Swift and `SentryObjC`. Hybrid SDKs using the options dictionary keep the top-level `metrickit` key (#10083)
 - Always report MetricKit hangs as flame graph attachments and remove the legacy hang reporting, which sent every frame of the call stack tree. Remove `SentryMetricKitOptions.hangReportingMode`, `SentryObjCMetricKitOptions.hangReportingMode`, the `metricKitHangReportingMode` options dictionary key, and the `parentIndex` and `sampleCount` frame properties it used. A hang whose flame graph can't be created is reported with its most sampled stack (#10084)
 - Remove the `SentryStacktrace.h` public header. `SentryStacktrace` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10078)
+- Stop shipping the `PrivateHeaders` directory in `Sentry.framework`. Hybrid SDKs should use `SentrySDK.internal` or `SentryObjCSDK.internal` instead of importing private headers (#10137)
 
 ### Improvements
 
