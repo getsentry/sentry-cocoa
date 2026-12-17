@@ -185,10 +185,6 @@ Therefore, the default log level is error for tests. If debug logs can help with
 
 CI runs UI tests on simulators via the `ui-tests.yml` workflow for every PR and every commit on main.
 
-#### Saucelabs
-
-You can find the available devices on [their website](https://saucelabs.com/platform/supported-browsers-devices). Another way to check their available devices is to go to [live app testing](https://app.saucelabs.com/live/app-testing), go to iOS-Swift and click on choose device. This brings the full list of devices with more details.
-
 ### Test Expectations
 
 We recommend using `XCTAssertEqual(<VALUE>, <EXPECTED VALUE>)` over `XCTAssertEqual(<EXPECTED VALUE>, <VALUE>)` for no strong reason, but to align so tests are consistent and therefore easier to read.

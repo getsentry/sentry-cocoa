@@ -5,7 +5,6 @@
 @class SentryInAppLogic;
 @class SentryTimeToDisplayTracker;
 @class UIViewController;
-@class SentrySpanId;
 @class SentryDispatchQueueWrapper;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -99,14 +98,6 @@ SENTRY_NO_INIT
                            callbackToOrigin:(void (^)(void))callback;
 
 - (void)reportFullyDisplayed;
-
-- (SentryObjCSwiftUISpanHelper *)startTimeToDisplayTrackerForScreen:(NSString *)screenName
-                                                 waitForFullDisplay:(BOOL)waitforFullDisplay
-                                                      transactionId:(SentrySpanId *)transactionId;
-
-+ (SentryObjCSwiftUISpanHelper *)startTimeToDisplayTrackerForScreen:(NSString *)screenName
-                                                 waitForFullDisplay:(BOOL)waitforFullDisplay
-                                                      transactionId:(SentrySpanId *)transactionId;
 
 @end
 

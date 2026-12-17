@@ -61,7 +61,7 @@ static BOOL swizzlingIsActive = FALSE;
  * @c class_replaceMethod ADDS a lifecycle method when the subclass doesn't implement one — while
  * still inside the outermost initializer frame. That is the same mechanism GH-1361 blamed for the
  * GH-1355 convenience-initializer crash, so this funnel does not eliminate the condition. We tried
- * to reproduce GH-1355 on simulators and on real iOS 15 devices in SauceLabs (#8667) and could not.
+ * to reproduce GH-1355 on simulators and on real iOS 15 devices (#8667) and could not.
  * The option shipped opt-in first (PR #8687) and is on by default since v10. Setting
  * @c options.enableUIViewControllerInitSwizzling to @c NO restores the eager image scan.
  *
