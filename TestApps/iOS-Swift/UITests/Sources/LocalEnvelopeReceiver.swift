@@ -1,4 +1,4 @@
-@_spi(Private) import SentrySwift
+@_spi(Private) @testable import SentrySwift
 import Foundation
 import Network
 import zlib
@@ -15,13 +15,19 @@ actor LocalEnvelopeReceiver {
         let type: String?
         let contentType: String?
         let byteCount: Int
+        let attributedSampleCount: Int?
+    }
+
+    struct Session: Sendable {
+        let status: String
+        let abnormalMechanism: String?
     }
 
     private enum ReceiverError: Error {
         case listenerTimedOut, missingPort, incompleteRequest, invalidRequest, invalidGzip, invalidEnvelope
     }
 
-    private struct EventTimeout: LocalizedError {
+    struct EventTimeout: LocalizedError {
         let diagnostics: String
 
         var errorDescription: String? { "Timed out waiting for a matching event. Received: \(diagnostics)" }
@@ -69,6 +75,7 @@ actor LocalEnvelopeReceiver {
     private var isStopped = false
     private var connections: [ObjectIdentifier: NWConnection] = [:]
     private var events: [Event] = []
+    private(set) var sessions: [Session] = []
     private var waiters: [EventWaiter] = []
     private var requests: [String] = []
 
@@ -234,6 +241,11 @@ actor LocalEnvelopeReceiver {
         let itemTypes = upload.envelope.items.map { $0.type() }.joined(separator: ", ")
         requests.append("\(request.path): [\(itemTypes)]")
         Self.decodeEvents(in: upload).forEach { publish($0) }
+        for item in upload.envelope.items where item.type() == "session" {
+            if let data = item.data, let session = SentrySerializationSwift.session(with: data) {
+                sessions.append(Session(status: session.status.rawValue, abnormalMechanism: session.abnormalMechanism))
+            }
+        }
     }
 
     private func receive(from connection: NWConnection) async throws -> (Data?, Bool) {
@@ -270,11 +282,20 @@ actor LocalEnvelopeReceiver {
             let length = item.data?.count ?? 0
             if item.type() == "attachment" {
                 let header = try JSONSerialization.jsonObject(with: Data(data[headerStart..<headerEnd])) as? [String: Any]
+                let type = header?["attachment_type"] as? String
+                let attributedSampleCount: Int?
+                if type == "event.flamegraph", let data = item.data {
+                    let graph = try JSONDecoder().decode(SentryRelayWireFormat.Attachments.FlameGraph.self, from: data)
+                    attributedSampleCount = graph.attributedSampleCount
+                } else {
+                    attributedSampleCount = nil
+                }
                 attachmentHeaders.append(AttachmentHeader(
                     filename: header?["filename"] as? String,
-                    type: header?["attachment_type"] as? String,
+                    type: type,
                     contentType: header?["content_type"] as? String,
-                    byteCount: length
+                    byteCount: length,
+                    attributedSampleCount: attributedSampleCount
                 ))
             }
             headerStart = headerEnd + 1 + length + 1

@@ -59,6 +59,12 @@ extension BaseUITest {
         return try await receiver.awaitEvent(timeout: timeout, where: matches)
     }
 
+    @MainActor
+    func receivedSessions() async throws -> [LocalEnvelopeReceiver.Session] {
+        let receiver = try XCTUnwrap(envelopeReceiver, "Enable capturesSentryEnvelopes to receive sessions")
+        return await receiver.sessions
+    }
+
     func newAppSession() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["--io.sentry.ui-test.test-name"] = name
