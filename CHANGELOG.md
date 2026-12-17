@@ -9,6 +9,7 @@
 - Wake the SentryCrash cache worker during SDK shutdown to avoid a main-thread stall of up to one second (#10101)
 - Prevent SDK startup crashes when stored SentryCrash reports or app state contain malformed Unicode escapes (#10102)
 - Avoid deadlocks between SDK thread collectors by skipping bulk stack snapshots while another collector is suspending threads (#10138)
+- Release Mach thread lists when bulk stack snapshots exceed the supported thread count, preventing kernel resource leaks (#10140)
 
 ### Improvements
 
