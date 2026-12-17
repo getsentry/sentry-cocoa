@@ -1,7 +1,7 @@
 #import "SentryStacktraceBuilder.h"
 #import "SentryCrashStackEntryMapper.h"
-#import "SentryFrame.h"
 #import "SentryLogC.h"
+#import "SentryStacktraceBuilder+SwiftPrivate.h"
 #import "SentrySwift.h"
 #import <dlfcn.h>
 
@@ -51,8 +51,8 @@ NS_ASSUME_NONNULL_BEGIN
         [self buildStackTraceFromAddresses:[self.currentThreadStackProvider captureStackEntries]];
 }
 
-+ (SENTRY_SWIFT_MIGRATION_ID(
-    SentryStacktrace))buildStacktraceFromFrames:(NSArray<SentryFrame *> *)frames
++ (SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))buildStacktraceFromFrames:
+    (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryFrame)> *)frames
 {
     NSArray<SentryFrame *> *framesCleared = [SentryFrameRemover removeNonSdkFrames:frames];
 

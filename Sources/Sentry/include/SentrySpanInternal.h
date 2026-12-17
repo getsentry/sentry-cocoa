@@ -5,7 +5,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class SentryFrame;
 @class SentryId;
 @class SentryTracer;
 
@@ -94,10 +93,6 @@ SENTRY_NO_INIT
  */
 @property (nullable, nonatomic, readonly, weak) SentryTracer *tracer;
 
-/**
- * Frames of the stack trace associated with the span.
- */
-@property (nullable, nonatomic, strong) NSArray<SentryFrame *> *frames;
 @property (nonatomic, strong, readonly) SENTRY_SWIFT_MIGRATION_ID(SentryFeatureFlagBufferWrapper)
     featureFlagBuffer;
 

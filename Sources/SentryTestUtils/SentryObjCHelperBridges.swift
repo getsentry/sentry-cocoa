@@ -2,6 +2,16 @@
 @_exported import SentryTestUtilsObjC
 @_spi(Private) import Sentry
 
+extension SentryCrashStackEntryMapper {
+    /// `mapAddress` comes back as `id` because the header is imported by Swift.
+    public func mapAddress(_ address: UInt) -> Frame {
+        guard let frame = mapAddressObject(address) as? Frame else {
+            return Frame()
+        }
+        return frame
+    }
+}
+
 // Clang modules cannot declare conformance to a Swift-owned protocol. SwiftPM knows both
 // types belong to this package; Xcode treats them as foreign modules.
 #if SWIFT_PACKAGE

@@ -1,4 +1,3 @@
-#import "SentryFrame.h"
 #import "SentryMechanismContext.h"
 #import "SentryNSError.h"
 #if __has_include(<Sentry/SentryDefines.h>)
@@ -20,9 +19,6 @@ SENTRY_NO_INIT
 @end
 
 @interface SentryNSError () <SentryInternalSerializable>
-@end
-
-@interface SentryFrame () <SentryInternalSerializable>
 @end
 
 @interface SentryMechanismContext () <SentryInternalSerializable>

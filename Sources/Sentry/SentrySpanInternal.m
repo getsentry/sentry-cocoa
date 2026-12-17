@@ -1,6 +1,5 @@
 #import "SentryDefaultThreadInspector.h"
 #import "SentryDeprecated+Private.h"
-#import "SentryFrame.h"
 #import "SentryInternalDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryLogC.h"

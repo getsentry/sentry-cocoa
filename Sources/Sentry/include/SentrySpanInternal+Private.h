@@ -1,3 +1,4 @@
+#import "SentrySpanInternal+SwiftPrivate.h"
 #import "SentrySpanInternal.h"
 
 #import "SentryProfilingConditionals.h"
