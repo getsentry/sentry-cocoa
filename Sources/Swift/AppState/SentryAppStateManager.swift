@@ -1,5 +1,6 @@
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
+import Foundation
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 import UIKit
@@ -18,7 +19,7 @@ import UIKit
     private let debuggerStatusProvider: SentryDebuggerStatusProvider
     private let fileManager: SentryFileManager?
     private let sysctlWrapper: SentrySysctl
-#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+#if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
     private let dispatchQueue: SentryDispatchQueueWrapper
     private let notificationCenter: SentryNSNotificationCenterWrapper
     private let _updateAppState: (@escaping (SentryAppState) -> Void) -> Void
@@ -32,7 +33,7 @@ import UIKit
         debuggerStatusProvider = dependencies.debuggerStatusProvider
         fileManager = dependencies.fileManager
         sysctlWrapper = dependencies.sysctlWrapper
-#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+#if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
         dispatchQueue = dependencies.dispatchQueueWrapper
         notificationCenter = dependencies.notificationCenterWrapper
         let lock = NSRecursiveLock()
@@ -41,10 +42,16 @@ import UIKit
             // Is the current process being traced or not? If it is a debugger is attached.
             let isDebugging = debuggerStatusProvider.isBeingTraced
 
+            #if os(macOS)
+            let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
+            let vendorId: String? = nil
+            #else
             let device = UIDevice.current
+            let osVersion = device.systemVersion
             let vendorId = device.identifierForVendor?.uuidString
+            #endif
 
-            return SentryAppState(releaseName: releaseName, osVersion: device.systemVersion, vendorId: vendorId, isDebugging: isDebugging, systemBootTimestamp: sysctlWrapper.systemBootTimestamp, runId: currentRun.id)
+            return SentryAppState(releaseName: releaseName, osVersion: osVersion, vendorId: vendorId, isDebugging: isDebugging, systemBootTimestamp: sysctlWrapper.systemBootTimestamp, runId: currentRun.id)
         }
         _buildCurrentAppState = buildCurrentAppState
         let updateAppState: (@escaping (SentryAppState) -> Void) -> Void = { [fileManager] block in
@@ -60,7 +67,7 @@ import UIKit
 #endif
     }
 
-#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+#if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
 
 #if DEBUG // Test support.
     /// Test-only initializer to allow injecting a custom `buildCurrentAppState` closure for testing
@@ -94,11 +101,15 @@ import UIKit
     }
 
     @objc public func start() {
+        start(isActive: false)
+    }
+
+    func start(isActive: Bool) {
         if startCount == 0 {
             notificationCenter.addObserver(
                 self,
                 selector: #selector(didBecomeActive),
-                name: UIApplication.didBecomeActiveNotification,
+                name: Application.didBecomeActiveNotification,
                 object: nil
             )
             notificationCenter.addObserver(
@@ -110,17 +121,17 @@ import UIKit
             notificationCenter.addObserver(
                 self,
                 selector: #selector(willResignActive),
-                name: UIApplication.willResignActiveNotification,
+                name: Application.willResignActiveNotification,
                 object: nil
             )
             notificationCenter.addObserver(
                 self,
                 selector: #selector(willTerminate),
-                name: UIApplication.willTerminateNotification,
+                name: Application.willTerminateNotification,
                 object: nil
             )
 
-            storeCurrentAppState()
+            storeCurrentAppState(isActive: isActive)
         }
 
         startCount += 1
@@ -156,7 +167,7 @@ import UIKit
             // https://developer.apple.com/documentation/foundation/nsnotificationcenter/1413994-removeobserver
             notificationCenter.removeObserver(
                 self,
-                name: UIApplication.didBecomeActiveNotification,
+                name: Application.didBecomeActiveNotification,
                 object: nil
             )
             notificationCenter.removeObserver(
@@ -166,12 +177,12 @@ import UIKit
             )
             notificationCenter.removeObserver(
                 self,
-                name: UIApplication.willResignActiveNotification,
+                name: Application.willResignActiveNotification,
                 object: nil
             )
             notificationCenter.removeObserver(
                 self,
-                name: UIApplication.willTerminateNotification,
+                name: Application.willTerminateNotification,
                 object: nil
             )
         }
@@ -192,8 +203,10 @@ import UIKit
         fileManager?.readPreviousAppState()
     }
 
-    func storeCurrentAppState() {
-        fileManager?.store(buildCurrentAppState())
+    func storeCurrentAppState(isActive: Bool = false) {
+        let state = buildCurrentAppState()
+        state.isActive = isActive
+        fileManager?.store(state)
     }
 
     @objc public func updateAppState(_ block: @escaping (SentryAppState) -> Void) {
