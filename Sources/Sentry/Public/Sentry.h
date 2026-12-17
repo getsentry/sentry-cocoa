@@ -8,7 +8,6 @@ FOUNDATION_EXPORT double SentryVersionNumber;
 FOUNDATION_EXPORT const unsigned char SentryVersionString[];
 
 #    import <Sentry/SentryCrashExceptionApplication.h>
-#    import <Sentry/SentryDebugMeta.h>
 #    import <Sentry/SentryDefines.h>
 #    import <Sentry/SentryError.h>
 #    import <Sentry/SentryFrame.h>

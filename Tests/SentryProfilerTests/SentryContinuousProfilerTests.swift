@@ -275,7 +275,7 @@ final class SentryContinuousProfilerTests: XCTestCase {
         class UnserializableDebugMeta: DebugMeta {
             override func serialize() -> [String: Any] {
                 // Inject a failing collaborator output without replacing the JSON serializer.
-                return ["image_addr": NSObject()]
+                ["image_addr": NSObject()]
             }
         }
         let debugImageProvider = TestDebugImageProvider()
