@@ -690,6 +690,28 @@ final class SentryAppHangObservationTests: XCTestCase {
         XCTAssertEqual(recovered.outcome, .recovered)
     }
 
+    func testPause_whenReportableDelayBackgrounds_shouldRetainOnlyForegroundDurationUntilRecovery() throws {
+        // -- Arrange --
+        var observation = SentryAppHangObservation(profilingThreshold: .milliseconds(250), reportingThreshold: .seconds(1))
+        let ongoing = try XCTUnwrap(observation.observe(.init(duration: 1.25, isOngoing: true)))
+
+        // -- Act --
+        let deactivation = observation.pause(backgrounded: false)
+        let background = observation.pause(backgrounded: true)
+        let suspended = observation.observe(.init(duration: 9, isOngoing: true))
+        let recovery = observation.observe(.init(duration: 10, isOngoing: false))
+
+        // -- Assert --
+        XCTAssertTrue(deactivation.retained)
+        XCTAssertEqual(deactivation.update?.outcome, .paused)
+        XCTAssertTrue(background.retained)
+        XCTAssertEqual(background.update?.outcome, .backgrounded)
+        XCTAssertNil(suspended)
+        XCTAssertEqual(recovery?.id, ongoing.id)
+        XCTAssertEqual(recovery?.outcome, .recovered)
+        XCTAssertEqual(recovery?.duration, .seconds(1.25))
+    }
+
     func testInterrupt_whenDelayOngoing_shouldRetainLastActiveDurationWithoutInferringRecovery() throws {
         // -- Arrange --
         var observation = SentryAppHangObservation(profilingThreshold: .milliseconds(250), reportingThreshold: .seconds(1))
