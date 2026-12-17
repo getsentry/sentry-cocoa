@@ -8,6 +8,13 @@
 - Use action verbs for job names, avoid redundant workflow prefixes, and omit tool versions
 - Keep job names to three or four words when practical
 
+## Untrusted Workflow Inputs
+
+When passing untrusted values such as pull request titles or workflow dispatch inputs to a script, put the `${{ ... }}` expression in the consuming step's `env:` mapping. This keeps the value out of the generated script source.
+
+- In `run:`, read the variable with double quotes, for example `"$PR_TITLE"`. See [GitHub's guidance on environment variables](https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable).
+- In `actions/github-script`'s `with.script`, read the variable from `process.env`, for example `process.env.PR_TITLE`. See [Passing inputs to the script](https://github.com/actions/github-script#passing-inputs-to-the-script).
+
 ## Concurrency
 
 Use conditional cancellation unless the workflow is pull-request-only:
