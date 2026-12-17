@@ -20,9 +20,16 @@ func triggerNonFullyBlockingAppHang() {
     }
 }
 
-/// Triggers a fully blocking app hang by blocking the main thread for around 5 seconds.
+/// Blocks the main thread for the selected V3 sample scenario.
 func triggerFullyBlockingAppHangThreadSleeping() {
-    sleep(5)
+    let arguments = ProcessInfo.processInfo.arguments
+    if arguments.contains("--io.sentry.app-hangs.sample-only") {
+        Thread.sleep(forTimeInterval: 0.5)
+    } else if arguments.contains("--io.sentry.app-hangs.sampling-limit") {
+        Thread.sleep(forTimeInterval: 12)
+    } else {
+        Thread.sleep(forTimeInterval: 5)
+    }
 }
 
 // Blocks the main thread for 5 seconds while decoding an image in a loop.
