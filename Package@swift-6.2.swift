@@ -67,38 +67,38 @@ if !buildXCFramework {
     targets += [
         .binaryTarget(
             name: "Sentry",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry.xcframework.zip",
-            checksum: "93ce95ade665fa27cc05c9b3e644cc4c9c599b39aaa49dae5b9b79041db30126" //Sentry-Static
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.1/Sentry.xcframework.zip",
+            checksum: "22174ed89b687008810ccdd19a9c717eb960eefe5a1796deea90dcae08d448d8" //Sentry-Static
         ),
         .binaryTarget(
             name: "Sentry-Dynamic",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry-Dynamic.xcframework.zip",
-            checksum: "40097bd9529d42ac221e4a4de08b183cda39580d09744036ea66787f7edeba37" //Sentry-Dynamic
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.1/Sentry-Dynamic.xcframework.zip",
+            checksum: "1200bbe7fbdf5c457e3f6502c7bd55769074b26adfc4659780e36a1f77657184" //Sentry-Dynamic
         ),
         .binaryTarget(
             name: "Sentry-Dynamic-WithARM64e",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry-Dynamic-WithARM64e.xcframework.zip",
-            checksum: "ad51f6b19b347e76682cf4c611218e231114ca733e984809b665617cebd869b6" //Sentry-Dynamic-WithARM64e
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.1/Sentry-Dynamic-WithARM64e.xcframework.zip",
+            checksum: "ade577ad7e9fa45a86d5cb03d8c0580e32f9ddabefb5dfc3eb8cab80bcaf0f94" //Sentry-Dynamic-WithARM64e
         ),
         .binaryTarget(
             name: "Sentry-WithoutUIKitOrAppKit",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry-WithoutUIKitOrAppKit.xcframework.zip",
-            checksum: "ed0ded00e1f8dc3ac668b6779cbcb92b48426d44f8f0888baa2322969cdbf807" //Sentry-WithoutUIKitOrAppKit
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.1/Sentry-WithoutUIKitOrAppKit.xcframework.zip",
+            checksum: "640b936e569f381ba334d4825ae5b586dcec20305b678b69bc68dbe5d8e45b37" //Sentry-WithoutUIKitOrAppKit
         ),
         .binaryTarget(
             name: "Sentry-WithoutUIKitOrAppKit-WithARM64e",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry-WithoutUIKitOrAppKit-WithARM64e.xcframework.zip",
-            checksum: "dbff588e1d6b974cebf13c6c1a651546960eaaab779d7a9bda692a9f2b4a79e9" //Sentry-WithoutUIKitOrAppKit-WithARM64e
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.1/Sentry-WithoutUIKitOrAppKit-WithARM64e.xcframework.zip",
+            checksum: "dd2c77e066f07ca706d25eb12d29eede072874439351c46dfc282c86d13690be" //Sentry-WithoutUIKitOrAppKit-WithARM64e
         ),
         .binaryTarget(
             name: "SentryObjC-Dynamic",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/SentryObjC-Dynamic.xcframework.zip",
-            checksum: "2a5d3da7e47cc92f185dd7c7d8e0840fa3250683548f6064b3b67840ce45730c" //SentryObjC-Dynamic
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.1/SentryObjC-Dynamic.xcframework.zip",
+            checksum: "bd4d4174cfb7855150001dc2c4363fa96ab578c46ae7a8d7c0f71b13656f8719" //SentryObjC-Dynamic
         ),
         .binaryTarget(
             name: "SentryObjC-Static",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/SentryObjC-Static.xcframework.zip",
-            checksum: "886a2f900bff3321997346263080ee54c660975cf3f1e98c8b5f417ade3075ca" //SentryObjC-Static
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.1/SentryObjC-Static.xcframework.zip",
+            checksum: "2f29c8545d426c0369d71c2aaa3b4009122b2d22e08fd1fd603a7b2366cdf96e" //SentryObjC-Static
         ),
         .target(
             name: "SentrySwiftUI",
