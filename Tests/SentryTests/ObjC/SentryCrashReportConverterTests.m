@@ -4,11 +4,9 @@
 #import "SentryBreadcrumb.h"
 #import "SentryCrashReportConverter.h"
 #import "SentryDateUtils.h"
-#import "SentryDebugMeta.h"
 #import "SentryFrame.h"
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
-#import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import <XCTest/XCTest.h>
 #import <signal.h>

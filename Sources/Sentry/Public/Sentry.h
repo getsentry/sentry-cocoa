@@ -9,7 +9,6 @@ FOUNDATION_EXPORT const unsigned char SentryVersionString[];
 
 #    import <Sentry/SentryBreadcrumb.h>
 #    import <Sentry/SentryCrashExceptionApplication.h>
-#    import <Sentry/SentryDebugMeta.h>
 #    import <Sentry/SentryDefines.h>
 #    import <Sentry/SentryError.h>
 #    import <Sentry/SentryFrame.h>
@@ -20,9 +19,7 @@ FOUNDATION_EXPORT const unsigned char SentryVersionString[];
 #    import <Sentry/SentryMechanismContext.h>
 #    import <Sentry/SentryNSError.h>
 #    import <Sentry/SentrySerializable.h>
-#    import <Sentry/SentrySpanId.h>
 #    import <Sentry/SentrySpanStatus.h>
-#    import <Sentry/SentryStacktrace.h>
 #    import <Sentry/SentryWithoutUIKit.h>
 
 // Headers here are to be used by Hybrid SDKs

@@ -4,15 +4,13 @@ Rules for the mixed-language SDK, and for converting a public type in `Sources/S
 
 ## Glossary
 
-- **`Sentry`** — The framework users import. The Xcode target `Sentry` in `Sentry.xcodeproj` builds `Sentry.framework` from source.
+- **`Sentry`** — The Swift module users import, whether they build the package from source or link the prebuilt `Sentry.framework`.
 - **`Sentry` (SwiftPM target)** — SwiftPM target for `Sources/Swift`. Its module is also named `Sentry`.
 - **`SentryObjCInternal`** — SwiftPM target for the Objective-C and C implementation under `Sources/Sentry`.
-- **`SentryHeaders`** — Public Objective-C headers in `Sources/Sentry/Public`. Umbrella: `Sentry.h` in `Sources/Resources/Sentry.modulemap`.
+- **`SentryHeaders`** — Public Objective-C headers in `Sources/Sentry/Public`. The prebuilt framework exports `Sentry.h` through `Sources/Resources/SentrySPM.modulemap`.
 - **`_SentryPrivate`** — Private Objective-C headers for SDK Swift. List: `Sources/Sentry/include/SentryPrivate.h`. Users do not import this module.
 - **`SentrySwift.h`** — Shim at `Sources/Sentry/include/SentrySwift.h`. Objective-C imports this to call Swift.
 - **`SentryObjC`** — Separate Objective-C client API. Update a wrapper only when a converted type is mirrored. See [SENTRY-OBJC.md](./SENTRY-OBJC.md).
-
-Depending on how you interact with building the SDK, it's likely that you'll typically only build `Sentry` from within the `.xcodeproj` file. The list above is mainly meant to help navigate the different moving parts of migrating Objective-C code to Swift.
 
 ## Rules
 

@@ -2,7 +2,6 @@
 #import "SentryBreadcrumb+Private.h"
 #import "SentryBreadcrumb.h"
 #import "SentryDateUtils.h"
-#import "SentryDebugMeta.h"
 #import "SentryFormatter.h"
 #import "SentryFrame.h"
 #import "SentryInternalDefines.h"
@@ -10,7 +9,6 @@
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
 #import "SentrySanitizerUtils.h"
-#import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import <signal.h>
 #import <stdint.h>
