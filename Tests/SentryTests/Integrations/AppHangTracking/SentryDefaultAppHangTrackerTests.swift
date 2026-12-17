@@ -768,6 +768,8 @@ final class SentryHangTrackingV3IntegrationTests: XCTestCase {
 
         func application() -> SentryApplication? { nil }
 
+        func capturePendingAppHangs() { }
+
         func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
             SentryAppHangProfiler(interval: interval, maxDuration: maxDuration, dependencies: self, queue: profilerQueue) { [recovered] episode, diagnostic in
                 if episode.outcome == .recovered { recovered.record((episode, diagnostic)) }

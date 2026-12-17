@@ -1477,6 +1477,28 @@ class SentryHttpTransportTests: XCTestCase {
         )
     }
 
+    func testEnqueueDurably_whenOffline_shouldCacheEventAndFlamegraphTogetherAndRetryWhenOnline() throws {
+        // -- Arrange --
+        givenNoInternetConnection()
+        let graph = Data("flamegraph payload".utf8)
+        let attachment = SentryRelayWireFormat.Attachments.FlameGraph.attachment(data: graph)
+        let attachmentItem = try XCTUnwrap(SentryEnvelopeItem(attachment: attachment, maxAttachmentSize: 1_024))
+        let envelope = SentryEnvelope(id: fixture.event.eventId, items: [SentryEnvelopeItem(event: fixture.event), attachmentItem])
+
+        // -- Act --
+        XCTAssertEqual(sut.enqueueDurably?(envelope), true)
+        let contents = try XCTUnwrap(fixture.fileManager.getOldestEnvelope()?.contents)
+        let cached = try XCTUnwrap(SentrySerializationSwift.envelope(with: contents))
+        givenOkResponse()
+        fixture.reachability.triggerNetworkReachable()
+
+        // -- Assert --
+        XCTAssertEqual(cached.header.eventId, fixture.event.eventId)
+        XCTAssertEqual(cached.items.last?.data, graph)
+        XCTAssertEqual(fixture.requestManager.requests.count, 2)
+        assertEnvelopesStored(envelopeCount: 0)
+    }
+
     func testSendsWhenNetworkComesBack() {
         givenNoInternetConnection()
 

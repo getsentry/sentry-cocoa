@@ -10,6 +10,7 @@ final class SentryAppHangStore {
         var hasWrittenContext = false
         var liveCollections: Set<SentryHangPersistence.ID> = []
         var previousFatal: SentryAppHangRecord?
+        var previousCrashCandidate: SentryAppHangRecord?
         var processedPreviousRun = false
         var memoryReports: [UUID: (record: SentryAppHangRecord, graph: Diagnostic)] = [:]
     }
@@ -126,17 +127,21 @@ final class SentryAppHangStore {
         state.withLock { $0.previousFatal }
     }
 
-    /// Only startup infers an unobserved termination, and never when a native crash was recorded.
+    /// Only startup infers an unobserved termination. A recorded crash requires the report's timestamp.
     @discardableResult
     func classifyPreviousRun(currentAppState: SentryAppState, crashedLastLaunch: Bool?) -> SentryAppHangRecord? {
         state.withLock { state in
             guard !state.processedPreviousRun else { return state.previousFatal }
             guard currentAppState.runId == runId else { return nil }
             state.processedPreviousRun = true
-            guard var candidate = recoverPreviousEpisodes(current: currentAppState, previous: crashedLastLaunch == false ? fileManager.readPreviousAppState() : nil,
+            guard var candidate = recoverPreviousEpisodes(current: currentAppState, previous: crashedLastLaunch == nil ? nil : fileManager.readPreviousAppState(),
                                                             excluding: state.liveCollections) else { return nil }
-            candidate.state = .fatal
-            if stage(candidate) { state.previousFatal = candidate }
+            if crashedLastLaunch == true {
+                state.previousCrashCandidate = candidate
+            } else {
+                candidate.state = .fatal
+                if stage(candidate) { state.previousFatal = candidate }
+            }
             return state.previousFatal
         }
     }
@@ -171,6 +176,28 @@ final class SentryAppHangStore {
         return nil
     }
 
+    /// A native crash is authoritative for the session, but it does not swallow an overlapping hang.
+    func classifyCrash(runId: SentryCurrentRun.ID, timestamp: Date) {
+        state.withLock { state in
+            guard var record = state.previousCrashCandidate, record.runId == runId else { return }
+            // Native crash reports have Unix-second timestamps. Allow their rounding and the
+            // one-second interval between ongoing hang observations, not the whole app run.
+            let delta = timestamp.timeIntervalSince(record.updatedAt)
+            guard (-1...1).contains(delta) else { return }
+            record.state = .fatal
+            if stage(record) { state.previousCrashCandidate = nil }
+        }
+    }
+
+    func writeSession(_ session: SentrySession, for record: SentryAppHangRecord) -> Bool {
+        state.withLock { _ in
+            guard readPending(id: record.id) != nil,
+                  let path = path("session.json", for: record.id),
+                  let data = SentrySerializationSwift.data(withJSONObject: session.serializeForPersistence()) else { return false }
+            return fileManager.write(data, toPath: path)
+        }
+    }
+
     func pendingReports() -> [SentryAppHangRecord] {
         state.withLock { state in
             (loadPendingReports() + state.memoryReports.values.map(\.record)).sorted { $0.updatedAt < $1.updatedAt }
@@ -193,6 +220,11 @@ final class SentryAppHangStore {
         }
         guard let graph, let data = try? JSONEncoder().encode(graph), data.count <= Diagnostic.maximumAttachmentBytes else { return nil }
         return data
+    }
+
+    func readSession(for record: SentryAppHangRecord) -> SentrySession? {
+        guard let path = path("session.json", for: record.id), let data = try? fileManager.readData(fromPath: path) else { return nil }
+        return SentrySerializationSwift.session(with: data)
     }
 
     func complete(_ record: SentryAppHangRecord) {

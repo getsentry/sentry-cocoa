@@ -23,6 +23,9 @@ struct SentryEventSourceReport {
         ///   - runEnd: How the run ended according to the report, or `nil` when the report doesn't
         ///     describe the end of the run, such as a hang.
         case diagnostic(attachments: [Attachment], runEnd: RunEnd?)
+        /// A frozen hang diagnostic and its own abnormal session, if the hang ended the run.
+        /// A nil hint sends only the session because the diagnostic could not be collected.
+        case appHang(hint: Hint?, session: SentrySession?, beforeSend: ((Event, Hint) -> Event?)?)
     }
 
     /// How a diagnostic says the run ended. Another source may have reported the same end as its
