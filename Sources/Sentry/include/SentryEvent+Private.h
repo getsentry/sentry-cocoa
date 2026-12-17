@@ -20,6 +20,9 @@
  */
 @property (nonatomic) BOOL isFromPreviousProcess;
 
+/** An in-process hang report already contains frozen release, distribution and scope data. */
+@property (nonatomic) BOOL isAppHangV3;
+
 /**
  * This indicates whether this event represents an app hang.
  */
