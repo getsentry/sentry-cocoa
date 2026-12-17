@@ -83,17 +83,13 @@ import Foundation
                     SentrySDKLog.debug("SentryBinaryImageCache is already started. Skipping start.")
                     return false
                 }
-                state.isStarted = true
-                state.isDebug = isDebug
-                state.acknowledgedRevision = nil
-                state.snapshot = .empty
-                state.mainExecutableAddress = nil
+                state = State(isStarted: true, isDebug: isDebug)
                 return true
             }
             guard shouldStart else { return [] }
 
             source.start()
-            return refreshUnderAcquisitionLock(startupProcessPath: processInfoWrapper.processPath)
+            return refreshUnderAcquisitionLock(previous: .empty, startupProcessPath: processInfoWrapper.processPath).added
         }
 
         validateDuplicatedSDK(for: newlyAdded)
@@ -106,11 +102,7 @@ import Foundation
                     SentrySDKLog.debug("SentryBinaryImageCache is already stopped. Skipping stop.")
                     return false
                 }
-                state.isStarted = false
-                state.isDebug = false
-                state.acknowledgedRevision = nil
-                state.snapshot = .empty
-                state.mainExecutableAddress = nil
+                state = State()
                 return true
             }
             guard shouldStop else { return }
@@ -121,7 +113,7 @@ import Foundation
 
     @objc
     public func imageByAddress(_ address: UInt64) -> SentryBinaryImageInfo? {
-        guard let snapshot = acquireCurrentSnapshot() else { return nil }
+        let snapshot = acquireCurrentSnapshot()
         guard let index = snapshot.indexOfImage(containing: address) else { return nil }
         return snapshot.views[index]
     }
@@ -135,12 +127,12 @@ import Foundation
 
     /// Returns all immutable image records from a single acquired snapshot.
     func allImageRecords() -> [SentryBinaryImageRecord] {
-        acquireCurrentSnapshot()?.records ?? []
+        acquireCurrentSnapshot().records
     }
 
     /// Resolves a sequence of addresses against a single acquired snapshot, preserving input order and duplicates.
     func imageRecords<S: Sequence>(forAddresses addresses: S) -> [SentryBinaryImageRecord] where S.Element == UInt64 {
-        guard let snapshot = acquireCurrentSnapshot() else { return [] }
+        let snapshot = acquireCurrentSnapshot()
         var result = [SentryBinaryImageRecord]()
 
         for address in addresses {
@@ -154,66 +146,36 @@ import Foundation
 }
 
 private extension SentryBinaryImageCache {
-    func acquireCurrentSnapshot() -> SentryBinaryImageSnapshot? {
-        let currentRev = source.currentRevision()
+    func publishedSnapshot() -> (snapshot: SentryBinaryImageSnapshot, needsRefresh: Bool) {
+        let revision = source.currentRevision()
+        return stateMutex.withLock { state in
+            // A stopped cache publishes an empty snapshot. An unavailable revision never counts as a hit.
+            let needsRefresh = state.isStarted && (revision == nil || revision != state.acknowledgedRevision)
+            return (state.snapshot, needsRefresh)
+        }
+    }
 
-        // Fast path: unchanged revision reuses the published snapshot without taking acquisitionMutex.
-        let fastResult: (started: Bool, upToDate: Bool, snapshot: SentryBinaryImageSnapshot) = stateMutex.withLock { state in
-            guard state.isStarted else {
-                return (false, true, .empty)
-            }
-            if let currentRev, state.acknowledgedRevision == currentRev {
-                return (true, true, state.snapshot)
-            }
-            return (true, false, state.snapshot)
+    func acquireCurrentSnapshot() -> SentryBinaryImageSnapshot {
+        let current = publishedSnapshot()
+        guard current.needsRefresh else { return current.snapshot }
+
+        let (snapshot, added): (SentryBinaryImageSnapshot, [SentryBinaryImageRecord]) = acquisitionMutex.withLock { _ in
+            // Another writer may have refreshed or stopped the cache while we waited.
+            let latest = publishedSnapshot()
+            guard latest.needsRefresh else { return (latest.snapshot, []) }
+            return refreshUnderAcquisitionLock(previous: latest.snapshot)
         }
 
-        if !fastResult.started {
-            return nil
-        }
-        if fastResult.upToDate {
-            return fastResult.snapshot
-        }
-
-        // Slow path: serialize acquisition outside stateMutex.
-        let (snapshot, newlyAdded): (SentryBinaryImageSnapshot?, [SentryBinaryImageRecord]) = acquisitionMutex.withLock { _ in
-            let recheckRev = source.currentRevision()
-            let recheck: (started: Bool, upToDate: Bool, snapshot: SentryBinaryImageSnapshot) = stateMutex.withLock { state in
-                guard state.isStarted else {
-                    return (false, true, .empty)
-                }
-                if let recheckRev, state.acknowledgedRevision == recheckRev {
-                    return (true, true, state.snapshot)
-                }
-                return (true, false, state.snapshot)
-            }
-
-            if !recheck.started {
-                return (nil, [])
-            }
-            if recheck.upToDate {
-                return (recheck.snapshot, [])
-            }
-
-            let added = refreshUnderAcquisitionLock()
-            let published: SentryBinaryImageSnapshot? = stateMutex.withLock { state in
-                state.isStarted ? state.snapshot : nil
-            }
-            return (published, added)
-        }
-
-        validateDuplicatedSDK(for: newlyAdded)
+        validateDuplicatedSDK(for: added)
         return snapshot
     }
 
-    /// Must be called while holding `acquisitionMutex` and NOT holding `stateMutex`.
-    func refreshUnderAcquisitionLock(startupProcessPath: String? = nil) -> [SentryBinaryImageRecord] {
+    /// All writers hold `acquisitionMutex`, so the lifecycle and previous snapshot stay stable until publication.
+    func refreshUnderAcquisitionLock(
+        previous: SentryBinaryImageSnapshot,
+        startupProcessPath: String? = nil
+    ) -> (snapshot: SentryBinaryImageSnapshot, added: [SentryBinaryImageRecord]) {
         let acquisition = source.acquireImages()
-
-        let previous: (started: Bool, snapshot: SentryBinaryImageSnapshot) = stateMutex.withLock { state in
-            (state.isStarted, state.snapshot)
-        }
-        guard previous.started else { return [] }
 
         let nextSnapshot: SentryBinaryImageSnapshot
         let added: [SentryBinaryImageRecord]
@@ -221,26 +183,25 @@ private extension SentryBinaryImageCache {
 
         switch acquisition.status {
         case .unavailable:
-            // Overall acquisition failed: keep the last usable snapshot.
-            return []
+            return (previous, [])
         case .complete:
             // Full scan completed: replace snapshot and omit absent images.
             (nextSnapshot, added) = SentryBinaryImageSnapshot.reconcileComplete(
-                previous: previous.snapshot,
+                previous: previous,
                 acquired: acquisition.records
             )
             nextRevision = acquisition.revision
         case .delta:
             // Verified append-only prefix: merge only newly appended images.
             (nextSnapshot, added) = SentryBinaryImageSnapshot.reconcileDelta(
-                previous: previous.snapshot,
+                previous: previous,
                 added: acquisition.records
             )
             nextRevision = acquisition.revision
         case .partial:
             // Incomplete/mid-scan change: merge without erasing unvisited images and keep revision unacknowledged.
             (nextSnapshot, added) = SentryBinaryImageSnapshot.reconcilePartial(
-                previous: previous.snapshot,
+                previous: previous,
                 acquired: acquisition.records
             )
             nextRevision = nil
@@ -255,8 +216,6 @@ private extension SentryBinaryImageCache {
         }
 
         let isDebug = stateMutex.withLock { state -> Bool in
-            guard state.isStarted else { return false }
-
             state.snapshot = nextSnapshot
             state.acknowledgedRevision = nextRevision
             if let mainExecutableAddress {
@@ -266,7 +225,7 @@ private extension SentryBinaryImageCache {
             return state.isDebug
         }
 
-        return isDebug ? added : []
+        return (nextSnapshot, isDebug ? added : [])
     }
 
     func validateDuplicatedSDK(for records: [SentryBinaryImageRecord]) {

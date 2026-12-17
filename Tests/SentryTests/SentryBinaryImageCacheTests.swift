@@ -2,6 +2,12 @@
 @_spi(Private) @testable import Sentry
 import XCTest
 
+extension SentryBinaryImageRevision: ExpressibleByIntegerLiteral {
+    public init(integerLiteral value: UInt64) {
+        self.init(changeTimestamp: value, infoArrayAddress: 0, imageCount: 0)
+    }
+}
+
 extension SentryBinaryImageRecord {
     init(info: SentryBinaryImageInfo) {
         self.init(name: info.name, uuid: info.uuid, vmAddress: info.vmAddress, address: info.address, size: info.size)
@@ -30,12 +36,12 @@ final class TestBinaryImageSource: SentryBinaryImageSource {
 
     func setImages(
         _ images: [SentryBinaryImageInfo],
-        revision: UInt64?,
+        revision: SentryBinaryImageRevision?,
         status: SentryBinaryImageAcquisition.Status = .complete
     ) {
         state.withLock {
             $0.records = images.map(SentryBinaryImageRecord.init(info:))
-            $0.revision = revision.map { SentryBinaryImageRevision(changeTimestamp: $0, infoArrayAddress: 0, imageCount: 0) }
+            $0.revision = revision
             $0.status = status
         }
     }
@@ -207,6 +213,25 @@ final class SentryBinaryImageCacheTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(source.acquireInvocations, initialAcquisitions + 1)
         XCTAssertEqual(images.count, 1)
+    }
+
+    func testAllImageRecords_whenOnlyCountOrArrayAddressChanges_shouldReacquire() {
+        // -- Arrange --
+        let initialAcquisitions = source.acquireInvocations
+        let image = makeBinaryImage(address: 100)
+        let countChanged = SentryBinaryImageRevision(changeTimestamp: 1, infoArrayAddress: 0, imageCount: 1)
+        let addressChanged = SentryBinaryImageRevision(changeTimestamp: 1, infoArrayAddress: 42, imageCount: 1)
+
+        // -- Act --
+        source.setImages([image], revision: countChanged)
+        let first = sut.allImageRecords()
+        source.setImages([makeBinaryImage(address: 200)], revision: addressChanged)
+        let second = sut.allImageRecords()
+
+        // -- Assert --
+        XCTAssertEqual(first.map(\.address), [100])
+        XCTAssertEqual(second.map(\.address), [200])
+        XCTAssertEqual(source.acquireInvocations, initialAcquisitions + 2)
     }
 
     func testImageByAddress_whenRevisionChanges_shouldReacquireAndFindNewImage() {
@@ -503,7 +528,8 @@ final class SentryBinaryImageCacheTests: XCTestCase {
         DispatchQueue.concurrentPerform(iterations: 500) { [self] index in
             let address = UInt64(index * 200)
             let images = [makeBinaryImage(address: address), makeBinaryImage(address: address + 100)]
-            source.setImages(images, revision: UInt64(index + 2))
+            let revision = SentryBinaryImageRevision(changeTimestamp: UInt64(index + 2), infoArrayAddress: 0, imageCount: 2)
+            source.setImages(images, revision: revision)
             let snapshot = sut.allImageRecords()
 
             // -- Assert --
