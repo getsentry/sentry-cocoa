@@ -6,8 +6,6 @@
 #import "SentryDateUtils.h"
 #import "SentryFrame.h"
 #import "SentryId.h"
-#import "SentryStacktrace.h"
-#import "SentryMechanism.h"
 #import "SentrySwift.h"
 
 @interface SentryInterfacesTests : XCTestCase
