@@ -2014,6 +2014,27 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "captureFeedback:withScope:",
+    "parent": "SentryObjCHub",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "captureFeedback:withScope:",
+    "parent": "SentryObjCSDK",
+    "returnType": "void",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "captureFeedback:withScopeBlock:",
+    "parent": "SentryObjCSDK",
+    "returnType": "void",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "captureFeedbackWithMessage:name:email:source:associatedEventId:attachments:",
     "parent": "SentryObjCSDK",
     "returnType": "void",
@@ -2388,6 +2409,13 @@
     "name": "customSamplingContext",
     "parent": "SentryObjCSamplingContext",
     "returnType": "NSDictionary<NSString *,id> * _Nullable",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "customSource",
+    "parent": "SentryObjCFeedback",
+    "returnType": "NSString * _Nullable",
     "instance": true
   },
   {
@@ -6795,6 +6823,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "setCustomSource:",
+    "parent": "SentryObjCFeedback",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "setData:",
     "parent": "SentryObjCMechanism",
     "returnType": "void",
@@ -10244,6 +10279,12 @@
     "name": "customSamplingContext",
     "parent": "SentryObjCSamplingContext",
     "type": "NSDictionary<NSString *,id> * _Nullable"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "customSource",
+    "parent": "SentryObjCFeedback",
+    "type": "NSString * _Nullable"
   },
   {
     "kind": "ObjCPropertyDecl",
