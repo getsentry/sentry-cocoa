@@ -4,15 +4,15 @@ import Foundation
 
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 
-@objc(SentryObjCUserFeedbackFormConfiguration) public final class SentryObjCUserFeedbackFormConfiguration: NSObject {
-    internal let wrapped: SentryUserFeedbackFormConfiguration
+@objc(SentryObjCFeedbackFormConfiguration) public final class SentryObjCFeedbackFormConfiguration: NSObject {
+    internal let wrapped: SentryFeedbackFormConfiguration
 
-    internal init(_ wrapped: SentryUserFeedbackFormConfiguration) {
+    internal init(_ wrapped: SentryFeedbackFormConfiguration) {
         self.wrapped = wrapped
     }
 
     @objc public override init() {
-        self.wrapped = SentryUserFeedbackFormConfiguration()
+        self.wrapped = SentryFeedbackFormConfiguration()
     }
 
     @objc public var useSentryUser: Bool {

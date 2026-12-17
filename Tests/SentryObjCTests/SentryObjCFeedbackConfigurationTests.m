@@ -6,16 +6,15 @@
 #if TARGET_OS_IOS && SENTRY_OBJC_HAS_UIKIT
 @import UIKit;
 
-@interface SentryObjCUserFeedbackConfigurationTests : XCTestCase
+@interface SentryObjCFeedbackConfigurationTests : XCTestCase
 @end
 
-@implementation SentryObjCUserFeedbackConfigurationTests
+@implementation SentryObjCFeedbackConfigurationTests
 
-- (void)testUserFeedbackConfiguration_whenSet_shouldReturnValues
+- (void)testFeedbackConfiguration_whenSet_shouldReturnValues
 {
     // -- Arrange --
-    SentryObjCUserFeedbackConfiguration *config =
-        [[SentryObjCUserFeedbackConfiguration alloc] init];
+    SentryObjCFeedbackConfiguration *config = [[SentryObjCFeedbackConfiguration alloc] init];
 
     // -- Act --
     config.animations = NO;
@@ -33,11 +32,9 @@
 - (void)testConfigureForm_whenCalled_shouldConfigureForm
 {
     // -- Arrange --
-    SentryObjCUserFeedbackConfiguration *config =
-        [[SentryObjCUserFeedbackConfiguration alloc] init];
-    SentryObjCUserFeedbackFormConfiguration *form =
-        [[SentryObjCUserFeedbackFormConfiguration alloc] init];
-    config.configureForm = ^(SentryObjCUserFeedbackFormConfiguration *configuration) {
+    SentryObjCFeedbackConfiguration *config = [[SentryObjCFeedbackConfiguration alloc] init];
+    SentryObjCFeedbackFormConfiguration *form = [[SentryObjCFeedbackFormConfiguration alloc] init];
+    config.configureForm = ^(SentryObjCFeedbackFormConfiguration *configuration) {
         configuration.useSentryUser = NO;
         configuration.showBranding = NO;
         configuration.formTitle = @"Jank Report";
@@ -111,17 +108,16 @@
 - (void)testConfigureTheme_whenCalled_shouldConfigureTheme
 {
     // -- Arrange --
-    SentryObjCUserFeedbackConfiguration *config =
-        [[SentryObjCUserFeedbackConfiguration alloc] init];
-    SentryObjCUserFeedbackThemeConfiguration *theme =
-        [[SentryObjCUserFeedbackThemeConfiguration alloc] init];
+    SentryObjCFeedbackConfiguration *config = [[SentryObjCFeedbackConfiguration alloc] init];
+    SentryObjCFeedbackThemeConfiguration *theme =
+        [[SentryObjCFeedbackThemeConfiguration alloc] init];
     UIColor *foreground = UIColor.redColor;
     UIColor *background = UIColor.blueColor;
-    SentryObjCUserFeedbackFormElementOutlineStyle *outlineStyle =
-        [[SentryObjCUserFeedbackFormElementOutlineStyle alloc] initWithColor:UIColor.purpleColor
+    SentryObjCFeedbackFormElementOutlineStyle *outlineStyle =
+        [[SentryObjCFeedbackFormElementOutlineStyle alloc] initWithColor:UIColor.purpleColor
                                                                 cornerRadius:10
                                                                 outlineWidth:2];
-    config.configureTheme = ^(SentryObjCUserFeedbackThemeConfiguration *configuration) {
+    config.configureTheme = ^(SentryObjCFeedbackThemeConfiguration *configuration) {
         configuration.fontFamily = @"Helvetica";
         configuration.foreground = foreground;
         configuration.background = background;
@@ -157,8 +153,7 @@
 - (void)testCallbacks_whenCalled_shouldInvokeBlocks
 {
     // -- Arrange --
-    SentryObjCUserFeedbackConfiguration *config =
-        [[SentryObjCUserFeedbackConfiguration alloc] init];
+    SentryObjCFeedbackConfiguration *config = [[SentryObjCFeedbackConfiguration alloc] init];
     __block NSUInteger callbackCount = 0;
     config.onFormOpen = ^{ callbackCount += 1; };
     config.onFormClose = ^{ callbackCount += 1; };
@@ -183,17 +178,16 @@
     XCTAssertEqual(callbackCount, 4U);
 }
 
-- (void)testOptionsConfigureUserFeedback_whenCalled_shouldConfigureUserFeedback
+- (void)testOptionsConfigureFeedback_whenCalled_shouldConfigureFeedback
 {
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    SentryObjCUserFeedbackConfiguration *config =
-        [[SentryObjCUserFeedbackConfiguration alloc] init];
-    options.configureUserFeedback
-        = ^(SentryObjCUserFeedbackConfiguration *configuration) { configuration.animations = NO; };
+    SentryObjCFeedbackConfiguration *config = [[SentryObjCFeedbackConfiguration alloc] init];
+    options.configureFeedback
+        = ^(SentryObjCFeedbackConfiguration *configuration) { configuration.animations = NO; };
 
     // -- Act --
-    options.configureUserFeedback(config);
+    options.configureFeedback(config);
 
     // -- Assert --
     XCTAssertFalse(config.animations);

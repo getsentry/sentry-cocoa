@@ -9,15 +9,15 @@ import UIKit
  * - note: The managed widget is deprecated and will be removed in v10; prefer presenting the form from your own UI.
  */
 @available(iOSApplicationExtension, unavailable)
-final class SentryUserFeedbackIntegrationDriver: NSObject {
-    let configuration: SentryUserFeedbackConfiguration
-    private weak var activeForm: SentryUserFeedbackFormController?
+final class SentryFeedbackIntegrationDriver: NSObject {
+    let configuration: SentryFeedbackConfiguration
+    private weak var activeForm: SentryFeedbackFormController?
     private var isObservingShakeGesture = false
     let screenshotSource: SentryScreenshotSource
     private let notificationCenter: SentryNSNotificationCenterWrapper
     
     init(
-        configuration: SentryUserFeedbackConfiguration,
+        configuration: SentryFeedbackConfiguration,
         screenshotSource: SentryScreenshotSource,
         notificationCenter: SentryNSNotificationCenterWrapper = NotificationCenter.default
     ) {
@@ -47,10 +47,10 @@ final class SentryUserFeedbackIntegrationDriver: NSObject {
 
 }
 
-// MARK: SentryUserFeedbackFormDelegate
+// MARK: SentryFeedbackFormDelegate
 @available(iOSApplicationExtension, unavailable)
-extension SentryUserFeedbackIntegrationDriver: SentryUserFeedbackFormDelegate {
-    func userFeedbackFormWillOpen(_ form: SentryUserFeedbackFormController) {
+extension SentryFeedbackIntegrationDriver: SentryFeedbackFormDelegate {
+    func feedbackFormWillOpen(_ form: SentryFeedbackFormController) {
         if let activeForm = activeForm {
             guard activeForm === form else {
                 SentrySDKLog.debug("Cannot show feedback form — feedback form is already displayed")
@@ -62,7 +62,7 @@ extension SentryUserFeedbackIntegrationDriver: SentryUserFeedbackFormDelegate {
 
     }
 
-    func userFeedbackFormDidClose(_ form: SentryUserFeedbackFormController) {
+    func feedbackFormDidClose(_ form: SentryFeedbackFormController) {
         guard activeForm === form else { return }
 
         activeForm = nil
@@ -71,11 +71,11 @@ extension SentryUserFeedbackIntegrationDriver: SentryUserFeedbackFormDelegate {
 
 // MARK: Internal
 @available(iOSApplicationExtension, unavailable)
-extension SentryUserFeedbackIntegrationDriver {
+extension SentryFeedbackIntegrationDriver {
     func showForm(
         from presenter: UIViewController,
         screenshot: UIImage?,
-        configure: SentryUserFeedbackConfigurationCallback? = nil
+        configure: SentryFeedbackConfigurationCallback? = nil
     ) {
         guard activeForm == nil else {
             SentrySDKLog.debug("Cannot show feedback form — feedback form is already displayed")
@@ -83,7 +83,7 @@ extension SentryUserFeedbackIntegrationDriver {
         }
 
         let formConfig = configuration.configurationForPresentation(configure: configure)
-        let form = SentryUserFeedbackFormController(preparedConfig: formConfig, screenshot: screenshot)
+        let form = SentryFeedbackFormController(preparedConfig: formConfig, screenshot: screenshot)
         form.delegate = self
         activeForm = form
         presenter.present(form, animated: formConfig.animations)
@@ -113,7 +113,7 @@ extension SentryUserFeedbackIntegrationDriver {
 
 // MARK: Private
 @available(iOSApplicationExtension, unavailable)
-private extension SentryUserFeedbackIntegrationDriver {
+private extension SentryFeedbackIntegrationDriver {
     func showForm(screenshot: UIImage? = nil) {
         guard let presenter = presenter else {
             SentrySDKLog.debug("Cannot show feedback form — no presenter available")
@@ -160,7 +160,7 @@ private extension SentryUserFeedbackIntegrationDriver {
 }
 
 extension UIView {
-    /// In order to present our form, we need a `UIViewController` on which to call `presentViewController`. This computed var helps to find one. While we may know the owning UIVC for our own widget button, we won't know the makeup of the view/controller hierarchy if a customer uses their own button with `SentryUserFeedbackConfiguration.customButton`.
+    /// In order to present our form, we need a `UIViewController` on which to call `presentViewController`. This computed var helps to find one. While we may know the owning UIVC for our own widget button, we won't know the makeup of the view/controller hierarchy if a customer uses their own button with `SentryFeedbackConfiguration.customButton`.
     /// - returns: The innermost `UIViewController` instance managing the receiving view.
     var controller: UIViewController? {
         var responder = next

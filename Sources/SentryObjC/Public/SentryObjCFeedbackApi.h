@@ -8,11 +8,11 @@
 #if TARGET_OS_IOS && SENTRY_OBJC_HAS_UIKIT
 
 @class UIImage;
-@class SentryObjCUserFeedbackConfiguration;
+@class SentryObjCFeedbackConfiguration;
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// API for interacting with the User Feedback feature.
+/// API for interacting with the Feedback feature.
 @interface SentryObjCFeedbackApi : NSObject
 SENTRY_NO_INIT
 
@@ -42,7 +42,7 @@ SENTRY_NO_INIT
  * @warning This is an experimental feature and may still have bugs.
  */
 - (void)showWithConfigure:
-    (nullable void (^)(SentryObjCUserFeedbackConfiguration *configuration))configure
+    (nullable void (^)(SentryObjCFeedbackConfiguration *configuration))configure
     NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
 /**
@@ -58,13 +58,13 @@ SENTRY_NO_INIT
  */
 - (void)showWithScreenshot:(nullable UIImage *)screenshot
                  configure:(nullable void (^)(
-                               SentryObjCUserFeedbackConfiguration *configuration))configure
+                               SentryObjCFeedbackConfiguration *configuration))configure
     NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
 /**
  * Enables the shake-gesture trigger for the feedback form at runtime.
  * @discussion Use this to enable shake-to-report after @c SentrySDK.start, e.g. once an
- * asynchronously fetched feature flag resolves. Requires the User Feedback integration to be
+ * asynchronously fetched feature flag resolves. Requires the Feedback integration to be
  * configured; otherwise this is a no-op.
  * @note This method must be called from the main thread.
  * @warning This is an experimental feature and may still have bugs.
@@ -73,7 +73,7 @@ SENTRY_NO_INIT
 
 /**
  * Disables the shake-gesture trigger for the feedback form at runtime.
- * @discussion Requires the User Feedback integration to be configured; otherwise this is a no-op.
+ * @discussion Requires the Feedback integration to be configured; otherwise this is a no-op.
  * @note This method must be called from the main thread.
  * @warning This is an experimental feature and may still have bugs.
  */

@@ -8,12 +8,12 @@
 #if TARGET_OS_IOS && SENTRY_OBJC_HAS_UIKIT
 
 @class UIColor;
-@class SentryObjCUserFeedbackFormElementOutlineStyle;
+@class SentryObjCFeedbackFormElementOutlineStyle;
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Settings for overriding theming components for the User Feedback widget and form.
-@interface SentryObjCUserFeedbackThemeConfiguration : NSObject
+/// Settings for overriding theming components for the feedback widget and form.
+@interface SentryObjCFeedbackThemeConfiguration : NSObject
 
 /**
  * The font family to use for form text elements.
@@ -43,7 +43,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) UIColor *errorColor;
 
 /// Options for styling the outline of input elements and buttons in the feedback form.
-@property (nonatomic, strong) SentryObjCUserFeedbackFormElementOutlineStyle *outlineStyle;
+@property (nonatomic, strong) SentryObjCFeedbackFormElementOutlineStyle *outlineStyle;
 
 /// Background color to use for text inputs in the feedback form.
 @property (nonatomic, strong) UIColor *inputBackground;

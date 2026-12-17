@@ -3,10 +3,10 @@ import SwiftUI
 import UIKit
 
 @available(iOSApplicationExtension, unavailable)
-struct SentryUserFeedbackFormModifier: ViewModifier {
+struct SentryFeedbackFormModifier: ViewModifier {
     @Binding var isPresented: Bool
     let screenshot: UIImage?
-    let configure: SentryUserFeedbackConfigurationCallback?
+    let configure: SentryFeedbackConfigurationCallback?
 
     func body(content: Content) -> some View {
         return content.sheet(isPresented: $isPresented) {
@@ -17,7 +17,7 @@ struct SentryUserFeedbackFormModifier: ViewModifier {
 
 /// nodoc
 public extension View {
-    /// Presents the Sentry user feedback form using a SwiftUI sheet, screenshot attachment, and optional form-specific configuration.
+    /// Presents the Sentry feedback form using a SwiftUI sheet, screenshot attachment, and optional form-specific configuration.
     ///
     /// Per-presentation configuration only affects the displayed form. Widget, custom button,
     /// screenshot trigger, and shake gesture settings are global and ignored for individual presentations.
@@ -31,9 +31,9 @@ public extension View {
     func sentryFeedback(
         isPresented: Binding<Bool>,
         screenshot: UIImage? = nil,
-        configure: SentryUserFeedbackConfigurationCallback? = nil
+        configure: SentryFeedbackConfigurationCallback? = nil
     ) -> some View {
-        return modifier(SentryUserFeedbackFormModifier(
+        return modifier(SentryFeedbackFormModifier(
             isPresented: isPresented,
             screenshot: screenshot,
             configure: configure))

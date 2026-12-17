@@ -6,14 +6,14 @@ protocol ScreenshotSourceProvider {
     var screenshotSource: SentryScreenshotSource? { get }
 }
 
-typealias UserFeedbackIntegrationProvider = ScreenshotSourceProvider
+typealias FeedbackIntegrationProvider = ScreenshotSourceProvider
 
-final class UserFeedbackIntegration<Dependencies: UserFeedbackIntegrationProvider>: NSObject, SwiftIntegration {
+final class FeedbackIntegration<Dependencies: FeedbackIntegrationProvider>: NSObject, SwiftIntegration {
 
-    let driver: SentryUserFeedbackIntegrationDriver
+    let driver: SentryFeedbackIntegrationDriver
 
     init?(with options: Options, dependencies: Dependencies) {
-        guard let configuration = options.userFeedbackConfiguration else {
+        guard let configuration = options.feedbackConfiguration else {
             return nil
         }
 
@@ -23,7 +23,7 @@ final class UserFeedbackIntegration<Dependencies: UserFeedbackIntegrationProvide
             return nil
         }
 
-        driver = SentryUserFeedbackIntegrationDriver(
+        driver = SentryFeedbackIntegrationDriver(
             configuration: configuration,
             screenshotSource: screenshotSource
         )
@@ -32,7 +32,7 @@ final class UserFeedbackIntegration<Dependencies: UserFeedbackIntegrationProvide
     func uninstall() { /* Empty on purpose. Nothing to uninstall. */ }
     
     static var name: String {
-        "SentryUserFeedbackIntegration"
+        "SentryFeedbackIntegration"
     }
 }
 

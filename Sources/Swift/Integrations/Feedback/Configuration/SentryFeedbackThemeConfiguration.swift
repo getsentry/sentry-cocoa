@@ -4,10 +4,10 @@ import Foundation
 import UIKit
 
 /**
- * Settings for overriding theming components for the User Feedback Widget and Form.
+ * Settings for overriding theming components for the feedback widget and form.
  */
 @objcMembers
-public final class SentryUserFeedbackThemeConfiguration: NSObject {
+public final class SentryFeedbackThemeConfiguration: NSObject {
     /**
      * The font family to use for form text elements.
      * - note: Defaults to the system default, if this property is `nil`.
@@ -124,7 +124,7 @@ public final class SentryUserFeedbackThemeConfiguration: NSObject {
     }
     
     /**
-     * - note: We need to keep a reference to a default instance of this for comparison purposes later. We don't use the default to give UITextFields a default style, instead, we use `UITextField.BorderStyle.roundedRect` if `SentryUserFeedbackThemeConfiguration.outlineStyle == defaultOutlineStyle`.
+     * - note: We need to keep a reference to a default instance of this for comparison purposes later. We don't use the default to give UITextFields a default style, instead, we use `UITextField.BorderStyle.roundedRect` if `SentryFeedbackThemeConfiguration.outlineStyle == defaultOutlineStyle`.
      */
     let defaultOutlineStyle = SentryFormElementOutlineStyle()
     

@@ -56,10 +56,10 @@
 - (IBAction)presentFeedbackForm:(id)sender
 {
     UIViewController *feedbackForm = [SentryObjCFeedbackForm
-        viewControllerWithConfigure:^(SentryObjCUserFeedbackConfiguration *configuration) {
+        viewControllerWithConfigure:^(SentryObjCFeedbackConfiguration *configuration) {
             configuration.tags = @ { @"presentation" : @"manual" };
             configuration.configureForm
-                = ^(SentryObjCUserFeedbackFormConfiguration *formConfiguration) {
+                = ^(SentryObjCFeedbackFormConfiguration *formConfiguration) {
                       formConfiguration.formTitle = @"Manual Feedback";
                       formConfiguration.submitButtonLabel = @"Send Manual Feedback";
                   };

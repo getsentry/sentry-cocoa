@@ -11,8 +11,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Options for styling the outline of input elements and buttons in the User Feedback form.
-@interface SentryObjCUserFeedbackFormElementOutlineStyle : NSObject
+/// Options for styling the outline of input elements and buttons in the feedback form.
+@interface SentryObjCFeedbackFormElementOutlineStyle : NSObject
 
 /**
  * Outline color for form inputs.

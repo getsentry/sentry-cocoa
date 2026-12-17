@@ -76,7 +76,7 @@ extension SentryFeedback {
  
 // MARK: Public
 extension SentryFeedback {
-    /// - note: This dictionary is to pass to the block `SentryUserFeedbackConfiguration.onSubmitSuccess`, describing the contents submitted. This is different from the serialized form of the feedback for envelope transmission, because there are some internal details in that serialization that are irrelevant to the consumer and are not available at the time `onSubmitSuccess` is called.
+    /// - note: This dictionary is to pass to the block `SentryFeedbackConfiguration.onSubmitSuccess`, describing the contents submitted. This is different from the serialized form of the feedback for envelope transmission, because there are some internal details in that serialization that are irrelevant to the consumer and are not available at the time `onSubmitSuccess` is called.
     func dataDictionary() -> [String: Any] {
         var dict: [String: Any] = [
             "message": message

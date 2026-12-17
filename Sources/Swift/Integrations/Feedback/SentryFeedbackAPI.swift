@@ -3,7 +3,7 @@ internal import _SentryPrivate
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 import UIKit
 
-/// API for interacting with the feature User Feedback
+/// API for interacting with the Feedback feature
 @objc public final class SentryFeedbackAPI: NSObject {
 
     /// Show the feedback form using the best available presenter, screenshot attachment, and optional form-specific configuration.
@@ -22,10 +22,10 @@ import UIKit
     @available(iOSApplicationExtension, unavailable)
     public func show(
         screenshot: UIImage? = nil,
-        configure: SentryUserFeedbackConfigurationCallback? = nil
+        configure: SentryFeedbackConfigurationCallback? = nil
     ) {
         guard let driver = getIntegration()?.driver else {
-            SentrySDKLog.debug("Cannot show feedback form — user feedback is not configured")
+            SentrySDKLog.debug("Cannot show feedback form — feedback is not configured")
             return
         }
 
@@ -44,7 +44,7 @@ import UIKit
     /// user role fetched at launch) cannot express that choice through `useShakeGesture` alone.
     /// Use this to enable shake-to-report after initialization.
     ///
-    /// Requires the User Feedback integration to be configured (`SentryOptions.configureUserFeedback`);
+    /// Requires the Feedback integration to be configured (`SentryOptions.configureFeedback`);
     /// otherwise this is a no-op. Only affects iOS/iPadOS; a no-op on other platforms.
     /// - Important: Call this method from the main thread.
     /// - warning: This is an experimental feature and may still have bugs.
@@ -55,7 +55,7 @@ import UIKit
 
     /// Disables the shake-gesture trigger for the feedback form at runtime.
     ///
-    /// Requires the User Feedback integration to be configured (`SentryOptions.configureUserFeedback`);
+    /// Requires the Feedback integration to be configured (`SentryOptions.configureFeedback`);
     /// otherwise this is a no-op. Only affects iOS/iPadOS; a no-op on other platforms.
     /// - Important: Call this method from the main thread.
     /// - warning: This is an experimental feature and may still have bugs.
@@ -67,15 +67,15 @@ import UIKit
     @available(iOSApplicationExtension, unavailable)
     private func setShakeGestureEnabled(_ enabled: Bool) {
         guard let driver = getIntegration()?.driver else {
-            SentrySDKLog.debug("Cannot toggle shake gesture — user feedback is not configured")
+            SentrySDKLog.debug("Cannot toggle shake gesture — feedback is not configured")
             return
         }
         driver.setShakeGestureEnabled(enabled)
     }
 
     @available(iOSApplicationExtension, unavailable)
-    private func getIntegration() -> UserFeedbackIntegration<SentryDependencyContainer>? {
-        SentrySDKInternal.currentHub().getInstalledIntegration(UserFeedbackIntegration<SentryDependencyContainer>.self) as? UserFeedbackIntegration<SentryDependencyContainer>
+    private func getIntegration() -> FeedbackIntegration<SentryDependencyContainer>? {
+        SentrySDKInternal.currentHub().getInstalledIntegration(FeedbackIntegration<SentryDependencyContainer>.self) as? FeedbackIntegration<SentryDependencyContainer>
     }
 }
 
