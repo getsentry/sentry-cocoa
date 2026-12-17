@@ -1,4 +1,4 @@
-// swiftlint:disable missing_docs
+// swiftlint:disable missing_docs file_length
 internal import _SentryPrivate
 
 @_spi(Private) @objc public class SentryFileManager: NSObject {
@@ -229,7 +229,21 @@ internal import _SentryPrivate
     }
     
     // MARK: Internal
-    
+
+    func storageDirectoryURL(named name: SentryStorageDirectoryName) -> URL {
+        getSentryPathAsURL().appendingPathComponent(name.rawValue, isDirectory: true)
+    }
+
+    func createDirectory(named name: SentryStorageDirectoryName) throws -> URL {
+        let directory = storageDirectoryURL(named: name)
+        try createDirectory(atPath: directory.path, withIntermediateDirectories: true)
+        return directory
+    }
+
+    func createDirectory(atPath path: String, withIntermediateDirectories: Bool) throws {
+        try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: withIntermediateDirectories)
+    }
+
     var appHangEventFilePath: String {
         helper.appHangEventFilePath
     }

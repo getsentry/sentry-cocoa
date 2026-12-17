@@ -4,6 +4,8 @@
 #import "SentryCrashStackEntryMapper.h"
 #import "SentryStacktraceBuilder.h"
 #import "SentrySwift.h"
+#include "SentryThreadSnapshot.h"
+#include <mach/thread_info.h>
 #include <stdlib.h>
 
 // V9-only compatibility limits. Remove this helper when V9 is retired.
@@ -11,6 +13,7 @@ static const unsigned int maxSupportedThreads = 70;
 
 typedef struct {
     SentryCrashThread thread;
+    uint64_t stableThreadID;
     SentryCrashStackEntry stackEntries[MAX_STACKTRACE_LENGTH];
     unsigned int stackLength;
 } SentryDefaultThreadInspectorThreadInfo;
@@ -53,7 +56,7 @@ getStackEntriesFromThread(SentryCrashThread thread, struct SentryCrashMachineCon
 }
 
 SentryDefaultThreadInspectorThreadInfoBuffer *_Nullable sentryDefaultThreadInspectorCaptureThreads(
-    void)
+    bool captureStableThreadIDs)
 {
     SentryDefaultThreadInspectorThreadInfoBuffer *buffer
         = calloc(1, sizeof(SentryDefaultThreadInspectorThreadInfoBuffer));
@@ -67,6 +70,12 @@ SentryDefaultThreadInspectorThreadInfoBuffer *_Nullable sentryDefaultThreadInspe
     thread_act_array_t suspendedThreads = NULL;
     mach_msg_type_number_t numSuspendedThreads = 0;
 
+    // A different inspector or the sampling profiler may already be suspending this thread.
+    // Skip this snapshot rather than risk the two collectors suspending each other.
+    if (!sentryThreadSuspensionTryAcquire()) {
+        free(buffer);
+        return NULL;
+    }
     sentrycrashmc_suspendEnvironment_upToMaxSupportedThreads(
         &suspendedThreads, &numSuspendedThreads, maxSupportedThreads);
     // DANGER: Do not try to allocate memory in the heap or call Objective-C code in this section.
@@ -75,6 +84,17 @@ SentryDefaultThreadInspectorThreadInfoBuffer *_Nullable sentryDefaultThreadInspe
     for (unsigned int i = 0; i < numSuspendedThreads; i++) {
         SentryDefaultThreadInspectorThreadInfo *threadInfo = &buffer->threadInfos[i];
         threadInfo->thread = suspendedThreads[i];
+
+        if (captureStableThreadIDs) {
+            // Read the kernel ID while we still own the thread port, before resume releases it.
+            thread_identifier_info_data_t info;
+            mach_msg_type_number_t infoCount = THREAD_IDENTIFIER_INFO_COUNT;
+            if (thread_info(
+                    suspendedThreads[i], THREAD_IDENTIFIER_INFO, (thread_info_t)&info, &infoCount)
+                == KERN_SUCCESS) {
+                threadInfo->stableThreadID = info.thread_id;
+            }
+        }
 
         if (suspendedThreads[i] != buffer->currentThread) {
             threadInfo->stackLength = getStackEntriesFromThread(
@@ -85,6 +105,7 @@ SentryDefaultThreadInspectorThreadInfoBuffer *_Nullable sentryDefaultThreadInspe
     if (numSuspendedThreads > 0) {
         sentrycrashmc_resumeEnvironment(suspendedThreads, numSuspendedThreads);
     }
+    sentryThreadSuspensionRelease();
     // DANGER END: You may call Objective-C code again or allocate memory.
 
     buffer->threadCount = numSuspendedThreads;
@@ -117,6 +138,13 @@ sentryDefaultThreadInspectorGetThread(
     const SentryDefaultThreadInspectorThreadInfoBuffer *_Nonnull buffer, unsigned int index)
 {
     return buffer->threadInfos[index].thread;
+}
+
+uint64_t
+sentryDefaultThreadInspectorGetStableThreadID(
+    const SentryDefaultThreadInspectorThreadInfoBuffer *_Nonnull buffer, unsigned int index)
+{
+    return buffer->threadInfos[index].stableThreadID;
 }
 
 SentryCrashStackEntry *_Nonnull sentryDefaultThreadInspectorGetStackEntries(

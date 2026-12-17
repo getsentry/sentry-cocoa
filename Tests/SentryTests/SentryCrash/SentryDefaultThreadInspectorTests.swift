@@ -52,6 +52,51 @@ class SentryDefaultThreadInspectorTests: XCTestCase {
         XCTAssertGreaterThan(stacktrace?.frames.count ?? 0, 30, "Not enough stacktrace frames. It should be more than 30, but was \(stacktrace?.frames.count ?? 0)")
     }
     
+    func testCaptureThreads_whenSuspensionIsBusy_shouldSkipWithoutReleasingAdmission() {
+        // -- Arrange --
+        guard sentryThreadSuspensionTryAcquire() else {
+            return XCTFail("Expected to acquire suspension admission")
+        }
+        defer { sentryThreadSuspensionRelease() }
+
+        // -- Act --
+        let buffer = sentryDefaultThreadInspectorCaptureThreads(false)
+        defer { sentryDefaultThreadInspectorFreeThreadInfoBuffer(buffer) }
+
+        // -- Assert --
+        XCTAssertNil(buffer)
+        XCTAssertFalse(sentryThreadSuspensionTryAcquire())
+    }
+
+    func testCaptureThreads_whenCaptureReturns_shouldReleaseAdmissionBeforeBufferIsFreed() throws {
+        // -- Arrange --
+        let buffer = try XCTUnwrap(sentryDefaultThreadInspectorCaptureThreads(false))
+        defer { sentryDefaultThreadInspectorFreeThreadInfoBuffer(buffer) }
+
+        // -- Act --
+        let acquired = sentryThreadSuspensionTryAcquire()
+        if acquired { sentryThreadSuspensionRelease() }
+
+        // -- Assert --
+        XCTAssertTrue(acquired)
+    }
+
+    func testGetCurrentThreadsWithStackTrace_whenStableIDsRequested_shouldKeepTheCurrentThreadIDAcrossCaptures() throws {
+        // -- Arrange --
+        let sut = fixture.getSut(testWithRealMachineContextWrapper: true)
+
+        // -- Act --
+        let first = sut.getCurrentThreadsWithStackTrace(usingStableIDs: true)
+        let second = sut.getCurrentThreadsWithStackTrace(usingStableIDs: true)
+
+        // -- Assert --
+        try XCTSkipIf(first.isEmpty || second.isEmpty, "Thread capture is unavailable when the runner exceeds the inspector's thread limit")
+        let firstID = try XCTUnwrap(first.first(where: { $0.current?.boolValue == true })?.threadId)
+        let secondID = try XCTUnwrap(second.first(where: { $0.current?.boolValue == true })?.threadId)
+        XCTAssertGreaterThan(firstID.uint64Value, 0)
+        XCTAssertEqual(firstID, secondID)
+    }
+
     func testGetCurrentThreadsWithStacktrace() {
         let queue = DispatchQueue(label: "test-queue", attributes: [.concurrent, .initiallyInactive])
         
