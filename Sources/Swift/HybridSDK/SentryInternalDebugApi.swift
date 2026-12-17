@@ -1,6 +1,5 @@
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
-import Foundation
 
 /// Provides access to debug images for symbolication.
 public struct SentryInternalDebugApi {
@@ -22,22 +21,7 @@ public struct SentryInternalDebugApi {
 
     /// Debug images for the given raw memory addresses.
     public func images(forAddresses addresses: [UInt64]) -> [DebugImage] {
-        imageCache.imageRecords(forAddresses: addresses).map { record in
-            let debugMeta = DebugImage()
-            debugMeta.imageAddress = String(format: "0x%016llx", record.address)
-            debugMeta.imageAddressRaw = record.address
-            if record.vmAddress > 0 {
-                debugMeta.imageVmAddress = String(format: "0x%016llx", record.vmAddress)
-            }
-            debugMeta.imageVmAddressRaw = record.vmAddress
-            debugMeta.imageSize = NSNumber(value: record.size)
-            debugMeta.codeFile = record.name
-            debugMeta.type = "macho"
-            if let uuid = record.uuid {
-                debugMeta.debugID = uuid
-            }
-            return debugMeta
-        }
+        imageCache.imageRecords(forAddresses: addresses).map(SentryDebugImageProvider.debugMeta(from:))
     }
 }
 // swiftlint:enable missing_docs

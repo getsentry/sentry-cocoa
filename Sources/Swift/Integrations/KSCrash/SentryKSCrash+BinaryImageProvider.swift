@@ -154,16 +154,11 @@ extension SentryKSCrash {
         ) -> SentryBinaryImageAcquisition {
             let revAfter = currentRevision()
 
-            if let revBefore, let revAfter, revBefore == revAfter {
+            // When both revisions are unavailable, accept the scan but refresh on the next lookup.
+            if revBefore == revAfter {
                 lastCompleteKeys = nextKeys
                 lastCompleteDyldKey = dyldKey
                 return SentryBinaryImageAcquisition(status: .complete, revision: revAfter, records: records)
-            }
-
-            if revBefore == nil && revAfter == nil {
-                lastCompleteKeys = nextKeys
-                lastCompleteDyldKey = dyldKey
-                return SentryBinaryImageAcquisition(status: .complete, revision: nil, records: records)
             }
 
             lastCompleteKeys.removeAll(keepingCapacity: true)
@@ -215,14 +210,9 @@ extension SentryKSCrash {
             }
 
             let revAfter = currentRevision()
-            if let revBefore, let revAfter, revBefore == revAfter {
+            if revBefore == revAfter {
                 lastCompleteKeys.append(contentsOf: appendedKeys)
                 return SentryBinaryImageAcquisition(status: .delta, revision: revAfter, records: addedRecords)
-            }
-
-            if revBefore == nil && revAfter == nil {
-                lastCompleteKeys.append(contentsOf: appendedKeys)
-                return SentryBinaryImageAcquisition(status: .delta, revision: nil, records: addedRecords)
             }
 
             lastCompleteKeys.removeAll(keepingCapacity: true)

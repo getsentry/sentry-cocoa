@@ -48,19 +48,18 @@ internal import _SentryPrivate
         // Sort by address descending to maintain consistent ordering
         records.sort { $0.address > $1.address }
 
-        return records.map { debugMeta(from: $0) }
+        return records.map(Self.debugMeta(from:))
     }
 
     @objc public func getDebugImagesFromCache() -> [DebugImage] {
-        let records = binaryImageCache.allImageRecords()
-        return records.map { debugMeta(from: $0) }
+        binaryImageCache.allImageRecords().map(Self.debugMeta(from:))
     }
 
     private func extractDebugImageAddresses(from frames: [Frame], into set: inout Set<String>) {
         set.formUnion(frames.compactMap { $0.imageAddress })
     }
 
-    private func debugMeta(from record: SentryBinaryImageRecord) -> DebugImage {
+    static func debugMeta(from record: SentryBinaryImageRecord) -> DebugImage {
         let debugMeta = DebugImage()
         debugMeta.debugID = record.uuid
         debugMeta.type = Self.debugImageType
