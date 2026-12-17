@@ -55,15 +55,14 @@
 
 - (IBAction)presentFeedbackForm:(id)sender
 {
-    UIViewController *feedbackForm = [SentryObjCFeedbackForm
-        viewControllerWithConfigure:^(SentryObjCFeedbackConfiguration *configuration) {
-            configuration.tags = @ { @"presentation" : @"manual" };
-            configuration.configureForm
-                = ^(SentryObjCFeedbackFormConfiguration *formConfiguration) {
-                      formConfiguration.formTitle = @"Manual Feedback";
-                      formConfiguration.submitButtonLabel = @"Send Manual Feedback";
-                  };
-        }];
+    UIViewController *feedbackForm = [SentryObjCFeedbackForm viewControllerWithConfigure:^(
+        SentryObjCFeedbackConfiguration *configuration) {
+        configuration.tags = @ { @"presentation" : @"manual" };
+        configuration.configureForm = ^(SentryObjCFeedbackFormConfiguration *formConfiguration) {
+            formConfiguration.formTitle = @"Manual Feedback";
+            formConfiguration.submitButtonLabel = @"Send Manual Feedback";
+        };
+    }];
     [self presentViewController:feedbackForm animated:YES completion:nil];
 }
 

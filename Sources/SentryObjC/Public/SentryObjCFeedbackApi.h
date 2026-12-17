@@ -57,8 +57,8 @@ SENTRY_NO_INIT
  * @warning This is an experimental feature and may still have bugs.
  */
 - (void)showWithScreenshot:(nullable UIImage *)screenshot
-                 configure:(nullable void (^)(
-                               SentryObjCFeedbackConfiguration *configuration))configure
+                 configure:
+                     (nullable void (^)(SentryObjCFeedbackConfiguration *configuration))configure
     NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
 /**

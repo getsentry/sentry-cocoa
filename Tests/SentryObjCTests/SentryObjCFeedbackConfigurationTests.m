@@ -115,8 +115,8 @@
     UIColor *background = UIColor.blueColor;
     SentryObjCFeedbackFormElementOutlineStyle *outlineStyle =
         [[SentryObjCFeedbackFormElementOutlineStyle alloc] initWithColor:UIColor.purpleColor
-                                                                cornerRadius:10
-                                                                outlineWidth:2];
+                                                            cornerRadius:10
+                                                            outlineWidth:2];
     config.configureTheme = ^(SentryObjCFeedbackThemeConfiguration *configuration) {
         configuration.fontFamily = @"Helvetica";
         configuration.foreground = foreground;
