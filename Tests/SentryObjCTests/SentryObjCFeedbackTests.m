@@ -284,4 +284,24 @@
     XCTAssertEqualObjects(feedback.customSource, @"app.rating");
 }
 
+- (void)testCustomSource_whenSetToNil_shouldReturnNil
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"Feedback message"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+    feedback.customSource = @"app.rating";
+
+    // -- Act --
+    feedback.customSource = nil;
+
+    // -- Assert --
+    XCTAssertNil(feedback.customSource);
+    XCTAssertEqual(feedback.source, SentryObjCFeedbackSourceCustom);
+}
+
 @end

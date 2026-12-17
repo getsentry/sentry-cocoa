@@ -26,7 +26,7 @@
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged. A MetricKit crash event that is sent on its own also has the termination reason in its mechanism data (#9599, #10024)
 - Make `Scope.propagationContext` public and read-only to read the trace ID and span ID the SDK propagates when no span is active (#10036)
-- Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and `SentryFeedback.customSource` to send a free-form feedback `source` (#10034)
+- Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and `SentryFeedback.SentryFeedbackSource.other(_:)` (`SentryObjCFeedback.customSource` in SentryObjC) to send a free-form feedback `source` (#10034)
 
 ### Breaking Changes
 
@@ -96,6 +96,7 @@
 - Remove the `SentryBreadcrumb.h` public header. `Breadcrumb` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10131)
 - Remove the `SentryGeo.h` public header and stop shipping `SentryGeo+Private.h`. `Geo` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `Geo` or override its members. Swift callers use the `hash` property instead of `hash()`. (#10159)
 - Rename `DebugMeta` to `DebugImage` (Objective-C: `SentryDebugMeta` to `SentryDebugImage`, SentryObjC: `SentryObjCDebugMeta` to `SentryObjCDebugImage`), and rename the hybrid SDK serializer methods `serialize(debugMeta:)` and `serializeDebugMeta:` to `serialize(debugImage:)` and `serializeDebugImage:`. Swift code can keep using `DebugMeta` and SentryObjC code can keep using `SentryObjCDebugMeta`, which are now deprecated aliases (#10071)
+- Make `SentryFeedback.SentryFeedbackSource` a Swift-only enum with an `other(String)` case, and make the `SentryFeedback` initializer Swift-only. Objective-C code uses `SentryObjCFeedback` instead (#10034)
 
 ### Improvements
 

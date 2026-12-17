@@ -8,10 +8,16 @@ import Foundation
 
 extension SentryObjCFeedbackSource {
     init(_ underlying: SentryFeedback.SentryFeedbackSource) {
-        self = SentryObjCFeedbackSource(rawValue: underlying.rawValue) ?? .widget
+        switch underlying {
+        case .widget: self = .widget
+        case .custom, .other: self = .custom
+        }
     }
     var underlying: SentryFeedback.SentryFeedbackSource {
-        SentryFeedback.SentryFeedbackSource(rawValue: rawValue) ?? .widget
+        switch self {
+        case .widget: return .widget
+        case .custom: return .custom
+        }
     }
 }
 

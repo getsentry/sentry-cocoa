@@ -3300,11 +3300,10 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(event.tags?["rating"], "thumbs_up")
     }
 
-    func testCaptureFeedback_whenCustomSourceSet_shouldSendCustomSource() throws {
+    func testCaptureFeedback_whenSourceIsOther_shouldSendValue() throws {
         // -- Arrange --
         let sut = fixture.getSut()
-        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .custom)
-        feedback.customSource = "app.rating"
+        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .other("app.rating"))
 
         // -- Act --
         sut.capture(feedback: feedback, scope: fixture.scope)
@@ -3314,22 +3313,6 @@ final class SentryClientTests: XCTestCase {
         let event: Event = invocation.0
         let feedbackContext = try XCTUnwrap(contextEntry(event.context?["feedback"]))
         XCTAssertEqual(feedbackContext["source"] as? String, "app.rating")
-    }
-
-    func testCaptureFeedback_whenCustomSourceEmpty_shouldSendSourceEnumValue() throws {
-        // -- Arrange --
-        let sut = fixture.getSut()
-        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .custom)
-        feedback.customSource = ""
-
-        // -- Act --
-        sut.capture(feedback: feedback, scope: fixture.scope)
-
-        // -- Assert --
-        let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
-        let event: Event = invocation.0
-        let feedbackContext = try XCTUnwrap(contextEntry(event.context?["feedback"]))
-        XCTAssertEqual(feedbackContext["source"] as? String, "custom")
     }
 
     func testDistIsSet() throws {

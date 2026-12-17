@@ -4,27 +4,26 @@ import Foundation
 
 @objcMembers
 public final class SentryFeedback: NSObject {
-    @objc public enum SentryFeedbackSource: Int {
+    public enum SentryFeedbackSource: Equatable {
         public var serialize: String {
             switch self {
             case .widget: return "widget"
             case .custom: return "custom"
+            case .other(let value): return value
             }
         }
         
         case widget
         case custom
+        /// A free-form value sent as the feedback `source` as is, such as `"app.rating"`, so apps
+        /// can use the same value as other Sentry SDKs that accept any string.
+        case other(String)
     }
     
     var name: String?
     var email: String?
     var message: String
-    var source: SentryFeedbackSource
-
-    /// A free-form value to send as the feedback `source`, such as `"app.rating"`.
-    /// When set to a non-empty string, it is sent instead of the `source` enum value, so apps
-    /// can use the same value as other Sentry SDKs that accept any string.
-    public var customSource: String?
+    @_spi(Private) public var source: SentryFeedbackSource
 
     @_spi(Private) public let eventId: SentryId
 
@@ -39,7 +38,7 @@ public final class SentryFeedback: NSObject {
     /// - parameters:
     ///   - associatedEventId: The ID for an event you'd like associated with the feedback.
     ///   - attachments: Attachment objects for any files to include with the feedback.
-    @objc public init(message: String, name: String?, email: String?, source: SentryFeedbackSource = .widget, associatedEventId: SentryId? = nil, attachments: [Attachment]? = nil) {
+    public init(message: String, name: String?, email: String?, source: SentryFeedbackSource = .widget, associatedEventId: SentryId? = nil, attachments: [Attachment]? = nil) {
         self.eventId = SentryId()
         self.name = name
         self.email = email
@@ -71,11 +70,7 @@ extension SentryFeedback {
         if let associatedEventId = associatedEventId {
             dict["associated_event_id"] = associatedEventId.sentryIdString
         }
-        if let customSource = customSource, !customSource.isEmpty {
-            dict["source"] = customSource
-        } else {
-            dict["source"] = source.serialize
-        }
+        dict["source"] = source.serialize
         if let replayId = replayId {
             dict["replay_id"] = replayId.sentryIdString
         }
