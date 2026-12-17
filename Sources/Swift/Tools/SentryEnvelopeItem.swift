@@ -9,6 +9,9 @@ internal import _SentryPrivate
      * The envelope item header.
      */
     let header: SentryEnvelopeItemHeader
+
+    // Keep priority on the item so removing a rate-limited event also removes its priority.
+    private(set) var isHighPriority = false
     
     /**
      * The envelope payload.
@@ -68,8 +71,9 @@ internal import _SentryPrivate
             
         let itemHeader = SentryEnvelopeItemHeader(type: envelopeType, length: UInt(json?.count ?? 0))
         self.init(header: itemHeader, data: json)
+        isHighPriority = event.isFatalEvent || event.isHighPriority
     }
-    
+
     /**
      * Initializes an envelope item with a session.
      */

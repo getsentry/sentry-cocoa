@@ -119,15 +119,6 @@ class SentryTransportAdapterTests: XCTestCase {
         XCTAssertFalse(envelope.isHighPriority)
     }
 
-    func testFlushHighPriorityEnvelopes_whenTransportDoesNotImplementIt_shouldFallBackToFlush() {
-        // -- Act --
-        sut.flushHighPriorityEnvelopes(3.5)
-
-        // -- Assert --
-        XCTAssertEqual(fixture.transport1.flushInvocations.invocations, [3.5])
-        XCTAssertEqual(fixture.transport2.flushInvocations.invocations, [3.5])
-    }
-
     func testStoreEvent_StoresCorrectEnvelope() throws {
         let event = TestData.event
         sut.store(event, traceContext: nil)

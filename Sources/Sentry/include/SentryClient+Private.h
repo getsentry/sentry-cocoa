@@ -51,6 +51,8 @@ NS_ASSUME_NONNULL_BEGIN
     NSMutableArray<id<SentryClientAttachmentProcessor>> *attachmentProcessors;
 @property (nonatomic, strong) SentryDefaultThreadInspector *threadInspector;
 @property (nonatomic, strong) SentryFileManager *fileManager;
+/** Only the HTTP transport has a cache. Keep its startup wait local to this client. */
+@property (nonatomic, copy, nullable) void (^waitForPriorityEnvelopes)(NSTimeInterval);
 @property (nonatomic, weak, nullable) id<SentrySessionDelegate> sessionDelegate;
 
 /**
@@ -59,9 +61,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)storeEnvelope:(SentryEnvelope *)envelope;
 
 - (void)captureEnvelope:(SentryEnvelope *)envelope;
-
-- (void)flushHighPriorityEnvelopes:(NSTimeInterval)timeout
-    NS_SWIFT_NAME(flushHighPriorityEnvelopes(timeout:));
 
 - (void)recordLostEvent:(SentryDataCategory)category reason:(SentryDiscardReason)reason;
 - (void)recordLostEvent:(SentryDataCategory)category

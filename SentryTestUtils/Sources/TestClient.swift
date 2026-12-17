@@ -267,11 +267,6 @@ open class TestClient: SentryTestClientWrapper {
     public override func flush(timeout: TimeInterval) {
         flushInvocations.record(timeout)
     }
-
-    public var flushHighPriorityEnvelopesInvocations = Invocations<TimeInterval>()
-    public override func flushHighPriorityEnvelopes(timeout: TimeInterval) {
-        flushHighPriorityEnvelopesInvocations.record(timeout)
-    }
     
     public var captureLogInvocations = Invocations<(log: SentryLog, scope: Scope)>()
     public override func _swiftCaptureLog(_ log: NSObject, with scope: Scope) {

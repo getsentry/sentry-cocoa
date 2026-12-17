@@ -42,6 +42,7 @@ SENTRY_NO_INIT
 #pragma mark - Envelope
 
 - (nullable NSString *)storeEnvelopeWithCurrentTime:(NSTimeInterval)currentTime
+                                         fileSuffix:(NSString *)fileSuffix
                                         writeToPath:(BOOL (^)(NSString *path))writeToPath;
 /**
  * Only used for testing.

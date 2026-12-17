@@ -17,6 +17,7 @@
 #import "SentryDeviceContextKeys.h"
 #import "SentryEvent+Private.h"
 #import "SentryException.h"
+#import "SentryHttpTransport.h"
 #import "SentryInternalDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryLogC.h"
@@ -100,7 +101,7 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     SentryDefaultThreadInspector *threadInspector =
         [[SentryDefaultThreadInspector alloc] initWithOptions:options];
 
-    return [self initWithOptions:options
+    self = [self initWithOptions:options
                     dateProvider:dependencies.dateProvider
                 transportAdapter:transportAdapter
                      fileManager:fileManager
@@ -113,6 +114,15 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
                 binaryImageCache:dependencies.binaryImageCache
             dispatchQueueWrapper:dependencies.dispatchQueueWrapper
              currentScopeStorage:dependencies.currentScopeStorage];
+    for (id<SentryTransport> transport in transports) {
+        if ([transport isKindOfClass:[SentryHttpTransport class]]) {
+            __weak SentryHttpTransport *http = (SentryHttpTransport *)transport;
+            self.waitForPriorityEnvelopes
+                = ^(NSTimeInterval timeout) { [http waitForPriorityEnvelopes:timeout]; };
+            break;
+        }
+    }
+    return self;
 }
 
 - (instancetype)initWithOptions:(SentryOptions *)options
@@ -280,11 +290,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     // sending events but won't block waiting for completion.
     NSTimeInterval remainingTimeout = fmax(0.0, timeout - forwardingTelemetryDataDuration);
     [self.transportAdapter flush:remainingTimeout];
-}
-
-- (void)flushHighPriorityEnvelopes:(NSTimeInterval)timeout
-{
-    [self.transportAdapter flushHighPriorityEnvelopes:timeout];
 }
 
 - (void)closeWithTimeout:(NSTimeInterval)timeout

@@ -143,11 +143,8 @@ class SentryHttpTransportTests: XCTestCase {
 
         func getHighPriorityEnvelope() -> SentryEnvelope {
             let event = Event(level: .fatal)
-            return SentryEnvelope(
-                header: SentryEnvelopeHeader(id: event.eventId),
-                items: [SentryEnvelopeItem(event: event)],
-                isHighPriority: true
-            )
+            event.isFatalEvent = true
+            return SentryEnvelope(event: event)
         }
 
         func getTransactionEnvelope() -> SentryEnvelope {
@@ -610,6 +607,51 @@ class SentryHttpTransportTests: XCTestCase {
         }
     }
     
+    func testSendEnvelope_whenRelaunched_shouldSelectCrashBeforeBacklog() throws {
+        // -- Arrange --
+        let older = SentryEnvelope(event: Event())
+        let crash = fixture.getHighPriorityEnvelope()
+        fixture.fileManager.store(older)
+        fixture.fileManager.store(crash)
+
+        // -- Act --
+        sut = try fixture.getSut()
+        waitForAllRequests()
+
+        // -- Assert --
+        XCTAssertEqual(try sentEnvelopeEventIds(), [crash.header.eventId, older.header.eventId])
+    }
+
+    func testSendEnvelope_whenCrashFiltered_shouldKeepSessionInNormalOrder() throws {
+        // -- Arrange --
+        let older = fixture.getTransactionEnvelope()
+        fixture.fileManager.store(older)
+        fixture.rateLimits.update(try TestResponseFactory.createRateLimitResponse(headerValue: "60:error:key"))
+        let crash = fixture.getHighPriorityEnvelope()
+        let envelope = SentryEnvelope(header: crash.header, items: crash.items + fixture.sessionEnvelope.items)
+
+        // -- Act --
+        sendEnvelope(envelope: envelope)
+
+        // -- Assert --
+        XCTAssertEqual(try sentEnvelopeEventIds(), [older.header.eventId, crash.header.eventId])
+    }
+
+    func testSendEnvelope_whenAttachmentFiltered_shouldKeepCrashPriority() throws {
+        // -- Arrange --
+        let older = SentryEnvelope(event: Event())
+        fixture.fileManager.store(older)
+        fixture.rateLimits.update(try TestResponseFactory.createRateLimitResponse(headerValue: "60:attachment:key"))
+        let crash = fixture.getHighPriorityEnvelope()
+        let envelope = SentryEnvelope(header: crash.header, items: crash.items + [fixture.attachmentEnvelopeItem])
+
+        // -- Act --
+        sendEnvelope(envelope: envelope)
+
+        // -- Assert --
+        XCTAssertEqual(try sentEnvelopeEventIds(), [crash.header.eventId, older.header.eventId])
+    }
+
     func testSendEnvelope_whenEnvelopeIsHighPriority_shouldSendItBeforeOlderCachedEnvelopes() throws {
         // -- Arrange --
         let olderEnvelope1 = SentryEnvelope(event: Event())
@@ -703,7 +745,81 @@ class SentryHttpTransportTests: XCTestCase {
         XCTAssertEqual(expectedEventIds, try sentEnvelopeEventIds())
     }
 
-    func testFlushHighPriorityEnvelopes_whenOlderEnvelopesAreCached_shouldReturnAfterHighPriorityEnvelopeIsSent() throws {
+    func testSendEnvelope_whenInitEvictedDuringCrashRequest_shouldSendInitOnce() throws {
+        // -- Arrange --
+        fixture.options.maxCacheItems = 2
+        let files = try SentryFileManager(options: fixture.options, dateProvider: fixture.currentDateProvider, dispatchQueueWrapper: fixture.dispatchQueueWrapper)
+        sut = try fixture.getSut(fileManager: files)
+        files.store(fixture.sessionEnvelope)
+        fixture.session.endCrashed(withTimestamp: fixture.currentDateProvider.date())
+        let crash = fixture.getHighPriorityEnvelope()
+        let envelope = SentryEnvelope(header: crash.header, items: crash.items + [SentryEnvelopeItem(session: fixture.session)])
+        fixture.requestManager.waitForResponseDispatchGroup = true
+        fixture.requestManager.responseDispatchGroup.enter()
+
+        // -- Act --
+        sut.send(envelope: envelope)
+        let inFlight = fixture.requestManager.requests.invocations.count
+        files.store(SentryEnvelope(event: Event()))
+        fixture.requestManager.responseDispatchGroup.leave()
+        waitForAllRequests()
+
+        // -- Assert --
+        XCTAssertEqual(inFlight, 1)
+        let eventIds = try sentEnvelopeEventIds()
+        XCTAssertEqual(try XCTUnwrap(eventIds.first), crash.header.eventId)
+        XCTAssertEqual(eventIds.filter { $0 == crash.header.eventId }.count, 1)
+        let sessions = try fixture.requestManager.requests.invocations.flatMap { request -> [SentrySession] in
+            let data = try XCTUnwrap(sentry_unzippedData(try XCTUnwrap(request.httpBody)))
+            let sent = try XCTUnwrap(SentrySerializationSwift.envelope(with: data))
+            return sent.items.compactMap { item in
+                guard item.type() == SentryEnvelopeItemTypes.session, let payload = item.data else { return nil }
+                return SentrySerializationSwift.session(with: payload)
+            }
+        }
+        XCTAssertEqual(sessions.filter { $0.sessionId == fixture.session.sessionId && $0.flagInit?.boolValue == true }.count, 1)
+        XCTAssertTrue(files.getAllEnvelopes().isEmpty)
+    }
+
+    func testStartupWait_whenCrashCannotBeStored_shouldWaitForResponse() throws {
+        // -- Arrange --
+        let files = try XCTUnwrap(fixture.fileManager as? TestFileManager)
+        files.storeEnvelopePathNil = true
+        fixture.requestManager.waitForResponseDispatchGroup = true
+        fixture.requestManager.responseDispatchGroup.enter()
+        sut.send(envelope: fixture.getHighPriorityEnvelope())
+
+        // -- Act --
+        let result = SentryHttpTransportWrapper.waitForPriorityEnvelopes(0, onTransport: try XCTUnwrap(sut))
+        fixture.requestManager.responseDispatchGroup.leave()
+        waitForAllRequests()
+
+        // -- Assert --
+        XCTAssertFalse(result)
+        XCTAssertTrue(SentryHttpTransportWrapper.waitForPriorityEnvelopes(fixture.flushTimeout, onTransport: try XCTUnwrap(sut)))
+    }
+
+    func testStartupWait_whenUnstoredCrashIsQueuedBehindRequest_shouldStayPending() throws {
+        // -- Arrange --
+        let files = try XCTUnwrap(fixture.fileManager as? TestFileManager)
+        let crash = fixture.getHighPriorityEnvelope()
+        fixture.requestManager.waitForResponseDispatchGroup = true
+        fixture.requestManager.responseDispatchGroup.enter()
+        sut.send(envelope: fixture.eventEnvelope)
+        files.storeEnvelopePathNil = true
+
+        // -- Act --
+        sut.send(envelope: crash)
+        let result = SentryHttpTransportWrapper.waitForPriorityEnvelopes(0, onTransport: try XCTUnwrap(sut))
+        fixture.requestManager.responseDispatchGroup.leave()
+        waitForAllRequests()
+
+        // -- Assert --
+        XCTAssertFalse(result)
+        XCTAssertEqual(try sentEnvelopeEventIds(), [fixture.event.eventId, crash.header.eventId])
+    }
+
+    func testWaitForPriorityEnvelopes_whenOlderEnvelopesAreCached_shouldReturnAfterHighPriorityEnvelopeIsSent() throws {
         // -- Arrange --
         let olderEnvelope1 = SentryEnvelope(event: Event())
         let olderEnvelope2 = SentryEnvelope(event: Event())
@@ -714,16 +830,16 @@ class SentryHttpTransportTests: XCTestCase {
         sendEnvelope(envelope: olderEnvelope2)
         sendEnvelope(envelope: crashEnvelope)
 
-        // Defer sending the next envelope after each completion so flushHighPriorityEnvelopes would time
+        // Defer sending the next envelope after each completion so waitForPriorityEnvelopes would time
         // out if it waited for the older cached envelopes.
         fixture.dispatchQueueWrapper.dispatchAfterExecutesBlock = false
         givenOkResponse()
 
         // -- Act --
-        let flushResult = sut.flushHighPriorityEnvelopes?(fixture.flushTimeout)
+        let flushResult = SentryHttpTransportWrapper.waitForPriorityEnvelopes(fixture.flushTimeout, onTransport: try XCTUnwrap(sut))
 
         // -- Assert --
-        XCTAssertEqual(.success, flushResult)
+        XCTAssertTrue(flushResult)
         assertEnvelopesStored(envelopeCount: 2)
         XCTAssertEqual(crashEnvelope.header.eventId, try XCTUnwrap(sentEnvelopeEventIds().last))
 
@@ -734,7 +850,7 @@ class SentryHttpTransportTests: XCTestCase {
         assertEnvelopesStored(envelopeCount: 0)
     }
 
-    func testFlushHighPriorityEnvelopes_whenNoHighPriorityEnvelopesExist_shouldReturnWithoutDrainingOlderEnvelopes() throws {
+    func testWaitForPriorityEnvelopes_whenNoHighPriorityEnvelopesExist_shouldReturnWithoutDrainingOlderEnvelopes() throws {
         // -- Arrange --
         let olderEnvelope1 = SentryEnvelope(event: Event())
         let olderEnvelope2 = SentryEnvelope(event: Event())
@@ -747,12 +863,12 @@ class SentryHttpTransportTests: XCTestCase {
         givenOkResponse()
 
         // -- Act --
-        let flushResult = sut.flushHighPriorityEnvelopes?(fixture.flushTimeout)
+        let flushResult = SentryHttpTransportWrapper.waitForPriorityEnvelopes(fixture.flushTimeout, onTransport: try XCTUnwrap(sut))
 
         // -- Assert --
-        // flushHighPriorityEnvelopes stops waiting immediately when no crash envelopes are pending,
+        // waitForPriorityEnvelopes stops waiting immediately when no crash envelopes are pending,
         // without waiting for older envelopes to finish draining.
-        XCTAssertEqual(.success, flushResult)
+        XCTAssertTrue(flushResult)
         waitForAllRequests()
         assertEnvelopesStored(envelopeCount: 1)
     }
@@ -1966,8 +2082,8 @@ class SentryHttpTransportTests: XCTestCase {
 private final class EmptyScanBlockingFileManager: SentryFileManager {
     var onEmptyScan: (() -> Void)?
 
-    override func getOldestEnvelope() -> SentryFileContents? {
-        let envelope = super.getOldestEnvelope()
+    override func getNextEnvelope() -> SentryFileContents? {
+        let envelope = super.getNextEnvelope()
         if envelope == nil, let onEmptyScan {
             self.onEmptyScan = nil
             onEmptyScan()

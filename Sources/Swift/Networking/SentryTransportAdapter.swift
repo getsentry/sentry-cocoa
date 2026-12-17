@@ -1,5 +1,4 @@
 // swiftlint:disable missing_docs
-internal import _SentryPrivate
 import Foundation
 
 @_spi(Private)
@@ -38,8 +37,7 @@ open class SentryTransportAdapter: NSObject {
 
         let envelope = SentryEnvelope(
             header: SentryEnvelopeHeader(id: event.eventId, traceContext: traceContext),
-            items: items,
-            isHighPriority: event.isFatalEvent || event.isHighPriority
+            items: items
         )
         send(envelope: envelope)
     }
@@ -56,8 +54,7 @@ open class SentryTransportAdapter: NSObject {
 
         let envelope = SentryEnvelope(
             header: SentryEnvelopeHeader(id: event.eventId, traceContext: traceContext),
-            items: items,
-            isHighPriority: event.isFatalEvent || event.isHighPriority
+            items: items
         )
         send(envelope: envelope)
     }
@@ -89,17 +86,6 @@ open class SentryTransportAdapter: NSObject {
     @objc(flush:)
     public func flush(_ timeout: TimeInterval) {
         transports.forEach { _ = $0.flush(timeout) }
-    }
-
-    @objc(flushHighPriorityEnvelopes:)
-    public func flushHighPriorityEnvelopes(_ timeout: TimeInterval) {
-        for transport in transports {
-            if let flushHighPriorityEnvelopes = transport.flushHighPriorityEnvelopes {
-                _ = flushHighPriorityEnvelopes(timeout)
-            } else {
-                _ = transport.flush(timeout)
-            }
-        }
     }
 
     private func buildEnvelopeItems(_ event: Event, attachments: [Attachment]) -> [SentryEnvelopeItem] {

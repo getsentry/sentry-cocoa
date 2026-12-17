@@ -25,14 +25,9 @@ internal import _SentryPrivate
         self.init(header: SentryEnvelopeHeader(id: nil), items: items)
     }
     
-    @objc(initWithHeader:items:) public convenience init(header: SentryEnvelopeHeader, items: [SentryEnvelopeItem]) {
-        self.init(header: header, items: items, isHighPriority: false)
-    }
-
-    init(header: SentryEnvelopeHeader, items: [SentryEnvelopeItem], isHighPriority: Bool) {
+    @objc(initWithHeader:items:) public init(header: SentryEnvelopeHeader, items: [SentryEnvelopeItem]) {
         self.header = header
         self.items = items
-        self.isHighPriority = isHighPriority
     }
 
     convenience init(event: Event) {
@@ -43,8 +38,7 @@ internal import _SentryPrivate
     @objc public let header: SentryEnvelopeHeader
     @objc public let items: [SentryEnvelopeItem]
 
-    /// Whether the envelope should be sent before older cached envelopes (for example, fatal
-    /// events from a previous run). Only kept in memory; it isn't serialized.
-    @objc public let isHighPriority: Bool
+    /// Local delivery priority. The cache filename preserves it without changing the wire format.
+    @objc public var isHighPriority: Bool { items.contains(where: \.isHighPriority) }
 }
 // swiftlint:enable missing_docs
