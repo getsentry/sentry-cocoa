@@ -46,7 +46,7 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
         let initialImages = try XCTUnwrap(sut.cache)
 
         // -- Act --
-        let refreshedImages = sut.getAllBinaryImages()
+        let refreshedImages = sut.allImageRecords()
 
         // -- Assert --
         XCTAssertEqual(refreshedImages.count, initialImages.count)
@@ -68,8 +68,7 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
 #if !SWIFT_PACKAGE || SENTRY_PACKAGE_TEST_FIXTURES
     // Both test routes embed this pure-C framework without linking it at launch.
     // A real dyld unload between header acquisition and metadata extraction must not crash.
-    // publish() consults the registry after taking the header pointer and before extracting, so the
-    // registry closes the last reference there: the unload is real, only its timing is controlled.
+    // The pre-extraction hook closes the last reference: the unload is real, only its timing is controlled.
     func testRefresh_whenImageUnloadsBeforeExtraction_shouldNotCrash() throws {
         // -- Arrange --
         let frameworks = try XCTUnwrap(Bundle(for: Self.self).privateFrameworksURL)
@@ -139,7 +138,7 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
         }
 
         sut.start(false)
-        XCTAssertFalse(sut.getAllBinaryImages().contains { $0.name.hasSuffix("/SentryUnloadingImage") })
+        XCTAssertFalse(sut.allImageRecords().contains { $0.name.hasSuffix("/SentryUnloadingImage") })
 
         let handle = try XCTUnwrap(dlopen(library.path, RTLD_NOW | RTLD_LOCAL), loaderError())
         var isClosed = false
@@ -167,7 +166,7 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
         isClosed = true
         XCTAssertFalse(Self.isReadable(header), "The fixture must be unmapped after dlclose")
 
-        let afterUnload = sut.getAllBinaryImages()
+        let afterUnload = sut.allImageRecords()
         XCTAssertFalse(afterUnload.contains { $0.address == header || $0.name == imagePath })
         XCTAssertNil(sut.imageByAddress(symbolAddress))
     }
@@ -194,7 +193,7 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
     func testImageByAddress_shouldRefreshAfterDynamicImageLoad() throws {
         // -- Arrange --
         sut.start(false)
-        let initialImages = sut.getAllBinaryImages()
+        let initialImages = sut.allImageRecords()
         let candidates = [
             (path: "/System/Library/Frameworks/EventKit.framework/EventKit", marker: "EventKit.framework/EventKit"),
             (path: "/System/Library/Frameworks/MapKit.framework/MapKit", marker: "MapKit.framework/MapKit"),

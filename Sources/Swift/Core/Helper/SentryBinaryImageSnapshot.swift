@@ -11,14 +11,6 @@ struct SentryBinaryImageRecord: Equatable {
     let address: UInt64
     let size: UInt64
 
-    init(name: String, uuid: String?, vmAddress: UInt64, address: UInt64, size: UInt64) {
-        self.name = name
-        self.uuid = uuid
-        self.vmAddress = vmAddress
-        self.address = address
-        self.size = size
-    }
-
     static func from(
         imageName: UnsafePointer<CChar>?,
         vmAddress: UInt64,
@@ -55,20 +47,10 @@ struct SentryBinaryImageRecord: Equatable {
 }
 
 /// Opaque revision token representing the observed state of dyld's image list.
-struct SentryBinaryImageRevision: Equatable, ExpressibleByIntegerLiteral {
+struct SentryBinaryImageRevision: Equatable {
     let changeTimestamp: UInt64
     let infoArrayAddress: UInt64
     let imageCount: UInt32
-
-    init(changeTimestamp: UInt64, infoArrayAddress: UInt64 = 0, imageCount: UInt32 = 0) {
-        self.changeTimestamp = changeTimestamp
-        self.infoArrayAddress = infoArrayAddress
-        self.imageCount = imageCount
-    }
-
-    init(integerLiteral value: UInt64) {
-        self.init(changeTimestamp: value)
-    }
 }
 
 /// Result of one scan of the process's loaded binary images, including whether the scan
@@ -105,7 +87,7 @@ protocol SentryBinaryImageSource: AnyObject {
 
 /// Immutable, address-sorted snapshot of loaded binary images stored as two parallel arrays:
 /// - `records`: immutable values used for binary search, reconciliation, and Swift consumers, insulated from caller mutations.
-/// - `views`: prebuilt `SentryBinaryImageInfo` objects so `cache` and `getAllBinaryImages()` return in O(1) and reuse unchanged instances across refreshes.
+/// - `views`: prebuilt `SentryBinaryImageInfo` objects for O(1) access via `cache` and reuse across refreshes.
 struct SentryBinaryImageSnapshot {
     let records: [SentryBinaryImageRecord]
     let views: [SentryBinaryImageInfo]

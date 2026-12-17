@@ -133,10 +133,6 @@ import Foundation
         stateMutex.withLock { $0.mainExecutableAddress == image.address }
     }
 
-    func getAllBinaryImages() -> [SentryBinaryImageInfo] {
-        acquireCurrentSnapshot()?.views ?? []
-    }
-
     /// Returns all immutable image records from a single acquired snapshot.
     func allImageRecords() -> [SentryBinaryImageRecord] {
         acquireCurrentSnapshot()?.records ?? []
@@ -154,13 +150,6 @@ import Foundation
         }
 
         return result
-    }
-
-    /// Resolves a single address against a current snapshot as an immutable record.
-    func imageRecord(byAddress address: UInt64) -> SentryBinaryImageRecord? {
-        guard let snapshot = acquireCurrentSnapshot() else { return nil }
-        guard let index = snapshot.indexOfImage(containing: address) else { return nil }
-        return snapshot.records[index]
     }
 }
 
