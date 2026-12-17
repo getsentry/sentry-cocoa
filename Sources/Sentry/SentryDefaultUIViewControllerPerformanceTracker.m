@@ -4,10 +4,10 @@
 #if SENTRY_HAS_UIKIT
 
 #    import "SentryAppStartMeasurementProvider.h"
+#    import "SentryDefaultUIViewControllerPerformanceTracker+SwiftPrivate.h"
 #    import "SentryHub.h"
 #    import "SentryLogC.h"
 #    import "SentrySDK+Private.h"
-#    import "SentrySpanId.h"
 #    import "SentrySpanOperation.h"
 #    import "SentrySwift.h"
 #    import "SentryTraceOrigin.h"
@@ -285,7 +285,8 @@
 
 - (SentryObjCSwiftUISpanHelper *)startTimeToDisplayTrackerForScreen:(NSString *)screenName
                                                  waitForFullDisplay:(BOOL)waitforFullDisplay
-                                                      transactionId:(SentrySpanId *)transactionId;
+                                                      transactionId:(SENTRY_SWIFT_MIGRATION_ID(
+                                                                        SentrySpanId))transactionId
 {
     id<SentrySpan> span = [SentryPerformanceTracker.shared getSpan:transactionId];
     if (span != nil && [span isKindOfClass:[SentryTracer class]]) {
@@ -301,7 +302,8 @@
 
 + (SentryObjCSwiftUISpanHelper *)startTimeToDisplayTrackerForScreen:(NSString *)screenName
                                                  waitForFullDisplay:(BOOL)waitforFullDisplay
-                                                      transactionId:(SentrySpanId *)transactionId
+                                                      transactionId:(SENTRY_SWIFT_MIGRATION_ID(
+                                                                        SentrySpanId))transactionId
 {
     SentryUIViewControllerPerformanceTracker *vcTracker
         = SentryDependencyContainer.sharedInstance.uiViewControllerPerformanceTracker;

@@ -6,6 +6,13 @@
 static NSString *_Nonnull const kSentrySpanStatusSerializationKey = @"status";
 
 // Visible to .m files only. The public header cannot import the generated Swift header.
+@interface SentrySpanInternal ()
+
+@property (nonatomic, strong) SentrySpanId *_Nonnull spanId;
+@property (nonatomic, strong, nullable) SentrySpanId *parentSpanId;
+
+@end
+
 @interface SentrySpanInternal () <SentrySpan>
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
