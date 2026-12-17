@@ -745,42 +745,6 @@ class SentryHttpTransportTests: XCTestCase {
         XCTAssertEqual(expectedEventIds, try sentEnvelopeEventIds())
     }
 
-    func testSendEnvelope_whenInitEvictedDuringCrashRequest_shouldSendInitOnce() throws {
-        // -- Arrange --
-        fixture.options.maxCacheItems = 2
-        let files = try SentryFileManager(options: fixture.options, dateProvider: fixture.currentDateProvider, dispatchQueueWrapper: fixture.dispatchQueueWrapper)
-        sut = try fixture.getSut(fileManager: files)
-        files.store(fixture.sessionEnvelope)
-        fixture.session.endCrashed(withTimestamp: fixture.currentDateProvider.date())
-        let crash = fixture.getHighPriorityEnvelope()
-        let envelope = SentryEnvelope(header: crash.header, items: crash.items + [SentryEnvelopeItem(session: fixture.session)])
-        fixture.requestManager.waitForResponseDispatchGroup = true
-        fixture.requestManager.responseDispatchGroup.enter()
-
-        // -- Act --
-        sut.send(envelope: envelope)
-        let inFlight = fixture.requestManager.requests.invocations.count
-        files.store(SentryEnvelope(event: Event()))
-        fixture.requestManager.responseDispatchGroup.leave()
-        waitForAllRequests()
-
-        // -- Assert --
-        XCTAssertEqual(inFlight, 1)
-        let eventIds = try sentEnvelopeEventIds()
-        XCTAssertEqual(try XCTUnwrap(eventIds.first), crash.header.eventId)
-        XCTAssertEqual(eventIds.filter { $0 == crash.header.eventId }.count, 1)
-        let sessions = try fixture.requestManager.requests.invocations.flatMap { request -> [SentrySession] in
-            let data = try XCTUnwrap(sentry_unzippedData(try XCTUnwrap(request.httpBody)))
-            let sent = try XCTUnwrap(SentrySerializationSwift.envelope(with: data))
-            return sent.items.compactMap { item in
-                guard item.type() == SentryEnvelopeItemTypes.session, let payload = item.data else { return nil }
-                return SentrySerializationSwift.session(with: payload)
-            }
-        }
-        XCTAssertEqual(sessions.filter { $0.sessionId == fixture.session.sessionId && $0.flagInit?.boolValue == true }.count, 1)
-        XCTAssertTrue(files.getAllEnvelopes().isEmpty)
-    }
-
     func testStartupWait_whenCrashCannotBeStored_shouldWaitForResponse() throws {
         // -- Arrange --
         let files = try XCTUnwrap(fixture.fileManager as? TestFileManager)

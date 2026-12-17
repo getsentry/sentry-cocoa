@@ -1,5 +1,4 @@
 internal import _SentryPrivate
-import Foundation
 
 /// For proper statistics in release health, every session must be sent with its init flag exactly
 /// once. Relay doesn't require the init to arrive before other updates of the same session, but if
@@ -21,23 +20,39 @@ import Foundation
     /// a session init.
     /// @return @c true if the function migrated the session init. @c false if not.
     @discardableResult @objc(migrateSessionInit:envelopesDirPath:envelopeFilePaths:) public static func migrateSessionInit(envelope: SentryEnvelope?, envelopesDirPath: String, envelopeFilePaths: [String]) -> Bool {
-        migrateSessionInit(envelope: envelope, envelopesDirPath: envelopesDirPath, envelopeFilePaths: envelopeFilePaths) { _, _ in }
+        guard let envelope else {
+            return false
+        }
+
+        for item in envelope.items {
+            if item.header.type == SentryEnvelopeItemTypes.session {
+                guard let data = item.data else {
+                    SentrySDKLog.warning("Could not migrate session init, because the envelope item has no data.")
+                    continue
+                }
+                if let session = SentrySerializationSwift.session(with: data), session.flagInit?.boolValue == true {
+                    let didSetInitFlag = Self.setInitFlagOnNextEnvelopeWithSameSessionId(session: session, envelopesDirPath: envelopesDirPath, envelopeFilePaths: envelopeFilePaths)
+                    if didSetInitFlag {
+                        return true
+                    }
+                }
+            }
+        }
+
+        return false
     }
 
-    static func migrateSessionInit(
-        envelope: SentryEnvelope?,
-        envelopesDirPath: String,
-        envelopeFilePaths: [String],
-        onMigration: (String, SentryEnvelopeItem) -> Void
-    ) -> Bool {
-        guard let envelope else { return false }
-        for item in envelope.items where item.header.type == SentryEnvelopeItemTypes.session {
-            guard let data = item.data, let session = SentrySerializationSwift.session(with: data), session.flagInit?.boolValue == true else { continue }
-            for file in envelopeFilePaths {
-                let path = (envelopesDirPath as NSString).appendingPathComponent(file)
-                guard let data = FileManager.default.contents(atPath: path), let candidate = SentrySerializationSwift.envelope(with: data) else { continue }
-                if setInitFlagIfContainsSameSessionId(sessionId: session.sessionId, envelope: candidate, envelopeFilePath: path) {
-                    onMigration(path, item)
+    private static func setInitFlagOnNextEnvelopeWithSameSessionId(session: SentrySession, envelopesDirPath: String, envelopeFilePaths: [String]) -> Bool {
+        let fileManager = FileManager.default
+        for envelopeFilePath in envelopeFilePaths {
+            let envelopePath = (envelopesDirPath as NSString).appendingPathComponent(envelopeFilePath)
+            guard let envelopeData = fileManager.contents(atPath: envelopePath) else {
+                continue
+            }
+
+            if let envelope = SentrySerializationSwift.envelope(with: envelopeData) {
+                let didSetInitFlag = Self.setInitFlagIfContainsSameSessionId(sessionId: session.sessionId, envelope: envelope, envelopeFilePath: envelopePath)
+                if didSetInitFlag {
                     return true
                 }
             }
@@ -54,24 +69,23 @@ import Foundation
                 }
                 if let localSession = SentrySerializationSwift.session(with: data), localSession.sessionId == sessionId {
                     localSession.setFlagInit()
-                    return Self.storeSessionInit(envelope: envelope, session: localSession, envelopeFilePath: envelopeFilePath)
+                    Self.storeSessionInit(envelope: envelope, session: localSession, envelopeFilePath: envelopeFilePath)
+                    return true
                 }
             }
         }
         return false
     }
     
-    private static func storeSessionInit(envelope originalEnvelope: SentryEnvelope, session: SentrySession, envelopeFilePath: String) -> Bool {
+    private static func storeSessionInit(envelope originalEnvelope: SentryEnvelope, session: SentrySession, envelopeFilePath: String) {
         
         let envelopeItemsWithUpdatedSession = Self.replaceSessionEnvelopeItem(session: session, onEnvelope: originalEnvelope)
         let envelopeWithInitFlag = SentryEnvelope(header: originalEnvelope.header, items: envelopeItemsWithUpdatedSession)
-        guard let data = SentrySerializationSwift.data(with: envelopeWithInitFlag) else { return false }
+        let envelopeWithInitFlagData = SentrySerializationSwift.data(with: envelopeWithInitFlag)
         do {
-            try data.write(to: URL(fileURLWithPath: envelopeFilePath), options: .atomic)
-            return true
+            try (envelopeWithInitFlagData as? NSData)?.write(toFile: envelopeFilePath, options: .atomic)
         } catch {
             SentrySDKLog.error("Could not migrate session init, because storing the updated envelope failed: \(error)")
-            return false
         }
     }
     

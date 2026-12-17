@@ -1,6 +1,5 @@
 // swiftlint:disable missing_docs
 internal import _SentryPrivate
-import Foundation
 
 @_spi(Private) @objc public class SentryFileManager: NSObject {
 
@@ -43,8 +42,7 @@ import Foundation
         super.init()
 
         helper.handleEnvelopesLimit = { [weak self] in
-            guard let self else { return }
-            self.handleEnvelopesLimit(maxEnvelopes: self.helper.maxEnvelopes)
+            self?.handleEnvelopesLimit()
         }
     }
 
@@ -68,8 +66,6 @@ import Foundation
         return getFileContents(folderPath: envelopesPath, filePath: oldest)
     }
 
-    let priorityRead = SentryMutex<PriorityRead?>(nil)
-
     @objc public var hasHighPriorityEnvelope: Bool {
         helper.pathsOfAllEnvelopes()?.contains { $0.hasSuffix(SentryFileContents.prioritySuffix) } == true
     }
@@ -78,24 +74,10 @@ import Foundation
     @objc public func getNextEnvelope() -> SentryFileContents? {
         guard let paths = helper.pathsOfAllEnvelopes() else { return nil }
         for path in paths where path.hasSuffix(SentryFileContents.prioritySuffix) {
-            let folder = envelopesPath
-            let file = priorityRead.withLock { current -> SentryFileContents? in
-                guard let file = getFileContents(folderPath: folder, filePath: path) else { return nil }
-                current = PriorityRead(path: file.path)
-                return file
-            }
-            if let file { return file }
+            if let file = getFileContents(folderPath: envelopesPath, filePath: path) { return file }
         }
         guard let oldest = paths.first(where: { !$0.hasSuffix(SentryFileContents.prioritySuffix) }) else { return nil }
         return getFileContents(folderPath: envelopesPath, filePath: oldest)
-    }
-
-    @objc(finishSendingEnvelopeAtPath:) public func finishSendingEnvelope(atPath path: String) {
-        if path.hasSuffix(SentryFileContents.prioritySuffix) {
-            finishPriorityEnvelope(atPath: path)
-        } else {
-            removeFile(atPath: path)
-        }
     }
 
     @objc public func deleteOldEnvelopeItems() {
@@ -286,6 +268,56 @@ import Foundation
     private let helper: SentryFileManagerHelper
     private let dispatchQueue: SentryDispatchQueueWrapper
     private let dateProvider: SentryCurrentDateProvider
+
+    private func allFilesContentInFolder(path: String) -> [SentryFileContents] {
+        allFilesInFolder(path).compactMap { filePath in
+            getFileContents(folderPath: path, filePath: filePath)
+        }
+    }
+
+    private func getFileContents(folderPath: String, filePath: String) -> SentryFileContents? {
+        let finalPath = (folderPath as NSString).appendingPathComponent(filePath)
+        guard let content = FileManager.default.contents(atPath: finalPath) else {
+            return nil
+        }
+        return SentryFileContents(path: finalPath, contents: content)
+    }
+
+    /// Evicts the oldest envelopes regardless of send priority. Before reporting items as lost,
+    /// try to move a session's `init` flag to the next cached update for the same session.
+    private func handleEnvelopesLimit() {
+        let envelopeFilePaths = allFilesInFolder(envelopesPath)
+        let numberOfEnvelopesToRemove = envelopeFilePaths.count - Int(helper.maxEnvelopes)
+        if numberOfEnvelopesToRemove <= 0 {
+            return
+        }
+
+        for i in 0..<numberOfEnvelopesToRemove {
+            let envelopeFilePath = (envelopesPath as NSString).appendingPathComponent(envelopeFilePaths[i])
+            var envelopePathsCopy = Array(envelopeFilePaths)
+            envelopePathsCopy.remove(at: i)
+
+            let envelopeData = FileManager.default.contents(atPath: envelopeFilePath)
+            let envelope = SentrySerializationSwift.envelope(with: envelopeData ?? Data())
+            let didMigrateSessionInit: Bool
+            if let envelope {
+                didMigrateSessionInit = SentryMigrateSessionInit.migrateSessionInit(envelope: envelope, envelopesDirPath: envelopesPath, envelopeFilePaths: envelopePathsCopy)
+            } else {
+                didMigrateSessionInit = false
+            }
+
+            for item in envelope?.items ?? [] {
+                let rateLimitCategory = SentryDataCategory(itemType: item.header.type)
+                if didMigrateSessionInit && rateLimitCategory == SentryDataCategory.session {
+                    continue
+                }
+
+                envelopeDeletedCallback?(item, rateLimitCategory)
+            }
+            removeFile(atPath: envelopeFilePath)
+        }
+        SentrySDKLog.debug("Removed \(numberOfEnvelopesToRemove) file(s) from <\((envelopesPath as NSString).lastPathComponent)>")
+    }
 }
 
 private extension SentryFileManager {

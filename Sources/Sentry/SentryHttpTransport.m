@@ -469,8 +469,7 @@
 {
     SENTRY_LOG_DEBUG(@"Deleting envelope and sending next.");
     if (envelopePath != nil) {
-        [self.fileManager
-            finishSendingEnvelopeAtPath:SENTRY_UNWRAP_NULLABLE(NSString, envelopePath)];
+        [self.fileManager removeFileAtPath:SENTRY_UNWRAP_NULLABLE(NSString, envelopePath)];
     }
     @synchronized(self.notStoredEnvelopes) {
         self.sendingPriorityEnvelope = NO;
