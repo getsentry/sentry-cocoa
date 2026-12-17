@@ -798,11 +798,10 @@ NS_ASSUME_NONNULL_BEGIN
             }
         }
 #endif
-        [client
-            captureSerializedFeedback:serializedFeedback
-                          withEventId:feedbackEventId
-                          attachments:feedbackAttachments
-                                scope:scope];
+        [client captureSerializedFeedback:serializedFeedback
+                              withEventId:feedbackEventId
+                              attachments:feedbackAttachments
+                                    scope:scope];
     }
 }
 
