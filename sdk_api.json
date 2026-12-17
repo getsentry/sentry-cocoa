@@ -318,16 +318,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryLevel",
-        "printedName": "Sentry.SentryLevel"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryMechanism",
         "printedName": "Sentry.SentryMechanism"
       },
@@ -4571,7 +4561,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryLevel",
                 "printedName": "Sentry.SentryLevel",
-                "usr": "c:@E@SentryLevel"
+                "usr": "c:@M@Sentry@E@SentryLevel"
               },
               {
                 "kind": "TypeNominal",
@@ -4586,7 +4576,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry10BreadcrumbC5level8categoryACSo0A5LevelV_SStcfc",
+            "mangledName": "$s6Sentry10BreadcrumbC5level8categoryAcA0A5LevelO_SStcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithLevel:category:",
@@ -4965,7 +4955,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "declAttributes": [
@@ -4973,7 +4963,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry10BreadcrumbC5levelSo0A5LevelVvg",
+                "mangledName": "$s6Sentry10BreadcrumbC5levelAA0A5LevelOvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -4986,7 +4976,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   },
                   {
                     "kind": "TypeNominal",
@@ -4999,7 +4989,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry10BreadcrumbC5levelSo0A5LevelVvs",
+                "mangledName": "$s6Sentry10BreadcrumbC5levelAA0A5LevelOvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "objc_name": "setLevel:",
@@ -5012,7 +5002,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryLevel",
                 "printedName": "Sentry.SentryLevel",
-                "usr": "c:@E@SentryLevel"
+                "usr": "c:@M@Sentry@E@SentryLevel"
               }
             ],
             "declAttributes": [
@@ -5020,7 +5010,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry10BreadcrumbC5levelSo0A5LevelVvp",
+            "mangledName": "$s6Sentry10BreadcrumbC5levelAA0A5LevelOvp",
             "moduleName": "Sentry",
             "name": "level",
             "printedName": "level",
@@ -7636,7 +7626,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryLevel",
                 "printedName": "Sentry.SentryLevel",
-                "usr": "c:@E@SentryLevel"
+                "usr": "c:@M@Sentry@E@SentryLevel"
               }
             ],
             "declAttributes": [
@@ -7645,7 +7635,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry5EventC5levelACSo0A5LevelV_tcfc",
+            "mangledName": "$s6Sentry5EventC5levelAcA0A5LevelO_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithLevel:",
@@ -8820,7 +8810,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "declAttributes": [
@@ -8830,7 +8820,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC5levelSo0A5LevelVvg",
+                "mangledName": "$s6Sentry5EventC5levelAA0A5LevelOvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -8843,7 +8833,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   },
                   {
                     "kind": "TypeNominal",
@@ -8858,7 +8848,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC5levelSo0A5LevelVvs",
+                "mangledName": "$s6Sentry5EventC5levelAA0A5LevelOvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -8870,7 +8860,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryLevel",
                 "printedName": "Sentry.SentryLevel",
-                "usr": "c:@E@SentryLevel"
+                "usr": "c:@M@Sentry@E@SentryLevel"
               }
             ],
             "declAttributes": [
@@ -8881,7 +8871,7 @@
             "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry5EventC5levelSo0A5LevelVvp",
+            "mangledName": "$s6Sentry5EventC5levelAA0A5LevelOvp",
             "moduleName": "Sentry",
             "name": "level",
             "printedName": "level",
@@ -22425,7 +22415,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "declAttributes": [
@@ -22435,7 +22425,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC15diagnosticLevelSo0aD0Vvg",
+                "mangledName": "$s6Sentry7OptionsC15diagnosticLevelAA0aD0Ovg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -22448,7 +22438,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   },
                   {
                     "kind": "TypeNominal",
@@ -22463,7 +22453,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry7OptionsC15diagnosticLevelSo0aD0Vvs",
+                "mangledName": "$s6Sentry7OptionsC15diagnosticLevelAA0aD0Ovs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -22475,7 +22465,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryLevel",
                 "printedName": "Sentry.SentryLevel",
-                "usr": "c:@E@SentryLevel"
+                "usr": "c:@M@Sentry@E@SentryLevel"
               }
             ],
             "declAttributes": [
@@ -22486,7 +22476,7 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry7OptionsC15diagnosticLevelSo0aD0Vvp",
+            "mangledName": "$s6Sentry7OptionsC15diagnosticLevelAA0aD0Ovp",
             "moduleName": "Sentry",
             "name": "diagnosticLevel",
             "printedName": "diagnosticLevel",
@@ -29609,7 +29599,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryLevel",
                 "printedName": "Sentry.SentryLevel",
-                "usr": "c:@E@SentryLevel"
+                "usr": "c:@M@Sentry@E@SentryLevel"
               },
               {
                 "kind": "TypeNominal",
@@ -29624,7 +29614,7 @@
             "funcSelfKind": "NonMutating",
             "isOpen": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry5ScopeC8setLevelyySo0aD0VF",
+            "mangledName": "$s6Sentry5ScopeC8setLevelyyAA0aD0OF",
             "moduleName": "Sentry",
             "name": "setLevel",
             "objc_name": "setLevel:",
@@ -45663,7 +45653,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -45679,14 +45669,13 @@
               }
             ],
             "declKind": "Constructor",
-            "implicit": true,
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$sSo11SentryLevelV8rawValueABSgSu_tcfc",
+            "mangledName": "$s6Sentry0A5LevelO8rawValueACSgSu_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "printedName": "init(rawValue:)",
-            "usr": "s:So11SentryLevelV8rawValueABSgSu_tcfc"
+            "usr": "s:6Sentry0A5LevelO8rawValueACSgSu_tcfc"
           },
           {
             "children": [
@@ -45698,13 +45687,12 @@
               }
             ],
             "declKind": "TypeAlias",
-            "implicit": true,
             "kind": "TypeAlias",
-            "mangledName": "$sSo11SentryLevelV8RawValuea",
+            "mangledName": "$s6Sentry0A5LevelO8RawValuea",
             "moduleName": "Sentry",
             "name": "RawValue",
             "printedName": "RawValue",
-            "usr": "s:So11SentryLevelV8RawValuea"
+            "usr": "s:6Sentry0A5LevelO8RawValuea"
           },
           {
             "children": [
@@ -45716,7 +45704,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryLevel",
                         "printedName": "Sentry.SentryLevel",
-                        "usr": "c:@E@SentryLevel"
+                        "usr": "c:@M@Sentry@E@SentryLevel"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -45727,7 +45715,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -45740,10 +45728,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A5LevelO5debugyA2CmF",
             "moduleName": "Sentry",
             "name": "debug",
+            "objc_name": "kSentryLevelDebug",
             "printedName": "debug",
-            "usr": "c:@E@SentryLevel@kSentryLevelDebug"
+            "usr": "c:@M@Sentry@E@SentryLevel@kSentryLevelDebug"
           },
           {
             "accessors": [
@@ -45760,11 +45750,11 @@
                 "declKind": "Accessor",
                 "isFromExtension": true,
                 "kind": "Accessor",
-                "mangledName": "$sSo11SentryLevelV0A0E11descriptionSSvg",
+                "mangledName": "$s6Sentry0A5LevelO11descriptionSSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:So11SentryLevelV0A0E11descriptionSSvg"
+                "usr": "s:6Sentry0A5LevelO11descriptionSSvg"
               }
             ],
             "children": [
@@ -45778,11 +45768,11 @@
             "declKind": "Var",
             "isFromExtension": true,
             "kind": "Var",
-            "mangledName": "$sSo11SentryLevelV0A0E11descriptionSSvp",
+            "mangledName": "$s6Sentry0A5LevelO11descriptionSSvp",
             "moduleName": "Sentry",
             "name": "description",
             "printedName": "description",
-            "usr": "s:So11SentryLevelV0A0E11descriptionSSvp"
+            "usr": "s:6Sentry0A5LevelO11descriptionSSvp"
           },
           {
             "children": [
@@ -45794,7 +45784,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryLevel",
                         "printedName": "Sentry.SentryLevel",
-                        "usr": "c:@E@SentryLevel"
+                        "usr": "c:@M@Sentry@E@SentryLevel"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -45805,7 +45795,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -45818,10 +45808,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A5LevelO5erroryA2CmF",
             "moduleName": "Sentry",
             "name": "error",
+            "objc_name": "kSentryLevelError",
             "printedName": "error",
-            "usr": "c:@E@SentryLevel@kSentryLevelError"
+            "usr": "c:@M@Sentry@E@SentryLevel@kSentryLevelError"
           },
           {
             "children": [
@@ -45833,7 +45825,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryLevel",
                         "printedName": "Sentry.SentryLevel",
-                        "usr": "c:@E@SentryLevel"
+                        "usr": "c:@M@Sentry@E@SentryLevel"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -45844,7 +45836,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -45857,10 +45849,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A5LevelO5fatalyA2CmF",
             "moduleName": "Sentry",
             "name": "fatal",
+            "objc_name": "kSentryLevelFatal",
             "printedName": "fatal",
-            "usr": "c:@E@SentryLevel@kSentryLevelFatal"
+            "usr": "c:@M@Sentry@E@SentryLevel@kSentryLevelFatal"
           },
           {
             "children": [
@@ -45872,7 +45866,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryLevel",
                         "printedName": "Sentry.SentryLevel",
-                        "usr": "c:@E@SentryLevel"
+                        "usr": "c:@M@Sentry@E@SentryLevel"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -45883,7 +45877,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -45896,10 +45890,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A5LevelO4infoyA2CmF",
             "moduleName": "Sentry",
             "name": "info",
+            "objc_name": "kSentryLevelInfo",
             "printedName": "info",
-            "usr": "c:@E@SentryLevel@kSentryLevelInfo"
+            "usr": "c:@M@Sentry@E@SentryLevel@kSentryLevelInfo"
           },
           {
             "children": [
@@ -45911,7 +45907,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryLevel",
                         "printedName": "Sentry.SentryLevel",
-                        "usr": "c:@E@SentryLevel"
+                        "usr": "c:@M@Sentry@E@SentryLevel"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -45922,7 +45918,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -45935,10 +45931,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A5LevelO4noneyA2CmF",
             "moduleName": "Sentry",
             "name": "none",
+            "objc_name": "kSentryLevelNone",
             "printedName": "none",
-            "usr": "c:@E@SentryLevel@kSentryLevelNone"
+            "usr": "c:@M@Sentry@E@SentryLevel@kSentryLevelNone"
           },
           {
             "accessors": [
@@ -45953,13 +45951,12 @@
                   }
                 ],
                 "declKind": "Accessor",
-                "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$sSo11SentryLevelV8rawValueSuvg",
+                "mangledName": "$s6Sentry0A5LevelO8rawValueSuvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:So11SentryLevelV8rawValueSuvg"
+                "usr": "s:6Sentry0A5LevelO8rawValueSuvg"
               }
             ],
             "children": [
@@ -45971,13 +45968,12 @@
               }
             ],
             "declKind": "Var",
-            "implicit": true,
             "kind": "Var",
-            "mangledName": "$sSo11SentryLevelV8rawValueSuvp",
+            "mangledName": "$s6Sentry0A5LevelO8rawValueSuvp",
             "moduleName": "Sentry",
             "name": "rawValue",
             "printedName": "rawValue",
-            "usr": "s:So11SentryLevelV8rawValueSuvp"
+            "usr": "s:6Sentry0A5LevelO8rawValueSuvp"
           },
           {
             "children": [
@@ -45989,7 +45985,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryLevel",
                         "printedName": "Sentry.SentryLevel",
-                        "usr": "c:@E@SentryLevel"
+                        "usr": "c:@M@Sentry@E@SentryLevel"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -46000,7 +45996,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryLevel",
                     "printedName": "Sentry.SentryLevel",
-                    "usr": "c:@E@SentryLevel"
+                    "usr": "c:@M@Sentry@E@SentryLevel"
                   }
                 ],
                 "kind": "TypeFunc",
@@ -46013,10 +46009,12 @@
             ],
             "declKind": "EnumElement",
             "kind": "Var",
+            "mangledName": "$s6Sentry0A5LevelO7warningyA2CmF",
             "moduleName": "Sentry",
             "name": "warning",
+            "objc_name": "kSentryLevelWarning",
             "printedName": "warning",
-            "usr": "c:@E@SentryLevel@kSentryLevelWarning"
+            "usr": "c:@M@Sentry@E@SentryLevel@kSentryLevelWarning"
           }
         ],
         "conformances": [
@@ -46093,20 +46091,17 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC",
-          "Sendable",
-          "SynthesizedProtocol",
-          "SynthesizedProtocol"
+          "ObjC"
         ],
         "declKind": "Enum",
         "enumRawTypeName": "UInt",
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A5LevelO",
         "moduleName": "Sentry",
         "name": "SentryLevel",
         "objc_name": "SentryLevel",
         "printedName": "SentryLevel",
-        "usr": "c:@E@SentryLevel"
+        "usr": "c:@M@Sentry@E@SentryLevel"
       },
       {
         "children": [
@@ -63739,6 +63734,12 @@
                 "usr": "s:10Foundation4DateV"
               },
               {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              },
+              {
                 "children": [
                   {
                     "kind": "TypeNominal",
@@ -63778,12 +63779,6 @@
                 "name": "Optional",
                 "printedName": "[Swift.String : Any]?",
                 "usr": "s:Sq"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "SentryLevel",
-                "printedName": "Sentry.SentryLevel",
-                "usr": "c:@E@SentryLevel"
               },
               {
                 "kind": "TypeNominal",
