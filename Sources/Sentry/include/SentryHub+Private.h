@@ -90,8 +90,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (SentryId *)captureErrorEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                        withHint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint)_Nullable)hint;
 
-- (void)addBreadcrumb:(SentryBreadcrumb *)crumb
-             withHint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint)_Nullable)hint;
+- (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb
+             withHint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint)_Nullable)hint
+    NS_SWIFT_NAME(add(_:withHint:));
 
 - (SentryId *)captureError:(NSError *)error
                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
