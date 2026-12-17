@@ -31,25 +31,6 @@ import Foundation
             size: record.size
         )
     }
-
-    static func from(
-        imageName: UnsafePointer<CChar>?,
-        vmAddress: UInt64,
-        address: UInt64,
-        size: UInt64,
-        uuid: UnsafePointer<UInt8>?
-    ) -> SentryBinaryImageInfo? {
-        guard let record = SentryBinaryImageRecord.from(
-            imageName: imageName,
-            vmAddress: vmAddress,
-            address: address,
-            size: size,
-            uuid: uuid
-        ) else {
-            return nil
-        }
-        return SentryBinaryImageInfo(record: record)
-    }
 }
 
 /**
@@ -63,7 +44,6 @@ import Foundation
         var isDebug = false
         var acknowledgedRevision: SentryBinaryImageRevision?
         var snapshot: SentryBinaryImageSnapshot = .empty
-        var resolvedProcessURL: URL?
         var mainExecutableAddress: UInt64?
     }
 
@@ -98,10 +78,6 @@ import Foundation
 
     @objc public func start(_ isDebug: Bool) {
         let newlyAdded: [SentryBinaryImageRecord] = acquisitionMutex.withLock { _ in
-            let processURL = processInfoWrapper.processPath.map {
-                URL(fileURLWithPath: $0).resolvingSymlinksInPath()
-            }
-
             let shouldStart = stateMutex.withLock { state -> Bool in
                 guard !state.isStarted else {
                     SentrySDKLog.debug("SentryBinaryImageCache is already started. Skipping start.")
@@ -111,15 +87,13 @@ import Foundation
                 state.isDebug = isDebug
                 state.acknowledgedRevision = nil
                 state.snapshot = .empty
-                state.resolvedProcessURL = processURL
                 state.mainExecutableAddress = nil
                 return true
             }
             guard shouldStart else { return [] }
 
             source.start()
-
-            return refreshUnderAcquisitionLock()
+            return refreshUnderAcquisitionLock(startupProcessPath: processInfoWrapper.processPath)
         }
 
         validateDuplicatedSDK(for: newlyAdded)
@@ -136,73 +110,12 @@ import Foundation
                 state.isDebug = false
                 state.acknowledgedRevision = nil
                 state.snapshot = .empty
-                state.resolvedProcessURL = nil
                 state.mainExecutableAddress = nil
                 return true
             }
             guard shouldStop else { return }
 
             source.stop()
-        }
-    }
-
-    // Compatibility SPI kept for hybrid/test callers.
-    public func binaryImageAdded(
-        imageName: UnsafePointer<CChar>?,
-        vmAddress: UInt64,
-        address: UInt64,
-        size: UInt64,
-        uuid: UnsafePointer<UInt8>?
-    ) {
-        guard let image = SentryBinaryImageInfo.from(
-            imageName: imageName,
-            vmAddress: vmAddress,
-            address: address,
-            size: size,
-            uuid: uuid
-        ) else {
-            return
-        }
-        binaryImageAdded(image)
-    }
-
-    func binaryImageAdded(_ image: SentryBinaryImageInfo) {
-        let record = SentryBinaryImageRecord(info: image)
-        let shouldValidate = stateMutex.withLock { state -> Bool in
-            guard state.isStarted,
-                  let nextSnapshot = state.snapshot.inserting(record: record, view: image)
-            else {
-                return false
-            }
-
-            state.snapshot = nextSnapshot
-            if state.mainExecutableAddress == nil {
-                state.mainExecutableAddress = Self.resolveMainExecutableAddress(
-                    in: nextSnapshot.records,
-                    executableURL: state.resolvedProcessURL
-                )
-            }
-
-            return state.isDebug
-        }
-
-        if shouldValidate {
-            validateDuplicatedSDK(for: [record])
-        }
-    }
-
-    func binaryImageRemoved(_ imageAddress: UInt64) {
-        binaryImageRemoved(at: imageAddress)
-    }
-
-    func binaryImageRemoved(at address: UInt64) {
-        stateMutex.withLock { state in
-            guard state.isStarted,
-                  let nextSnapshot = state.snapshot.removing(at: address)
-            else {
-                return
-            }
-            state.snapshot = nextSnapshot
         }
     }
 
@@ -305,7 +218,7 @@ private extension SentryBinaryImageCache {
     }
 
     /// Must be called while holding `acquisitionMutex` and NOT holding `stateMutex`.
-    func refreshUnderAcquisitionLock() -> [SentryBinaryImageRecord] {
+    func refreshUnderAcquisitionLock(startupProcessPath: String? = nil) -> [SentryBinaryImageRecord] {
         let acquisition = source.acquireImages()
 
         let previous: (started: Bool, snapshot: SentryBinaryImageSnapshot) = stateMutex.withLock { state in
@@ -344,32 +257,27 @@ private extension SentryBinaryImageCache {
             nextRevision = nil
         }
 
+        // Resolve once per cache lifetime, before publishing and without blocking readers on filesystem I/O.
+        let mainExecutableAddress = startupProcessPath.flatMap { path in
+            let executableURL = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+            return nextSnapshot.records.first {
+                URL(fileURLWithPath: $0.name).resolvingSymlinksInPath() == executableURL
+            }?.address
+        }
+
         let isDebug = stateMutex.withLock { state -> Bool in
             guard state.isStarted else { return false }
 
             state.snapshot = nextSnapshot
             state.acknowledgedRevision = nextRevision
-            if state.mainExecutableAddress == nil {
-                state.mainExecutableAddress = Self.resolveMainExecutableAddress(
-                    in: nextSnapshot.records,
-                    executableURL: state.resolvedProcessURL
-                )
+            if let mainExecutableAddress {
+                state.mainExecutableAddress = mainExecutableAddress
             }
 
             return state.isDebug
         }
 
         return isDebug ? added : []
-    }
-
-    static func resolveMainExecutableAddress(
-        in records: [SentryBinaryImageRecord],
-        executableURL: URL?
-    ) -> UInt64? {
-        guard let executableURL else { return nil }
-        return records.first {
-            URL(fileURLWithPath: $0.name).resolvingSymlinksInPath() == executableURL
-        }?.address
     }
 
     func validateDuplicatedSDK(for records: [SentryBinaryImageRecord]) {

@@ -2,7 +2,13 @@
 @_spi(Private) @testable import Sentry
 import XCTest
 
-private final class TestBinaryImageSource: SentryBinaryImageSource {
+extension SentryBinaryImageRecord {
+    init(info: SentryBinaryImageInfo) {
+        self.init(name: info.name, uuid: info.uuid, vmAddress: info.vmAddress, address: info.address, size: info.size)
+    }
+}
+
+final class TestBinaryImageSource: SentryBinaryImageSource {
     private struct State {
         var revision: SentryBinaryImageRevision? = 1
         var status: SentryBinaryImageAcquisition.Status = .complete
@@ -19,14 +25,8 @@ private final class TestBinaryImageSource: SentryBinaryImageSource {
         set { state.withLock { $0.revision = newValue } }
     }
 
-    var status: SentryBinaryImageAcquisition.Status {
-        get { state.withLock { $0.status } }
-        set { state.withLock { $0.status = newValue } }
-    }
-
-    var images: [SentryBinaryImageInfo] {
-        get { state.withLock { $0.records.map(SentryBinaryImageInfo.init(record:)) } }
-        set { state.withLock { $0.records = newValue.map(SentryBinaryImageRecord.init(info:)) } }
+    init(images: [SentryBinaryImageInfo] = []) {
+        setImages(images, revision: 1)
     }
 
     var startInvocations: Int { state.withLock { $0.startInvocations } }
@@ -99,7 +99,8 @@ final class SentryBinaryImageCacheTests: XCTestCase {
 
     func testStart_whenAlreadyStarted_shouldNotResetCache() throws {
         // -- Arrange --
-        sut.binaryImageAdded(makeBinaryImage(address: 100))
+        source.setImages([makeBinaryImage(address: 100)], revision: 2)
+        _ = sut.getAllBinaryImages()
 
         // -- Act --
         sut.start(true)
@@ -151,6 +152,24 @@ final class SentryBinaryImageCacheTests: XCTestCase {
             XCTAssertFalse(cache.isMainExecutableImage(unrelatedImage), path)
             cache.stop()
         }
+    }
+
+    func testRefresh_whenExecutableWasMissingAtStart_shouldNotIdentifyLaterLoadAsMain() {
+        // -- Arrange --
+        let processInfo = MockSentryProcessInfo()
+        processInfo.overrides.processPath = "/opt/bin/tool"
+        let cache = SentryBinaryImageCache(source: source, processInfoWrapper: processInfo)
+        cache.start(false)
+        defer { cache.stop() }
+        let image = makeBinaryImage(address: 100, name: "/opt/bin/tool")
+
+        // -- Act --
+        source.setImages([image], revision: 2, status: .delta)
+        let images = cache.getAllBinaryImages()
+
+        // -- Assert --
+        XCTAssertEqual(images.map(\.address), [100])
+        XCTAssertFalse(cache.isMainExecutableImage(image))
     }
 
     func testStop_whenAlreadyStopped_shouldNotStopSourceAgain() {
@@ -363,7 +382,7 @@ final class SentryBinaryImageCacheTests: XCTestCase {
         XCTAssertEqual(cache.first?.name, "second")
     }
 
-    func testBinaryImageAdded_whenDebugEnabled_shouldValidateDuplicatedSDK() throws {
+    func testRefresh_whenDebugEnabled_shouldValidateDuplicatedSDK() throws {
         // -- Arrange --
         sut.stop()
         sut.start(true)
@@ -372,8 +391,10 @@ final class SentryBinaryImageCacheTests: XCTestCase {
             invocations.record((imageName, imageAddress, imageSize))
         }
 
+        source.setImages([makeBinaryImage(address: 100, name: "/usr/lib/system.dylib")], revision: 2)
+
         // -- Act --
-        sut.binaryImageAdded(makeBinaryImage(address: 100, name: "/usr/lib/system.dylib"))
+        _ = sut.getAllBinaryImages()
 
         // -- Assert --
         XCTAssertEqual(invocations.count, 1)
@@ -383,32 +404,22 @@ final class SentryBinaryImageCacheTests: XCTestCase {
         XCTAssertEqual(invocation.imageSize, 100)
     }
 
-    func testBinaryImageAdded_whenDebugDisabled_shouldNotValidateDuplicatedSDK() throws {
+    func testRefresh_whenDebugDisabled_shouldNotValidateDuplicatedSDK() throws {
         // -- Arrange --
         let invocations = Invocations<Void>()
         LoadValidator.checkForDuplicatedSDKCallback = { _, _, _ in invocations.record(()) }
 
+        source.setImages([makeBinaryImage(address: 100, name: "/usr/lib/system.dylib")], revision: 2)
+
         // -- Act --
-        sut.binaryImageAdded(makeBinaryImage(address: 100, name: "/usr/lib/system.dylib"))
+        _ = sut.getAllBinaryImages()
 
         // -- Assert --
         XCTAssertEqual(invocations.count, 0)
         XCTAssertEqual(try XCTUnwrap(sut.cache).count, 1)
     }
 
-    func testBinaryImageAdded_shouldKeepImagesSorted() throws {
-        // -- Act --
-        sut.binaryImageAdded(makeBinaryImage(address: 100))
-        sut.binaryImageAdded(makeBinaryImage(address: 400))
-        sut.binaryImageAdded(makeBinaryImage(address: 200))
-        sut.binaryImageAdded(makeBinaryImage(address: 0))
-
-        // -- Assert --
-        let cache = try XCTUnwrap(sut.cache)
-        XCTAssertEqual(cache.map(\.address), [0, 100, 200, 400])
-    }
-
-    func testBinaryImageAdded_shouldConvertUUIDWithoutSentryCrash() {
+    func testRecordFrom_shouldConvertUUIDWithoutSentryCrash() {
         // -- Arrange --
         let uuid: [UInt8] = [
             132, 186, 235, 218, 173, 26, 51, 244,
@@ -416,9 +427,9 @@ final class SentryBinaryImageCacheTests: XCTestCase {
         ]
 
         // -- Act --
-        "image".withCString { name in
+        let record = "image".withCString { name in
             uuid.withUnsafeBufferPointer { uuidBuffer in
-                sut.binaryImageAdded(
+                SentryBinaryImageRecord.from(
                     imageName: name,
                     vmAddress: 100,
                     address: 100,
@@ -429,24 +440,24 @@ final class SentryBinaryImageCacheTests: XCTestCase {
         }
 
         // -- Assert --
-        XCTAssertEqual(sut.imageByAddress(100)?.uuid, "84BAEBDA-AD1A-33F4-B35D-8A45F5DAF322")
+        XCTAssertEqual(record?.uuid, "84BAEBDA-AD1A-33F4-B35D-8A45F5DAF322")
     }
 
-    func testBinaryImageAdded_whenNameIsNil_shouldIgnoreImage() throws {
+    func testRecordFrom_whenNameIsNil_shouldIgnoreImage() {
         // -- Act --
-        sut.binaryImageAdded(imageName: nil, vmAddress: 100, address: 100, size: 100, uuid: nil)
+        let record = SentryBinaryImageRecord.from(imageName: nil, vmAddress: 100, address: 100, size: 100, uuid: nil)
 
         // -- Assert --
-        XCTAssertEqual(try XCTUnwrap(sut.cache).count, 0)
+        XCTAssertNil(record)
     }
 
-    func testBinaryImageAdded_whenNameIsNotUTF8_shouldIgnoreImage() throws {
+    func testRecordFrom_whenNameIsNotUTF8_shouldIgnoreImage() {
         // -- Arrange --
         let invalidUTF8: [CChar] = [-1, 0]
 
         // -- Act --
-        invalidUTF8.withUnsafeBufferPointer { name in
-            sut.binaryImageAdded(
+        let record = invalidUTF8.withUnsafeBufferPointer { name in
+            SentryBinaryImageRecord.from(
                 imageName: name.baseAddress,
                 vmAddress: 100,
                 address: 100,
@@ -456,41 +467,18 @@ final class SentryBinaryImageCacheTests: XCTestCase {
         }
 
         // -- Assert --
-        XCTAssertEqual(try XCTUnwrap(sut.cache).count, 0)
-    }
-
-    func testBinaryImageRemoved_shouldRemoveImageStartingAtAddress() throws {
-        // -- Arrange --
-        sut.binaryImageAdded(makeBinaryImage(address: 100))
-        sut.binaryImageAdded(makeBinaryImage(address: 200))
-
-        // -- Act --
-        sut.binaryImageRemoved(at: 100)
-
-        // -- Assert --
-        XCTAssertEqual(try XCTUnwrap(sut.cache).map(\.address), [200])
-        XCTAssertNil(sut.imageByAddress(100))
-    }
-
-    func testBinaryImageRemoved_whenAddressIsUnknown_shouldKeepImages() throws {
-        // -- Arrange --
-        sut.binaryImageAdded(makeBinaryImage(address: 100))
-
-        // -- Act --
-        sut.binaryImageRemoved(at: 1_000_000)
-
-        // -- Assert --
-        XCTAssertEqual(try XCTUnwrap(sut.cache).count, 1)
+        XCTAssertNil(record)
     }
 
     func testImageByAddress_shouldFindContainingImage() {
         // -- Arrange --
-        sut.binaryImageAdded(makeBinaryImage(address: 0))
-        sut.binaryImageAdded(makeBinaryImage(address: 100))
-        sut.binaryImageAdded(makeBinaryImage(address: 200))
-        sut.binaryImageAdded(makeBinaryImage(address: 400))
+        source.setImages([100, 400, 200, 0].map { makeBinaryImage(address: $0) }, revision: 2)
+
+        // -- Act --
+        let images = sut.getAllBinaryImages()
 
         // -- Assert --
+        XCTAssertEqual(images.map(\.address), [0, 100, 200, 400])
         XCTAssertEqual(sut.imageByAddress(150)?.address, 100)
         XCTAssertEqual(sut.imageByAddress(0)?.address, 0)
         XCTAssertEqual(sut.imageByAddress(99)?.address, 0)
@@ -501,43 +489,33 @@ final class SentryBinaryImageCacheTests: XCTestCase {
         XCTAssertNil(sut.imageByAddress(399))
     }
 
-    func testAddingImagesWhileStoppingAndStartingOnDifferentThreads_shouldNotCrash() {
+    func testRefresh_whenStoppingAndStartingConcurrently_shouldPublishImagesAfterRestart() {
         // -- Arrange --
-        let count = 500
-        let expectation = expectation(description: "Add images")
-        expectation.expectedFulfillmentCount = count
+        source.setImages([makeBinaryImage(address: 100)], revision: 2)
 
         // -- Act --
-        for index in 0..<count {
-            DispatchQueue.global().async {
-                self.sut.binaryImageAdded(makeBinaryImage(address: UInt64(index * 10)))
-                self.sut.stop()
-                self.sut.start(false)
-                expectation.fulfill()
-            }
+        DispatchQueue.concurrentPerform(iterations: 500) { [self] _ in
+            _ = sut.getAllBinaryImages()
+            sut.stop()
+            sut.start(false)
         }
 
         // -- Assert --
-        waitForExpectations(timeout: 10)
+        XCTAssertEqual(sut.getAllBinaryImages().map(\.address), [100])
     }
 
-    func testAddingImagesWhileReadingOnDifferentThreads_shouldNotCrash() {
-        // -- Arrange --
-        let count = 500
-        let expectation = expectation(description: "Read images")
-        expectation.expectedFulfillmentCount = count
-
+    func testRefresh_whenReadingConcurrently_shouldPublishConsistentSnapshots() {
         // -- Act --
-        for index in 0..<count {
-            DispatchQueue.global().async {
-                self.sut.binaryImageAdded(makeBinaryImage(address: UInt64(index * 10), name: "image"))
-                _ = self.sut.getAllBinaryImages()
-                expectation.fulfill()
-            }
-        }
+        DispatchQueue.concurrentPerform(iterations: 500) { [self] index in
+            let address = UInt64(index * 200)
+            let images = [makeBinaryImage(address: address), makeBinaryImage(address: address + 100)]
+            source.setImages(images, revision: SentryBinaryImageRevision(changeTimestamp: UInt64(index + 2)))
+            let snapshot = sut.getAllBinaryImages()
 
-        // -- Assert --
-        waitForExpectations(timeout: 10)
+            // -- Assert --
+            XCTAssertEqual(snapshot.count, 2)
+            XCTAssertEqual(snapshot.last?.address, snapshot.first.map { $0.address + 100 })
+        }
     }
 }
 

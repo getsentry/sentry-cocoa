@@ -28,9 +28,7 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
 
     func testImageFromCache() {
         let image = createBinaryImage(2_488_998_912)
-        let cache = SentryDependencyContainer.sharedInstance().binaryImageCache
-        cache.start(false)
-        cache.binaryImageAdded(image)
+        let (cache, _, _) = startCache(images: [image])
 
         let frame = sut.mapAddress(2_488_998_950)
 
@@ -44,7 +42,7 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         // -- Arrange --
         let processInfo = MockSentryProcessInfo()
         processInfo.overrides.processPath = "/opt/bin/cli"
-        let source = MapperBinaryImageSource(images: [
+        let source = TestBinaryImageSource(images: [
             SentryBinaryImageInfo(name: "/opt/bin/cli", uuid: "main", vmAddress: 0, address: 100, size: 100)
         ])
         let cache = SentryBinaryImageCache(source: source, processInfoWrapper: processInfo)
@@ -102,7 +100,7 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         ])
         defer { cache.stop() }
         let mapper = SentryCrashStackEntryMapper(inAppLogic: SentryInAppLogic(inAppIncludes: []))
-        let refreshesAfterStart = provider.refreshInvocations
+        let refreshesAfterStart = provider.acquireInvocations
         processInfo.overrides.processPath = "/other/bin/cli"
 
         // -- Act --
@@ -113,7 +111,7 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         // -- Assert --
         XCTAssertTrue(frames.allSatisfy { $0.inApp == true })
         XCTAssertEqual(otherFrame.inApp, false)
-        XCTAssertEqual(provider.refreshInvocations, refreshesAfterStart)
+        XCTAssertEqual(provider.acquireInvocations, refreshesAfterStart)
     }
 
     func testMapAddress_whenCacheRestarts_shouldResolveMainImageAgain() {
@@ -166,10 +164,10 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         XCTAssertFalse(isInApp)
     }
 
-    private func startCache(images: [SentryBinaryImageInfo]) -> (SentryBinaryImageCache, MockSentryProcessInfo, MapperBinaryImageSource) {
+    private func startCache(images: [SentryBinaryImageInfo]) -> (SentryBinaryImageCache, MockSentryProcessInfo, TestBinaryImageSource) {
         let processInfo = MockSentryProcessInfo()
         processInfo.overrides.processPath = "/opt/bin/cli"
-        let source = MapperBinaryImageSource(images: images)
+        let source = TestBinaryImageSource(images: images)
         let cache = SentryBinaryImageCache(source: source, processInfoWrapper: processInfo)
         SentryDependencyContainer.sharedInstance().binaryImageCache = cache
         cache.start(false)
@@ -184,23 +182,5 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
             address: address,
             size: 100
         )
-    }
-}
-
-private final class MapperBinaryImageSource: SentryBinaryImageSource {
-    private let records: [SentryBinaryImageRecord]
-    private(set) var refreshInvocations = 0
-
-    init(images: [SentryBinaryImageInfo]) {
-        self.records = images.map(SentryBinaryImageRecord.init(info:))
-    }
-
-    func start() { }
-    func stop() { }
-    func currentRevision() -> SentryBinaryImageRevision? { 1 }
-
-    func acquireImages() -> SentryBinaryImageAcquisition {
-        refreshInvocations += 1
-        return SentryBinaryImageAcquisition(status: .complete, revision: 1, records: records)
     }
 }

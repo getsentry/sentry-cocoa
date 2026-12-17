@@ -19,14 +19,6 @@ struct SentryBinaryImageRecord: Equatable {
         self.size = size
     }
 
-    init(info: SentryBinaryImageInfo) {
-        self.name = info.name
-        self.uuid = info.uuid
-        self.vmAddress = info.vmAddress
-        self.address = info.address
-        self.size = info.size
-    }
-
     static func from(
         imageName: UnsafePointer<CChar>?,
         vmAddress: UInt64,
@@ -133,13 +125,7 @@ struct SentryBinaryImageSnapshot {
         return candidate
     }
 
-    func indexOfImage(startingAt address: UInt64) -> Int? {
-        let index = lowerBound(for: address)
-        guard index < records.count, records[index].address == address else { return nil }
-        return index
-    }
-
-    func inserting(record: SentryBinaryImageRecord, view: SentryBinaryImageInfo) -> SentryBinaryImageSnapshot? {
+    private func inserting(record: SentryBinaryImageRecord, view: SentryBinaryImageInfo) -> SentryBinaryImageSnapshot? {
         let index = lowerBound(for: record.address)
         guard index == records.count || records[index].address != record.address else {
             return nil
@@ -166,17 +152,6 @@ struct SentryBinaryImageSnapshot {
             }
         }
         return left
-    }
-
-    func removing(at address: UInt64) -> SentryBinaryImageSnapshot? {
-        guard let index = indexOfImage(startingAt: address) else { return nil }
-
-        var nextRecords = records
-        var nextViews = views
-        nextRecords.remove(at: index)
-        nextViews.remove(at: index)
-
-        return SentryBinaryImageSnapshot(records: nextRecords, views: nextViews)
     }
 
     /// Full reconciliation for a completed scan: reuses unchanged views, creates views for
