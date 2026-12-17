@@ -1289,6 +1289,66 @@ class SentryFileManagerTests: XCTestCase {
         XCTAssertFalse(logOutput.loggedMessages.contains { $0.contains(unexpectedLogMessage) })
     }
 
+    func testStorageDirectoryURL_whenNamedDirectoryIsMissing_shouldResolveItWithoutCreatingIt() {
+        // -- Arrange --
+        let expectedURL = sut.getSentryPathAsURL().appendingPathComponent("hangs", isDirectory: true)
+
+        // -- Act --
+        let directoryURL = sut.storageDirectoryURL(named: .hangs)
+
+        // -- Assert --
+        XCTAssertEqual(directoryURL, expectedURL)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: expectedURL.path))
+    }
+
+    func testCreateDirectory_whenNamedDirectoryHasMissingParents_shouldCreateThem() throws {
+        // -- Arrange --
+        let expectedURL = sut.getSentryPathAsURL().appendingPathComponent("hangs", isDirectory: true)
+        sut.deleteAllFolders()
+
+        // -- Act --
+        let directoryURL = try sut.createDirectory(named: .hangs)
+
+        // -- Assert --
+        XCTAssertEqual(directoryURL, expectedURL)
+        XCTAssertEqual(try directoryURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory, true)
+    }
+
+    func testCreateDirectory_whenNamedDirectoryAlreadyExists_shouldPreserveItsContents() throws {
+        // -- Arrange --
+        let expectedURL = sut.getSentryPathAsURL().appendingPathComponent("hangs", isDirectory: true)
+        try FileManager.default.createDirectory(at: expectedURL, withIntermediateDirectories: false)
+        let markerURL = expectedURL.appendingPathComponent("marker")
+        let originalContents = Data([0x42])
+        try originalContents.write(to: markerURL)
+
+        // -- Act --
+        let directoryURL = try sut.createDirectory(named: .hangs)
+
+        // -- Assert --
+        XCTAssertEqual(directoryURL, expectedURL)
+        XCTAssertEqual(try Data(contentsOf: markerURL), originalContents)
+    }
+
+    func testCreateDirectory_whenParentIsMissingAndIntermediatesAreDisabled_shouldNotCreateTheParent() {
+        // -- Arrange --
+        let parentURL = sut.getSentryPathAsURL().appendingPathComponent("missing-parent", isDirectory: true)
+        let directoryURL = parentURL.appendingPathComponent("child", isDirectory: true)
+
+        // -- Act & Assert --
+        XCTAssertThrowsError(try sut.createDirectory(atPath: directoryURL.path, withIntermediateDirectories: false))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: parentURL.path))
+    }
+
+    func testCreateDirectory_whenDirectoryAlreadyExistsAndIntermediatesAreDisabled_shouldThrow() throws {
+        // -- Arrange --
+        let directoryURL = sut.getSentryPathAsURL().appendingPathComponent("existing", isDirectory: true)
+        try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: false)
+
+        // -- Act & Assert --
+        XCTAssertThrowsError(try sut.createDirectory(atPath: directoryURL.path, withIntermediateDirectories: false))
+    }
+
     func testReadDataFromPath_whenFileExistsAtPath_shouldReadData() throws {
         // -- Arrange --
         let dirUrl = URL(fileURLWithPath: fixture.getValidDirectoryPath())
