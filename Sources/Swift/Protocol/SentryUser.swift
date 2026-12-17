@@ -43,8 +43,6 @@ public class User: NSObject, NSCopying {
     }
 
     /// Optional geographical location of the user.
-    ///
-    /// `geo` stays the Objective-C `SentryGeo` type until that type is converted.
     @objc public var geo: Geo? {
         get { state.withLock { $0.geo } }
         set { state.withLock { $0.geo = newValue } }

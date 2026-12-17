@@ -1,6 +1,5 @@
 #import "SentryBreadcrumb.h"
 #import "SentryFrame.h"
-#import "SentryGeo.h"
 #import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
 #import "SentryNSError.h"
@@ -20,9 +19,6 @@ SENTRY_NO_INIT
 
 - (NSDictionary<NSString *, id> *)serialize;
 
-@end
-
-@interface SentryGeo () <SentryInternalSerializable>
 @end
 
 @interface SentryNSError () <SentryInternalSerializable>
