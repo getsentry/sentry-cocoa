@@ -212,7 +212,9 @@ final class IOSPlatformRunner {
 
     func drainPreviousCrash(for scenario: Scenario) throws {
         log("Relaunching iOS app to drain previous crash.")
-        let result = try launchApp(arguments: ["--scenario", "drain", "--exit-after", "3"])
+        var arguments = ["--scenario", "drain", "--exit-after", "3"]
+        if scenario == .crashDuringHang { arguments.append("--track-app-hangs") }
+        let result = try launchApp(arguments: arguments)
         try assertLaunchSucceeded(result, scenario: scenario, launchType: "drain")
         guard try waitForAppToStop(timeout: 60) else {
             try fail("iOS drain app did not terminate for scenario: \(scenario.rawValue)")

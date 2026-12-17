@@ -39,7 +39,7 @@ enum CrashE2ECrashTriggers {
              .cppExceptionV1, .cppExceptionV2, .swiftAsyncCPPExceptionV2Off,
              .swiftAsyncCPPExceptionV2On, .unityCxaThrow, .unityCxaThrowV2,
              .objcObject, .objcObjectAfterCaughtCPP, .idle, .drain, .managedRuntimePreSDKSignal, .sigterm,
-             .harnessTimeout:
+             .harnessTimeout, .crashDuringHang:
             triggerExceptionScenario(scenario)
         }
     }
@@ -78,7 +78,7 @@ enum CrashE2ECrashTriggers {
             // Objective-C object must replace that cursor rather than report the stale C++ stack.
             CrashE2ETriggerObjCObjectAfterCaughtCPPException()
             abortBecauseScenarioReturned(scenario)
-        case .idle, .drain, .managedRuntimePreSDKSignal, .sigterm, .harnessTimeout:
+        case .idle, .drain, .managedRuntimePreSDKSignal, .sigterm, .harnessTimeout, .crashDuringHang:
             // These scenarios never trigger a crash from inside the app.
             abortBecauseScenarioReturned(scenario)
         case .signal, .cppExceptionV2DynamicImage, .binaryImages, .ignoredSignal,
