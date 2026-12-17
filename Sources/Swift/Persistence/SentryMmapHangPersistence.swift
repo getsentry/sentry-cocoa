@@ -40,18 +40,21 @@ final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
     }
 
     private let files: Files
+    let episode: SentryMappedHangEpisode?
 
     init(
         id: SentryHangPersistence.ID,
         createdAt: Date,
         sdkVersion: String,
         capacities: SentryHangPersistence.Capacities,
-        store: SentryHangCollectionStore
+        store: SentryHangCollectionStore,
+        tracksEpisode: Bool = false
     ) throws {
         // If creation fails because the directory already exists, it is not ours to clean up.
         let directory = try store.createDirectory(for: id)
         do {
             self.files = try Files(creating: directory, id: id, createdAt: createdAt, sdkVersion: sdkVersion, capacities: capacities)
+            episode = tracksEpisode ? try SentryMappedHangEpisode(creating: directory) : nil
         } catch {
             store.removeDirectory(for: id)
             SentrySDKLog.error("Failed to initialize mapped hang collection \(id): \(error.localizedDescription)")

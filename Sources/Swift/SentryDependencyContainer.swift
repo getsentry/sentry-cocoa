@@ -266,10 +266,54 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         SentryDefaultAppHangTracker(runLoopDelayTracker: self.runLoopDelayTracker)
     }()
 
-    private lazy var appHangProfilingQueue = dispatchFactory.createUtilityQueue("io.sentry.app-hang-profiling", relativePriority: 0)
+    private var _appHangProfilingQueue: SentryDispatchQueueWrapper?
+    private var _appHangPersistenceQueue: SentryDispatchQueueWrapper?
+    private var _appHangStore: SentryAppHangStore?
+
+    private func getAppHangStore(_ options: Options) -> SentryAppHangStore? {
+        guard options.experimental.hangs.enableV3 else { return nil }
+        return getOptionalLazyVar(\._appHangStore) {
+            guard let fileManager else { return nil }
+            let store = SentryAppHangStore(fileManager: fileManager, runId: currentRun.id)
+            let now = dateProvider.date()
+            appHangProfilingQueue.dispatchAsync { store.pruneCollections(now: now) }
+            return store
+        }
+    }
+
+    private var appHangProfilingQueue: SentryDispatchQueueWrapper {
+        getLazyVar(\._appHangProfilingQueue) {
+            dispatchFactory.createUtilityQueue("io.sentry.app-hang-profiling", relativePriority: 0)
+        }
+    }
 
     func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
-        SentryAppHangProfiler(interval: interval, maxDuration: maxDuration, dependencies: self, queue: appHangProfilingQueue, onFinished: onFinished)
+        let queue = appHangProfilingQueue
+        let persistence = startOptions.flatMap { options in
+            getAppHangStore(options).map { store in
+                let scope = SentrySDKInternal.currentHub().scope
+                let release = options.releaseName
+                let environment = options.environment
+                let dist = options.dist
+                let crashHandlerEnabled = SentrySDKInternal.crashReporterInstalled
+                let inAppIncludes = options.inAppIncludes
+                #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
+                if !crashHandlerEnabled, SentrySDKInternal.startInvocations == 1 {
+                    store.classifyPreviousRun(currentAppState: appStateManager.buildCurrentAppState(), crashedLastLaunch: nil)
+                }
+                #endif
+                // All subscriptions share one writer so a resolved episode cannot overwrite the next hang's evidence.
+                let writer = getLazyVar(\._appHangPersistenceQueue) {
+                    dispatchFactory.createUtilityQueue("io.sentry.app-hang-persistence", relativePriority: 0)
+                }
+                return SentryAppHangProfiler.Persistence(store: store, queue: writer) {
+                    .init(release: release, environment: environment, dist: dist,
+                          scope: SentrySerializationSwift.data(withJSONObject: scope.serialize()), crashHandlerEnabled: crashHandlerEnabled,
+                          inAppIncludes: inAppIncludes)
+                }
+            }
+        }
+        return SentryAppHangProfiler(interval: interval, maxDuration: maxDuration, dependencies: self, queue: queue, persistence: persistence, onFinished: onFinished)
     }
 
     private var _memoryMetricsProvider: SentryMemoryMetricsProvider?
@@ -458,7 +502,8 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                 options: options,
                 activeCrashReporterState: activeCrashReporterState,
                 isSimulatorBuild: Self.isSimulatorBuild,
-                appStateManager: appStateManager
+                appStateManager: appStateManager,
+                appHangStore: getAppHangStore(options)
             )
             return SentryWatchdogTerminationTracker(
                 options: options,
@@ -537,29 +582,42 @@ extension SentryFileManager: SentryFileManagerProtocol { }
             return nil
         }
 
-#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        let watchdogLogic = SentryWatchdogTerminationLogic(
+        let hangEvidence: PreviousRunSessionFinalizer.HangEvidence
+        #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
+        let appHangStore = getAppHangStore(options)
+        if let appHangStore {
+            // Classify before the new run writes evidence, even if no session needs finalizing.
+            let fatal = SentrySDKInternal.startInvocations == 1
+                ? appHangStore.classifyPreviousRun(currentAppState: appStateManager.buildCurrentAppState(), crashedLastLaunch: crashedLastLaunch)
+                : nil
+            hangEvidence = .v3(fatalAt: fatal?.updatedAt)
+        } else {
+            hangEvidence = .legacy
+        }
+        #else
+        hangEvidence = .legacy
+        #endif
+
+        let isWatchdogTermination: (() -> Bool)?
+        #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        isWatchdogTermination = SentryWatchdogTerminationLogic(
             options: options,
             activeCrashReporterState: activeCrashReporterState,
             isSimulatorBuild: Self.isSimulatorBuild,
-            appStateManager: appStateManager
-        )
+            appStateManager: appStateManager,
+            appHangStore: appHangStore
+        ).isWatchdogTermination
+        #else
+        isWatchdogTermination = nil
+        #endif
         return PreviousRunSessionFinalizer(
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
-            watchdogTerminationLogic: watchdogLogic,
-            hangEvidence: options.experimental.hangs.enableV3 ? .v3 : .legacy,
+            isWatchdogTermination: isWatchdogTermination,
+            hangEvidence: hangEvidence,
             fileManager: fileManager,
             dateProvider: dateProvider
         )
-#else
-        return PreviousRunSessionFinalizer(
-            crashedLastLaunch: crashedLastLaunch,
-            activeDurationSinceLastCrash: activeDurationSinceLastCrash,
-            fileManager: fileManager,
-            dateProvider: dateProvider
-        )
-#endif
     }
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK

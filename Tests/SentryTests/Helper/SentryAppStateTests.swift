@@ -63,7 +63,9 @@ class SentryAppStateTests: XCTestCase {
     
     func testInitWithJSON_IfJsonMissesField_AppStateIsNil() {
         withValue { $0["os_version"] = nil }
+        #if !os(macOS)
         withValue { $0["vendor_id"] = nil }
+        #endif
         withValue { $0["is_debugging"] = nil }
         withValue { $0["system_boot_timestamp"] = nil }
         withValue { $0["is_active"] = nil }
@@ -74,7 +76,7 @@ class SentryAppStateTests: XCTestCase {
     func testInitWithJSON_IfJsonContainsWrongField_AppStateIsNil() {
         withValue { $0["release_name"] = 0 }
         withValue { $0["os_version"] = nil }
-        withValue { $0["vendor_id"] = nil }
+        withValue { $0["vendor_id"] = 0 }
         withValue { $0["is_debugging"] = "" }
         withValue { $0["system_boot_timestamp"] = "" }
         withValue { $0["is_active"] = "" }
