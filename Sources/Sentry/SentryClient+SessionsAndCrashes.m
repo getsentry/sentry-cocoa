@@ -1,5 +1,6 @@
 #import "SentryClient+SessionsAndCrashes.h"
 #import "SentryEvent+Private.h"
+#import "SentryInternalDefines.h"
 #import "SentryLogC.h"
 #import "SentrySwift.h"
 #import "SentryTraceContext.h"
@@ -23,6 +24,46 @@ extern NSString *const DropSessionLogMessage;
 @end
 
 @implementation SentryClientInternal (SessionsAndCrashes)
+
+- (BOOL)enqueueAppHang:(nullable SentryEvent *)event
+               eventId:(SentryId *)eventId
+               isFatal:(BOOL)isFatal
+                  hint:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryHint))hintObject
+               session:(nullable SENTRY_SWIFT_MIGRATION_ID(SentrySession))session
+{
+    if (self.isDisabled) {
+        return NO;
+    }
+
+    SentryEvent *_Nullable preparedEvent = nil;
+    SentryHint *_Nullable hint = hintObject;
+    if (event != nil && hint != nil) {
+        event.eventId = eventId;
+        event.isAppHangV3 = YES;
+        event.isFromPreviousProcess = YES;
+        event.isFatalEvent = isFatal;
+        // Freeze scope and device metadata, but do not route an inferred hang through the
+        // previous-run crash callback or crashed-session handling.
+        SentryScope *scope = [[SentryScope alloc] init];
+        SentryHint *nonnullHint = SENTRY_UNWRAP_NULLABLE(SentryHint, hint);
+        nonnullHint.attachments =
+            [self processAttachmentsForEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
+                                 attachments:nonnullHint.attachments];
+        preparedEvent = [self prepareEvent:event
+                                 withScope:scope
+                    alwaysAttachStacktrace:NO
+                              isFatalEvent:NO
+                                      hint:nonnullHint];
+        preparedEvent.eventId = eventId;
+    } else if (hint != nil) {
+        [self recordLostEvent:SentryDataCategoryError reason:SentryDiscardReasonBeforeSend];
+    }
+
+    return !self.isDisabled &&
+        [self.transportAdapter enqueueAppHang:preparedEvent
+                                      session:session
+                                  attachments:hint.attachments ?: @[]];
+}
 
 - (SentryId *)captureFatalEvent:(SentryEvent *)event withScope:(SentryScope *)scope
 {

@@ -51,6 +51,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         #endif
         let isActive = dependencies.application()?.mainThread_isActive == true
         appStateManager.start(isActive: isActive)
+        profilerBuilder.capturePendingAppHangs()
         if isActive { startObserving() }
         #elseif os(macOS)
         // A CLI can drive the main run loop without posting AppKit lifecycle notifications.

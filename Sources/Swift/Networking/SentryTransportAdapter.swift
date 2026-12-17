@@ -59,6 +59,22 @@ open class SentryTransportAdapter: NSObject {
         send(envelope: envelope)
     }
 
+    @objc(enqueueAppHang:session:attachments:)
+    public func enqueueAppHang(_ event: Event?, session: SentrySession?, attachments: [Attachment]) -> Bool {
+        var items = event.map { buildEnvelopeItems($0, attachments: attachments) } ?? []
+        if let session, let release = session.releaseName, !release.isEmpty {
+            items.append(SentryEnvelopeItem(session: session))
+        }
+        guard !items.isEmpty else { return true }
+        let envelope = SentryEnvelope(header: SentryEnvelopeHeader(id: event?.eventId), items: items)
+        guard let primary = transports.first(where: { $0.enqueueDurably != nil }),
+              primary.enqueueDurably?(envelope) == true else { return false }
+        for transport in transports where transport !== primary {
+            transport.send(envelope: envelope)
+        }
+        return true
+    }
+
     @objc(storeEvent:traceContext:)
     open func store(_ event: Event, traceContext: TraceContext?) {
         let envelope = SentryEnvelope(
