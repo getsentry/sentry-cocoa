@@ -1,15 +1,30 @@
 // swiftlint:disable missing_docs
 import Foundation
 
+@objc(SentryLevel)
+public enum SentryLevel: UInt, Sendable {
+    @objc(kSentryLevelNone)
+    case none = 0
+
+    @objc(kSentryLevelDebug)
+    case debug = 1
+
+    @objc(kSentryLevelInfo)
+    case info = 2
+
+    @objc(kSentryLevelWarning)
+    case warning = 3
+
+    @objc(kSentryLevelError)
+    case error = 4
+
+    @objc(kSentryLevelFatal)
+    case fatal = 5
+}
+
 private let levelNames = ["none", "debug", "info", "warning", "error", "fatal"]
 
-#if SWIFT_PACKAGE
-extension SentryLevel: @retroactive CustomStringConvertible {}
-#else
-extension SentryLevel: CustomStringConvertible {}
-#endif
-
-extension SentryLevel {
+extension SentryLevel: CustomStringConvertible {
     public var description: String {
         return levelNames[Int(self.rawValue)]
     }

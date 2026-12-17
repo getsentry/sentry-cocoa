@@ -94,6 +94,8 @@
 - Stop shipping the `PrivateHeaders` directory in `Sentry.framework`. Hybrid SDKs should use `SentrySDK.internal` or `SentryObjCSDK.internal` instead of importing private headers (#10137)
 - Remove the `SentryBreadcrumb.h` public header. `Breadcrumb` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10131)
 - Remove the `SentryGeo.h` public header and stop shipping `SentryGeo+Private.h`. `Geo` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `Geo` or override its members. Swift callers use the `hash` property instead of `hash()`. (#10159)
+- Remove the `SentryLevel.h` public header. `SentryLevel` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead.
+- `+[SentrySessionReplayHybridSDK createBreadcrumbwithTimestamp:category:message:level:data:]` takes `NSUInteger` for `level` instead of `SentryLevel`. Objective-C callers can still pass a `SentryLevel` value. Swift callers pass `Int(rawValue)`.
 
 ### Improvements
 
