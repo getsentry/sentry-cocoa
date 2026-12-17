@@ -14,6 +14,7 @@
 #import "../../../Sources/Sentry/include/SentryHttpStatusCodeRange+Private.h"
 #import "../../../Sources/Sentry/include/SentryInternalNotificationNames.h"
 #import "../../../Sources/Sentry/include/SentrySampleDecision+Private.h"
+#import "../../../Sources/Sentry/include/SentryThreadSnapshot.h"
 #import "../../../Sources/Sentry/include/SentryTracer+Private.h"
 #import "../../../Sources/Sentry/include/SentryTransportFactory.h"
 #import "../../../Sources/Sentry/include/SentryWeakMap.h"
