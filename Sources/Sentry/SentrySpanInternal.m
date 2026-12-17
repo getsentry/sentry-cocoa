@@ -91,7 +91,7 @@ NS_ASSUME_NONNULL_BEGIN
         _origin = context.origin;
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
-        _isContinuousProfiling = SentrySDKInternal.options != nil;
+        _isContinuousProfiling = [SentrySDKInternal isEnabled];
         if (_isContinuousProfiling) {
             _profileSessionID = SentryContinuousProfiler.currentProfilerID.stringValue;
             if (_profileSessionID == nil) {

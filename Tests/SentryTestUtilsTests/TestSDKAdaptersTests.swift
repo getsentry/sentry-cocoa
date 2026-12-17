@@ -105,11 +105,11 @@ final class TestSDKAdaptersTests: XCTestCase {
         SentrySDKInternal.store(envelope)
 
         // -- Assert --
-        XCTAssertIdentical(SentrySDKInternal.options, options)
+        XCTAssertIdentical(SentrySDK.startOption, options)
         XCTAssertEqual(client.captureEnvelopeInvocations.count, 1)
         XCTAssertEqual(client.storedEnvelopeInvocations.count, 1)
         SentrySDKInternal.setStart(with: nil)
-        XCTAssertNil(SentrySDKInternal.options)
+        XCTAssertNil(SentrySDK.startOption)
     }
 
     func testEnvelopeRateLimit_whenRateLimited_shouldForwardTypedDelegateCallback() throws {

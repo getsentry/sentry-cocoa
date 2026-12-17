@@ -78,6 +78,17 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     // MARK: Public
 
     private var _startOptions: Options?
+    /// Bootstrap holder for the options passed to `SentrySDK.start`. The client owns the options of
+    /// the running SDK, so code that runs while the SDK is enabled must read `client.options`.
+    ///
+    /// Only use this where no client is available:
+    /// - Building the lazy dependencies of this container. `start` needs some of them before it binds
+    ///   the client, which happens asynchronously when starting on a background thread. Don't read the
+    ///   client in their builders: they hold `paramLock`, and `SentrySDKInternal.currentHub` accesses
+    ///   this container while holding its own lock, so this could deadlock.
+    /// - SwiftUI code that also runs in Xcode previews, where the SDK never creates a client.
+    ///
+    /// ``reset()`` keeps the options, so dependencies created after closing the SDK still work.
     @objc public var startOptions: Options? {
         get { paramLock.synchronized { _startOptions } }
         set { paramLock.synchronized { _startOptions = newValue } }
@@ -362,7 +373,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
 
     private var _uiViewControllerPerformanceTracker: SentryUIViewControllerPerformanceTracker?
     @objc public lazy var uiViewControllerPerformanceTracker = getLazyVar(\._uiViewControllerPerformanceTracker) {
-        SentryUIViewControllerPerformanceTracker()
+        SentryUIViewControllerPerformanceTracker(options: self.startOptions)
     }
 
     private var _framesTracker: SentryFramesTracker?
@@ -580,7 +591,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private var _fileManager: SentryFileManager?
     @objc public lazy var fileManager: SentryFileManager? = getOptionalLazyVar(\._fileManager) {
         do {
-            return try SentryFileManager(dateProvider: Dependencies.dateProvider, dispatchQueueWrapper: Dependencies.dispatchQueueWrapper)
+            return try SentryFileManager(options: self.startOptions, dateProvider: Dependencies.dateProvider, dispatchQueueWrapper: Dependencies.dispatchQueueWrapper)
         } catch {
             SentrySDKLog.debug("Could not create file manager - \(error)")
             return nil
@@ -655,6 +666,7 @@ protocol Hub {
     func captureErrorEvent(event: Event)
     func captureErrorEvent(event: Event, hint: Hint)
     func setTrace(_ traceId: SentryId, spanId: SpanId)
+    /// The options of the client bound to the hub, or `nil` when the SDK isn't enabled.
     var currentOptions: Options? { get }
     var options: Options { get }
     var scope: Scope { get }
@@ -730,11 +742,11 @@ private struct DefaultHub: Hub {
     }
 
     var currentOptions: Options? {
-        SentryDependencyContainer.sharedInstance().startOptions
+        SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options
     }
 
     var options: Options {
-        SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options ?? Options()
+        currentOptions ?? Options()
     }
 
     var scope: Scope {
