@@ -12,6 +12,10 @@ internal import _SentryPrivate
 
     // Keep priority on the item so removing a rate-limited event also removes its priority.
     private(set) var isHighPriority = false
+
+    @objc public func markHighPriority() {
+        isHighPriority = true
+    }
     
     /**
      * The envelope payload.
