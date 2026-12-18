@@ -68,15 +68,7 @@ class SentryInternalDebugApiTests: XCTestCase {
 
     func testImagesForAddresses_shouldPopulateRawAddresses() {
         // -- Arrange --
-        let cache = SentryBinaryImageCache(provider: NoOpBinaryImageProvider(), processInfoWrapper: MockSentryProcessInfo())
-        cache.start(false)
-        let uuid: [UInt8] = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
-                             0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10]
-        "TestImage".withCString { name in
-            uuid.withUnsafeBufferPointer { uuidBuf in
-                cache.binaryImageAdded(imageName: name, vmAddress: 0x100000000, address: 0x105705000, size: 0x1000, uuid: uuidBuf.baseAddress)
-            }
-        }
+        let cache = makeCache(vmAddress: 0x100000000)
 
         let sut = SentryInternalDebugApi(provider: MockDebugProvider(
             binaryImageCache: cache
@@ -95,15 +87,7 @@ class SentryInternalDebugApiTests: XCTestCase {
 
     func testImagesForAddresses_whenVmAddressIsZero_shouldSetRawToZero() {
         // -- Arrange --
-        let cache = SentryBinaryImageCache(provider: NoOpBinaryImageProvider(), processInfoWrapper: MockSentryProcessInfo())
-        cache.start(false)
-        let uuid: [UInt8] = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
-                             0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10]
-        "TestImage".withCString { name in
-            uuid.withUnsafeBufferPointer { uuidBuf in
-                cache.binaryImageAdded(imageName: name, vmAddress: 0, address: 0x105705000, size: 0x1000, uuid: uuidBuf.baseAddress)
-            }
-        }
+        let cache = makeCache(vmAddress: 0)
 
         let sut = SentryInternalDebugApi(provider: MockDebugProvider(
             binaryImageCache: cache
@@ -133,10 +117,11 @@ class SentryInternalDebugApiTests: XCTestCase {
 
 // MARK: - Mock
 
-private final class NoOpBinaryImageProvider: SentryBinaryImageProvider {
-    func start(registry: SentryBinaryImageRegistry) { }
-    func refresh() { }
-    func stop() { }
+private func makeCache(vmAddress: UInt64) -> SentryBinaryImageCache {
+    let image = SentryBinaryImageInfo(name: "TestImage", uuid: "01020304-0506-0708-090A-0B0C0D0E0F10", vmAddress: vmAddress, address: 0x105705000, size: 0x1000)
+    let cache = SentryBinaryImageCache(source: TestBinaryImageSource(images: [image]), processInfoWrapper: MockSentryProcessInfo())
+    cache.start(false)
+    return cache
 }
 
 private struct MockDebugProvider: DebugImageProvider, BinaryImageCacheProvider {
@@ -145,7 +130,7 @@ private struct MockDebugProvider: DebugImageProvider, BinaryImageCacheProvider {
 
     init(
         debugImageProvider: SentryDebugImageProvider = SentryDebugImageProvider(),
-        binaryImageCache: SentryBinaryImageCache = SentryBinaryImageCache(provider: NoOpBinaryImageProvider(), processInfoWrapper: MockSentryProcessInfo())
+        binaryImageCache: SentryBinaryImageCache = SentryBinaryImageCache(source: TestBinaryImageSource(), processInfoWrapper: MockSentryProcessInfo())
     ) {
         self.debugImageProvider = debugImageProvider
         self.binaryImageCache = binaryImageCache

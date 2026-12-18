@@ -3,12 +3,6 @@
 import _SentryPrivate
 import XCTest
 
-private final class NoOpBinaryImageProvider: SentryBinaryImageProvider {
-    func start(registry: SentryBinaryImageRegistry) { }
-    func refresh() { }
-    func stop() { }
-}
-
 /**
  * Some of the test parameters are copied from debugging
  * SentryCrashReportConverter.convertDebugMeta.
@@ -17,15 +11,12 @@ class SentryDebugImageProviderTests: XCTestCase {
     
     private class Fixture {
         
-        let cache: SentryBinaryImageCache
-        
-        init() {
-            cache = SentryBinaryImageCache(provider: NoOpBinaryImageProvider(), processInfoWrapper: MockSentryProcessInfo())
-        }
+        let source = TestBinaryImageSource()
+        lazy var cache = SentryBinaryImageCache(source: source, processInfoWrapper: MockSentryProcessInfo())
         
         func getSut(images: [SentryBinaryImageInfo] = []) -> SentryDebugImageProvider {
+            source.setImages(images, revision: 1)
             cache.start(false)
-            images.forEach(cache.binaryImageAdded)
 
             let provider = SentryDebugImageProvider()
             provider.binaryImageCache = cache

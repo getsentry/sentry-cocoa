@@ -41,44 +41,38 @@ internal import _SentryPrivate
      * SentryCrashDefaultBinaryImageProvider for retrieving binary image information.
      */
     @objc(getDebugImagesForImageAddressesFromCache:) public func getDebugImagesForImageAddressesFromCache(imageAddresses: Set<String>) -> [DebugImage] {
-        var infos = [SentryBinaryImageInfo]()
-
-        imageAddresses.forEach { imageAddress in
-            let imageAddressAsUInt64 = Self.uInt64ForHexAddress(imageAddress)
-            if let info = binaryImageCache.imageByAddress(imageAddressAsUInt64) {
-                infos.append(info)
-            }
-        }
+        var records = binaryImageCache.imageRecords(
+            forAddresses: imageAddresses.map(Self.uInt64ForHexAddress)
+        )
 
         // Sort by address descending to maintain consistent ordering
-        infos.sort { $0.address > $1.address }
+        records.sort { $0.address > $1.address }
 
-        return infos.map { debugMeta(from: $0) }
+        return records.map(Self.debugMeta(from:))
     }
 
     @objc public func getDebugImagesFromCache() -> [DebugImage] {
-        let infos = binaryImageCache.getAllBinaryImages()
-        return infos.map { debugMeta(from: $0) }
+        binaryImageCache.allImageRecords().map(Self.debugMeta(from:))
     }
 
     private func extractDebugImageAddresses(from frames: [Frame], into set: inout Set<String>) {
         set.formUnion(frames.compactMap { $0.imageAddress })
     }
 
-    private func debugMeta(from info: SentryBinaryImageInfo) -> DebugImage {
+    static func debugMeta(from record: SentryBinaryImageRecord) -> DebugImage {
         let debugMeta = DebugImage()
-        debugMeta.debugID = info.uuid
+        debugMeta.debugID = record.uuid
         debugMeta.type = Self.debugImageType
 
-        if info.vmAddress > 0 {
-            debugMeta.imageVmAddress = Self.formatHexAddress(info.vmAddress)
+        if record.vmAddress > 0 {
+            debugMeta.imageVmAddress = Self.formatHexAddress(record.vmAddress)
         }
-        debugMeta.imageVmAddressRaw = info.vmAddress
+        debugMeta.imageVmAddressRaw = record.vmAddress
 
-        debugMeta.imageAddress = Self.formatHexAddress(info.address)
-        debugMeta.imageAddressRaw = info.address
-        debugMeta.imageSize = NSNumber(value: info.size)
-        debugMeta.codeFile = info.name
+        debugMeta.imageAddress = Self.formatHexAddress(record.address)
+        debugMeta.imageAddressRaw = record.address
+        debugMeta.imageSize = NSNumber(value: record.size)
+        debugMeta.codeFile = record.name
 
         return debugMeta
     }
