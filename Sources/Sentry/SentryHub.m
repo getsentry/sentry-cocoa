@@ -42,7 +42,7 @@ NS_ASSUME_NONNULL_BEGIN
     NSUInteger _pendingTransactionCaptureCount;
 }
 
-- (instancetype)initWithClient:(nullable SentryClientInternal *)client
+- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [self initWithClient:client
@@ -348,8 +348,11 @@ NS_ASSUME_NONNULL_BEGIN
     return [client captureFatalEvent:event withScope:scope];
 }
 
-- (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId client:(SentryClientInternal *)client
+- (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId
+                                   client:(SENTRY_SWIFT_MIGRATION_ID(
+                                              SentryClientInternal))untypedClient
 {
+    SentryClientInternal *client = untypedClient;
     if (![eventId isEqual:SentryId.empty]) {
         return YES;
     }
@@ -819,13 +822,14 @@ NS_ASSUME_NONNULL_BEGIN
     [self.scope addBreadcrumb:SENTRY_UNWRAP_NULLABLE(SentryBreadcrumb, nullableCrumb)];
 }
 
-- (nullable SentryClientInternal *)getClient
+- (nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))getClient
 {
     return self.client;
 }
 
-- (void)bindClient:(nullable SentryClientInternal *)client
+- (void)bindClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))untypedClient
 {
+    SentryClientInternal *client = untypedClient;
     self.client.sessionDelegate = nil;
 
     self.client = client;
