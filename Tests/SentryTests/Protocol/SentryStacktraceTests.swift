@@ -36,7 +36,16 @@ class SentryStacktraceTests: XCTestCase {
     }
     
     func testSerialize_Bools() {
-        SentryBooleanSerialization.test(SentryStacktrace(frames: [], registers: [:]), property: "snapshot")
+        // The shared helper requires SentryInternalSerializable. That conformance is an
+        // Objective-C category, so this test checks the same boolean normalization directly.
+        let stacktrace = SentryStacktrace(frames: [], registers: [:])
+        let original = NSNumber(value: 2)
+        stacktrace.snapshot = original
+
+        let serialized = stacktrace.serialize()["snapshot"] as? NSNumber
+
+        XCTAssertEqual(true, serialized?.boolValue)
+        XCTAssertNotEqual(original, serialized)
     }
     
     func testDecode_WithAllProperties() throws {
@@ -46,7 +55,7 @@ class SentryStacktraceTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: serialized))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as SentryStacktraceDecodable?)
+        let decoded = try XCTUnwrap(SentryStacktrace.decode(from: data))
         
         // Assert
         XCTAssertEqual(stacktrace.frames.count, decoded.frames.count)
@@ -62,7 +71,7 @@ class SentryStacktraceTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: serialized))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as SentryStacktraceDecodable?)
+        let decoded = try XCTUnwrap(SentryStacktrace.decode(from: data))
         
         // Assert
         XCTAssertEqual(stacktrace.frames.count, decoded.frames.count)
@@ -78,7 +87,7 @@ class SentryStacktraceTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: serialized))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as SentryStacktraceDecodable?)
+        let decoded = try XCTUnwrap(SentryStacktrace.decode(from: data))
         
         // Assert
         XCTAssertEqual(stacktrace.frames.count, decoded.frames.count)
@@ -94,7 +103,7 @@ class SentryStacktraceTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: serialized))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as SentryStacktraceDecodable?)
+        let decoded = try XCTUnwrap(SentryStacktrace.decode(from: data))
         
         // Assert
         XCTAssertEqual(stacktrace.frames.count, decoded.frames.count)

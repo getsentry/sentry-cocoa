@@ -259,18 +259,10 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private var _systemInfoProvider: SentrySystemInfoProvider?
     var systemInfoProvider: SentrySystemInfoProvider {
         getLazyVar(\._systemInfoProvider) {
-#if !os(watchOS) && !os(macOS) && !SENTRY_NO_UI_FRAMEWORK
-            let vendorIdentifierProvider: (() -> UUID?)? = {
-                Dependencies.uiDeviceWrapper.currentDevice.identifierForVendor
-            }
-#else
-            let vendorIdentifierProvider: (() -> UUID?)? = nil
-#endif
-            return SentryDefaultSystemInfoProvider(
+            SentryDefaultSystemInfoProvider(
                 memoryMetricsProvider: self.memoryMetricsProvider,
                 binaryImageCache: Dependencies.binaryImageCache,
-                dateProvider: self.dateProvider,
-                vendorIdentifierProvider: vendorIdentifierProvider
+                dateProvider: self.dateProvider
             )
         }
     }
@@ -610,18 +602,22 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         return SentryCoreDataTracker(threadInspector: threadInspector)
     }
 
-    private var kscrashInstaller: SentryKSCrash.Installer?
-    func getKSCrashInstaller() -> SentryKSCrash.Installer {
-        getLazyVar(\.kscrashInstaller) {
-            SentryKSCrash.Installer(
-                startupCrashFlush: SentryStartupCrashFlush(idleGate: replayRecoveryIdleGate)
-            )
-        }
+    private let kscrashInstaller = SentryMutex<SentryKSCrash.Installer?>(nil)
+    func makeKSCrashInstaller(configuration: SentryKSCrash.Installer.Configuration) -> SentryKSCrash.Installer {
+        let installer = SentryKSCrash.Installer(
+            configuration: configuration,
+            startupCrashFlush: SentryStartupCrashFlush(idleGate: replayRecoveryIdleGate)
+        )
+        kscrashInstaller.withLock { $0 = installer }
+        return installer
     }
 
     private var _kscrashQuery: SentryKSCrash.Query?
     @objc public lazy var kscrashQuery: SentryKSCrash.Query = getLazyVar(\._kscrashQuery) {
-        SentryKSCrash.Query(installer: getKSCrashInstaller())
+        SentryKSCrash.Query(installed: { [weak self] in
+            let installer = self?.kscrashInstaller.withLock { $0 }
+            return installer?.installed ?? false
+        })
     }
 }
 // swiftlint:enable type_body_length

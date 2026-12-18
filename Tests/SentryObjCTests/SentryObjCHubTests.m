@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 @interface SentryObjCHubTests : XCTestCase
 @property (nonatomic, strong) SentryObjCHub *sut;
 @end
@@ -20,6 +22,7 @@
     [super setUp];
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
     options.dsn = @"https://key@sentry.io/123";
+    options.urlSession = SentryObjCTestURLSession.session;
     options.enableCrashHandler = NO;
     SentryObjCClient *client = [[SentryObjCClient alloc] initWithOptions:options];
     self.sut = [[SentryObjCHub alloc] initWithClient:client
@@ -216,6 +219,22 @@
 
     // -- Act & Assert (no crash) --
     [self.sut captureFeedback:feedback];
+}
+
+- (void)testCaptureFeedbackWithScope_shouldNotCrash
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"test"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+    SentryObjCScope *scope = [[SentryObjCScope alloc] init];
+
+    // -- Act & Assert (no crash) --
+    [self.sut captureFeedback:feedback withScope:scope];
 }
 
 #pragma mark - Transactions

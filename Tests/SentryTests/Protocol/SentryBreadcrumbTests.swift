@@ -74,11 +74,11 @@ class SentryBreadcrumbTests: XCTestCase {
     
     func testHash() {
         let fixture2 = Fixture()
-        XCTAssertEqual(fixture.breadcrumb.hash(), fixture2.breadcrumb.hash())
+        XCTAssertEqual(fixture.breadcrumb.hash, fixture2.breadcrumb.hash)
         
         let breadcrumb2 = fixture2.breadcrumb
         breadcrumb2.type = "other type"
-        XCTAssertNotEqual(fixture.breadcrumb.hash(), breadcrumb2.hash())
+        XCTAssertNotEqual(fixture.breadcrumb.hash, breadcrumb2.hash)
     }
     
     func testIsEqualToSelf() {
@@ -337,5 +337,61 @@ class SentryBreadcrumbTests: XCTestCase {
         let snapshot = original.snapshotCopy()
 
         XCTAssertFalse(original === snapshot)
+    }
+
+    func testInitWithDictionary_whenCategoryIsMissing_shouldUseDefault() {
+        // -- Arrange --
+        let dictionary: [String: Any] = [:]
+
+        // -- Act --
+        let breadcrumb = Breadcrumb(dictionary: dictionary)
+
+        // -- Assert --
+        XCTAssertEqual(breadcrumb.category, "default")
+        XCTAssertEqual(breadcrumb.level, SentryLevel.none)
+        XCTAssertNil(breadcrumb.timestamp)
+        XCTAssertNil(breadcrumb.type)
+        XCTAssertNil(breadcrumb.message)
+        XCTAssertNil(breadcrumb.origin)
+        XCTAssertNil(breadcrumb.data)
+    }
+
+    func testInitWithDictionary_whenCategoryIsNotAString_shouldUseDefault() {
+        // -- Arrange --
+        let dictionary: [String: Any] = ["category": 1, "level": "warning"]
+
+        // -- Act --
+        let breadcrumb = Breadcrumb(dictionary: dictionary)
+
+        // -- Assert --
+        XCTAssertEqual(breadcrumb.category, "default")
+        XCTAssertEqual(breadcrumb.level, SentryLevel.warning)
+    }
+
+    func testSetDataValueForKey_whenRemovingLastKey_shouldKeepEmptyDictionary() {
+        // -- Arrange --
+        let breadcrumb = Breadcrumb(level: .info, category: "test")
+        breadcrumb.setData(value: "value", key: "key")
+
+        // -- Act --
+        breadcrumb.setData(value: nil, key: "key")
+
+        // -- Assert --
+        XCTAssertEqual(breadcrumb.data?.isEmpty, true)
+    }
+
+    func testSerialize_whenAttachedToEvent_shouldBeIncluded() {
+        // -- Arrange --
+        let event = Event(level: .info)
+        event.breadcrumbs = [fixture.breadcrumb]
+
+        // -- Act --
+        let serialized = event.serialize()
+
+        // -- Assert --
+        let crumbs = serialized["breadcrumbs"] as? [[String: Any]]
+        XCTAssertEqual(crumbs?.count, 1)
+        XCTAssertEqual(crumbs?.first?["category"] as? String, fixture.category)
+        XCTAssertEqual(crumbs?.first?["message"] as? String, fixture.message)
     }
 }

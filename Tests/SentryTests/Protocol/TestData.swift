@@ -91,8 +91,8 @@ class TestData {
         return geo
     }
     
-    static var debugMeta: DebugMeta {
-        let debugMeta = DebugMeta()
+    static var debugMeta: DebugImage {
+        let debugMeta = DebugImage()
         debugMeta.imageAddress = "0x0000000105705000"
         debugMeta.imageSize = 352_256
         debugMeta.imageVmAddress = "0x00007fff51af0000"
@@ -251,8 +251,8 @@ class TestData {
         return frame
     }
 
-    static var debugImage: DebugMeta {
-        let image = DebugMeta()
+    static var debugImage: DebugImage {
+        let image = DebugImage()
         image.codeFile = "sentrytest"
         image.imageAddress = "0x0000000105705000"
         image.imageVmAddress = "0x0000000105705000"

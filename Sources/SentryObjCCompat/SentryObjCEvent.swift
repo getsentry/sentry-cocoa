@@ -156,10 +156,10 @@ import Foundation
         set { wrapped.stacktrace = newValue?.wrapped }
     }
 
-    @objc public var debugMeta: [SentryObjCDebugMeta]? {
+    @objc public var debugMeta: [SentryObjCDebugImage]? {
         get {
             guard let d = wrapped.debugMeta else { return nil }
-            return d.map { SentryObjCDebugMeta($0) }
+            return d.map { SentryObjCDebugImage($0) }
         }
         set { wrapped.debugMeta = newValue?.map(\.wrapped) }
     }

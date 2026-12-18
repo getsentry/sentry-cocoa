@@ -4,8 +4,11 @@ import XCTest
 // We need to know whether Apple changes the NSURLSessionTask implementation.
 class SentryNSURLSessionTaskSearchTests: XCTestCase {
 
+    // SentryNetworkTrackingIntegration swizzles `resume` and `setState:` on URLSessionTask without
+    // probing for the implementing class. This pins that URLSessionTask is the only class in a
+    // default task's hierarchy with its own `setState:`.
     func test_URLSessionTask_ByIosVersion() {
-        let classes = SentryNSURLSessionTaskSearch.urlSessionTaskClassesToTrack()
+        let classes = urlSessionTaskClassesToTrack(configuration: .ephemeral)
 
         XCTAssertEqual(classes.count, 1)
         XCTAssertTrue(classes.first === URLSessionTask.self)
@@ -218,6 +221,7 @@ class SentryNSURLSessionTaskSearchTests: XCTestCase {
         configuration.usesClassicLoadingMode = usesClassicLoadingMode
         return configuration
     }
+#endif
 
     private func urlSessionTaskClassesToTrack(configuration: URLSessionConfiguration) -> [AnyClass] {
         let session = URLSession(configuration: configuration)
@@ -246,5 +250,4 @@ class SentryNSURLSessionTaskSearchTests: XCTestCase {
 
         return classes
     }
-#endif
 }

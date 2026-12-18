@@ -9,7 +9,7 @@ class ProfilingUITests: BaseUITest {
     
     func testAppLaunchesWithContinuousProfilerV2TraceLifecycle() throws {
         guard #available(iOS 16, *) else {
-            throw XCTSkip("Only run for latest iOS version we test; we've had issues with prior versions in SauceLabs")
+            throw XCTSkip("Only run for latest iOS version we test")
         }
 
         try performTest(lifecycle: .trace)
@@ -17,7 +17,7 @@ class ProfilingUITests: BaseUITest {
     
     func testAppLaunchesWithContinuousProfilerV2ManualLifeCycle() throws {
         guard #available(iOS 16, *) else {
-            throw XCTSkip("Only run for latest iOS version we test; we've had issues with prior versions in SauceLabs")
+            throw XCTSkip("Only run for latest iOS version we test")
         }
 
         try performTest(lifecycle: .manual)

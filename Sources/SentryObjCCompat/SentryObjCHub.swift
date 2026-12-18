@@ -89,6 +89,10 @@ import Foundation
         wrapped.capture(feedback: feedback.wrapped)
     }
 
+    @objc(captureFeedback:withScope:) public func capture(feedback: SentryObjCFeedback, scope: SentryObjCScope) {
+        wrapped.capture(feedback: feedback.wrapped, scope: scope.wrapped)
+    }
+
     @discardableResult
     @objc public func startTransaction(name: String, operation: String) -> SentryObjCSpan {
         SentryObjCSpan(wrapped.startTransaction(name: name, operation: operation))

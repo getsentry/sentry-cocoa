@@ -1,6 +1,6 @@
 #import <Foundation/Foundation.h>
 
-@class SentryObjCDebugMeta;
+@class SentryObjCDebugImage;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -10,10 +10,10 @@ NS_ASSUME_NONNULL_BEGIN
 @interface SentryObjCInternalDebugApi : NSObject
 
 /// All debug images currently loaded by the process.
-@property (nonatomic, readonly, copy) NSArray<SentryObjCDebugMeta *> *images;
+@property (nonatomic, readonly, copy) NSArray<SentryObjCDebugImage *> *images;
 
 /// Debug images for the given raw memory addresses.
-- (NSArray<SentryObjCDebugMeta *> *)imagesForAddresses:(NSArray<NSNumber *> *)addresses;
+- (NSArray<SentryObjCDebugImage *> *)imagesForAddresses:(NSArray<NSNumber *> *)addresses;
 
 @end
 

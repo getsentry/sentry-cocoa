@@ -3,9 +3,6 @@
 /// Use the `options.beforeSendLog` callback to modify or filter log data.
 @objcMembers
 public final class SentryLog: NSObject {
-    /// Alias for `SentryAttribute` to maintain backward compatibility after `SentryLog.Attribute` was renamed to `SentryAttribute`.
-    public typealias Attribute = SentryAttribute
-
     /// The timestamp when the log event occurred
     public var timestamp: Date
     /// The trace ID to associate this log with distributed tracing. This will be set to a valid non-empty value during processing.
@@ -17,7 +14,7 @@ public final class SentryLog: NSObject {
     /// The main log message content
     public var body: String
     /// A dictionary of structured attributes added to the log entry
-    public var attributes: [String: Attribute]
+    public var attributes: [String: SentryAttribute]
     /// Numeric representation of the severity level (Int)
     public var severityNumber: NSNumber?
     
@@ -46,7 +43,7 @@ public final class SentryLog: NSObject {
     @objc public convenience init(
         level: Level,
         body: String,
-        attributes: [String: Attribute]
+        attributes: [String: SentryAttribute]
     ) {
         self.init(
             timestamp: Date(),
@@ -63,7 +60,7 @@ public final class SentryLog: NSObject {
         spanId: SpanId? = nil,
         level: Level,
         body: String,
-        attributes: [String: Attribute],
+        attributes: [String: SentryAttribute],
         severityNumber: NSNumber? = nil
     ) {
         self.timestamp = timestamp
@@ -80,7 +77,7 @@ public final class SentryLog: NSObject {
     /// - Parameters:
     ///   - attribute: The attribute value to add
     ///   - key: The key for the attribute
-    @objc public func setAttribute(_ attribute: Attribute?, forKey key: String) {
+    @objc public func setAttribute(_ attribute: SentryAttribute?, forKey key: String) {
         if let attribute = attribute {
             attributes[key] = attribute
         } else {

@@ -61,17 +61,6 @@ final class SentryMXCallStackTreeTests: XCTestCase {
         XCTAssertEqual(true, frames[0].inApp?.boolValue)
     }
     
-    func testInAppTrue_WhenPackageIsNilFlamegraph() throws {
-        let contents = try contentsOfResource("MetricKitCallstacks/per-thread-nil-package")
-        let callStackTree = try JSONDecoder().decode(SentryMXCallStackTree.self, from: contents)
-        let threads = callStackTree.flattenedBacktrace(inAppLogic: nil, handled: false)
-        XCTAssertEqual(1, threads.count)
-        let frames = try XCTUnwrap(threads[0].stacktrace).frames
-        XCTAssertEqual(1, frames.count)
-        XCTAssertNil(frames[0].package)
-        XCTAssertEqual(true, frames[0].inApp?.boolValue)
-    }
-
     func testDecodeCallStackTree_UnknownFieldsPayload() throws {
         let contents = try contentsOfResource("MetricKitCallstacks/tree-unknown-fields")
         let callStackTree = try JSONDecoder().decode(SentryMXCallStackTree.self, from: contents)
@@ -104,20 +93,12 @@ final class SentryMXCallStackTreeTests: XCTestCase {
         XCTAssertTrue(callStackTree.callStackPerThread)
         XCTAssertEqual(callStackTree.callStacks.count, 1)
 
-        let thread = try XCTUnwrap(callStackTree.flattenedBacktrace(inAppLogic: nil, handled: true).first)
-        let frames = try XCTUnwrap(thread.stacktrace).frames
-        XCTAssertEqual(frames.count, 857)
-        let unknownFrame = try XCTUnwrap(frames.first { $0.instructionAddress == sentry_formatHexAddressUInt64Swift(6_998_633_120) })
-        XCTAssertNil(unknownFrame.package)
-        XCTAssertNil(unknownFrame.imageAddress)
-        XCTAssertEqual(unknownFrame.sampleCount, 1)
-
         let images = callStackTree.toDebugMeta()
         XCTAssertEqual(images.count, 32)
         XCTAssertTrue(images.allSatisfy { $0.debugID != nil })
     }
 
-    func testBacktraces_whenFramesHaveMissingBinaryUUID_shouldPreserveFramesAndKnownImages() throws {
+    func testBacktrace_whenFramesHaveMissingBinaryUUID_shouldPreserveFramesAndKnownImages() throws {
         // -- Arrange --
         let contents = Data("""
         {
@@ -148,7 +129,6 @@ final class SentryMXCallStackTreeTests: XCTestCase {
         let callStackTree = try JSONDecoder().decode(SentryMXCallStackTree.self, from: contents)
         let images = callStackTree.toDebugMeta()
         let backtrace = callStackTree.sentryMXBacktrace(inAppLogic: nil, handled: true)
-        let flattenedBacktrace = callStackTree.flattenedBacktrace(inAppLogic: nil, handled: true)
 
         // -- Assert --
         XCTAssertEqual(images.count, 1)
@@ -156,16 +136,11 @@ final class SentryMXCallStackTreeTests: XCTestCase {
         XCTAssertEqual(image.debugID, "9E8D8DE6-EEC1-3199-8720-9ED68EE3F967")
         XCTAssertEqual(image.imageAddress, "0x0000000000002000")
 
-        for threads in [backtrace, flattenedBacktrace] {
-            let thread = try XCTUnwrap(threads.first)
-            let frames = try XCTUnwrap(thread.stacktrace).frames
-            XCTAssertEqual(frames.map(\.instructionAddress), ["0x0000000000001000", "0x0000000000002004", "0x0000000000003000"])
-            XCTAssertEqual(frames.map(\.imageAddress), [nil, "0x0000000000002000", nil])
-            XCTAssertEqual(frames.map(\.package), [nil, "TestApp", nil])
-        }
-        let flattenedFrames = try XCTUnwrap(flattenedBacktrace.first?.stacktrace).frames
-        XCTAssertEqual(flattenedFrames.map(\.parentIndex), [-1, 0, 1])
-        XCTAssertEqual(flattenedFrames.map(\.sampleCount), [1, 1, 1])
+        let thread = try XCTUnwrap(backtrace.first)
+        let frames = try XCTUnwrap(thread.stacktrace).frames
+        XCTAssertEqual(frames.map(\.instructionAddress), ["0x0000000000001000", "0x0000000000002004", "0x0000000000003000"])
+        XCTAssertEqual(frames.map(\.imageAddress), [nil, "0x0000000000002000", nil])
+        XCTAssertEqual(frames.map(\.package), [nil, "TestApp", nil])
     }
 
     func testDecodeCallStackTree_GarbagePayload() throws {

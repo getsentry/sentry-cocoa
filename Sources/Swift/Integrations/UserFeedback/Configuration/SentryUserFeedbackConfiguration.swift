@@ -23,20 +23,18 @@ public final class SentryUserFeedbackConfiguration: NSObject {
     /**
      * Use a shake gesture to display the form.
      * - note: Default: `false`
-     * - note: Setting this to true does not disable the widget. In order to do so, you must set `SentryUserFeedbackWidgetConfiguration.autoInject` to `false` using the `SentryUserFeedbackConfiguration.configureWidget` config builder.
      */
     public var useShakeGesture: Bool = false
 
     /**
      * Any time a user takes a screenshot, bring up the form with the screenshot attached.
      * - note: Default: `false`
-     * - note: Setting this to true does not disable the widget. In order to do so, you must set `SentryUserFeedbackWidgetConfiguration.autoInject` to `false` using the `SentryUserFeedbackConfiguration.configureWidget` config builder.
      */
     public var showFormForScreenshots: Bool = false
 
     /**
      * Configuration settings specific to the managed UI form to gather user input.
-     * - note: Used when the form is shown with `SentrySDK.feedback.show()`, `SentrySDK.FeedbackForm`, `sentryFeedback(isPresented:)`, the widget, or a custom button.
+     * - note: Used when the form is shown with `SentrySDK.feedback.show()`, `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`.
      * - note: Default: `nil`
      */
     public var configureForm: ((SentryUserFeedbackFormConfiguration) -> Void)?

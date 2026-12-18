@@ -89,6 +89,13 @@ import Foundation
         }
 #endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
+        // -- Feature: UIViewController Tracing --
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        if options.enableUIViewControllerInitSwizzling {
+            features.append("uiViewControllerInitSwizzling")
+        }
+#endif // (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+
         // -- Feature: View Hierarchy --
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         if options.attachViewHierarchy {
@@ -103,9 +110,6 @@ import Foundation
 
         if options.experimental.enableNewURLLoaderSwizzling {
             features.append("newURLLoaderSwizzling")
-        }
-        if options.experimental.enableUIViewControllerInitSwizzling {
-            features.append("uiViewControllerInitSwizzling")
         }
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 #if !targetEnvironment(macCatalyst)
@@ -122,15 +126,15 @@ import Foundation
         // Matches where SentryMetricKitIntegration is installed, so the features are only reported
         // where MetricKit reports are in use.
 #if os(iOS) || os(macOS) || os(visionOS)
-        let metricKitOptions = options.experimental.metrickit
+        let metricKitOptions = options.metrickit
         if !metricKitOptions.enabledDiagnosticReports.isEmpty {
             features.append("metricKitDiagnosticReports")
         }
         if !metricKitOptions.enabledMetricReports.isEmpty {
             features.append("metricKitMetricReports")
         }
-        // The mode only affects hang diagnostics.
-        if metricKitOptions.enabledDiagnosticReports.contains(.hang) && metricKitOptions.hangReportingMode == .flamegraphAttachment {
+        // Keep the existing feature name for telemetry. It describes the configuration, not the event payload.
+        if metricKitOptions.enabledDiagnosticReports.contains(.hang) {
             features.append("metricKitHangFlamegraphAttachment")
         }
 #endif // os(iOS) || os(macOS) || os(visionOS)

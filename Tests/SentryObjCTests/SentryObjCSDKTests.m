@@ -1,6 +1,8 @@
 @import SentryObjC;
 @import XCTest;
 
+#import "SentryObjCTestURLSession.h"
+
 #import <TargetConditionals.h>
 
 @interface SentryObjCSDKTests : XCTestCase
@@ -25,6 +27,7 @@
     [super setUp];
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
     }];
 }
@@ -42,6 +45,7 @@
     // -- Arrange --
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
     options.dsn = @"https://key@sentry.io/123";
+    options.urlSession = SentryObjCTestURLSession.session;
     options.enableCrashHandler = NO;
 
     // -- Act & Assert (no crash) --
@@ -56,8 +60,9 @@
 
     SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
     options.dsn = @"https://key@sentry.io/123";
+    options.urlSession = SentryObjCTestURLSession.session;
     options.enableCrashHandler = NO;
-    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event)
+    options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
     {
         capturedSdk = event.sdk;
         return event;
@@ -80,8 +85,10 @@
     // -- Act --
     [SentryObjCSDK startWithConfigureOptions:^(SentryObjCOptions *options) {
         options.dsn = @"https://key@sentry.io/123";
+        options.urlSession = SentryObjCTestURLSession.session;
         options.enableCrashHandler = NO;
-        options.beforeSend = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event)
+        options.beforeSend
+            = ^SentryObjCEvent *_Nullable(SentryObjCEvent *event, SentryObjCHint *hint)
         {
             capturedSdk = event.sdk;
             return event;
@@ -564,6 +571,42 @@
                                        source:SentryObjCFeedbackSourceCustom
                             associatedEventId:nil
                                   attachments:nil];
+}
+
+- (void)testCaptureFeedbackWithScope_shouldNotCrash
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"test"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+    SentryObjCScope *scope = [[SentryObjCScope alloc] init];
+
+    // -- Act & Assert (no crash) --
+    [SentryObjCSDK captureFeedback:feedback withScope:scope];
+}
+
+- (void)testCaptureFeedbackWithScopeBlock_shouldCallBlock
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"test"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+    __block BOOL blockCalled = NO;
+
+    // -- Act --
+    [SentryObjCSDK captureFeedback:feedback
+                    withScopeBlock:^(SentryObjCScope *scope) { blockCalled = YES; }];
+
+    // -- Assert --
+    XCTAssertTrue(blockCalled);
 }
 
 #pragma mark - Breadcrumbs

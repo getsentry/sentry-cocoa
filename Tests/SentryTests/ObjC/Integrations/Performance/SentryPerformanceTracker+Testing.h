@@ -1,6 +1,5 @@
 #if __has_include("SentryPerformanceTracker.h")
 #    import "SentryPerformanceTracker.h"
-#    import "SentrySpanId.h"
 #    import "SentrySpanInternal.h"
 #    import "SentryTracer.h"
 

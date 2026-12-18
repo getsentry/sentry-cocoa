@@ -6,7 +6,7 @@
 #endif
 
 @class SentryObjCBreadcrumb;
-@class SentryObjCDebugMeta;
+@class SentryObjCDebugImage;
 @class SentryObjCException;
 @class SentryObjCId;
 @class SentryObjCMessage;
@@ -115,7 +115,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, nullable) SentryObjCStacktrace *stacktrace;
 
 /// Containing images loaded during runtime.
-@property (nonatomic, strong, nullable) NSArray<SentryObjCDebugMeta *> *debugMeta;
+@property (nonatomic, strong, nullable) NSArray<SentryObjCDebugImage *> *debugMeta;
 
 /// This contains all breadcrumbs available at the time when the event occurred/will be sent.
 @property (nonatomic, strong, nullable) NSArray<SentryObjCBreadcrumb *> *breadcrumbs;

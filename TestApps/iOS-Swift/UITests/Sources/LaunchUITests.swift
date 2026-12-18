@@ -63,7 +63,7 @@ class LaunchUITests: BaseUITest {
         app.buttons["Transactions"].tap()
         app.buttons["showSplitViewButton"].tap()
         
-        app.navigationBars["iOS_Swift.SecondarySplitView"].buttons["Root ViewController"].waitForExistence("SplitView not loaded.")
+        app.navigationBars["iOS_Swift.SecondarySplitView"].waitForExistence("SplitView not loaded.")
 
         assertApp()
     }

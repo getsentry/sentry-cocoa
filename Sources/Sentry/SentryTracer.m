@@ -9,7 +9,6 @@
 #import "SentrySDK+Private.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySpanDataKey.h"
-#import "SentrySpanId.h"
 #import "SentrySpanInternal+Private.h"
 #import "SentrySpanInternal.h"
 #import "SentrySwift.h"
@@ -352,7 +351,8 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_DEADLINE = 30.0;
     return [activeSpan startChildWithOperation:operation description:description];
 }
 
-- (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startChildWithParentId:(SentrySpanId *)parentId
+- (SENTRY_SWIFT_MIGRATION_ID(SentrySpan))startChildWithParentId:(SENTRY_SWIFT_MIGRATION_ID(
+                                                                    SentrySpanId))parentId
                                                       operation:(NSString *)operation
                                                     description:(nullable NSString *)description
 {
@@ -365,10 +365,11 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_DEADLINE = 30.0;
         return [SentryNoOpSpan shared];
     }
 
+    SentrySpanId *parentSpanId = (SentrySpanId *)parentId;
     SentrySpanContext *context =
         [[SentrySpanContext alloc] initWithTraceId:self.traceId
                                             spanId:[[SentrySpanId alloc] init]
-                                          parentId:parentId
+                                          parentId:parentSpanId
                                          operation:operation
                                    spanDescription:description
                                            sampled:self.sampled];
@@ -382,7 +383,7 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_DEADLINE = 30.0;
     ];
     child.startTimestamp = [SentryDependencyContainer.sharedInstance.dateProvider date];
     SENTRY_LOG_DEBUG(@"Started child span %@ under %@", child.spanId.sentrySpanIdString,
-        parentId.sentrySpanIdString);
+        parentSpanId.sentrySpanIdString);
     @synchronized(_children) {
         [_children addObject:child];
     }

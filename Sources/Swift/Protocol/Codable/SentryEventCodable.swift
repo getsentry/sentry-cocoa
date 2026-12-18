@@ -58,7 +58,7 @@ extension SentryEventDecodable {
     private func writePropertiesFrom(container: KeyedDecodingContainer<CodingKeys>) throws {
         let eventIdAsString = try container.decode(String.self, forKey: .eventId)
         self.eventId = SentryId(uuidString: eventIdAsString)
-        self.message = try container.decodeIfPresent(SentryMessageDecodable.self, forKey: .message)
+        self.message = try container.decodeIfPresent(SentryMessage.self, forKey: .message)
         self.timestamp = try container.decode(Date.self, forKey: .timestamp)
         self.startTimestamp = try container.decodeIfPresent(Date.self, forKey: .startTimestamp)
 
@@ -102,9 +102,9 @@ extension SentryEventDecodable {
             self.exceptions = rawExceptions["values"]?.map { $0 as Exception }
         }
         
-        self.stacktrace = try container.decodeIfPresent(SentryStacktraceDecodable.self, forKey: .stacktrace)
+        self.stacktrace = try container.decodeIfPresent(SentryStacktrace.self, forKey: .stacktrace)
         
-        if let rawDebugMeta = try container.decodeIfPresent([String: [DebugMetaDecodable]].self, forKey: .debugMeta) {
+        if let rawDebugMeta = try container.decodeIfPresent([String: [DebugImage]].self, forKey: .debugMeta) {
             self.debugMeta = rawDebugMeta["images"]
         }
         

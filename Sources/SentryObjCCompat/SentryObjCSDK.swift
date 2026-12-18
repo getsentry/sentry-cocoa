@@ -250,6 +250,16 @@ import Foundation
         SentrySDK.capture(feedback: feedback)
     }
 
+    @objc(captureFeedback:withScope:)
+    public static func capture(feedback: SentryObjCFeedback, scope: SentryObjCScope) {
+        SentrySDK.capture(feedback: feedback.wrapped, scope: scope.wrapped)
+    }
+
+    @objc(captureFeedback:withScopeBlock:)
+    public static func capture(feedback: SentryObjCFeedback, block: @escaping (SentryObjCScope) -> Void) {
+        SentrySDK.capture(feedback: feedback.wrapped, block: bridged(block))
+    }
+
     @objc(addBreadcrumb:)
     public static func addBreadcrumb(_ crumb: SentryObjCBreadcrumb) {
         SentrySDK.addBreadcrumb(crumb.wrapped)

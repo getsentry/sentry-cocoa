@@ -8,11 +8,10 @@ import MetricKit
 
 final class SentryMetricKitFlamegraphTests: SentrySDKIntegrationTestsBase {
 
-    func testDidReceive_whenFlamegraphAttachmentMode_shouldAttachFlamegraph() throws {
+    func testDidReceive_whenHang_shouldAttachFlamegraph() throws {
         // -- Arrange --
         givenSdkWithHub(scope: Scope())
         let options = Options()
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
         defer { sut.uninstall() }
         let diagnostic = TestMXHangDiagnostic()
@@ -60,16 +59,16 @@ final class SentryMetricKitFlamegraphTests: SentrySDKIntegrationTestsBase {
         }
     }
 
-    func testDidReceive_whenFlamegraphIsRejected_shouldPreserveFlattenedHangTree() throws {
+    func testDidReceive_whenFlamegraphIsRejected_shouldReportMostSampledStack() throws {
         // -- Arrange --
         givenSdkWithHub(scope: Scope())
         let options = Options()
-        options.experimental.metrickit.hangReportingMode = .flamegraphAttachment
         let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
         defer { sut.uninstall() }
         let diagnostic = TestMXHangDiagnostic()
+        // The leaves sum up to more samples than their parent, which rejects the flame graph.
         let json = try XCTUnwrap(String(data: hangTreeJSON, encoding: .utf8))
-            .replacingOccurrences(of: "\"sampleCount\":100,\"subFrames\":[", with: "\"sampleCount\":99,\"subFrames\":[")
+            .replacingOccurrences(of: "\"offsetIntoBinaryTextSegment\":3,\"sampleCount\":50", with: "\"offsetIntoBinaryTextSegment\":3,\"sampleCount\":60")
         diagnostic.overrides.callStackTree.overrides.jsonRepresentation = Data(json.utf8)
         let payload = TestMXDiagnosticPayload()
         payload.overrides.hangDiagnostic = [diagnostic]
@@ -82,37 +81,11 @@ final class SentryMetricKitFlamegraphTests: SentrySDKIntegrationTestsBase {
             let event = try XCTUnwrap(capturedEvent)
             let exception = try XCTUnwrap(event.exceptions?.first)
             let frames = try XCTUnwrap(exception.stacktrace).frames
-            XCTAssertEqual(frames.map(\.instructionAddress), ["0x0000000000001001", "0x0000000000001002", "0x0000000000001003", "0x0000000000001004"])
-            XCTAssertEqual(frames.map(\.parentIndex), [-1, 0, 1, 1])
-            XCTAssertEqual(frames.map(\.sampleCount), [99, 99, 50, 50])
+            XCTAssertEqual(frames.map(\.instructionAddress), ["0x0000000000001001", "0x0000000000001002", "0x0000000000001003"])
             XCTAssertEqual(exception.threadId, event.threads?.first?.threadId)
             XCTAssertFalse(event.threads?.isEmpty ?? true)
             XCTAssertFalse(event.debugMeta?.isEmpty ?? true)
             XCTAssertFalse(try capturedHintAttachments().contains { $0.filename == "flamegraph.json" })
-        }
-    }
-
-    func testDidReceive_whenDefaultMode_shouldPreserveFlattenedHangTree() throws {
-        // -- Arrange --
-        givenSdkWithHub(scope: Scope())
-        let options = Options()
-        let sut = try XCTUnwrap(SentryMetricKitIntegration(with: options, dependencies: SentryDependencyContainer.sharedInstance()))
-        defer { sut.uninstall() }
-        let diagnostic = TestMXHangDiagnostic()
-        diagnostic.overrides.callStackTree.overrides.jsonRepresentation = hangTreeJSON
-        let payload = TestMXDiagnosticPayload()
-        payload.overrides.hangDiagnostic = [diagnostic]
-
-        // -- Act --
-        try sut.receiveLegacyDiagnosticPayloads([payload])
-
-        // -- Assert --
-        try assertEventWithScopeCaptured { capturedEvent, _, _ in
-            let event = try XCTUnwrap(capturedEvent)
-            let frames = try XCTUnwrap(event.exceptions?.first?.stacktrace).frames
-            XCTAssertEqual(frames.map(\.instructionAddress), ["0x0000000000001001", "0x0000000000001002", "0x0000000000001003", "0x0000000000001004"])
-            XCTAssertEqual(frames.map(\.parentIndex), [-1, 0, 1, 1])
-            XCTAssertEqual(frames.map(\.sampleCount), [100, 100, 50, 50])
         }
     }
 
@@ -194,6 +167,25 @@ final class SentryMetricKitFlamegraphTests: SentrySDKIntegrationTestsBase {
         XCTAssertNil(trees.first?["thread_attributed"])
         XCTAssertNil(trees.first?["thread_id"])
         XCTAssertEqual(typeForSentryAttachmentName("event.flamegraph"), .flamegraph)
+    }
+
+    func testFlamegraphAttachment_whenBinaryNameIsMissing_shouldMarkFrameInApp() throws {
+        // -- Arrange --
+        let tree = SentryMXCallStackTree(callStacks: [SentryMXCallStack(threadAttributed: nil, callStackRootFrames: [
+            SentryMXFrame(binaryUUID: UUID(), offsetIntoBinaryTextSegment: 1, binaryName: nil, address: 4_097, subFrames: [
+                SentryMXFrame(binaryUUID: nil, offsetIntoBinaryTextSegment: 2, binaryName: "UIKitCore", address: 4_098, subFrames: nil, sampleCount: 1)
+            ], sampleCount: 1)
+        ])], callStackPerThread: true)
+
+        // -- Act --
+        let attachment = try XCTUnwrap(tree.flamegraphAttachment(inAppLogic: SentryInAppLogic(inAppIncludes: ["App"])))
+
+        // -- Assert --
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(attachment.data)) as? [String: Any])
+        let frames = try XCTUnwrap(json["frames"] as? [[String: Any]])
+        XCTAssertEqual(frames.count, 2)
+        XCTAssertEqual(try XCTUnwrap(frames.element(at: 0))["in_app"] as? Bool, true)
+        XCTAssertEqual(try XCTUnwrap(frames.element(at: 1))["in_app"] as? Bool, false)
     }
 
     private func capturedHintAttachments() throws -> [Attachment] {

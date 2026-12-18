@@ -10,10 +10,9 @@ extern NSString *const DropSessionLogMessage;
 
 - (SentryTransportAdapter *)transportAdapter;
 
-- (nullable SentryTraceContext *)
-    getTraceStateWithEvent:(SentryEvent *)event
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-              currentScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))currentScope;
+- (nullable SentryTraceContext *)getTraceStateWithEvent:(SentryEvent *)event
+                                              withScope:(SentryScope *)scope
+                                           currentScope:(nullable SentryScope *)currentScope;
 
 @end
 

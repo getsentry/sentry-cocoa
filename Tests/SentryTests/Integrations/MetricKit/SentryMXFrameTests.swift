@@ -87,35 +87,5 @@ final class SentryMXFrameTests: XCTestCase {
         // -- Assert --
         XCTAssertTrue(samples.isEmpty)
     }
-
-    func testToSentryFrameWithTreeData_whenMetadataPresent_shouldPreserveTreeData() {
-        // -- Arrange --
-        let frame = SentryMXFrame(binaryUUID: UUID(), offsetIntoBinaryTextSegment: 4, binaryName: "App", address: 4_100, subFrames: nil, sampleCount: 3)
-
-        // -- Act --
-        let result = frame.toSentryFrameWithTreeData(parentFrameIndex: 2)
-
-        // -- Assert --
-        XCTAssertEqual(result.package, "App")
-        XCTAssertEqual(result.instructionAddress, "0x0000000000001004")
-        XCTAssertEqual(result.imageAddress, "0x0000000000001000")
-        XCTAssertEqual(result.parentIndex, 2)
-        XCTAssertEqual(result.sampleCount, 3)
-    }
-
-    func testToSentryFrameWithTreeData_whenMetadataMissing_shouldOmitImageAndSampleCount() {
-        // -- Arrange --
-        let frame = SentryMXFrame(binaryUUID: nil, offsetIntoBinaryTextSegment: 0, binaryName: nil, address: 4_096, subFrames: nil, sampleCount: nil)
-
-        // -- Act --
-        let result = frame.toSentryFrameWithTreeData(parentFrameIndex: -1)
-
-        // -- Assert --
-        XCTAssertNil(result.package)
-        XCTAssertNil(result.imageAddress)
-        XCTAssertNil(result.sampleCount)
-        XCTAssertEqual(result.parentIndex, -1)
-        XCTAssertEqual(result.instructionAddress, "0x0000000000001000")
-    }
 }
 #endif

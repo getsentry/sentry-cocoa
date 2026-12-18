@@ -398,7 +398,7 @@ class SentryFeedbackTests: XCTestCase {
 
     func testSerializeCustomFeedback() throws {
         let attachment = Attachment(data: Data(), filename: "screenshot.png", contentType: "image/png")
-        let sut = SentryFeedback(message: "Test feedback message", name: "Test feedback provider", email: "test-feedback-provider@sentry.io", source: .custom, attachments: [attachment])
+        let sut = SentryFeedback(message: "Test feedback message", name: "Test feedback provider", email: "test-feedback-provider@sentry.io", source: .custom(), attachments: [attachment])
 
         let serialization = sut.serialize()
         XCTAssertEqual(try XCTUnwrap(serialization["message"] as? String), "Test feedback message")
@@ -415,7 +415,7 @@ class SentryFeedbackTests: XCTestCase {
     func testSerializeWithAssociatedEventID() throws {
         let eventID = SentryId()
         let attachment = Attachment(data: Data(), filename: "screenshot.png", contentType: "image/png")
-        let sut = SentryFeedback(message: "Test feedback message", name: "Test feedback provider", email: "test-feedback-provider@sentry.io", source: .custom, associatedEventId: eventID, attachments: [attachment])
+        let sut = SentryFeedback(message: "Test feedback message", name: "Test feedback provider", email: "test-feedback-provider@sentry.io", source: .custom(), associatedEventId: eventID, attachments: [attachment])
 
         let serialization = sut.serialize()
         XCTAssertEqual(try XCTUnwrap(serialization["message"] as? String), "Test feedback message")
@@ -858,7 +858,7 @@ class SentryFeedbackTests: XCTestCase {
     func testFeedbackNotSubjectToBeforeSendFiltering() throws {
         let options = Options()
         options.dsn = TestConstants.dsnAsString(username: "SentryFeedbackTests")
-        options.beforeSend = { _ in return nil } // beforeSend that filters out all events
+        options.beforeSend = { _, _ in return nil } // beforeSend that filters out all events
 
         let transport = TestTransport()
         let transportAdapter = TestTransportAdapter(transports: [transport], options: options)
@@ -905,7 +905,7 @@ class SentryFeedbackTests: XCTestCase {
         let options = Options()
         options.dsn = TestConstants.dsnAsString(username: "SentryFeedbackTests")
         options.sampleRate = 0.5 // Partial sampling
-        options.beforeSend = { _ in return nil } // beforeSend that filters out all events
+        options.beforeSend = { _, _ in return nil } // beforeSend that filters out all events
 
         let transport = TestTransport()
         let transportAdapter = TestTransportAdapter(transports: [transport], options: options)

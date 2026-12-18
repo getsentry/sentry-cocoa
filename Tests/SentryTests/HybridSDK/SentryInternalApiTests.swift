@@ -341,7 +341,7 @@ class SentryInternalApiTests: XCTestCase {
       * Smoke Tests profiling via SentrySDK.internal.profiling. Actual profiling unit tests are done elsewhere.
      */
     func testProfilingStartAndCollect() throws {
-        let image = DebugMeta()
+        let image = DebugImage()
         image.imageAddress = "0x0000000105705000"
         image.imageVmAddress = "0x0000000105705000"
         image.codeFile = "codeFile"

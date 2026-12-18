@@ -39,8 +39,12 @@ runs:
     - name: Resolve test destination
       id: resolve
       shell: bash
+      env:
+        INPUT_PLATFORM: ${{ inputs.platform }}
+        INPUT_TEST_DESTINATION_OS: ${{ inputs.test-destination-os }}
+        INPUT_DEVICE: ${{ inputs.device }}
       run: |
-        "${{ github.action_path }}/../../../scripts/resolve-test-destination.sh" \
-          --platform "${{ inputs.platform }}" \
-          --os "${{ inputs.test-destination-os }}" \
-          --device "${{ inputs.device }}"
+        "$GITHUB_ACTION_PATH/../../../scripts/resolve-test-destination.sh" \
+          --platform "$INPUT_PLATFORM" \
+          --os "$INPUT_TEST_DESTINATION_OS" \
+          --device "$INPUT_DEVICE"
