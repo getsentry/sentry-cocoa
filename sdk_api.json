@@ -38688,58 +38688,29 @@
                       {
                         "children": [
                           {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "String",
+                                "printedName": "Swift.String",
+                                "usr": "s:SS"
+                              }
+                            ],
                             "kind": "TypeNominal",
-                            "name": "SentryFeedbackSource",
-                            "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
-                            "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
-                          }
-                        ],
-                        "kind": "TypeNominal",
-                        "name": "Metatype",
-                        "printedName": "Sentry.SentryFeedback.SentryFeedbackSource.Type"
-                      },
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
-                        "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
-                      }
-                    ],
-                    "kind": "TypeFunc",
-                    "name": "Function",
-                    "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> Sentry.SentryFeedback.SentryFeedbackSource"
-                  }
-                ],
-                "declKind": "EnumElement",
-                "kind": "Var",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO6customyA2EmF",
-                "moduleName": "Sentry",
-                "name": "custom",
-                "printedName": "custom",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO6customyA2EmF"
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "SentryFeedbackSource",
-                            "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
-                            "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
+                            "name": "Optional",
+                            "printedName": "Swift.String?",
+                            "usr": "s:Sq"
                           },
                           {
                             "kind": "TypeNominal",
-                            "name": "String",
-                            "printedName": "Swift.String",
-                            "usr": "s:SS"
+                            "name": "SentryFeedbackSource",
+                            "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
+                            "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
                           }
                         ],
                         "kind": "TypeFunc",
                         "name": "Function",
-                        "printedName": "(Swift.String) -> Sentry.SentryFeedback.SentryFeedbackSource"
+                        "printedName": "(Swift.String?) -> Sentry.SentryFeedback.SentryFeedbackSource"
                       },
                       {
                         "children": [
@@ -38757,16 +38728,16 @@
                     ],
                     "kind": "TypeFunc",
                     "name": "Function",
-                    "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> (Swift.String) -> Sentry.SentryFeedback.SentryFeedbackSource"
+                    "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> (Swift.String?) -> Sentry.SentryFeedback.SentryFeedbackSource"
                   }
                 ],
                 "declKind": "EnumElement",
                 "kind": "Var",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO5otheryAESScAEmF",
+                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO6customyAESSSgcAEmF",
                 "moduleName": "Sentry",
-                "name": "other",
-                "printedName": "other",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO5otheryAESScAEmF"
+                "name": "custom",
+                "printedName": "custom",
+                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO6customyAESSSgcAEmF"
               },
               {
                 "accessors": [
