@@ -4,7 +4,6 @@
 
 // Sentry internal headers that are needed for swift code; you cannot import headers that depend on
 // public interfaces here
-#import "SentryClient+Private.h"
 #import "SentryDeprecated+Private.h"
 #import "SentryError.h"
 #import "SentryFormatterSwift.h"
@@ -37,6 +36,7 @@
 #import "SentryAppStartMeasurementProvider.h"
 #import "SentryAppStartTrackerHelper.h"
 #import "SentryAsyncLog.h"
+#import "SentryClient+SwiftPrivate.h"
 #import "SentryContinuousProfiler.h"
 #import "SentryCurrentThreadInfo.h"
 #import "SentryDateUtils.h"
@@ -71,6 +71,7 @@
 #import "SentryTraceProfiler.h"
 #import "SentryTracePropagation.h"
 #import "SentryTracer+Private.h"
+#import "SentryTransportFactory.h"
 #import "SentryUIViewControllerSwizzlingHelper.h"
 #import "SentryURLRequestWrapper.h"
 #import "SentryUncaughtNSExceptions.h"

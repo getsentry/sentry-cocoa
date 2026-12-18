@@ -738,7 +738,7 @@ private class MetricsTestClient: TestClient {
         )
     }()
 
-    override func getTelemetryProcessor() -> Any {
+    override func getTelemetryProcessor() -> SentryObjCTelemetryProcessor {
         return testProcessor
     }
 }

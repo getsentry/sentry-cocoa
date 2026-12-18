@@ -6,11 +6,11 @@ import XCTest
 final class SentryHubEventSourceSinkTests: SentrySDKIntegrationTestsBase {
     /// Stands in for a client that went away while it captured a fatal event.
     private final class ClientClearedDuringCapture: TestClient {
-        public override func captureFatalEvent(_: Any, with _: Any) -> SentryId {
+        public override func captureFatalEvent(_: Event, with _: Scope) -> SentryId {
             clearClientWithoutCapturing()
         }
 
-        public override func wrapper_captureFatalEvent(_: Any, session _: Any, scope _: Any) -> SentryId {
+        public override func captureFatalEvent(_: Event, with _: SentrySession, with _: Scope) -> SentryId {
             clearClientWithoutCapturing()
         }
 
