@@ -1,78 +1,49 @@
 import Foundation
 
-/// Header for each fixed-capacity table in format v1. All four words are little-endian UInt64s:
-/// table kind, record stride, capacity and independently published committed count.
+/// Fixed-capacity storage for one table. Recovery checks its header before exposing any records.
 struct SentryHangMappedTable {
-    enum Layout: UInt64 {
-        case images = 1
-        case frames = 2
-        case nodes = 3
-        case strings = 4
-
-        var fileName: String {
-            switch self {
-            case .images: return "images.bin"
-            case .frames: return "frames.bin"
-            case .nodes: return "nodes.bin"
-            case .strings: return "strings.bin"
-            }
-        }
-
-        var stride: Int {
-            switch self {
-            case .images: return 64
-            case .frames: return 16
-            case .nodes: return 32
-            case .strings: return 1
-            }
-        }
-    }
-
-    private enum Header {
-        /// Size of the preamble. The first record or string byte begins immediately after it.
-        static let byteCount = 32
-
-        enum Offset {
-            /// Format tag that prevents opening one table as another.
-            static let kind = 0
-            /// Distance in bytes between consecutive entries, including any padding.
-            static let stride = 8
-            /// Reserved number of entries, including those not yet written.
-            static let capacity = 16
-            /// Atomic number of entries visible to readers. Trailing entries are ignored.
-            static let committedCount = 24
-        }
-    }
+    private typealias Header = SentryHangFileLayout.TableHeader
 
     let file: SentryMappedBytes
     let capacity: Int
     private let stride: Int
+    private let recoveredCount: Int?
 
     var count: Int {
-        // Recovery validates the published count before exposing this table, and writable
-        // tables only publish counts that fit their capacity.
-        Int(file.counter(at: Header.Offset.committedCount))
+        // Recovery validates the published count before exposing this table and retains the
+        // validated value. Writable tables only publish counts that fit their capacity.
+        recoveredCount ?? Int(file.counter(at: Header.Offset.committedCount))
     }
 
-    init(creating directory: URL, layout: Layout, capacity: Int) throws {
+    init(creating directory: URL, layout: SentryHangFileLayout.Table, collectionID: SentryHangPersistence.ID, capacity: Int) throws {
         let size = try Self.byteCount(capacity: capacity, stride: layout.stride)
-        let file = try SentryMappedBytes(creating: directory.appendingPathComponent(layout.fileName), byteCount: size)
-        file.storeWord(layout.rawValue, at: Header.Offset.kind)
+        let file = try SentryMappedBytes(creating: directory.appendingPathComponent(layout.file.fileName), byteCount: size)
+        file.storeWord(layout.file.signature.word, at: Header.Offset.signature)
         file.storeWord(UInt64(layout.stride), at: Header.Offset.stride)
         file.storeWord(UInt64(capacity), at: Header.Offset.capacity)
         file.publishCounter(0, at: Header.Offset.committedCount)
+        file.storeUUID(collectionID.rawValue, at: Header.Offset.collectionID)
         self.file = file
         self.capacity = capacity
         self.stride = layout.stride
+        self.recoveredCount = nil
     }
 
-    init(reading directory: URL, layout: Layout, maximumCapacity: Int) throws {
+    init(reading directory: URL, layout: SentryHangFileLayout.Table, collectionID: SentryHangPersistence.ID, maximumCapacity: Int) throws {
         let maximumSize = try Self.byteCount(capacity: maximumCapacity, stride: layout.stride)
         let file = try SentryMappedBytes(
-            reading: directory.appendingPathComponent(layout.fileName), minimumByteCount: Header.byteCount, maximumByteCount: maximumSize
+            reading: directory.appendingPathComponent(layout.file.fileName),
+            minimumByteCount: Header.byteCount,
+            maximumByteCount: maximumSize
         )
-        // Reject a different table kind or record width before using this layout to locate records.
-        guard file.word(at: Header.Offset.kind) == layout.rawValue, file.word(at: Header.Offset.stride) == UInt64(layout.stride) else {
+        // Reject a different table, record width, or collection before using the layout to locate records.
+        guard file.word(at: Header.Offset.signature) == layout.file.signature.word else {
+            throw SentryHangMappedStorageError.invalidLayout
+        }
+        guard file.word(at: Header.Offset.stride) == UInt64(layout.stride) else {
+            throw SentryHangMappedStorageError.invalidLayout
+        }
+        guard file.uuid(at: Header.Offset.collectionID) == collectionID.rawValue else {
             throw SentryHangMappedStorageError.invalidLayout
         }
         guard let capacity = Int(exactly: file.word(at: Header.Offset.capacity)), capacity <= maximumCapacity else {
@@ -89,20 +60,31 @@ struct SentryHangMappedTable {
         self.file = file
         self.capacity = capacity
         self.stride = layout.stride
+        self.recoveredCount = Int(committedCount)
     }
 
-    func offset(at index: Int) -> Int {
+    /// Converts an already validated index. String callers validate the full byte range and
+    /// may pass the end index for an empty range.
+    func offset(atValidatedIndex index: Int) -> Int {
         Header.byteCount + index * stride
     }
 
     func committedOffset(at index: Int) throws -> Int {
-        guard index >= 0, index < count else { throw SentryHangMappedStorageError.invalidLayout }
-        return offset(at: index)
+        guard index >= 0, index < count else {
+            throw SentryHangMappedStorageError.invalidLayout
+        }
+        return offset(atValidatedIndex: index)
     }
 
-    func nextIndex() throws -> Int {
+    /// Writes one fixed-size record and publishes its index only after `write` succeeds.
+    /// A failed write leaves the slot uncommitted. The caller must serialize appends.
+    func append(_ write: (SentryMappedBytes, Int) throws -> Void) throws -> Int {
         let index = count
-        guard index < capacity else { throw SentryHangPersistence.WriteError.capacityExceeded }
+        guard index < capacity else {
+            throw SentryHangPersistence.WriteError.capacityExceeded
+        }
+        try write(file, offset(atValidatedIndex: index))
+        publishCount(index + 1)
         return index
     }
 
@@ -113,7 +95,9 @@ struct SentryHangMappedTable {
     private static func byteCount(capacity: Int, stride: Int) throws -> Int {
         let (bodyBytes, multiplicationOverflow) = capacity.multipliedReportingOverflow(by: stride)
         let (size, additionOverflow) = bodyBytes.addingReportingOverflow(Header.byteCount)
-        guard capacity >= 0, !multiplicationOverflow, !additionOverflow else { throw SentryHangMappedStorageError.invalidCapacity }
+        guard capacity >= 0, !multiplicationOverflow, !additionOverflow else {
+            throw SentryHangMappedStorageError.invalidCapacity
+        }
         return size
     }
 }

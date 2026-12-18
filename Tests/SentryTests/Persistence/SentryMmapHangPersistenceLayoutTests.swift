@@ -12,8 +12,12 @@ final class SentryMmapHangPersistenceLayoutTests: XCTestCase {
         let store = try makeMappedTestHangStore()
 
         // -- Act --
+        let recordCapacities: SentryHangPersistence.RecordCapacities
         do {
-            let backend = try SentryMmapHangPersistence(id: fixture.id, createdAt: fixture.createdAt, capacities: fixture.capacities, store: store)
+            let backend: any SentryHangPersistenceBackend = try SentryMmapHangPersistence(
+                id: fixture.id, createdAt: fixture.createdAt, sdkVersion: fixture.sdkVersion, capacities: fixture.capacities, store: store
+            )
+            recordCapacities = backend.recordCapacities
             let firstImageID = try backend.appendImage(fixture.firstImage)
             let firstFrameID = try backend.appendFrame(.init(instructionAddress: 0x0102_0304_0506_0708, imageID: firstImageID))
             let firstRootID = try backend.appendNode(.init(parent: .root(threadID: 8), frameID: firstFrameID))
@@ -29,6 +33,7 @@ final class SentryMmapHangPersistenceLayoutTests: XCTestCase {
         }
 
         // -- Assert --
+        XCTAssertEqual([recordCapacities.images, recordCapacities.frames, recordCapacities.nodes], [3, 4, 4])
         let directory = try XCTUnwrap(store.existingDirectory(for: fixture.id))
         let expectedFiles = fixture.files
         XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: directory.path)), Set(expectedFiles.keys))
@@ -52,6 +57,7 @@ final class SentryMmapHangPersistenceLayoutTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(view.createdAt, fixture.createdAt)
+        XCTAssertEqual(view.sdkVersion, fixture.sdkVersion)
         XCTAssertEqual(view.imageCount, 2)
         XCTAssertEqual(view.frameCount, 3)
         XCTAssertEqual(view.nodeCount, 3)

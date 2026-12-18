@@ -1,54 +1,76 @@
 #if SWIFT_PACKAGE
-@testable import SentrySwift
+@_spi(Private) @testable import SentrySwift
 #else
-@testable import Sentry
+@_spi(Private) @testable import Sentry
 #endif
 import XCTest
 
 final class SentryHangMappedTableTests: XCTestCase {
-    func testNextIndex_whenSlotsAreReserved_shouldExposeOnlyPublishedRecords() throws {
+    private let collectionID = SentryHangPersistence.ID(rawValue: UUID())
+    private let nodeLayout = SentryMmapHangPersistence.Node.fileLayout
+
+    func testAppend_whenWriteSucceeds_shouldPublishTheRecordAfterWritingIt() throws {
         // -- Arrange --
         let directory = try makeMappedTestDirectory()
-        let table = try SentryHangMappedTable(creating: directory, layout: .nodes, capacity: 2)
-        let index = try table.nextIndex()
-        let offset = table.offset(at: index)
-        table.file.storeWord(0xCAFE, at: offset)
-        XCTAssertEqual(index, 0)
-        XCTAssertThrowsError(try table.committedOffset(at: index))
+        let table = try SentryHangMappedTable(creating: directory, layout: nodeLayout, collectionID: collectionID, capacity: 2)
 
         // -- Act --
-        table.publishCount(1)
+        let index = try table.append { file, offset in
+            file.storeWord(0xCAFE, at: offset)
+            XCTAssertEqual(table.count, 0)
+            XCTAssertThrowsError(try table.committedOffset(at: 0))
+        }
 
         // -- Assert --
+        XCTAssertEqual(index, 0)
         XCTAssertEqual(table.count, 1)
-        XCTAssertEqual(try table.committedOffset(at: index), 32)
+        XCTAssertEqual(try table.committedOffset(at: index), 48)
         XCTAssertEqual(table.file.word(at: try table.committedOffset(at: index)), 0xCAFE)
         XCTAssertThrowsError(try table.committedOffset(at: -1))
-        XCTAssertEqual(try table.nextIndex(), 1)
+        XCTAssertEqual(try table.append { $0.storeWord(0x42, at: $1) }, 1)
     }
 
-    func testNextIndex_whenEverySlotIsCommitted_shouldReportCapacityExhaustion() throws {
+    func testAppend_whenEverySlotIsCommitted_shouldReportCapacityExhaustion() throws {
         // -- Arrange --
         let directory = try makeMappedTestDirectory()
-        let table = try SentryHangMappedTable(creating: directory, layout: .strings, capacity: 1)
-        Data([0x42]).withUnsafeBytes { table.file.storeBytes($0, at: table.offset(at: 0)) }
-        table.publishCount(1)
+        let table = try SentryHangMappedTable(creating: directory, layout: nodeLayout, collectionID: collectionID, capacity: 1)
+        _ = try table.append { $0.storeWord(0x42, at: $1) }
 
         // -- Act & Assert --
-        XCTAssertThrowsError(try table.nextIndex()) {
+        XCTAssertThrowsError(try table.append { _, _ in XCTFail("The writer must not run when the table is full") }) {
             XCTAssertEqual($0 as? SentryHangPersistence.WriteError, .capacityExceeded)
         }
-        XCTAssertEqual(table.file.withBytes(at: try table.committedOffset(at: 0), count: 1) { Data($0) }, Data([0x42]))
+        XCTAssertEqual(table.file.word(at: try table.committedOffset(at: 0)), 0x42)
     }
 
-    func testInit_whenStoredKindOrStrideDoesNotMatch_shouldRejectTheTable() throws {
+    func testAppend_whenWriteThrows_shouldLeaveTheSlotUncommitted() throws {
         // -- Arrange --
-        let wrongKind = try writeNodeTable(header: mappedTestWords(2, 32, 2, 0))
-        let wrongStride = try writeNodeTable(header: mappedTestWords(3, 16, 2, 0))
+        let directory = try makeMappedTestDirectory()
+        let table = try SentryHangMappedTable(creating: directory, layout: nodeLayout, collectionID: collectionID, capacity: 1)
+        let writeError = CocoaError(.fileWriteUnknown)
 
         // -- Act & Assert --
-        for directory in [wrongKind, wrongStride] {
-            XCTAssertThrowsError(try SentryHangMappedTable(reading: directory, layout: .nodes, maximumCapacity: 2)) {
+        XCTAssertThrowsError(try table.append { file, offset in
+            file.storeWord(0xCAFE, at: offset)
+            throw writeError
+        }) {
+            XCTAssertEqual($0 as? CocoaError, writeError)
+        }
+        XCTAssertEqual(table.count, 0)
+        XCTAssertThrowsError(try table.committedOffset(at: 0))
+        XCTAssertEqual(try table.append { $0.storeWord(0x42, at: $1) }, 0)
+        XCTAssertEqual(table.file.word(at: try table.committedOffset(at: 0)), 0x42)
+    }
+
+    func testInit_whenStoredMagicVersionOrStrideDoesNotMatch_shouldRejectTheTable() throws {
+        // -- Arrange --
+        let wrongMagic = try writeNodeTable(header: mappedTestWords(0x0000_0001_5246_4853, 32, 2, 0))
+        let wrongVersion = try writeNodeTable(header: mappedTestWords(0x0000_0002_444E_4853, 32, 2, 0))
+        let wrongStride = try writeNodeTable(header: mappedTestWords(0x0000_0001_444E_4853, 16, 2, 0))
+
+        // -- Act & Assert --
+        for directory in [wrongMagic, wrongVersion, wrongStride] {
+            XCTAssertThrowsError(try SentryHangMappedTable(reading: directory, layout: nodeLayout, collectionID: collectionID, maximumCapacity: 2)) {
                 XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidLayout)
             }
         }
@@ -56,12 +78,12 @@ final class SentryHangMappedTableTests: XCTestCase {
 
     func testInit_whenStoredCapacityIsInvalid_shouldRejectTheTable() throws {
         // -- Arrange --
-        let aboveLimit = try writeNodeTable(header: mappedTestWords(3, 32, 3, 0))
-        let overflowsInt = try writeNodeTable(header: mappedTestWords(3, 32, UInt64.max, 0))
+        let aboveLimit = try writeNodeTable(header: mappedTestWords(0x0000_0001_444E_4853, 32, 3, 0))
+        let overflowsInt = try writeNodeTable(header: mappedTestWords(0x0000_0001_444E_4853, 32, UInt64.max, 0))
 
         // -- Act & Assert --
         for directory in [aboveLimit, overflowsInt] {
-            XCTAssertThrowsError(try SentryHangMappedTable(reading: directory, layout: .nodes, maximumCapacity: 2)) {
+            XCTAssertThrowsError(try SentryHangMappedTable(reading: directory, layout: nodeLayout, collectionID: collectionID, maximumCapacity: 2)) {
                 XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidLayout)
             }
         }
@@ -69,22 +91,22 @@ final class SentryHangMappedTableTests: XCTestCase {
 
     func testInit_whenCommittedCountExceedsCapacity_shouldRejectTheTable() throws {
         // -- Arrange --
-        let directory = try writeNodeTable(header: mappedTestWords(3, 32, 2, 3))
+        let directory = try writeNodeTable(header: mappedTestWords(0x0000_0001_444E_4853, 32, 2, 3))
 
         // -- Act & Assert --
-        XCTAssertThrowsError(try SentryHangMappedTable(reading: directory, layout: .nodes, maximumCapacity: 2)) {
+        XCTAssertThrowsError(try SentryHangMappedTable(reading: directory, layout: nodeLayout, collectionID: collectionID, maximumCapacity: 2)) {
             XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidLayout)
         }
     }
 
     func testInit_whenFileSizeDoesNotMatchItsHeader_shouldRejectTheTable() throws {
         // -- Arrange --
-        let tooShort = try writeNodeTable(header: mappedTestWords(3, 32, 2, 0), recordBytes: 32)
-        let tooLong = try writeNodeTable(header: mappedTestWords(3, 32, 1, 0))
+        let tooShort = try writeNodeTable(header: mappedTestWords(0x0000_0001_444E_4853, 32, 2, 0), recordBytes: 32)
+        let tooLong = try writeNodeTable(header: mappedTestWords(0x0000_0001_444E_4853, 32, 1, 0))
 
         // -- Act & Assert --
         for directory in [tooShort, tooLong] {
-            XCTAssertThrowsError(try SentryHangMappedTable(reading: directory, layout: .nodes, maximumCapacity: 2)) {
+            XCTAssertThrowsError(try SentryHangMappedTable(reading: directory, layout: nodeLayout, collectionID: collectionID, maximumCapacity: 2)) {
                 XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidLayout)
             }
         }
@@ -95,9 +117,10 @@ final class SentryHangMappedTableTests: XCTestCase {
         let directory = try makeMappedTestDirectory()
 
         // -- Act & Assert --
-        let invalidCapacities: [(SentryHangMappedTable.Layout, Int)] = [(.strings, -1), (.nodes, Int.max), (.strings, Int.max)]
+        let stringLayout = SentryMmapHangPersistence.Strings.tableLayout
+        let invalidCapacities = [(stringLayout, -1), (nodeLayout, Int.max), (stringLayout, Int.max)]
         for (layout, capacity) in invalidCapacities {
-            XCTAssertThrowsError(try SentryHangMappedTable(creating: directory, layout: layout, capacity: capacity)) {
+            XCTAssertThrowsError(try SentryHangMappedTable(creating: directory, layout: layout, collectionID: collectionID, capacity: capacity)) {
                 XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidCapacity)
             }
         }
@@ -106,7 +129,8 @@ final class SentryHangMappedTableTests: XCTestCase {
 
     private func writeNodeTable(header: Data, recordBytes: Int = 64) throws -> URL {
         let directory = try makeMappedTestDirectory()
-        try (header + Data(repeating: 0, count: recordBytes)).write(to: directory.appendingPathComponent("nodes.bin"))
+        let idBytes = withUnsafeBytes(of: collectionID.rawValue.uuid) { Data($0) }
+        try (header + idBytes + Data(repeating: 0, count: recordBytes)).write(to: directory.appendingPathComponent("nodes.bin"))
         return directory
     }
 }

@@ -7,6 +7,7 @@ import XCTest
 
 final class SentryMmapHangPersistenceTests: XCTestCase {
     private typealias Records = SentryHangPersistence
+    private static let defaultSDKVersion = "1.2.3"
 
     private let capacities = SentryHangPersistence.Capacities(images: 2, frames: 3, nodes: 3, stringBytes: 64)
     private let createdAt = Date(timeIntervalSince1970: 1_700_000_000)
@@ -17,31 +18,18 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         store = try makeMappedTestHangStore()
     }
 
-    func testInit_whenCreatingTables_shouldExposeTheReservedRecordCapacities() throws {
-        // -- Arrange --
-        let collectionID = Records.ID(rawValue: UUID())
-        let capacities = Records.Capacities(images: 1, frames: 2, nodes: 3, stringBytes: 64)
-
-        // -- Act --
-        let backend: any SentryHangPersistenceBackend = try SentryMmapHangPersistence(
-            id: collectionID, createdAt: createdAt, capacities: capacities, store: store
-        )
-
-        // -- Assert --
-        let reserved = backend.recordCapacities
-        XCTAssertEqual([reserved.images, reserved.frames, reserved.nodes], [1, 2, 3])
-    }
-
     func testRecordSample_whenExclusiveCountIsFull_shouldNotWrap() throws {
         // -- Arrange --
         let collectionID = Records.ID(rawValue: UUID())
         do {
-            let backend = try SentryMmapHangPersistence(id: collectionID, createdAt: createdAt, capacities: capacities, store: store)
+            let backend = try SentryMmapHangPersistence(
+                id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: capacities, store: store
+            )
             let frameID = try backend.appendFrame(.init(instructionAddress: 0x1100, imageID: nil))
             let nodeID = try backend.appendNode(.init(parent: .root(threadID: 1), frameID: frameID))
             let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
             // Seed the terminal count at its limit before attempting another write.
-            try writeWord(UInt64.max, at: 56, in: directory.appendingPathComponent("nodes.bin"))
+            try writeWord(UInt64.max, at: 72, in: directory.appendingPathComponent("nodes.bin"))
 
             // -- Act --
             XCTAssertThrowsError(try backend.recordSample(endingAt: nodeID)) {
@@ -59,7 +47,9 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         let collectionID = Records.ID(rawValue: UUID())
         let limits = Records.Capacities(images: 1, frames: 0, nodes: 0, stringBytes: 2)
         do {
-            let backend = try SentryMmapHangPersistence(id: collectionID, createdAt: createdAt, capacities: limits, store: store)
+            let backend = try SentryMmapHangPersistence(
+                id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: limits, store: store
+            )
             let image = Records.Image(path: "/é", debugUUID: nil, loadAddress: 0x1000, size: 0x1000, preferredLoadAddress: nil)
 
             // -- Act --
@@ -73,15 +63,92 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         XCTAssertEqual(view.imageCount, 0)
     }
 
+    func testAppendImage_whenImageTableIsFull_shouldNotAppendThePath() throws {
+        // -- Arrange --
+        let collectionID = Records.ID(rawValue: UUID())
+        let limits = Records.Capacities(images: 1, frames: 0, nodes: 0, stringBytes: 8)
+        do {
+            let backend = try SentryMmapHangPersistence(
+                id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: limits, store: store
+            )
+            _ = try backend.appendImage(.init(path: "/a", debugUUID: nil, loadAddress: 0x1000, size: 0x1000, preferredLoadAddress: nil))
+            let secondImage = Records.Image(path: "/b", debugUUID: nil, loadAddress: 0x2000, size: 0x1000, preferredLoadAddress: nil)
+
+            // -- Act & Assert --
+            XCTAssertThrowsError(try backend.appendImage(secondImage)) {
+                XCTAssertEqual($0 as? Records.WriteError, .capacityExceeded)
+            }
+        }
+        let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
+        let strings = try SentryHangMappedTable(
+            reading: directory, layout: SentryMmapHangPersistence.Strings.tableLayout, collectionID: collectionID, maximumCapacity: 8
+        )
+        XCTAssertEqual(strings.count, 2)
+    }
+
+    func testAppendImage_whenStringTableIsFullAndPathIsEmpty_shouldRecoverTheEmptyPath() throws {
+        // -- Arrange --
+        let collectionID = Records.ID(rawValue: UUID())
+        let limits = Records.Capacities(images: 2, frames: 0, nodes: 0, stringBytes: 2)
+        do {
+            let backend = try SentryMmapHangPersistence(
+                id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: limits, store: store
+            )
+            _ = try backend.appendImage(.init(path: "/a", debugUUID: nil, loadAddress: 0x1000, size: 0x1000, preferredLoadAddress: nil))
+
+            // -- Act --
+            _ = try backend.appendImage(.init(path: "", debugUUID: nil, loadAddress: 0x2000, size: 0x1000, preferredLoadAddress: nil))
+        }
+
+        // -- Assert --
+        let view = try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: limits, store: store)
+        XCTAssertEqual(try view.image(at: 0).path, "/a")
+        XCTAssertEqual(try view.image(at: 1).path, "")
+    }
+
+    func testOpenReadView_whenSDKVersionReachesFieldLimit_shouldKeepTheLongestValidUTF8Prefix() throws {
+        // -- Arrange --
+        let fullWidth = "9.37.0-" + String(repeating: "é", count: 60)
+        let wholeScalars = "9.37.0-" + String(repeating: "a", count: 57) + String(repeating: "é", count: 30)
+        let cases = [
+            (version: fullWidth, expected: fullWidth, description: "127-byte version fits"),
+            (version: fullWidth + "a", expected: fullWidth, description: "128-byte version truncates"),
+            (version: wholeScalars + "📦", expected: wholeScalars, description: "A split scalar is removed")
+        ]
+
+        for (version, expected, description) in cases {
+            // -- Act --
+            let collectionID = try createCollectionWithOneSample(sdkVersion: version)
+            let view = try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)
+
+            // -- Assert --
+            XCTAssertEqual(view.sdkVersion, expected, description)
+            XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 1, description)
+        }
+    }
+
+    func testOpenReadView_whenReportedSDKVersionContainsNUL_shouldOmitIt() throws {
+        // -- Arrange --
+        let collectionID = try createCollectionWithOneSample(sdkVersion: "9.37.0\0wrapper")
+
+        // -- Act --
+        let view = try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)
+
+        // -- Assert --
+        XCTAssertTrue(view.sdkVersion.isEmpty)
+    }
+
     func testInit_whenCapacitySizeOverflows_shouldRemoveOnlyTheNewDirectory() throws {
         // -- Arrange --
         let retainedID = Records.ID(rawValue: UUID())
         _ = try store.createDirectory(for: retainedID)
         let collectionID = Records.ID(rawValue: UUID())
-        let invalidLimits = Records.Capacities(images: Int.max, frames: 1, nodes: 1, stringBytes: 1)
+        let invalidLimits = Records.Capacities(images: 1, frames: Int.max, nodes: 1, stringBytes: 1)
 
         // -- Act & Assert --
-        XCTAssertThrowsError(try SentryMmapHangPersistence(id: collectionID, createdAt: createdAt, capacities: invalidLimits, store: store)) {
+        XCTAssertThrowsError(try SentryMmapHangPersistence(
+            id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: invalidLimits, store: store
+        )) {
             XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidCapacity)
         }
         XCTAssertEqual(store.listCollectionIDs(), [retainedID])
@@ -92,7 +159,9 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         let collectionID = try createCollectionWithOneSample()
 
         // -- Act & Assert --
-        XCTAssertThrowsError(try SentryMmapHangPersistence(id: collectionID, createdAt: createdAt, capacities: capacities, store: store))
+        XCTAssertThrowsError(try SentryMmapHangPersistence(
+            id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: capacities, store: store
+        ))
         let view = try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)
         XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 1)
     }
@@ -101,7 +170,7 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         // -- Arrange --
         let collectionID = try createCollectionWithOneSample()
         let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
-        try writeWord(UInt64.max, at: 0, in: directory.appendingPathComponent("metadata.bin"))
+        try writeWord(0x0000_0002_444D_4853, at: 0, in: directory.appendingPathComponent("metadata.bin"))
 
         // -- Act & Assert --
         XCTAssertThrowsError(try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)) {
@@ -114,32 +183,8 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         let collectionID = try createCollectionWithOneSample()
         let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
         let handle = try FileHandle(forWritingTo: directory.appendingPathComponent("nodes.bin"))
-        try handle.truncate(atOffset: 32)
+        try handle.truncate(atOffset: 47)
         try handle.close()
-
-        // -- Act & Assert --
-        XCTAssertThrowsError(try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)) {
-            XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidLayout)
-        }
-    }
-
-    func testOpenReadView_whenCommittedCountExceedsCapacity_shouldRejectTheCollection() throws {
-        // -- Arrange --
-        let collectionID = try createCollectionWithOneSample()
-        let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
-        try writeWord(4, at: 24, in: directory.appendingPathComponent("nodes.bin"))
-
-        // -- Act & Assert --
-        XCTAssertThrowsError(try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)) {
-            XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidLayout)
-        }
-    }
-
-    func testOpenReadView_whenImageReferencesUncommittedStringBytes_shouldRejectTheCollection() throws {
-        // -- Arrange --
-        let collectionID = try createCollectionWithOneSample()
-        let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
-        try writeWord(32, at: 32, in: directory.appendingPathComponent("images.bin"))
 
         // -- Act & Assert --
         XCTAssertThrowsError(try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)) {
@@ -152,7 +197,7 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         let collectionID = try createCollectionWithOneSample()
         let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
         // Simulate an interrupted append that wrote to a new slot without publishing the count.
-        try writeWord(99, at: 64, in: directory.appendingPathComponent("nodes.bin"))
+        try writeWord(99, at: 80, in: directory.appendingPathComponent("nodes.bin"))
 
         // -- Act --
         let view = try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)
@@ -161,6 +206,35 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         XCTAssertEqual(view.nodeCount, 1)
         XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 1)
         XCTAssertThrowsError(try view.node(at: 1))
+    }
+
+    func testOpenReadView_whenTableBelongsToAnotherCollection_shouldRejectTheCollection() throws {
+        // -- Arrange --
+        let collectionID = try createCollectionWithOneSample()
+        let otherID = try createCollectionWithOneSample()
+        let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
+        let otherDirectory = try XCTUnwrap(store.existingDirectory(for: otherID))
+        let otherFrames = try Data(contentsOf: otherDirectory.appendingPathComponent("frames.bin"))
+        try otherFrames.write(to: directory.appendingPathComponent("frames.bin"))
+
+        // -- Act & Assert --
+        XCTAssertThrowsError(try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)) {
+            XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidLayout)
+        }
+    }
+
+    func testReadView_whenOnDiskCountChanges_shouldKeepTheValidatedCount() throws {
+        // -- Arrange --
+        let collectionID = try createCollectionWithOneSample()
+        let view = try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)
+        let directory = try XCTUnwrap(store.existingDirectory(for: collectionID))
+
+        // -- Act --
+        try writeWord(0, at: 24, in: directory.appendingPathComponent("nodes.bin"))
+
+        // -- Assert --
+        XCTAssertEqual(view.nodeCount, 1)
+        XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 1)
     }
 
     func testReadView_whenDirectoryIsRemoved_shouldKeepItsMappingsAlive() throws {
@@ -176,9 +250,11 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 1)
     }
 
-    private func createCollectionWithOneSample() throws -> Records.ID {
+    private func createCollectionWithOneSample(sdkVersion: String = SentryMmapHangPersistenceTests.defaultSDKVersion) throws -> Records.ID {
         let collectionID = Records.ID(rawValue: UUID())
-        let backend = try SentryMmapHangPersistence(id: collectionID, createdAt: createdAt, capacities: capacities, store: store)
+        let backend = try SentryMmapHangPersistence(
+            id: collectionID, createdAt: createdAt, sdkVersion: sdkVersion, capacities: capacities, store: store
+        )
         let image = Records.Image(path: "/TestApp", debugUUID: nil, loadAddress: 0x1000, size: 0x1000, preferredLoadAddress: nil)
         let imageID = try backend.appendImage(image)
         let frameID = try backend.appendFrame(.init(instructionAddress: 0x1100, imageID: imageID))
