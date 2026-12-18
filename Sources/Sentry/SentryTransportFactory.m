@@ -61,6 +61,8 @@ NS_ASSUME_NONNULL_BEGIN
                                         reachability:reachability];
 
         [transports addObject:httpTransport];
+    } else if (options.enableSpotlight) {
+        SENTRY_LOG_DEBUG(@"No DSN provided, only sending envelopes to Spotlight.");
     } else {
         SENTRY_LOG_WARN(
             @"Failed to create HTTP transport because the SentryOptions does not contain "
