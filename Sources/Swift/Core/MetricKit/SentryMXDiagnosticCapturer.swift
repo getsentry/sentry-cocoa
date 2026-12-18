@@ -61,7 +61,7 @@ final class SentryMXDiagnosticCapturer {
         }
 
         let mechanism = Mechanism(type: diagnosticReport.mechanism)
-        mechanism.handled = NSNumber(value: handled)
+        mechanism.handled = handled
         mechanism.synthetic = true
         if let terminationReason = diagnostic.terminationReason {
             // A diagnostic that isn't merged into a held watchdog termination is sent as its own
