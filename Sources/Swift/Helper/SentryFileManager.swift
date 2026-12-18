@@ -61,11 +61,6 @@ internal import _SentryPrivate
         allFilesContentInFolder(path: envelopesPath)
     }
 
-    @objc public func getOldestEnvelope() -> SentryFileContents? {
-        guard let oldest = helper.pathsOfAllEnvelopes()?.first else { return nil }
-        return getFileContents(folderPath: envelopesPath, filePath: oldest)
-    }
-
     @objc public var hasHighPriorityEnvelope: Bool {
         helper.pathsOfAllEnvelopes()?.contains { $0.hasSuffix(SentryFileContents.prioritySuffix) } == true
     }

@@ -641,22 +641,22 @@ class SentryFileManagerTests: XCTestCase {
         }
     }
     
-    func testGetOldestEnvelope() {
+    func testGetNextEnvelope() throws {
         givenMaximumEnvelopes()
-        
-        let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getOldestEnvelope()?.contents ?? Data())
-        
+
+        let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getNextEnvelope()?.contents ?? Data())
+
         XCTAssertEqual(try XCTUnwrap(fixture.eventIds.element(at: 11)), actualEnvelope?.header.eventId)
     }
-    
-    func testGetOldestEnvelope_WhenNoEnvelopes() {
-        XCTAssertNil(sut.getOldestEnvelope())
+
+    func testGetNextEnvelope_WhenNoEnvelopes() {
+        XCTAssertNil(sut.getNextEnvelope())
     }
-    
-    func testGetOldestEnvelope_WithGarbageInEnvelopesFolder() {
+
+    func testGetNextEnvelope_WithGarbageInEnvelopesFolder() {
         givenGarbageInEnvelopesFolder()
 
-        let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getOldestEnvelope()?.contents ?? Data())
+        let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getNextEnvelope()?.contents ?? Data())
         XCTAssertNil(actualEnvelope)
     }
 
