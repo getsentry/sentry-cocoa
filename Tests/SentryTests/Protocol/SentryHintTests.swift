@@ -232,4 +232,148 @@ class SentryHintTests: XCTestCase {
         hint.setHintValue("final", forKey: "key")
         XCTAssertEqual(hint.hintValue(forKey: "key") as? String, "final")
     }
+
+    // MARK: - Values derived from the event
+
+    func testDerivedValues_whenNotUpdated_shouldBeFalse() {
+        // -- Arrange --
+        let hint = Hint()
+
+        // -- Act & Assert --
+        XCTAssertFalse(hint.isUnhandledException)
+#if os(iOS) || os(macOS) || os(visionOS)
+        XCTAssertFalse(hint.isMetricKitEvent)
+#endif
+    }
+
+    func testUpdate_whenNoExceptions_shouldNotBeUnhandledException() {
+        // -- Arrange --
+        let hint = Hint()
+
+        // -- Act --
+        hint.update(from: Event(level: .fatal))
+
+        // -- Assert --
+        XCTAssertFalse(hint.isUnhandledException)
+    }
+
+    func testUpdate_whenExceptionHasNoMechanism_shouldNotBeUnhandledException() {
+        // -- Arrange --
+        let event = Event()
+        event.exceptions = [Exception(value: "value", type: "type")]
+        let hint = Hint()
+
+        // -- Act --
+        hint.update(from: event)
+
+        // -- Assert --
+        XCTAssertFalse(hint.isUnhandledException)
+    }
+
+    func testUpdate_whenMechanismHasNoHandledValue_shouldNotBeUnhandledException() {
+        // -- Arrange --
+        let event = Event()
+        event.exceptions = [exception(handled: nil)]
+        let hint = Hint()
+
+        // -- Act --
+        hint.update(from: event)
+
+        // -- Assert --
+        XCTAssertFalse(hint.isUnhandledException)
+    }
+
+    func testUpdate_whenExceptionIsHandled_shouldNotBeUnhandledException() {
+        // -- Arrange --
+        let event = Event()
+        event.exceptions = [exception(handled: true)]
+        let hint = Hint()
+
+        // -- Act --
+        hint.update(from: event)
+
+        // -- Assert --
+        XCTAssertFalse(hint.isUnhandledException)
+    }
+
+    func testUpdate_whenAnyExceptionIsUnhandled_shouldBeUnhandledException() {
+        // -- Arrange --
+        let event = Event()
+        event.exceptions = [exception(handled: true), exception(handled: false)]
+        let hint = Hint()
+
+        // -- Act --
+        hint.update(from: event)
+
+        // -- Assert --
+        XCTAssertTrue(hint.isUnhandledException)
+    }
+
+    func testUpdate_whenEventChanges_shouldResetValues() {
+        // -- Arrange --
+        let crashEvent = Event()
+        crashEvent.exceptions = [exception(handled: false, mechanismType: "MXCrashDiagnostic")]
+        let hint = Hint()
+        hint.update(from: crashEvent)
+
+        // -- Act --
+        hint.update(from: Event())
+
+        // -- Assert --
+        XCTAssertFalse(hint.isUnhandledException)
+#if os(iOS) || os(macOS) || os(visionOS)
+        XCTAssertFalse(hint.isMetricKitEvent)
+#endif
+    }
+
+#if os(iOS) || os(macOS) || os(visionOS)
+    func testUpdate_whenEventIsNotFromMetricKit_shouldNotBeMetricKitEvent() {
+        // -- Arrange --
+        let event = Event()
+        event.exceptions = [exception(handled: false)]
+        let hint = Hint()
+
+        // -- Act --
+        hint.update(from: event)
+
+        // -- Assert --
+        XCTAssertFalse(hint.isMetricKitEvent)
+    }
+
+    func testUpdate_whenMetricKitHang_shouldBeHandledMetricKitEvent() {
+        // -- Arrange --
+        let event = Event()
+        event.exceptions = [exception(handled: true, mechanismType: "mx_hang_diagnostic")]
+        let hint = Hint()
+
+        // -- Act --
+        hint.update(from: event)
+
+        // -- Assert --
+        XCTAssertTrue(hint.isMetricKitEvent)
+        XCTAssertFalse(hint.isUnhandledException)
+    }
+
+    func testUpdate_whenMetricKitCrash_shouldBeUnhandledMetricKitEvent() {
+        // -- Arrange --
+        let event = Event()
+        event.exceptions = [exception(handled: false, mechanismType: "MXCrashDiagnostic")]
+        let hint = Hint()
+
+        // -- Act --
+        hint.update(from: event)
+
+        // -- Assert --
+        XCTAssertTrue(hint.isMetricKitEvent)
+        XCTAssertTrue(hint.isUnhandledException)
+    }
+#endif // os(iOS) || os(macOS) || os(visionOS)
+
+    private func exception(handled: Bool?, mechanismType: String = "mach") -> Exception {
+        let exception = Exception(value: "value", type: "type")
+        let mechanism = Mechanism(type: mechanismType)
+        mechanism.handled = handled.map(NSNumber.init(value:))
+        exception.mechanism = mechanism
+        return exception
+    }
 }
