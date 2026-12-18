@@ -10,7 +10,6 @@
 #import "SentryTestUtilsObjC-SDKHeaders.h"
 
 // Import adapted SDK selectors before subclasses so Swift inherits their initializers.
-#import "Wrappers/SentryClient+PrivateWrapper.h"
 #import "Wrappers/SentryEnvelopeRateLimitWrapper.h"
 #import "Wrappers/SentryHttpTransportWrapper.h"
 #import "Wrappers/SentryHub+PrivateWrapper.h"
@@ -27,7 +26,6 @@
 #import "SentryLogTestHelper.h"
 #import "SentrySDKInternal+Tests.h"
 #import "SentrySanitizerUtils+Tests.h"
-#import "SentryTestClientWrapper.h"
 #import "SentryTestHubWrapper.h"
 #import "SentryTestObjCRuntimeWrapper.h"
 #import "SentryTestProfilerWrapper.h"

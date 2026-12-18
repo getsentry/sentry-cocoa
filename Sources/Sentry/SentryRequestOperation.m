@@ -1,5 +1,4 @@
 #import "SentryRequestOperation.h"
-#import "SentryClient.h"
 #import "SentryError.h"
 #import "SentryHub.h"
 #import "SentryInternalDefines.h"

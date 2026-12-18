@@ -1,4 +1,3 @@
-#import "SentryClient.h"
 #import "SentryDeprecated+Private.h"
 #import "SentryHub+Private.h"
 #import "SentryInternalCDefines.h"

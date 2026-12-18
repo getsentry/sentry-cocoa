@@ -1,5 +1,4 @@
 #import "SentryFileIOTrackerHelper.h"
-#import "SentryClient+Private.h"
 #import "SentryFrame.h"
 #import "SentryHub+Private.h"
 #import "SentryInternalDefines.h"

@@ -1,6 +1,6 @@
 @_spi(Private) @testable import Sentry
 import _SentryPrivate
-import SentryTestUtils
+@_spi(Private) import SentryTestUtils
 import XCTest
 
 final class SentryBreadcrumbTrackerTests: XCTestCase {

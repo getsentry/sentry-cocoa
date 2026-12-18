@@ -11,7 +11,6 @@
 #import "../../Sentry/include/SentryCrashStackEntryMapper.h"
 #import "../../Sentry/include/SentryInternalNotificationNames.h"
 #import "../../Sentry/include/SentryTracer+Private.h"
-#import "../../Sentry/include/SentryTransportFactory.h"
 #import "../../Sentry/include/SentryWeakMap.h"
 // File-manager tests also need these declarations without the V9 profiler wrapper's guards.
 #import "SentryFileManager+Test.h"

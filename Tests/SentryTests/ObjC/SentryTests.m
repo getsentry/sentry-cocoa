@@ -1,4 +1,3 @@
-#import "SentryClient.h"
 #import "SentryDateUtils.h"
 #import "SentryHub.h"
 #import "SentryOptions+Tests.h"

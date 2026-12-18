@@ -5,7 +5,7 @@
 
 @implementation SentryTestHubWrapper
 
-- (instancetype)initWithClient:(SentryClientInternal *_Nullable)client
+- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [super initWithClient:client andScope:scope];

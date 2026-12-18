@@ -1,7 +1,6 @@
 @import XCTest;
 #import "SentryProfilerTestConditionals.h"
 #if SENTRY_PROFILER_TESTS_SUPPORTED
-#    import "SentryClient.h"
 #    import "SentryDefaultProfilerSDKBackend.h"
 #    import "SentryHub+Private.h"
 #    import "SentryProfileConfiguration.h"

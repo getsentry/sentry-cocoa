@@ -260,7 +260,7 @@ final class TestSDKAdaptersTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(delegate.invocations, 1)
-        XCTAssertIdentical(Dynamic(client).sessionDelegate.asObject as? SessionDelegate, delegate)
+        XCTAssertIdentical(client.sessionDelegate as? SessionDelegate, delegate)
     }
 
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -296,10 +296,10 @@ final class TestSDKAdaptersTests: XCTestCase {
         }
     }
 
-    private final class SessionDelegate: SentryTestSessionDelegateWrapper {
+    private final class SessionDelegate: NSObject, SentrySessionDelegate {
         var invocations = 0
 
-        override func wrapper_incrementSessionErrors() -> Any? {
+        func incrementSessionErrors() -> SentrySession? {
             invocations += 1
             return SentrySession(releaseName: "test", distinctId: "user")
         }
@@ -311,22 +311,18 @@ final class TestSDKAdaptersTests: XCTestCase {
         var video: URL?
         var scope: Scope?
 
-        override func capture(_ event: Any, replayRecording recording: Any, video: URL, with scope: Any) {
-            self.event = event as? SentryReplayEvent
-            self.recording = recording as? SentryReplayRecording
-            self.video = video
-            guard let scope = scope as? Scope else {
-                XCTFail("Expected Scope, got \(type(of: scope))")
-                return
-            }
+        override func capture(_ replayEvent: SentryReplayEvent, replayRecording: SentryReplayRecording, video videoURL: URL, with scope: Scope) {
+            self.event = replayEvent
+            self.recording = replayRecording
+            self.video = videoURL
             self.scope = scope
         }
     }
 
     private final class SessionCaptureClient: TestClient {
-        override func wrapper_captureFatalEvent(_ event: Any, session: Any, scope: Any) -> SentryId {
-            _ = super.wrapper_captureFatalEvent(event, session: session, scope: scope)
-            return (event as? Event)?.eventId ?? SentryId.empty
+        override func captureFatalEvent(_ event: Event, with session: SentrySession, with scope: Scope) -> SentryId {
+            _ = super.captureFatalEvent(event, with: session, with: scope)
+            return event.eventId
         }
     }
 }
