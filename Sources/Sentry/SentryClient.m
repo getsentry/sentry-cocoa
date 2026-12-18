@@ -2,7 +2,6 @@
 #import "NSMutableDictionary+Sentry.h"
 #import "SentryClient+Attachments.h"
 #import "SentryClient+EventCapture.h"
-#import "SentryClient+EventContext.h"
 #import "SentryClient+EventPreparation.h"
 #import "SentryClient+EventSending.h"
 #import "SentryClient+Private.h"
@@ -52,7 +51,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
 - (_Nullable instancetype)initWithOptions:(SentryOptions *)options
 {
-    [SentryClientEventContextLinker class];
     [SentryClientTelemetryLinker class];
     [SentryClientReplayAndFeedbackLinker class];
     [SentryClientAttachmentsLinker class];
@@ -333,7 +331,8 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         event.dist = dist;
     }
 
-    [self setSdk:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
+    [SentryClientEventEnricher setSdkOn:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
+                                options:self.options];
 
     // Fatal events and events flagged as coming from a previous process, such as MetricKit
     // diagnostics delivered on a later launch, describe a process that no longer exists. The
@@ -399,20 +398,25 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         event.breadcrumbs = nil;
     }
 
-    if ([self isWatchdogTermination:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
-                       isFatalEvent:isFatalEvent]) {
+    if ([SentryClientEventEnricher isWatchdogTermination:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
+                                            isFatalEvent:isFatalEvent]) {
         // Remove some mutable properties from the device/app contexts which are no longer
         // applicable
-        [self removeExtraDeviceContextFromEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
+        [SentryClientEventEnricher
+            removeExtraDeviceContextFrom:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
     } else if (!isFromPreviousProcess) {
         // Store the current free memory battery level and more mutable properties,
         // at the time of this event, but not for events from a previous process as the current
         // data isn't guaranteed to be the same as when they happened.
-        [self applyExtraDeviceContextToEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
-        [self applyCultureContextToEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
+        [SentryClientEventEnricher
+            applyExtraDeviceContextTo:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
+        [SentryClientEventEnricher applyCultureContextTo:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
+                                                  locale:self.locale
+                                                timezone:self.timezone];
 #if SENTRY_HAS_UIKIT
-        [self applyCurrentViewNamesToEventContext:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
-                                        withScope:scope];
+        [SentryClientEventEnricher
+            applyCurrentViewNamesTo:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
+                              scope:scope];
 #endif // SENTRY_HAS_UIKIT
     }
 
@@ -423,7 +427,8 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     }
 
     // Need to do this after the scope is applied cause this sets the user if there is any
-    [self setUserIdIfNoUserSet:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
+    [SentryClientEventEnricher setUserIdIfNoUserSetOn:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
+                                              options:self.options];
 
     BOOL eventIsATransaction
         = event.type != nil && [event.type isEqualToString:SentryEnvelopeItemTypes.transaction];
