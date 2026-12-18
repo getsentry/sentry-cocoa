@@ -1,8 +1,8 @@
-/// Writes records for one collection. The owning manager serializes calls and appends dependencies
+/// Writes records for one collection. The caller serializes calls and appends dependencies
 /// before passing their IDs to later calls. Published IDs are stable for the collection's lifetime.
 /// A new node has a zero count until a complete observation ends there.
 protocol SentryHangPersistenceBackend: AnyObject {
-    /// Fixed record limits. The manager uses them to reserve its deduplication indexes.
+    /// Fixed record limits. The stack recorder uses them to reserve its deduplication indexes.
     var recordCapacities: SentryHangPersistence.RecordCapacities { get }
 
     func appendImage(_ image: SentryHangPersistence.Image) throws -> SentryHangPersistence.Image.ID
