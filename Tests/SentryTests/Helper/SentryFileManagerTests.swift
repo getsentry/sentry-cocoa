@@ -655,9 +655,45 @@ class SentryFileManagerTests: XCTestCase {
     
     func testGetOldestEnvelope_WithGarbageInEnvelopesFolder() {
         givenGarbageInEnvelopesFolder()
-        
+
         let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getOldestEnvelope()?.contents ?? Data())
         XCTAssertNil(actualEnvelope)
+    }
+
+    func testGetNextEnvelope_whenMultipleHighPriorityEnvelopesExist_shouldReturnNewestFirstAndRegularOldestFirst() throws {
+        // -- Arrange --
+        let regularOld = SentryEnvelope(event: Event())
+        let crashOldEvent = Event(level: .fatal)
+        crashOldEvent.isFatalEvent = true
+        let crashOld = SentryEnvelope(event: crashOldEvent)
+        let regularNew = SentryEnvelope(event: Event())
+        let crashNewEvent = Event(level: .fatal)
+        crashNewEvent.isFatalEvent = true
+        let crashNew = SentryEnvelope(event: crashNewEvent)
+
+        sut.store(regularOld)
+        advanceTime(bySeconds: 1)
+        sut.store(crashOld)
+        advanceTime(bySeconds: 1)
+        sut.store(regularNew)
+        advanceTime(bySeconds: 1)
+        sut.store(crashNew)
+
+        // -- Act --
+        var eventIds: [SentryId?] = []
+        while let next = sut.getNextEnvelope() {
+            let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: next.contents))
+            eventIds.append(envelope.header.eventId)
+            sut.removeFile(atPath: next.path)
+        }
+
+        // -- Assert --
+        XCTAssertEqual(eventIds, [
+            crashNew.header.eventId,
+            crashOld.header.eventId,
+            regularOld.header.eventId,
+            regularNew.header.eventId
+        ])
     }
     
     func testStoreAndReadCurrentSession() {

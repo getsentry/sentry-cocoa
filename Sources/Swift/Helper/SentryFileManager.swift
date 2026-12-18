@@ -70,10 +70,10 @@ internal import _SentryPrivate
         helper.pathsOfAllEnvelopes()?.contains { $0.hasSuffix(SentryFileContents.prioritySuffix) } == true
     }
 
-    /// Prefer crashes for delivery only. Cache rotation still uses the chronological listing.
+    /// Prefer the newest crash for delivery only. Cache rotation still uses the chronological listing.
     @objc public func getNextEnvelope() -> SentryFileContents? {
         guard let paths = helper.pathsOfAllEnvelopes() else { return nil }
-        for path in paths where path.hasSuffix(SentryFileContents.prioritySuffix) {
+        for path in paths.reversed() where path.hasSuffix(SentryFileContents.prioritySuffix) {
             if let file = getFileContents(folderPath: envelopesPath, filePath: path) { return file }
         }
         guard let oldest = paths.first(where: { !$0.hasSuffix(SentryFileContents.prioritySuffix) }) else { return nil }
