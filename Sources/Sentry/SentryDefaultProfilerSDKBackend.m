@@ -1,5 +1,4 @@
 #import "SentryDefaultProfilerSDKBackend.h"
-#import "SentryClient+Private.h"
 #import "SentryHub+Private.h"
 #import "SentryInternalDefines.h"
 #import "SentryInternalSerializable.h"

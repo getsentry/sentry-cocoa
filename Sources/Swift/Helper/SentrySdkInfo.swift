@@ -10,7 +10,7 @@ import Foundation
 struct SentrySdkInfo {
 
     static func global() -> Self {
-        guard let options = SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options else {
+        guard let options = SentrySDKInternal.currentHub().getClient()?.options else {
             return Self(withEnabledFeatures: [], autoInferIP: false)
         }
 

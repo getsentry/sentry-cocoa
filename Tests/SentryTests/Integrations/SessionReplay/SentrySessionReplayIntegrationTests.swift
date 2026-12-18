@@ -241,7 +241,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         // -- Arrange --
         var capturedEvent: Event?
         startSDK(sessionSampleRate: 0, errorSampleRate: 1)
-        let client = try XCTUnwrap(SentrySDKInternal.currentHub().client())
+        let client = try XCTUnwrap(SentrySDKInternal.currentHub().getClient())
         let replay = try XCTUnwrap(getSut().sessionReplay)
         globalEventProcessor.add { event in
             guard event.type == "feedback" else { return event }
@@ -264,7 +264,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         // -- Arrange --
         var capturedEvent: Event?
         startSDK(sessionSampleRate: 0, errorSampleRate: 1)
-        let client = try XCTUnwrap(SentrySDKInternal.currentHub().client())
+        let client = try XCTUnwrap(SentrySDKInternal.currentHub().getClient())
         let hub = SentryHubInternal(client: client, andScope: Scope())
         let replay = try XCTUnwrap(getSut().sessionReplay)
         globalEventProcessor.add { event in

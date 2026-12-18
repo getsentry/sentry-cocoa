@@ -26,14 +26,8 @@ import Foundation
     
     /// The options used to configure this client.
     @objc public var options: Options {
-        get {
-            // Swift code cannot see ObjC headers that use Swift types, so this needs to use a force cast until SentryClient is completely written in Swift
-            // and has this property in the Swift code instead of ObjC.
-            // swiftlint:disable force_cast
-            return helper.getOptions() as! Options
-            // swiftlint:enable force_cast
-        }
-        set { helper.setOptions(newValue) }
+        get { helper.options }
+        set { helper.options = newValue }
     }
     
     /// Captures a manually created event and sends it to Sentry.
@@ -108,7 +102,7 @@ import Foundation
         helper.captureSerializedFeedback(
           feedback.serialize(),
           withEventId: feedback.eventId.sentryIdString,
-          attachments: feedback.attachmentsForEnvelope() as [Any],
+          attachments: feedback.attachmentsForEnvelope(),
           scope: scope)
     }
 

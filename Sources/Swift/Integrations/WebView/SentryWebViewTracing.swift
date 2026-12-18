@@ -215,7 +215,7 @@ enum SentryWebViewTracePropagation {
             SentrySDKLog.warning("No valid allowedHosts provided; skipping WebView trace propagation.")
             return nil
         }
-        guard let hub = hub, let options = hub.getClient()?.getOptions() as? Options else {
+        guard let hub = hub, let options = hub.getClient()?.options else {
             SentrySDKLog.debug("SDK is not enabled; skipping WebView trace propagation.")
             return nil
         }

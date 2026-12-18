@@ -118,7 +118,7 @@ public class User: NSObject, NSCopying {
 
     /// Serializes the user into the Sentry payload dictionary.
     ///
-    /// `@_spi(Private)` keeps `serialize()` out of the published API dump. It stays `@objc` so the Objective-C category in `SentryClient.m` can call it.
+    /// `@_spi(Private)` keeps `serialize()` out of the published API dump. It stays `@objc` so the Objective-C category in `SentrySerialization.m` can call it.
     @_spi(Private)
     @discardableResult
     @objc
