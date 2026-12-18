@@ -5,6 +5,12 @@
 #endif
 import Foundation
 
+@objc public final class SentryTestHangCallback: NSObject {
+    @objc public static func callback(from options: Options) -> ((Event, Hint) -> Event?)? {
+        options.experimental.hangs.beforeSendHang
+    }
+}
+
 public extension Options {
     
     func removeAllIntegrations() {

@@ -15,6 +15,34 @@
 
 @implementation SentryOptionsTest
 
+- (void)testInitWithDictionary_whenBeforeSendHangIsNativeBlock_shouldSetCallback
+{
+    // Arrange
+    SentryEvent *event = [[SentryEvent alloc] init];
+    SentryEvent *replacement = [[SentryEvent alloc] init];
+    SentryHint *hint = [[SentryHint alloc] init];
+    __block BOOL drop = NO;
+    SentryEvent * (^callback)(SentryEvent *, SentryHint *)
+        = ^SentryEvent *(SentryEvent *passedEvent, SentryHint *passedHint) {
+              XCTAssertEqual(passedEvent, event);
+              XCTAssertEqual(passedHint, hint);
+              return drop ? nil : replacement;
+          };
+
+    // Act
+    SentryOptions *options = [self getValidOptions:@{ @"beforeSendHang" : callback }];
+    SentryEvent * (^configured)(SentryEvent *, SentryHint *) =
+        [SentryTestHangCallback callbackFrom:options];
+
+    // Assert
+    XCTAssertNotNil(configured);
+    if (configured != nil) {
+        XCTAssertEqual(configured(event, hint), replacement);
+        drop = YES;
+        XCTAssertNil(configured(event, hint));
+    }
+}
+
 - (void)testEmptyDsn
 {
     NSError *error = nil;
