@@ -356,4 +356,69 @@ class SentryDefaultRateLimitsTests: XCTestCase {
         currentDateProvider.setDate(date: currentDateProvider.date().addingTimeInterval(1))
         XCTAssertFalse(sut.isRateLimitActive(SentryDataCategory.error))
     }
+
+    func testUpdate_whenRateLimitLongerThan24Hours_shouldCapAt24Hours() throws {
+        // -- Arrange --
+        let start = currentDateProvider.date()
+        let response = try TestResponseFactory.createRateLimitResponse(headerValue: "999999999:error:key")
+
+        // -- Act --
+        sut.update(response)
+
+        // -- Assert --
+        currentDateProvider.setDate(date: start.addingTimeInterval(86_399))
+        XCTAssertTrue(sut.isRateLimitActive(SentryDataCategory.error))
+
+        currentDateProvider.setDate(date: start.addingTimeInterval(86_400))
+        XCTAssertFalse(sut.isRateLimitActive(SentryDataCategory.error))
+    }
+
+    func testUpdate_whenAllCategoriesRateLimitLongerThan24Hours_shouldCapAt24Hours() throws {
+        // -- Arrange --
+        let start = currentDateProvider.date()
+        let response = try TestResponseFactory.createRateLimitResponse(headerValue: "999999999:")
+
+        // -- Act --
+        sut.update(response)
+
+        // -- Assert --
+        currentDateProvider.setDate(date: start.addingTimeInterval(86_399))
+        XCTAssertTrue(sut.isRateLimitActive(SentryDataCategory.error))
+
+        currentDateProvider.setDate(date: start.addingTimeInterval(86_400))
+        XCTAssertFalse(sut.isRateLimitActive(SentryDataCategory.error))
+    }
+
+    func testUpdate_whenRetryAfterSecondsLongerThan24Hours_shouldCapAt24Hours() throws {
+        // -- Arrange --
+        let start = currentDateProvider.date()
+        let response = try TestResponseFactory.createRetryAfterResponse(headerValue: "999999999")
+
+        // -- Act --
+        sut.update(response)
+
+        // -- Assert --
+        currentDateProvider.setDate(date: start.addingTimeInterval(86_399))
+        XCTAssertTrue(sut.isRateLimitActive(SentryDataCategory.error))
+
+        currentDateProvider.setDate(date: start.addingTimeInterval(86_400))
+        XCTAssertFalse(sut.isRateLimitActive(SentryDataCategory.error))
+    }
+
+    func testUpdate_whenRetryAfterHttpDateLongerThan24Hours_shouldCapAt24Hours() throws {
+        // -- Arrange --
+        let start = currentDateProvider.date()
+        let headerValue = HttpDateFormatter.string(from: start.addingTimeInterval(999_999_999))
+        let response = try TestResponseFactory.createRetryAfterResponse(headerValue: headerValue)
+
+        // -- Act --
+        sut.update(response)
+
+        // -- Assert --
+        currentDateProvider.setDate(date: start.addingTimeInterval(86_399))
+        XCTAssertTrue(sut.isRateLimitActive(SentryDataCategory.error))
+
+        currentDateProvider.setDate(date: start.addingTimeInterval(86_400))
+        XCTAssertFalse(sut.isRateLimitActive(SentryDataCategory.error))
+    }
 }
