@@ -933,7 +933,7 @@ final class SentryEventSourceCoordinatorTests: XCTestCase {
         exception.threadId = thread.threadId
         event.exceptions = [exception]
         event.threads = [thread]
-        event.debugMeta = [DebugMeta()]
+        event.debugMeta = [DebugImage()]
         return event
     }
 

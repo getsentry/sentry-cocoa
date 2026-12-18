@@ -12,7 +12,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Settings for overriding theming components for the User Feedback widget and form.
+/// Settings for overriding theming components for the User Feedback form.
 @interface SentryObjCUserFeedbackThemeConfiguration : NSObject
 
 /**
@@ -21,10 +21,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) NSString *fontFamily;
 
-/// Foreground text color of the widget and form.
+/// Foreground text color of the form.
 @property (nonatomic, strong) UIColor *foreground;
 
-/// Background color of the widget and form.
+/// Background color of the form.
 @property (nonatomic, strong) UIColor *background;
 
 /// Foreground color for the form submit button.

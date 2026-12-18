@@ -777,6 +777,11 @@
     },
     {
       "kind": "TypedefDecl",
+      "name": "SentryObjCDebugMeta",
+      "type": "SentryObjCDebugImage"
+    },
+    {
+      "kind": "TypedefDecl",
       "name": "SentryObjCMetricKitDiagnosticReport",
       "type": "enum SentryObjCMetricKitDiagnosticReport"
     },

@@ -3,23 +3,23 @@ import _SentryPrivate
 import Foundation
 
 @_spi(Private) public class TestDebugImageProvider: SentryDebugImageProvider {
-    public var debugImages: [DebugMeta]?
+    public var debugImages: [DebugImage]?
     
     public var getDebugImagesFromCacheForFramesInvocations = Invocations<Void>()
-    public override func getDebugImagesFromCacheForFrames(frames: [Frame]) -> [DebugMeta] {
+    public override func getDebugImagesFromCacheForFrames(frames: [Frame]) -> [DebugImage] {
         getDebugImagesFromCacheForFramesInvocations.record(Void())
         
         return debugImages ?? super.getDebugImagesFromCacheForFrames(frames: frames)
     }
     
     public var getDebugImagesFromCacheForThreadsInvocations = Invocations<Void>()
-    public override func getDebugImagesFromCacheForThreads(threads: [SentryThread]) -> [DebugMeta] {
+    public override func getDebugImagesFromCacheForThreads(threads: [SentryThread]) -> [DebugImage] {
         getDebugImagesFromCacheForThreadsInvocations.record(Void())
         return debugImages ?? super.getDebugImagesFromCacheForThreads(threads: threads)
     }
     
     public var getDebugImagesFromCacheInvocations = Invocations<Void>()
-    public override func getDebugImagesFromCache() -> [DebugMeta] {
+    public override func getDebugImagesFromCache() -> [DebugImage] {
         getDebugImagesFromCacheInvocations.record(Void())
         return debugImages ?? super.getDebugImagesFromCache()
     }

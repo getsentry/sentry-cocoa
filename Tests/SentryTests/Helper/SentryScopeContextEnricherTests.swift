@@ -42,7 +42,6 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         usableMemorySize: 4_294_967_296,
         memorySize: 6_442_450_944,
         appStartTime: "2023-01-01T12:00:00Z",
-        deviceAppHash: "abc123",
         appID: "12345",
         buildType: "debug"
     )
@@ -117,7 +116,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         XCTAssertEqual(context["app_build"] as? String, "201702072010")
         XCTAssertEqual(context["app_version"] as? String, "1.4.1")
         XCTAssertEqual(context["app_start_time"] as? String, "2023-01-01T12:00:00Z")
-        XCTAssertEqual(context["device_app_hash"] as? String, "abc123")
+        XCTAssertNil(context["device_app_hash"])
         XCTAssertEqual(context["app_id"] as? String, "12345")
         XCTAssertEqual(context["build_type"] as? String, "debug")
     }
@@ -194,8 +193,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         let provider = SentryDefaultSystemInfoProvider(
             memoryMetricsProvider: memoryMetricsProvider,
             binaryImageCache: binaryImageCache,
-            dateProvider: dateProvider,
-            vendorIdentifierProvider: { UUID(uuidString: "00112233-4455-6677-8899-AABBCCDDEEFF") }
+            dateProvider: dateProvider
         )
 
         let info = provider.systemInfo()
@@ -209,7 +207,6 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         XCTAssertGreaterThan(info.usableMemorySize, 0)
         XCTAssertGreaterThan(info.memorySize, 0)
         XCTAssertEqual(info.appStartTime, "2023-11-14T22:13:20Z")
-        XCTAssertEqual(info.deviceAppHash.count, 40)
         XCTAssertFalse(info.buildType.isEmpty)
         XCTAssertNotNil(info.appID)
 

@@ -1,6 +1,5 @@
 // swiftlint:disable file_length missing_docs
 internal import _SentryPrivate
-import CommonCrypto
 import Darwin
 import Foundation
 
@@ -20,7 +19,6 @@ struct SentrySystemInfo {
     let usableMemorySize: UInt64
     let memorySize: UInt64
     let appStartTime: String
-    let deviceAppHash: String
     let appID: String?
     let buildType: String
 }
@@ -33,20 +31,17 @@ final class SentryDefaultSystemInfoProvider: SentrySystemInfoProvider {
     private let memoryMetricsProvider: SentryMemoryMetricsProvider
     private let binaryImageCache: SentryBinaryImageCache
     private let bundle: Bundle
-    private let vendorIdentifierProvider: (() -> UUID?)?
     private let appStartTime: String
 
     init(
         memoryMetricsProvider: SentryMemoryMetricsProvider,
         binaryImageCache: SentryBinaryImageCache,
         dateProvider: SentryCurrentDateProvider,
-        bundle: Bundle = .main,
-        vendorIdentifierProvider: (() -> UUID?)? = nil
+        bundle: Bundle = .main
     ) {
         self.memoryMetricsProvider = memoryMetricsProvider
         self.binaryImageCache = binaryImageCache
         self.bundle = bundle
-        self.vendorIdentifierProvider = vendorIdentifierProvider
         self.appStartTime = Self.iso8601DateString(dateProvider.date())
     }
 
@@ -64,7 +59,6 @@ final class SentryDefaultSystemInfoProvider: SentrySystemInfoProvider {
             usableMemorySize: memoryMetricsProvider.usableMemorySize,
             memorySize: memoryMetricsProvider.totalMemorySize,
             appStartTime: appStartTime,
-            deviceAppHash: deviceAppHash(),
             appID: appID(from: images),
             buildType: Self.buildType
         )
@@ -79,28 +73,6 @@ final class SentryDefaultSystemInfoProvider: SentrySystemInfoProvider {
         }
         let executableName = URL(fileURLWithPath: executablePath).lastPathComponent
         return images.first { $0.name.contains(executableName) }?.uuid
-    }
-
-    private func deviceAppHash() -> String {
-        var data: Data
-        if let vendorIdentifierProvider {
-            var uuid = vendorIdentifierProvider()?.uuid ?? Self.zeroedUUID
-            data = withUnsafeBytes(of: &uuid) { Data($0) }
-        } else {
-            data = Data(Self.macAddress(interface: "en0") ?? [UInt8](repeating: 0, count: 6))
-        }
-
-        data.append(Self.sysctlString("hw.machine").data(using: .utf8) ?? Data())
-        data.append(Self.sysctlString("hw.model").data(using: .utf8) ?? Data())
-        if let bundleIdentifier = bundle.bundleIdentifier {
-            data.append(bundleIdentifier.data(using: .utf8) ?? Data())
-        }
-
-        var digest = [UInt8](repeating: 0, count: Int(CC_SHA1_DIGEST_LENGTH))
-        data.withUnsafeBytes { bytes in
-            _ = CC_SHA1(bytes.baseAddress, CC_LONG(data.count), &digest)
-        }
-        return digest.map { String(format: "%02x", $0) }.joined()
     }
 
     private static var systemName: String {
@@ -183,10 +155,6 @@ final class SentryDefaultSystemInfoProvider: SentrySystemInfoProvider {
 #endif
     }
 
-    private static var zeroedUUID: uuid_t {
-        (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-    }
-
     private static var buildType: String {
 #if targetEnvironment(simulator)
         return "simulator"
@@ -233,70 +201,6 @@ final class SentryDefaultSystemInfoProvider: SentrySystemInfoProvider {
             return ""
         }
         return String(cString: value)
-    }
-
-    private static func macAddress(interface: String) -> [UInt8]? {
-        let interfaceIndex = if_nametoindex(interface)
-        guard interfaceIndex != 0 else {
-            return nil
-        }
-
-        var mib = [CTL_NET, AF_ROUTE, 0, AF_LINK, NET_RT_IFLIST, Int32(interfaceIndex)]
-        var size = 0
-        guard sysctl(&mib, u_int(mib.count), nil, &size, nil, 0) == 0, size > 0 else {
-            return nil
-        }
-
-        var buffer = [UInt8](repeating: 0, count: size)
-        let result = buffer.withUnsafeMutableBytes { bytes in
-            sysctl(&mib, u_int(mib.count), bytes.baseAddress, &size, nil, 0)
-        }
-        guard result == 0 else {
-            return nil
-        }
-
-        return macAddress(from: buffer, byteCount: min(size, buffer.count))
-    }
-
-    private static func macAddress(from buffer: [UInt8], byteCount: Int) -> [UInt8]? {
-        buffer.withUnsafeBytes { bytes -> [UInt8]? in
-            guard let baseAddress = bytes.baseAddress,
-                  let dataOffset = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_data) else {
-                return nil
-            }
-
-            let messageHeaderSize = MemoryLayout<if_msghdr>.stride
-            let linkAddressSize = MemoryLayout<sockaddr_dl>.size
-            guard byteCount >= messageHeaderSize + linkAddressSize else {
-                return nil
-            }
-
-            let messageHeader = baseAddress.assumingMemoryBound(to: if_msghdr.self)
-            let messageLength = Int(messageHeader.pointee.ifm_msglen)
-            guard messageLength >= messageHeaderSize + linkAddressSize,
-                  messageLength <= byteCount else {
-                return nil
-            }
-
-            let linkAddress = baseAddress
-                .advanced(by: messageHeaderSize)
-                .assumingMemoryBound(to: sockaddr_dl.self)
-            let linkAddressLength = Int(linkAddress.pointee.sdl_len)
-            let interfaceNameLength = Int(linkAddress.pointee.sdl_nlen)
-            let hardwareAddressLength = Int(linkAddress.pointee.sdl_alen)
-            guard Int(linkAddress.pointee.sdl_family) == AF_LINK,
-                  hardwareAddressLength >= 6,
-                  linkAddressLength >= dataOffset,
-                  interfaceNameLength <= linkAddressLength - dataOffset,
-                  linkAddressLength - dataOffset - interfaceNameLength >= 6,
-                  linkAddressLength <= messageLength - messageHeaderSize else {
-                return nil
-            }
-
-            let addressOffset = messageHeaderSize + dataOffset + interfaceNameLength
-            let address = baseAddress.advanced(by: addressOffset).assumingMemoryBound(to: UInt8.self)
-            return Array(UnsafeBufferPointer(start: address, count: 6))
-        }
     }
 }
 
@@ -376,7 +280,6 @@ final class SentryDefaultScopeContextEnricher: NSObject, SentryScopeContextEnric
     private func enrichScopeWithAppData(_ scope: Scope, systemInfo: SentrySystemInfo) {
         var appData: [String: Any] = [
             "app_start_time": systemInfo.appStartTime,
-            "device_app_hash": systemInfo.deviceAppHash,
             "build_type": systemInfo.buildType
         ]
         appData["app_identifier"] = bundleInfo["CFBundleIdentifier"]
