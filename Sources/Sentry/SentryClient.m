@@ -1,6 +1,5 @@
 #import "SentryClient.h"
 #import "NSMutableDictionary+Sentry.h"
-#import "SentryClient+Attachments.h"
 #import "SentryClient+EventCapture.h"
 #import "SentryClient+EventPreparation.h"
 #import "SentryClient+EventSending.h"
@@ -42,6 +41,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) NSLocale *locale;
 @property (nonatomic, strong) NSTimeZone *timezone;
 @property (nonatomic, strong) id<SentryEventContextEnricher> eventContextEnricher;
+@property (nonatomic, strong) SentryClientAttachments *attachments;
 
 @end
 
@@ -53,7 +53,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 {
     [SentryClientTelemetryLinker class];
     [SentryClientReplayAndFeedbackLinker class];
-    [SentryClientAttachmentsLinker class];
     [SentryClientEventSendingLinker class];
     [SentryClientEventPreparationLinker class];
     [SentryClientSessionsAndCrashesLinker class];
@@ -152,10 +151,11 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         self.debugImageProvider = debugImageProvider;
         self.locale = locale;
         self.timezone = timezone;
-        self.attachmentProcessors = [[NSMutableArray alloc] init];
         self.eventContextEnricher = eventContextEnricher;
         self.dispatchQueueWrapper = dispatchQueueWrapper;
         self.currentScopeStorage = currentScopeStorage;
+        self.attachments =
+            [[SentryClientAttachments alloc] initWithCurrentScopeStorage:currentScopeStorage];
 
         self.telemetryProcessor = [SentryTelemetryProcessorFactory
             getProcessorWithTransport:[[SentryDefaultTelemetryProcessorTransport alloc]
@@ -518,6 +518,37 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     }
 
     return event;
+}
+
+- (NSArray<id<SentryClientAttachmentProcessor>> *)attachmentProcessors
+{
+    return self.attachments.processors;
+}
+
+- (void)addAttachmentProcessor:(id)attachmentProcessor
+{
+    [self.attachments addProcessor:attachmentProcessor];
+}
+
+- (void)removeAttachmentProcessor:(id)attachmentProcessor
+{
+    [self.attachments removeProcessor:attachmentProcessor];
+}
+
+- (void)populateHintAttachments:(SentryHint *)hint
+                          scope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+          isFromPreviousProcess:(BOOL)isFromPreviousProcess
+{
+    [self.attachments populateHintAttachments:hint
+                                        scope:scope
+                        isFromPreviousProcess:isFromPreviousProcess];
+}
+
+- (NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
+    processAttachmentsForEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                   attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)attachments
+{
+    return [self.attachments processAttachments:attachments for:event];
 }
 
 - (BOOL)isDisabled
