@@ -164,6 +164,11 @@ internal import _SentryPrivate
                 i += 1
             }
             if bytes[i] == newline || i == endOfEnvelope {
+                if bytes[i] != newline {
+                    SentrySDKLog.error("Envelope item header is missing a terminating newline.")
+                    return nil
+                }
+
                 let itemHeaderData = (data as NSData).subdata(with: NSRange(location: itemHeaderStart, length: i - itemHeaderStart))
 
 #if DEBUG
@@ -180,7 +185,20 @@ internal import _SentryPrivate
                         break
                     }
 
-                    let bodyLength = (headerDictionary?["length"] as? NSNumber)?.uintValue ?? 0
+                    let bodyLength: Int
+                    if let rawLength = headerDictionary?["length"] {
+                        guard let lengthNumber = rawLength as? NSNumber,
+                              !(lengthNumber === kCFBooleanTrue || lengthNumber === kCFBooleanFalse),
+                              lengthNumber.compare(0) != .orderedAscending,
+                              lengthNumber.compare(NSNumber(value: Int.max)) != .orderedDescending
+                        else {
+                            SentrySDKLog.error("Envelope item length is invalid: \(rawLength).")
+                            return nil
+                        }
+                        bodyLength = lengthNumber.intValue
+                    } else {
+                        bodyLength = 0
+                    }
 
                     if i == endOfEnvelope && bodyLength != 0 {
                         SentrySDKLog.error("Envelope item has no data but header indicates its length is \(bodyLength).")
@@ -191,12 +209,13 @@ internal import _SentryPrivate
                     let contentType = headerDictionary?["content_type"] as? String
                     let attachmentType = headerDictionary?["attachment_type"] as? String
                     let itemCount = headerDictionary?["item_count"] as? NSNumber
+                    let headerLength = UInt(bodyLength)
 
                     let itemHeader: SentryEnvelopeItemHeader
                     if let filename = filename {
                         itemHeader = SentryEnvelopeAttachmentHeader(
                             type: type,
-                            length: bodyLength,
+                            length: headerLength,
                             filename: filename,
                             contentType: contentType,
                             attachmentType: typeForSentryAttachmentName(attachmentType)
@@ -204,30 +223,30 @@ internal import _SentryPrivate
                     } else if let itemCount = itemCount {
                         itemHeader = SentryEnvelopeItemHeader(
                             type: type,
-                            length: bodyLength,
+                            length: headerLength,
                             contentType: contentType,
                             itemCount: itemCount
                         )
                     } else {
-                        itemHeader = SentryEnvelopeItemHeader(type: type, length: bodyLength)
+                        itemHeader = SentryEnvelopeItemHeader(type: type, length: headerLength)
                     }
 
-                    if i == endOfEnvelope {
-                        i += 1 // 0-byte attachment
-                    }
-
-                    if bodyLength > 0 && data.count < (i + 1 + Int(bodyLength)) {
+                    let bodyStart = i + 1
+                    let remainingBytes = data.count - bodyStart
+                    if bodyLength > remainingBytes {
                         SentrySDKLog.error(
-                            "Envelope is corrupted or has invalid data. Trying to read \(bodyLength) bytes by skipping \(i + 1) from a buffer of \(data.count) bytes."
+                            "Envelope is corrupted or has invalid data. Trying to read \(bodyLength) bytes by skipping \(bodyStart) from a buffer of \(data.count) bytes."
                         )
                         return nil
                     }
 
-                    let itemBody = (data as NSData).subdata(with: NSRange(location: i + 1, length: Int(bodyLength)))
+                    let itemBody = bodyLength == 0
+                        ? Data()
+                        : (data as NSData).subdata(with: NSRange(location: bodyStart, length: bodyLength))
                     let envelopeItem = SentryEnvelopeItem(header: itemHeader, data: itemBody)
                     items.append(envelopeItem)
 
-                    i = i + 1 + Int(bodyLength)
+                    i = bodyStart + bodyLength
                     itemHeaderStart = i
                 } catch {
                     SentrySDKLog.error("Failed to parse envelope item header \(error)")
