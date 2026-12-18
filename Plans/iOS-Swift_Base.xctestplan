@@ -20,11 +20,11 @@
   "testTargets" : [
     {
       "skippedTests" : [
-        "UserFeedbackUITests\/testAddingAndRemovingScreenshots()",
-        "UserFeedbackUITests\/testAddingScreenshots()",
-        "UserFeedbackUITests\/testSubmitCustomButton()",
-        "UserFeedbackUITests\/testSubmitFullyFilledCustomForm()",
-        "UserFeedbackUITests\/testSubmitFullyFilledForm()"
+        "FeedbackUITests\/testAddingAndRemovingScreenshots()",
+        "FeedbackUITests\/testAddingScreenshots()",
+        "FeedbackUITests\/testSubmitCustomButton()",
+        "FeedbackUITests\/testSubmitFullyFilledCustomForm()",
+        "FeedbackUITests\/testSubmitFullyFilledForm()"
       ],
       "target" : {
         "containerPath" : "container:iOS-Swift.xcodeproj",

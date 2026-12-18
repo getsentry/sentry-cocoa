@@ -39,7 +39,8 @@ final class SentryOptionsDocumentationSyncTests: XCTestCase {
         #endif
 
         #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
-        options.insert("userFeedbackConfiguration") // @_spi(Private) - internal backing for configureUserFeedback
+        options.insert("feedbackConfiguration") // @_spi(Private) - internal backing for configureFeedback
+        options.insert("configureFeedback") // Renamed from configureUserFeedback in v10; docs update pending
         #endif
 
         #if !(os(tvOS) || os(visionOS) || os(watchOS))

@@ -27,17 +27,16 @@
 {
     // -- Act & Assert (no crash) --
     [SentryObjCSDK.feedback showWithConfigure:^(
-        SentryObjCUserFeedbackConfiguration *configuration) { configuration.animations = NO; }];
+        SentryObjCFeedbackConfiguration *configuration) { configuration.animations = NO; }];
 }
 
 - (void)testShowWithScreenshotAndConfigure_whenNoPresenter_shouldNotCrash
 {
     // -- Act & Assert (no crash) --
-    [SentryObjCSDK.feedback
-        showWithScreenshot:nil
-                 configure:^(SentryObjCUserFeedbackConfiguration *configuration) {
-                     configuration.animations = NO;
-                 }];
+    [SentryObjCSDK.feedback showWithScreenshot:nil
+                                     configure:^(SentryObjCFeedbackConfiguration *configuration) {
+                                         configuration.animations = NO;
+                                     }];
 }
 
 - (void)testOnShake_whenFeedbackNotConfigured_shouldNotCrash

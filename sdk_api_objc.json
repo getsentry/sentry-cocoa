@@ -908,7 +908,31 @@
   },
   {
     "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCFeedbackConfiguration",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
     "name": "SentryObjCFeedbackForm",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCFeedbackFormConfiguration",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCFeedbackFormElementOutlineStyle",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCFeedbackThemeConfiguration",
     "super": "NSObject",
     "has_inner": true
   },
@@ -1250,30 +1274,6 @@
   },
   {
     "kind": "ObjCInterfaceDecl",
-    "name": "SentryObjCUserFeedbackConfiguration",
-    "super": "NSObject",
-    "has_inner": true
-  },
-  {
-    "kind": "ObjCInterfaceDecl",
-    "name": "SentryObjCUserFeedbackFormConfiguration",
-    "super": "NSObject",
-    "has_inner": true
-  },
-  {
-    "kind": "ObjCInterfaceDecl",
-    "name": "SentryObjCUserFeedbackFormElementOutlineStyle",
-    "super": "NSObject",
-    "has_inner": true
-  },
-  {
-    "kind": "ObjCInterfaceDecl",
-    "name": "SentryObjCUserFeedbackThemeConfiguration",
-    "super": "NSObject",
-    "has_inner": true
-  },
-  {
-    "kind": "ObjCInterfaceDecl",
     "name": "SentryObjCWebViewTracing",
     "super": "NSObject",
     "has_inner": true
@@ -1364,14 +1364,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "addScreenshotButtonAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "addScreenshotButtonLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -1413,7 +1413,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "animations",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
@@ -1518,7 +1518,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "background",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
@@ -1651,14 +1651,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "buttonBackground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "buttonForeground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
@@ -1686,14 +1686,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "cancelButtonAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "cancelButtonLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -2211,7 +2211,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "color",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
@@ -2224,9 +2224,16 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "configureFeedback",
+    "parent": "SentryObjCOptions",
+    "returnType": "void (^ _Nullable)(SentryObjCFeedbackConfiguration * _Nonnull)",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "configureForm",
-    "parent": "SentryObjCUserFeedbackConfiguration",
-    "returnType": "void (^ _Nullable)(SentryObjCUserFeedbackFormConfiguration * _Nonnull)",
+    "parent": "SentryObjCFeedbackConfiguration",
+    "returnType": "void (^ _Nullable)(SentryObjCFeedbackFormConfiguration * _Nonnull)",
     "instance": true
   },
   {
@@ -2253,15 +2260,8 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "configureTheme",
-    "parent": "SentryObjCUserFeedbackConfiguration",
-    "returnType": "void (^ _Nullable)(SentryObjCUserFeedbackThemeConfiguration * _Nonnull)",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "configureUserFeedback",
-    "parent": "SentryObjCOptions",
-    "returnType": "void (^ _Nullable)(SentryObjCUserFeedbackConfiguration * _Nonnull)",
+    "parent": "SentryObjCFeedbackConfiguration",
+    "returnType": "void (^ _Nullable)(SentryObjCFeedbackThemeConfiguration * _Nonnull)",
     "instance": true
   },
   {
@@ -2302,7 +2302,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "cornerRadius",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "returnType": "CGFloat",
     "instance": true
   },
@@ -2638,21 +2638,21 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "emailLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "emailPlaceholder",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "emailTextFieldAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -2827,7 +2827,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "enableScreenshot",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
@@ -2995,7 +2995,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "errorColor",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
@@ -3212,7 +3212,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "fontFamily",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "NSString * _Nullable",
     "instance": true
   },
@@ -3226,14 +3226,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "foreground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "formTitle",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -3716,7 +3716,35 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "init",
+    "parent": "SentryObjCFeedbackConfiguration",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
     "parent": "SentryObjCFeedbackForm",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
+    "parent": "SentryObjCFeedbackFormConfiguration",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "instancetype _Nonnull",
     "instance": true
   },
@@ -4080,34 +4108,6 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "init",
-    "parent": "SentryObjCUserFeedbackConfiguration",
-    "returnType": "instancetype _Nonnull",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "init",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
-    "returnType": "instancetype _Nonnull",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "init",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
-    "returnType": "instancetype _Nonnull",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "init",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
-    "returnType": "instancetype _Nonnull",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "init",
     "parent": "SentryObjCWebViewTracing",
     "returnType": "instancetype _Nonnull",
     "instance": true
@@ -4157,7 +4157,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "initWithColor:cornerRadius:outlineWidth:",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "returnType": "instancetype _Nonnull",
     "instance": true
   },
@@ -4605,14 +4605,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "inputBackground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "inputForeground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
@@ -4675,7 +4675,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "isEmailRequired",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
@@ -4731,14 +4731,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "isNameRequired",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "isRequiredLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -4983,21 +4983,21 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "messageLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "messagePlaceholder",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "messageTextViewAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -5158,14 +5158,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "nameLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "namePlaceholder",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -5179,7 +5179,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "nameTextFieldAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -5620,14 +5620,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "onFormClose",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void (^ _Nullable)(void)",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "onFormOpen",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void (^ _Nullable)(void)",
     "instance": true
   },
@@ -5641,14 +5641,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "onSubmitError",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void (^ _Nullable)(NSError * _Nonnull)",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "onSubmitSuccess",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void (^ _Nullable)(NSDictionary<NSString *,id> * _Nonnull)",
     "instance": true
   },
@@ -5739,14 +5739,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "outlineStyle",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
-    "returnType": "SentryObjCUserFeedbackFormElementOutlineStyle * _Nonnull",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
+    "returnType": "SentryObjCFeedbackFormElementOutlineStyle * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "outlineWidth",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "returnType": "CGFloat",
     "instance": true
   },
@@ -6061,14 +6061,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "removeScreenshotButtonAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "removeScreenshotButtonLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -6292,14 +6292,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "screenshotAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "screenshotErrorText",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -6432,14 +6432,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setAddScreenshotButtonAccessibilityLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setAddScreenshotButtonLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -6453,7 +6453,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setAnimations:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -6537,7 +6537,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setBackground:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -6621,14 +6621,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setButtonBackground:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setButtonForeground:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -6642,14 +6642,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setCancelButtonAccessibilityLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setCancelButtonLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -6684,7 +6684,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setColor:",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "returnType": "void",
     "instance": true
   },
@@ -6697,8 +6697,15 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "setConfigureFeedback:",
+    "parent": "SentryObjCOptions",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "setConfigureForm:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -6712,14 +6719,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setConfigureTheme:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "setConfigureUserFeedback:",
-    "parent": "SentryObjCOptions",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -6761,7 +6761,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setCornerRadius:",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "returnType": "void",
     "instance": true
   },
@@ -6908,21 +6908,21 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setEmailLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setEmailPlaceholder:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setEmailTextFieldAccessibilityLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7069,7 +7069,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setEnableScreenshot:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7195,7 +7195,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setErrorColor:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7279,7 +7279,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setFontFamily:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7293,14 +7293,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setForeground:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setFormTitle:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7468,14 +7468,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setInputBackground:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setInputForeground:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7496,7 +7496,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setIsEmailRequired:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7510,14 +7510,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setIsNameRequired:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setIsRequiredLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7678,21 +7678,21 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setMessageLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setMessagePlaceholder:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setMessageTextViewAccessibilityLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7769,21 +7769,21 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setNameLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setNamePlaceholder:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setNameTextFieldAccessibilityLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7818,14 +7818,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setOnFormClose:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setOnFormOpen:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7839,14 +7839,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setOnSubmitError:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setOnSubmitSuccess:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -7909,14 +7909,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setOutlineStyle:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setOutlineWidth:",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "returnType": "void",
     "instance": true
   },
@@ -8056,14 +8056,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setRemoveScreenshotButtonAccessibilityLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setRemoveScreenshotButtonLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -8140,14 +8140,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setScreenshotAccessibilityLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setScreenshotErrorText:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -8217,28 +8217,28 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setShowBranding:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setShowEmail:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setShowFormForScreenshots:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setShowName:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -8364,28 +8364,28 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setSubmitBackground:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setSubmitButtonAccessibilityLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setSubmitButtonLabel:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setSubmitForeground:",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -8441,6 +8441,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setTags:",
+    "parent": "SentryObjCFeedbackConfiguration",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "setTags:",
     "parent": "SentryObjCInternalReplayApi",
     "returnType": "void",
     "instance": true
@@ -8449,13 +8456,6 @@
     "kind": "ObjCMethodDecl",
     "name": "setTags:",
     "parent": "SentryObjCScope",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "setTags:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -8616,7 +8616,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setUnexpectedErrorText:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -8679,14 +8679,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setUseSentryUser:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "setUseShakeGesture:",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -8742,7 +8742,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "setValidationErrorMessage:",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "void",
     "instance": true
   },
@@ -8798,21 +8798,21 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "showBranding",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "showEmail",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "showFormForScreenshots",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
@@ -8833,7 +8833,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "showName",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
@@ -9232,28 +9232,28 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "submitBackground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "submitButtonAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "submitButtonLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "submitForeground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "returnType": "UIColor * _Nonnull",
     "instance": true
   },
@@ -9309,6 +9309,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "tags",
+    "parent": "SentryObjCFeedbackConfiguration",
+    "returnType": "NSDictionary<NSString *,id> * _Nullable",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "tags",
     "parent": "SentryObjCScope",
     "returnType": "NSDictionary<NSString *,NSString *> * _Nonnull",
     "instance": true
@@ -9318,13 +9325,6 @@
     "name": "tags",
     "parent": "SentryObjCSpan",
     "returnType": "NSDictionary<NSString *,NSString *> * _Nonnull",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
-    "name": "tags",
-    "parent": "SentryObjCUserFeedbackConfiguration",
-    "returnType": "NSDictionary<NSString *,id> * _Nullable",
     "instance": true
   },
   {
@@ -9610,7 +9610,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "unexpectedErrorText",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull",
     "instance": true
   },
@@ -9694,14 +9694,14 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "useSentryUser",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
   {
     "kind": "ObjCMethodDecl",
     "name": "useShakeGesture",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "returnType": "BOOL",
     "instance": true
   },
@@ -9743,7 +9743,7 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "validationErrorMessage",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "returnType": "NSString * _Nonnull (^ _Nonnull)(BOOL)",
     "instance": true
   },
@@ -9876,13 +9876,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "addScreenshotButtonAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "addScreenshotButtonLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -9894,7 +9894,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "animations",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "type": "BOOL"
   },
   {
@@ -9984,7 +9984,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "background",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
@@ -10074,13 +10074,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "buttonBackground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "buttonForeground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
@@ -10104,13 +10104,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "cancelButtonAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "cancelButtonLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -10140,7 +10140,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "color",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "type": "UIColor * _Nonnull"
   },
   {
@@ -10151,9 +10151,15 @@
   },
   {
     "kind": "ObjCPropertyDecl",
+    "name": "configureFeedback",
+    "parent": "SentryObjCOptions",
+    "type": "void (^ _Nullable)(SentryObjCFeedbackConfiguration * _Nonnull)"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
     "name": "configureForm",
-    "parent": "SentryObjCUserFeedbackConfiguration",
-    "type": "void (^ _Nullable)(SentryObjCUserFeedbackFormConfiguration * _Nonnull)"
+    "parent": "SentryObjCFeedbackConfiguration",
+    "type": "void (^ _Nullable)(SentryObjCFeedbackFormConfiguration * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10164,14 +10170,8 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "configureTheme",
-    "parent": "SentryObjCUserFeedbackConfiguration",
-    "type": "void (^ _Nullable)(SentryObjCUserFeedbackThemeConfiguration * _Nonnull)"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "configureUserFeedback",
-    "parent": "SentryObjCOptions",
-    "type": "void (^ _Nullable)(SentryObjCUserFeedbackConfiguration * _Nonnull)"
+    "parent": "SentryObjCFeedbackConfiguration",
+    "type": "void (^ _Nullable)(SentryObjCFeedbackThemeConfiguration * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -10206,7 +10206,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "cornerRadius",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "type": "CGFloat"
   },
   {
@@ -10386,19 +10386,19 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "emailLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "emailPlaceholder",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "emailTextFieldAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -10536,7 +10536,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "enableScreenshot",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "BOOL"
   },
   {
@@ -10650,7 +10650,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "errorColor",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
@@ -10764,7 +10764,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "fontFamily",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "NSString * _Nullable"
   },
   {
@@ -10776,13 +10776,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "foreground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "formTitle",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -10998,13 +10998,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "inputBackground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "inputForeground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
@@ -11046,7 +11046,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "isEmailRequired",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "BOOL"
   },
   {
@@ -11088,13 +11088,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "isNameRequired",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "BOOL"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "isRequiredLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -11298,19 +11298,19 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "messageLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "messagePlaceholder",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "messageTextViewAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -11442,13 +11442,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "nameLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "namePlaceholder",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -11460,7 +11460,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "nameTextFieldAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -11508,13 +11508,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "onFormClose",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "type": "void (^ _Nullable)(void)"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "onFormOpen",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "type": "void (^ _Nullable)(void)"
   },
   {
@@ -11526,13 +11526,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "onSubmitError",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "type": "void (^ _Nullable)(NSError * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "onSubmitSuccess",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "type": "void (^ _Nullable)(NSDictionary<NSString *,id> * _Nonnull)"
   },
   {
@@ -11604,13 +11604,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "outlineStyle",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
-    "type": "SentryObjCUserFeedbackFormElementOutlineStyle * _Nonnull"
+    "parent": "SentryObjCFeedbackThemeConfiguration",
+    "type": "SentryObjCFeedbackFormElementOutlineStyle * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "outlineWidth",
-    "parent": "SentryObjCUserFeedbackFormElementOutlineStyle",
+    "parent": "SentryObjCFeedbackFormElementOutlineStyle",
     "type": "CGFloat"
   },
   {
@@ -11820,13 +11820,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "removeScreenshotButtonAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "removeScreenshotButtonLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -11970,13 +11970,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "screenshotAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "screenshotErrorText",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -12072,25 +12072,25 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "showBranding",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "BOOL"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "showEmail",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "BOOL"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "showFormForScreenshots",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "type": "BOOL"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "showName",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "BOOL"
   },
   {
@@ -12234,25 +12234,25 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "submitBackground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "submitButtonAccessibilityLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "submitButtonLabel",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "submitForeground",
-    "parent": "SentryObjCUserFeedbackThemeConfiguration",
+    "parent": "SentryObjCFeedbackThemeConfiguration",
     "type": "UIColor * _Nonnull"
   },
   {
@@ -12294,6 +12294,12 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "tags",
+    "parent": "SentryObjCFeedbackConfiguration",
+    "type": "NSDictionary<NSString *,id> * _Nullable"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "tags",
     "parent": "SentryObjCScope",
     "type": "NSDictionary<NSString *,NSString *> * _Nonnull"
   },
@@ -12302,12 +12308,6 @@
     "name": "tags",
     "parent": "SentryObjCSpan",
     "type": "NSDictionary<NSString *,NSString *> * _Nonnull"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "tags",
-    "parent": "SentryObjCUserFeedbackConfiguration",
-    "type": "NSDictionary<NSString *,id> * _Nullable"
   },
   {
     "kind": "ObjCPropertyDecl",
@@ -12534,7 +12534,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "unexpectedErrorText",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull"
   },
   {
@@ -12594,13 +12594,13 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "useSentryUser",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "BOOL"
   },
   {
     "kind": "ObjCPropertyDecl",
     "name": "useShakeGesture",
-    "parent": "SentryObjCUserFeedbackConfiguration",
+    "parent": "SentryObjCFeedbackConfiguration",
     "type": "BOOL"
   },
   {
@@ -12636,7 +12636,7 @@
   {
     "kind": "ObjCPropertyDecl",
     "name": "validationErrorMessage",
-    "parent": "SentryObjCUserFeedbackFormConfiguration",
+    "parent": "SentryObjCFeedbackFormConfiguration",
     "type": "NSString * _Nonnull (^ _Nonnull)(BOOL)"
   },
   {

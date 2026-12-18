@@ -46,7 +46,7 @@ flowchart TD
 - **Performance Tracking**: `SentryTracer`, `SentrySpan`, `SentryPerformanceTracker` for transaction monitoring
 - **App Start Tracking**: `SentryTimeToDisplayTracker` measures TTID/TTFD for UI performance; `SentryLaunchProfiling` manages profiling specifically for app launches
 - **Session Replay**: Recording and transmission of user sessions
-- **User Feedback**: Both code-based API to send feedback from users, and managed UI to gather it from users
+- **Feedback**: Both code-based API to send feedback from users, and managed UI to gather it from users
 - **Crash Reporting**: KSCrash records native crashes. SDK-side integration code handles scope synchronization, attachments, report conversion and delivery. The once bundled SentryCrash recorder has been removed but historically named SDK compatibility APIs (starting with `SentryCrash*`) remain.
 
 ### Crash Handling
@@ -83,7 +83,7 @@ The SDK packages most feature areas in "integrations" that implement the `SwiftI
 
 **Platform-Specific Integrations**:
 
-- **SentryUserFeedbackIntegration**: User feedback UI (iOS 13+)
+- **SentryFeedbackIntegration**: Feedback UI (iOS 13+)
 - **SentryMetricKitIntegration**: Apple MetricKit integration (iOS 15+, macOS 12+)
 
 ### Event Sources

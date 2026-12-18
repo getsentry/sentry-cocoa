@@ -9,11 +9,11 @@
 
 @class UIImage;
 @class UIViewController;
-@class SentryObjCUserFeedbackConfiguration;
+@class SentryObjCFeedbackConfiguration;
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Factory namespace for creating User Feedback form view controllers.
+/// Factory namespace for creating feedback form view controllers.
 ///
 /// This type is not a view controller. It only creates @c UIViewController instances for callers to
 /// present from their own UI.
@@ -21,14 +21,14 @@ NS_ASSUME_NONNULL_BEGIN
 SENTRY_NO_INIT
 
 /**
- * Creates a feedback form view controller using the global User Feedback configuration.
+ * Creates a feedback form view controller using the global feedback configuration.
  * @note Create and present this view controller from the main thread.
  * @warning This is an experimental feature and may still have bugs.
  */
 + (UIViewController *)viewController NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
 /**
- * Creates a feedback form view controller using the global User Feedback configuration.
+ * Creates a feedback form view controller using the global feedback configuration.
  * @param screenshot An optional screenshot to attach to the feedback form.
  * @note Create and present this view controller from the main thread.
  * @warning This is an experimental feature and may still have bugs.
@@ -37,7 +37,7 @@ SENTRY_NO_INIT
     NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
 /**
- * Creates a feedback form view controller using the global User Feedback configuration and
+ * Creates a feedback form view controller using the global feedback configuration and
  * form-specific configuration.
  * @param configure A block to customize this feedback form presentation.
  * @note Per-presentation configuration only affects the displayed form. Screenshot trigger and
@@ -46,11 +46,11 @@ SENTRY_NO_INIT
  * @warning This is an experimental feature and may still have bugs.
  */
 + (UIViewController *)viewControllerWithConfigure:
-    (nullable void (^)(SentryObjCUserFeedbackConfiguration *configuration))configure
+    (nullable void (^)(SentryObjCFeedbackConfiguration *configuration))configure
     NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
 /**
- * Creates a feedback form view controller using the global User Feedback configuration, screenshot
+ * Creates a feedback form view controller using the global feedback configuration, screenshot
  * attachment, and form-specific configuration.
  * @param screenshot An optional screenshot to attach to the feedback form.
  * @param configure A block to customize this feedback form presentation.
@@ -62,7 +62,7 @@ SENTRY_NO_INIT
 + (UIViewController *)
     viewControllerWithScreenshot:(nullable UIImage *)screenshot
                        configure:(nullable void (^)(
-                                     SentryObjCUserFeedbackConfiguration *configuration))configure
+                                     SentryObjCFeedbackConfiguration *configuration))configure
     NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
 @end

@@ -171,28 +171,28 @@
 // --- Configuration ---
 #if !__has_include(<SentryObjC/SentryObjCDefines.h>)
 #    import "SentryObjCExperimentalOptions.h"
+#    import "SentryObjCFeedbackConfiguration.h"
+#    import "SentryObjCFeedbackFormConfiguration.h"
+#    import "SentryObjCFeedbackFormElementOutlineStyle.h"
+#    import "SentryObjCFeedbackThemeConfiguration.h"
 #    import "SentryObjCMetricKitOptions.h"
 #    import "SentryObjCMetricOptions.h"
 #    import "SentryObjCOptions.h"
 #    import "SentryObjCPrivacyOptions.h"
 #    import "SentryObjCProfileOptions.h"
 #    import "SentryObjCReplayOptions.h"
-#    import "SentryObjCUserFeedbackConfiguration.h"
-#    import "SentryObjCUserFeedbackFormConfiguration.h"
-#    import "SentryObjCUserFeedbackFormElementOutlineStyle.h"
-#    import "SentryObjCUserFeedbackThemeConfiguration.h"
 #else
 #    import <SentryObjC/SentryObjCExperimentalOptions.h>
+#    import <SentryObjC/SentryObjCFeedbackConfiguration.h>
+#    import <SentryObjC/SentryObjCFeedbackFormConfiguration.h>
+#    import <SentryObjC/SentryObjCFeedbackFormElementOutlineStyle.h>
+#    import <SentryObjC/SentryObjCFeedbackThemeConfiguration.h>
 #    import <SentryObjC/SentryObjCMetricKitOptions.h>
 #    import <SentryObjC/SentryObjCMetricOptions.h>
 #    import <SentryObjC/SentryObjCOptions.h>
 #    import <SentryObjC/SentryObjCPrivacyOptions.h>
 #    import <SentryObjC/SentryObjCProfileOptions.h>
 #    import <SentryObjC/SentryObjCReplayOptions.h>
-#    import <SentryObjC/SentryObjCUserFeedbackConfiguration.h>
-#    import <SentryObjC/SentryObjCUserFeedbackFormConfiguration.h>
-#    import <SentryObjC/SentryObjCUserFeedbackFormElementOutlineStyle.h>
-#    import <SentryObjC/SentryObjCUserFeedbackThemeConfiguration.h>
 #endif
 
 // --- API surfaces ---

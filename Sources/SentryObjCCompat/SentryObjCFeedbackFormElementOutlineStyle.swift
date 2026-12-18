@@ -5,19 +5,19 @@ import Foundation
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 import UIKit
 
-@objc(SentryObjCUserFeedbackFormElementOutlineStyle) public final class SentryObjCUserFeedbackFormElementOutlineStyle: NSObject {
-    internal let wrapped: SentryUserFeedbackThemeConfiguration.SentryFormElementOutlineStyle
+@objc(SentryObjCFeedbackFormElementOutlineStyle) public final class SentryObjCFeedbackFormElementOutlineStyle: NSObject {
+    internal let wrapped: SentryFeedbackThemeConfiguration.SentryFormElementOutlineStyle
 
-    internal init(_ wrapped: SentryUserFeedbackThemeConfiguration.SentryFormElementOutlineStyle) {
+    internal init(_ wrapped: SentryFeedbackThemeConfiguration.SentryFormElementOutlineStyle) {
         self.wrapped = wrapped
     }
 
     @objc public override init() {
-        self.wrapped = SentryUserFeedbackThemeConfiguration.SentryFormElementOutlineStyle()
+        self.wrapped = SentryFeedbackThemeConfiguration.SentryFormElementOutlineStyle()
     }
 
     @objc public init(color: UIColor, cornerRadius: CGFloat, outlineWidth: CGFloat) {
-        self.wrapped = SentryUserFeedbackThemeConfiguration.SentryFormElementOutlineStyle(
+        self.wrapped = SentryFeedbackThemeConfiguration.SentryFormElementOutlineStyle(
             color: color,
             cornerRadius: cornerRadius,
             outlineWidth: outlineWidth

@@ -702,18 +702,18 @@
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 
     // swiftlint:disable:next missing_docs
-    @_spi(Private) @objc public var userFeedbackConfiguration: SentryUserFeedbackConfiguration?
+    @_spi(Private) @objc public var feedbackConfiguration: SentryFeedbackConfiguration?
 
-    /// A block that configures the user feedback feature.
+    /// A block that configures the feedback feature.
     ///
     /// Use this to customize the form shown by `SentrySDK.feedback.show()`,
     /// `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`.
     @available(iOSApplicationExtension, unavailable)
-    @objc public var configureUserFeedback: SentryUserFeedbackConfigurationCallback? {
+    @objc public var configureFeedback: SentryFeedbackConfigurationCallback? {
         didSet {
-            let config = SentryUserFeedbackConfiguration()
-            configureUserFeedback?(config)
-            userFeedbackConfiguration = config
+            let config = SentryFeedbackConfiguration()
+            configureFeedback?(config)
+            feedbackConfiguration = config
         }
     }
     #endif

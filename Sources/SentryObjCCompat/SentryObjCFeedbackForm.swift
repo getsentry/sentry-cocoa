@@ -8,38 +8,38 @@ import UIKit
 @objc(SentryObjCFeedbackForm) public final class SentryObjCFeedbackForm: NSObject {
     @available(iOSApplicationExtension, unavailable)
     @objc public static func viewController() -> UIViewController {
-        SentryUserFeedbackFormController()
+        SentryFeedbackFormController()
     }
 
     @available(iOSApplicationExtension, unavailable)
     @objc(viewControllerWithScreenshot:)
     public static func viewController(screenshot: UIImage?) -> UIViewController {
-        SentryUserFeedbackFormController(screenshot: screenshot)
+        SentryFeedbackFormController(screenshot: screenshot)
     }
 
     @available(iOSApplicationExtension, unavailable)
     @objc(viewControllerWithConfigure:)
     public static func viewController(
-        configure: ((SentryObjCUserFeedbackConfiguration) -> Void)?
+        configure: ((SentryObjCFeedbackConfiguration) -> Void)?
     ) -> UIViewController {
-        SentryUserFeedbackFormController(configure: wrappedConfigure(configure))
+        SentryFeedbackFormController(configure: wrappedConfigure(configure))
     }
 
     @available(iOSApplicationExtension, unavailable)
     @objc(viewControllerWithScreenshot:configure:)
     public static func viewController(
         screenshot: UIImage?,
-        configure: ((SentryObjCUserFeedbackConfiguration) -> Void)?
+        configure: ((SentryObjCFeedbackConfiguration) -> Void)?
     ) -> UIViewController {
-        SentryUserFeedbackFormController(screenshot: screenshot, configure: wrappedConfigure(configure))
+        SentryFeedbackFormController(screenshot: screenshot, configure: wrappedConfigure(configure))
     }
 
     private static func wrappedConfigure(
-        _ configure: ((SentryObjCUserFeedbackConfiguration) -> Void)?
-    ) -> SentryUserFeedbackConfigurationCallback? {
+        _ configure: ((SentryObjCFeedbackConfiguration) -> Void)?
+    ) -> SentryFeedbackConfigurationCallback? {
         guard let configure = configure else { return nil }
         return { configuration in
-            configure(SentryObjCUserFeedbackConfiguration(configuration))
+            configure(SentryObjCFeedbackConfiguration(configuration))
         }
     }
 }

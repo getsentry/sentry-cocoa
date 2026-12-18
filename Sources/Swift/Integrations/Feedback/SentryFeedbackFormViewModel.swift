@@ -5,21 +5,21 @@ import Foundation
 internal import _SentryPrivate
 import UIKit
 
-protocol SentryUserFeedbackFormViewModelDelegate: NSObjectProtocol {
+protocol SentryFeedbackFormViewModelDelegate: NSObjectProtocol {
     func selectScreenshot()
     func submitFeedback()
     func cancel()
 }
 
 @objcMembers
-@_spi(Private) public class SentryUserFeedbackFormViewModel: NSObject {
+@_spi(Private) public class SentryFeedbackFormViewModel: NSObject {
     // The backend uses Python code-point length, which matches Swift Unicode scalars.
     static let maxMessageLength = SentryFeedbackValidator.maximumMessageScalarCount
     static let messageCountVisibilityThreshold = Int(ceil(Double(maxMessageLength) * 0.9))
 
-    let config: SentryUserFeedbackConfiguration
-    unowned let controller: SentryUserFeedbackFormController
-    weak var delegate: SentryUserFeedbackFormViewModelDelegate?
+    let config: SentryFeedbackConfiguration
+    unowned let controller: SentryFeedbackFormController
+    weak var delegate: SentryFeedbackFormViewModelDelegate?
     let screenshot: UIImage?
     // UIImage doesn't preserve the attachment's encoded bytes or metadata.
     private var selectedScreenshotAttachment: Attachment?
@@ -32,7 +32,7 @@ protocol SentryUserFeedbackFormViewModelDelegate: NSObjectProtocol {
         return formatter
     }()
     
-    init(config: SentryUserFeedbackConfiguration, controller: SentryUserFeedbackFormController, screenshot: UIImage?) {
+    init(config: SentryFeedbackConfiguration, controller: SentryFeedbackFormController, screenshot: UIImage?) {
         self.config = config
         self.controller = controller
         self.screenshot = screenshot
@@ -311,7 +311,7 @@ protocol SentryUserFeedbackFormViewModelDelegate: NSObjectProtocol {
 
 // MARK: Constraints
 
-extension SentryUserFeedbackFormViewModel {
+extension SentryFeedbackFormViewModel {
     func allConstraints(view: UIView) -> [NSLayoutConstraint] {
         [
             scrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
@@ -350,7 +350,7 @@ extension SentryUserFeedbackFormViewModel {
 
 // MARK: Actions
 
-extension SentryUserFeedbackFormViewModel {
+extension SentryFeedbackFormViewModel {
     func selectScreenshot() {
         delegate?.selectScreenshot()
     }
@@ -408,7 +408,7 @@ extension SentryUserFeedbackFormViewModel {
 
 // MARK: API
 
-extension SentryUserFeedbackFormViewModel {
+extension SentryFeedbackFormViewModel {
     func updateSubmitButtonAccessibilityHint() {
         switch validate() {
         case .success(let hint): submitButton.accessibilityHint = hint
@@ -502,8 +502,8 @@ extension SentryUserFeedbackFormViewModel {
         cancelButtonHeightConstraint.constant = formElementHeight * config.scaleFactor
     }
     
-    typealias SentryUserFeedbackFormValidation = Result<String, InputError>
-    func validate() -> SentryUserFeedbackFormValidation {
+    typealias SentryFeedbackFormValidation = Result<String, InputError>
+    func validate() -> SentryFeedbackFormValidation {
         var missing = [String]()
         var hint = ["Will submit feedback"]
         
@@ -546,7 +546,7 @@ extension SentryUserFeedbackFormViewModel {
         
         guard missing.isEmpty else {
             let localizedError = InputError.buildDescriptionFor(missingFields: missing, validationErrorMessage: config.formConfig.validationErrorMessage)
-            let result = SentryUserFeedbackFormValidation.failure(InputError.validationError(missingFields: missing, localizedError: localizedError))
+            let result = SentryFeedbackFormValidation.failure(InputError.validationError(missingFields: missing, localizedError: localizedError))
             return result
         }
 
@@ -554,7 +554,7 @@ extension SentryUserFeedbackFormViewModel {
             return .failure(.messageTooLong(maximumLength: Self.maxMessageLength))
         }
         
-        return SentryUserFeedbackFormValidation.success(hint.joined(separator: " ").appending("."))
+        return SentryFeedbackFormValidation.success(hint.joined(separator: " ").appending("."))
     }
     
     enum InputError: LocalizedError {

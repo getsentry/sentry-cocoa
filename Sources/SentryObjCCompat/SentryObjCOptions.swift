@@ -293,20 +293,20 @@ import Foundation
 
     #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 
-    @objc public var configureUserFeedback: ((SentryObjCUserFeedbackConfiguration) -> Void)? {
+    @objc public var configureFeedback: ((SentryObjCFeedbackConfiguration) -> Void)? {
         get {
-            guard let configureUserFeedback = wrapped.configureUserFeedback else { return nil }
+            guard let configureFeedback = wrapped.configureFeedback else { return nil }
             return { configuration in
-                configureUserFeedback(configuration.wrapped)
+                configureFeedback(configuration.wrapped)
             }
         }
         set {
-            if let configureUserFeedback = newValue {
-                wrapped.configureUserFeedback = { configuration in
-                    configureUserFeedback(SentryObjCUserFeedbackConfiguration(configuration))
+            if let configureFeedback = newValue {
+                wrapped.configureFeedback = { configuration in
+                    configureFeedback(SentryObjCFeedbackConfiguration(configuration))
                 }
             } else {
-                wrapped.configureUserFeedback = nil
+                wrapped.configureFeedback = nil
             }
         }
     }
