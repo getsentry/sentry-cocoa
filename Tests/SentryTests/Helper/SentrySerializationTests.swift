@@ -260,6 +260,26 @@ class SentrySerializationTests: XCTestCase {
         let itemData = Data("{}\n{\"length\":0,\"type\":\"attachment\"}\n".utf8)
         XCTAssertNotNil(SentrySerializationSwift.envelope(with: itemData))
     }
+
+    func testEnvelopeWithData_ZeroByteItemMissingTrailingNewline_ReturnsNil() throws {
+        let itemData = Data("{}\n{\"length\":0,\"type\":\"attachment\"}".utf8)
+        XCTAssertNil(SentrySerializationSwift.envelope(with: itemData))
+    }
+
+    func testEnvelopeWithData_NegativeItemLength_ReturnsNil() throws {
+        let itemData = Data("{}\n{\"type\":\"event\",\"length\":-1}\n{}".utf8)
+        XCTAssertNil(SentrySerializationSwift.envelope(with: itemData))
+    }
+
+    func testEnvelopeWithData_IntMaxItemLength_ReturnsNil() throws {
+        let itemData = Data("{}\n{\"type\":\"event\",\"length\":9223372036854775807}\n{}".utf8)
+        XCTAssertNil(SentrySerializationSwift.envelope(with: itemData))
+    }
+
+    func testEnvelopeWithData_UInt64MaxItemLength_ReturnsNil() throws {
+        let itemData = Data("{}\n{\"type\":\"event\",\"length\":18446744073709551615}\n{}".utf8)
+        XCTAssertNil(SentrySerializationSwift.envelope(with: itemData))
+    }
     
     func testEnvelopeWithData_EnvelopeWithHeaderAndItemWithAttachment() throws {
         let eventId = SentryId(uuidString: "12c2d058-d584-4270-9aa2-eca08bf20986")
