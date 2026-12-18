@@ -1,3 +1,4 @@
+import CoreFoundation
 import Foundation
 import SentrySwift
 
@@ -38,6 +39,33 @@ if CommandLine.arguments.contains("--validate-in-app-frames") {
         exit(EXIT_FAILURE)
     }
     print("CLI main executable frame classification validated")
+} else if CommandLine.arguments.contains("--validate-app-hang-tracking") {
+    SentrySDK.start { options in
+        options.dsn = "http://public@127.0.0.1:1/1"
+        options.enableCrashHandler = false
+        options.enableAutoSessionTracking = false
+        options.debug = true
+        options.experimental.hangs.enableV3 = true
+        options.experimental.hangs.reportingThreshold = .milliseconds(50)
+    }
+
+    let observedHang = DispatchSemaphore(value: 0)
+    SentrySDK.internal.setLogOutput { message in
+        if message.contains("V3 app hang ongoing:") && message.contains("reporting eligible: true") {
+            observedHang.signal()
+        }
+    }
+    // Enter the run loop before stalling it, then wait for the detector rather than sleeping.
+    let stallTimer = Timer(timeInterval: 0.05, repeats: false) { _ in
+        if observedHang.wait(timeout: .now() + 3) == .success {
+            print("CLI main run-loop hang detected")
+        }
+        CFRunLoopStop(CFRunLoopGetMain())
+    }
+    RunLoop.main.add(stallTimer, forMode: .default)
+    CFRunLoopRun()
+    SentrySDK.internal.setLogOutput(nil)
+    SentrySDK.close()
 } else {
     SentrySDK.start { options in
         options.dsn = "https://6cc9bae94def43cab8444a99e0031c28@o447951.ingest.sentry.io/5428557"

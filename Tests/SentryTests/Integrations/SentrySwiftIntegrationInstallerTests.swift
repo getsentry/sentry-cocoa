@@ -10,13 +10,11 @@ import XCTest
 final class SentrySwiftIntegrationInstallerTests: XCTestCase {
 
     private var expectedDefaultIntegrationCount: Int {
-#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        // Replay + Metrics
-        return 2
-#else
-        // Metrics
-        return 1
-#endif
+        var count = 1 // Metrics
+        #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        count += 1 // Replay
+        #endif
+        return count
     }
 
     override func tearDown() {
@@ -27,6 +25,29 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         SentryDependencyContainer.reset()
 
         super.tearDown()
+    }
+
+    @available(*, deprecated, message: "Testing deprecated App Hang tracking option")
+    func testInstall_whenV3Selected_shouldOnlyInstallV3RegardlessOfLegacySetting() throws {
+        for enableLegacy in [false, true] {
+            // -- Arrange --
+            let options = try Options(dictionary: [
+                "dsn": NSNull(),
+                "hangs": ["enableV3": true]
+            ])
+            options.removeAllIntegrations()
+            options.enableAppHangTracking = enableLegacy
+            let testHub = TestHub(client: nil, andScope: nil)
+            SentrySDKInternal.setCurrentHub(testHub)
+            defer { testHub.removeAllIntegrations() }
+
+            // -- Act --
+            SentrySwiftIntegrationInstaller.install(with: options)
+
+            // -- Assert --
+            XCTAssertTrue(testHub.installedIntegrationNames().contains("SentryHangTrackingV3Integration"))
+            XCTAssertFalse(testHub.installedIntegrationNames().contains("SentryANRTrackingIntegration"))
+        }
     }
 
     // We are not testing `SwiftAsyncIntegration`, but use it as an example for an installed integration
@@ -54,6 +75,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
 
         let testHub = TestHub(client: nil, andScope: nil)
         SentrySDKInternal.setCurrentHub(testHub)
+        defer { testHub.removeAllIntegrations() }
 
         // Act
         SentrySwiftIntegrationInstaller.install(with: options)
@@ -76,6 +98,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         options.dsn = TestConstants.dsnAsString(username: "SentrySwiftIntegrationInstallerTests")
         options.debug = true
         options.swiftAsyncStacktraces = false
+        options.experimental.hangs.beforeSendHang = { _, _ in nil }
 
         // Disable other integrations
         options.enableAutoSessionTracking = false
@@ -93,6 +116,7 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
 
         let testHub = TestHub(client: nil, andScope: nil)
         SentrySDKInternal.setCurrentHub(testHub)
+        defer { testHub.removeAllIntegrations() }
 
         // Act
         SentrySwiftIntegrationInstaller.install(with: options)
