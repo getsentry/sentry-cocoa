@@ -1,11 +1,6 @@
-#import "SentryBreadcrumb.h"
-#import "SentryDebugMeta.h"
 #import "SentryFrame.h"
-#import "SentryGeo.h"
-#import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
 #import "SentryNSError.h"
-#import "SentryStacktrace.h"
 #if __has_include(<Sentry/SentryDefines.h>)
 #    import <Sentry/SentryDefines.h>
 #else
@@ -24,22 +19,7 @@ SENTRY_NO_INIT
 
 @end
 
-@interface SentryDebugMeta () <SentryInternalSerializable>
-@end
-
-@interface SentryGeo () <SentryInternalSerializable>
-@end
-
-@interface SentryStacktrace () <SentryInternalSerializable>
-@end
-
 @interface SentryNSError () <SentryInternalSerializable>
-@end
-
-@interface SentryMechanism () <SentryInternalSerializable>
-@end
-
-@interface SentryBreadcrumb () <SentryInternalSerializable>
 @end
 
 @interface SentryFrame () <SentryInternalSerializable>

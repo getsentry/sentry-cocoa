@@ -27,6 +27,12 @@ NS_ASSUME_NONNULL_BEGIN
                       attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
                                       feedbackAttachments;
 
+- (void)captureSerializedFeedback:(NSDictionary *)serializedFeedback
+                      withEventId:(NSString *)feedbackEventId
+                      attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
+                                      feedbackAttachments
+                            scope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope;
+
 @end
 
 NS_ASSUME_NONNULL_END

@@ -5,7 +5,6 @@
 #else
 #    import <SentryDefines.h>
 #endif
-@class SentryBreadcrumb;
 @class SentryClientInternal;
 @class SentryFeedback;
 @class SentryId;
@@ -241,7 +240,7 @@ SENTRY_NO_INIT
  * Adds a breadcrumb to the Scope of the Hub.
  * @param crumb The Breadcrumb to add to the Scope of the Hub.
  */
-- (void)addBreadcrumb:(SentryBreadcrumb *)crumb;
+- (void)addBreadcrumb:(SENTRY_SWIFT_MIGRATION_ID(SentryBreadcrumb))crumb NS_SWIFT_NAME(add(_:));
 
 /**
  * Returns a client if there is a bound client on the Hub.

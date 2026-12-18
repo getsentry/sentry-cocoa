@@ -47,7 +47,7 @@ Same-named forwarding headers exist only where an original SDK header needs to r
 
 ### SwiftPM SDK Tests
 
-Open the repository's `Package.swift` in Xcode, select the `SentrySPM` scheme and an available simulator, then press CMD+U. The scheme's Test action uses Debug, which enables testability and exposes the SDK's test hooks through `DEBUG`. Breakpoints and test diamonds operate on the original checkout.
+Open the SDK package (`make xcode-sdk`) or the development workspace (`make xcode`). Select the `SentrySPM` scheme and an available simulator, then press CMD+U. The scheme's Test action uses Debug, which enables testability and exposes the SDK's test hooks through `DEBUG`. Breakpoints and test diamonds operate on the original checkout.
 
 Use `SentrySPM`, not the aggregate `Sentry-Package` scheme. Test JSON fixtures live under `Tests/Fixtures` so the package resource bundle does not contain a top-level `Resources` directory that codesign rejects.
 
@@ -74,7 +74,7 @@ For CI-equivalent ABI and diagnostic checks, apply the package test xcconfig to 
 
 ```sh
 package_dir="$(mktemp -d)"
-package_test_config="$PWD/Tests/Configuration/SwiftPM.xcconfig"
+package_test_config="$PWD/Tests/Configuration/SentryTests.xcconfig"
 rsync -a Package*.swift Sources Tests Plans "$package_dir/"
 package_schemes=.swiftpm/xcode/xcshareddata/xcschemes
 mkdir -p "$package_dir/$package_schemes"
@@ -107,11 +107,11 @@ grep -E 'Executed|error:|TEST SUCCEEDED|TEST FAILED' "$package_dir/package-tests
 > [!NOTE]
 > Package test bundles only report the compiled sources `xcodebuild` exports, which omits inline header code. The [test wrapper](../scripts/sentry-xcodebuild.sh) adds each `Sources/<Module>` header to the bundles reporting most of that module's sources.
 
-#### Compiler settings and project parity
+#### Package test compiler settings
 
 Plain `swift test` uses SwiftPM's Debug configuration and ABI defaults. The package manifests explicitly define `DEBUG=1` in Debug `cSettings` because SwiftPM's native build system doesn't pass Swift's `DEBUG` flag to the Clang importer. Without it, Swift tests can't see test hooks in Objective-C headers.
 
-The opt-in [SwiftPM test configuration](../Tests/Configuration/SwiftPM.xcconfig) aligns package-workspace tests with the project:
+The opt-in [SentryTests.xcconfig](../Tests/Configuration/SentryTests.xcconfig) includes [SentryDiagnostics.xcconfig](../Tests/Configuration/SentryDiagnostics.xcconfig) and adds test-specific settings:
 
 - **Test compilation:** Local Xcode and Make/CI tests use `Debug`, which supplies `DEBUG`, testability, and unoptimized compilation while preserving manifest definitions.
 - **Target settings:** `SentryObjCCompat` and `SentryObjCCompatTests` use whole-module compilation. The SDK Swift target (`Sentry`) and `SentryObjCCompat` use library evolution and verify their textual interfaces.
@@ -184,10 +184,6 @@ Therefore, the default log level is error for tests. If debug logs can help with
 ### UI Tests
 
 CI runs UI tests on simulators via the `ui-tests.yml` workflow for every PR and every commit on main.
-
-#### Saucelabs
-
-You can find the available devices on [their website](https://saucelabs.com/platform/supported-browsers-devices). Another way to check their available devices is to go to [live app testing](https://app.saucelabs.com/live/app-testing), go to iOS-Swift and click on choose device. This brings the full list of devices with more details.
 
 ### Test Expectations
 

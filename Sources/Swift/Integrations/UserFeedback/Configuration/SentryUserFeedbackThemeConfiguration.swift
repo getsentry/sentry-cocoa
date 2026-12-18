@@ -4,7 +4,7 @@ import Foundation
 import UIKit
 
 /**
- * Settings for overriding theming components for the User Feedback Widget and Form.
+ * Settings for overriding theming components for the User Feedback form.
  */
 @objcMembers
 public final class SentryUserFeedbackThemeConfiguration: NSObject {
@@ -15,7 +15,7 @@ public final class SentryUserFeedbackThemeConfiguration: NSObject {
     public lazy var fontFamily: String? = nil
     
     /**
-     * Font for form input elements and the widget button label.
+     * Font for form input elements.
      * - note: Defaults to `UIFont.TextStyle.callout`.
      */
     lazy var font = scaledFont(style: .callout)
@@ -52,13 +52,13 @@ public final class SentryUserFeedbackThemeConfiguration: NSObject {
     }
     
     /**
-     * Foreground text color of the widget and form.
+     * Foreground text color of the form.
      * - note: Default light mode: `rgb(43, 34, 51)`; dark mode: `rgb(235, 230, 239)`
      */
     public var foreground = UIScreen.main.traitCollection.userInterfaceStyle == .dark ? UIColor(red: 235 / 255, green: 230 / 255, blue: 239 / 255, alpha: 1) : UIColor(red: 43 / 255, green: 34 / 255, blue: 51 / 255, alpha: 1)
     
     /**
-     * Background color of the widget and form.
+     * Background color of the form.
      * - note: Default light mode: `rgb(255, 255, 255)`; dark mode: `rgb(41, 35, 47)`
      */
     public var background = UIScreen.main.traitCollection.userInterfaceStyle == .dark ? UIColor(red: 41 / 255, green: 35 / 255, blue: 47 / 255, alpha: 1) : UIColor.white

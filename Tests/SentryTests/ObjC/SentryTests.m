@@ -1,5 +1,3 @@
-#import "SentryBreadcrumb+Private.h"
-#import "SentryBreadcrumb.h"
 #import "SentryClient.h"
 #import "SentryDateUtils.h"
 #import "SentryHub.h"

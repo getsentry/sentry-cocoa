@@ -398,7 +398,7 @@ class SentryFeedbackTests: XCTestCase {
 
     func testSerializeCustomFeedback() throws {
         let attachment = Attachment(data: Data(), filename: "screenshot.png", contentType: "image/png")
-        let sut = SentryFeedback(message: "Test feedback message", name: "Test feedback provider", email: "test-feedback-provider@sentry.io", source: .custom, attachments: [attachment])
+        let sut = SentryFeedback(message: "Test feedback message", name: "Test feedback provider", email: "test-feedback-provider@sentry.io", source: .custom(), attachments: [attachment])
 
         let serialization = sut.serialize()
         XCTAssertEqual(try XCTUnwrap(serialization["message"] as? String), "Test feedback message")
@@ -415,7 +415,7 @@ class SentryFeedbackTests: XCTestCase {
     func testSerializeWithAssociatedEventID() throws {
         let eventID = SentryId()
         let attachment = Attachment(data: Data(), filename: "screenshot.png", contentType: "image/png")
-        let sut = SentryFeedback(message: "Test feedback message", name: "Test feedback provider", email: "test-feedback-provider@sentry.io", source: .custom, associatedEventId: eventID, attachments: [attachment])
+        let sut = SentryFeedback(message: "Test feedback message", name: "Test feedback provider", email: "test-feedback-provider@sentry.io", source: .custom(), associatedEventId: eventID, attachments: [attachment])
 
         let serialization = sut.serialize()
         XCTAssertEqual(try XCTUnwrap(serialization["message"] as? String), "Test feedback message")

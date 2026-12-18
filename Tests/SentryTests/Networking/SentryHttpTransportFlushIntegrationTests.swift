@@ -12,19 +12,9 @@ final class SentryHttpTransportFlushIntegrationTests: XCTestCase {
         let (sut, _, fileManager, _) = try getSut()
         defer { fileManager.deleteAllFolders() }
 
-        var blockingDurationSum: TimeInterval = 0.0
-        let flushInvocations = 100
+        let blockingDurations = measureFlushDurations(sut)
 
-        for _ in  0..<flushInvocations {
-            let beforeFlush = SentryDefaultCurrentDateProvider.getAbsoluteTime()
-            XCTAssertEqual(sut.flush(self.flushTimeout), .success, "Flush should not time out.")
-            let blockingDuration = getDurationNs(beforeFlush, SentryDefaultCurrentDateProvider.getAbsoluteTime()).toTimeInterval()
-
-            blockingDurationSum += blockingDuration
-        }
-
-        let blockingDurationAverage = blockingDurationSum / Double(flushInvocations)
-        XCTAssertLessThan(blockingDurationAverage, 0.1)
+        XCTAssertLessThan(median(blockingDurations), 0.1)
     }
 
     func testFlush_WhenNoInternet_BlocksAndFinishes() throws {
@@ -38,19 +28,9 @@ final class SentryHttpTransportFlushIntegrationTests: XCTestCase {
         // Wait until the dispatch queue drains to confirm the envelope is stored
         waitForEnvelopeToBeStored(dispatchQueueWrapper)
 
-        var blockingDurationSum: TimeInterval = 0.0
-        let flushInvocations = 100
+        let blockingDurations = measureFlushDurations(sut)
 
-        for _ in  0..<flushInvocations {
-            let beforeFlush = SentryDefaultCurrentDateProvider.getAbsoluteTime()
-            XCTAssertEqual(sut.flush(self.flushTimeout), .success, "Flush should not time out.")
-            let blockingDuration = getDurationNs(beforeFlush, SentryDefaultCurrentDateProvider.getAbsoluteTime()).toTimeInterval()
-
-            blockingDurationSum += blockingDuration
-        }
-
-        let blockingDurationAverage = blockingDurationSum / Double(flushInvocations)
-        XCTAssertLessThan(blockingDurationAverage, 0.1)
+        XCTAssertLessThan(median(blockingDurations), 0.1)
     }
 
     func testFlush_CallingFlushDirectlyAfterCapture_Flushes() throws {
@@ -195,6 +175,36 @@ final class SentryHttpTransportFlushIntegrationTests: XCTestCase {
         )
 
         return (transport, requestManager, fileManager, dispatchQueueWrapper)
+    }
+
+    /// Calls flush repeatedly and returns how long each call blocked.
+    ///
+    /// We assert on the median instead of the average: these tests use real dispatch queues and
+    /// file IO, so on a busy CI machine a few flush calls can be delayed by the scheduler for
+    /// hundreds of milliseconds. A handful of such outliers is enough to push the average over the
+    /// limit, while the median still catches the regression we care about, which is every flush
+    /// blocking longer than it should.
+    private func measureFlushDurations(_ sut: Transport, invocations: Int = 100) -> [TimeInterval] {
+        var durations: [TimeInterval] = []
+        durations.reserveCapacity(invocations)
+
+        for _ in 0..<invocations {
+            let beforeFlush = SentryDefaultCurrentDateProvider.getAbsoluteTime()
+            XCTAssertEqual(sut.flush(self.flushTimeout), .success, "Flush should not time out.")
+            durations.append(getDurationNs(beforeFlush, SentryDefaultCurrentDateProvider.getAbsoluteTime()).toTimeInterval())
+        }
+
+        return durations
+    }
+
+    private func median(_ values: [TimeInterval]) -> TimeInterval {
+        let sorted = values.sorted()
+        guard !sorted.isEmpty else { return 0 }
+        let middle = sorted.count / 2
+        if sorted.count.isMultiple(of: 2) {
+            return (sorted[middle - 1] + sorted[middle]) / 2
+        }
+        return sorted[middle]
     }
 
     private func waitForEnvelopeToBeStored(_ dispatchQueueWrapper: SentryDispatchQueueWrapper) {

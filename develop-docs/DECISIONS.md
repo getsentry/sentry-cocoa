@@ -51,6 +51,7 @@
 - [47. Use Renovate for dependency updates](#47-use-renovate-for-dependency-updates)
 - [48. Track pinned tools and dependencies with Renovate custom managers](#48-track-pinned-tools-and-dependencies-with-renovate-custom-managers)
 - [49. Build V10 XCFrameworks from the Swift package](#49-build-v10-xcframeworks-from-the-swift-package)
+- [50. Remove the SDK Xcode project](#50-remove-the-sdk-xcode-project)
 
 ---
 
@@ -809,7 +810,8 @@ Pros:
 - Memory and initial-context boundaries:
   - `SentryExtraContextProvider` reads `SentryMemoryMetricsProvider` directly. The default provider preserves the existing host free-memory and current-task internal-plus-compressed-memory semantics in both V9 and V10.
   - `SentryHub` invokes `SentryScopeContextEnricher` directly. The default SDK-owned enricher and system-info provider populate OS, device, app, and runtime contexts without importing or initializing SentryCrash.
-  - The system-info provider uses the binary-image cache for the main executable UUID and loaded-image jailbreak check, and preserves the existing device/app hash, build type, memory, model, architecture, and timestamp mappings.
+  - The system-info provider uses the binary-image cache for the main executable UUID and loaded-image jailbreak check, and preserves the existing build type, memory, model, architecture, and timestamp mappings.
+  - V10 intentionally omits the device/app hash (`device_app_hash`), which V9 derives from the vendor identifier or MAC address. KSCrash still computes its own hash and stores it on the device, but the SDK doesn't send it.
   - V10 intentionally omits the legacy `device.locale`; `culture.locale` remains its replacement. All other supported initial-context fields use shared V9/V10 policy.
   - `SentryCrashReporter` and `SentryDefaultCrashReporter` are V9-only and do not expose memory, system-info, or scope-enrichment capabilities.
 - Active crash-state and reporter boundaries:
@@ -1171,3 +1173,12 @@ Date: December 7, 2026
 Contributors: @denrase
 
 The [release workflow](RELEASE.md#release-workflow-steps) builds the static and dynamic V10 XCFrameworks from the Swift package. This preserves the V10 asset names and removes the separate [Xcode-project producer](https://github.com/getsentry/sentry-cocoa/issues/7925), including its `WithoutUIKitOrAppKit` binaries. [API generation](BUILD.md#public-api-generation) uses the same package as the release. The [pre-switch checks](https://github.com/getsentry/sentry-cocoa/pull/10018) verified that existing static consumers can keep their imports and linker settings.
+
+## 50. Remove the SDK Xcode project
+
+Date: December 8, 2026
+Contributors: @denrase
+
+With [release packaging](https://github.com/getsentry/sentry-cocoa/pull/10022) and SDK tests already using SwiftPM, we [removed `Sentry.xcodeproj`](https://github.com/getsentry/sentry-cocoa/pull/10031) to avoid maintaining a second set of SDK targets and build settings. SDK builds and analysis now use the same source package as consumers.
+
+We kept `Sentry.xcworkspace` so contributors can work on the package and sample apps together without making builds or tests depend on it. See [Build Configuration](BUILD.md).

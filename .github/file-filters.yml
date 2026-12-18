@@ -2,7 +2,6 @@
 
 high_risk_code: &high_risk_code
   - ".github/workflows/run-full-ci-workflow.yml"
-  - "Sources/Sentry/SentryNSURLSessionTaskSearch.m"
   - "Sources/Sentry/SentryUIViewControllerSwizzling.m"
   - "Sources/Sentry/SentryNSDataSwizzling.m"
   - "Sources/Sentry/SentryNSFileManagerSwizzling.m"
@@ -65,8 +64,6 @@ run_unit_tests_for_prs: &run_unit_tests_for_prs
   - ".swiftpm/xcode/xcshareddata/xcschemes/SentrySPM.xcscheme"
 
   # Project files
-  - "Sentry.xcodeproj/**"
-  - "Sentry.xcworkspace/**"
   - "Package*.swift"
 
   # Build configuration
@@ -121,7 +118,6 @@ run_distribution_tests_for_prs: &run_distribution_tests_for_prs
 
   # Project files
   - "Package*.swift"
-  - "Sentry.xcodeproj/**"
 
 run_api_stability_for_prs: &run_api_stability_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
@@ -151,7 +147,6 @@ run_api_stability_for_prs: &run_api_stability_for_prs
   - "scripts/build-xcframework-sentry.sh"
   - "scripts/build-static-library.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
-  - "scripts/prepare-private-headers.sh"
   - "scripts/package-framework-slice.sh"
   - "scripts/tools.sh"
   - "scripts/ci-utils.sh"
@@ -259,18 +254,14 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/build-static-library.sh"
   - "scripts/package-framework-slice.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
-  - "scripts/prepare-private-headers.sh"
   - "scripts/assemble-xcframework-sentryobjc.sh"
   - "scripts/ci-arrange-xcframework-slices.sh"
   - "scripts/generate_release_matrix.sh"
   - "scripts/xcframework-generated-run.sh"
   - "scripts/prepare-binary-package.sh"
   - "scripts/remove-architectures.sh"
-  - "scripts/resolve-sentryobjc-v10-headers.sh"
 
   # Project files
-  - "Sentry.xcworkspace/**"
-  - "Sentry.xcodeproj/**"
   - "Package*.swift"
   - "distribution/apple-binaries/**"
 
@@ -340,8 +331,7 @@ run_documentation_for_prs:
   - ".github/file-filters.yml"
   - "develop-docs/github-pages/**"
   - "Makefile"
-  - "Sentry.xcodeproj/**"
-  - "Sentry.xcworkspace/**"
+  - "Package*.swift"
   - "Sources/**"
 
 run_validate_renovate_for_prs:
@@ -393,8 +383,7 @@ run_lint_xcode_analyze_for_prs: &run_lint_xcode_analyze_for_prs
   - "scripts/ci-utils.sh"
 
   # Project files
-  - "Sentry.xcodeproj/**"
-  - "Sentry.xcworkspace/**"
+  - "Package*.swift"
 
   # Build configuration
   - "Makefile"
@@ -407,6 +396,8 @@ run_crash_e2e_for_prs:
   - "Sources/Sentry/**"
   - "Sources/SentryNativeUtils/**"
   - "Sources/SentryProfiling/**"
+  - "Sources/SentryObjC/**"
+  - "Sources/SentryObjCCompat/**"
   - "Sources/Swift/**"
   # Includes the app, Swift runner, and regression/live harness tests.
   - "TestApps/CrashE2E/**"
@@ -428,7 +419,6 @@ run_crash_e2e_for_prs:
   - "scripts/ci-boot-simulator.sh"
 
   # Project files
-  - "Sentry.xcodeproj/**"
   - "Package*.swift"
 
   # Build configuration
@@ -462,7 +452,6 @@ run_build_for_prs: &run_build_for_prs
 
   # Project files
   - "Sentry.xcworkspace/**"
-  - "Sentry.xcodeproj/**"
   - "Package*.swift"
 
   # Scripts
@@ -496,7 +485,6 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/build-static-library.sh"
   - "scripts/package-framework-slice.sh"
   - "scripts/prepare-sentry-framework-inputs.sh"
-  - "scripts/prepare-private-headers.sh"
   - "scripts/assemble-xcframework.sh"
   - "scripts/compress-xcframework.sh"
   - "scripts/tools.sh"
@@ -508,6 +496,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/set-xcodegen-package-traits.sh"
 
 run_testflight_for_prs: &run_testflight_for_prs
+  - "Package*.swift"
   - ".github/workflows/run-full-ci-workflow.yml"
   - ".github/workflows/testflight.yml"
   - ".github/file-filters.yml"
@@ -526,6 +515,7 @@ run_testflight_for_prs: &run_testflight_for_prs
   - "Makefile"
 
 run_testflight_for_pushes: &run_testflight_for_pushes
+  - "Package*.swift"
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"
   - "Sources/include/**"
@@ -570,8 +560,7 @@ run_codeql_analysis_for_prs: &run_codeql_analysis_for_prs
   - ".github/file-filters.yml"
 
   # Project files
-  - "Sentry.xcworkspace/**"
-  - "Sentry.xcodeproj/**"
+  - "Package*.swift"
 
   # Scripts
   - "scripts/ci-select-xcode.sh"
@@ -582,6 +571,7 @@ run_codeql_analysis_for_prs: &run_codeql_analysis_for_prs
 
   # Build configuration
   - "Makefile"
+  - "Tests/Configuration/SentryDiagnostics.xcconfig"
 
 run_version_bump_util_for_prs: &run_version_bump_util_for_prs
   - ".github/workflows/run-full-ci-workflow.yml"
@@ -612,7 +602,6 @@ run_version_bump_util_for_prs: &run_version_bump_util_for_prs
   - "distribution/**/Package.swift"
 
   # Configuration files
-  - "Sources/Configuration/SDK.xcconfig"
   - "Sources/Configuration/Versioning.xcconfig"
 
 run_apple_binaries_archive_for_prs: &run_apple_binaries_archive_for_prs
@@ -632,6 +621,7 @@ run_3rd_party_integrations_archive_for_prs: &run_3rd_party_integrations_archive_
   - "3rd-party-integrations/**"
 
 run_ui_tests_for_prs: &run_ui_tests_for_prs
+  - "Package*.swift"
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"
   - "Sources/include/**"
@@ -664,6 +654,8 @@ run_ui_tests_for_prs: &run_ui_tests_for_prs
   - "Plans/**"
 
   # Test Apps
+  - "TestApps/iOS-ObjectiveC/**"
+  - "TestApps/tvOS-Swift/**"
   - "TestApps/iOS-SwiftUI/**"
   - "TestApps/iOS-Swift/**"
   - "TestApps/iOS-Swift6/**"
@@ -679,6 +671,7 @@ run_ui_tests_for_prs: &run_ui_tests_for_prs
   - "Brewfile*"
 
 run_ui_tests_critical_for_prs: &run_ui_tests_critical_for_prs
+  - "Package*.swift"
   - ".github/workflows/run-full-ci-workflow.yml"
   - "Sources/Configuration/**"
   - "Sources/include/**"
@@ -767,9 +760,6 @@ run_lint_swiftlint_for_prs: &run_lint_swiftlint_for_prs
   # Custom SwiftLint extra rules (Bazel)
   - "linters/SwiftLintCustomRules/**"
 
-  # Project files
-  - "Sentry.xcodeproj/**"
-
   # Build configuration
   - "Makefile"
   - "Brewfile*"
@@ -807,7 +797,7 @@ run_size_analysis_for_prs: &run_size_analysis_for_prs
   - "scripts/ci-utils.sh"
 
   # Project files
-  - "Sentry.xcodeproj/**"
+  - "Package*.swift"
 
   # Build configuration
   - "Makefile"

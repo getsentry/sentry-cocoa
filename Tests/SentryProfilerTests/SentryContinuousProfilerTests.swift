@@ -272,14 +272,14 @@ final class SentryContinuousProfilerTests: XCTestCase {
     // then that chunk is captured, proving one serialization failure does not disable delivery.
     func testTransmitChunk_whenSerializationFails_shouldKeepProfilingAndCaptureNextChunk() throws {
         // -- Arrange --
-        class UnserializableDebugMeta: DebugMeta {
+        class UnserializableDebugImage: DebugImage {
             override func serialize() -> [String: Any] {
                 // Inject a failing collaborator output without replacing the JSON serializer.
-                return ["image_addr": NSObject()]
+                ["image_addr": NSObject()]
             }
         }
         let debugImageProvider = TestDebugImageProvider()
-        debugImageProvider.debugImages = [UnserializableDebugMeta()]
+        debugImageProvider.debugImages = [UnserializableDebugImage()]
         let container = SentryDependencyContainer.sharedInstance()
         let originalDebugImageProvider = container.debugImageProvider
         container.debugImageProvider = debugImageProvider

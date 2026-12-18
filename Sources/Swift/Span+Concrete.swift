@@ -6,6 +6,42 @@ import Foundation
 // protocol witness.
 extension SentrySpanInternal {
     @nonobjc
+    var spanId: SpanId {
+        get {
+            guard let span = self as? Span else {
+                SentrySDKLog.error("SentrySpanInternal is not a Span.")
+                return SpanId.empty
+            }
+            return span.spanId
+        }
+        set {
+            guard let span = self as? Span else {
+                SentrySDKLog.error("SentrySpanInternal is not a Span.")
+                return
+            }
+            span.spanId = newValue
+        }
+    }
+
+    @nonobjc
+    var parentSpanId: SpanId? {
+        get {
+            guard let span = self as? Span else {
+                SentrySDKLog.error("SentrySpanInternal is not a Span.")
+                return nil
+            }
+            return span.parentSpanId
+        }
+        set {
+            guard let span = self as? Span else {
+                SentrySDKLog.error("SentrySpanInternal is not a Span.")
+                return
+            }
+            span.parentSpanId = newValue
+        }
+    }
+
+    @nonobjc
     var sampleDecision: SentrySampleDecision {
         get { (self as? Span)?.sampled ?? .undecided }
         set { (self as? Span)?.sampled = newValue }

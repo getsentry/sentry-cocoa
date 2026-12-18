@@ -1,4 +1,3 @@
-#import "SentryBreadcrumb.h"
 #import "SentryInternalSerializable.h"
 #import <XCTest/XCTest.h>
 #if SWIFT_PACKAGE

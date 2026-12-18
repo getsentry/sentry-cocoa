@@ -31,13 +31,13 @@ import Foundation
     }
 
     @objc public var handled: NSNumber? {
-        get { wrapped.handled }
-        set { wrapped.handled = newValue }
+        get { wrapped.handled.map { NSNumber(value: $0) } }
+        set { wrapped.handled = newValue?.boolValue }
     }
 
     @objc public var synthetic: NSNumber? {
-        get { wrapped.synthetic }
-        set { wrapped.synthetic = newValue }
+        get { wrapped.synthetic.map { NSNumber(value: $0) } }
+        set { wrapped.synthetic = newValue?.boolValue }
     }
 
     @objc public var helpLink: String? {

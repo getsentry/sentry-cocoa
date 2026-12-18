@@ -1,4 +1,5 @@
 #import "SentryProfilingId.h"
+#import "SentryTracer+SwiftPrivate.h"
 #import "SentryTracer.h"
 
 @interface SentryTracer ()

@@ -1,14 +1,10 @@
 @import SentryTestUtilsObjC;
 #import "SentryInternalSerializable.h"
 @import _SentryPrivate;
-#import "SentryBreadcrumb.h"
 #import "SentryCrashReportConverter.h"
 #import "SentryDateUtils.h"
-#import "SentryDebugMeta.h"
 #import "SentryFrame.h"
-#import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
-#import "SentryStacktrace.h"
 #import "SentrySwift.h"
 #import <XCTest/XCTest.h>
 #import <signal.h>
@@ -127,7 +123,7 @@
     XCTAssertEqualObjects(
         [NSDate dateWithTimeIntervalSince1970:@(1491210797).integerValue], event.timestamp);
     XCTAssertEqual(event.debugMeta.count, (unsigned long)13);
-    SentryDebugMeta *firstDebugImage = event.debugMeta.firstObject;
+    SentryDebugImage *firstDebugImage = event.debugMeta.firstObject;
     XCTAssertTrue([firstDebugImage.codeFile isEqualToString:@"/var/containers/Bundle/Application/"
                                                             @"94765405-4249-4E20-B1E7-9801C14D5645/"
                                                             @"CrashProbeiOS.app/CrashProbeiOS"]);

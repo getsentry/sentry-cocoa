@@ -203,7 +203,7 @@ final class SentryProfilerSDKBackendValueTests: XCTestCase {
         let container = SentryDependencyContainer.sharedInstance()
         let previousProvider = container.debugImageProvider
         defer { container.debugImageProvider = previousProvider }
-        let image = DebugMeta()
+        let image = DebugImage()
         image.debugID = "profiling-debug-id"
         image.codeFile = "profiling-image"
         image.imageAddress = "0x1000"

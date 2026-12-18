@@ -289,14 +289,33 @@
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
 
     /// When enabled, the SDK tracks performance for UIViewController subclasses.
-    /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
-    /// configurations even when targeting iOS or tvOS platforms.
+    /// - Warning: Unavailable when the SwiftPM `NoUIFramework` trait is enabled.
     /// @note The default is @c true.
     @objc public var enableUIViewControllerTracing: Bool = true
 
-    /// Automatically attaches a screenshot when capturing an error or exception.
+    /// When enabled, the SDK swizzles each `UIViewController` subclass lazily, the first time an
+    /// instance of it is created, instead of discovering and swizzling every subclass when the SDK
+    /// starts.
+    ///
+    /// Only classes the app actually instantiates are touched, which keeps SDK start cheap in apps
+    /// with many view controllers and never realizes `@available`-gated subclasses on OS versions
+    /// below their gate. In-app superclasses of an instantiated view controller are swizzled with
+    /// it, so lifecycle methods they implement are part of the `ui.load` transaction.
+    ///
+    /// When disabled, the SDK scans the in-app binary images for all `UIViewController` subclasses
+    /// at start and swizzles them up front. This realizes every subclass, including
+    /// `@available`-gated ones that reference newer-framework types, which can crash on OS versions
+    /// below the gate.
+    ///
+    /// Requires `enableUIViewControllerTracing` and `enableSwizzling`. Configure this option before
+    /// starting the SDK.
     /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
     /// configurations even when targeting iOS or tvOS platforms.
+    /// @note The default is @c true.
+    @objc public var enableUIViewControllerInitSwizzling: Bool = true
+
+    /// Automatically attaches a screenshot when capturing an error or exception.
+    /// - Warning: Unavailable when the SwiftPM `NoUIFramework` trait is enabled.
     /// @note Default value is @c false.
     /// - Note: On visionOS, only UIKit window content (2D Scenes) is captured. Content in
     ///   immersive spaces or volumetric windows rendered via RealityKit is not included.
@@ -311,8 +330,7 @@
 
     /// @brief Automatically attaches a textual representation of the view hierarchy when capturing an
     /// error event.
-    /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
-    /// configurations even when targeting iOS or tvOS platforms.
+    /// - Warning: Unavailable when the SwiftPM `NoUIFramework` trait is enabled.
     /// @note Default value is @c false.
     /// - Note: On visionOS, only the UIKit window hierarchy (2D Scenes) is captured. Views in
     ///   immersive spaces or volumetric windows rendered via RealityKit are not included.
@@ -320,22 +338,19 @@
 
     /// @brief If enabled, view hierarchy attachment will contain view `accessibilityIdentifier`.
     /// Set it to @c false if your project uses `accessibilityIdentifier` for PII.
-    /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
-    /// configurations even when targeting iOS or tvOS platforms.
+    /// - Warning: Unavailable when the SwiftPM `NoUIFramework` trait is enabled.
     /// @note Default value is @c true.
     @objc public var reportAccessibilityIdentifier: Bool = true
 
     /// When enabled, the SDK creates transactions for UI events like buttons clicks, switch toggles,
     /// and other ui elements that uses UIControl @c sendAction:to:forEvent:
-    /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
-    /// configurations even when targeting iOS or tvOS platforms.
+    /// - Warning: Unavailable when the SwiftPM `NoUIFramework` trait is enabled.
     /// @note Default value is @c true.
     @objc public var enableUserInteractionTracing: Bool = true
 
     /// How long an idle transaction waits for new children after all its child spans finished. Only UI
     /// event transactions are idle transactions.
-    /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
-    /// configurations even when targeting iOS or tvOS platforms.
+    /// - Warning: Unavailable when the SwiftPM `NoUIFramework` trait is enabled.
     /// @note The default is 3 seconds.
     @objc public var idleTimeout: TimeInterval = 3.0
 
@@ -349,8 +364,7 @@
     /// `app.vitals.start.type:cold`, and
     /// `app.vitals.start.type:warm`.
     ///
-    /// @warning This feature is not available in @c DebugWithoutUIKit and @c ReleaseWithoutUIKit
-    /// configurations even when targeting iOS or tvOS platforms.
+    /// - Warning: Unavailable when the SwiftPM `NoUIFramework` trait is enabled.
     ///
     /// @note Default value is @c true.
     @objc public var enablePreWarmedAppStartTracing: Bool = true
@@ -693,8 +707,7 @@
     /// A block that configures the user feedback feature.
     ///
     /// Use this to customize the form shown by `SentrySDK.feedback.show()`,
-    /// `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`. Configure the deprecated
-    /// managed widget only via `SentryUserFeedbackConfiguration.configureWidget`.
+    /// `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`.
     @available(iOSApplicationExtension, unavailable)
     @objc public var configureUserFeedback: SentryUserFeedbackConfigurationCallback? {
         didSet {

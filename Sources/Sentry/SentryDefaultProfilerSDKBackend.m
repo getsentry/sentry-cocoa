@@ -79,7 +79,7 @@
             return;
         }
         NSMutableArray<NSDictionary<NSString *, id> *> *images = [NSMutableArray array];
-        for (SentryDebugMeta *image in [debugImageProvider getDebugImagesFromCache]) {
+        for (SentryDebugImage *image in [debugImageProvider getDebugImagesFromCache]) {
             [images addObject:[image serialize]];
         }
         NSDictionary<NSString *, id> *serializedMetrics = serializeMetrics();
@@ -127,7 +127,7 @@
     }
     return ^{
         NSMutableArray<NSDictionary<NSString *, id> *> *images = [NSMutableArray array];
-        for (SentryDebugMeta *image in [provider getDebugImagesFromCache]) {
+        for (SentryDebugImage *image in [provider getDebugImagesFromCache]) {
             [images addObject:[image serialize]];
         }
         return [images copy];

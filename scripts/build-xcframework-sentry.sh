@@ -53,8 +53,6 @@ scheme=Sentry
 framework_name=Sentry
 linkage=dynamic
 with_arm64e=false
-# Resolve the V10 header gates before distributing the framework.
-export SDK_V10=1
 export SENTRY_BUILD_XCFRAMEWORK=1
 case "$variant" in
     Sentry) linkage=static; with_arm64e=true ;;
@@ -71,18 +69,12 @@ case "$SDKS" in
     *) IFS=',' read -r -a sdks <<< "$SDKS" ;;
 esac
 
-optimization="$(read_xcconfig_value_or_exit --key SWIFT_OPTIMIZATION_LEVEL_Release \
-    --file "$PACKAGE_PATH/Sources/Configuration/SDK.xcconfig")"
-
 version="$(read_xcconfig_value_or_exit \
     --key MARKETING_VERSION \
     --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 work="$OUTPUT_DIR/build/$variant"
-# Private headers do not depend on the SDK.
-private_headers="$work/prepared/PrivateHeaders"
-"$SCRIPT_DIR/prepare-private-headers.sh" --output-dir "$private_headers"
 
 for sdk in "${sdks[@]}"; do
     archs="$(sdk_base_architectures "$sdk")"
@@ -97,7 +89,7 @@ for sdk in "${sdks[@]}"; do
         --package-path "$PACKAGE_PATH" \
         --configuration Release \
         --output-dir "$work" \
-        --swift-optimization-level "$optimization"
+        --swift-optimization-level -Osize
     prepared="$work/prepared/$sdk"
     "$SCRIPT_DIR/prepare-sentry-framework-inputs.sh" \
         --product-type "$linkage" \
@@ -116,7 +108,6 @@ for sdk in "${sdks[@]}"; do
         --archs "$archs" \
         --static-lib "$lib" \
         --headers "$prepared/Headers" \
-        --private-headers "$private_headers" \
         --modules "$prepared/Modules" \
         --resources "$prepared/Resources"
 done

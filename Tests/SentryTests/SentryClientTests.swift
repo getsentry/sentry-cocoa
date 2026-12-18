@@ -65,7 +65,7 @@ final class SentryClientTests: XCTestCase {
         let queue = DispatchQueue(label: "SentryHubTests", qos: .utility, attributes: [.concurrent])
         let dispatchQueue = TestSentryDispatchQueueWrapper()
 
-        let feedback = SentryFeedback(message: "A test message", name: "Abe Tester", email: "abe.tester@sentry.io", source: .custom, associatedEventId: SentryId())
+        let feedback = SentryFeedback(message: "A test message", name: "Abe Tester", email: "abe.tester@sentry.io", source: .custom(), associatedEventId: SentryId())
 
         let eventContextEnricher = TestEventContextEnricher()
         let notificationCenter = TestNSNotificationCenterWrapper()
@@ -3354,6 +3354,36 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNil(event.context?["flags"])
     }
 
+    func testCaptureFeedback_whenScopeHasTags_shouldApplyTags() throws {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let scope = Scope()
+        scope.setTag(value: "thumbs_up", key: "rating")
+
+        // -- Act --
+        sut.capture(feedback: fixture.feedback, scope: scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
+        let event: Event = invocation.0
+        XCTAssertEqual(event.tags?["rating"], "thumbs_up")
+    }
+
+    func testCaptureFeedback_whenCustomSourceHasValue_shouldSendValue() throws {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .custom("app.rating"))
+
+        // -- Act --
+        sut.capture(feedback: feedback, scope: fixture.scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
+        let event: Event = invocation.0
+        let feedbackContext = try XCTUnwrap(contextEntry(event.context?["feedback"]))
+        XCTAssertEqual(feedbackContext["source"] as? String, "app.rating")
+    }
+
     func testDistIsSet() throws {
         let dist = "dist"
         let eventId = fixture.getSut(configureOptions: { options in
@@ -4233,7 +4263,7 @@ extension SentryClientTests {
 
     private func givenEventWithDebugMeta() -> Event {
         let event = Event(level: SentryLevel.fatal)
-        let debugMeta = DebugMeta()
+        let debugMeta = DebugImage()
         debugMeta.codeFile = "Me"
         let debugMetas = [debugMeta]
         event.debugMeta = debugMetas
@@ -4346,7 +4376,7 @@ extension SentryClientTests {
         assertValidThreads(actual: event.threads)
     }
 
-    private func assertValidDebugMeta(actual: [DebugMeta]?, forThreads threads: [SentryThread]?) {
+    private func assertValidDebugMeta(actual: [DebugImage]?, forThreads threads: [SentryThread]?) {
         let debugMetas = fixture.debugImageProvider.getDebugImagesFromCacheForThreads(threads: threads ?? [])
 
         XCTAssertEqual(debugMetas.count, actual?.count)

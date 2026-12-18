@@ -6,7 +6,6 @@
 #import "SentryLogC.h"
 #import "SentryNoOpSpan.h"
 #import "SentrySanitizerUtils.h"
-#import "SentrySpanId.h"
 #import "SentrySpanInternal+Private.h"
 #import "SentrySwift.h"
 #import "SentryThreadSnapshot.h"
