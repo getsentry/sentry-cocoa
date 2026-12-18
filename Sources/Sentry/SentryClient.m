@@ -1,7 +1,6 @@
 #import "SentryClient.h"
 #import "NSMutableDictionary+Sentry.h"
 #import "SentryClient+Attachments.h"
-#import "SentryClient+ErrorEvents.h"
 #import "SentryClient+EventCapture.h"
 #import "SentryClient+EventContext.h"
 #import "SentryClient+EventPreparation.h"
@@ -22,7 +21,6 @@
 #import "SentryMsgPackSerializer.h"
 #import "SentryNSError.h"
 #import "SentrySDK+Private.h"
-#import "SentrySanitizerUtils.h"
 #import "SentrySerialization.h"
 #import "SentryStacktraceBuilder.h"
 #import "SentrySwift.h"
@@ -55,7 +53,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 - (_Nullable instancetype)initWithOptions:(SentryOptions *)options
 {
     [SentryClientEventContextLinker class];
-    [SentryClientErrorEventsLinker class];
     [SentryClientTelemetryLinker class];
     [SentryClientReplayAndFeedbackLinker class];
     [SentryClientAttachmentsLinker class];
@@ -526,23 +523,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 - (void)logDisabledMessage
 {
     SENTRY_LOG_DEBUG(@"SDK disabled or no DSN set. Won't do anything.");
-}
-
-- (void)setUserInfo:(NSDictionary *_Nullable)userInfo withEvent:(SentryEvent *_Nullable)event
-{
-    if (nil != event && nil != userInfo && userInfo.count > 0) {
-        NSMutableDictionary *context;
-        if (event.context == nil) {
-            context = [[NSMutableDictionary alloc] init];
-        } else {
-            context = [event.context mutableCopy];
-        }
-
-        // Event.context is a Swift dictionary, so mutating the local copy is not visible
-        // until it is assigned back onto the property.
-        [context setValue:sentry_sanitize_dictionary(userInfo) forKey:@"user info"];
-        event.context = context;
-    }
 }
 
 @end
