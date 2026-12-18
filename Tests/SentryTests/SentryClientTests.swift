@@ -65,7 +65,7 @@ final class SentryClientTests: XCTestCase {
         let queue = DispatchQueue(label: "SentryHubTests", qos: .utility, attributes: [.concurrent])
         let dispatchQueue = TestSentryDispatchQueueWrapper()
 
-        let feedback = SentryFeedback(message: "A test message", name: "Abe Tester", email: "abe.tester@sentry.io", source: .custom, associatedEventId: SentryId())
+        let feedback = SentryFeedback(message: "A test message", name: "Abe Tester", email: "abe.tester@sentry.io", source: .custom(), associatedEventId: SentryId())
 
         let eventContextEnricher = TestEventContextEnricher()
         let notificationCenter = TestNSNotificationCenterWrapper()
@@ -3300,10 +3300,10 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(event.tags?["rating"], "thumbs_up")
     }
 
-    func testCaptureFeedback_whenSourceIsOther_shouldSendValue() throws {
+    func testCaptureFeedback_whenCustomSourceHasValue_shouldSendValue() throws {
         // -- Arrange --
         let sut = fixture.getSut()
-        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .other("app.rating"))
+        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .custom("app.rating"))
 
         // -- Act --
         sut.capture(feedback: feedback, scope: fixture.scope)

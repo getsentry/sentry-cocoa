@@ -10,13 +10,13 @@ extension SentryObjCFeedbackSource {
     init(_ underlying: SentryFeedback.SentryFeedbackSource) {
         switch underlying {
         case .widget: self = .widget
-        case .custom, .other: self = .custom
+        case .custom: self = .custom
         }
     }
     var underlying: SentryFeedback.SentryFeedbackSource {
         switch self {
         case .widget: return .widget
-        case .custom: return .custom
+        case .custom: return .custom()
         }
     }
 }

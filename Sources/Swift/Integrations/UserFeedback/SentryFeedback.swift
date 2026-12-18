@@ -8,16 +8,15 @@ public final class SentryFeedback: NSObject {
         public var serialize: String {
             switch self {
             case .widget: return "widget"
-            case .custom: return "custom"
-            case .other(let value): return value
+            case .custom(let value): return value ?? "custom"
             }
         }
         
         case widget
-        case custom
-        /// A free-form value sent as the feedback `source` as is, such as `"app.rating"`, so apps
-        /// can use the same value as other Sentry SDKs that accept any string.
-        case other(String)
+        /// Feedback captured with your own UI. Pass a free-form value, such as `"app.rating"`, to
+        /// send it as the feedback `source` as is, so apps can use the same value as other Sentry
+        /// SDKs that accept any string. Without a value, the source is `"custom"`.
+        case custom(String? = nil)
     }
     
     var name: String?
