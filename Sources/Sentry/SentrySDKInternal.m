@@ -682,7 +682,8 @@ static BOOL sdkStarted;
         // Gatekeeper
         return;
     }
-    SentryOptions *options = [SentrySDKInternal.currentHub getClient].options;
+    SentryOptions *options
+        = ((SentryClientInternal *)[SentrySDKInternal.currentHub getClient]).options;
 
     [SentrySwiftIntegrationInstaller installWith:options];
 }
