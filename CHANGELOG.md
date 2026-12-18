@@ -26,7 +26,7 @@
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged. A MetricKit crash event that is sent on its own also has the termination reason in its mechanism data (#9599, #10024)
 - Make `Scope.propagationContext` public and read-only to read the trace ID and span ID the SDK propagates when no span is active (#10036)
-- Add `SentrySDK.internal.setTrace(_:spanId:sampled:sampleRand:)` so hybrid SDKs can pass the sampling decision of the trace, which the SDK propagates as the sampled flag in `sentry-trace` and as `sentry-sample_rand` in `baggage` (#10174)
+- Add `SentrySDK.internal.setTrace(_:spanId:sampled:sampleRand:)` so hybrid SDKs can pass the sampling decision of the trace, which the SDK propagates as the sampled flag in `sentry-trace` and as `sentry-sample_rand` in `baggage` (#10186)
 
 ### Breaking Changes
 
@@ -144,7 +144,7 @@
 - Objective-C `SentryTransactionContext` built with a `SpanContext` initializer now has an empty name, so transaction serialization stays valid JSON (#9984)
 - Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10067)
 - Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
-- Omit the sampled flag from the `sentry-trace` header of outgoing requests when no span is active, instead of marking the trace as not sampled, so the downstream service makes the sampling decision (#10174)
+- Omit the sampled flag from the `sentry-trace` header of outgoing requests when no span is active, instead of marking the trace as not sampled, so the downstream service makes the sampling decision (#10186)
 
 ## 9.36.0
 
