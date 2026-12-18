@@ -26,14 +26,22 @@ import UIKit
     
     @objc private let helper: SentryDefaultUIViewControllerPerformanceTracker
     
-    override init() {
-        let inAppIncludes = SentryDependencyContainer.sharedInstance().startOptions?.inAppIncludes ?? []
-        inAppLogic = SentryInAppLogic(inAppIncludes: inAppIncludes)
+    /// The tracker can be created before the SDK starts, so `options` may be `nil`.
+    /// ``SentryUIViewControllerSwizzling`` sets the options of the running SDK when it starts.
+    init(options: Options?) {
+        inAppLogic = SentryInAppLogic(inAppIncludes: options?.inAppIncludes ?? [])
         helper = SentryDefaultUIViewControllerPerformanceTracker(tracker: SentryPerformanceTracker.shared)
+        helper.swizzleClassNameExcludes = options?.swizzleClassNameExcludes ?? []
+        super.init()
     }
     
     @objc public var inAppLogic: SentryInAppLogic
     
+    var swizzleClassNameExcludes: Set<String> {
+        get { helper.swizzleClassNameExcludes }
+        set { helper.swizzleClassNameExcludes = newValue }
+    }
+
     @objc public var alwaysWaitForFullDisplay: Bool { get {
         helper.alwaysWaitForFullDisplay
     } set {

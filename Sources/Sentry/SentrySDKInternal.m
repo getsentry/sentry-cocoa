@@ -110,11 +110,6 @@ static BOOL sdkStarted;
     }
 }
 
-+ (nullable SentryOptions *)options
-{
-    return SentryDependencyContainer.sharedInstance.startOptions;
-}
-
 /** Internal, only needed for testing. */
 + (void)setCurrentHub:(nullable SentryHubInternal *)hub
 {

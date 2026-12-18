@@ -41,6 +41,25 @@ flowchart TD
     HTTP --> Files["SentryFileManager: on-disk envelope storage"]
 ```
 
+## Options Ownership
+
+`SentryClient` owns the options of the running SDK. Code that runs while the SDK is enabled reads them from the client bound to the hub, for example through `Hub.currentOptions`, or gets them passed in by its integration.
+
+`SentryDependencyContainer.startOptions` is a bootstrap holder for the options passed to `SentrySDK.start`. Only use it where no client is available:
+
+| Reader                                                                                                                                             | Why the client doesn't work                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Lazy dependencies: `fileManager`, `appStateManager`, `threadInspector`, `networkTracker`, `screenshotSource`, `uiViewControllerPerformanceTracker` | Can be built before the client is bound, and for the locking reason below |
+| `SentryTracedView`, `sentryReplayPreviewMask`                                                                                                      | Run in Xcode previews, where the SDK never creates a client               |
+
+Builders of lazy dependencies must not read the client. They hold the container's lock, and `SentrySDKInternal.currentHub` accesses the container while holding its own lock, so this could deadlock.
+
+The client has no options in three situations:
+
+- **Start from a background thread**: the SDK binds the client asynchronously on the main thread. Lazy dependencies use `startOptions`; everything else treats the SDK as not enabled yet.
+- **Xcode previews**: `start` only sets `startOptions`.
+- **After `close`**: the SDK isn't enabled. `startOptions` is kept, so lazy dependencies created before the next start still work.
+
 ## Feature Areas
 
 - **Performance Tracking**: `SentryTracer`, `SentrySpan`, `SentryPerformanceTracker` for transaction monitoring

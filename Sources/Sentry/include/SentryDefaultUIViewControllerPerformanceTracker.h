@@ -25,6 +25,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic) BOOL alwaysWaitForFullDisplay;
 
+/** Class name patterns of the view controllers to skip, see @c swizzleClassNameExcludes. */
+@property (nonatomic, copy) NSSet<NSString *> *swizzleClassNameExcludes;
+
 SENTRY_NO_INIT
 
 - (instancetype)initWithTracker:(SENTRY_SWIFT_MIGRATION_ID(SentryPerformanceTracker))tracker;
