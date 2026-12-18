@@ -38639,18 +38639,14 @@
                 "usr": "s:SS"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
             "mangledName": "$s6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOSo0aI0CSgSayAA10AttachmentCGSgtcfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "initWithMessage:name:email:source:associatedEventId:attachments:",
             "printedName": "init(message:name:email:source:associatedEventId:attachments:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryFeedback(im)initWithMessage:name:email:source:associatedEventId:attachments:"
+            "usr": "s:6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOSo0aI0CSgSayAA10AttachmentCGSgtcfc"
           },
           {
             "children": [
@@ -38658,55 +38654,64 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
                   },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryFeedbackSource",
+                    "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
+                    "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryFeedbackSource",
+                    "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
+                    "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
+                  }
+                ],
+                "declKind": "Func",
+                "funcSelfKind": "NonMutating",
+                "kind": "Function",
+                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO2eeoiySbAE_AEtFZ",
+                "moduleName": "Sentry",
+                "name": "==",
+                "printedName": "==(_:_:)",
+                "static": true,
+                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO2eeoiySbAE_AEtFZ"
+              },
+              {
+                "children": [
                   {
                     "children": [
                       {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
-                        "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Optional",
-                    "printedName": "Sentry.SentryFeedback.SentryFeedbackSource?",
-                    "usr": "s:Sq"
-                  }
-                ],
-                "declKind": "Constructor",
-                "init_kind": "Designated",
-                "kind": "Constructor",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO8rawValueAESgSi_tcfc",
-                "moduleName": "Sentry",
-                "name": "init",
-                "printedName": "init(rawValue:)",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO8rawValueAESgSi_tcfc"
-              },
-              {
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
-                  }
-                ],
-                "declKind": "TypeAlias",
-                "kind": "TypeAlias",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO8RawValuea",
-                "moduleName": "Sentry",
-                "name": "RawValue",
-                "printedName": "RawValue",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO8RawValuea"
-              },
-              {
-                "children": [
-                  {
-                    "children": [
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "String",
+                                "printedName": "Swift.String",
+                                "usr": "s:SS"
+                              }
+                            ],
+                            "kind": "TypeNominal",
+                            "name": "Optional",
+                            "printedName": "Swift.String?",
+                            "usr": "s:Sq"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "SentryFeedbackSource",
+                            "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
+                            "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
+                          }
+                        ],
+                        "kind": "TypeFunc",
+                        "name": "Function",
+                        "printedName": "(Swift.String?) -> Sentry.SentryFeedback.SentryFeedbackSource"
+                      },
                       {
                         "children": [
                           {
@@ -38719,66 +38724,20 @@
                         "kind": "TypeNominal",
                         "name": "Metatype",
                         "printedName": "Sentry.SentryFeedback.SentryFeedbackSource.Type"
-                      },
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
-                        "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
                       }
                     ],
                     "kind": "TypeFunc",
                     "name": "Function",
-                    "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> Sentry.SentryFeedback.SentryFeedbackSource"
+                    "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> (Swift.String?) -> Sentry.SentryFeedback.SentryFeedbackSource"
                   }
-                ],
-                "declAttributes": [
-                  "ObjC"
                 ],
                 "declKind": "EnumElement",
                 "kind": "Var",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO6customyA2EmF",
+                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO6customyAESSSgcAEmF",
                 "moduleName": "Sentry",
                 "name": "custom",
                 "printedName": "custom",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO6customyA2EmF"
-              },
-              {
-                "accessors": [
-                  {
-                    "accessorKind": "get",
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Int",
-                        "printedName": "Swift.Int",
-                        "usr": "s:Si"
-                      }
-                    ],
-                    "declKind": "Accessor",
-                    "kind": "Accessor",
-                    "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO8rawValueSivg",
-                    "moduleName": "Sentry",
-                    "name": "Get",
-                    "printedName": "Get()",
-                    "usr": "s:6Sentry0A8FeedbackC0aB6SourceO8rawValueSivg"
-                  }
-                ],
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
-                  }
-                ],
-                "declKind": "Var",
-                "kind": "Var",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO8rawValueSivp",
-                "moduleName": "Sentry",
-                "name": "rawValue",
-                "printedName": "rawValue",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO8rawValueSivp"
+                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO6customyAESSSgcAEmF"
               },
               {
                 "accessors": [
@@ -38846,9 +38805,6 @@
                     "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> Sentry.SentryFeedback.SentryFeedbackSource"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "EnumElement",
                 "kind": "Var",
                 "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO6widgetyA2EmF",
@@ -38879,49 +38835,9 @@
                 "name": "Escapable",
                 "printedName": "Escapable",
                 "usr": "s:s9EscapableP"
-              },
-              {
-                "kind": "Conformance",
-                "mangledName": "$sSH",
-                "name": "Hashable",
-                "printedName": "Hashable",
-                "usr": "s:SH"
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "Int",
-                            "printedName": "Swift.Int",
-                            "usr": "s:Si"
-                          }
-                        ],
-                        "kind": "TypeNameAlias",
-                        "name": "RawValue",
-                        "printedName": "Sentry.SentryFeedback.SentryFeedbackSource.RawValue"
-                      }
-                    ],
-                    "kind": "TypeWitness",
-                    "name": "RawValue",
-                    "printedName": "RawValue"
-                  }
-                ],
-                "kind": "Conformance",
-                "mangledName": "$sSY",
-                "name": "RawRepresentable",
-                "printedName": "RawRepresentable",
-                "usr": "s:SY"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Enum",
-            "enumRawTypeName": "Int",
             "kind": "TypeDecl",
             "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO",
             "moduleName": "Sentry",
@@ -39226,259 +39142,6 @@
         ],
         "superclassUsr": "c:objc(cs)NSObject",
         "usr": "c:@M@Sentry@objc(cs)SentryFeedbackAPI"
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
-              },
-              {
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryFeedbackSource",
-                    "printedName": "Sentry.SentryFeedbackSource",
-                    "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                  }
-                ],
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "Sentry.SentryFeedbackSource?",
-                "usr": "s:Sq"
-              }
-            ],
-            "declKind": "Constructor",
-            "implicit": true,
-            "init_kind": "Designated",
-            "kind": "Constructor",
-            "mangledName": "$sSo20SentryFeedbackSourceV8rawValueABSgSi_tcfc",
-            "moduleName": "Sentry",
-            "name": "init",
-            "printedName": "init(rawValue:)",
-            "usr": "s:So20SentryFeedbackSourceV8rawValueABSgSi_tcfc"
-          },
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
-              }
-            ],
-            "declKind": "TypeAlias",
-            "implicit": true,
-            "kind": "TypeAlias",
-            "mangledName": "$sSo20SentryFeedbackSourceV8RawValuea",
-            "moduleName": "Sentry",
-            "name": "RawValue",
-            "printedName": "RawValue",
-            "usr": "s:So20SentryFeedbackSourceV8RawValuea"
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedbackSource",
-                        "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Metatype",
-                    "printedName": "Sentry.SentryFeedbackSource.Type"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryFeedbackSource",
-                    "printedName": "Sentry.SentryFeedbackSource",
-                    "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                  }
-                ],
-                "kind": "TypeFunc",
-                "name": "Function",
-                "printedName": "(Sentry.SentryFeedbackSource.Type) -> Sentry.SentryFeedbackSource"
-              }
-            ],
-            "declAttributes": [
-              "ObjC"
-            ],
-            "declKind": "EnumElement",
-            "kind": "Var",
-            "moduleName": "Sentry",
-            "name": "custom",
-            "printedName": "custom",
-            "usr": "c:@M@Sentry@E@SentryFeedbackSource@SentryFeedbackSourceCustom"
-          },
-          {
-            "accessors": [
-              {
-                "accessorKind": "get",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
-                  }
-                ],
-                "declKind": "Accessor",
-                "implicit": true,
-                "kind": "Accessor",
-                "mangledName": "$sSo20SentryFeedbackSourceV8rawValueSivg",
-                "moduleName": "Sentry",
-                "name": "Get",
-                "printedName": "Get()",
-                "usr": "s:So20SentryFeedbackSourceV8rawValueSivg"
-              }
-            ],
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
-              }
-            ],
-            "declKind": "Var",
-            "implicit": true,
-            "kind": "Var",
-            "mangledName": "$sSo20SentryFeedbackSourceV8rawValueSivp",
-            "moduleName": "Sentry",
-            "name": "rawValue",
-            "printedName": "rawValue",
-            "usr": "s:So20SentryFeedbackSourceV8rawValueSivp"
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedbackSource",
-                        "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Metatype",
-                    "printedName": "Sentry.SentryFeedbackSource.Type"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryFeedbackSource",
-                    "printedName": "Sentry.SentryFeedbackSource",
-                    "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                  }
-                ],
-                "kind": "TypeFunc",
-                "name": "Function",
-                "printedName": "(Sentry.SentryFeedbackSource.Type) -> Sentry.SentryFeedbackSource"
-              }
-            ],
-            "declAttributes": [
-              "ObjC"
-            ],
-            "declKind": "EnumElement",
-            "kind": "Var",
-            "moduleName": "Sentry",
-            "name": "widget",
-            "printedName": "widget",
-            "usr": "c:@M@Sentry@E@SentryFeedbackSource@SentryFeedbackSourceWidget"
-          }
-        ],
-        "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss8CopyableP",
-            "name": "Copyable",
-            "printedName": "Copyable",
-            "usr": "s:s8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss9EscapableP",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Int",
-                        "printedName": "Swift.Int",
-                        "usr": "s:Si"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "RawValue",
-                    "printedName": "Sentry.SentryFeedbackSource.RawValue"
-                  }
-                ],
-                "kind": "TypeWitness",
-                "name": "RawValue",
-                "printedName": "RawValue"
-              }
-            ],
-            "kind": "Conformance",
-            "mangledName": "$sSY",
-            "name": "RawRepresentable",
-            "printedName": "RawRepresentable",
-            "usr": "s:SY"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss8SendableP",
-            "name": "Sendable",
-            "printedName": "Sendable",
-            "usr": "s:s8SendableP"
-          }
-        ],
-        "declAttributes": [
-          "Dynamic",
-          "ObjC",
-          "Sendable",
-          "SynthesizedProtocol",
-          "SynthesizedProtocol"
-        ],
-        "declKind": "Enum",
-        "enumRawTypeName": "Int",
-        "kind": "TypeDecl",
-        "moduleName": "Sentry",
-        "name": "SentryFeedbackSource",
-        "objc_name": "SentryFeedbackSource",
-        "printedName": "SentryFeedbackSource",
-        "usr": "c:@M@Sentry@E@SentryFeedbackSource"
       },
       {
         "children": [
@@ -40719,6 +40382,40 @@
             "objc_name": "captureFeedback:",
             "printedName": "capture(feedback:)",
             "usr": "c:@M@Sentry@objc(cs)SentryHub(im)captureFeedback:"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Scope",
+                "printedName": "Sentry.Scope",
+                "usr": "c:@M@Sentry@objc(cs)SentryScope"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryFeedback",
+                "printedName": "Sentry.SentryFeedback",
+                "usr": "c:@M@Sentry@objc(cs)SentryFeedback"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declAttributes": [
+              "Final",
+              "ObjC"
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A3HubC7capture8feedback5scopeyAA0A8FeedbackC_AA5ScopeCtF",
+            "moduleName": "Sentry",
+            "name": "capture",
+            "objc_name": "captureFeedback:withScope:",
+            "printedName": "capture(feedback:scope:)",
+            "usr": "c:@M@Sentry@objc(cs)SentryHub(im)captureFeedback:withScope:"
           },
           {
             "children": [
@@ -61698,6 +61395,87 @@
             "printedName": "capture(feedback:)",
             "static": true,
             "usr": "s:6Sentry0A3SDKO7capture8feedbackyAA0A8FeedbackC_tFZ"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      }
+                    ],
+                    "kind": "TypeNameAlias",
+                    "name": "Void",
+                    "printedName": "Swift.Void"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Scope",
+                    "printedName": "Sentry.Scope",
+                    "usr": "c:@M@Sentry@objc(cs)SentryScope"
+                  }
+                ],
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(Sentry.Scope) -> Swift.Void"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryFeedback",
+                "printedName": "Sentry.SentryFeedback",
+                "usr": "c:@M@Sentry@objc(cs)SentryFeedback"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "isFromExtension": true,
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A3SDKO7capture8feedback5blockyAA0A8FeedbackC_yAA5ScopeCctFZ",
+            "moduleName": "Sentry",
+            "name": "capture",
+            "printedName": "capture(feedback:block:)",
+            "static": true,
+            "usr": "s:6Sentry0A3SDKO7capture8feedback5blockyAA0A8FeedbackC_yAA5ScopeCctFZ"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Scope",
+                "printedName": "Sentry.Scope",
+                "usr": "c:@M@Sentry@objc(cs)SentryScope"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryFeedback",
+                "printedName": "Sentry.SentryFeedback",
+                "usr": "c:@M@Sentry@objc(cs)SentryFeedback"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "isFromExtension": true,
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A3SDKO7capture8feedback5scopeyAA0A8FeedbackC_AA5ScopeCtFZ",
+            "moduleName": "Sentry",
+            "name": "capture",
+            "printedName": "capture(feedback:scope:)",
+            "static": true,
+            "usr": "s:6Sentry0A3SDKO7capture8feedback5scopeyAA0A8FeedbackC_AA5ScopeCtFZ"
           },
           {
             "children": [

@@ -249,4 +249,59 @@
     XCTAssertNil(feedback.attachments);
 }
 
+#pragma mark - Custom source
+
+- (void)testCustomSource_whenNotSet_shouldReturnNil
+{
+    // -- Act --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"Feedback message"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+
+    // -- Assert --
+    XCTAssertNil(feedback.customSource);
+}
+
+- (void)testCustomSource_whenSet_shouldReturnValue
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"Feedback message"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+
+    // -- Act --
+    feedback.customSource = @"app.rating";
+
+    // -- Assert --
+    XCTAssertEqualObjects(feedback.customSource, @"app.rating");
+}
+
+- (void)testCustomSource_whenSetToNil_shouldReturnNil
+{
+    // -- Arrange --
+    SentryObjCFeedback *feedback =
+        [[SentryObjCFeedback alloc] initWithMessage:@"Feedback message"
+                                               name:nil
+                                              email:nil
+                                             source:SentryObjCFeedbackSourceCustom
+                                  associatedEventId:nil
+                                        attachments:nil];
+    feedback.customSource = @"app.rating";
+
+    // -- Act --
+    feedback.customSource = nil;
+
+    // -- Assert --
+    XCTAssertNil(feedback.customSource);
+    XCTAssertEqual(feedback.source, SentryObjCFeedbackSourceCustom);
+}
+
 @end

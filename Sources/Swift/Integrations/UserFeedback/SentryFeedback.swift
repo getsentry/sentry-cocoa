@@ -4,22 +4,26 @@ import Foundation
 
 @objcMembers
 public final class SentryFeedback: NSObject {
-    @objc public enum SentryFeedbackSource: Int {
+    public enum SentryFeedbackSource: Equatable {
         public var serialize: String {
             switch self {
             case .widget: return "widget"
-            case .custom: return "custom"
+            case .custom(let value): return value ?? "custom"
             }
         }
         
         case widget
-        case custom
+        /// Feedback captured with your own UI. Pass a free-form value, such as `"app.rating"`, to
+        /// send it as the feedback `source` as is, so apps can use the same value as other Sentry
+        /// SDKs that accept any string. Without a value, the source is `"custom"`.
+        case custom(String? = nil)
     }
     
     var name: String?
     var email: String?
     var message: String
-    var source: SentryFeedbackSource
+    @_spi(Private) public var source: SentryFeedbackSource
+
     @_spi(Private) public let eventId: SentryId
 
     /// Attachments for this feedback submission, like a screenshot.
@@ -33,7 +37,7 @@ public final class SentryFeedback: NSObject {
     /// - parameters:
     ///   - associatedEventId: The ID for an event you'd like associated with the feedback.
     ///   - attachments: Attachment objects for any files to include with the feedback.
-    @objc public init(message: String, name: String?, email: String?, source: SentryFeedbackSource = .widget, associatedEventId: SentryId? = nil, attachments: [Attachment]? = nil) {
+    public init(message: String, name: String?, email: String?, source: SentryFeedbackSource = .widget, associatedEventId: SentryId? = nil, attachments: [Attachment]? = nil) {
         self.eventId = SentryId()
         self.name = name
         self.email = email
