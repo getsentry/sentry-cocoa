@@ -799,14 +799,6 @@ static BOOL sdkStarted;
     // configuration options, not the current ones
     SentryProfileConfiguration *profileConfiguration = sentry_getProfileConfiguration();
     if (profileConfiguration.isProfilingThisLaunch) {
-        if (profileConfiguration.profileOptions == nil) {
-            SENTRY_LOG_WARN(
-                @"The current profiler was started on app launch and was configured as a "
-                @"transaction profiler, which cannot be stopped manually. Transaction profiling is "
-                @"deprecated and will be removed in a future SDK version.");
-            return;
-        }
-
         if (profileConfiguration.profileOptions.lifecycle == SentryProfileLifecycleTrace) {
             SENTRY_LOG_WARN(
                 @"The launch profile lifecycle was set to trace, so you cannot stop profile "
