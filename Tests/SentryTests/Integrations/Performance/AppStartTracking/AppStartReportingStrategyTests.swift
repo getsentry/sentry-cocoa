@@ -43,8 +43,6 @@ class AppStartReportingStrategyTests: XCTestCase {
         return hub
     }
 
-    // MARK: - AttachToTransactionStrategy
-
     // MARK: - StandaloneTransactionStrategy
 
     func testReport_whenSDKNotEnabled_shouldNotCaptureTransaction() {
@@ -119,21 +117,6 @@ class AppStartReportingStrategyTests: XCTestCase {
         let contexts = try XCTUnwrap(serialized["contexts"] as? [String: Any])
         let traceContext = try XCTUnwrap(contexts["trace"] as? [String: Any])
         XCTAssertEqual(traceContext["trace_id"] as? String, traceId.sentryIdString)
-    }
-
-    func testReport_whenColdStart_shouldMarkMeasurementAsRead() {
-        _ = setCurrentHub()
-        let globalMeasurement = createMeasurement(type: .warm)
-        SentrySDKInternal.setAppStartMeasurement(globalMeasurement)
-        addTeardownBlock { SentrySDKInternal.setAppStartMeasurement(nil) }
-
-        StandaloneTransactionStrategy(extendedAppLaunchManager: SentryExtendedAppLaunchManager()).report(createMeasurement(type: .cold), traceId: SentryId())
-
-        let result = SentryAppStartMeasurementProvider.appStartMeasurement(
-            forOperation: SentrySpanOperationUiLoad,
-            startTimestamp: globalMeasurement.appStartTimestamp.addingTimeInterval(globalMeasurement.duration)
-        )
-        XCTAssertNil(result, "Standalone report should mark measurement as read so no ui.load transaction picks it up")
     }
 
     // MARK: - StandaloneTransactionStrategy Integration Tests

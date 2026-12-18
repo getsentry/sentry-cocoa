@@ -16,24 +16,6 @@ import Foundation
         let timestamp: Date
     }
 
-    /// Builds app start spans for a UIViewController transaction. An intermediate grouping span
-    /// ("Cold Start" / "Warm Start") is inserted as parent for the phase spans:
-    ///
-    /// ```
-    /// UIViewController (op: ui.load)            ← tracer
-    ///   └─ Cold Start (op: app.start.cold)      ← grouping span
-    ///        ├─ Pre Runtime Init
-    ///        ├─ Runtime Init to Pre Main Initializers
-    ///        ├─ UIKit Init
-    ///        ├─ Application Init
-    ///        └─ Initial Frame Render
-    /// ```
-    @objc(buildAppStartSpansForTracer:appStartMeasurement:)
-    public static func buildAppStartSpans(forTracer tracer: AnyObject, appStartMeasurement: SentryAppStartMeasurement?) -> [any Span] {
-        guard let tracer = tracer as? SentryTracer else { return [] }
-        return buildAppStartSpans(tracer: tracer, appStartMeasurement: appStartMeasurement)
-    }
-
     /// Builds app start spans for a standalone app start transaction. Phase spans are parented
     /// directly to the tracer (no intermediate grouping span), and there is no frame render span
     /// because standalone app starts end at didFinishLaunching:
@@ -49,59 +31,6 @@ import Foundation
     public static func buildStandaloneAppStartSpans(forTracer tracer: AnyObject, appStartMeasurement: SentryAppStartMeasurement?) -> [any Span] {
         guard let tracer = tracer as? SentryTracer else { return [] }
         return buildStandaloneAppStartSpans(tracer: tracer, appStartMeasurement: appStartMeasurement)
-    }
-
-    static func buildAppStartSpans(tracer: SentryTracer, appStartMeasurement: SentryAppStartMeasurement?) -> [any Span] {
-        guard let appStartMeasurement else {
-            return []
-        }
-
-        let operation: String
-        let description: String
-        switch appStartMeasurement.type {
-        case .cold:
-            operation = SentrySpanOperationAppStartCold
-            description = "Cold Start"
-        case .warm:
-            operation = SentrySpanOperationAppStartWarm
-            description = "Warm Start"
-        default:
-            SentrySDKLog.error("Unknown app start type, can't build app start spans")
-            return []
-        }
-
-        let appStartEndTimestamp = appStartMeasurement.appStartTimestamp.addingTimeInterval(appStartMeasurement.duration)
-
-        let appStartSpan = buildSpan(
-            tracer: tracer,
-            parentId: tracer.spanId,
-            operation: operation,
-            description: description,
-            startTimestamp: appStartMeasurement.appStartTimestamp,
-            timestamp: appStartEndTimestamp
-        )
-
-        var appStartSpans = [appStartSpan]
-        for phase in phases(of: appStartMeasurement) {
-            appStartSpans.append(buildSpan(
-                tracer: tracer,
-                parentId: appStartSpan.spanId,
-                operation: operation,
-                description: phase.description,
-                startTimestamp: phase.startTimestamp,
-                timestamp: phase.timestamp
-            ))
-        }
-        appStartSpans.append(buildSpan(
-            tracer: tracer,
-            parentId: appStartSpan.spanId,
-            operation: operation,
-            description: "Initial Frame Render",
-            startTimestamp: appStartMeasurement.didFinishLaunchingTimestamp,
-            timestamp: appStartEndTimestamp
-        ))
-
-        return appStartSpans
     }
 
     static func buildStandaloneAppStartSpans(tracer: SentryTracer, appStartMeasurement: SentryAppStartMeasurement?) -> [any Span] {
