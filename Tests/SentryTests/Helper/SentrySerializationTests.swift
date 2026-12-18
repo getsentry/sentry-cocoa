@@ -267,17 +267,17 @@ class SentrySerializationTests: XCTestCase {
     }
 
     func testEnvelopeWithData_NegativeItemLength_ReturnsNil() throws {
-        let itemData = Data("{}\n{\"type\":\"event\",\"length\":-1}\n".utf8)
+        let itemData = Data("{}\n{\"type\":\"event\",\"length\":-1}\n{}".utf8)
         XCTAssertNil(SentrySerializationSwift.envelope(with: itemData))
     }
 
     func testEnvelopeWithData_IntMaxItemLength_ReturnsNil() throws {
-        let itemData = Data("{}\n{\"type\":\"event\",\"length\":9223372036854775807}\n".utf8)
+        let itemData = Data("{}\n{\"type\":\"event\",\"length\":9223372036854775807}\n{}".utf8)
         XCTAssertNil(SentrySerializationSwift.envelope(with: itemData))
     }
 
     func testEnvelopeWithData_UInt64MaxItemLength_ReturnsNil() throws {
-        let itemData = Data("{}\n{\"type\":\"event\",\"length\":18446744073709551615}\n".utf8)
+        let itemData = Data("{}\n{\"type\":\"event\",\"length\":18446744073709551615}\n{}".utf8)
         XCTAssertNil(SentrySerializationSwift.envelope(with: itemData))
     }
     
