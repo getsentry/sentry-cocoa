@@ -103,6 +103,7 @@
 - Skip Swift protocol conformance lookups when sanitizing dictionaries, merging scope context, and describing views for breadcrumbs, which could each take hundreds of microseconds per new value type in apps with many protocol conformances, especially on simulators (#9997)
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10077)
 - Show the failed C assertion in the crash event's exception value instead of generic `SIGABRT` details when Darwin records the assertion message (#10049)
+- Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#9887)
 
 ### Fixes
 
