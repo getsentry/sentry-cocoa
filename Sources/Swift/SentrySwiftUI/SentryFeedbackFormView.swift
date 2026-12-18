@@ -14,8 +14,8 @@ public struct SentryFeedbackFormView: UIViewControllerRepresentable {
 
     /// Creates a feedback form using the global configuration and an optional form-specific configuration.
     ///
-    /// Per-presentation configuration only affects the displayed form. Widget, custom button,
-    /// screenshot trigger, and shake gesture settings are global and ignored for individual presentations.
+    /// Per-presentation configuration only affects the displayed form. Screenshot trigger and
+    /// shake gesture settings are global and ignored for individual presentations.
     /// - Parameters:
     ///   - screenshot: An optional screenshot to attach to the feedback form.
     ///   - configure: A closure to customize this feedback form presentation.

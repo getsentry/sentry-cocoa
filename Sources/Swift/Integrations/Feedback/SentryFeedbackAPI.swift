@@ -12,8 +12,8 @@ import UIKit
     /// In multi-window apps this is best-effort and may choose a different active window;
     /// present `SentrySDK.FeedbackForm` yourself for exact control.
     ///
-    /// Per-presentation configuration only affects the displayed form. Widget, custom button,
-    /// screenshot trigger, and shake gesture settings are global and ignored for individual presentations.
+    /// Per-presentation configuration only affects the displayed form. Screenshot trigger and
+    /// shake gesture settings are global and ignored for individual presentations.
     /// - Parameters:
     ///   - screenshot: An optional screenshot to attach to the feedback form.
     ///   - configure: A closure to customize this feedback form presentation.

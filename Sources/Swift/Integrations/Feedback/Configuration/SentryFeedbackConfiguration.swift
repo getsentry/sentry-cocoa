@@ -34,7 +34,7 @@ public final class SentryFeedbackConfiguration: NSObject {
 
     /**
      * Configuration settings specific to the managed UI form to gather user input.
-     * - note: Used when the form is shown with `SentrySDK.feedback.show()`, `SentrySDK.FeedbackForm`, `sentryFeedback(isPresented:)`, the widget, or a custom button.
+     * - note: Used when the form is shown with `SentrySDK.feedback.show()`, `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`.
      * - note: Default: `nil`
      */
     public var configureForm: ((SentryFeedbackFormConfiguration) -> Void)?

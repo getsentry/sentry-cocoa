@@ -40,9 +40,8 @@ SENTRY_NO_INIT
  * Creates a feedback form view controller using the global feedback configuration and
  * form-specific configuration.
  * @param configure A block to customize this feedback form presentation.
- * @note Per-presentation configuration only affects the displayed form. Widget, custom button,
- * screenshot trigger, and shake gesture settings are global and ignored for individual
- * presentations.
+ * @note Per-presentation configuration only affects the displayed form. Screenshot trigger and
+ * shake gesture settings are global and ignored for individual presentations.
  * @note Create and present this view controller from the main thread.
  * @warning This is an experimental feature and may still have bugs.
  */
@@ -55,9 +54,8 @@ SENTRY_NO_INIT
  * attachment, and form-specific configuration.
  * @param screenshot An optional screenshot to attach to the feedback form.
  * @param configure A block to customize this feedback form presentation.
- * @note Per-presentation configuration only affects the displayed form. Widget, custom button,
- * screenshot trigger, and shake gesture settings are global and ignored for individual
- * presentations.
+ * @note Per-presentation configuration only affects the displayed form. Screenshot trigger and
+ * shake gesture settings are global and ignored for individual presentations.
  * @note Create and present this view controller from the main thread.
  * @warning This is an experimental feature and may still have bugs.
  */
