@@ -42017,6 +42017,63 @@
             "usr": "s:6Sentry0A11InternalApiV8setTrace_6spanIdySo0aG0C_AA04SpanG0CtF"
           },
           {
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Bool?",
+                "usr": "s:Sq"
+              },
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Double",
+                    "printedName": "Swift.Double",
+                    "usr": "s:Sd"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.Double?",
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryId",
+                "printedName": "Sentry.SentryId",
+                "usr": "c:objc(cs)SentryId"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SpanId",
+                "printedName": "Sentry.SpanId",
+                "usr": "c:@M@Sentry@objc(cs)SentrySpanId"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A11InternalApiV8setTrace_6spanId7sampled10sampleRandySo0aG0C_AA04SpanG0CSbSgSdSgtF",
+            "moduleName": "Sentry",
+            "name": "setTrace",
+            "printedName": "setTrace(_:spanId:sampled:sampleRand:)",
+            "usr": "s:6Sentry0A11InternalApiV8setTrace_6spanId7sampled10sampleRandySo0aG0C_AA04SpanG0CSbSgSdSgtF"
+          },
+          {
             "accessors": [
               {
                 "accessorKind": "get",

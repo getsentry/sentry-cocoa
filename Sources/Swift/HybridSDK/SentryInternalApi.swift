@@ -88,8 +88,29 @@ public struct SentryInternalApi {
 #endif
 
     /// Sets the current trace and span on the scope's propagation context.
+    ///
+    /// Clears a sampling decision set earlier with ``setTrace(_:spanId:sampled:sampleRand:)``.
     public func setTrace(_ traceId: SentryId, spanId: SpanId) {
-        hub.setTrace(traceId, spanId: spanId)
+        hub.setTrace(traceId, spanId: spanId, sampled: nil, sampleRand: nil)
+    }
+
+    /// Sets the current trace and span on the scope's propagation context, together with the
+    /// sampling decision the hybrid SDK made for the trace.
+    ///
+    /// The SDK propagates the decision in the `sentry-trace` header and the sample rand in the
+    /// dynamic sampling context, so that downstream services sample the trace consistently.
+    ///
+    /// - Parameters:
+    ///   - traceId: The id of the trace.
+    ///   - spanId: The id of the span that acts as the parent of data captured without an
+    ///     active span.
+    ///   - sampled: The sampling decision already made for the trace. With `nil`, the
+    ///     `sentry-trace` header carries no sampled flag, same as ``setTrace(_:spanId:)``, so
+    ///     the downstream service decides.
+    ///   - sampleRand: The random value in the range `[0, 1)` used to make the sampling
+    ///     decision. The SDK ignores values outside of that range.
+    public func setTrace(_ traceId: SentryId, spanId: SpanId, sampled: Bool?, sampleRand: Double?) {
+        hub.setTrace(traceId, spanId: spanId, sampled: sampled, sampleRand: sampleRand)
     }
 
     /// Sets a custom log output handler for SDK log messages.

@@ -22,6 +22,17 @@ extension Scope {
         propagationContext = SentryPropagationContext(traceId: traceId, spanId: spanId)
     }
 
+    /// Replaces the propagation context, including the sampling decision of the trace, and
+    /// notifies observers.
+    func setPropagationContext(traceId: SentryId, spanId: SpanId, sampled: Bool?, sampleRand: Double?) {
+        propagationContext = SentryPropagationContext(
+            traceId: traceId,
+            spanId: spanId,
+            sampled: sampled,
+            sampleRand: sampleRand
+        )
+    }
+
     /// Adds one feature-flag evaluation to the scope and to the active span.
     @_spi(Private)
     @objc(addFeatureFlagWithName:result:)

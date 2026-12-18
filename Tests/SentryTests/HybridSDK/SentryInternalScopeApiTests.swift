@@ -49,7 +49,7 @@ final class SentryInternalScopeApiTests: XCTestCase {
         func captureErrorEvent(event: Event) {}
         func captureErrorEvent(event: Event, hint: Hint) {}
 
-        func setTrace(_ traceId: SentryId, spanId: SpanId) {}
+        func setTrace(_ traceId: SentryId, spanId: SpanId, sampled: Bool?, sampleRand: Double?) {}
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         func getSessionReplayId() -> String? { nil }

@@ -48,7 +48,7 @@ private class MockHub: Hub {
     func updateSessionForDroppedEventNonTerminating(unhandled: Bool) {}
     func captureErrorEvent(event: Event) {}
     func captureErrorEvent(event: Event, hint: Hint) {}
-    func setTrace(_ traceId: SentryId, spanId: SpanId) {}
+    func setTrace(_ traceId: SentryId, spanId: SpanId, sampled: Bool?, sampleRand: Double?) {}
     func getSessionReplayId() -> String? { nil }
     var currentOptions: Options? { options }
     var options: Options { Options() }

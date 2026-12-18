@@ -77,6 +77,20 @@ import Foundation
         wrapped.value.setTrace(traceId.wrapped, spanId: spanId.wrapped)
     }
 
+    @objc public func setTrace(
+        _ traceId: SentryObjCId,
+        spanId: SentryObjCSpanId,
+        sampled: NSNumber?,
+        sampleRand: NSNumber?
+    ) {
+        wrapped.value.setTrace(
+            traceId.wrapped,
+            spanId: spanId.wrapped,
+            sampled: sampled?.boolValue,
+            sampleRand: sampleRand?.doubleValue
+        )
+    }
+
     @objc public func setLogOutput(_ output: ((String) -> Void)?) {
         wrapped.value.setLogOutput(output)
     }

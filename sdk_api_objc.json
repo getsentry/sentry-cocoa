@@ -8531,6 +8531,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "setTrace:spanId:sampled:sampleRand:",
+    "parent": "SentryObjCInternalApi",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "setTraceId:",
     "parent": "SentryObjCLog",
     "returnType": "void",

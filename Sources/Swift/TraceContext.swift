@@ -200,6 +200,32 @@ public final class TraceContext: NSObject {
         )
     }
 
+    /// Creates a trace context from a propagation context, the SDK options, and an optional
+    /// replay id.
+    ///
+    /// Carries over the sample rand a hybrid SDK set on the propagation context, so downstream
+    /// SDKs sample the trace consistently.
+    @_spi(Private)
+    @objc(initWithPropagationContext:options:replayId:)
+    public convenience init(
+        propagationContext: SentryPropagationContext,
+        options: Options,
+        replayId: String?
+    ) {
+        self.init(
+            trace: propagationContext.traceId,
+            publicKey: options.parsedDsn?.url.user ?? "",
+            releaseName: options.releaseName,
+            environment: options.environment,
+            transaction: nil,
+            sampleRate: nil,
+            sampleRand: propagationContext.sampleRand.map { String(format: "%f", $0) },
+            sampled: nil,
+            replayId: replayId,
+            orgId: options.effectiveOrgId
+        )
+    }
+
     /// Creates a trace context from a serialized dictionary.
     ///
     /// Returns nil when `trace_id` is missing or not a string, or when `public_key` is missing.
