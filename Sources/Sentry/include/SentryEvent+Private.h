@@ -21,6 +21,14 @@
 @property (nonatomic) BOOL isFromPreviousProcess;
 
 /**
+ * This indicates whether the transport sends this event's envelope before older cached envelopes.
+ * Envelopes of events with @c isFatalEvent are always sent first. This flag covers app terminations
+ * that aren't marked as fatal, such as MetricKit crash and memory exception diagnostics, which
+ * must not affect the current session.
+ */
+@property (nonatomic) BOOL isHighPriority;
+
+/**
  * This indicates whether this event represents an app hang.
  */
 @property (nonatomic, readonly) BOOL isAppHangEvent;
