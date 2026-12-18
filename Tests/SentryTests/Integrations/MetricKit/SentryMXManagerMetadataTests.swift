@@ -476,7 +476,6 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
                 usableMemorySize: 654_321,
                 memorySize: 8_000_000_000,
                 appStartTime: "2026-10-05T10:00:00.000Z",
-                deviceAppHash: "abc123",
                 appID: nil,
                 buildType: "app store"
             )),
@@ -566,8 +565,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
         "app_version": "2.0.0",
         "app_build": "20",
         "build_type": "app store",
-        "app_start_time": "2026-10-05T10:00:00.000Z",
-        "device_app_hash": "abc123"
+        "app_start_time": "2026-10-05T10:00:00.000Z"
     ]
 
     private static let runningOSContext: [String: Any] = [

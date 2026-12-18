@@ -95,6 +95,7 @@
 - Remove the `SentryBreadcrumb.h` public header. `Breadcrumb` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10131)
 - Remove the `SentryGeo.h` public header and stop shipping `SentryGeo+Private.h`. `Geo` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `Geo` or override its members. Swift callers use the `hash` property instead of `hash()`. (#10159)
 - Rename `DebugMeta` to `DebugImage` (Objective-C: `SentryDebugMeta` to `SentryDebugImage`, SentryObjC: `SentryObjCDebugMeta` to `SentryObjCDebugImage`), and rename the hybrid SDK serializer methods `serialize(debugMeta:)` and `serializeDebugMeta:` to `serialize(debugImage:)` and `serializeDebugImage:`. Swift code can keep using `DebugMeta` and SentryObjC code can keep using `SentryObjCDebugMeta`, which are now deprecated aliases (#10071)
+- Stop populating `device_app_hash` in the app context, which Sentry shows as the `app.device` tag. The SDK no longer derives an identifier from the vendor identifier or MAC address. Searches, alerts and dashboards that use `app.device` don't match events from v10; use `user.id` instead, which defaults to the installation ID (#10168)
 
 ### Improvements
 
