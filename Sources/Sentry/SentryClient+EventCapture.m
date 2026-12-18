@@ -1,4 +1,3 @@
-#import "SentryClient+ErrorEvents.h"
 #import "SentryClient+EventCapture.h"
 #import "SentrySwift.h"
 
@@ -69,7 +68,7 @@ shouldIncrementSessionErrors(SentryEvent *event)
                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
               attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
-    SentryEvent *event = [self buildExceptionEvent:exception];
+    SentryEvent *event = [SentryErrorEventBuilder buildExceptionEvent:exception];
     event.attachAllThreadsOverride = attachAllThreads;
     SentryHint *hint = [[SentryHint alloc] initWithException:exception];
     return [self captureEventIncrementingSessionErrorCount:event withScope:scope hint:hint];
@@ -89,7 +88,7 @@ shouldIncrementSessionErrors(SentryEvent *event)
                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
           attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
-    SentryEvent *event = [self buildErrorEvent:error];
+    SentryEvent *event = [SentryErrorEventBuilder buildErrorEvent:error];
     event.attachAllThreadsOverride = attachAllThreads;
     SentryHint *hint = [[SentryHint alloc] initWithError:error];
     return [self captureEventIncrementingSessionErrorCount:event withScope:scope hint:hint];
@@ -149,7 +148,7 @@ shouldIncrementSessionErrors(SentryEvent *event)
                       hint:(SentryHint *_Nullable)hint
 {
     SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
-    SentryEvent *event = [self buildErrorEvent:error];
+    SentryEvent *event = [SentryErrorEventBuilder buildErrorEvent:error];
     if (resolvedHint.originalError == nil) {
         resolvedHint.originalError = error;
     }
@@ -161,7 +160,7 @@ shouldIncrementSessionErrors(SentryEvent *event)
                           hint:(SentryHint *_Nullable)hint
 {
     SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
-    SentryEvent *event = [self buildExceptionEvent:exception];
+    SentryEvent *event = [SentryErrorEventBuilder buildExceptionEvent:exception];
     if (resolvedHint.originalException == nil) {
         resolvedHint.originalException = exception;
     }
