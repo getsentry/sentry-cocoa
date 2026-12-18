@@ -85,7 +85,7 @@ Ordinary Debug consumers reach `SentryLaunchProfiling.startLaunchProfile` withou
 Build the source-linked CLI sample in Release mode from the repository root:
 
 ```bash
-swift build --package-path TestApps/macOS-CLI -c release --product cli-with-spm
+swift build --package-path TestApps/macOS-CLI -c release --product macOS-CLI
 ```
 
 The following captures are from an arm64 macOS build. Symbol addresses and process IDs vary between builds and runs.
@@ -95,7 +95,7 @@ The following captures are from an arm64 macOS build. Symbol addresses and proce
 Use `nm` to find all classes that implement `+load`:
 
 ```bash
-nm TestApps/macOS-CLI/.build/release/cli-with-spm | grep '+\[.*load\]'
+nm TestApps/macOS-CLI/.build/release/macOS-CLI | grep '+\[.*load\]'
 ```
 
 ```text
@@ -111,7 +111,7 @@ The output must include `+[SentrySDKInternal load]`.
 Set the `OBJC_PRINT_LOAD_METHODS` environment variable to trace which `+load` methods the runtime invokes:
 
 ```bash
-OBJC_PRINT_LOAD_METHODS=YES TestApps/macOS-CLI/.build/release/cli-with-spm 2>&1 | grep -i 'sentry'
+OBJC_PRINT_LOAD_METHODS=YES TestApps/macOS-CLI/.build/release/macOS-CLI 2>&1 | grep -i 'sentry'
 ```
 
 ```text
@@ -130,7 +130,7 @@ The runtime trace must include `+[SentrySDKInternal load]`.
 Inspect the SDK-owned hook with:
 
 ```bash
-objdump -d --disassemble-symbols="+[SentrySDKInternal load]" TestApps/macOS-CLI/.build/release/cli-with-spm
+objdump -d --disassemble-symbols="+[SentrySDKInternal load]" TestApps/macOS-CLI/.build/release/macOS-CLI
 ```
 
 Release builds without internal UI-test support compile out the test guard and call `SentryLaunchProfiling.startLaunchProfile` directly. Debug builds and builds with internal UI-test support include the environment lookup, early return, and UI-test wipe-data handling.
