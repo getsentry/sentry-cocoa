@@ -32,6 +32,22 @@ public final class SentryFeatureFlagBufferWrapper: NSObject {
         SentryFeatureFlagBufferWrapper(buffer: SentryFeatureFlagBuffer.spanBuffer())
     }
 
+    func updateContextIfNeeded(in context: NSMutableDictionary) -> Bool {
+        buffer.updateContextIfNeeded(in: context)
+    }
+
+    func invalidateContextCache() {
+        buffer.invalidateContextCache()
+    }
+
+    func withContextNotification(in context: NSMutableDictionary, notify: () -> Void) {
+        buffer.withContextNotification(in: context, notify: notify)
+    }
+
+    func withContextCacheInvalidated(_ clearObservers: () -> Void) {
+        buffer.withContextCacheInvalidated(clearObservers)
+    }
+
     @objc
     public func add(name: String, result: Bool) {
         buffer.add(name: name, value: result)
