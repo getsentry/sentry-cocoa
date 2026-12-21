@@ -4,6 +4,9 @@
 #else
 @_spi(Private) @testable import Sentry
 #endif
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+import UIKit
+#endif
 import XCTest
 
 final class SentryDefaultAppHangTrackerTests: XCTestCase {
@@ -778,6 +781,49 @@ final class SentryHangTrackingV3IntegrationTests: XCTestCase {
         let updates = logOutput.loggedMessages.filter { $0.contains("V3 app hang ongoing:") }
         XCTAssertEqual(updates.map { $0.contains("reporting eligible: true") }, [false, true])
     }
+
+    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+    func testLifecycle_whenForegroundHangRecoversInBackground_shouldKeepForegroundDuration() throws {
+        // -- Arrange --
+        let oldDebug = SentrySDKLog.isDebug
+        let oldLevel = SentrySDKLog.diagnosticLevel
+        let oldOutput = SentrySDKLog.getLogOutput()
+        defer {
+            SentrySDKLog._configure(oldDebug, diagnosticLevel: oldLevel)
+            SentrySDKLog.setOutput(oldOutput)
+        }
+        let logOutput = TestLogOutput(logsToConsole: false, thread: Thread.current)
+        SentrySDKLog.setLogOutput(logOutput)
+        SentrySDKLog._configure(true, diagnosticLevel: .debug)
+        let dependencies = Dependencies()
+        let options = Options()
+        options.experimental.hangs.enableV3 = true
+        options.experimental.hangs.reportingThreshold = .seconds(1)
+        let integration = try XCTUnwrap(SentryHangTrackingV3Integration(with: options, dependencies: dependencies))
+        defer { integration.uninstall() }
+        let center = dependencies.notificationCenter
+        let delayTracker = dependencies.delayTracker
+        center.post(name: Application.didBecomeActiveNotification, object: nil)
+        delayTracker.simulateDelay(duration: 1.25, ongoing: true)
+
+        // -- Act --
+        center.post(name: Application.willResignActiveNotification, object: nil)
+        center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        delayTracker.simulateDelay(duration: 9, ongoing: true)
+        XCTAssertEqual(delayTracker.observerCount, 1)
+        XCTAssertFalse(logOutput.loggedMessages.contains { $0.contains("V3 app hang recovered:") })
+        delayTracker.simulateDelay(duration: 10, ongoing: false)
+
+        // -- Assert --
+        let updates = logOutput.loggedMessages.filter { $0.contains("V3 app hang ") && $0.contains("sampling eligible:") }
+        let expectedOutcomes = ["ongoing", "paused", "backgrounded", "recovered"]
+        XCTAssertEqual(updates.count, expectedOutcomes.count)
+        for (update, outcome) in zip(updates, expectedOutcomes) {
+            XCTAssertTrue(update.contains("V3 app hang \(outcome): 1.25s"), update)
+        }
+        XCTAssertEqual(delayTracker.observerCount, 0)
+    }
+    #endif
 
     func testLifecycle_whenAppReactivatesOrSDKRestarts_shouldObserveExactlyOnce() throws {
         // -- Arrange --
