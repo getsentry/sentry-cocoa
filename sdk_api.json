@@ -328,16 +328,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryMechanism",
-        "printedName": "Sentry.SentryMechanism"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryMechanismContext",
         "printedName": "Sentry.SentryMechanismContext"
       },
@@ -10821,7 +10811,7 @@
                         "kind": "TypeNominal",
                         "name": "Mechanism",
                         "printedName": "Sentry.Mechanism",
-                        "usr": "c:objc(cs)SentryMechanism"
+                        "usr": "c:@M@Sentry@objc(cs)SentryMechanism"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -10837,7 +10827,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9ExceptionC9mechanismSo0A9MechanismCSgvg",
+                "mangledName": "$s6Sentry9ExceptionC9mechanismAA9MechanismCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -10852,7 +10842,7 @@
                         "kind": "TypeNominal",
                         "name": "Mechanism",
                         "printedName": "Sentry.Mechanism",
-                        "usr": "c:objc(cs)SentryMechanism"
+                        "usr": "c:@M@Sentry@objc(cs)SentryMechanism"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -10873,7 +10863,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry9ExceptionC9mechanismSo0A9MechanismCSgvs",
+                "mangledName": "$s6Sentry9ExceptionC9mechanismAA9MechanismCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -10887,7 +10877,7 @@
                     "kind": "TypeNominal",
                     "name": "Mechanism",
                     "printedName": "Sentry.Mechanism",
-                    "usr": "c:objc(cs)SentryMechanism"
+                    "usr": "c:@M@Sentry@objc(cs)SentryMechanism"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -10905,7 +10895,7 @@
             "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry9ExceptionC9mechanismSo0A9MechanismCSgvp",
+            "mangledName": "$s6Sentry9ExceptionC9mechanismAA9MechanismCSgvp",
             "moduleName": "Sentry",
             "name": "mechanism",
             "printedName": "mechanism",
@@ -18325,9 +18315,37 @@
             "children": [
               {
                 "kind": "TypeNominal",
+                "name": "Decoder",
+                "printedName": "any Swift.Decoder",
+                "usr": "s:s7DecoderP"
+              },
+              {
+                "kind": "TypeNominal",
                 "name": "Mechanism",
                 "printedName": "Sentry.Mechanism",
-                "usr": "c:objc(cs)SentryMechanism"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism"
+              }
+            ],
+            "declAttributes": [
+              "Required"
+            ],
+            "declKind": "Constructor",
+            "init_kind": "Convenience",
+            "kind": "Constructor",
+            "mangledName": "$s6Sentry9MechanismC4fromACs7Decoder_p_tKcfc",
+            "moduleName": "Sentry",
+            "name": "init",
+            "printedName": "init(from:)",
+            "throwing": true,
+            "usr": "s:6Sentry9MechanismC4fromACs7Decoder_p_tKcfc"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Mechanism",
+                "printedName": "Sentry.Mechanism",
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism"
               },
               {
                 "kind": "TypeNominal",
@@ -18337,17 +18355,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry9MechanismC4typeACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithType:",
             "printedName": "init(type:)",
-            "usr": "c:objc(cs)SentryMechanism(im)initWithType:"
+            "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)initWithType:"
           },
           {
             "accessors": [
@@ -18383,34 +18401,20 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC4dataSDySSypGSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "data",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMechanism(im)data"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)data"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -18437,20 +18441,24 @@
                     "name": "Optional",
                     "printedName": "[Swift.String : Any]?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC4dataSDySSypGSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setData:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMechanism(im)setData:"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)setData:"
               }
             ],
             "children": [
@@ -18483,17 +18491,18 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry9MechanismC4dataSDySSypGSgvp",
             "moduleName": "Sentry",
             "name": "data",
-            "objc_name": "data",
             "printedName": "data",
-            "usr": "c:objc(cs)SentryMechanism(py)data"
+            "usr": "c:@M@Sentry@objc(cs)SentryMechanism(py)data"
           },
           {
             "accessors": [
@@ -18516,34 +18525,20 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC4descSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "desc",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMechanism(im)desc"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)desc"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -18557,20 +18552,24 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC4descSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setDesc:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMechanism(im)setDesc:"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)setDesc:"
               }
             ],
             "children": [
@@ -18590,17 +18589,18 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry9MechanismC4descSSSgvp",
             "moduleName": "Sentry",
             "name": "desc",
-            "objc_name": "desc",
             "printedName": "desc",
-            "usr": "c:objc(cs)SentryMechanism(py)desc"
+            "usr": "c:@M@Sentry@objc(cs)SentryMechanism(py)desc"
           },
           {
             "accessors": [
@@ -18611,30 +18611,25 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "NSNumber",
-                        "printedName": "Foundation.NSNumber",
-                        "usr": "c:objc(cs)NSNumber"
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "Foundation.NSNumber?",
+                    "printedName": "Swift.Bool?",
                     "usr": "s:Sq"
                   }
                 ],
-                "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC7handledSbSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "handled",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMechanism(im)handled"
+                "usr": "s:6Sentry9MechanismC7handledSbSgvg"
               },
               {
                 "accessorKind": "set",
@@ -18643,41 +18638,30 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "NSNumber",
-                        "printedName": "Foundation.NSNumber",
-                        "usr": "c:objc(cs)NSNumber"
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "Foundation.NSNumber?",
+                    "printedName": "Swift.Bool?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "Dynamic",
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC7handledSbSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setHandled:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMechanism(im)setHandled:"
+                "usr": "s:6Sentry9MechanismC7handledSbSgvs"
               }
             ],
             "children": [
@@ -18685,30 +18669,30 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "NSNumber",
-                    "printedName": "Foundation.NSNumber",
-                    "usr": "c:objc(cs)NSNumber"
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Optional",
-                "printedName": "Foundation.NSNumber?",
+                "printedName": "Swift.Bool?",
                 "usr": "s:Sq"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
-              "ObjC"
+              "HasInitialValue",
+              "HasStorage",
+              "NonObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry9MechanismC7handledSbSgvp",
             "moduleName": "Sentry",
             "name": "handled",
-            "objc_name": "handled",
             "printedName": "handled",
-            "usr": "c:objc(cs)SentryMechanism(py)handled"
+            "usr": "s:6Sentry9MechanismC7handledSbSgvp"
           },
           {
             "accessors": [
@@ -18731,34 +18715,20 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC8helpLinkSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "helpLink",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMechanism(im)helpLink"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)helpLink"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -18772,20 +18742,24 @@
                     "name": "Optional",
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC8helpLinkSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setHelpLink:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMechanism(im)setHelpLink:"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)setHelpLink:"
               }
             ],
             "children": [
@@ -18805,17 +18779,18 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry9MechanismC8helpLinkSSSgvp",
             "moduleName": "Sentry",
             "name": "helpLink",
-            "objc_name": "helpLink",
             "printedName": "helpLink",
-            "usr": "c:objc(cs)SentryMechanism(py)helpLink"
+            "usr": "c:@M@Sentry@objc(cs)SentryMechanism(py)helpLink"
           },
           {
             "accessors": [
@@ -18838,34 +18813,20 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC4metaSo0aB7ContextCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "meta",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMechanism(im)meta"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)meta"
               },
               {
                 "accessorKind": "set",
                 "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
                   {
                     "children": [
                       {
@@ -18879,20 +18840,24 @@
                     "name": "Optional",
                     "printedName": "Sentry.MechanismContext?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC4metaSo0aB7ContextCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setMeta:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMechanism(im)setMeta:"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)setMeta:"
               }
             ],
             "children": [
@@ -18912,17 +18877,18 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasInitialValue",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry9MechanismC4metaSo0aB7ContextCSgvp",
             "moduleName": "Sentry",
             "name": "meta",
-            "objc_name": "meta",
             "printedName": "meta",
-            "usr": "c:objc(cs)SentryMechanism(py)meta"
+            "usr": "c:@M@Sentry@objc(cs)SentryMechanism(py)meta"
           },
           {
             "accessors": [
@@ -18933,30 +18899,25 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "NSNumber",
-                        "printedName": "Foundation.NSNumber",
-                        "usr": "c:objc(cs)NSNumber"
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "Foundation.NSNumber?",
+                    "printedName": "Swift.Bool?",
                     "usr": "s:Sq"
                   }
                 ],
-                "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC9syntheticSbSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "synthetic",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMechanism(im)synthetic"
+                "usr": "s:6Sentry9MechanismC9syntheticSbSgvg"
               },
               {
                 "accessorKind": "set",
@@ -18965,41 +18926,30 @@
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "NSNumber",
-                        "printedName": "Foundation.NSNumber",
-                        "usr": "c:objc(cs)NSNumber"
+                        "name": "Bool",
+                        "printedName": "Swift.Bool",
+                        "usr": "s:Sb"
                       }
                     ],
                     "kind": "TypeNominal",
                     "name": "Optional",
-                    "printedName": "Foundation.NSNumber?",
+                    "printedName": "Swift.Bool?",
                     "usr": "s:Sq"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "Dynamic",
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC9syntheticSbSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setSynthetic:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMechanism(im)setSynthetic:"
+                "usr": "s:6Sentry9MechanismC9syntheticSbSgvs"
               }
             ],
             "children": [
@@ -19007,30 +18957,30 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "NSNumber",
-                    "printedName": "Foundation.NSNumber",
-                    "usr": "c:objc(cs)NSNumber"
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
                   }
                 ],
                 "kind": "TypeNominal",
                 "name": "Optional",
-                "printedName": "Foundation.NSNumber?",
+                "printedName": "Swift.Bool?",
                 "usr": "s:Sq"
               }
             ],
             "declAttributes": [
-              "Dynamic",
-              "NSCopying",
-              "ObjC"
+              "HasInitialValue",
+              "HasStorage",
+              "NonObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry9MechanismC9syntheticSbSgvp",
             "moduleName": "Sentry",
             "name": "synthetic",
-            "objc_name": "synthetic",
             "printedName": "synthetic",
-            "usr": "c:objc(cs)SentryMechanism(py)synthetic"
+            "usr": "s:6Sentry9MechanismC9syntheticSbSgvp"
           },
           {
             "accessors": [
@@ -19045,53 +18995,43 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC4typeSSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "type",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryMechanism(im)type"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)type"
               },
               {
                 "accessorKind": "set",
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
-                  {
                     "kind": "TypeNominal",
                     "name": "String",
                     "printedName": "Swift.String",
                     "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry9MechanismC4typeSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setType:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryMechanism(im)setType:"
+                "usr": "c:@M@Sentry@objc(cs)SentryMechanism(im)setType:"
               }
             ],
             "children": [
@@ -19103,17 +19043,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry9MechanismC4typeSSvp",
             "moduleName": "Sentry",
             "name": "type",
-            "objc_name": "type",
             "printedName": "type",
-            "usr": "c:objc(cs)SentryMechanism(py)type"
+            "usr": "c:@M@Sentry@objc(cs)SentryMechanism(py)type"
           }
         ],
         "conformances": [
@@ -19147,6 +19087,13 @@
           },
           {
             "kind": "Conformance",
+            "mangledName": "$sSe",
+            "name": "Decodable",
+            "printedName": "Decodable",
+            "usr": "s:Se"
+          },
+          {
+            "kind": "Conformance",
             "mangledName": "$sSQ",
             "name": "Equatable",
             "printedName": "Equatable",
@@ -19174,13 +19121,12 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC"
+          "ObjC",
+          "ObjCMembers"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry9MechanismC",
         "moduleName": "Sentry",
         "name": "Mechanism",
         "objc_name": "SentryMechanism",
@@ -19189,7 +19135,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryMechanism"
+        "usr": "c:@M@Sentry@objc(cs)SentryMechanism"
       },
       {
         "children": [
@@ -38639,18 +38585,14 @@
                 "usr": "s:SS"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
             "mangledName": "$s6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOSo0aI0CSgSayAA10AttachmentCGSgtcfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "initWithMessage:name:email:source:associatedEventId:attachments:",
             "printedName": "init(message:name:email:source:associatedEventId:attachments:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryFeedback(im)initWithMessage:name:email:source:associatedEventId:attachments:"
+            "usr": "s:6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOSo0aI0CSgSayAA10AttachmentCGSgtcfc"
           },
           {
             "children": [
@@ -38658,55 +38600,64 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
                   },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryFeedbackSource",
+                    "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
+                    "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryFeedbackSource",
+                    "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
+                    "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
+                  }
+                ],
+                "declKind": "Func",
+                "funcSelfKind": "NonMutating",
+                "kind": "Function",
+                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO2eeoiySbAE_AEtFZ",
+                "moduleName": "Sentry",
+                "name": "==",
+                "printedName": "==(_:_:)",
+                "static": true,
+                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO2eeoiySbAE_AEtFZ"
+              },
+              {
+                "children": [
                   {
                     "children": [
                       {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
-                        "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Optional",
-                    "printedName": "Sentry.SentryFeedback.SentryFeedbackSource?",
-                    "usr": "s:Sq"
-                  }
-                ],
-                "declKind": "Constructor",
-                "init_kind": "Designated",
-                "kind": "Constructor",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO8rawValueAESgSi_tcfc",
-                "moduleName": "Sentry",
-                "name": "init",
-                "printedName": "init(rawValue:)",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO8rawValueAESgSi_tcfc"
-              },
-              {
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
-                  }
-                ],
-                "declKind": "TypeAlias",
-                "kind": "TypeAlias",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO8RawValuea",
-                "moduleName": "Sentry",
-                "name": "RawValue",
-                "printedName": "RawValue",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO8RawValuea"
-              },
-              {
-                "children": [
-                  {
-                    "children": [
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "kind": "TypeNominal",
+                                "name": "String",
+                                "printedName": "Swift.String",
+                                "usr": "s:SS"
+                              }
+                            ],
+                            "kind": "TypeNominal",
+                            "name": "Optional",
+                            "printedName": "Swift.String?",
+                            "usr": "s:Sq"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "SentryFeedbackSource",
+                            "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
+                            "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
+                          }
+                        ],
+                        "kind": "TypeFunc",
+                        "name": "Function",
+                        "printedName": "(Swift.String?) -> Sentry.SentryFeedback.SentryFeedbackSource"
+                      },
                       {
                         "children": [
                           {
@@ -38719,66 +38670,20 @@
                         "kind": "TypeNominal",
                         "name": "Metatype",
                         "printedName": "Sentry.SentryFeedback.SentryFeedbackSource.Type"
-                      },
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedback.SentryFeedbackSource",
-                        "usr": "s:6Sentry0A8FeedbackC0aB6SourceO"
                       }
                     ],
                     "kind": "TypeFunc",
                     "name": "Function",
-                    "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> Sentry.SentryFeedback.SentryFeedbackSource"
+                    "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> (Swift.String?) -> Sentry.SentryFeedback.SentryFeedbackSource"
                   }
-                ],
-                "declAttributes": [
-                  "ObjC"
                 ],
                 "declKind": "EnumElement",
                 "kind": "Var",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO6customyA2EmF",
+                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO6customyAESSSgcAEmF",
                 "moduleName": "Sentry",
                 "name": "custom",
                 "printedName": "custom",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO6customyA2EmF"
-              },
-              {
-                "accessors": [
-                  {
-                    "accessorKind": "get",
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Int",
-                        "printedName": "Swift.Int",
-                        "usr": "s:Si"
-                      }
-                    ],
-                    "declKind": "Accessor",
-                    "kind": "Accessor",
-                    "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO8rawValueSivg",
-                    "moduleName": "Sentry",
-                    "name": "Get",
-                    "printedName": "Get()",
-                    "usr": "s:6Sentry0A8FeedbackC0aB6SourceO8rawValueSivg"
-                  }
-                ],
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
-                  }
-                ],
-                "declKind": "Var",
-                "kind": "Var",
-                "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO8rawValueSivp",
-                "moduleName": "Sentry",
-                "name": "rawValue",
-                "printedName": "rawValue",
-                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO8rawValueSivp"
+                "usr": "s:6Sentry0A8FeedbackC0aB6SourceO6customyAESSSgcAEmF"
               },
               {
                 "accessors": [
@@ -38846,9 +38751,6 @@
                     "printedName": "(Sentry.SentryFeedback.SentryFeedbackSource.Type) -> Sentry.SentryFeedback.SentryFeedbackSource"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "EnumElement",
                 "kind": "Var",
                 "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO6widgetyA2EmF",
@@ -38879,49 +38781,9 @@
                 "name": "Escapable",
                 "printedName": "Escapable",
                 "usr": "s:s9EscapableP"
-              },
-              {
-                "kind": "Conformance",
-                "mangledName": "$sSH",
-                "name": "Hashable",
-                "printedName": "Hashable",
-                "usr": "s:SH"
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "children": [
-                          {
-                            "kind": "TypeNominal",
-                            "name": "Int",
-                            "printedName": "Swift.Int",
-                            "usr": "s:Si"
-                          }
-                        ],
-                        "kind": "TypeNameAlias",
-                        "name": "RawValue",
-                        "printedName": "Sentry.SentryFeedback.SentryFeedbackSource.RawValue"
-                      }
-                    ],
-                    "kind": "TypeWitness",
-                    "name": "RawValue",
-                    "printedName": "RawValue"
-                  }
-                ],
-                "kind": "Conformance",
-                "mangledName": "$sSY",
-                "name": "RawRepresentable",
-                "printedName": "RawRepresentable",
-                "usr": "s:SY"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Enum",
-            "enumRawTypeName": "Int",
             "kind": "TypeDecl",
             "mangledName": "$s6Sentry0A8FeedbackC0aB6SourceO",
             "moduleName": "Sentry",
@@ -44035,259 +43897,6 @@
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
-              },
-              {
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryFeedbackSource",
-                    "printedName": "Sentry.SentryFeedbackSource",
-                    "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                  }
-                ],
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "Sentry.SentryFeedbackSource?",
-                "usr": "s:Sq"
-              }
-            ],
-            "declKind": "Constructor",
-            "implicit": true,
-            "init_kind": "Designated",
-            "kind": "Constructor",
-            "mangledName": "$sSo20SentryFeedbackSourceV8rawValueABSgSi_tcfc",
-            "moduleName": "Sentry",
-            "name": "init",
-            "printedName": "init(rawValue:)",
-            "usr": "s:So20SentryFeedbackSourceV8rawValueABSgSi_tcfc"
-          },
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
-              }
-            ],
-            "declKind": "TypeAlias",
-            "implicit": true,
-            "kind": "TypeAlias",
-            "mangledName": "$sSo20SentryFeedbackSourceV8RawValuea",
-            "moduleName": "Sentry",
-            "name": "RawValue",
-            "printedName": "RawValue",
-            "usr": "s:So20SentryFeedbackSourceV8RawValuea"
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedbackSource",
-                        "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Metatype",
-                    "printedName": "Sentry.SentryFeedbackSource.Type"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryFeedbackSource",
-                    "printedName": "Sentry.SentryFeedbackSource",
-                    "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                  }
-                ],
-                "kind": "TypeFunc",
-                "name": "Function",
-                "printedName": "(Sentry.SentryFeedbackSource.Type) -> Sentry.SentryFeedbackSource"
-              }
-            ],
-            "declAttributes": [
-              "ObjC"
-            ],
-            "declKind": "EnumElement",
-            "kind": "Var",
-            "moduleName": "Sentry",
-            "name": "custom",
-            "printedName": "custom",
-            "usr": "c:@M@Sentry@E@SentryFeedbackSource@SentryFeedbackSourceCustom"
-          },
-          {
-            "accessors": [
-              {
-                "accessorKind": "get",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
-                  }
-                ],
-                "declKind": "Accessor",
-                "implicit": true,
-                "kind": "Accessor",
-                "mangledName": "$sSo20SentryFeedbackSourceV8rawValueSivg",
-                "moduleName": "Sentry",
-                "name": "Get",
-                "printedName": "Get()",
-                "usr": "s:So20SentryFeedbackSourceV8rawValueSivg"
-              }
-            ],
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
-              }
-            ],
-            "declKind": "Var",
-            "implicit": true,
-            "kind": "Var",
-            "mangledName": "$sSo20SentryFeedbackSourceV8rawValueSivp",
-            "moduleName": "Sentry",
-            "name": "rawValue",
-            "printedName": "rawValue",
-            "usr": "s:So20SentryFeedbackSourceV8rawValueSivp"
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "SentryFeedbackSource",
-                        "printedName": "Sentry.SentryFeedbackSource",
-                        "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                      }
-                    ],
-                    "kind": "TypeNominal",
-                    "name": "Metatype",
-                    "printedName": "Sentry.SentryFeedbackSource.Type"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryFeedbackSource",
-                    "printedName": "Sentry.SentryFeedbackSource",
-                    "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-                  }
-                ],
-                "kind": "TypeFunc",
-                "name": "Function",
-                "printedName": "(Sentry.SentryFeedbackSource.Type) -> Sentry.SentryFeedbackSource"
-              }
-            ],
-            "declAttributes": [
-              "ObjC"
-            ],
-            "declKind": "EnumElement",
-            "kind": "Var",
-            "moduleName": "Sentry",
-            "name": "widget",
-            "printedName": "widget",
-            "usr": "c:@M@Sentry@E@SentryFeedbackSource@SentryFeedbackSourceWidget"
-          }
-        ],
-        "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss8CopyableP",
-            "name": "Copyable",
-            "printedName": "Copyable",
-            "usr": "s:s8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss9EscapableP",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Int",
-                        "printedName": "Swift.Int",
-                        "usr": "s:Si"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "RawValue",
-                    "printedName": "Sentry.SentryFeedbackSource.RawValue"
-                  }
-                ],
-                "kind": "TypeWitness",
-                "name": "RawValue",
-                "printedName": "RawValue"
-              }
-            ],
-            "kind": "Conformance",
-            "mangledName": "$sSY",
-            "name": "RawRepresentable",
-            "printedName": "RawRepresentable",
-            "usr": "s:SY"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss8SendableP",
-            "name": "Sendable",
-            "printedName": "Sendable",
-            "usr": "s:s8SendableP"
-          }
-        ],
-        "declAttributes": [
-          "Dynamic",
-          "ObjC",
-          "Sendable",
-          "SynthesizedProtocol",
-          "SynthesizedProtocol"
-        ],
-        "declKind": "Enum",
-        "enumRawTypeName": "Int",
-        "kind": "TypeDecl",
-        "moduleName": "Sentry",
-        "name": "SentryFeedbackSource",
-        "objc_name": "SentryFeedbackSource",
-        "printedName": "SentryFeedbackSource",
-        "usr": "c:@M@Sentry@E@SentryFeedbackSource"
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
                 "name": "SentryFeedbackThemeConfiguration",
                 "printedName": "Sentry.SentryFeedbackThemeConfiguration",
                 "usr": "c:@M@Sentry@objc(cs)SentryFeedbackThemeConfiguration"
@@ -46813,6 +46422,40 @@
             "objc_name": "captureFeedback:",
             "printedName": "capture(feedback:)",
             "usr": "c:@M@Sentry@objc(cs)SentryHub(im)captureFeedback:"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Scope",
+                "printedName": "Sentry.Scope",
+                "usr": "c:@M@Sentry@objc(cs)SentryScope"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryFeedback",
+                "printedName": "Sentry.SentryFeedback",
+                "usr": "c:@M@Sentry@objc(cs)SentryFeedback"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declAttributes": [
+              "Final",
+              "ObjC"
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A3HubC7capture8feedback5scopeyAA0A8FeedbackC_AA5ScopeCtF",
+            "moduleName": "Sentry",
+            "name": "capture",
+            "objc_name": "captureFeedback:withScope:",
+            "printedName": "capture(feedback:scope:)",
+            "usr": "c:@M@Sentry@objc(cs)SentryHub(im)captureFeedback:withScope:"
           },
           {
             "children": [
@@ -67792,6 +67435,87 @@
             "printedName": "capture(feedback:)",
             "static": true,
             "usr": "s:6Sentry0A3SDKO7capture8feedbackyAA0A8FeedbackC_tFZ"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      }
+                    ],
+                    "kind": "TypeNameAlias",
+                    "name": "Void",
+                    "printedName": "Swift.Void"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Scope",
+                    "printedName": "Sentry.Scope",
+                    "usr": "c:@M@Sentry@objc(cs)SentryScope"
+                  }
+                ],
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(Sentry.Scope) -> Swift.Void"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryFeedback",
+                "printedName": "Sentry.SentryFeedback",
+                "usr": "c:@M@Sentry@objc(cs)SentryFeedback"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "isFromExtension": true,
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A3SDKO7capture8feedback5blockyAA0A8FeedbackC_yAA5ScopeCctFZ",
+            "moduleName": "Sentry",
+            "name": "capture",
+            "printedName": "capture(feedback:block:)",
+            "static": true,
+            "usr": "s:6Sentry0A3SDKO7capture8feedback5blockyAA0A8FeedbackC_yAA5ScopeCctFZ"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Scope",
+                "printedName": "Sentry.Scope",
+                "usr": "c:@M@Sentry@objc(cs)SentryScope"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SentryFeedback",
+                "printedName": "Sentry.SentryFeedback",
+                "usr": "c:@M@Sentry@objc(cs)SentryFeedback"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "isFromExtension": true,
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A3SDKO7capture8feedback5scopeyAA0A8FeedbackC_AA5ScopeCtFZ",
+            "moduleName": "Sentry",
+            "name": "capture",
+            "printedName": "capture(feedback:scope:)",
+            "static": true,
+            "usr": "s:6Sentry0A3SDKO7capture8feedback5scopeyAA0A8FeedbackC_AA5ScopeCtFZ"
           },
           {
             "children": [

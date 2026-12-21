@@ -273,7 +273,8 @@ final class SentryObjCCompatEnumConversionTests: XCTestCase {
         // -- Arrange --
         let cases: [(SentryFeedback.SentryFeedbackSource, SentryObjCFeedbackSource)] = [
             (.widget, .widget),
-            (.custom, .custom)
+            (.custom(), .custom),
+            (.custom("app.rating"), .custom)
         ]
 
         for (underlying, expected) in cases {
@@ -289,7 +290,7 @@ final class SentryObjCCompatEnumConversionTests: XCTestCase {
         // -- Arrange --
         let cases: [(SentryObjCFeedbackSource, SentryFeedback.SentryFeedbackSource)] = [
             (.widget, .widget),
-            (.custom, .custom)
+            (.custom, .custom())
         ]
 
         for (objcCase, expected) in cases {

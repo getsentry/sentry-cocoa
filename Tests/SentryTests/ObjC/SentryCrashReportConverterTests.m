@@ -4,7 +4,6 @@
 #import "SentryCrashReportConverter.h"
 #import "SentryDateUtils.h"
 #import "SentryFrame.h"
-#import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
 #import "SentrySwift.h"
 #import <XCTest/XCTest.h>
