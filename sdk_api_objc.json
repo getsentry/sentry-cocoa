@@ -1508,13 +1508,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "beforeSendHang",
-    "parent": "SentryObjCHangOptions",
-    "returnType": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "beforeSendLog",
     "parent": "SentryObjCOptions",
     "returnType": "SentryObjCLog * _Nullable (^ _Nullable)(SentryObjCLog * _Nonnull)",
@@ -6667,13 +6660,6 @@
   },
   {
     "kind": "ObjCMethodDecl",
-    "name": "setBeforeSendHang:",
-    "parent": "SentryObjCHangOptions",
-    "returnType": "void",
-    "instance": true
-  },
-  {
-    "kind": "ObjCMethodDecl",
     "name": "setBeforeSendLog:",
     "parent": "SentryObjCOptions",
     "returnType": "void",
@@ -10195,12 +10181,6 @@
     "name": "beforeSend",
     "parent": "SentryObjCOptions",
     "type": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull)"
-  },
-  {
-    "kind": "ObjCPropertyDecl",
-    "name": "beforeSendHang",
-    "parent": "SentryObjCHangOptions",
-    "type": "SentryObjCEvent * _Nullable (^ _Nullable)(SentryObjCEvent * _Nonnull, SentryObjCHint * _Nonnull)"
   },
   {
     "kind": "ObjCPropertyDecl",

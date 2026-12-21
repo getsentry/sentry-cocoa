@@ -21,11 +21,6 @@
         options.experimental.hangs.profilingSampleInterval = [SentryObjCDuration milliseconds:50];
         options.experimental.hangs.reportingThreshold = [SentryObjCDuration seconds:1];
         options.experimental.hangs.profilingMaxDuration = [SentryObjCDuration seconds:10];
-        options.experimental.hangs.beforeSendHang
-            = ^SentryObjCEvent *(SentryObjCEvent *event, SentryObjCHint *hint) {
-                  // Return nil to drop the report. Attachments are available on hint.attachments.
-                  return event;
-              };
 
         options.sessionReplay.sessionSampleRate = 0;
         options.sessionReplay.onErrorSampleRate = 1;

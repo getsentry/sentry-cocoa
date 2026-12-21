@@ -34,19 +34,6 @@ final class SentryEnabledFeaturesBuilderTests: XCTestCase {
         XCTAssertTrue(features.contains("appHangsV3"))
     }
 
-    func testAppHangsV3_whenReportsDropped_shouldStillAddFeature() {
-        // -- Arrange --
-        let options = Options()
-        options.experimental.hangs.enableV3 = true
-        options.experimental.hangs.beforeSendHang = { _, _ in nil }
-
-        // -- Act --
-        let features = SentryEnabledFeaturesBuilder.getEnabledFeatures(options: options)
-
-        // -- Assert --
-        XCTAssertTrue(features.contains("appHangsV3"))
-    }
-
     func testAppHangsV3_whenDisabled_shouldNotAddFeature() {
         // -- Arrange --
         let options = Options()

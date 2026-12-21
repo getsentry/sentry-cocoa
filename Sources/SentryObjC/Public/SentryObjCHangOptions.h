@@ -2,13 +2,9 @@
 #if !__has_include(<SentryObjC/SentryObjCDefines.h>)
 #    import "SentryObjCDefines.h"
 #    import "SentryObjCDuration.h"
-#    import "SentryObjCEvent.h"
-#    import "SentryObjCHint.h"
 #else
 #    import <SentryObjC/SentryObjCDefines.h>
 #    import <SentryObjC/SentryObjCDuration.h>
-#    import <SentryObjC/SentryObjCEvent.h>
-#    import <SentryObjC/SentryObjCHint.h>
 #endif
 
 NS_ASSUME_NONNULL_BEGIN
@@ -18,7 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface SentryObjCHangOptions : NSObject
 
 /// Selects V3 exclusively instead of V1/V2, regardless of enableAppHangTracking. Defaults to NO.
-/// In v10, V3 is always enabled and this option is removed. Use beforeSendHang to drop reports.
+/// In v10, V3 is always enabled and this option is removed.
 @property (nonatomic) BOOL enableV3;
 
 /// The delay before all-thread sampling begins. Defaults to 250 milliseconds.
@@ -38,13 +34,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Hang outcome tracking continues after sampling stops.
 /// Non-positive values emit a warning and restore the default. Profiling cannot be disabled.
 @property (nonatomic, strong) SentryObjCDuration *profilingMaxDuration;
-
-/// Filters fatal and non-fatal V3 hang reports before global event filtering.
-/// The hint provides access to report attachments. Return an event to continue through global
-/// beforeSend filtering, or nil to drop it without disabling detection or outcome tracking.
-/// Defaults to nil, retaining reports for global filtering.
-@property (nonatomic, copy, nullable) SentryObjCEvent *_Nullable (^beforeSendHang)
-    (SentryObjCEvent *event, SentryObjCHint *hint);
 
 /// Creates hang tracking options with default values.
 - (instancetype)init;

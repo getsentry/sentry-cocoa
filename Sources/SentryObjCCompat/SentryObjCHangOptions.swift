@@ -42,22 +42,5 @@ import Foundation
         set { wrapped.profilingMaxDuration = newValue.wrapped.value }
     }
 
-    @objc public var beforeSendHang: ((SentryObjCEvent, SentryObjCHint) -> SentryObjCEvent?)? {
-        get {
-            guard let callback = wrapped.beforeSendHang else { return nil }
-            return { event, hint in
-                callback(event.wrapped, hint.wrapped).map(SentryObjCEvent.init)
-            }
-        }
-        set {
-            guard let callback = newValue else {
-                wrapped.beforeSendHang = nil
-                return
-            }
-            wrapped.beforeSendHang = { event, hint in
-                callback(SentryObjCEvent(event), SentryObjCHint(hint))?.wrapped
-            }
-        }
-    }
 }
 // swiftlint:enable missing_docs

@@ -20,7 +20,6 @@ final class SentryHangOptionsTests: XCTestCase {
         XCTAssertEqual(hangs.profilingSampleInterval.timeInterval, 0.05)
         XCTAssertEqual(hangs.reportingThreshold.timeInterval, 1)
         XCTAssertEqual(hangs.profilingMaxDuration.timeInterval, 10)
-        XCTAssertNil(hangs.beforeSendHang)
     }
 
     func testThresholds_whenNonPositive_shouldNormalizeToZero() {
@@ -245,14 +244,4 @@ final class SentryHangOptionsTests: XCTestCase {
         XCTAssertEqual(options.experimental.hangs.profilingMaxDuration.timeInterval, 10)
     }
 
-    func testInitWithDictionary_whenCallbackSerialized_shouldNotSetCallback() throws {
-        // -- Arrange --
-        let dictionary: [String: Any] = ["dsn": NSNull(), "hangs": ["beforeSendHang": "callback"]]
-
-        // -- Act --
-        let options = try Options(dictionary: dictionary)
-
-        // -- Assert --
-        XCTAssertNil(options.experimental.hangs.beforeSendHang)
-    }
 }

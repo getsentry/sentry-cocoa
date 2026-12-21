@@ -33,7 +33,6 @@
     XCTAssertEqual(options.experimental.hangs.profilingSampleInterval.timeInterval, 0.05);
     XCTAssertEqual(options.experimental.hangs.reportingThreshold.timeInterval, 1);
     XCTAssertEqual(options.experimental.hangs.profilingMaxDuration.timeInterval, 10);
-    XCTAssertNil(options.experimental.hangs.beforeSendHang);
 }
 
 - (void)testHangs_whenNonPositiveTimingsConfigured_shouldNormalizeOrRestoreDefaults
@@ -76,48 +75,6 @@
     XCTAssertEqual(options.experimental.hangs.reportingThreshold.timeInterval, 2.5);
     XCTAssertEqual(options.experimental.hangs.profilingMaxDuration.timeInterval, 15);
     XCTAssertTrue(options.experimental.hangs.enableV3);
-}
-
-- (void)testBeforeSendHang_whenConfigured_shouldExposeEventAndAttachments
-{
-    // -- Arrange --
-    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    SentryObjCEvent *event = [[SentryObjCEvent alloc] initWithLevel:SentryObjCLevelError];
-    SentryObjCHint *hint = [[SentryObjCHint alloc] init];
-    hint.attachments = @[ [[SentryObjCAttachment alloc] initWithData:[NSData data]
-                                                            filename:@"hang.json"] ];
-    options.experimental.hangs.beforeSendHang
-        = ^SentryObjCEvent *(SentryObjCEvent *receivedEvent, SentryObjCHint *receivedHint) {
-              XCTAssertEqualObjects(receivedHint.attachments.firstObject.filename, @"hang.json");
-              receivedEvent.environment = @"edited";
-              receivedHint.attachments = @[];
-              return receivedEvent;
-          };
-
-    // -- Act --
-    SentryObjCEvent *result = options.experimental.hangs.beforeSendHang(event, hint);
-
-    // -- Assert --
-    XCTAssertEqualObjects(result.environment, @"edited");
-    XCTAssertEqual(hint.attachments.count, 0);
-}
-
-- (void)testBeforeSendHang_whenReturningNil_shouldAllowDroppingEvents
-{
-    // -- Arrange --
-    SentryObjCOptions *options = [[SentryObjCOptions alloc] init];
-    options.experimental.hangs.beforeSendHang
-        = ^SentryObjCEvent *(SentryObjCEvent *event, SentryObjCHint *hint) { return nil; };
-
-    // -- Act --
-    SentryObjCEvent *result = options.experimental.hangs.beforeSendHang(
-        [[SentryObjCEvent alloc] initWithLevel:SentryObjCLevelError],
-        [[SentryObjCHint alloc] init]);
-    options.experimental.hangs.beforeSendHang = nil;
-
-    // -- Assert --
-    XCTAssertNil(result);
-    XCTAssertNil(options.experimental.hangs.beforeSendHang);
 }
 
 @end

@@ -2,8 +2,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-typedef id _Nullable (^SentryDictionaryObjectPairBlock)(id first, id second);
-
 @interface SentryDictionary : NSObject
 
 /**
@@ -16,12 +14,6 @@ typedef id _Nullable (^SentryDictionaryObjectPairBlock)(id first, id second);
 + (void)setBoolValue:(nullable NSNumber *)value
               forKey:(NSString *)key
       intoDictionary:(NSMutableDictionary *)destination;
-
-+ (BOOL)isBlock:(nullable id)value NS_SWIFT_NAME(isBlock(_:));
-
-/** Returns a native block. The caller must know that the block takes and returns objects. */
-+ (nullable SentryDictionaryObjectPairBlock)objectPairBlockFromValue:(nullable id)value
-    NS_SWIFT_NAME(objectPairBlock(from:));
 
 @end
 

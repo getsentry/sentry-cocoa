@@ -172,9 +172,6 @@ public struct SentrySDKWrapper {
         options.experimental.hangs.profilingSampleInterval = .milliseconds(50)
         options.experimental.hangs.reportingThreshold = .seconds(1)
         options.experimental.hangs.profilingMaxDuration = .seconds(10)
-        options.experimental.hangs.beforeSendHang = { [shouldReportHangEvents] event, _ in
-            shouldReportHangEvents ? event : nil
-        }
 
         // UI tests generate false OOMs
         options.enableWatchdogTerminationTracking = !isUITest && !isBenchmarking && !SentrySDKOverrides.WatchdogTerminations.disableTracking.boolValue

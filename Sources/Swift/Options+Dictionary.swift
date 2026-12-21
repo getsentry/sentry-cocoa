@@ -364,7 +364,7 @@ extension Options {
     }
 
     private func setBlock(_ value: Any?, forKey key: String) {
-        guard SentryDictionary.isBlock(value) else { return }
+        guard SentryBlockHelper.isBlock(value) else { return }
         setValue(value, forKey: key)
     }
 
