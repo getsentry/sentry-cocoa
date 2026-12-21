@@ -372,7 +372,7 @@ class SentryHintTests: XCTestCase {
     private func exception(handled: Bool?, mechanismType: String = "mach") -> Exception {
         let exception = Exception(value: "value", type: "type")
         let mechanism = Mechanism(type: mechanismType)
-        mechanism.handled = handled.map(NSNumber.init(value:))
+        mechanism.handled = handled
         exception.mechanism = mechanism
         return exception
     }

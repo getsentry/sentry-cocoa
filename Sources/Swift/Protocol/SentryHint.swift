@@ -110,7 +110,7 @@ public final class Hint: NSObject {
     /// Sets the values the SDK derives from the event, such as ``isUnhandledException``.
     @_spi(Private) @objc(updateFromEvent:)
     public func update(from event: Event) {
-        let isUnhandledException = event.exceptions?.contains { $0.mechanism?.handled?.boolValue == false } ?? false
+        let isUnhandledException = event.exceptions?.contains { $0.mechanism?.handled == false } ?? false
         #if os(iOS) || os(macOS) || os(visionOS)
         let isMetricKitEvent = event.isMetricKitEvent()
         #endif
