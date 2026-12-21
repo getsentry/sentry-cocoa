@@ -68,16 +68,7 @@ public struct SentrySDKWrapper {
         let dropHangEvents = !shouldReportHangEvents || args.contains("--io.sentry.app-hangs.drop-events")
         let terminateBeforeEnqueue = args.contains("--io.sentry.ui-test.hangs.terminate-before-enqueue")
         options.beforeSendWithHint = { event, hint in
-            guard !SentrySDKOverrides.Events.rejectAll.boolValue else { return nil }
-            if (dropHangEvents || terminateBeforeEnqueue), event.exceptions?.contains(where: { $0.mechanism?.type == "AppHangV3" }) == true {
-                guard !dropHangEvents else { return nil }
-                if terminateBeforeEnqueue, event.level != .fatal {
-                    // The recovered episode should be durable before its envelope reaches the transport.
-                    kill(getpid(), SIGKILL)
-                }
-            }
-            Self.logHint(hint, callback: "beforeSendWithHint")
-            return event
+            Self.filterEvent(event, hint: hint, dropHangEvents: dropHangEvents, terminateBeforeEnqueue: terminateBeforeEnqueue)
         }
         options.beforeSendSpan = { span in
             guard !SentrySDKOverrides.Spans.rejectAll.boolValue else { return nil }
@@ -370,6 +361,19 @@ public struct SentrySDKWrapper {
         return rawValue
             .replacingOccurrences(of: "--io.sentry.", with: "")
             .replacingOccurrences(of: ".", with: "_")
+    }
+
+    private static func filterEvent(_ event: Event, hint: Hint, dropHangEvents: Bool, terminateBeforeEnqueue: Bool) -> Event? {
+        guard !SentrySDKOverrides.Events.rejectAll.boolValue else { return nil }
+        if dropHangEvents || terminateBeforeEnqueue, event.exceptions?.contains(where: { $0.mechanism?.type == "AppHangV3" }) == true {
+            guard !dropHangEvents else { return nil }
+            if terminateBeforeEnqueue, event.level != .fatal {
+                // The recovered episode should be durable before its envelope reaches the transport.
+                kill(getpid(), SIGKILL)
+            }
+        }
+        logHint(hint, callback: "beforeSendWithHint")
+        return event
     }
 
     static func logHint(_ hint: Hint, callback: String) {
