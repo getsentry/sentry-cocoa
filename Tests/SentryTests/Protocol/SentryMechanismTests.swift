@@ -17,8 +17,8 @@ class SentryMechanismTests: XCTestCase {
         let expected = TestData.mechanism
         XCTAssertEqual(expected.type, try XCTUnwrap(actual["type"] as? String))
         XCTAssertEqual(expected.desc, actual["description"] as? String)
-        XCTAssertEqual(expected.handled, actual["handled"] as? NSNumber)
-        XCTAssertEqual(expected.synthetic, actual["synthetic"] as? NSNumber)
+        XCTAssertEqual(expected.handled, actual["handled"] as? Bool)
+        XCTAssertEqual(expected.synthetic, actual["synthetic"] as? Bool)
         XCTAssertEqual(expected.helpLink, actual["help_link"] as? String)
 
         guard let something = (actual["data"] as? [String: Any])?["something"] as? [String: Any] else {
@@ -43,7 +43,17 @@ class SentryMechanismTests: XCTestCase {
     }
     
     func testSerialize_Bools() {
-        SentryBooleanSerialization.test(Mechanism(type: ""), property: "handled")
+        let present = Mechanism(type: "")
+        present.handled = true
+        present.synthetic = false
+
+        let serialized = present.serialize()
+        XCTAssertEqual(serialized["handled"] as? Bool, true)
+        XCTAssertEqual(serialized["synthetic"] as? Bool, false)
+
+        let absent = Mechanism(type: "")
+        XCTAssertNil(absent.serialize()["handled"])
+        XCTAssertNil(absent.serialize()["synthetic"])
     }
     
     func testDecode_WithAllProperties() throws {
@@ -52,7 +62,7 @@ class SentryMechanismTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: expected.serialize()))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as MechanismDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as Mechanism?)
         
         // Assert
         XCTAssertEqual(expected.type, decoded.type)
@@ -71,7 +81,7 @@ class SentryMechanismTests: XCTestCase {
         let data = try XCTUnwrap(SentrySerializationSwift.data(withJSONObject: expected.serialize()))
         
         // Act
-        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as MechanismDecodable?)
+        let decoded = try XCTUnwrap(decodeFromJSONData(jsonData: data) as Mechanism?)
         
         // Assert
         XCTAssertEqual(expected.type, decoded.type)

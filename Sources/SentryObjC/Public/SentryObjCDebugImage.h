@@ -8,7 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
  * the SDK now sends @c debugID instead of @c uuid, and @c codeFile instead of @c name. For more
  * information check https://develop.sentry.dev/sdk/event-payloads/debugmeta/#mach-o-images.
  */
-@interface SentryObjCDebugMeta : NSObject
+@interface SentryObjCDebugImage : NSObject
 
 /**
  * Identifier of the dynamic library or executable. It is the value of the @c LC_UUID load command
@@ -16,7 +16,7 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy, nullable) NSString *debugID;
 
-/// Type of debug meta. We highly recommend using "macho"; was "apple" previously.
+/// Type of the debug image. We highly recommend using "macho"; was "apple" previously.
 @property (nonatomic, copy, nullable) NSString *type;
 
 /**
@@ -55,5 +55,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)init;
 
 @end
+
+/// Deprecated name of @c SentryObjCDebugImage.
+typedef SentryObjCDebugImage SentryObjCDebugMeta
+    __attribute__((deprecated("Use SentryObjCDebugImage instead.", "SentryObjCDebugImage")));
 
 NS_ASSUME_NONNULL_END

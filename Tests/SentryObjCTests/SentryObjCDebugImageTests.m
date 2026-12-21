@@ -1,20 +1,34 @@
 @import SentryObjC;
 @import XCTest;
 
-@interface SentryObjCDebugMetaTests : XCTestCase
+@interface SentryObjCDebugImageTests : XCTestCase
 @end
 
-@implementation SentryObjCDebugMetaTests
+@implementation SentryObjCDebugImageTests
 
 #pragma mark - Init
 
 - (void)testInit_shouldCreateInstance
 {
     // -- Act --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertNotNil(meta);
+}
+
+#pragma mark - Deprecated name
+
+- (void)testDeprecatedName_whenUsed_shouldCreateDebugImage
+{
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    // -- Act --
+    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+#pragma clang diagnostic pop
+
+    // -- Assert --
+    XCTAssertEqualObjects([meta class], [SentryObjCDebugImage class]);
 }
 
 #pragma mark - debugID
@@ -22,7 +36,7 @@
 - (void)testDebugID_whenDefault_shouldBeNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertNil(meta.debugID);
@@ -31,7 +45,7 @@
 - (void)testDebugID_whenSet_shouldReturnNewValue
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     meta.debugID = @"12c2d058d58442709aa2eca08bf20986";
@@ -43,7 +57,7 @@
 - (void)testDebugID_whenSetToNil_shouldReturnNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
     meta.debugID = @"12c2d058d58442709aa2eca08bf20986";
 
     // -- Act --
@@ -58,7 +72,7 @@
 - (void)testType_whenDefault_shouldBeNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertNil(meta.type);
@@ -67,7 +81,7 @@
 - (void)testType_whenSet_shouldReturnNewValue
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     meta.type = @"macho";
@@ -79,7 +93,7 @@
 - (void)testType_whenSetToNil_shouldReturnNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
     meta.type = @"macho";
 
     // -- Act --
@@ -94,7 +108,7 @@
 - (void)testImageSize_whenDefault_shouldBeNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertNil(meta.imageSize);
@@ -103,7 +117,7 @@
 - (void)testImageSize_whenSet_shouldReturnNewValue
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     meta.imageSize = @4096;
@@ -115,7 +129,7 @@
 - (void)testImageSize_whenSetToNil_shouldReturnNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
     meta.imageSize = @4096;
 
     // -- Act --
@@ -130,7 +144,7 @@
 - (void)testImageAddress_whenDefault_shouldBeNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertNil(meta.imageAddress);
@@ -139,7 +153,7 @@
 - (void)testImageAddress_whenSet_shouldReturnNewValue
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     meta.imageAddress = @"0x100000000";
@@ -151,7 +165,7 @@
 - (void)testImageAddress_whenSetToNil_shouldReturnNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
     meta.imageAddress = @"0x100000000";
 
     // -- Act --
@@ -166,7 +180,7 @@
 - (void)testImageVmAddress_whenDefault_shouldBeNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertNil(meta.imageVmAddress);
@@ -175,7 +189,7 @@
 - (void)testImageVmAddress_whenSet_shouldReturnNewValue
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     meta.imageVmAddress = @"0x100000000";
@@ -187,7 +201,7 @@
 - (void)testImageVmAddress_whenSetToNil_shouldReturnNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
     meta.imageVmAddress = @"0x100000000";
 
     // -- Act --
@@ -202,7 +216,7 @@
 - (void)testImageAddressRaw_whenDefault_shouldBeZero
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertEqual(meta.imageAddressRaw, 0ULL);
@@ -211,7 +225,7 @@
 - (void)testImageAddressRaw_whenSet_shouldReturnNewValue
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     meta.imageAddressRaw = 0x105705000ULL;
@@ -225,7 +239,7 @@
 - (void)testImageVmAddressRaw_whenDefault_shouldBeZero
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertEqual(meta.imageVmAddressRaw, 0ULL);
@@ -234,7 +248,7 @@
 - (void)testImageVmAddressRaw_whenSet_shouldReturnNewValue
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     meta.imageVmAddressRaw = 0x100000000ULL;
@@ -248,7 +262,7 @@
 - (void)testCodeFile_whenDefault_shouldBeNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Assert --
     XCTAssertNil(meta.codeFile);
@@ -257,7 +271,7 @@
 - (void)testCodeFile_whenSet_shouldReturnNewValue
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     meta.codeFile = @"/usr/lib/libSystem.dylib";
@@ -269,7 +283,7 @@
 - (void)testCodeFile_whenSetToNil_shouldReturnNil
 {
     // -- Arrange --
-    SentryObjCDebugMeta *meta = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *meta = [[SentryObjCDebugImage alloc] init];
     meta.codeFile = @"/usr/lib/libSystem.dylib";
 
     // -- Act --

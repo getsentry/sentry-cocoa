@@ -25,8 +25,8 @@
 
 #    if SENTRY_HAS_UIKIT
 // this is needed to fix a build issue when building iOS-ObjectiveC where the definitions of some
-// UIKIt enums used from SentryUserFeedbackWidgetConfiguration.swift aren't visible from the
-// generated ObjC interface for that class in Sentry-Swift.h
+// UIKit enums used from Swift classes aren't visible from their generated ObjC interfaces in
+// Sentry-Swift.h
 #        import <UIKit/UIKit.h>
 #    endif // SENTRY_HAS_UIKIT
 

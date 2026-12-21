@@ -17,9 +17,8 @@ extension SentryUserFeedbackFormDelegate {
 
 /// A view controller that displays the Sentry user feedback form.
 ///
-/// If the managed User Feedback integration is installed, the SDK temporarily hides the feedback widget while this
-/// controller is visible. When the form opens, an active Session Replay is sampled and flushed
-/// using `onErrorSampleRate` in buffer mode, even if the user later cancels the form.
+/// When the form opens, an active Session Replay is sampled and flushed using `onErrorSampleRate`
+/// in buffer mode, even if the user later cancels the form.
 ///
 /// - warning: This is an experimental feature and may still have bugs.
 @available(iOSApplicationExtension, unavailable)
@@ -46,8 +45,8 @@ public final class SentryUserFeedbackFormController: UIViewController {
 
     /// Creates a feedback form controller using the global configuration and an optional form-specific configuration.
     ///
-    /// Per-presentation configuration only affects the displayed form. Widget, custom button,
-    /// screenshot trigger, and shake gesture settings are global and ignored for individual presentations.
+    /// Per-presentation configuration only affects the displayed form. Screenshot trigger and
+    /// shake gesture settings are global and ignored for individual presentations.
     /// - Parameters:
     ///   - screenshot: An optional screenshot to attach to the feedback form.
     ///   - configure: A closure to customize this feedback form presentation.

@@ -635,7 +635,7 @@
 {
     // -- Arrange --
     SentryObjCEvent *event = [[SentryObjCEvent alloc] init];
-    SentryObjCDebugMeta *dm = [[SentryObjCDebugMeta alloc] init];
+    SentryObjCDebugImage *dm = [[SentryObjCDebugImage alloc] init];
 
     // -- Act --
     event.debugMeta = @[ dm ];
@@ -648,7 +648,7 @@
 {
     // -- Arrange --
     SentryObjCEvent *event = [[SentryObjCEvent alloc] init];
-    event.debugMeta = @[ [[SentryObjCDebugMeta alloc] init] ];
+    event.debugMeta = @[ [[SentryObjCDebugImage alloc] init] ];
 
     // -- Act --
     event.debugMeta = nil;

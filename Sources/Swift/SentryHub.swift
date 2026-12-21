@@ -211,6 +211,18 @@ import Foundation
           attachments: feedback.attachmentsForEnvelope() as [Any])
     }
 
+    /// Captures a new-style user feedback and sends it to Sentry.
+    /// - Parameters:
+    ///   - feedback: The user feedback to send to Sentry.
+    ///   - scope: The scope containing feedback metadata, such as tags.
+    @objc(captureFeedback:withScope:) public func capture(feedback: SentryFeedback, scope: Scope) {
+        helper.captureSerializedFeedback(
+          feedback.serialize(),
+          withEventId: feedback.eventId.sentryIdString,
+          attachments: feedback.attachmentsForEnvelope() as [Any],
+          scope: scope)
+    }
+
     /// Use this method to modify the `Scope` of the Hub. The SDK uses the `Scope` to attach
     /// contextual data to events.
     /// - Parameter callback: The callback for configuring the `Scope` of the Hub.

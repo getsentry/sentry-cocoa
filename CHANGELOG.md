@@ -26,6 +26,7 @@
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged. A MetricKit crash event that is sent on its own also has the termination reason in its mechanism data (#9599, #10024)
 - Make `Scope.propagationContext` public and read-only to read the trace ID and span ID the SDK propagates when no span is active (#10036)
+- Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and an optional value on `SentryFeedback.SentryFeedbackSource.custom` (`SentryObjCFeedback.customSource` in SentryObjC) to send a free-form feedback `source` (#10034)
 
 ### Breaking Changes
 
@@ -92,10 +93,14 @@
 - Always report MetricKit hangs as flame graph attachments and remove the legacy hang reporting, which sent every frame of the call stack tree. Remove `SentryMetricKitOptions.hangReportingMode`, `SentryObjCMetricKitOptions.hangReportingMode`, the `metricKitHangReportingMode` options dictionary key, and the `parentIndex` and `sampleCount` frame properties it used. A hang whose flame graph can't be created is reported with its most sampled stack (#10084)
 - Remove the `SentryStacktrace.h` public header. `SentryStacktrace` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10078)
 - Stop shipping the `PrivateHeaders` directory in `Sentry.framework`. Hybrid SDKs should use `SentrySDK.internal` or `SentryObjCSDK.internal` instead of importing private headers (#10137)
+- Remove the `SentryMechanism.h` public header. `Mechanism` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. Swift `handled` and `synthetic` are `Bool?`. Objective-C still uses `NSNumber` (#10151)
 - Remove the `SentryBreadcrumb.h` public header. `Breadcrumb` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10131)
 - Remove the `SentryGeo.h` public header and stop shipping `SentryGeo+Private.h`. `Geo` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `Geo` or override its members. Swift callers use the `hash` property instead of `hash()`. (#10159)
-- Remove the `SentryLevel.h` public header. `SentryLevel` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead.
-- `+[SentrySessionReplayHybridSDK createBreadcrumbwithTimestamp:category:message:level:data:]` takes `NSUInteger` for `level` instead of `SentryLevel`. Objective-C callers can still pass a `SentryLevel` value. Swift callers pass `Int(rawValue)`.
+- Remove the `SentryLevel.h` public header. `SentryLevel` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead (#10160)
+- `+[SentrySessionReplayHybridSDK createBreadcrumbwithTimestamp:category:message:level:data:]` takes `NSUInteger` for `level` instead of `SentryLevel`. Objective-C callers can still pass a `SentryLevel` value. Swift callers pass `Int(rawValue)` (#10160)
+- Rename `DebugMeta` to `DebugImage` (Objective-C: `SentryDebugMeta` to `SentryDebugImage`, SentryObjC: `SentryObjCDebugMeta` to `SentryObjCDebugImage`), and rename the hybrid SDK serializer methods `serialize(debugMeta:)` and `serializeDebugMeta:` to `serialize(debugImage:)` and `serializeDebugImage:`. Swift code can keep using `DebugMeta` and SentryObjC code can keep using `SentryObjCDebugMeta`, which are now deprecated aliases (#10071)
+- Stop populating `device_app_hash` in the app context, which Sentry shows as the `app.device` tag. The SDK no longer derives an identifier from the vendor identifier or MAC address. Searches, alerts and dashboards that use `app.device` don't match events from v10; use `user.id` instead, which defaults to the installation ID (#10168)
+- Make `SentryFeedback.SentryFeedbackSource` a Swift-only enum whose `custom` case takes an optional `String`, so Swift code writes `.custom()` instead of `.custom`, and make the `SentryFeedback` initializer Swift-only. Objective-C code uses `SentryObjCFeedback` instead (#10034)
 
 ### Improvements
 

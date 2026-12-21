@@ -6,18 +6,26 @@ import Foundation
 /// the SDK now sends `debugID` instead of `uuid`, and `codeFile` instead of `name`. For more
 /// information check https://develop.sentry.dev/sdk/event-payloads/debugmeta/#mach-o-images.
 ///
-/// This class is actually a debug image and should be renamed to `SentryDebugImage`.
-/// https://develop.sentry.dev/sdk/event-payloads/debugmeta/#debug-images
-@objc(SentryDebugMeta)
+/// See https://develop.sentry.dev/sdk/event-payloads/debugmeta/#debug-images.
+@objc(SentryDebugImage)
 @objcMembers
-public class DebugMeta: NSObject {
+public class DebugImage: NSObject, Decodable {
+
+    private enum CodingKeys: String, CodingKey {
+        case debugID = "debug_id"
+        case type
+        case imageSize = "image_size"
+        case imageAddress = "image_addr"
+        case imageVmAddress = "image_vmaddr"
+        case codeFile = "code_file"
+    }
 
     /// Identifier of the dynamic library or executable.
     ///
     /// It is the value of the `LC_UUID` load command in the Mach header, formatted as UUID.
     public var debugID: String?
 
-    /// Type of debug meta. Prefer `"macho"`. The previous value was `"apple"`.
+    /// Type of the debug image. Prefer `"macho"`. The previous value was `"apple"`.
     public var type: String?
 
     /// The size of the image in virtual memory.
@@ -56,6 +64,22 @@ public class DebugMeta: NSObject {
         super.init()
     }
 
+    /// Creates a debug image by decoding it from the supplied decoder.
+    ///
+    /// The payload doesn't contain the raw addresses, so they keep their default value.
+    public required init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        debugID = try container.decodeIfPresent(String.self, forKey: .debugID)
+        type = try container.decodeIfPresent(String.self, forKey: .type)
+        imageSize = try container.decodeIfPresent(NSNumberDecodableWrapper.self, forKey: .imageSize)?.value
+        imageAddress = try container.decodeIfPresent(String.self, forKey: .imageAddress)
+        imageVmAddress = try container.decodeIfPresent(String.self, forKey: .imageVmAddress)
+        codeFile = try container.decodeIfPresent(String.self, forKey: .codeFile)
+
+        super.init()
+    }
+
     /// Unavailable. Allocate with ``init()``.
     @available(*, unavailable)
     @objc public override class func new() -> Self {
@@ -84,3 +108,7 @@ private extension Dictionary where Key == String, Value == Any {
         }
     }
 }
+
+/// Deprecated name of ``DebugImage``.
+@available(*, deprecated, renamed: "DebugImage")
+public typealias DebugMeta = DebugImage

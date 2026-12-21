@@ -810,7 +810,8 @@ Pros:
 - Memory and initial-context boundaries:
   - `SentryExtraContextProvider` reads `SentryMemoryMetricsProvider` directly. The default provider preserves the existing host free-memory and current-task internal-plus-compressed-memory semantics in both V9 and V10.
   - `SentryHub` invokes `SentryScopeContextEnricher` directly. The default SDK-owned enricher and system-info provider populate OS, device, app, and runtime contexts without importing or initializing SentryCrash.
-  - The system-info provider uses the binary-image cache for the main executable UUID and loaded-image jailbreak check, and preserves the existing device/app hash, build type, memory, model, architecture, and timestamp mappings.
+  - The system-info provider uses the binary-image cache for the main executable UUID and loaded-image jailbreak check, and preserves the existing build type, memory, model, architecture, and timestamp mappings.
+  - V10 intentionally omits the device/app hash (`device_app_hash`), which V9 derives from the vendor identifier or MAC address. KSCrash still computes its own hash and stores it on the device, but the SDK doesn't send it.
   - V10 intentionally omits the legacy `device.locale`; `culture.locale` remains its replacement. All other supported initial-context fields use shared V9/V10 policy.
   - `SentryCrashReporter` and `SentryDefaultCrashReporter` are V9-only and do not expose memory, system-info, or scope-enrichment capabilities.
 - Active crash-state and reporter boundaries:

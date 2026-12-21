@@ -1,9 +1,9 @@
 @_spi(Private) @testable import Sentry
 import Foundation
 
-extension DebugMeta {
+extension DebugImage {
     open override func isEqual(_ object: Any?) -> Bool {
-        if  let other = object as? DebugMeta {
+        if  let other = object as? DebugImage {
             return debugID == other.debugID &&
                 type == other.type &&
                 codeFile == other.codeFile &&
