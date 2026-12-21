@@ -42,6 +42,28 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy) NSArray<SentryObjCAttachment *> *attachments;
 
+/**
+ * Whether the event contains an unhandled exception.
+ * @discussion An exception is unhandled when its mechanism has @c handled set to @c NO. This is
+ * the case for crashes, and for other fatal app terminations the SDK reports, such as watchdog
+ * terminations. The SDK sets the value from the event right before it invokes @c beforeSend. It
+ * is always @c NO for transactions and breadcrumbs.
+ */
+@property (nonatomic, readonly) BOOL isUnhandledException;
+
+#if SENTRY_OBJC_METRICKIT_SUPPORTED
+/**
+ * Whether the event was created from a MetricKit diagnostic, such as a hang, a CPU or disk write
+ * exception, or a crash that MetricKit reported.
+ * @discussion MetricKit delivers diagnostics after the fact, often in a later app run. A watchdog
+ * termination that the SDK merged with a MetricKit diagnostic keeps its watchdog mechanism, so
+ * this is @c NO for it. The SDK sets the value from the event right before it invokes
+ * @c beforeSend. It is always @c NO for transactions and breadcrumbs. Available on iOS, Mac
+ * Catalyst, macOS and visionOS, the platforms where the SDK captures MetricKit diagnostics.
+ */
+@property (nonatomic, readonly) BOOL isMetricKitEvent;
+#endif
+
 - (nonnull instancetype)init;
 
 /// Creates a hint pre-populated with the original error.
