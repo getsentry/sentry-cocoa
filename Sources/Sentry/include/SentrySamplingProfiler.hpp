@@ -29,11 +29,18 @@ namespace profiling {
          * backtrace for a particular thread. The timestamp of the entry will be set to the
          * timestamp that the sample was collected at.
          * @param samplingRateHz The sampling rate, in Hz, to sample at.
+         * @param allow8ByteAlignedFrames Allow 8-byte-aligned frame pointers on ARM64.
          */
-        SamplingProfiler(
-            std::function<void(const Backtrace &)> callback, std::uint32_t samplingRateHz);
+        SamplingProfiler(std::function<void(const Backtrace &)> callback,
+            std::uint32_t samplingRateHz, bool allow8ByteAlignedFrames = false);
 
         ~SamplingProfiler();
+
+        bool
+        allows8ByteAlignedFrames() const noexcept
+        {
+            return allow8ByteAlignedFrames_;
+        }
 
         /**
          * Starts the sampling profiler.
@@ -57,6 +64,7 @@ namespace profiling {
         mach_timespec_t delaySpec_;
         std::function<void(const Backtrace &)> callback_;
         std::unique_ptr<ThreadMetadataCache> cache_;
+        const bool allow8ByteAlignedFrames_;
         bool isInitialized_;
         std::mutex isSamplingLock_;
         bool isSampling_;

@@ -10,6 +10,7 @@
 #    import "SentryProfilingLog.h"
 #    import "SentrySamplingProfiler.hpp"
 #    import "SentryTime.h"
+#    include <atomic>
 
 #    if SENTRY_HAS_UIKIT
 #        import <UIKit/UIKit.h>
@@ -20,6 +21,7 @@ using namespace sentry::profiling;
 namespace {
 
 static const int kSentryProfilerFrequencyHz = 101;
+std::atomic_bool flutterModeEnabled { false };
 
 } // namespace
 
@@ -33,6 +35,16 @@ sentry_isLaunchProfileCorrelatedToTraces(void)
 
 @implementation SentryProfiler {
     std::unique_ptr<SamplingProfiler> _samplingProfiler;
+}
+
++ (BOOL)flutterMode
+{
+    return flutterModeEnabled.load(std::memory_order_relaxed);
+}
+
++ (void)setFlutterMode:(BOOL)enabled
+{
+    flutterModeEnabled.store(enabled, std::memory_order_relaxed);
 }
 
 - (instancetype)initWithMode:(SentryProfilerMode)mode
@@ -135,8 +147,13 @@ sentry_isLaunchProfileCorrelatedToTraces(void)
                 [state appendBacktrace:backtraceCopy];
             }
         },
-        kSentryProfilerFrequencyHz);
+        kSentryProfilerFrequencyHz, SentryProfiler.flutterMode);
     _samplingProfiler->startSampling();
+}
+
+- (BOOL)usesFlutterMode
+{
+    return _samplingProfiler != nullptr && _samplingProfiler->allows8ByteAlignedFrames();
 }
 
 - (BOOL)isRunning

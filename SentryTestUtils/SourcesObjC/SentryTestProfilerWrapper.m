@@ -26,7 +26,7 @@ sentry_test_createProfilerBackendWithoutEnrichment(void)
 void
 sentry_test_sdkInitProfilerTasks(NSObject *options, SentryHubInternal *hub)
 {
-    sentry_sdkInitProfilerTasks((SentryOptions *)options, hub);
+    sentry_sdkInitProfilerTasks((SentryOptions *)options, hub, SentryProfiler.flutterMode);
 }
 
 void

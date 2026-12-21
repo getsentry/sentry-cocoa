@@ -22,9 +22,9 @@ using namespace sentry::profiling::thread;
 
 namespace {
 ALWAYS_INLINE bool
-isValidFrame(std::uintptr_t frame, const StackBounds &bounds)
+isValidFrame(std::uintptr_t frame, const StackBounds &bounds, bool allow8ByteAlignedFrames = false)
 {
-    return bounds.contains(frame) && StackFrame::isAligned(frame);
+    return bounds.contains(frame) && StackFrame::isAligned(frame, allow8ByteAlignedFrames);
 }
 
 constexpr std::size_t kMaxBacktraceDepth = 128;
@@ -63,7 +63,7 @@ namespace profiling {
     NOT_TAIL_CALLED NEVER_INLINE std::size_t
     backtrace(const ThreadHandle &targetThread, const ThreadHandle &callingThread,
         std::uintptr_t *addresses, const StackBounds &bounds, bool *reachedEndOfStackPtr,
-        std::size_t maxDepth, std::size_t skip) noexcept
+        std::size_t maxDepth, std::size_t skip, bool allow8ByteAlignedFrames) noexcept
     {
         assert(addresses != nullptr);
         if (UNLIKELY(maxDepth == 0 || !bounds.isValid())) {
@@ -102,7 +102,7 @@ namespace profiling {
         // situations at symbolication time on the server and filter them out -- there's not an easy
         // architecture agnostic way to detect this on the client without a more complicated stack
         // unwinding implementation (e.g. DWARF)
-        if (UNLIKELY(!isValidFrame(current, bounds))) {
+        if (UNLIKELY(!isValidFrame(current, bounds, allow8ByteAlignedFrames))) {
             return 0;
         }
 
@@ -118,7 +118,8 @@ namespace profiling {
                 skip--;
             }
             const auto next = reinterpret_cast<std::uintptr_t>(frame->next);
-            if (next > current && isValidFrame(next, bounds)) {
+            if (StackFrame::canFollow(current, next)
+                && isValidFrame(next, bounds, allow8ByteAlignedFrames)) {
                 current = next;
             } else {
                 reachedEndOfStack = true;
@@ -133,8 +134,8 @@ namespace profiling {
     }
 
     void
-    enumerateBacktracesForAllThreads(
-        const std::function<void(const Backtrace &)> &f, ThreadMetadataCache *cache)
+    enumerateBacktracesForAllThreads(const std::function<void(const Backtrace &)> &f,
+        ThreadMetadataCache *cache, bool allow8ByteAlignedFrames)
     {
         const auto pair = ThreadHandle::allExcludingCurrent();
         for (const auto &thread : pair.first) {
@@ -189,7 +190,7 @@ namespace profiling {
                 }
 
                 depth = backtrace(*thread, *pair.second, addresses, stackBounds, &reachedEndOfStack,
-                    kMaxBacktraceDepth, 0);
+                    kMaxBacktraceDepth, 0, allow8ByteAlignedFrames);
 
                 thread->resume();
             }

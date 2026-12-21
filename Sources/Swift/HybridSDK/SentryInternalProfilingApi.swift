@@ -15,6 +15,16 @@ public struct SentryInternalProfilingApi {
         self.dateProvider = dependencies.dateProvider
     }
 
+    /// Allows 8-byte-aligned ARM64 frame pointers on all threads in newly started profilers.
+    /// Set this before calling `SentrySDK.start` so launch profiling uses it on the
+    /// next app launch. Changing it leaves a running sampler unchanged, even on
+    /// repeated starts. The setting resets on SDK close.
+    @_spi(Private)
+    public var flutterMode: Bool {
+        get { SentryProfiler.flutterMode }
+        nonmutating set { SentryProfiler.flutterMode = newValue }
+    }
+
     /// The `profiler_id` used in chunks from the current continuous profiler, or `nil` when inactive.
     /// A stop request keeps the ID available until the current chunk finishes.
     public var currentProfilerId: String? {
