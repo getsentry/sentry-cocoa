@@ -98,7 +98,6 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
         options.dsn = TestConstants.dsnAsString(username: "SentrySwiftIntegrationInstallerTests")
         options.debug = true
         options.swiftAsyncStacktraces = false
-        options.experimental.hangs.beforeSendHang = { _, _ in nil }
 
         // Disable other integrations
         options.enableAutoSessionTracking = false
