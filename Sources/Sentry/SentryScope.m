@@ -929,6 +929,13 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
     }
 }
 
+- (void)performWithContextLocked:(void(NS_NOESCAPE ^)(void))block
+{
+    @synchronized(_contextDictionary) {
+        block();
+    }
+}
+
 /** Must be called while synchronized on _contextDictionary. */
 - (void)notifyContextObserversLocked
 {

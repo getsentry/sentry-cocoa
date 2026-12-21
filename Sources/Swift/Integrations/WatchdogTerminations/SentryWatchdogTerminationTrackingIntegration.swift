@@ -80,12 +80,9 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
     }
 
     private static func syncWatchdogScopeObserver(_ scopeObserver: SentryScopeObserver, from outerScope: Scope) {
-        do {
-            let context = outerScope.contextDictionary
-            objc_sync_enter(context)
-            defer { objc_sync_exit(context) }
-
+        outerScope.performWithContextLocked {
             outerScope.add(scopeObserver)
+            let context = outerScope.contextDictionary
             let seedContext = {
                 scopeObserver.setContext(context as? [String: [String: Any]])
             }
