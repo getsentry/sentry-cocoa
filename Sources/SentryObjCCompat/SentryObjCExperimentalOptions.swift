@@ -22,7 +22,7 @@ import Foundation
     }
 
     @objc public var hangs: SentryObjCHangOptions {
-        SentryObjCHangOptions(wrapped.hangs)
+        SentryObjCHangOptions(owner: wrapped)
     }
 
     @objc public var enableUnhandledCPPExceptionsV2: Bool {

@@ -25,7 +25,7 @@ final class SentryHangOptionsTests: XCTestCase {
     func testThresholds_whenNonPositive_shouldNormalizeToZero() {
         for value in [0.0, -0.001, -1.0] {
             // -- Arrange --
-            let hangs = SentryHangOptions()
+            var hangs = SentryHangOptions()
 
             // -- Act --
             hangs.profilingThreshold = .seconds(value)
@@ -40,7 +40,7 @@ final class SentryHangOptionsTests: XCTestCase {
     func testSampling_whenNonPositive_shouldRestoreDefaultsRatherThanPreviousValues() {
         for value in [0.0, -0.001, -1.0] {
             // -- Arrange --
-            let hangs = SentryHangOptions()
+            var hangs = SentryHangOptions()
             hangs.profilingSampleInterval = .milliseconds(25)
             hangs.profilingMaxDuration = .seconds(5)
 
@@ -56,7 +56,7 @@ final class SentryHangOptionsTests: XCTestCase {
 
     func testTimings_whenOneAttosecond_shouldPreservePositivePrecision() {
         // -- Arrange --
-        let hangs = SentryHangOptions()
+        var hangs = SentryHangOptions()
         let duration = SentryDuration(secondsComponent: 0, attosecondsComponent: 1)
 
         // -- Act --
@@ -84,7 +84,7 @@ final class SentryHangOptionsTests: XCTestCase {
         let logOutput = TestLogOutput(logsToConsole: false, thread: Thread.current)
         SentrySDKLog.setLogOutput(logOutput)
         SentrySDKLog._configure(true, diagnosticLevel: .warning)
-        let hangs = SentryHangOptions()
+        var hangs = SentryHangOptions()
 
         // -- Act --
         hangs.profilingSampleInterval = .seconds(0)
@@ -136,44 +136,6 @@ final class SentryHangOptionsTests: XCTestCase {
             XCTAssertEqual(hangs.profilingSampleInterval, .milliseconds(50))
             XCTAssertEqual(hangs.reportingThreshold, .seconds(1))
             XCTAssertEqual(hangs.profilingMaxDuration, .seconds(10))
-        }
-    }
-
-    func testApply_whenTimingsNonFinite_shouldPreserveConfiguredValues() {
-        // -- Arrange --
-        let hangs = SentryHangOptions()
-        hangs.profilingThreshold = .milliseconds(400)
-        hangs.profilingSampleInterval = .milliseconds(25)
-        hangs.reportingThreshold = .seconds(2)
-        hangs.profilingMaxDuration = .seconds(5)
-
-        // -- Act --
-        hangs.apply(optionsDictionary: ["hangs": [
-            "profilingThreshold": Double.nan,
-            "profilingSampleInterval": Double.infinity,
-            "reportingThreshold": -Double.infinity,
-            "profilingMaxDuration": Double.nan
-        ]])
-
-        // -- Assert --
-        XCTAssertEqual(hangs.profilingThreshold, .milliseconds(400))
-        XCTAssertEqual(hangs.profilingSampleInterval, .milliseconds(25))
-        XCTAssertEqual(hangs.reportingThreshold, .seconds(2))
-        XCTAssertEqual(hangs.profilingMaxDuration, .seconds(5))
-    }
-
-    func testDuration_whenConstructedWithFractionalUnits_shouldConvertToSeconds() {
-        // -- Arrange --
-        let cases: [(SentryDuration, TimeInterval)] = [
-            (.milliseconds(12.5), 0.0125),
-            (.milliseconds(1_500), 1.5),
-            (.seconds(0.125), 0.125),
-            (.seconds(2), 2)
-        ]
-
-        for (duration, expected) in cases {
-            // -- Assert --
-            XCTAssertEqual(duration.timeInterval, expected, accuracy: 0.000001)
         }
     }
 

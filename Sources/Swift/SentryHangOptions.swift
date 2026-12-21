@@ -24,7 +24,7 @@ import Foundation
 /// ```
 /// The nested dictionary also accepts `enableV3` in v9 only. Non-finite timing values emit a warning
 /// and are ignored, preserving the configured values or defaults.
-public final class SentryHangOptions {
+public struct SentryHangOptions {
     /// Selects V3 exclusively instead of V1/V2, regardless of `enableAppHangTracking`.
     ///
     /// Defaults to `false`, leaving legacy hang tracking configuration in control. In v10, V3 is
@@ -81,7 +81,7 @@ public final class SentryHangOptions {
     public init() { }
 
     /// Applies the options in the nested `hangs` dictionary.
-    func apply(optionsDictionary: [String: Any]) {
+    mutating func apply(optionsDictionary: [String: Any]) {
         guard let dictionary = SentryDictionaryDecoder.dictionary(optionsDictionary, "hangs") else {
             return
         }

@@ -220,8 +220,6 @@
 		63FE71BA20DA4C1100CDBAE8 /* SentryCrashInstallation+Private.h in Headers */ = {isa = PBXBuildFile; fileRef = 63FE706920DA4C1000CDBAE8 /* SentryCrashInstallation+Private.h */; };
 		6C8D362F289A4AF09B67E0C9 /* SentryStoredCrashReportProcessor.h in Headers */ = {isa = PBXBuildFile; fileRef = F4612D3E53544BB783CAA1EA /* SentryStoredCrashReportProcessor.h */; settings = {ATTRIBUTES = (Private, ); }; };
 		71F116E8F40D530BB68A2987 /* SentryCrashUUIDConversion.h in Headers */ = {isa = PBXBuildFile; fileRef = 71F11CDEF5952DF5CC69AC74 /* SentryCrashUUIDConversion.h */; };
-		A89484B40000000000000003 /* SentryBlockHelper.h in Headers */ = {isa = PBXBuildFile; fileRef = A89484B40000000000000001 /* SentryBlockHelper.h */; };
-		A89484B40000000000000004 /* SentryBlockHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = A89484B40000000000000002 /* SentryBlockHelper.m */; };
 		7B0DC72F288698F70039995F /* NSMutableDictionary+Sentry.h in Headers */ = {isa = PBXBuildFile; fileRef = 7B0DC72D288698F70039995F /* NSMutableDictionary+Sentry.h */; };
 		7B0DC730288698F70039995F /* NSMutableDictionary+Sentry.m in Sources */ = {isa = PBXBuildFile; fileRef = 7B0DC72E288698F70039995F /* NSMutableDictionary+Sentry.m */; };
 		7B14089624878F090035403D /* SentryCrashStackEntryMapper.h in Headers */ = {isa = PBXBuildFile; fileRef = 7B14089524878F090035403D /* SentryCrashStackEntryMapper.h */; };
@@ -712,8 +710,6 @@
 		63FE706920DA4C1000CDBAE8 /* SentryCrashInstallation+Private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "SentryCrashInstallation+Private.h"; path = "../../SentryCrashV9Headers/include/SentryCrashInstallation+Private.h"; sourceTree = "<group>"; };
 		6E190D66E13B263953A7FB3A /* SentryObjC.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SentryObjC.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		71F11CDEF5952DF5CC69AC74 /* SentryCrashUUIDConversion.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SentryCrashUUIDConversion.h; path = ../../../SentryCrashV9Headers/include/SentryCrashUUIDConversion.h; sourceTree = "<group>"; };
-		A89484B40000000000000001 /* SentryBlockHelper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryBlockHelper.h; path = include/SentryBlockHelper.h; sourceTree = "<group>"; };
-		A89484B40000000000000002 /* SentryBlockHelper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SentryBlockHelper.m; sourceTree = "<group>"; };
 		7B0DC72D288698F70039995F /* NSMutableDictionary+Sentry.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "NSMutableDictionary+Sentry.h"; path = "include/NSMutableDictionary+Sentry.h"; sourceTree = "<group>"; };
 		7B0DC72E288698F70039995F /* NSMutableDictionary+Sentry.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "NSMutableDictionary+Sentry.m"; sourceTree = "<group>"; };
 		7B14089524878F090035403D /* SentryCrashStackEntryMapper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SentryCrashStackEntryMapper.h; path = include/SentryCrashStackEntryMapper.h; sourceTree = "<group>"; };
@@ -1220,8 +1216,6 @@
 				63BE856E1ECEC6DE00DC44F5 /* SentryDateUtils.h */,
 				63BE856F1ECEC6DE00DC44F5 /* SentryDateUtils.m */,
 				7B0DC72D288698F70039995F /* NSMutableDictionary+Sentry.h */,
-				A89484B40000000000000001 /* SentryBlockHelper.h */,
-				A89484B40000000000000002 /* SentryBlockHelper.m */,
 				7B0DC72E288698F70039995F /* NSMutableDictionary+Sentry.m */,
 			);
 			name = Categories;
@@ -2182,7 +2176,6 @@
 				6344DDB41EC309E000D9160D /* SentryCrashReportSink.h in Headers */,
 				6C8D362F289A4AF09B67E0C9 /* SentryStoredCrashReportProcessor.h in Headers */,
 				928C66A82F27CCF000BA58DD /* SentryCrashMonitor_NSException_StackCursor.h in Headers */,
-				A89484B40000000000000003 /* SentryBlockHelper.h in Headers */,
 				7B0DC72F288698F70039995F /* NSMutableDictionary+Sentry.h in Headers */,
 				63FE713920DA4C1100CDBAE8 /* SentryCrashMach.h in Headers */,
 				D4120F88302C5A1400FEDA3A /* SentryTransaction+Private.h in Headers */,
@@ -2471,7 +2464,6 @@
 				D4B000023012600000000002 /* SentryTraceContextSwiftHelper.m in Sources */,
 				63FE717B20DA4C1100CDBAE8 /* SentryCrashReport.c in Sources */,
 				7B3398652459C15200BD9C96 /* SentryEnvelopeRateLimit.m in Sources */,
-				A89484B40000000000000004 /* SentryBlockHelper.m in Sources */,
 				7B0DC730288698F70039995F /* NSMutableDictionary+Sentry.m in Sources */,
 				631E6D341EBC679C00712345 /* SentryQueueableRequestManager.m in Sources */,
 				7BDB03BB2513652900BAE198 /* _SentryDispatchQueueWrapperInternal.m in Sources */,

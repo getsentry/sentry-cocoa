@@ -39419,7 +39419,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryHangOptions",
                     "printedName": "Sentry.SentryHangOptions",
-                    "usr": "s:6Sentry0A11HangOptionsC"
+                    "usr": "s:6Sentry0A11HangOptionsV"
                   }
                 ],
                 "declAttributes": [
@@ -39428,11 +39428,38 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Cvg",
+                "mangledName": "$s6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Vvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Cvg"
+                "usr": "s:6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Vvg"
+              },
+              {
+                "accessorKind": "set",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryHangOptions",
+                    "printedName": "Sentry.SentryHangOptions",
+                    "usr": "s:6Sentry0A11HangOptionsV"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declAttributes": [
+                  "Final"
+                ],
+                "declKind": "Accessor",
+                "implicit": true,
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Vvs",
+                "moduleName": "Sentry",
+                "name": "Set",
+                "printedName": "Set()",
+                "usr": "s:6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Vvs"
               }
             ],
             "children": [
@@ -39440,7 +39467,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryHangOptions",
                 "printedName": "Sentry.SentryHangOptions",
-                "usr": "s:6Sentry0A11HangOptionsC"
+                "usr": "s:6Sentry0A11HangOptionsV"
               }
             ],
             "declAttributes": [
@@ -39450,13 +39477,12 @@
             ],
             "declKind": "Var",
             "hasStorage": true,
-            "isLet": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Cvp",
+            "mangledName": "$s6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Vvp",
             "moduleName": "Sentry",
             "name": "hangs",
             "printedName": "hangs",
-            "usr": "s:6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Cvp"
+            "usr": "s:6Sentry0A19ExperimentalOptionsC5hangsAA0a4HangC0Vvp"
           },
           {
             "accessors": [
@@ -41313,17 +41339,17 @@
                 "kind": "TypeNominal",
                 "name": "SentryHangOptions",
                 "printedName": "Sentry.SentryHangOptions",
-                "usr": "s:6Sentry0A11HangOptionsC"
+                "usr": "s:6Sentry0A11HangOptionsV"
               }
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry0A11HangOptionsCACycfc",
+            "mangledName": "$s6Sentry0A11HangOptionsVACycfc",
             "moduleName": "Sentry",
             "name": "init",
             "printedName": "init()",
-            "usr": "s:6Sentry0A11HangOptionsCACycfc"
+            "usr": "s:6Sentry0A11HangOptionsVACycfc"
           },
           {
             "accessors": [
@@ -41337,17 +41363,14 @@
                     "usr": "s:Sb"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC8enableV3Sbvg",
+                "mangledName": "$s6Sentry0A11HangOptionsV8enableV3Sbvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A11HangOptionsC8enableV3Sbvg"
+                "usr": "s:6Sentry0A11HangOptionsV8enableV3Sbvg"
               },
               {
                 "accessorKind": "set",
@@ -41364,17 +41387,14 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC8enableV3Sbvs",
+                "mangledName": "$s6Sentry0A11HangOptionsV8enableV3Sbvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "s:6Sentry0A11HangOptionsC8enableV3Sbvs"
+                "usr": "s:6Sentry0A11HangOptionsV8enableV3Sbvs"
               }
             ],
             "children": [
@@ -41386,17 +41406,16 @@
               }
             ],
             "declAttributes": [
-              "Final",
               "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A11HangOptionsC8enableV3Sbvp",
+            "mangledName": "$s6Sentry0A11HangOptionsV8enableV3Sbvp",
             "moduleName": "Sentry",
             "name": "enableV3",
             "printedName": "enableV3",
-            "usr": "s:6Sentry0A11HangOptionsC8enableV3Sbvp"
+            "usr": "s:6Sentry0A11HangOptionsV8enableV3Sbvp"
           },
           {
             "accessors": [
@@ -41410,16 +41429,13 @@
                     "usr": "s:6Sentry0A8DurationV"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvg",
+                "mangledName": "$s6Sentry0A11HangOptionsV20profilingMaxDurationAA0aF0Vvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvg"
+                "usr": "s:6Sentry0A11HangOptionsV20profilingMaxDurationAA0aF0Vvg"
               },
               {
                 "accessorKind": "set",
@@ -41436,16 +41452,13 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvs",
+                "mangledName": "$s6Sentry0A11HangOptionsV20profilingMaxDurationAA0aF0Vvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "s:6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvs"
+                "usr": "s:6Sentry0A11HangOptionsV20profilingMaxDurationAA0aF0Vvs"
               }
             ],
             "children": [
@@ -41456,16 +41469,13 @@
                 "usr": "s:6Sentry0A8DurationV"
               }
             ],
-            "declAttributes": [
-              "Final"
-            ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvp",
+            "mangledName": "$s6Sentry0A11HangOptionsV20profilingMaxDurationAA0aF0Vvp",
             "moduleName": "Sentry",
             "name": "profilingMaxDuration",
             "printedName": "profilingMaxDuration",
-            "usr": "s:6Sentry0A11HangOptionsC20profilingMaxDurationAA0aF0Vvp"
+            "usr": "s:6Sentry0A11HangOptionsV20profilingMaxDurationAA0aF0Vvp"
           },
           {
             "accessors": [
@@ -41479,16 +41489,13 @@
                     "usr": "s:6Sentry0A8DurationV"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvg",
+                "mangledName": "$s6Sentry0A11HangOptionsV23profilingSampleIntervalAA0A8DurationVvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvg"
+                "usr": "s:6Sentry0A11HangOptionsV23profilingSampleIntervalAA0A8DurationVvg"
               },
               {
                 "accessorKind": "set",
@@ -41505,16 +41512,13 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvs",
+                "mangledName": "$s6Sentry0A11HangOptionsV23profilingSampleIntervalAA0A8DurationVvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "s:6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvs"
+                "usr": "s:6Sentry0A11HangOptionsV23profilingSampleIntervalAA0A8DurationVvs"
               }
             ],
             "children": [
@@ -41525,16 +41529,13 @@
                 "usr": "s:6Sentry0A8DurationV"
               }
             ],
-            "declAttributes": [
-              "Final"
-            ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvp",
+            "mangledName": "$s6Sentry0A11HangOptionsV23profilingSampleIntervalAA0A8DurationVvp",
             "moduleName": "Sentry",
             "name": "profilingSampleInterval",
             "printedName": "profilingSampleInterval",
-            "usr": "s:6Sentry0A11HangOptionsC23profilingSampleIntervalAA0A8DurationVvp"
+            "usr": "s:6Sentry0A11HangOptionsV23profilingSampleIntervalAA0A8DurationVvp"
           },
           {
             "accessors": [
@@ -41548,16 +41549,13 @@
                     "usr": "s:6Sentry0A8DurationV"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvg",
+                "mangledName": "$s6Sentry0A11HangOptionsV18profilingThresholdAA0A8DurationVvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvg"
+                "usr": "s:6Sentry0A11HangOptionsV18profilingThresholdAA0A8DurationVvg"
               },
               {
                 "accessorKind": "set",
@@ -41574,16 +41572,13 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvs",
+                "mangledName": "$s6Sentry0A11HangOptionsV18profilingThresholdAA0A8DurationVvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "s:6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvs"
+                "usr": "s:6Sentry0A11HangOptionsV18profilingThresholdAA0A8DurationVvs"
               }
             ],
             "children": [
@@ -41594,16 +41589,13 @@
                 "usr": "s:6Sentry0A8DurationV"
               }
             ],
-            "declAttributes": [
-              "Final"
-            ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvp",
+            "mangledName": "$s6Sentry0A11HangOptionsV18profilingThresholdAA0A8DurationVvp",
             "moduleName": "Sentry",
             "name": "profilingThreshold",
             "printedName": "profilingThreshold",
-            "usr": "s:6Sentry0A11HangOptionsC18profilingThresholdAA0A8DurationVvp"
+            "usr": "s:6Sentry0A11HangOptionsV18profilingThresholdAA0A8DurationVvp"
           },
           {
             "accessors": [
@@ -41617,16 +41609,13 @@
                     "usr": "s:6Sentry0A8DurationV"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvg",
+                "mangledName": "$s6Sentry0A11HangOptionsV18reportingThresholdAA0A8DurationVvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvg"
+                "usr": "s:6Sentry0A11HangOptionsV18reportingThresholdAA0A8DurationVvg"
               },
               {
                 "accessorKind": "set",
@@ -41643,16 +41632,13 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "Final"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvs",
+                "mangledName": "$s6Sentry0A11HangOptionsV18reportingThresholdAA0A8DurationVvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "s:6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvs"
+                "usr": "s:6Sentry0A11HangOptionsV18reportingThresholdAA0A8DurationVvs"
               }
             ],
             "children": [
@@ -41663,16 +41649,13 @@
                 "usr": "s:6Sentry0A8DurationV"
               }
             ],
-            "declAttributes": [
-              "Final"
-            ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvp",
+            "mangledName": "$s6Sentry0A11HangOptionsV18reportingThresholdAA0A8DurationVvp",
             "moduleName": "Sentry",
             "name": "reportingThreshold",
             "printedName": "reportingThreshold",
-            "usr": "s:6Sentry0A11HangOptionsC18reportingThresholdAA0A8DurationVvp"
+            "usr": "s:6Sentry0A11HangOptionsV18reportingThresholdAA0A8DurationVvp"
           }
         ],
         "conformances": [
@@ -41691,16 +41674,13 @@
             "usr": "s:s9EscapableP"
           }
         ],
-        "declAttributes": [
-          "Final"
-        ],
-        "declKind": "Class",
+        "declKind": "Struct",
         "kind": "TypeDecl",
-        "mangledName": "$s6Sentry0A11HangOptionsC",
+        "mangledName": "$s6Sentry0A11HangOptionsV",
         "moduleName": "Sentry",
         "name": "SentryHangOptions",
         "printedName": "SentryHangOptions",
-        "usr": "s:6Sentry0A11HangOptionsC"
+        "usr": "s:6Sentry0A11HangOptionsV"
       },
       {
         "children": [

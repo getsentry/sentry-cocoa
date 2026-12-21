@@ -23,12 +23,11 @@
 
   ```swift
   SentrySDK.start { options in
-      let hangs = options.experimental.hangs
-      hangs.enableV3 = true
-      hangs.profilingThreshold = .milliseconds(250) // start all-thread sampling
-      hangs.profilingSampleInterval = .milliseconds(50) // time between snapshots
-      hangs.reportingThreshold = .seconds(1) // minimum reportable hang duration
-      hangs.profilingMaxDuration = .seconds(10) // sampling limit, measured from sampling start
+      options.experimental.hangs.enableV3 = true
+      options.experimental.hangs.profilingThreshold = .milliseconds(250) // start all-thread sampling
+      options.experimental.hangs.profilingSampleInterval = .milliseconds(50) // time between snapshots
+      options.experimental.hangs.reportingThreshold = .seconds(1) // minimum reportable hang duration
+      options.experimental.hangs.profilingMaxDuration = .seconds(10) // sampling limit, measured from sampling start
   }
   ```
 

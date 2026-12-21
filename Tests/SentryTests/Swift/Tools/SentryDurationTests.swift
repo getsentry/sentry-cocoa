@@ -90,9 +90,10 @@ final class SentryDurationTests: XCTestCase {
         XCTAssertLessThan(SentryDuration.seconds(Int64.max), SentryDuration.seconds(UInt64.max))
     }
 
-    func testTimeInterval_whenNegativeOrSpanningWords_shouldConvertToSeconds() {
+    func testTimeInterval_whenFractionalNegativeOrLarge_shouldConvertToSeconds() {
         // -- Arrange --
         let cases: [(SentryDuration, Double)] = [
+            (.milliseconds(12.5), 0.0125), (.seconds(0.125), 0.125),
             (.milliseconds(-50), -0.05), (.seconds(20), 20),
             (.seconds(-20), -20), (.seconds(UInt64.max), Double(UInt64.max))
         ]

@@ -23,7 +23,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Experimental MetricKit diagnostic reporting options.
 @property (nonatomic, readonly, strong) SentryObjCMetricKitOptions *metrickit;
 
-/// Options for run-loop-based App Hangs V3 tracking, including timing and report filtering.
+/// Options for run-loop-based App Hangs V3 tracking, including sampling and reporting thresholds.
 @property (nonatomic, readonly, strong) SentryObjCHangOptions *hangs;
 
 /**
