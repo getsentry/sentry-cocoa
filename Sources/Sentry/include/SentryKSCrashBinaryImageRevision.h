@@ -35,6 +35,9 @@ typedef struct {
  */
 bool sentry_dyldImageListRevision(SentryDyldImageListRevision *outRevision);
 
+/** Returns zero if dyld has no system shared cache or has mapped a private copy. */
+uintptr_t sentry_dyldSharedCacheBaseAddress(void);
+
 /**
  * Returns dyld's borrowed UUID list for images outside the shared cache, or NULL if unavailable.
  * The pointer can become invalid immediately. Copy through a safe VM read before inspecting

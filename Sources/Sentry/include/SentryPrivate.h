@@ -6,6 +6,7 @@
 // public interfaces here
 #import "SentryClient+Private.h"
 #import "SentryDeprecated+Private.h"
+#import "SentryDyldSharedCache.h"
 #import "SentryError.h"
 #import "SentryFormatterSwift.h"
 #import "SentryHub+Private.h"

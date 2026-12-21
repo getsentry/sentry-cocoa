@@ -34,6 +34,8 @@ extension SentryKSCrash {
 
         // Only accessed under acquisitionMutex. The cache's snapshot holds the extracted metadata.
         private var previousList: ImageList?
+        private var sharedCache = SentryDyldSharedCache()
+        private static let maxNameLength = 4_096
         private let beforeExtract: ((UInt64) -> Void)?
 
         init(beforeExtract: ((UInt64) -> Void)? = nil) {
@@ -44,6 +46,7 @@ extension SentryKSCrash {
             // Sentry clients need binary images even when the crash integration is disabled.
             // KSCrash installation calls this again safely when the integration is enabled.
             ksdl_init()
+            sentry_initDyldSharedCache(&sharedCache)
         }
 
         func stop() {
@@ -134,9 +137,29 @@ extension SentryKSCrash {
             name: UnsafePointer<CChar>?
         ) -> SentryBinaryImageRecord? {
             beforeExtract?(UInt64(UInt(bitPattern: header)))
-            // The image can be unloaded at any point from here on, so never dereference its header
-            // or name directly: copy both through vm_read and skip the image if either is gone.
+            // A cached image's path need not be in the same mapping as its header. Verify each
+            // independently and use safe VM copies for anything dyld could unload.
+            if sentry_sharedCacheContainsName(&sharedCache, name, Self.maxNameLength) {
+                return readMetadata(header: header, name: name)
+            }
             guard let copiedName = copyName(name) else { return nil }
+            return copiedName.withUnsafeBufferPointer { readMetadata(header: header, name: $0.baseAddress) }
+        }
+
+        private func readMetadata(
+            header: UnsafePointer<mach_header>,
+            name: UnsafePointer<CChar>?
+        ) -> SentryBinaryImageRecord? {
+            var image = SentryDyldSharedImage()
+            if sentry_readSharedCacheImage(&sharedCache, header, &image) {
+                return SentryBinaryImageRecord.from(
+                    imageName: name,
+                    vmAddress: image.vmAddress,
+                    address: UInt64(UInt(bitPattern: header)),
+                    size: image.size,
+                    uuid: image.uuid
+                )
+            }
 
             var binaryImage = KSBinaryImage()
             var uuidBytes = [UInt8](repeating: 0, count: 16)
@@ -148,15 +171,13 @@ extension SentryKSCrash {
                     return nil
                 }
 
-                return copiedName.withUnsafeBufferPointer { nameBytes in
-                    SentryBinaryImageRecord.from(
-                        imageName: nameBytes.baseAddress,
-                        vmAddress: binaryImage.vmAddress,
-                        address: binaryImage.address,
-                        size: binaryImage.size,
-                        uuid: binaryImage.uuid
-                    )
-                }
+                return SentryBinaryImageRecord.from(
+                    imageName: name,
+                    vmAddress: binaryImage.vmAddress,
+                    address: binaryImage.address,
+                    size: binaryImage.size,
+                    uuid: binaryImage.uuid
+                )
             }
         }
 
@@ -164,10 +185,9 @@ extension SentryKSCrash {
         private func copyName(_ name: UnsafePointer<CChar>?) -> [CChar]? {
             guard let name else { return nil }
 
-            let maxNameLength = 4_096
-            var buffer = [CChar](repeating: 0, count: maxNameLength)
+            var buffer = [CChar](repeating: 0, count: Self.maxNameLength)
             let copied = Int(buffer.withUnsafeMutableBytes {
-                ksmem_copyMaxPossible(name, $0.baseAddress, Int32(maxNameLength))
+                ksmem_copyMaxPossible(name, $0.baseAddress, Int32(Self.maxNameLength))
             })
 
             guard let terminator = buffer[0..<copied].firstIndex(of: 0) else { return nil }

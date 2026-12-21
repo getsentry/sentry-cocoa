@@ -54,6 +54,18 @@ sentry_dyldImageListRevision(SentryDyldImageListRevision *outRevision)
     return true;
 }
 
+uintptr_t
+sentry_dyldSharedCacheBaseAddress(void)
+{
+    const struct dyld_all_image_infos *infos = sentry_getDyldAllImageInfos();
+    // dyld sets processDetachedFromSharedRegion when it maps a private copy of the cache:
+    // https://github.com/apple-oss-distributions/dyld/blob/fd8d0c4d52320ebf64db34f3cb280310d905c5ae/dyld/ExternallyViewableState.cpp#L258-L265
+    if (infos == NULL || infos->version < 15 || infos->processDetachedFromSharedRegion) {
+        return 0;
+    }
+    return infos->sharedCacheBaseAddress;
+}
+
 const struct dyld_uuid_info *
 sentry_dyldImageUUIDs(uintptr_t *count)
 {
