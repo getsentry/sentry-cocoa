@@ -133,7 +133,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         fileManager.moveAppStateToPreviousAppState()
         let relaunched = makeStore(run: newRun)
         let sink = TestEventSourceSink()
-        let reporter = SentryAppHangReporter(sink: sink, beforeSend: nil)
+        let reporter = SentryAppHangReporter(sink: sink)
 
         // -- Act --
         let fatal = relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false)
@@ -149,7 +149,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         let mechanism = try XCTUnwrap(report.event.exceptions?.first?.mechanism)
         XCTAssertEqual(mechanism.type, "AppHangV3")
         XCTAssertEqual(mechanism.handled?.boolValue, true)
-        guard case .appHang(let hint?, let session, _) = report.kind else {
+        guard case .appHang(let hint?, let session) = report.kind else {
             return XCTFail("Expected a hang with a flame graph")
         }
         XCTAssertNil(session)
@@ -203,7 +203,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         let reopened = makeStore(run: thirdRun)
         XCTAssertNil(reopened.classifyPreviousRun(currentAppState: appState(run: thirdRun), crashedLastLaunch: false))
         let sink = TestEventSourceSink()
-        let reporter = SentryAppHangReporter(sink: sink, beforeSend: nil)
+        let reporter = SentryAppHangReporter(sink: sink)
 
         // -- Act and assert --
         sink.isAvailable = false
@@ -259,7 +259,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         fileManager.moveAppStateToPreviousAppState()
         let relaunched = makeStore(run: newRun)
         let sink = TestEventSourceSink()
-        let reporter = SentryAppHangReporter(sink: sink, beforeSend: nil)
+        let reporter = SentryAppHangReporter(sink: sink)
         XCTAssertNil(relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: true))
 
         // -- Act --
@@ -282,7 +282,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         let hang = try XCTUnwrap(sink.submittedReports.element(at: 1))
         XCTAssertEqual(hang.event.eventId, SentryId(uuid: episodeId))
         XCTAssertEqual(hang.event.exceptions?.first?.mechanism?.handled, false)
-        guard case .appHang(let hint?, let session, _) = hang.kind else { return XCTFail("Expected separate fatal hang") }
+        guard case .appHang(let hint?, let session) = hang.kind else { return XCTFail("Expected separate fatal hang") }
         XCTAssertEqual(hint.attachments.map(\.filename), ["flamegraph.json"])
         XCTAssertNil(session, "Only the crash ends the previous session")
     }

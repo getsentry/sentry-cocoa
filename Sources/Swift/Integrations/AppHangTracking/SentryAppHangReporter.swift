@@ -5,7 +5,6 @@ import Foundation
 struct SentryAppHangReporter {
     private typealias FlameGraph = SentryRelayWireFormat.Attachments.FlameGraph
     let sink: SentryEventSourceSink
-    let beforeSend: ((Event, Hint) -> Event?)?
 
     func capturePending(from store: SentryAppHangStore, liveDiagnostic: (id: UUID, graph: SentryAppHangFlameGraph.Payload)? = nil, beforeAccepting: () -> Bool) {
         guard sink.isAvailable, beforeAccepting() else { return }
@@ -34,7 +33,7 @@ struct SentryAppHangReporter {
             guard session != nil else { return .accepted }
             hint = nil
         }
-        return sink.submit(SentryEventSourceReport(source: .appHangV3, kind: .appHang(hint: hint, session: session, beforeSend: beforeSend),
+        return sink.submit(SentryEventSourceReport(source: .appHangV3, kind: .appHang(hint: hint, session: session),
                                                    runId: record.runId, event: event(for: record)), beforeAccepting: beforeAccepting)
     }
 

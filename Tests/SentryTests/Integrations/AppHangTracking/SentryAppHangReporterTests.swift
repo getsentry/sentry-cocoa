@@ -12,7 +12,7 @@ final class SentryAppHangReporterTests: XCTestCase {
         for fatal in [false, true] {
             // -- Arrange --
             let sink = TestEventSourceSink()
-            let reporter = SentryAppHangReporter(sink: sink, beforeSend: nil)
+            let reporter = SentryAppHangReporter(sink: sink)
             let record = makeRecord(fatal: fatal)
             let graph = try flamegraph()
 
@@ -33,7 +33,7 @@ final class SentryAppHangReporterTests: XCTestCase {
             XCTAssertNil(exception.stacktrace)
             XCTAssertEqual(exception.mechanism?.handled?.boolValue, !fatal)
             XCTAssertEqual(report.event.timestamp, record.updatedAt)
-            guard case .appHang(let hint?, _, _) = report.kind else { return XCTFail("Expected a hang with a flamegraph") }
+            guard case .appHang(let hint?, _) = report.kind else { return XCTFail("Expected a hang with a flamegraph") }
             let attachment = try XCTUnwrap(hint.attachments.first)
             XCTAssertEqual(attachment.filename, "flamegraph.json")
             XCTAssertEqual(attachment.contentType, "application/json")
@@ -45,7 +45,7 @@ final class SentryAppHangReporterTests: XCTestCase {
     func testSubmit_whenRecoveryWasObservedAfterBackgrounding_shouldKeepTimestampsSeparateFromDuration() throws {
         // -- Arrange --
         let sink = TestEventSourceSink()
-        let reporter = SentryAppHangReporter(sink: sink, beforeSend: nil)
+        let reporter = SentryAppHangReporter(sink: sink)
         var record = makeRecord(fatal: false)
         record.updatedAt = Date(timeIntervalSince1970: 160)
         record.timing = .init(profilingStartedAt: Date(timeIntervalSince1970: 98.25), profilingEndedAt: Date(timeIntervalSince1970: 99.75),
@@ -67,7 +67,7 @@ final class SentryAppHangReporterTests: XCTestCase {
     func testSubmit_whenDiagnosticIsMissingOrInvalid_shouldNotSubmitAnEvent() {
         // -- Arrange --
         let sink = TestEventSourceSink()
-        let reporter = SentryAppHangReporter(sink: sink, beforeSend: nil)
+        let reporter = SentryAppHangReporter(sink: sink)
         let record = makeRecord(fatal: false)
 
         // -- Act and assert --
@@ -77,8 +77,8 @@ final class SentryAppHangReporterTests: XCTestCase {
     }
 
     @available(*, deprecated, message: "Tests beforeSendWithHint compatibility")
-    func testSubmit_whenCallbacksFilterHang_shouldKeepAbnormalSessionAndRunCallbacksInOrder() throws {
-        for dropAt in ["neither", "hang", "global", "missing diagnostic"] {
+    func testSubmit_whenGlobalFilterDropsHang_shouldKeepAbnormalSession() throws {
+        for (hasDiagnostic, dropEvent) in [(true, false), (true, true), (false, false)] {
             // -- Arrange --
             let options = Options()
             options.dsn = "https://test@example.invalid/1"
@@ -86,30 +86,17 @@ final class SentryAppHangReporterTests: XCTestCase {
             options.dist = "current-dist"
             let fixture = try CaptureFixture(options: options)
             defer { fixture.files.deleteAllFolders() }
-            let calls = Invocations<String>()
-            let callbackHint = Invocations<Hint>()
+            let calls = Invocations<Hint>()
             options.beforeSendWithHint = { event, hint in
-                calls.record("global")
-                XCTAssertIdentical(hint, callbackHint.first)
-                XCTAssertEqual(hint.attachments.map(\.filename), ["flamegraph.json", "details.txt"])
-                XCTAssertEqual(event.tags?["replacement"], "yes")
+                calls.record(hint)
+                XCTAssertEqual(hint.attachments.map(\.filename), ["flamegraph.json"])
                 XCTAssertEqual(event.dist, "7")
                 XCTAssertNil(event.threads)
-                return dropAt == "global" ? nil : event
-            }
-            let reporter = SentryAppHangReporter(sink: fixture.sink) { event, hint in
-                calls.record("hang")
-                callbackHint.record(hint)
-                XCTAssertEqual(hint.attachments.first?.filename, "flamegraph.json")
-                guard dropAt != "hang" else { return nil }
+                guard !dropEvent else { return nil }
                 hint.attachments.append(Attachment(data: Data("details".utf8), filename: "details.txt"))
-                let replacement = Event(level: event.level)
-                replacement.tags = ["replacement": "yes"]
-                replacement.dist = event.dist
-                replacement.releaseName = event.releaseName
-                replacement.exceptions = event.exceptions
-                return replacement
+                return event
             }
+            let reporter = SentryAppHangReporter(sink: fixture.sink)
             let record = makeRecord(fatal: true)
             let session = SentrySession(releaseName: "original@1", distinctId: "user")
             session.endAbnormal(withTimestamp: Date())
@@ -117,19 +104,19 @@ final class SentryAppHangReporterTests: XCTestCase {
             let graph = try flamegraph()
 
             // -- Act --
-            XCTAssertEqual(reporter.submit(record, diagnostic: dropAt == "missing diagnostic" ? nil : graph, session: session), .accepted)
+            XCTAssertEqual(reporter.submit(record, diagnostic: hasDiagnostic ? graph : nil, session: session), .accepted)
 
             // -- Assert --
-            let expectedCalls = dropAt == "missing diagnostic" ? [] : (dropAt == "hang" ? ["hang"] : ["hang", "global"])
-            XCTAssertEqual(calls.invocations, expectedCalls)
+            XCTAssertEqual(calls.invocations.count, hasDiagnostic ? 1 : 0)
             let cached = try XCTUnwrap(fixture.files.getOldestEnvelope())
             let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: cached.contents))
-            XCTAssertEqual(envelope.items.map(\.header.type), dropAt == "neither" ? ["event", "attachment", "attachment", "session"] : ["session"])
+            let includesEvent = hasDiagnostic && !dropEvent
+            XCTAssertEqual(envelope.items.map(\.header.type), includesEvent ? ["event", "attachment", "attachment", "session"] : ["session"])
             let sessionItem = try XCTUnwrap(envelope.items.last)
             let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(sessionItem.data)) as? [String: Any])
             XCTAssertEqual(body["status"] as? String, "abnormal")
             XCTAssertEqual(body["abnormal_mechanism"] as? String, "anr_foreground")
-            if dropAt == "neither" {
+            if includesEvent {
                 XCTAssertEqual(envelope.header.eventId, SentryId(uuid: record.id))
                 XCTAssertEqual(envelope.items.element(at: 1)?.data, graph)
             }
@@ -158,7 +145,7 @@ final class SentryAppHangReporterTests: XCTestCase {
         store.stageRecovery(record, mapped: true, memoryDiagnostic: nil)
 
         // -- Act --
-        SentryAppHangReporter(sink: fixture.sink, beforeSend: nil).capturePending(from: store) { true }
+        SentryAppHangReporter(sink: fixture.sink).capturePending(from: store) { true }
 
         // -- Assert --
         XCTAssertNil(store.collections.existingDirectory(for: id))

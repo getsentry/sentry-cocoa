@@ -313,7 +313,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         nativeCrash: (runId: SentryCurrentRun.ID, timestamp: Date)? = nil
     ) {
         guard let options = startOptions, let store = getAppHangStore(options) else { return }
-        let reporter = SentryAppHangReporter(sink: eventSourceSink, beforeSend: options.experimental.hangs.beforeSendHang)
+        let reporter = SentryAppHangReporter(sink: eventSourceSink)
         let hub = SentrySDKInternal.currentHub()
         appHangPersistenceQueue.dispatchAsync { [weak hub] in
             guard let hub, hub === SentrySDKInternal.currentHub() else { return }

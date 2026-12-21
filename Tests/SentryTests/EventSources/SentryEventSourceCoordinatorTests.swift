@@ -96,7 +96,7 @@ final class SentryEventSourceCoordinatorTests: XCTestCase {
         let hang = Event(level: .fatal)
         let diagnostic = Event(level: .error)
         diagnostic.timestamp = hang.timestamp
-        let v3 = SentryEventSourceReport(source: .appHangV3, kind: .appHang(hint: Hint(), session: nil, beforeSend: nil), runId: runId, event: hang)
+        let v3 = SentryEventSourceReport(source: .appHangV3, kind: .appHang(hint: Hint(), session: nil), runId: runId, event: hang)
         let metricKit = SentryEventSourceReport(source: .metricKit, kind: .diagnostic(attachments: [], runEnd: nil), runId: runId, event: diagnostic)
 
         // -- Act & Assert --
