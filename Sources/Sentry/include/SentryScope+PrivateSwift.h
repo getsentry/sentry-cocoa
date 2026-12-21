@@ -59,6 +59,10 @@ static NSString *const SENTRY_CONTEXT_APP_KEY = @"app";
 - (void)addScopeObserver:(SENTRY_SWIFT_MIGRATION_ID(id<SentryScopeObserver>))observer
     NS_SWIFT_NAME(add(_:));
 
+/** Registers the observer and runs its initial context sync under the same context lock. */
+- (void)addScopeObserver:(SENTRY_SWIFT_MIGRATION_ID(id<SentryScopeObserver>))observer
+             syncContext:(void(NS_NOESCAPE ^)(void))syncContext NS_SWIFT_NAME(add(_:syncContext:));
+
 /**
  * Runs @c block while holding the breadcrumb lock, so @c addBreadcrumb: waits.
  * Used to replay existing crumbs and attach an observer without a concurrent

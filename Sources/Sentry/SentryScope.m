@@ -252,11 +252,6 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
     @synchronized(_extraDictionary) {
         [_extraDictionary removeAllObjects];
     }
-    @synchronized(_contextDictionary) {
-        [_contextDictionary removeAllObjects];
-        // Keep the feature flag buffer and serialized flags context in sync.
-        [_featureFlagBuffer removeAll];
-    }
     @synchronized(_fingerprintArray) {
         [_fingerprintArray removeAllObjects];
     }
@@ -279,9 +274,17 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
     self.environmentString = nil;
     self.levelEnum = kSentryLevelNone;
 
-    for (id<SentryScopeObserver> observer in [self observerSnapshot]) {
-        [observer clear];
+    @synchronized(_contextDictionary) {
+        [_contextDictionary removeAllObjects];
+        [_featureFlagBuffer removeAll];
     }
+    // Keep observer file I/O outside the context lock. A clear can overwrite a flag published
+    // during reset, so the next evaluation must publish it again.
+    [_featureFlagBuffer withContextCacheInvalidated:^{
+        for (id<SentryScopeObserver> observer in [self observerSnapshot]) {
+            [observer clear];
+        }
+    }];
 }
 
 - (void)clearBreadcrumbs
@@ -318,10 +321,7 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
 {
     @synchronized(_contextDictionary) {
         [_contextDictionary setValue:value forKey:key];
-
-        for (id<SentryScopeObserver> observer in [self observerSnapshot]) {
-            [observer setContext:_contextDictionary.copy];
-        }
+        [self notifyContextObserversLocked];
     }
 }
 
@@ -336,10 +336,7 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
 {
     @synchronized(_contextDictionary) {
         [_contextDictionary removeObjectForKey:key];
-
-        for (id<SentryScopeObserver> observer in [self observerSnapshot]) {
-            [observer setContext:_contextDictionary.copy];
-        }
+        [self notifyContextObserversLocked];
     }
 }
 
@@ -891,6 +888,24 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
 
 - (void)addScopeObserver:(SENTRY_SWIFT_MIGRATION_ID(id<SentryScopeObserver>))observer
 {
+    if ([self registerScopeObserver:observer]) {
+        // An observer seeded before registration may have missed a context update.
+        [_featureFlagBuffer invalidateContextCache];
+    }
+}
+
+- (void)addScopeObserver:(SENTRY_SWIFT_MIGRATION_ID(id<SentryScopeObserver>))observer
+             syncContext:(void(NS_NOESCAPE ^)(void))syncContext
+{
+    @synchronized(_contextDictionary) {
+        if ([self registerScopeObserver:observer]) {
+            [_featureFlagBuffer withContextNotificationIn:_contextDictionary notify:syncContext];
+        }
+    }
+}
+
+- (BOOL)registerScopeObserver:(id<SentryScopeObserver>)observer
+{
     // Validate if the observer conforms because the API doesn't require
     // observers to conform anymore due to the protocol being written in Swift
     // but protocol forwarded in ObjC
@@ -921,6 +936,7 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
             [self.observers addObject:observer];
         }
     }
+    return conformsToScopeObserver;
 }
 
 - (void)performWithBreadcrumbsLocked:(void(NS_NOESCAPE ^)(void))block
@@ -930,22 +946,18 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
     }
 }
 
-/**
- * Syncs the feature flag buffer into context and notifies observers.
- * Must be called while synchronized on _contextDictionary.
- */
-- (void)updateFeatureFlagsContextLocked
+/** Must be called while synchronized on _contextDictionary. */
+- (void)notifyContextObserversLocked
 {
-    NSDictionary<NSString *, id> *_Nullable featureFlags = [_featureFlagBuffer serializeForContext];
-    if (featureFlags.count > 0) {
-        _contextDictionary[@"flags"] = featureFlags;
-    } else {
-        [_contextDictionary removeObjectForKey:@"flags"];
-    }
-
-    for (id<SentryScopeObserver> observer in [self observerSnapshot]) {
-        [observer setContext:_contextDictionary.copy];
-    }
+    [_featureFlagBuffer
+        withContextNotificationIn:_contextDictionary
+                           notify:^{
+                               for (id<SentryScopeObserver> observer in [self observerSnapshot]) {
+                                   // An earlier observer may have changed the context during its
+                                   // callback.
+                                   [observer setContext:self->_contextDictionary.copy];
+                               }
+                           }];
 }
 
 - (void)addFeatureFlagWithName:(NSString *)name result:(BOOL)result
@@ -960,7 +972,9 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
 
     @synchronized(_contextDictionary) {
         [_featureFlagBuffer addWithName:name result:result];
-        [self updateFeatureFlagsContextLocked];
+        if ([_featureFlagBuffer updateContextIfNeededIn:_contextDictionary]) {
+            [self notifyContextObserversLocked];
+        }
     }
 
     [activeSpan addFeatureFlagWithName:name result:result];
@@ -970,7 +984,8 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
 {
     @synchronized(_contextDictionary) {
         [_featureFlagBuffer removeAll];
-        [self updateFeatureFlagsContextLocked];
+        [_contextDictionary removeObjectForKey:@"flags"];
+        [self notifyContextObserversLocked];
     }
 }
 

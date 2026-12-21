@@ -2,9 +2,8 @@
 internal import _SentryPrivate
 import Foundation
 
-// Objective-C scope/span internals need to own and serialize feature flag buffers, but
-// SentryFeatureFlagBuffer is a pure Swift type. Keep this wrapper thin: ObjC gets only the
-// serialization/copying methods it needs, while Swift uses typed wrapper methods.
+// Objective-C scope and span internals use this bridge to the pure Swift buffer.
+// Keep the context cache and its synchronization in SentryFeatureFlagBuffer.
 @_spi(Private)
 @objc(SentryFeatureFlagBufferWrapper)
 public final class SentryFeatureFlagBufferWrapper: NSObject {
@@ -30,6 +29,26 @@ public final class SentryFeatureFlagBufferWrapper: NSObject {
     @objc
     public static func spanBuffer() -> SentryFeatureFlagBufferWrapper {
         SentryFeatureFlagBufferWrapper(buffer: SentryFeatureFlagBuffer.spanBuffer())
+    }
+
+    @objc(updateContextIfNeededIn:)
+    public func updateContextIfNeeded(in context: NSMutableDictionary) -> Bool {
+        buffer.updateContextIfNeeded(in: context)
+    }
+
+    @objc
+    public func invalidateContextCache() {
+        buffer.invalidateContextCache()
+    }
+
+    @objc(withContextNotificationIn:notify:)
+    public func withContextNotification(in context: NSMutableDictionary, notify: () -> Void) {
+        buffer.withContextNotification(in: context, notify: notify)
+    }
+
+    @objc
+    public func withContextCacheInvalidated(_ clearObservers: () -> Void) {
+        buffer.withContextCacheInvalidated(clearObservers)
     }
 
     @objc
