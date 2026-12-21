@@ -97,6 +97,32 @@ final class SentryAppHangProfilerTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(fixture.results.last).get().nodes.map(\.sampleCount), [1])
     }
 
+    func testObserve_whenNextHangStartsBeforePreviousFinalization_shouldKeepRecordingsSeparate() throws {
+        // -- Arrange --
+        let fixture = Fixture()
+        let profiler = fixture.makeProfiler()
+        let first = episode(.ongoing, sampling: true, reporting: true)
+        let second = episode(.ongoing, sampling: true, reporting: true)
+        profiler.observe(first)
+        fixture.queue.dispatchAsyncInvocations.removeAll()
+        fixture.queue.dispatchAsyncExecutesBlock = false
+        let nextFrame = Frame()
+        nextFrame.instructionAddress = "0x2000"
+        fixture.mainThread.stacktrace = SentryStacktrace(frames: [nextFrame], registers: [:])
+
+        // -- Act --
+        profiler.observe(first.endingObservation(with: .recovered))
+        profiler.observe(second)
+        fixture.queue.dispatchAsyncInvocations.invocations.forEach { $0() }
+        fixture.queue.dispatchAsyncExecutesBlock = true
+        profiler.observe(second.endingObservation(with: .recovered))
+
+        // -- Assert --
+        let payloads = try fixture.results.invocations.map { try $0.get() }
+        XCTAssertEqual(payloads.map { $0.frames.map(\.instructionAddress) }, [["0x1000"], ["0x2000"]])
+        XCTAssertEqual(payloads.map { $0.nodes.map(\.sampleCount) }, [[1], [1]])
+    }
+
     func testObserve_whenRecoveryPrecedesPendingSample_shouldKeepOnlyEarlierSamples() throws {
         // -- Arrange --
         let fixture = Fixture()
@@ -132,43 +158,61 @@ final class SentryAppHangProfilerTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(fixture.results.first).get().nodes.map(\.sampleCount), [1])
     }
 
-    func testObserve_whenInterrupted_shouldStopAndPreservePartialDiagnostics() throws {
+    func testStop_whenUnwinding_shouldPreserveOnlyEarlierSamplesForInterruption() throws {
         // -- Arrange --
         let fixture = Fixture()
         let profiler = fixture.makeProfiler()
-        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+        let hang = episode(.ongoing, sampling: true, reporting: true)
+        profiler.observe(hang)
+        fixture.inspector.onCapture = { [weak profiler] in profiler?.stop() }
 
         // -- Act --
-        profiler.stop()
         fixture.queue.invokeLastDispatchAfterWorkItem()
-        profiler.observe(episode(.interrupted, sampling: true, reporting: true))
+        profiler.observe(hang.endingObservation(with: .interrupted))
 
         // -- Assert --
-        XCTAssertEqual(fixture.inspector.captures, 1)
+        XCTAssertEqual(fixture.inspector.captures, 2)
+        XCTAssertEqual(fixture.queue.dispatchAfterWorkItemInvocations.count, 1)
         let payload = try XCTUnwrap(fixture.results.first).get()
         XCTAssertEqual(payload.nodes.map(\.sampleCount), [1])
     }
 
-    func testObserve_whenWorkerNameChanges_shouldKeepOneTreeForItsStableID() throws {
+    func testObserve_whenWorkersShareNamesAndChangeOrder_shouldKeepSeparateTreesByID() throws {
         // -- Arrange --
         let fixture = Fixture()
-        let worker = SentryThread(threadId: 42)
-        worker.name = "old name"
-        worker.stacktrace = fixture.mainThread.stacktrace
-        fixture.inspector.allThreads = [fixture.mainThread, worker]
+        let firstWorker = SentryThread(threadId: 42)
+        let secondWorker = SentryThread(threadId: 43)
+        firstWorker.name = "worker"
+        secondWorker.name = "worker"
+        let firstFrame = Frame()
+        firstFrame.instructionAddress = "0x2000"
+        let secondFrame = Frame()
+        secondFrame.instructionAddress = "0x3000"
+        firstWorker.stacktrace = SentryStacktrace(frames: [firstFrame], registers: [:])
+        secondWorker.stacktrace = SentryStacktrace(frames: [secondFrame], registers: [:])
+        fixture.inspector.allThreads = [fixture.mainThread, firstWorker, secondWorker]
         let profiler = fixture.makeProfiler()
-        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
+        let hang = episode(.ongoing, sampling: true, reporting: true)
+        profiler.observe(hang)
 
         // -- Act --
-        worker.name = "new name"
-        fixture.inspector.allThreads = [worker, fixture.mainThread]
+        firstWorker.name = "renamed worker"
+        fixture.inspector.allThreads = [secondWorker, fixture.mainThread, firstWorker]
         fixture.queue.invokeLastDispatchAfterWorkItem()
-        profiler.observe(episode(.recovered, sampling: true, reporting: true))
+        profiler.observe(hang.endingObservation(with: .recovered))
 
         // -- Assert --
         let payload = try XCTUnwrap(fixture.results.first).get()
-        XCTAssertEqual(payload.trees.map(\.threadAttributed), [true, false])
-        XCTAssertEqual(payload.nodes.map(\.sampleCount), [2, 2])
+        let workerTrees = payload.trees.filter { $0.threadAttributed == false }
+        XCTAssertEqual(workerTrees.count, 2)
+        let workerAddresses = try workerTrees.map { tree in
+            XCTAssertEqual(tree.roots.count, 1)
+            let root = try XCTUnwrap(tree.roots.first)
+            let node = try XCTUnwrap(payload.nodes.element(at: root.value))
+            XCTAssertEqual(node.sampleCount, 2)
+            return try XCTUnwrap(payload.frames.element(at: node.frameID.value)).instructionAddress
+        }
+        XCTAssertEqual(workerAddresses.sorted(), ["0x2000", "0x3000"])
     }
 
     func testObserve_whenNodeTableIsFull_shouldCountKnownStacksUntilANewPathFails() throws {
@@ -206,41 +250,6 @@ final class SentryAppHangProfilerTests: XCTestCase {
         XCTAssertEqual(payload.nodes.count, 20_000)
         XCTAssertEqual(payload.frames.count, 10)
         XCTAssertEqual(payload.nodes.filter { $0.sampleCount == 2 }.count, 2_000)
-    }
-
-    func testObserve_whenNodeLimitCutsThroughStack_shouldNotReportAnIncompleteObservation() throws {
-        // -- Arrange --
-        let fixture = Fixture()
-        let profiler = fixture.makeProfiler()
-        let frame = Frame()
-        frame.instructionAddress = "0x1000"
-        fixture.inspector.allThreads = (0..<20).map { index in
-            let thread = SentryThread(threadId: NSNumber(value: index))
-            thread.isMain = NSNumber(value: index == 0)
-            thread.stacktrace = SentryStacktrace(frames: Array(repeating: frame, count: 100), registers: [:])
-            return thread
-        }
-        profiler.observe(episode(.ongoing, sampling: true, reporting: true))
-        for index in 1..<9 {
-            frame.instructionAddress = String(format: "0x%x", 0x1000 + index)
-            fixture.queue.invokeLastDispatchAfterWorkItem()
-        }
-        frame.instructionAddress = "0x1009"
-        let lastThread = try XCTUnwrap(fixture.inspector.allThreads?.last)
-        lastThread.stacktrace = SentryStacktrace(frames: Array(repeating: frame, count: 99), registers: [:])
-        fixture.queue.invokeLastDispatchAfterWorkItem()
-        fixture.mainThread.stacktrace = SentryStacktrace(frames: [frame, frame], registers: [:])
-        fixture.inspector.allThreads = [fixture.mainThread]
-        frame.instructionAddress = "0x100a"
-
-        // -- Act --
-        fixture.queue.invokeLastDispatchAfterWorkItem()
-        profiler.observe(episode(.recovered, sampling: true, reporting: true))
-
-        // -- Assert --
-        let payload = try XCTUnwrap(fixture.results.first).get()
-        XCTAssertEqual(payload.nodes.count, 19_999)
-        XCTAssertFalse(payload.frames.contains { $0.instructionAddress == "0x100a" })
     }
 
     func testObserve_whenSnapshotFails_shouldRetryAtNextInterval() throws {

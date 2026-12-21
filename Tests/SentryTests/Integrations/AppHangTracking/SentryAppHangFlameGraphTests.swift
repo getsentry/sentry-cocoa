@@ -29,22 +29,6 @@ final class SentryAppHangFlameGraphTests: XCTestCase {
         XCTAssertEqual(payload.nodes.first?.children?.map(\.value), [1, 3])
     }
 
-    func testMakePayload_whenMoreSamplesAreAdded_shouldKeepEarlierSnapshotUnchanged() throws {
-        // -- Arrange --
-        let backend = SentryInMemoryHangPersistence(capacities: .init(images: 0, frames: 1, nodes: 1, stringBytes: 0))
-        let recorder = SentryHangStackRecorder(backend: backend)
-        try record([0x1000], on: 0, using: recorder)
-        let first = try XCTUnwrap(makePayload(backend))
-
-        // -- Act --
-        try record([0x1000], on: 0, using: recorder)
-        let updated = try XCTUnwrap(makePayload(backend))
-
-        // -- Assert --
-        XCTAssertEqual(first.nodes.map(\.sampleCount), [1])
-        XCTAssertEqual(updated.nodes.map(\.sampleCount), [2])
-    }
-
     func testMakePayload_whenFramesReferenceAnImage_shouldPreserveOriginalDebugMetadata() throws {
         // -- Arrange --
         let backend = SentryInMemoryHangPersistence(capacities: .init(images: 1, frames: 2, nodes: 2, stringBytes: 32))

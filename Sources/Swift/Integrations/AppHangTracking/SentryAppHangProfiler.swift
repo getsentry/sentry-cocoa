@@ -9,6 +9,11 @@ final class SentryAppHangProfiler {
     private typealias Records = SentryHangPersistence
     // Reserve zero for the attributed tree, independently of the kernel's ID for the main thread.
     private static let mainThreadID: UInt64 = 0
+
+    // The node cap covers the benchmarked sampling workload and stays below the observed
+    // jump in heap usage (see PR #9864). Frame and image caps match it to allow one distinct
+    // frame per node and one distinct image per frame. The string budget is an arbitrary
+    // limit on UTF-8 image paths, not a measured threshold.
     private static let capacities = Records.Capacities(images: 20_000, frames: 20_000, nodes: 20_000, stringBytes: 4 * 1_024 * 1_024)
 
     enum Failure: Error {
@@ -33,8 +38,12 @@ final class SentryAppHangProfiler {
 
     private let sampling = SentryMutex(SamplingState())
 
-    // Accessed only from the sampling queue. Keep the recording after sampling stops so a later
-    // reporting-threshold update can't start a second profile for the same hang.
+    // The serial sampling queue owns this state so unwinding stays off the main thread and each
+    // episode is finalized before the next starts recording. A recording mutex would serialize
+    // access but would not provide that ordering or move work off the caller's thread. The mutex
+    // above only guards invalidation, so stop() does not have to wait for an in-flight unwind.
+    // Keep the recording after sampling stops so a later reporting-threshold update can't start
+    // a second profile for the same hang.
     private var recording: (backend: SentryInMemoryHangPersistence, recorder: SentryHangStackRecorder)?
     private var inApp: [Records.Image: Bool] = [:]
     private var nextSample: DispatchWorkItem?
