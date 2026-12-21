@@ -320,21 +320,25 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         XCTAssertEqual(latest?["app"]?["name"] as? String, "test")
     }
 
-    func testInit_whenFlagAlreadyRecorded_shouldSeedWithoutRepeatingUpdate() throws {
+    func testInit_whenFlagAlreadyRecorded_shouldSeedAndRepublishOnlyOnce() throws {
         // -- Arrange --
         let scope = fixture.scope
+        let processor = fixture.watchdogTerminationAttributesProcessor
         scope.addFeatureFlag(name: "checkout", result: true)
 
         // -- Act --
         sut = try XCTUnwrap(fixture.getSut())
+        XCTAssertEqual(processor.setContextInvocations.count, 1)
+        scope.addFeatureFlag(name: "checkout", result: true)
         scope.addFeatureFlag(name: "checkout", result: true)
 
         // -- Assert --
-        let contexts = fixture.watchdogTerminationAttributesProcessor.setContextInvocations
-        XCTAssertEqual(contexts.count, 1)
-        let context = try XCTUnwrap(contexts.first)
-        let values = try XCTUnwrap(context?["flags"]?["values"] as? [[String: Any]])
-        XCTAssertEqual(values.first?["result"] as? Bool, true)
+        let contexts = processor.setContextInvocations.invocations
+        XCTAssertEqual(contexts.count, 2)
+        for context in contexts {
+            let values = try XCTUnwrap(context?["flags"]?["values"] as? [[String: Any]])
+            XCTAssertEqual(values.first?["result"] as? Bool, true)
+        }
     }
 
     func testInit_whenFlagChangesDuringContextSeed_shouldRestoreLatestFlag() throws {

@@ -888,24 +888,6 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
 
 - (void)addScopeObserver:(SENTRY_SWIFT_MIGRATION_ID(id<SentryScopeObserver>))observer
 {
-    if ([self registerScopeObserver:observer]) {
-        // An observer seeded before registration may have missed a context update.
-        [_featureFlagBuffer invalidateContextCache];
-    }
-}
-
-- (void)addScopeObserver:(SENTRY_SWIFT_MIGRATION_ID(id<SentryScopeObserver>))observer
-             syncContext:(void(NS_NOESCAPE ^)(void))syncContext
-{
-    @synchronized(_contextDictionary) {
-        if ([self registerScopeObserver:observer]) {
-            [_featureFlagBuffer withContextNotificationIn:_contextDictionary notify:syncContext];
-        }
-    }
-}
-
-- (BOOL)registerScopeObserver:(id<SentryScopeObserver>)observer
-{
     // Validate if the observer conforms because the API doesn't require
     // observers to conform anymore due to the protocol being written in Swift
     // but protocol forwarded in ObjC
@@ -935,8 +917,9 @@ static const NSUInteger kSentryScopeDefaultMaxBreadcrumbs = 100;
         @synchronized(_observersLock) {
             [self.observers addObject:observer];
         }
+        // The new observer may have missed a publication before registration.
+        [_featureFlagBuffer invalidateContextCache];
     }
-    return conformsToScopeObserver;
 }
 
 - (void)performWithBreadcrumbsLocked:(void(NS_NOESCAPE ^)(void))block

@@ -80,10 +80,24 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
     }
 
     private static func syncWatchdogScopeObserver(_ scopeObserver: SentryScopeObserver, from outerScope: Scope) {
-        outerScope.add(scopeObserver, syncContext: {
-            // Objective-C callers can supply non-string keys that would trap on a forced bridge.
-            scopeObserver.setContext(outerScope.contextDictionary as? [String: [String: Any]])
-        })
+        do {
+            let context = outerScope.contextDictionary
+            objc_sync_enter(context)
+            defer { objc_sync_exit(context) }
+
+            outerScope.add(scopeObserver)
+            let seedContext = {
+                scopeObserver.setContext(context as? [String: [String: Any]])
+            }
+
+            // A reentrant flag update can be overwritten before setContext returns.
+            if let buffer = outerScope.featureFlagBuffer as? SentryFeatureFlagBufferWrapper {
+                buffer.withContextNotification(in: context, notify: seedContext)
+            } else {
+                seedContext()
+            }
+        }
+
         scopeObserver.setUser(outerScope.userObject)
         scopeObserver.setEnvironment(outerScope.environmentString)
         scopeObserver.setDist(outerScope.distString)
