@@ -21,6 +21,32 @@ public struct SentryInternalProfilingApi {
         SentryContinuousProfiler.currentProfilerID()?.stringValue
     }
 
+    /// Selects hybrid frame measurements for continuous profile chunks, even when no
+    /// frames were reported. Disabling this discards pending measurements. Native
+    /// frame tracking for spans, app hangs and trace profiles is unaffected.
+    @_spi(Private)
+    public var useCustomFrameMeasurements: Bool {
+        get { SentryContinuousProfiler.useCustomFrameMeasurements }
+        nonmutating set { SentryContinuousProfiler.useCustomFrameMeasurements = newValue }
+    }
+
+    /// Supply each category in chronological order across batches, with end times in Unix
+    /// seconds and durations in nanoseconds. Each chunk accepts up to 8,192 slow frames
+    /// and 8,192 frozen frames. Only frames ending in the current chunk count toward
+    /// these limits. Late frames from a previous chunk are discarded.
+    @_spi(Private)
+    public func recordFrameMeasurements(
+        slowFrames: [(endTimestamp: TimeInterval, durationNanoseconds: UInt64)],
+        frozenFrames: [(endTimestamp: TimeInterval, durationNanoseconds: UInt64)]
+    ) {
+        SentryContinuousProfiler.recordFrameMeasurements(
+            slowCount: slowFrames.count, frozenCount: frozenFrames.count
+        ) { frozen, index in
+            let frame = frozen ? frozenFrames[index] : slowFrames[index]
+            return SentryCustomProfileFrame(endTimestamp: frame.endTimestamp, durationNanoseconds: frame.durationNanoseconds)
+        }
+    }
+
     /// Starts a profiler session for the given trace ID.
     /// Returns the system time when the profiler session started.
     public func start(for traceId: SentryId) -> UInt64 {

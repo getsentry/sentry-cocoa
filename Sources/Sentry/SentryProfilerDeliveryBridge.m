@@ -185,23 +185,14 @@ sentry_finishProfiledTransaction(SentryHubInternal *hub, SentryProfilingDispatch
 
 #    pragma mark - Public
 
-SentryEnvelope *_Nullable sentry_continuousProfileChunkEnvelope(
-    SentryId *profileID, NSDictionary *profileState, NSDictionary *metricProfilerState,
-    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages, SentryHubInternal *hub
-#    if SENTRY_HAS_UIKIT
-    ,
-    SentryProfilingFrameMeasurements *_Nullable gpuData
-#    endif // SENTRY_HAS_UIKIT
-)
+SentryEnvelope *_Nullable sentry_continuousProfileChunkEnvelope(SentryId *profileID,
+    NSDictionary *profileState, NSDictionary *metricProfilerState,
+    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages, SentryHubInternal *hub,
+    SentryProfilingFrameMeasurements *_Nullable gpuData)
 {
     SentryId *chunkID = [[SentryId alloc] init];
-    NSMutableDictionary<NSString *, id> *payload
-        = sentry_serializedContinuousProfileChunk(profileState, metricProfilerState, debugImages
-#    if SENTRY_HAS_UIKIT
-            ,
-            gpuData
-#    endif // SENTRY_HAS_UIKIT
-        );
+    NSMutableDictionary<NSString *, id> *payload = sentry_serializedContinuousProfileChunk(
+        profileState, metricProfilerState, debugImages, gpuData);
 
     if (payload == nil) {
         SENTRY_LOG_DEBUG(@"Payload was empty, will not create a profiling envelope item.");

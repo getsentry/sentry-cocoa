@@ -28,12 +28,8 @@ SENTRY_EXTERN NSMutableDictionary<NSString *, id> *_Nullable sentry_serializedTr
 
 SENTRY_EXTERN NSMutableDictionary<NSString *, id> *sentry_serializedContinuousProfileChunk(
     NSDictionary<NSString *, id> *profileData, NSDictionary<NSString *, id> *serializedMetrics,
-    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages
-#    if SENTRY_HAS_UIKIT
-    ,
-    SentryProfilingFrameMeasurements *_Nullable gpuData
-#    endif
-);
+    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages,
+    SentryProfilingFrameMeasurements *_Nullable gpuData);
 
 NS_ASSUME_NONNULL_END
 

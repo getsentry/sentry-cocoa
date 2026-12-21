@@ -7,6 +7,13 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+typedef struct {
+    NSTimeInterval endTimestamp;
+    uint64_t durationNanoseconds;
+} SentryCustomProfileFrame;
+
+typedef SentryCustomProfileFrame (^SentryCustomProfileFrameProvider)(BOOL frozen, NSInteger index);
+
 FOUNDATION_EXPORT NSString *const kSentryNotificationContinuousProfileStarted;
 
 /**
@@ -23,6 +30,15 @@ FOUNDATION_EXPORT NSString *const kSentryNotificationContinuousProfileStarted;
 + (void)stop;
 
 + (nullable SentryProfilingId *)currentProfilerID;
+
+@property (class, nonatomic) BOOL useCustomFrameMeasurements;
+
+// Reads bounded slices under the chunk lock. The provider must only index the
+// supplied frames and must not call back into the profiler.
++ (void)recordFrameMeasurementsWithSlowCount:(NSInteger)slowCount
+                                 frozenCount:(NSInteger)frozenCount
+                                    provider:(NS_NOESCAPE SentryCustomProfileFrameProvider)provider
+    NS_SWIFT_NAME(recordFrameMeasurements(slowCount:frozenCount:provider:));
 
 @end
 
