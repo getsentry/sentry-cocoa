@@ -5,9 +5,14 @@ import Foundation
 /// Parses HTTP responses from the Sentry server for rate limits and stores them
 /// in memory. The server can communicate a rate limit either through the 429
 /// status code with a "Retry-After" header or through any response with a custom
-/// "X-Sentry-Rate-Limits" header. This class is thread safe.
+/// "X-Sentry-Rate-Limits" header. Rate limits are capped at 24 hours. This class
+/// is thread safe.
 @objc(SentryDefaultRateLimits) @_spi(Private)
 public final class DefaultRateLimits: NSObject, RateLimits {
+
+    /// As we always keep the longest rate limit, a single malformed or tampered response could
+    /// otherwise stop the SDK from sending data until the process restarts.
+    private static let maximumRateLimitDuration: TimeInterval = 24 * 60 * 60
 
     private let rateLimits: ConcurrentRateLimitsDictionary
     private let retryAfterHeaderParser: RetryAfterHeaderParser
@@ -57,8 +62,11 @@ public final class DefaultRateLimits: NSObject, RateLimits {
     }
 
     private func updateRateLimit(_ category: SentryDataCategory, withDate newDate: Date) {
+        let maximumDate = currentDateProvider.date().addingTimeInterval(Self.maximumRateLimitDuration)
+        let cappedDate = min(newDate, maximumDate)
+
         let existingDate = rateLimits.getRateLimit(for: category)
-        guard let longerRateLimitDate = SentryDateUtil.getMaximumDate(existingDate, andOther: newDate) else {
+        guard let longerRateLimitDate = SentryDateUtil.getMaximumDate(existingDate, andOther: cappedDate) else {
             return
         }
         rateLimits.addRateLimit(category, validUntil: longerRateLimitDate)
