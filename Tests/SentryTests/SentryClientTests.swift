@@ -4321,7 +4321,7 @@ extension SentryClientTests {
         case somethingElse
     }
 
-    class TestAttachmentProcessor: NSObject, SentryClientAttachmentProcessor {
+    class TestAttachmentProcessor: SentryClientAttachmentProcessor {
 
         var callback: (([Attachment], Event) -> [Attachment])
 
@@ -4329,14 +4329,7 @@ extension SentryClientTests {
             self.callback = callback
         }
 
-        func processAttachments(_ attachments: [Any], for event: Any) -> [Any] {
-            guard let attachments = attachments as? [Attachment] else {
-                return attachments
-            }
-            guard let event = event as? Event else {
-                XCTFail("Expected an Event")
-                return attachments
-            }
+        func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment] {
             return callback(attachments, event)
         }
     }

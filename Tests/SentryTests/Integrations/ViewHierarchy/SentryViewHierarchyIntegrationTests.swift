@@ -123,7 +123,7 @@ class SentryViewHierarchyIntegrationTests: XCTestCase {
         }
         let event = Event(error: NSError(domain: "", code: -1))
 
-        let newAttachmentList = try XCTUnwrap(sut.processAttachments([], for: event) as? [Attachment])
+        let newAttachmentList = sut.processAttachments([], for: event)
 
         XCTAssertEqual(newAttachmentList.first?.filename, "view-hierarchy.json")
         XCTAssertEqual(newAttachmentList.first?.contentType, "application/json")
@@ -239,8 +239,7 @@ class SentryViewHierarchyIntegrationTests: XCTestCase {
 
         let attachment = Attachment(data: Data(), filename: "Some Attachment")
 
-        let newAttachmentList = try XCTUnwrap(
-            sut.processAttachments([attachment], for: event) as? [Attachment])
+        let newAttachmentList = sut.processAttachments([attachment], for: event)
 
         XCTAssertEqual(newAttachmentList.count, 1)
         XCTAssertEqual(newAttachmentList.first, attachment)

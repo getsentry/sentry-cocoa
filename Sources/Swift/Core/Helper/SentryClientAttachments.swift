@@ -1,37 +1,32 @@
-// swiftlint:disable missing_docs
-internal import _SentryPrivate
 import Foundation
+
+/// Adds or removes the attachments the client sends with an event. Integrations register
+/// processors on the client.
+protocol SentryClientAttachmentProcessor: AnyObject {
+    func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment]
+}
 
 /// Collects the attachments the client sends with an event and runs the attachment processors
 /// that integrations register on the client.
-@objc @_spi(Private) public final class SentryClientAttachments: NSObject {
+final class SentryClientAttachments {
 
     private let processorsMutex = SentryMutex<[SentryClientAttachmentProcessor]>([])
     private let currentScopeStorage: SentryCurrentScopeStorage
 
-    @objc public init(currentScopeStorage: SentryCurrentScopeStorage) {
+    init(currentScopeStorage: SentryCurrentScopeStorage) {
         self.currentScopeStorage = currentScopeStorage
-        super.init()
     }
 
-    /// The registered processors, which conform to `SentryClientAttachmentProcessor`. Typed as
-    /// `Any` because Swift can't expose the Objective-C protocol in a public signature.
-    @objc public var processors: [Any] {
+    var processors: [SentryClientAttachmentProcessor] {
         processorsMutex.withLock { $0 }
     }
 
-    @objc public func addProcessor(_ processor: Any) {
-        guard let processor = processor as? SentryClientAttachmentProcessor else {
-            return
-        }
+    func addProcessor(_ processor: SentryClientAttachmentProcessor) {
         processorsMutex.withLock { $0.append(processor) }
     }
 
-    @objc public func removeProcessor(_ processor: Any) {
-        guard let processor = processor as? SentryClientAttachmentProcessor else {
-            return
-        }
-        processorsMutex.withLock { $0.removeAll { $0.isEqual(processor) } }
+    func removeProcessor(_ processor: SentryClientAttachmentProcessor) {
+        processorsMutex.withLock { $0.removeAll { $0 === processor } }
     }
 
     /// Populates the hint's attachments with the ones the SDK sends with the event.
@@ -44,7 +39,7 @@ import Foundation
     /// scope's attachments belong to the running process and not to the one they describe. Only
     /// attachments the SDK captured for the event, such as crash-time screenshots, are sent with
     /// them; the `beforeSend` callback can still add more.
-    @objc public func populateHintAttachments(_ hint: Hint, scope: Scope, isFromPreviousProcess: Bool) {
+    func populateHintAttachments(_ hint: Hint, scope: Scope, isFromPreviousProcess: Bool) {
         var allAttachments = scope.crashReportAttachments
         if !isFromPreviousProcess {
             allAttachments.append(contentsOf: scope.attachments)
@@ -58,7 +53,7 @@ import Foundation
         hint.attachments = allAttachments
     }
 
-    @objc public func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment] {
+    func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment] {
         // Integrations add and remove processors on SDK start and close, which can run concurrently
         // with capturing an event on any thread. Run the processors on a copy taken under the lock,
         // so they don't run while the lock is held.
@@ -73,14 +68,9 @@ import Foundation
             // initialization order of the integrations. At this point in time the attachment
             // processors are only adding attachments, therefore we can ignore this restriction for
             // now.
-            guard let result = processor.processAttachments(processedAttachments, for: event) as? [Attachment] else {
-                SentrySDKLog.error("An attachment processor returned objects that aren't attachments. Ignoring its result.")
-                continue
-            }
-            processedAttachments = result
+            processedAttachments = processor.processAttachments(processedAttachments, for: event)
         }
 
         return processedAttachments
     }
 }
-// swiftlint:enable missing_docs
