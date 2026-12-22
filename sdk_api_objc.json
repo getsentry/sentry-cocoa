@@ -2014,6 +2014,27 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "captureFeedback:withScope:",
+    "parent": "SentryObjCHub",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "captureFeedback:withScope:",
+    "parent": "SentryObjCSDK",
+    "returnType": "void",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "captureFeedback:withScopeBlock:",
+    "parent": "SentryObjCSDK",
+    "returnType": "void",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "captureFeedbackWithMessage:name:email:source:associatedEventId:attachments:",
     "parent": "SentryObjCSDK",
     "returnType": "void",
@@ -2388,6 +2409,13 @@
     "name": "customSamplingContext",
     "parent": "SentryObjCSamplingContext",
     "returnType": "NSDictionary<NSString *,id> * _Nullable",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "customSource",
+    "parent": "SentryObjCFeedback",
+    "returnType": "NSString * _Nullable",
     "instance": true
   },
   {
@@ -4730,6 +4758,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "isMetricKitEvent",
+    "parent": "SentryObjCHint",
+    "returnType": "BOOL",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "isNameRequired",
     "parent": "SentryObjCUserFeedbackFormConfiguration",
     "returnType": "BOOL",
@@ -4746,6 +4781,13 @@
     "kind": "ObjCMethodDecl",
     "name": "isTracingEnabled",
     "parent": "SentryObjCOptions",
+    "returnType": "BOOL",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "isUnhandledException",
+    "parent": "SentryObjCHint",
     "returnType": "BOOL",
     "instance": true
   },
@@ -6790,6 +6832,13 @@
     "kind": "ObjCMethodDecl",
     "name": "setCurrent:",
     "parent": "SentryObjCThread",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "setCustomSource:",
+    "parent": "SentryObjCFeedback",
     "returnType": "void",
     "instance": true
   },
@@ -10254,6 +10303,12 @@
   },
   {
     "kind": "ObjCPropertyDecl",
+    "name": "customSource",
+    "parent": "SentryObjCFeedback",
+    "type": "NSString * _Nullable"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
     "name": "data",
     "parent": "SentryObjCAttachment",
     "type": "NSData * _Nullable"
@@ -11094,6 +11149,12 @@
   },
   {
     "kind": "ObjCPropertyDecl",
+    "name": "isMetricKitEvent",
+    "parent": "SentryObjCHint",
+    "type": "BOOL"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
     "name": "isNameRequired",
     "parent": "SentryObjCUserFeedbackFormConfiguration",
     "type": "BOOL"
@@ -11108,6 +11169,12 @@
     "kind": "ObjCPropertyDecl",
     "name": "isTracingEnabled",
     "parent": "SentryObjCOptions",
+    "type": "BOOL"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "isUnhandledException",
+    "parent": "SentryObjCHint",
     "type": "BOOL"
   },
   {

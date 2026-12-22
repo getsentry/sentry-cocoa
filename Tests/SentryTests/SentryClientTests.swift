@@ -65,7 +65,7 @@ final class SentryClientTests: XCTestCase {
         let queue = DispatchQueue(label: "SentryHubTests", qos: .utility, attributes: [.concurrent])
         let dispatchQueue = TestSentryDispatchQueueWrapper()
 
-        let feedback = SentryFeedback(message: "A test message", name: "Abe Tester", email: "abe.tester@sentry.io", source: .custom, associatedEventId: SentryId())
+        let feedback = SentryFeedback(message: "A test message", name: "Abe Tester", email: "abe.tester@sentry.io", source: .custom(), associatedEventId: SentryId())
 
         let eventContextEnricher = TestEventContextEnricher()
         let notificationCenter = TestNSNotificationCenterWrapper()
@@ -2368,6 +2368,75 @@ final class SentryClientTests: XCTestCase {
         XCTAssertNil(hint.originalException)
     }
 
+    func testBeforeSend_whenEventHasUnhandledException_shouldReceiveUnhandledExceptionHint() throws {
+        // -- Arrange --
+        var receivedHint: Hint?
+        let sut = fixture.getSut(configureOptions: { options in
+            options.beforeSend = { event, hint in
+                receivedHint = hint
+                return event
+            }
+        })
+        let mechanism = Mechanism(type: "mach")
+        mechanism.handled = false
+        let exception = Exception(value: "crash", type: "EXC_BAD_ACCESS")
+        exception.mechanism = mechanism
+        let event = Event(level: .fatal)
+        event.exceptions = [exception]
+
+        // -- Act --
+        sut.captureFatalEvent(event, with: fixture.scope)
+
+        // -- Assert --
+        let hint = try XCTUnwrap(receivedHint)
+        XCTAssertTrue(hint.isUnhandledException)
+#if os(iOS) || os(macOS) || os(visionOS)
+        XCTAssertFalse(hint.isMetricKitEvent)
+#endif
+    }
+
+    func testBeforeSend_whenCaptureError_shouldReceiveHandledHint() throws {
+        // -- Arrange --
+        var receivedHint: Hint?
+        let sut = fixture.getSut(configureOptions: { options in
+            options.beforeSend = { event, hint in
+                receivedHint = hint
+                return event
+            }
+        })
+
+        // -- Act --
+        sut.capture(error: NSError(domain: "test", code: 42), scope: Scope())
+
+        // -- Assert --
+        let hint = try XCTUnwrap(receivedHint)
+        XCTAssertFalse(hint.isUnhandledException)
+#if os(iOS) || os(macOS) || os(visionOS)
+        XCTAssertFalse(hint.isMetricKitEvent)
+#endif
+    }
+
+#if os(iOS) || os(macOS) || os(visionOS)
+    func testBeforeSend_whenMetricKitEvent_shouldReceiveMetricKitHint() throws {
+        // -- Arrange --
+        var receivedHint: Hint?
+        let sut = fixture.getSut(configureOptions: { options in
+            options.beforeSend = { event, hint in
+                receivedHint = hint
+                return event
+            }
+        })
+
+        // -- Act --
+        sut.capture(event: TestData.metricKitEvent)
+
+        // -- Assert --
+        let hint = try XCTUnwrap(receivedHint)
+        XCTAssertTrue(hint.isMetricKitEvent)
+        XCTAssertFalse(hint.isUnhandledException)
+    }
+#endif // os(iOS) || os(macOS) || os(visionOS)
+
     func testBeforeSend_shouldBeCalled() throws {
         // -- Arrange --
         var beforeSendCalled = false
@@ -2829,6 +2898,39 @@ final class SentryClientTests: XCTestCase {
     func testNoDsn_MessageNotSent() {
         let sut = fixture.getSutWithNoDsn()
         let eventId = sut.capture(message: fixture.messageAsString)
+        eventId.assertIsEmpty()
+        assertNothingSent()
+    }
+
+    func testCaptureMessage_whenNoDsnAndSpotlightEnabled_shouldSendEvent() throws {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.dsn = nil
+            options.enableSpotlight = true
+        })
+
+        // -- Act --
+        let eventId = sut.capture(message: fixture.messageAsString)
+
+        // -- Assert --
+        XCTAssertFalse(sut.isDisabled)
+        XCTAssertNotEqual(eventId, SentryId.empty)
+        XCTAssertEqual(try lastSentEvent().eventId, eventId)
+    }
+
+    func testCaptureMessage_whenSpotlightEnabledAndSdkDisabled_shouldNotSendEvent() {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.dsn = nil
+            options.enableSpotlight = true
+            options.enabled = false
+        })
+
+        // -- Act --
+        let eventId = sut.capture(message: fixture.messageAsString)
+
+        // -- Assert --
+        XCTAssertTrue(sut.isDisabled)
         eventId.assertIsEmpty()
         assertNothingSent()
     }
@@ -3301,6 +3403,36 @@ final class SentryClientTests: XCTestCase {
         let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
         let event: Event = invocation.0
         XCTAssertNil(event.context?["flags"])
+    }
+
+    func testCaptureFeedback_whenScopeHasTags_shouldApplyTags() throws {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let scope = Scope()
+        scope.setTag(value: "thumbs_up", key: "rating")
+
+        // -- Act --
+        sut.capture(feedback: fixture.feedback, scope: scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
+        let event: Event = invocation.0
+        XCTAssertEqual(event.tags?["rating"], "thumbs_up")
+    }
+
+    func testCaptureFeedback_whenCustomSourceHasValue_shouldSendValue() throws {
+        // -- Arrange --
+        let sut = fixture.getSut()
+        let feedback = SentryFeedback(message: "message", name: nil, email: nil, source: .custom("app.rating"))
+
+        // -- Act --
+        sut.capture(feedback: feedback, scope: fixture.scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.first)
+        let event: Event = invocation.0
+        let feedbackContext = try XCTUnwrap(contextEntry(event.context?["feedback"]))
+        XCTAssertEqual(feedbackContext["source"] as? String, "app.rating")
     }
 
     func testDistIsSet() throws {

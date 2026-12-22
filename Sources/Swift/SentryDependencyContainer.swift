@@ -259,18 +259,10 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private var _systemInfoProvider: SentrySystemInfoProvider?
     var systemInfoProvider: SentrySystemInfoProvider {
         getLazyVar(\._systemInfoProvider) {
-#if !os(watchOS) && !os(macOS) && !SENTRY_NO_UI_FRAMEWORK
-            let vendorIdentifierProvider: (() -> UUID?)? = {
-                Dependencies.uiDeviceWrapper.currentDevice.identifierForVendor
-            }
-#else
-            let vendorIdentifierProvider: (() -> UUID?)? = nil
-#endif
-            return SentryDefaultSystemInfoProvider(
+            SentryDefaultSystemInfoProvider(
                 memoryMetricsProvider: self.memoryMetricsProvider,
                 binaryImageCache: Dependencies.binaryImageCache,
-                dateProvider: self.dateProvider,
-                vendorIdentifierProvider: vendorIdentifierProvider
+                dateProvider: self.dateProvider
             )
         }
     }

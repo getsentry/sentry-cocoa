@@ -17,7 +17,6 @@
 #import "SentryInternalDefines.h"
 #import "SentryInternalSerializable.h"
 #import "SentryLogC.h"
-#import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
 #import "SentryMsgPackSerializer.h"
 #import "SentryNSError.h"
@@ -480,6 +479,7 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         }
     } else if (eventIsNotUserFeedback && !eventIsATransaction && event != nil) {
         if (self.options.beforeSend != nil) {
+            [hint updateFromEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
             event = self.options.beforeSend(SENTRY_UNWRAP_NULLABLE(SentryEvent, event), hint);
         }
         if (event == nil) {
@@ -524,7 +524,12 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
 - (BOOL)isDisabled
 {
-    return !_isEnabled || !self.options.enabled || nil == self.options.parsedDsn;
+    if (!_isEnabled || !self.options.enabled) {
+        return YES;
+    }
+
+    // Spotlight receives envelopes locally and doesn't need a DSN.
+    return self.options.parsedDsn == nil && !self.options.enableSpotlight;
 }
 
 - (void)logDisabledMessage
@@ -551,9 +556,9 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
 @end
 
-// Event, Exception, DebugImage, Message, Thread, User, Request, Breadcrumb, and Stacktrace
-// are Swift classes. The internal serializable conformance stays in Objective-C
-// so the public Swift interfaces do not expose the private protocol.
+// Event, Exception, Mechanism, DebugImage, Message, Thread, User, Request, Breadcrumb, and
+// Stacktrace are Swift classes. The internal serializable conformance stays in Objective-C so the
+// public Swift interfaces do not expose the private protocol.
 @interface SentryEvent (SentryInternalSerializableConformance) <SentryInternalSerializable>
 @end
 
@@ -564,6 +569,12 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 @end
 
 @implementation SentryException (SentryInternalSerializableConformance)
+@end
+
+@interface SentryMechanism (SentryInternalSerializableConformance) <SentryInternalSerializable>
+@end
+
+@implementation SentryMechanism (SentryInternalSerializableConformance)
 @end
 
 @interface SentryBreadcrumb (SentryInternalSerializableConformance) <SentryInternalSerializable>

@@ -26,6 +26,8 @@
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged. A MetricKit crash event that is sent on its own also has the termination reason in its mechanism data (#9599, #10024)
 - Make `Scope.propagationContext` public and read-only to read the trace ID and span ID the SDK propagates when no span is active (#10036)
+- Add `Hint.isUnhandledException` and `Hint.isMetricKitEvent` to check in `beforeSend` whether an event contains an unhandled exception or comes from a MetricKit diagnostic (#10041)
+- Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and an optional value on `SentryFeedback.SentryFeedbackSource.custom` (`SentryObjCFeedback.customSource` in SentryObjC) to send a free-form feedback `source` (#10034)
 - Add `SentrySDK.internal.setTrace(_:spanId:sampled:sampleRand:)` so hybrid SDKs can pass the sampling decision of the trace, which the SDK propagates as the sampled flag in `sentry-trace` and as `sentry-sample_rand` in `baggage` (#10186)
 
 ### Breaking Changes
@@ -93,9 +95,12 @@
 - Always report MetricKit hangs as flame graph attachments and remove the legacy hang reporting, which sent every frame of the call stack tree. Remove `SentryMetricKitOptions.hangReportingMode`, `SentryObjCMetricKitOptions.hangReportingMode`, the `metricKitHangReportingMode` options dictionary key, and the `parentIndex` and `sampleCount` frame properties it used. A hang whose flame graph can't be created is reported with its most sampled stack (#10084)
 - Remove the `SentryStacktrace.h` public header. `SentryStacktrace` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10078)
 - Stop shipping the `PrivateHeaders` directory in `Sentry.framework`. Hybrid SDKs should use `SentrySDK.internal` or `SentryObjCSDK.internal` instead of importing private headers (#10137)
+- Remove the `SentryMechanism.h` public header. `Mechanism` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. Swift `handled` and `synthetic` are `Bool?`. Objective-C still uses `NSNumber` (#10151)
 - Remove the `SentryBreadcrumb.h` public header. `Breadcrumb` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10131)
 - Remove the `SentryGeo.h` public header and stop shipping `SentryGeo+Private.h`. `Geo` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `Geo` or override its members. Swift callers use the `hash` property instead of `hash()`. (#10159)
 - Rename `DebugMeta` to `DebugImage` (Objective-C: `SentryDebugMeta` to `SentryDebugImage`, SentryObjC: `SentryObjCDebugMeta` to `SentryObjCDebugImage`), and rename the hybrid SDK serializer methods `serialize(debugMeta:)` and `serializeDebugMeta:` to `serialize(debugImage:)` and `serializeDebugImage:`. Swift code can keep using `DebugMeta` and SentryObjC code can keep using `SentryObjCDebugMeta`, which are now deprecated aliases (#10071)
+- Stop populating `device_app_hash` in the app context, which Sentry shows as the `app.device` tag. The SDK no longer derives an identifier from the vendor identifier or MAC address. Searches, alerts and dashboards that use `app.device` don't match events from v10; use `user.id` instead, which defaults to the installation ID (#10168)
+- Make `SentryFeedback.SentryFeedbackSource` a Swift-only enum whose `custom` case takes an optional `String`, so Swift code writes `.custom()` instead of `.custom`, and make the `SentryFeedback` initializer Swift-only. Objective-C code uses `SentryObjCFeedback` instead (#10034)
 
 ### Improvements
 
@@ -103,6 +108,8 @@
 - Skip Swift protocol conformance lookups when sanitizing dictionaries, merging scope context, and describing views for breadcrumbs, which could each take hundreds of microseconds per new value type in apps with many protocol conformances, especially on simulators (#9997)
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10077)
 - Show the failed C assertion in the crash event's exception value instead of generic `SIGABRT` details when Darwin records the assertion message (#10049)
+- Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#9887)
+- Allow using Spotlight without a DSN. When `enableSpotlight` is `true` and no DSN is set, the SDK now sends events and transactions to Spotlight only (#10170)
 
 ### Fixes
 
@@ -145,6 +152,7 @@
 - Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10067)
 - Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
 - Omit the sampled flag from the `sentry-trace` header of outgoing requests when no span is active, instead of marking the trace as not sampled, so the downstream service makes the sampling decision (#10186)
+- Provide the app start measurement to hybrid SDKs such as React Native and Flutter again, instead of sending a native app start transaction with a duration of zero (#10163)
 
 ## 9.36.0
 

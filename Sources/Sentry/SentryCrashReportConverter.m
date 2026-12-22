@@ -4,7 +4,6 @@
 #import "SentryFrame.h"
 #import "SentryInternalDefines.h"
 #import "SentryLogC.h"
-#import "SentryMechanism.h"
 #import "SentryMechanismContext.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySwift.h"

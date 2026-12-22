@@ -47,7 +47,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Exposed so Swift (e.g. metrics) can reuse it to drop data when the client is disabled.
 /// Broader than `isEnabled` in `SentryClient.h`: `isEnabled` only reflects `close`,
-/// while `isDisabled` also returns YES for `options.enabled == false` or no DSN.
+/// while `isDisabled` also returns YES for `options.enabled == false` or no DSN
+/// unless Spotlight is enabled.
 @property (nonatomic, assign, readonly) BOOL isDisabled;
 
 /// Logs a debug message that data is dropped because the client is disabled. Exposed so Swift

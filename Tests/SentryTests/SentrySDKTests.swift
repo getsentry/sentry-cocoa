@@ -566,6 +566,49 @@ class SentrySDKTests: XCTestCase {
         assertHubScopeNotChanged()
     }
 
+    func testCaptureFeedback_withoutScope_shouldPassHubScopeToClient() throws {
+        // -- Arrange --
+        givenSdkWithHub()
+
+        // -- Act --
+        SentrySDK.capture(feedback: fixture.feedback)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.client.captureSerializedFeedbackInvocations.first)
+        XCTAssertEqual(1, fixture.client.captureSerializedFeedbackInvocations.count)
+        XCTAssertEqual(fixture.feedback.eventId.sentryIdString, invocation.0)
+        XCTAssertTrue(invocation.1 === fixture.scope)
+    }
+
+    func testCaptureFeedback_withScope_shouldPassScopeToClient() throws {
+        // -- Arrange --
+        givenSdkWithHub()
+        let scope = Scope()
+
+        // -- Act --
+        SentrySDK.capture(feedback: fixture.feedback, scope: scope)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.client.captureSerializedFeedbackInvocations.first)
+        XCTAssertEqual(1, fixture.client.captureSerializedFeedbackInvocations.count)
+        XCTAssertEqual(fixture.feedback.eventId.sentryIdString, invocation.0)
+        XCTAssertTrue(invocation.1 === scope)
+    }
+
+    func testCaptureFeedback_withScopeBlock_shouldApplyBlockToCallScopeOnly() throws {
+        // -- Arrange --
+        givenSdkWithHub()
+
+        // -- Act --
+        SentrySDK.capture(feedback: fixture.feedback, block: fixture.scopeBlock)
+
+        // -- Assert --
+        let invocation = try XCTUnwrap(fixture.client.captureSerializedFeedbackInvocations.first)
+        XCTAssertEqual(1, fixture.client.captureSerializedFeedbackInvocations.count)
+        XCTAssertEqual(fixture.feedback.eventId.sentryIdString, invocation.0)
+        assertScopeBlockAppliedToCallScopeOnly(invocation.1)
+    }
+
     func testCaptureEvent_withAttachAllThreads_setsOverrideOnEvent() {
         givenSdkWithHub()
 
