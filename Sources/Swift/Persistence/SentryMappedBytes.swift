@@ -22,6 +22,10 @@ struct SentryMappedBytes {
         mapping = try SentryMappedFile(reading: url, minimumByteCount: minimumByteCount, maximumByteCount: maximumByteCount)
     }
 
+    init(updating url: URL, minimumByteCount: Int, maximumByteCount: Int) throws {
+        mapping = try SentryMappedFile(updating: url, minimumByteCount: minimumByteCount, maximumByteCount: maximumByteCount)
+    }
+
     func word(at offset: Int) -> UInt64 {
         UInt64(littleEndian: mapping.address.load(fromByteOffset: offset, as: UInt64.self))
     }

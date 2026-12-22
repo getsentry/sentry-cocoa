@@ -1,129 +1,121 @@
 internal import _SentryPrivate
 import Foundation
 
-typealias SentryAppHangProfilerDependencies = ThreadInspectorProvider & DebugImageProvider & DateProviderProvider
+typealias SentryAppHangProfilerDependencies = ThreadInspectorProvider & DebugImageProvider & DateProviderProvider & AppHangProfilerQueueProvider & AppHangStoreProvider
 
-/// Collects one profile at a time for an active V3 subscription. Capture and aggregation run
+/// Collects one profile at a time across consecutive episodes. Capture and aggregation run
 /// on the sampling queue, never in the run-loop observer or on main.
 final class SentryAppHangProfiler {
     private typealias Records = SentryHangPersistence
     private static let mainThreadID = SentryAppHangFlameGraph.mainThreadID
 
-    enum Failure: Error {
-        case missingMainThread
-        case persistence(Error)
-    }
-
-    typealias Diagnostic = Result<SentryAppHangFlameGraph.Payload, Failure>
+    typealias Diagnostic = SentryAppHangStore.DiagnosticResult
     typealias Completion = (SentryAppHangEpisode, Diagnostic) -> Void
-
-    struct Persistence {
-        let store: SentryAppHangStore
-        let queue: SentryDispatchQueueWrapper
-        let context: () -> SentryAppHangRecord.Context
-    }
-
-    private enum RecordedSamples {
-        case mapped(Records.ID, SentryMappedHangEpisode)
-        case memory(SentryInMemoryHangPersistence)
-
-        var episode: SentryMappedHangEpisode? {
-            guard case .mapped(_, let episode) = self else { return nil }
-            return episode
-        }
-    }
 
     private let interval: TimeInterval
     private let maxDuration: TimeInterval
     private let inspector: SentryThreadInspector
     private let imageProvider: SentryDebugImageProvider
     private let dateProvider: SentryCurrentDateProvider
-    private let queue: SentryDispatchQueueWrapper
-    private let onFinished: Completion
-    private let persistence: Persistence?
+    private let stackSamplingQueue: SentryDispatchQueueWrapper
+    private let episodeProcessingQueue: SentryDispatchQueueWrapper
+    private let store: SentryAppHangStore
 
     private struct SamplingState {
         var generation: UInt = 0
-        var isStopped = false
+        var startedAt: Date?
+        var endedAt: Date?
+
+        mutating func end(at date: Date) {
+            guard let startedAt, endedAt == nil else { return }
+            endedAt = max(startedAt, date)
+        }
+
+        mutating func snapshot(for episode: SentryAppHangEpisode) -> Self {
+            guard episode.outcome != .ongoing else { return self }
+            // Invalidate queued and in-flight samples before waiting for either queue.
+            generation &+= 1
+            end(at: episode.observedAt)
+            let snapshot = self
+            if episode.outcome == .recovered || episode.outcome == .interrupted {
+                startedAt = nil
+                endedAt = nil
+            }
+            return snapshot
+        }
     }
 
     private let sampling = SentryMutex(SamplingState())
 
-    // Accessed only from the sampling queue. Keep the recording after sampling stops so a later
-    // reporting-threshold update can't start a second profile for the same hang.
-    private var recording: (samples: RecordedSamples, recorder: SentryHangStackRecorder)?
-    private var inApp: [Records.Image: Bool] = [:]
+    // Stack sampling queue only. Keep the recorder until finalization so progress cannot restart sampling.
+    private var recorder: SentryHangStackRecorder?
     private var nextSample: DispatchWorkItem?
-    private var timing = SentryAppHangRecord.Timing()
-    private var startedAt: Date?
 
-    init(interval: TimeInterval, maxDuration: TimeInterval, dependencies: SentryAppHangProfilerDependencies,
-         queue: SentryDispatchQueueWrapper, persistence: Persistence? = nil, onFinished: @escaping Completion) {
+    init?(interval: TimeInterval, maxDuration: TimeInterval, dependencies: SentryAppHangProfilerDependencies) {
+        guard let store = dependencies.appHangStore else { return nil }
+        self.store = store
         self.interval = interval
         self.maxDuration = maxDuration
         inspector = dependencies.threadInspector
         imageProvider = dependencies.debugImageProvider
         dateProvider = dependencies.dateProvider
-        self.queue = queue
-        self.persistence = persistence
-        self.onFinished = onFinished
+        stackSamplingQueue = dependencies.appHangStackSamplingQueue
+        episodeProcessingQueue = dependencies.appHangEpisodeProcessingQueue
     }
 
-    func observe(_ episode: SentryAppHangEpisode) {
-        let observedAt = dateProvider.date()
-        switch episode.outcome {
-        case .ongoing:
-            let generation = sampling.withLock { $0.generation }
-            queue.dispatchAsync { [self] in
-                guard canSample(generation) else { return }
-                if startedAt == nil { startedAt = observedAt.addingTimeInterval(-episode.duration.timeInterval) }
-                if recording == nil { startRecording(id: .init(rawValue: episode.id), createdAt: observedAt) }
-                if episode.isSamplingEligible, timing.profilingStartedAt == nil {
-                    timing.profilingStartedAt = dateProvider.date()
-                    sample(generation: generation, until: dateProvider.systemUptime() + maxDuration)
-                }
-                saveObservation(episode, observedAt: observedAt)
+    func observe(_ update: SentryAppHangObservation.Update, onFinished: @escaping Completion) {
+        let episode = update.episode
+        let snapshot = sampling.withLock { $0.snapshot(for: episode) }
+        episodeProcessingQueue.dispatchAsync { [self] in
+            store.record(update, profiling: (snapshot.startedAt, snapshot.endedAt))
+            switch episode.outcome {
+            case .ongoing:
+                guard update.isSamplingEligible, snapshot.startedAt == nil else { return }
+                stackSamplingQueue.dispatchAsync { [self] in startSampling(episode.id, generation: snapshot.generation) }
+            case .paused, .backgrounded:
+                stackSamplingQueue.dispatchAsync { [self] in cancelNextSample() }
+            case .recovered, .interrupted:
+                stackSamplingQueue.dispatchAsync { [self] in finish(episode, onFinished: onFinished) }
             }
-        case .paused, .backgrounded:
-            sampling.withLock { $0.generation &+= 1 }
-            queue.dispatchAsync { [self] in
-                nextSample?.cancel()
-                nextSample = nil
-                if timing.foregroundObservationEndedAt == nil { timing.foregroundObservationEndedAt = observedAt }
-                if episode.outcome == .backgrounded { timing.backgroundedAt = observedAt }
-                saveObservation(episode, observedAt: observedAt)
-            }
-        case .recovered, .interrupted:
-            sampling.withLock { $0.generation &+= 1 }
-            queue.dispatchAsync { [self] in finish(episode, observedAt: observedAt) }
         }
     }
 
-    /// Closing a subscription must not wait for an in-flight unwind. The observer may still
-    /// deliver an interruption afterward, so keep the partial diagnostics available to `finish`.
-    func stop() {
-        sampling.withLock { $0.isStopped = true }
+    /// Cancel in-flight work immediately even if the interruption is queued behind a callback.
+    func stopSampling() {
+        let now = dateProvider.date()
+        sampling.withLock { state in
+            state.generation &+= 1
+            state.end(at: now)
+        }
     }
 
     private func canSample(_ generation: UInt) -> Bool {
-        sampling.withLock { !$0.isStopped && $0.generation == generation }
+        sampling.withLock { $0.generation == generation }
     }
 
-    private func startRecording(id: Records.ID, createdAt: Date) {
-        let capacities = SentryAppHangStore.capacities
-        if let persistence {
-            do {
-                let backend = try persistence.store.startCollection(id: id, createdAt: createdAt)
-                if let episode = backend.episode {
-                    recording = (.mapped(id, episode), SentryHangStackRecorder(backend: backend))
-                    return
-                }
-            } catch {
-                // The mapped backend logs the initialization failure and cleans up its partial files.
-            }
+    private func startSampling(_ episodeID: UUID, generation: UInt) {
+        guard recorder == nil, canSample(generation), let recorder = store.makeRecorder(for: episodeID) else { return }
+        // The episode may have ended while allocating the recorder's indexes.
+        let now = dateProvider.date()
+        guard sampling.withLock({ state in
+            guard state.generation == generation else { return false }
+            state.startedAt = now
+            return true
+        }) else { return }
+        self.recorder = recorder
+        sample(generation: generation, until: dateProvider.systemUptime() + maxDuration)
+    }
+
+    private func endSampling(generation: UInt) {
+        let now = dateProvider.date()
+        sampling.withLock { state in
+            if state.generation == generation { state.end(at: now) }
         }
-        let backend = SentryInMemoryHangPersistence(capacities: capacities)
-        recording = (.memory(backend), SentryHangStackRecorder(backend: backend))
+    }
+
+    private func cancelNextSample() {
+        nextSample?.cancel()
+        nextSample = nil
     }
 
     private func sample(generation: UInt, until deadline: TimeInterval) {
@@ -131,6 +123,7 @@ final class SentryAppHangProfiler {
         let started = dateProvider.systemUptime()
         guard canSample(generation) else { return }
         guard started < deadline else {
+            endSampling(generation: generation)
             SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
             return
         }
@@ -138,7 +131,7 @@ final class SentryAppHangProfiler {
         let canContinue = autoreleasepool {
             let threads = inspector.getCurrentHangThreads()
             // Don't add this sample if observation ended while the inspector was unwinding stacks.
-            guard canSample(generation), let recorder = recording?.recorder else { return false }
+            guard canSample(generation), let recorder else { return false }
             do {
                 try record(threads: threads, using: recorder)
                 return true
@@ -147,21 +140,22 @@ final class SentryAppHangProfiler {
                 return false
             }
         }
-        guard canSample(generation) else { return }
-        let sampledAt = dateProvider.systemUptime()
-        timing.profilingEndedAt = dateProvider.date()
-        guard canContinue else { return }
-        guard sampledAt < deadline else {
+        guard canContinue else {
+            endSampling(generation: generation)
+            return
+        }
+        let now = dateProvider.systemUptime()
+        guard now < deadline else {
+            endSampling(generation: generation)
             SentrySDKLog.debug("App Hangs V3 sampling reached its duration limit")
             return
         }
-        let now = min(dateProvider.systemUptime(), deadline)
         // Use one-shot work rather than a repeating timer so each capture can decide whether
         // to schedule another sample. Recovery or interruption only has one pending item to cancel.
         let item = DispatchWorkItem { [weak self] in self?.sample(generation: generation, until: deadline) }
         nextSample = item
         // The interval is between sample starts. Count capture and aggregation time toward it.
-        queue.dispatch(after: min(max(0, interval - (now - started)), deadline - now), workItem: item)
+        stackSamplingQueue.dispatch(after: min(max(0, interval - (now - started)), deadline - now), workItem: item)
     }
 
     private func record(threads: [SentryThread], using recorder: SentryHangStackRecorder) throws {
@@ -189,8 +183,8 @@ final class SentryAppHangProfiler {
     private func capturedStack(_ frames: [Frame], images: [UInt64: Records.Image]) -> [Records.CapturedFrame] {
         frames.compactMap { frame in
             guard let address = frame.instructionAddress.flatMap(Self.address) else { return nil }
-            let image = frame.imageAddress.flatMap(Self.address).flatMap { images[$0] }
-            if let image, let isInApp = frame.inApp?.boolValue { inApp[image] = isInApp }
+            var image = frame.imageAddress.flatMap(Self.address).flatMap { images[$0] }
+            image?.inApp = frame.inApp?.boolValue
             return .init(instructionAddress: address, image: image)
         }
     }
@@ -200,65 +194,11 @@ final class SentryAppHangProfiler {
         return UInt64(value.dropFirst(2), radix: 16)
     }
 
-    private func saveObservation(_ episode: SentryAppHangEpisode, observedAt: Date) {
-        guard episode.isReportingEligible, let persistence, let startedAt else { return }
-        let mapped = recording?.samples.episode
-        persistence.queue.dispatchAsync { [timing] in
-            _ = persistence.store.record(episode, observedAt: observedAt, startedAt: startedAt, timing: timing, mapped: mapped, context: persistence.context)
-        }
-    }
-
-    private func finish(_ episode: SentryAppHangEpisode, observedAt: Date) {
-        nextSample?.cancel()
-        nextSample = nil
-        let samples = recording?.samples
-        // Drop the sample writer before opening its read-only view.
-        recording = nil
-        let inApp = self.inApp
-        self.inApp.removeAll()
-        let startedAt = self.startedAt ?? observedAt.addingTimeInterval(-episode.duration.timeInterval)
-        self.startedAt = nil
-        if timing.foregroundObservationEndedAt == nil { timing.foregroundObservationEndedAt = observedAt }
-        if episode.outcome == .recovered { timing.recoveryObservedAt = observedAt }
-        let timing = self.timing
-        self.timing = .init()
-        guard episode.isReportingEligible else {
-            if case .mapped(let id, _) = samples { persistence?.store.discardCollection(id: id) }
-            return
-        }
-        let complete = { [persistence, onFinished] in
-            let record = persistence.flatMap {
-                $0.store.record(episode, observedAt: observedAt, startedAt: startedAt, timing: timing, mapped: samples?.episode, context: $0.context)
-            }
-            let diagnostic = Self.makeDiagnostic(from: samples, store: persistence?.store, inApp: inApp)
-            if let persistence, let record {
-                if episode.outcome == .recovered {
-                    persistence.store.stageRecovery(record, mapped: samples?.episode != nil, memoryDiagnostic: try? diagnostic.get())
-                } else if case .mapped(let id, _) = samples {
-                    persistence.store.discardCollection(id: id)
-                }
-            }
-            onFinished(episode, diagnostic)
-        }
-        if let persistence { persistence.queue.dispatchAsync(complete) } else { complete() }
-    }
-
-    private static func makeDiagnostic(from samples: RecordedSamples?, store: SentryAppHangStore?, inApp: [Records.Image: Bool]) -> Diagnostic {
-        do {
-            let payload: SentryAppHangFlameGraph.Payload?
-            switch samples {
-            case .mapped(let id, _):
-                let view = try store?.readCollection(id: id)
-                payload = try view.flatMap { try SentryAppHangFlameGraph.makePayload(from: $0) { inApp[$0] } }
-            case .memory(let backend):
-                payload = SentryAppHangFlameGraph.makePayload(images: backend.images, frames: backend.frames, nodes: backend.nodes,
-                                                             attributedThreadID: Self.mainThreadID, inApp: inApp)
-            case nil:
-                payload = nil
-            }
-            return payload.map { .success($0) } ?? .failure(.missingMainThread)
-        } catch {
-            return .failure(.persistence(error))
+    private func finish(_ episode: SentryAppHangEpisode, onFinished: @escaping Completion) {
+        cancelNextSample()
+        recorder = nil
+        store.finishRecording(for: episode.id) { result in
+            onFinished(episode, result)
         }
     }
 }

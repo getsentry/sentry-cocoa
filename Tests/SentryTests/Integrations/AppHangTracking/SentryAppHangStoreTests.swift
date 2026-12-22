@@ -8,7 +8,7 @@ import XCTest
 
 final class SentryAppHangStoreTests: XCTestCase {
     private var fileManager: SentryFileManager!
-    private var mappedEpisodes: [UUID: SentryMappedHangEpisode] = [:]
+    private var episodeFiles: [UUID: SentryMmapHangPersistence.Episode] = [:]
     private let boot = Date(timeIntervalSince1970: 1_000)
     private let time = Date(timeIntervalSince1970: 2_000)
     private let oldRun = SentryCurrentRun()
@@ -24,7 +24,7 @@ final class SentryAppHangStoreTests: XCTestCase {
     }
 
     override func tearDown() {
-        mappedEpisodes.removeAll()
+        episodeFiles.removeAll()
         fileManager?.deleteAllFolders()
         super.tearDown()
     }
@@ -36,11 +36,17 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertNotNil(record(.ongoing, in: original, address: 0x1234))
         fileManager.store(previous)
         fileManager.moveAppStateToPreviousAppState()
-        let relaunched = makeStore(run: newRun)
+        let queue = TestSentryDispatchQueueWrapper()
+        queue.dispatchAsyncExecutesBlock = false
+        let relaunched = SentryAppHangStore(fileManager: fileManager, runId: newRun.id, reportQueue: queue)
         let current = appState(run: newRun)
 
         // -- Act --
         let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: current, crashedLastLaunch: false))
+        relaunched.restoreReports(now: time)
+        XCTAssertTrue(relaunched.pendingReports().isEmpty)
+        queue.invokeLastDispatchAsync()
+        let report = try XCTUnwrap(relaunched.pendingReports().first)
         let nextID = UUID()
         XCTAssertNotNil(record(.ongoing, in: relaunched, id: nextID, address: 0x4567))
 
@@ -49,15 +55,51 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertEqual(fatal.state, .fatal)
         XCTAssertEqual(fatal.startedAt, time.addingTimeInterval(-2))
         XCTAssertEqual(fatal.updatedAt, time)
-        XCTAssertEqual(fatal.context.release, "example@1")
-        XCTAssertEqual(fatal.context.scope, Data("{\"tags\":{\"origin\":\"old\"}}".utf8))
-        let data = try XCTUnwrap(relaunched.readDiagnostic(for: fatal))
-        let graph = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let frames = try XCTUnwrap(graph["frames"] as? [[String: Any]])
-        let nodes = try XCTUnwrap(graph["nodes"] as? [[String: Any]])
-        XCTAssertEqual(frames.compactMap { $0["instruction_addr"] as? String }, ["0x1234"])
-        XCTAssertEqual(frames.compactMap { $0["in_app"] as? Bool }, [true])
-        XCTAssertEqual(nodes.compactMap { $0["sample_count"] as? Int }, [1])
+        XCTAssertEqual(report.context.release, "example@1")
+        XCTAssertEqual(report.context.scope, Data("{\"tags\":{\"origin\":\"old\"}}".utf8))
+        let graph = try XCTUnwrap(relaunched.readDiagnostic(for: report))
+        XCTAssertEqual(graph.frames.map(\.instructionAddress), ["0x1234"])
+        XCTAssertEqual(graph.frames.map(\.inApp), [true])
+        XCTAssertEqual(graph.nodes.map(\.sampleCount), [1])
+    }
+
+    func testClassifyPreviousRun_whenContextIsMissing_shouldStillIdentifyFatalHang() throws {
+        // -- Arrange --
+        let store = makeStore(run: oldRun)
+        XCTAssertNotNil(record(.ongoing, in: store))
+        let directory = try XCTUnwrap(store.collections.existingDirectory(for: .init(rawValue: episodeId)))
+        fileManager.removeFile(atPath: directory.appendingPathComponent("context.plist").path)
+        fileManager.store(appState(run: oldRun))
+        fileManager.moveAppStateToPreviousAppState()
+        let relaunched = makeStore(run: newRun)
+
+        // -- Act --
+        let fatal = relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false)
+        relaunched.restoreReports(now: time)
+
+        // -- Assert --
+        XCTAssertEqual(fatal?.id, episodeId)
+        XCTAssertEqual(relaunched.previousFatalHang?.runId, oldRun.id)
+    }
+
+    func testClassifyPreviousRun_whenStagingFails_shouldStillIdentifyFatalHang() throws {
+        // -- Arrange --
+        let store = makeStore(run: oldRun)
+        XCTAssertNotNil(record(.ongoing, in: store))
+        let directory = try XCTUnwrap(store.collections.existingDirectory(for: .init(rawValue: episodeId)))
+        try SentryFileManager.createDirectory(atPath: directory.appendingPathComponent("report.plist").path)
+        fileManager.store(appState(run: oldRun))
+        fileManager.moveAppStateToPreviousAppState()
+        let relaunched = makeStore(run: newRun)
+
+        // -- Act --
+        let fatal = relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false)
+        relaunched.restoreReports(now: time)
+
+        // -- Assert --
+        XCTAssertEqual(fatal?.id, episodeId)
+        XCTAssertEqual(relaunched.previousFatalHang?.runId, oldRun.id)
+        XCTAssertTrue(relaunched.pendingReports().isEmpty)
     }
 
     func testClassifyPreviousRun_whenInterruptedOrRecovered_shouldNotInferFatality() {
@@ -80,18 +122,20 @@ final class SentryAppHangStoreTests: XCTestCase {
     }
 
     func testClassifyPreviousRun_whenLifecycleEvidenceIsInsufficient_shouldNotInferFatality() {
-        for reason in ["SDK closed", "terminated", "debugger", "reboot", "crashed", "missing", "unrelated"] {
+        for reason in ["SDK closed", "terminated", "debugger", "reboot", "crashed", "missing", "unrelated", "crash handler disabled"] {
             // -- Arrange --
             let previous = appState(run: reason == "unrelated" ? SentryCurrentRun() : oldRun, debugging: reason == "debugger")
             if reason == "SDK closed" { previous.isSDKRunning = false }
             if reason == "terminated" { previous.wasTerminated = true }
             if reason != "missing" { fileManager.store(previous) }
             fileManager.moveAppStateToPreviousAppState()
-            XCTAssertNotNil(record(.ongoing, in: makeStore(run: oldRun), id: UUID()))
+            XCTAssertNotNil(record(.ongoing, in: makeStore(run: oldRun), id: UUID(), crashHandlerEnabled: reason != "crash handler disabled"))
             let current = appState(run: newRun, boot: reason == "reboot" ? time : boot)
 
             // -- Act --
-            let fatal = makeStore(run: newRun).classifyPreviousRun(currentAppState: current, crashedLastLaunch: reason == "crashed")
+            let relaunched = makeStore(run: newRun)
+            let fatal = relaunched.classifyPreviousRun(currentAppState: current, crashedLastLaunch: reason == "crashed")
+            relaunched.restoreReports(now: time)
 
             // -- Assert --
             XCTAssertNil(fatal, reason)
@@ -114,17 +158,22 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(fatal)
-        XCTAssertFalse(relaunched.pendingReports().contains { $0.state == .fatal })
+        relaunched.restoreReports(now: time)
+        XCTAssertFalse(relaunched.pendingReports().contains { $0.record.state == .fatal })
     }
 
-    func testClassifyPreviousRun_whenSDKStateIsMissing_shouldNotTreatLegacyDefaultAsEvidence() throws {
+    func testClassifyPreviousRun_whenLegacyAppStateHasNoRunId_shouldNotInferFatality() throws {
         // -- Arrange --
         let store = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: store))
         var previous = appState(run: oldRun).serialize()
+        previous.removeValue(forKey: "run_id")
         previous.removeValue(forKey: "is_sdk_running")
         let previousPath = fileManager.getSentryPathAsURL().appendingPathComponent("previous.app.state").path
         XCTAssertTrue(fileManager.write(try JSONSerialization.data(withJSONObject: previous), toPath: previousPath))
+        let decoded = try XCTUnwrap(fileManager.readPreviousAppState())
+        XCTAssertTrue(decoded.isSDKRunning)
+        XCTAssertNil(decoded.runId)
 
         // -- Act --
         let fatal = makeStore(run: newRun).classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false)
@@ -143,6 +192,7 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Act --
         let initial = secondRun.classifyPreviousRun(currentAppState: secondAppState, crashedLastLaunch: false)
+        secondRun.restoreReports(now: time)
         let cached = secondRun.previousFatalHang
         let thirdRun = SentryCurrentRun()
         let nextLaunch = makeStore(run: thirdRun).classifyPreviousRun(currentAppState: appState(run: thirdRun), crashedLastLaunch: false)
@@ -163,11 +213,10 @@ final class SentryAppHangStoreTests: XCTestCase {
             fileManager.moveAppStateToPreviousAppState()
             let store = makeStore(run: newRun)
             let current = appState(run: newRun)
-            let fatal = store.classifyPreviousRun(currentAppState: current, crashedLastLaunch: crashed)
             let finalizer = PreviousRunSessionFinalizer(
                 crashedLastLaunch: crashed,
                 activeDurationSinceLastCrash: 0,
-                hangEvidence: .v3(fatalAt: fatal?.updatedAt),
+                hangEvidence: .v3(store: store, current: { current }),
                 fileManager: fileManager,
                 dateProvider: TestCurrentDateProvider()
             )
@@ -196,18 +245,26 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Act and assert --
         let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
-        XCTAssertNil(relaunched.readDiagnostic(for: fatal))
+        relaunched.restoreReports(now: time)
+        let report = try XCTUnwrap(relaunched.pendingReports().first)
+        XCTAssertEqual(report.record.id, fatal.id)
+        XCTAssertNil(relaunched.readDiagnostic(for: report))
     }
 
-    func testUpdateObservation_whenSamplingAdvances_shouldPersistElapsedHangDuration() throws {
+    func testReadEpisode_whenProgressIsPublished_shouldUseLatestDurationAndTimestamp() throws {
         // -- Arrange --
         let store = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: store))
-        let episode = SentryAppHangEpisode(id: episodeId, duration: .seconds(5), isSamplingEligible: true, isReportingEligible: true, outcome: .ongoing)
+        let episode = SentryAppHangEpisode(
+            id: episodeId, startedAt: time.addingTimeInterval(-2), observedAt: time.addingTimeInterval(3),
+            foregroundObservationEndedAt: nil, backgroundedAt: nil,
+            duration: .seconds(5), isSamplingEligible: true, isReportingEligible: true, outcome: .ongoing
+        )
         let id = SentryHangPersistence.ID(rawValue: episodeId)
 
         // -- Act --
-        _ = store.record(episode, observedAt: time.addingTimeInterval(3), startedAt: time.addingTimeInterval(-2), timing: .init(), mapped: mappedEpisodes[episodeId]) { [self] in context }
+        let file = try XCTUnwrap(episodeFiles[episodeId])
+        try file.publish(.init(episode: episode, runId: store.runId, crashHandlerEnabled: true, profiling: (nil, nil)))
 
         // -- Assert --
         let updated = try XCTUnwrap(store.readEpisode(id: id))
@@ -215,20 +272,42 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertEqual(updated.updatedAt, time.addingTimeInterval(3))
     }
 
+    func testPublish_whenRunIdIsInvalid_shouldRejectUpdateAndLeaveEpisodeUnpublished() throws {
+        // -- Arrange --
+        let store = makeStore(run: oldRun)
+        let backend = try createCollection(in: store, id: episodeId, createdAt: time)
+        let update = SentryAppHangRecord(
+            id: episodeId, runId: .init(rawValue: "not-a-uuid"), startedAt: time.addingTimeInterval(-2),
+            crashHandlerEnabled: true, updatedAt: time, duration: 2, state: .unresolved, timing: .init()
+        )
+
+        // -- Act and assert --
+        XCTAssertThrowsError(try backend.episode.publish(update)) {
+            XCTAssertEqual($0 as? SentryHangPersistence.WriteError, .invalidRunID)
+        }
+        XCTAssertNil(try store.readEpisode(id: .init(rawValue: episodeId)))
+    }
+
     func testClassifyPreviousRun_whenEpisodeVersionIsUnsupported_shouldRetainCollection() throws {
+        // -- Arrange --
         let store = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: store))
         let id = SentryHangPersistence.ID(rawValue: episodeId)
         let directory = try XCTUnwrap(store.collections.existingDirectory(for: id))
         let url = directory.appendingPathComponent("episode.bin")
         var bytes = try Data(contentsOf: url)
-        bytes[0] = 2
+        bytes[4] = 4 // Change the version without touching the magic.
         XCTAssertTrue(fileManager.write(bytes, toPath: url.path))
         fileManager.store(appState(run: oldRun))
         fileManager.moveAppStateToPreviousAppState()
 
+        // -- Act --
         let relaunched = makeStore(run: newRun)
-        XCTAssertNil(relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
+        let fatal = relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false)
+        relaunched.restoreReports(now: time)
+
+        // -- Assert --
+        XCTAssertNil(fatal)
         XCTAssertTrue(relaunched.pendingReports().isEmpty)
         XCTAssertNotNil(relaunched.collections.existingDirectory(for: id))
     }
@@ -241,10 +320,10 @@ final class SentryAppHangStoreTests: XCTestCase {
         let directory = try XCTUnwrap(store.collections.existingDirectory(for: id))
         let url = directory.appendingPathComponent("episode.bin")
         var bytes = try Data(contentsOf: url)
-        // v1: 56-byte header, followed by two 64-byte slots. Generation 1 publishes the second slot.
-        XCTAssertEqual(bytes.count, 184)
-        XCTAssertEqual(Array(bytes.prefix(16)), [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
-        bytes.replaceSubrange(56..<120, with: [UInt8](repeating: 0xff, count: 64))
+        // Generation 1 publishes the second slot. Damage only the unpublished first slot.
+        XCTAssertEqual(bytes.count, 192)
+        XCTAssertEqual(Array(bytes.prefix(16)), [0x53, 0x48, 0x45, 0x50, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+        bytes.replaceSubrange(64..<128, with: [UInt8](repeating: 0xff, count: 64))
 
         // -- Act --
         XCTAssertTrue(fileManager.write(bytes, toPath: url.path))
@@ -272,8 +351,9 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(fatal)
+        relaunched.restoreReports(now: time)
         let report = try XCTUnwrap(relaunched.pendingReports().first)
-        XCTAssertEqual(report.state, .recovered)
+        XCTAssertEqual(report.record.state, .recovered)
         XCTAssertNotNil(relaunched.readDiagnostic(for: report))
     }
 
@@ -322,40 +402,48 @@ final class SentryAppHangStoreTests: XCTestCase {
     }
 
     private func makeStore(run: SentryCurrentRun) -> SentryAppHangStore {
-        SentryAppHangStore(fileManager: fileManager, runId: run.id)
+        SentryAppHangStore(fileManager: fileManager, runId: run.id, reportQueue: TestSentryDispatchQueueWrapper())
     }
 
-    private var context: SentryAppHangRecord.Context {
+    private var context: SentryAppHangReport.Context {
         .init(release: "example@1", environment: "production", dist: nil, scope: Data("{\"tags\":{\"origin\":\"old\"}}".utf8),
-              crashHandlerEnabled: true, inAppIncludes: ["Sample"])
+              inAppIncludes: ["Sample"])
     }
 
     private func record(_ outcome: SentryAppHangEpisode.Outcome, in store: SentryAppHangStore, id: UUID? = nil,
-                        address: UInt64? = nil, parent: SentryHangPersistence.Node.Parent = .root(threadID: 0)) -> SentryAppHangRecord? {
+                        address: UInt64? = nil, crashHandlerEnabled: Bool = true, parent: SentryHangPersistence.Node.Parent = .root(threadID: 0)) -> SentryAppHangRecord? {
         let id = id ?? episodeId
+        let episode = SentryAppHangEpisode(
+            id: id, startedAt: time.addingTimeInterval(-2), observedAt: time,
+            foregroundObservationEndedAt: outcome == .ongoing ? nil : time, backgroundedAt: outcome == .backgrounded ? time : nil,
+            duration: .seconds(2), isSamplingEligible: true, isReportingEligible: true, outcome: outcome
+        )
+        let record = SentryAppHangRecord(episode: episode, runId: store.runId, crashHandlerEnabled: crashHandlerEnabled, profiling: (nil, nil))
         do {
-            if mappedEpisodes[id] == nil {
-                let backend = try createCollection(in: store, id: id, createdAt: time, tracksEpisode: true)
+            if episodeFiles[id] == nil {
+                let backend = try createCollection(in: store, id: id, createdAt: time)
                 if let address { try writeSample(to: backend, address: address, parent: parent) }
-                mappedEpisodes[id] = try XCTUnwrap(backend.episode)
+                episodeFiles[id] = backend.episode
+                XCTAssertTrue(store.write(context, named: "context.plist", id: id))
             }
+            let file = try XCTUnwrap(episodeFiles[id])
+            try file.publish(record)
+            return try store.readEpisode(id: .init(rawValue: id))
         } catch {
             XCTFail("Could not create mapped episode: \(error)")
             return nil
         }
-        let episode = SentryAppHangEpisode(id: id, duration: .seconds(2), isSamplingEligible: true, isReportingEligible: true, outcome: outcome)
-        return store.record(episode, observedAt: time, startedAt: time.addingTimeInterval(-2), timing: .init(), mapped: mappedEpisodes[id]) { [self] in context }
     }
 
     private func writeCollection(in store: SentryAppHangStore, id: UUID, address: UInt64, createdAt: Date? = nil) throws {
-        let backend = try createCollection(in: store, id: id, createdAt: createdAt ?? time, tracksEpisode: false)
+        let backend = try createCollection(in: store, id: id, createdAt: createdAt ?? time)
         try writeSample(to: backend, address: address, parent: .root(threadID: 0))
     }
 
-    private func createCollection(in store: SentryAppHangStore, id: UUID, createdAt: Date, tracksEpisode: Bool) throws -> SentryMmapHangPersistence {
+    private func createCollection(in store: SentryAppHangStore, id: UUID, createdAt: Date) throws -> SentryMmapHangPersistence {
         try .init(
             id: .init(rawValue: id), createdAt: createdAt, sdkVersion: "1.2.3", capacities: .init(images: 1, frames: 1, nodes: 1, stringBytes: 32),
-            store: store.collections, tracksEpisode: tracksEpisode
+            store: store.collections
         )
     }
 

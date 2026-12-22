@@ -39,6 +39,10 @@ extension SentryMmapHangPersistence {
             }
         }
 
+        func episode() throws -> SentryHangPersistence.Episode? {
+            try Episode.Reader().read(from: files.episode)
+        }
+
         func image(at index: Int) throws -> SentryHangPersistence.Image {
             let offset = try files.images.committedOffset(at: index)
             return try Image.Reader().read(from: files.images.file, at: offset, strings: files.strings)

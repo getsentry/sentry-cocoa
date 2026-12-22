@@ -588,7 +588,7 @@ private class MockDependencies: MockDependenciesProtocol {
             removeObserver: removeObserver,
             queue: DispatchQueue(label: "io.sentry.test-queue")
         )
-        return SentryDefaultAppHangTracker(runLoopDelayTracker: runLoopDelayTracker)
+        return SentryDefaultAppHangTracker(runLoopDelayTracker: runLoopDelayTracker, dateProvider: dateProvider)
     }()
 
     var processInfoWrapper: any SentryProcessInfoSource {
@@ -638,8 +638,9 @@ private class MockRunLoopDelayTracker: SentryRunLoopDelayTracker {
     }
 
     func simulateDelay(duration: TimeInterval, ongoing: Bool) {
+        let delay = SentryRunLoopDelay(duration: duration, isOngoing: ongoing, observedAt: TestCurrentDateProvider.defaultStartingDate)
         for observer in observers.values {
-            observer(.init(duration: duration, isOngoing: ongoing))
+            observer(delay)
         }
     }
 }
@@ -653,8 +654,12 @@ private class MockDependenciesWithControllableDelayTracker: ControllableDelayTra
     let dispatchQueueWrapper: SentryDispatchQueueWrapper = TestSentryDispatchQueueWrapper()
     func application() -> SentryApplication? { nil }
 
-    func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
-        SentryDependencyContainer.sharedInstance().getAppHangProfiler(interval: interval, maxDuration: maxDuration, onFinished: onFinished)
+    let dateProvider: SentryCurrentDateProvider = SentryDependencyContainer.sharedInstance().dateProvider
+
+    func getAppHangStore(_ options: Options) -> SentryAppHangStore? { nil }
+
+    func getAppHangProfiler(options: Options, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
+        SentryDependencyContainer.sharedInstance().getAppHangProfiler(options: options, onFinished: onFinished)
     }
 
     let anrTrackerRequests = Invocations<TimeInterval>()
@@ -667,7 +672,7 @@ private class MockDependenciesWithControllableDelayTracker: ControllableDelayTra
     let appHangTracker: SentryAppHangTracker
 
     init(delayTracker: MockRunLoopDelayTracker) {
-        self.appHangTracker = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
+        self.appHangTracker = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker, dateProvider: dateProvider)
     }
 
     var processInfoWrapper: any SentryProcessInfoSource {

@@ -37,6 +37,7 @@ final class SentryMmapHangPersistenceLayoutTests: XCTestCase {
         let directory = try XCTUnwrap(store.existingDirectory(for: fixture.id))
         let expectedFiles = fixture.files
         XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: directory.path)), Set(expectedFiles.keys))
+        XCTAssertNil(try SentryMmapHangPersistence.Episode.Reader().read(from: directory, id: fixture.id))
         for (name, expectedBytes) in expectedFiles {
             XCTAssertEqual(try Data(contentsOf: directory.appendingPathComponent(name)), expectedBytes, name)
         }
