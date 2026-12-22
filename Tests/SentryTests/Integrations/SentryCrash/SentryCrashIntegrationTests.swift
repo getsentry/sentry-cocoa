@@ -1196,7 +1196,8 @@ class MockCrashDependencies: CrashIntegrationProvider {
         let finalizer = PreviousRunSessionFinalizer(
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
-            isWatchdogTermination: watchdogLogic.isWatchdogTermination,
+            watchdogTerminationLogic: watchdogLogic,
+            hangEvidence: options.experimental.hangs.enableV3 ? .v3(fatalAt: nil) : .legacy,
             fileManager: fileManager,
             dateProvider: dateProvider
         )

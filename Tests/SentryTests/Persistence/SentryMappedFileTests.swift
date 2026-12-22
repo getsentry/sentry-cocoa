@@ -25,6 +25,21 @@ final class SentryMappedFileTests: XCTestCase {
         XCTAssertEqual(reader.address.load(fromByteOffset: byteCount - 1, as: UInt8.self), 0xEF)
     }
 
+    func testInit_whenUpdating_shouldPreserveSizeAndUntouchedBytes() throws {
+        // -- Arrange --
+        let file = try makeMappedTestDirectory().appendingPathComponent("mapped.bin")
+        try Data([0xAA, 0xBB]).write(to: file)
+
+        // -- Act --
+        do {
+            let writer = try SentryMappedFile(updating: file, minimumByteCount: 2, maximumByteCount: 2)
+            writer.address.storeBytes(of: UInt8(0xCC), toByteOffset: 1, as: UInt8.self)
+        }
+
+        // -- Assert --
+        XCTAssertEqual(try Data(contentsOf: file), Data([0xAA, 0xCC]))
+    }
+
     func testInit_whenCreatingAnExistingFile_shouldNotTruncateIt() throws {
         // -- Arrange --
         let file = try makeMappedTestDirectory().appendingPathComponent("mapped.bin")
@@ -63,7 +78,7 @@ final class SentryMappedFileTests: XCTestCase {
         }
     }
 
-    func testInit_whenReadingASymlink_shouldNotOpenItsTarget() throws {
+    func testInit_whenOpeningASymlink_shouldNotOpenItsTarget() throws {
         // -- Arrange --
         let directory = try makeMappedTestDirectory()
         let file = directory.appendingPathComponent("mapped.bin")
@@ -73,6 +88,7 @@ final class SentryMappedFileTests: XCTestCase {
 
         // -- Act & Assert --
         XCTAssertThrowsError(try SentryMappedFile(reading: link, minimumByteCount: 1, maximumByteCount: 1))
+        XCTAssertThrowsError(try SentryMappedFile(updating: link, minimumByteCount: 1, maximumByteCount: 1))
     }
 
     func testInit_whenReadingADirectory_shouldRejectItBeforeMapping() throws {

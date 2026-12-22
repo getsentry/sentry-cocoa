@@ -1,6 +1,7 @@
 import Foundation
 
 /// Owns the mapped episode lifecycle and its handoff to the normal envelope transport.
+// swiftlint:disable:next type_body_length
 final class SentryAppHangStore {
     typealias Diagnostic = SentryAppHangFlameGraph.Payload
     typealias DiagnosticResult = Result<Diagnostic, DiagnosticFailure>

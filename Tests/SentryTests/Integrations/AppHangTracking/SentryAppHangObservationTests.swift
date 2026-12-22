@@ -32,8 +32,8 @@ final class SentryAppHangObservationTests: XCTestCase {
         XCTAssertNil(belowThreshold)
         XCTAssertTrue(sampling.isSamplingEligible)
         XCTAssertFalse(sampling.isReportingEligible)
-        XCTAssertEqual(sampling.outcome, .ongoing)
-        XCTAssertEqual(recovered.outcome, .recovered)
+        XCTAssertEqual(sampling.episode.outcome, .ongoing)
+        XCTAssertEqual(recovered.episode.outcome, .recovered)
         XCTAssertFalse(recovered.isReportingEligible)
     }
 
@@ -49,19 +49,19 @@ final class SentryAppHangObservationTests: XCTestCase {
         let recovered = try XCTUnwrap(observation.observe(.init(duration: 1.2, isOngoing: false, observedAt: start.addingTimeInterval(1.5))))
 
         // -- Assert --
-        XCTAssertEqual(reportable.id, sampling.id)
-        XCTAssertNil(reportable.foregroundObservationEndedAt)
-        XCTAssertEqual(recovered.id, sampling.id)
-        XCTAssertEqual(recovered.startedAt, start)
-        XCTAssertEqual(recovered.observedAt, start.addingTimeInterval(1.5))
-        XCTAssertEqual(recovered.foregroundObservationEndedAt, start.addingTimeInterval(1.5))
-        XCTAssertNil(recovered.backgroundedAt)
+        XCTAssertEqual(reportable.episode.id, sampling.episode.id)
+        XCTAssertNil(reportable.episode.foregroundObservationEndedAt)
+        XCTAssertEqual(recovered.episode.id, sampling.episode.id)
+        XCTAssertEqual(recovered.episode.startedAt, start)
+        XCTAssertEqual(recovered.episode.observedAt, start.addingTimeInterval(1.5))
+        XCTAssertEqual(recovered.episode.foregroundObservationEndedAt, start.addingTimeInterval(1.5))
+        XCTAssertNil(recovered.episode.backgroundedAt)
         XCTAssertTrue(reportable.isSamplingEligible)
         XCTAssertTrue(reportable.isReportingEligible)
-        XCTAssertEqual(reportable.outcome, .ongoing)
+        XCTAssertEqual(reportable.episode.outcome, .ongoing)
         XCTAssertNil(steady)
-        XCTAssertEqual(recovered.outcome, .recovered)
-        XCTAssertEqual(recovered.duration, .seconds(1.2))
+        XCTAssertEqual(recovered.episode.outcome, .recovered)
+        XCTAssertEqual(recovered.episode.duration, .seconds(1.2))
         XCTAssertTrue(recovered.isReportingEligible)
         XCTAssertNil(observation.interrupt(at: start.addingTimeInterval(1.5)))
     }
@@ -76,7 +76,7 @@ final class SentryAppHangObservationTests: XCTestCase {
         let recovered = try XCTUnwrap(observation.observe(.init(duration: 1.0.nextDown, isOngoing: false, observedAt: start.addingTimeInterval(1))))
 
         // -- Assert --
-        XCTAssertEqual(recovered.outcome, .recovered)
+        XCTAssertEqual(recovered.episode.outcome, .recovered)
         XCTAssertTrue(recovered.isReportingEligible)
     }
 
@@ -91,7 +91,7 @@ final class SentryAppHangObservationTests: XCTestCase {
         // -- Assert --
         XCTAssertTrue(recovered.isReportingEligible)
         XCTAssertFalse(recovered.isSamplingEligible)
-        XCTAssertEqual(recovered.outcome, .recovered)
+        XCTAssertEqual(recovered.episode.outcome, .recovered)
     }
 
     func testPause_whenReportableDelayBackgrounds_shouldRetainOnlyForegroundDurationUntilRecovery() throws {
@@ -107,17 +107,17 @@ final class SentryAppHangObservationTests: XCTestCase {
 
         // -- Assert --
         XCTAssertTrue(deactivation.retained)
-        XCTAssertEqual(deactivation.update?.outcome, .paused)
+        XCTAssertEqual(deactivation.update?.episode.outcome, .paused)
         XCTAssertTrue(background.retained)
-        XCTAssertEqual(background.update?.outcome, .backgrounded)
+        XCTAssertEqual(background.update?.episode.outcome, .backgrounded)
         XCTAssertNil(suspended)
-        XCTAssertEqual(recovery?.id, ongoing.id)
-        XCTAssertEqual(recovery?.outcome, .recovered)
-        XCTAssertEqual(recovery?.duration, .seconds(1.25))
-        XCTAssertEqual(recovery?.startedAt, start)
-        XCTAssertEqual(recovery?.foregroundObservationEndedAt, start.addingTimeInterval(1.25))
-        XCTAssertEqual(recovery?.backgroundedAt, start.addingTimeInterval(1.5))
-        XCTAssertEqual(recovery?.observedAt, start.addingTimeInterval(10))
+        XCTAssertEqual(recovery?.episode.id, ongoing.episode.id)
+        XCTAssertEqual(recovery?.episode.outcome, .recovered)
+        XCTAssertEqual(recovery?.episode.duration, .seconds(1.25))
+        XCTAssertEqual(recovery?.episode.startedAt, start)
+        XCTAssertEqual(recovery?.episode.foregroundObservationEndedAt, start.addingTimeInterval(1.25))
+        XCTAssertEqual(recovery?.episode.backgroundedAt, start.addingTimeInterval(1.5))
+        XCTAssertEqual(recovery?.episode.observedAt, start.addingTimeInterval(10))
     }
 
     func testInterrupt_whenDelayOngoing_shouldRetainLastActiveDurationWithoutInferringRecovery() throws {
@@ -131,9 +131,9 @@ final class SentryAppHangObservationTests: XCTestCase {
         let staleRecovery = observation.observe(.init(duration: 30, isOngoing: false, observedAt: start.addingTimeInterval(30)))
 
         // -- Assert --
-        XCTAssertEqual(interrupted.outcome, .interrupted)
-        XCTAssertEqual(interrupted.duration, .seconds(1.2))
-        XCTAssertEqual(interrupted.foregroundObservationEndedAt, start.addingTimeInterval(2))
+        XCTAssertEqual(interrupted.episode.outcome, .interrupted)
+        XCTAssertEqual(interrupted.episode.duration, .seconds(1.2))
+        XCTAssertEqual(interrupted.episode.foregroundObservationEndedAt, start.addingTimeInterval(2))
         XCTAssertTrue(interrupted.isReportingEligible)
         XCTAssertNil(staleRecovery)
         XCTAssertNil(observation.interrupt(at: start.addingTimeInterval(2)))

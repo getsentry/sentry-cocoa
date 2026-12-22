@@ -36,7 +36,7 @@ final class SentryAppHangFlameGraphTests: XCTestCase {
         let debugID = "84a04d24-0e60-3810-a8c0-90a65e2df61a"
         let image = Records.Image(
             path: "/Example.app/Example", debugUUID: try XCTUnwrap(UUID(uuidString: debugID)),
-            loadAddress: 0x1000, size: 4_096, preferredLoadAddress: nil
+            loadAddress: 0x1000, size: 4_096, preferredLoadAddress: nil, inApp: true
         )
         try recorder.recordStack([
             .init(instructionAddress: 0x1001, image: image),
@@ -44,7 +44,7 @@ final class SentryAppHangFlameGraphTests: XCTestCase {
         ], forThread: 0)
 
         // -- Act --
-        let payload = try XCTUnwrap(makePayload(backend, inApp: [image: true]))
+        let payload = try XCTUnwrap(makePayload(backend))
 
         // -- Assert --
         let images = payload.debugMeta.images
@@ -90,10 +90,10 @@ final class SentryAppHangFlameGraphTests: XCTestCase {
     }
 
     private func makePayload(
-        _ backend: SentryInMemoryHangPersistence, inApp: [Records.Image: Bool] = [:]
+        _ backend: SentryInMemoryHangPersistence
     ) -> SentryAppHangFlameGraph.Payload? {
         SentryAppHangFlameGraph.makePayload(
-            images: backend.images, frames: backend.frames, nodes: backend.nodes, attributedThreadID: 0, inApp: inApp
+            images: backend.images, frames: backend.frames, nodes: backend.nodes, attributedThreadID: 0
         )
     }
 }

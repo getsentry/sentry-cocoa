@@ -187,12 +187,13 @@ final class SentryDefaultAppHangTracker {
     }
 
     private func removeObserverOnMain(token: SentryAppHangTrackerObserverToken) {
+        typealias RemovedObservers = (hang: HangObserver?, episode: EpisodeObserver?)
         // Release handlers outside the lock because their deinit chains can re-enter the tracker.
-        let (hang, observer, isEmpty, deliver) = observers.withLock { state -> (HangObserver?, EpisodeObserver?, Bool, (() -> Void)?) in
+        let (removed, isEmpty, deliver) = observers.withLock { state -> (RemovedObservers, Bool, (() -> Void)?) in
             let hang = state.hangObservers.removeValue(forKey: token)
             let observer = state.episodeObservers.removeValue(forKey: token)
             if state.isEmpty { state.generation = UUID() }
-            guard let observer else { return (hang, nil, state.isEmpty, nil) }
+            guard let observer else { return ((hang, nil), state.isEmpty, nil) }
 
             var deliver: (() -> Void)?
             if state.episodeObservers.isEmpty {
@@ -210,10 +211,10 @@ final class SentryDefaultAppHangTracker {
                       let update = state.observation?.pause(backgrounded: false, at: dateProvider.date()).update {
                 deliver = enqueue(update, for: state.episodeObservers)
             }
-            return (hang, observer, state.isEmpty, deliver)
+            return ((hang, observer), state.isEmpty, deliver)
         }
 
-        withExtendedLifetime((hang, observer)) {
+        withExtendedLifetime(removed) {
             if isEmpty { stopIfRunning() }
         }
         deliver?()
