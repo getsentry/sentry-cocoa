@@ -43,9 +43,9 @@ flowchart TD
 
 ## Options Ownership
 
-`SentryClient` owns the options of the running SDK. Code that runs while the SDK is enabled reads them from the client bound to the hub, for example through `Hub.currentOptions`, or gets them passed in by its integration.
+Every `SentryClient` owns its options. An app can create more than one client, each bound to its own `SentryHub`, and each one captures with its own options. Code that has a hub or a client reads the options from there, for example a tracer from the client of its hub. Code that works with the current hub reads them through `Hub.currentOptions`, or gets them passed in by its integration.
 
-`SentryDependencyContainer.startOptions` is a bootstrap holder for the options passed to `SentrySDK.start`. Only use it where no client is available:
+`SentryStartOptionsHolder` holds the options passed to `SentrySDK.start`, and `SentryDependencyContainer.startOptions` exposes them. These are the options of the SDK that `start` set up, including its integrations and the process-wide dependencies in the container. They say nothing about clients the app created by hand. The holder has its own lock and never calls other code while holding it, so reading the options can't deadlock with the locks of the container or the current hub. Only use it where no client is available:
 
 | Reader                                                                                                                                             | Why the client doesn't work                                               |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -58,7 +58,7 @@ The client has no options in three situations:
 
 - **Start from a background thread**: the SDK binds the client asynchronously on the main thread. Lazy dependencies use `startOptions`; everything else treats the SDK as not enabled yet.
 - **Xcode previews**: `start` only sets `startOptions`.
-- **After `close`**: the SDK isn't enabled. `startOptions` is kept, so lazy dependencies created before the next start still work.
+- **After `close`**: the SDK isn't enabled. The container is replaced, and the new one shares the holder, so lazy dependencies created before the next start still work.
 
 ## Feature Areas
 

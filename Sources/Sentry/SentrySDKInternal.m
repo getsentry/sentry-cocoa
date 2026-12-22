@@ -110,6 +110,17 @@ static BOOL sdkStarted;
     }
 }
 
++ (nullable SentryHubInternal *)existingCurrentHub
+{
+    // Snapshot under currentHubLock so ARC retains the hub before close() can nil the static and
+    // free it.
+    SentryHubInternal *localCurrentHub = nil;
+    @synchronized(currentHubLock) {
+        localCurrentHub = currentHub;
+    }
+    return localCurrentHub;
+}
+
 /** Internal, only needed for testing. */
 + (void)setCurrentHub:(nullable SentryHubInternal *)hub
 {

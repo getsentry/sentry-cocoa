@@ -52,6 +52,16 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private let profilingSDKBackend = SentryDefaultProfilerSDKBackend()
 #endif
     private let paramLock = NSRecursiveLock()
+    private let startOptionsHolder: SentryStartOptionsHolder
+
+    override convenience init() {
+        self.init(startOptionsHolder: SentryStartOptionsHolder())
+    }
+
+    private init(startOptionsHolder: SentryStartOptionsHolder) {
+        self.startOptionsHolder = startOptionsHolder
+        super.init()
+    }
 
     private func getLazyVar<T>(_ keyPath: ReferenceWritableKeyPath<SentryDependencyContainer, T?>, builder: () -> T) -> T {
         paramLock.synchronized {
@@ -75,11 +85,17 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         }
     }
 
+#if DEBUG // Test support.
+    /// Runs `body` while holding the lock that lazy dependency builders hold.
+    func withDependencyLockForTesting(_ body: () -> Void) {
+        paramLock.synchronized(body)
+    }
+#endif
+
     // MARK: Public
 
-    private var _startOptions: Options?
-    /// Bootstrap holder for the options passed to `SentrySDK.start`. The client owns the options of
-    /// the running SDK, so code that runs while the SDK is enabled must read `client.options`.
+    /// The options passed to `SentrySDK.start`, see ``SentryStartOptionsHolder``. Every client owns
+    /// its options, so code that has a hub or a client must read the options from there.
     ///
     /// Only use this where no client is available:
     /// - Building the lazy dependencies of this container. `start` needs some of them before it binds
@@ -90,8 +106,8 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     ///
     /// ``reset()`` keeps the options, so dependencies created after closing the SDK still work.
     @objc public var startOptions: Options? {
-        get { paramLock.synchronized { _startOptions } }
-        set { paramLock.synchronized { _startOptions = newValue } }
+        get { startOptionsHolder.options }
+        set { startOptionsHolder.options = newValue }
     }
 
     @objc public static func sharedInstance() -> SentryDependencyContainer {
@@ -105,17 +121,13 @@ extension SentryFileManager: SentryFileManagerProtocol { }
      */
     @objc public static func reset() {
         instanceLock.synchronized {
-            // Access _startOptions directly instead of through the paramLock-protected getter
-            // to avoid a deadlock: instanceLock → paramLock here vs paramLock → instanceLock
-            // in lazy var builders that transitively call sharedInstance(). This is safe because
-            // instanceLock blocks the only external write path (SentrySDK.setStart → sharedInstance).
-            let currentOptions = instance._startOptions
             instance.reachability.removeAllObservers()
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
             instance._framesTracker?.stop()
 #endif
-            let newInstance = SentryDependencyContainer()
-            newInstance._startOptions = currentOptions
+            // The new container shares the holder, so the start options survive the reset without
+            // being read here.
+            let newInstance = SentryDependencyContainer(startOptionsHolder: instance.startOptionsHolder)
 #if os(iOS) || os(macOS)
             newInstance.profilingSDKBackend.activate()
 #endif
@@ -742,7 +754,9 @@ private struct DefaultHub: Hub {
     }
 
     var currentOptions: Options? {
-        SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options
+        // Not `currentHub()`: it creates a hub when there is none, and this is read for every
+        // network request, also after the SDK is closed.
+        SentrySDKInternal.existingCurrentHub()?.getClient()?.getOptions() as? Options
     }
 
     var options: Options {

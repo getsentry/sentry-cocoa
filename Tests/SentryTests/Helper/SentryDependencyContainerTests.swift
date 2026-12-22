@@ -103,6 +103,65 @@ final class SentryDependencyContainerTests: XCTestCase {
         XCTAssertNil(options)
     }
 
+    /// The network tracker reads the options for every task, also after the SDK is closed.
+    func testHubCurrentOptions_whenNoHubExists_shouldNotCreateHub() {
+        // -- Arrange --
+        SentrySDKInternal.setCurrentHub(nil)
+
+        // -- Act --
+        let options = SentryDependencyContainer.sharedInstance().hub.currentOptions
+
+        // -- Assert --
+        XCTAssertNil(options)
+        XCTAssertNil(SentrySDKInternal.existingCurrentHub())
+    }
+
+    func testReset_whenStartOptionsSet_shouldKeepStartOptions() {
+        // -- Arrange --
+        let options = Options()
+        SentryDependencyContainer.sharedInstance().startOptions = options
+        defer { SentryDependencyContainer.sharedInstance().startOptions = nil }
+
+        // -- Act --
+        SentryDependencyContainer.reset()
+
+        // -- Assert --
+        XCTAssertIdentical(SentryDependencyContainer.sharedInstance().startOptions, options)
+    }
+
+    /// A lazy dependency builder holds the container's lock for as long as it runs. Readers of the
+    /// start options, such as SwiftUI views on the main thread, must not wait for it.
+    func testStartOptions_whenLazyDependencyIsBeingBuilt_shouldNotBlock() {
+        // -- Arrange --
+        let options = Options()
+        let sut = SentryDependencyContainer()
+        sut.startOptions = options
+        let builderStarted = expectation(description: "builder started")
+        let optionsRead = expectation(description: "options read")
+        let builderMayFinish = DispatchSemaphore(value: 0)
+        let readOptions = SentryMutex<Options?>(nil)
+
+        // -- Act --
+        DispatchQueue.global().async {
+            sut.withDependencyLockForTesting {
+                builderStarted.fulfill()
+                builderMayFinish.wait()
+            }
+        }
+        wait(for: [builderStarted], timeout: 5)
+        DispatchQueue.global().async {
+            let read = sut.startOptions
+            readOptions.withLock { $0 = read }
+            optionsRead.fulfill()
+        }
+        let result = XCTWaiter().wait(for: [optionsRead], timeout: 2)
+        builderMayFinish.signal()
+
+        // -- Assert --
+        XCTAssertEqual(result, .completed)
+        XCTAssertIdentical(readOptions.withLock { $0 }, options)
+    }
+
     func testHubCurrentOptions_whenClientBound_shouldReturnClientOptions() {
         // -- Arrange --
         let clientOptions = Options()
