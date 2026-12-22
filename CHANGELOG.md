@@ -6,6 +6,10 @@
 
 - Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#10192)
 
+### Internal
+
+- Support unwinding Flutter stack frames on ARM64 (#10198)
+
 ## 9.37.1
 
 ### Fixes
