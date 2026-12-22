@@ -26,6 +26,7 @@
   - See [Swift's module version documentation](https://docs.swift.org/latest/documentation/diagnostics/module-version-missing/)
 - Hold a watchdog termination event for up to 30 seconds while MetricKit `.crash` or `.memoryException` diagnostics are enabled, and merge it with the MetricKit diagnostic of the same run, so the event gets a stack trace and the termination reason. Without a matching diagnostic the event is sent unchanged. A MetricKit crash event that is sent on its own also has the termination reason in its mechanism data (#9599, #10024)
 - Make `Scope.propagationContext` public and read-only to read the trace ID and span ID the SDK propagates when no span is active (#10036)
+- Add `Hint.isUnhandledException` and `Hint.isMetricKitEvent` to check in `beforeSend` whether an event contains an unhandled exception or comes from a MetricKit diagnostic (#10041)
 - Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and an optional value on `SentryFeedback.SentryFeedbackSource.custom` (`SentryObjCFeedback.customSource` in SentryObjC) to send a free-form feedback `source` (#10034)
 
 ### Breaking Changes
@@ -108,6 +109,7 @@
 - Skip Swift protocol conformance lookups when sanitizing dictionaries, merging scope context, and describing views for breadcrumbs, which could each take hundreds of microseconds per new value type in apps with many protocol conformances, especially on simulators (#9997)
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10077)
 - Show the failed C assertion in the crash event's exception value instead of generic `SIGABRT` details when Darwin records the assertion message (#10049)
+- Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#9887)
 
 ### Fixes
 

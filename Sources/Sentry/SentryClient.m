@@ -475,6 +475,7 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         }
     } else if (eventIsNotUserFeedback && !eventIsATransaction && event != nil) {
         if (self.options.beforeSend != nil) {
+            [hint updateFromEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
             event = self.options.beforeSend(SENTRY_UNWRAP_NULLABLE(SentryEvent, event), hint);
         }
         if (event == nil) {
