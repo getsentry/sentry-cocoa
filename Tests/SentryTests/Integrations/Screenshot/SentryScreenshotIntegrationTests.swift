@@ -110,8 +110,7 @@ class SentryScreenshotIntegrationTests: XCTestCase {
         
         let attachment = Attachment(data: Data(), filename: "Some Attachment")
         
-        let newAttachmentList = try XCTUnwrap(
-            sut.processAttachments([attachment], for: event) as? [Attachment])
+        let newAttachmentList = sut.processAttachments([attachment], for: event)
         
         XCTAssertEqual(newAttachmentList.count, 2)
         XCTAssertEqual(newAttachmentList.first, attachment)
@@ -127,8 +126,7 @@ class SentryScreenshotIntegrationTests: XCTestCase {
         
         let attachment = Attachment(data: Data(), filename: "Some Attachment")
         
-        let newAttachmentList = try XCTUnwrap(
-            sut.processAttachments([attachment], for: event) as? [Attachment])
+        let newAttachmentList = sut.processAttachments([attachment], for: event)
         
         XCTAssertEqual(newAttachmentList.count, 2)
         XCTAssertEqual(newAttachmentList.first, attachment)
@@ -203,8 +201,7 @@ class SentryScreenshotIntegrationTests: XCTestCase {
         
         let attachment = Attachment(data: Data(), filename: "Some Attachment")
         
-        let newAttachmentList = try XCTUnwrap(
-            sut.processAttachments([attachment], for: event) as? [Attachment])
+        let newAttachmentList = sut.processAttachments([attachment], for: event)
         
         XCTAssertEqual(newAttachmentList.count, 1)
         XCTAssertEqual(newAttachmentList.first, attachment)
@@ -219,7 +216,7 @@ class SentryScreenshotIntegrationTests: XCTestCase {
         let event = Event(error: NSError(domain: "", code: -1))
         fixture.screenshotSource.result = [Data(repeating: 0, count: 1), Data(repeating: 0, count: 2), Data(repeating: 0, count: 3)]
         
-        let newAttachmentList = try XCTUnwrap(sut.processAttachments([], for: event) as? [Attachment])
+        let newAttachmentList = sut.processAttachments([], for: event)
         
         XCTAssertEqual(newAttachmentList.count, 3)
         XCTAssertEqual(try XCTUnwrap(newAttachmentList.first).filename, "screenshot.png")

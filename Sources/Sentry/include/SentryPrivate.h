@@ -36,7 +36,6 @@
 #import "SentryAppStartMeasurementProvider.h"
 #import "SentryAppStartTrackerHelper.h"
 #import "SentryAsyncLog.h"
-#import "SentryClient+SwiftPrivate.h"
 #import "SentryContinuousProfiler.h"
 #import "SentryCurrentThreadInfo.h"
 #import "SentryDateUtils.h"

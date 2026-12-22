@@ -346,16 +346,15 @@ open class SentryClientInternal: NSObject {
 
     // MARK: - Attachments
 
-    /// The registered processors, which conform to `SentryClientAttachmentProcessor`.
-    @objc public var attachmentProcessors: [Any] {
+    var attachmentProcessors: [SentryClientAttachmentProcessor] {
         attachments.processors
     }
 
-    @objc public func addAttachmentProcessor(_ attachmentProcessor: Any) {
+    func addAttachmentProcessor(_ attachmentProcessor: SentryClientAttachmentProcessor) {
         attachments.addProcessor(attachmentProcessor)
     }
 
-    @objc public func removeAttachmentProcessor(_ attachmentProcessor: Any) {
+    func removeAttachmentProcessor(_ attachmentProcessor: SentryClientAttachmentProcessor) {
         attachments.removeProcessor(attachmentProcessor)
     }
 
