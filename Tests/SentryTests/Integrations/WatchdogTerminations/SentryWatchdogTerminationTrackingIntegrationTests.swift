@@ -304,6 +304,66 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         XCTAssertEqual(fixture.watchdogTerminationAttributesProcessor.setFingerprintInvocations.count, 2)
     }
 
+    func testInit_whenContextHasNonStringFieldKey_shouldSeedNilAndKeepObserving() throws {
+        // -- Arrange --
+        fixture.scope.contextDictionary["app"] = [42: "value"] as NSDictionary
+
+        // -- Act --
+        sut = try XCTUnwrap(fixture.getSut())
+        fixture.scope.setContext(value: ["name": "test"], key: "app")
+
+        // -- Assert --
+        let contexts = fixture.watchdogTerminationAttributesProcessor.setContextInvocations
+        XCTAssertEqual(contexts.count, 2)
+        XCTAssertNil(try XCTUnwrap(contexts.first))
+        let latest = try XCTUnwrap(contexts.last)
+        XCTAssertEqual(latest?["app"]?["name"] as? String, "test")
+    }
+
+    func testInit_whenFlagAlreadyRecorded_shouldSeedAndRepublishOnlyOnce() throws {
+        // -- Arrange --
+        let scope = fixture.scope
+        let processor = fixture.watchdogTerminationAttributesProcessor
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Act --
+        sut = try XCTUnwrap(fixture.getSut())
+        XCTAssertEqual(processor.setContextInvocations.count, 1)
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        let contexts = processor.setContextInvocations.invocations
+        XCTAssertEqual(contexts.count, 2)
+        for context in contexts {
+            let values = try XCTUnwrap(context?["flags"]?["values"] as? [[String: Any]])
+            XCTAssertEqual(values.first?["result"] as? Bool, true)
+        }
+    }
+
+    func testInit_whenFlagChangesDuringContextSeed_shouldRestoreLatestFlag() throws {
+        // -- Arrange --
+        let scope = fixture.scope
+        let processor = fixture.watchdogTerminationAttributesProcessor
+        processor.beforeSetContext = { context in
+            guard context?["flags"] == nil else { return }
+            scope.addFeatureFlag(name: "checkout", result: true)
+        }
+        defer { processor.beforeSetContext = nil }
+
+        // -- Act --
+        sut = try XCTUnwrap(fixture.getSut())
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        let publishedResults = processor.setContextInvocations.invocations.map { context in
+            let values = context?["flags"]?["values"] as? [[String: Any]]
+            return values?.first?["result"] as? Bool
+        }
+        XCTAssertEqual(publishedResults, [true, nil, true])
+    }
+
     func testInit_shouldSetCurrentContextOnScopeObserver() throws {
         // -- Arrange --
         fixture.scope.contextDictionary = ["foo": ["key": "value"]]
