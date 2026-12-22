@@ -1,4 +1,3 @@
-internal import _SentryPrivate
 import Foundation
 
 /// A single exception in a Sentry event.
@@ -53,10 +52,11 @@ open class Exception: NSObject {
         var serializedData: [String: Any] = [:]
         set("value", value, on: &serializedData)
         set("type", type, on: &serializedData)
-        set("mechanism", serializedObject(mechanism), on: &serializedData)
+        // A standalone static consumer may not link SentryClient's protocol categories.
+        set("mechanism", mechanism?.serialize(), on: &serializedData)
         set("module", module, on: &serializedData)
         set("thread_id", threadId, on: &serializedData)
-        set("stacktrace", serializedObject(stacktrace), on: &serializedData)
+        set("stacktrace", stacktrace?.serialize(), on: &serializedData)
         return serializedData
     }
 }
@@ -65,8 +65,4 @@ private func set(_ key: String, _ value: Any?, on data: inout [String: Any]) {
     if let value {
         data[key] = value
     }
-}
-
-private func serializedObject(_ object: AnyObject?) -> Any? {
-    (object as? SentryInternalSerializable)?.serialize()
 }

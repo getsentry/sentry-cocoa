@@ -142,6 +142,14 @@ if build_fixture --product-type dynamic --archs arm64 --preserve-objects; then
     exit 1
 fi
 
+# arm64 alone cannot distinguish an iOS simulator object from a device object.
+xcrun --sdk iphonesimulator clang -target arm64-apple-ios15.0-simulator -c "$work/other.c" -o "$work/simulator.o"
+xcrun libtool -static -o "$work/mixed.a" "$work/fixture-ios.o" "$work/simulator.o"
+if build_fixture --product-type static --preserve-objects --sdk iphoneos --archs arm64 --static-lib "$work/mixed.a"; then
+    log_error 'Packaged a simulator object in an iOS device framework'
+    exit 1
+fi
+
 # Put the category in its own archive member. Referencing fixture() alone must
 # retain it in a static consumer without -ObjC, -all_load or -force_load.
 arch="$(uname -m)"

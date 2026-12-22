@@ -126,14 +126,24 @@ def main():
             print(failure, file=sys.stderr)
         inventory = category_inventory(archive)
 
-        executable = Path(tmp) / "consumer"
-        subprocess.run([
-            "xcrun", "--sdk", args.sdk, "swiftc",
-            "-target", f"{arch}-{TARGETS[args.sdk]}", "-Osize", "-Xlinker", "-dead_strip",
-            "-F", args.framework.parent, "-framework", "Sentry",
-            Path(__file__).with_suffix(".swift"), "-o", executable,
-        ], check=True)
+        tool = ["xcrun", "--sdk", args.sdk]
+        target = ["-target", f"{arch}-{TARGETS[args.sdk]}", "-F", args.framework.parent]
+        link = [*tool, "swiftc", *target, "-Osize", "-Xlinker", "-dead_strip", "-framework", "Sentry"]
         runner = ["xcrun", "simctl", "spawn", args.device] if args.device else []
+
+        # Link each standalone model separately, without the SDK probe's SentrySDK reference.
+        for model in ("exception", "message"):
+            executable = Path(tmp) / model
+            obj = executable.with_suffix(".o")
+            subprocess.run([*tool, "clang", *target, "-Os", "-fobjc-arc", "-fmodules",
+                            f"-DTEST_EXCEPTION={int(model == 'exception')}", "-c",
+                            Path(__file__).with_suffix(".m"), "-o", obj], check=True)
+            subprocess.run([*link, "-framework", "Foundation", "-lc++", obj, "-o", executable], check=True)
+            if subprocess.run([*runner, executable]).returncode:
+                failures.append(model)
+
+        executable = Path(tmp) / "consumer"
+        subprocess.run([*link, Path(__file__).with_suffix(".swift"), "-o", executable], check=True)
         result = subprocess.run([*runner, executable, json.dumps(inventory)])
         if failures or result.returncode:
             sys.exit("Static SDK category retention failed")

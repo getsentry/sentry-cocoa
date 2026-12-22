@@ -493,6 +493,7 @@ run_build_for_prs: &run_build_for_prs
   - "scripts/xcframework-utils.sh"
   - "scripts/test-package-framework-slice.sh"
   - "scripts/test-static-library-archive-architectures.sh"
+  - "scripts/test-static-sdk-categories.*"
   - "scripts/set-xcodegen-package-traits.sh"
 
 run_testflight_for_prs: &run_testflight_for_prs

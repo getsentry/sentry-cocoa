@@ -583,14 +583,6 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 @end
 
 @implementation SentryMessage (SentryInternalSerializableConformance)
-
-// The public header never declared this override. Keeping it in Objective-C preserves
-// NSDictionary's description format without adding a Swift API member.
-- (NSString *)description
-{
-    return [NSString stringWithFormat:@"<%@: %p, %@>", [self class], self, [self serialize]];
-}
-
 @end
 
 @interface SentryThread (SentryInternalSerializableConformance) <SentryInternalSerializable>

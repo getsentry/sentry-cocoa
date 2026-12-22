@@ -268,16 +268,45 @@ device_plist_entries_for_sdk() {
     fi
 }
 
+# Without a relocatable link, check each member's LC_BUILD_VERSION ourselves.
+# The same CPU architecture can target several platforms (mach-o/loader.h).
+validate_archive_platform() {
+    local arch="$1" platform
+    case "$SDK" in
+        macosx)           platform=1 ;;
+        iphoneos)         platform=2 ;;
+        appletvos)        platform=3 ;;
+        watchos)          platform=4 ;;
+        maccatalyst)      platform=6 ;;
+        iphonesimulator)  platform=7 ;;
+        appletvsimulator) platform=8 ;;
+        watchsimulator)   platform=9 ;;
+        xros)             platform=11 ;;
+        xrsimulator)      platform=12 ;;
+        *) log_error "Unknown SDK: $SDK"; exit 1 ;;
+    esac
+    if ! xcrun otool -arch "$arch" -l "$STATIC_LIB" | LC_ALL=C awk -v expected="$platform" '
+        /^Archive : / { archive = 1 }
+        /^Load command 0$/ { objects++ }
+        $1 == "cmd" { build = ($2 == "LC_BUILD_VERSION") }
+        build && $1 == "platform" { if ($2 != expected) bad = 1; versions++ }
+        END { exit !archive || !objects || versions != objects || bad }'; then
+        log_error "Expected a $SDK archive (Mach-O platform $platform) for $arch: $STATIC_LIB"
+        exit 1
+    fi
+}
+
+FW_DIR="$OUTPUT_DIR/framework/$FRAMEWORK_NAME/$SDK/$FRAMEWORK_NAME.framework"
+rm -rf "$FW_DIR"
+
 # ld can ignore an incompatible archive and still link the empty Swift file successfully.
 for arch in "${archs[@]}"; do
     if ! xcrun lipo "$STATIC_LIB" -verify_arch "$arch"; then
         log_error "$STATIC_LIB is missing required architecture: $arch"
         exit 1
     fi
+    if [[ "$PRESERVE_OBJECTS" == true ]]; then validate_archive_platform "$arch"; fi
 done
-
-FW_DIR="$OUTPUT_DIR/framework/$FRAMEWORK_NAME/$SDK/$FRAMEWORK_NAME.framework"
-rm -rf "$FW_DIR"
 
 begin_group "Build $FRAMEWORK_NAME.framework for $SDK"
 
