@@ -6,6 +6,10 @@
 
 - Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#10192)
 
+### Internal
+
+- Allow hybrid SDKs to provide custom frame measurements for profiles (#10197)
+
 ## 9.37.1
 
 ### Fixes
