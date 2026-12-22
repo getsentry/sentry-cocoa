@@ -1,7 +1,6 @@
 #import "SentryClient+EventContext.h"
 #import "SentryDeviceContextKeys.h"
 #import "SentryInternalDefines.h"
-#import "SentryMechanism.h"
 #import "SentrySwift.h"
 
 NS_ASSUME_NONNULL_BEGIN

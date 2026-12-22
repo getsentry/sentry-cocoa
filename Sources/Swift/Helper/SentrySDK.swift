@@ -502,6 +502,33 @@ extension SentrySDK {
         attachments: feedback.attachmentsForEnvelope() as [Any])
     }
 
+    /// Captures user feedback that was manually gathered and sends it to Sentry. Only the data in
+    /// this scope object will be added to the feedback. The global scope will be ignored.
+    /// An active Session Replay is sampled and flushed during capture, using `onErrorSampleRate`
+    /// in buffer mode, and its ID is associated with the feedback.
+    /// - warning: This is an experimental feature and may still have bugs.
+    /// - parameter feedback: The feedback to send to Sentry.
+    /// - parameter scope: The scope containing feedback metadata, such as tags.
+    public static func capture(feedback: SentryFeedback, scope: Scope) {
+      SentrySDKInternal.currentHub().captureSerializedFeedback(
+        feedback.serialize(),
+        withEventId: feedback.eventId.sentryIdString,
+        attachments: feedback.attachmentsForEnvelope() as [Any],
+        scope: scope)
+    }
+
+    /// Captures user feedback that was manually gathered and sends it to Sentry. Maintains the
+    /// global scope but mutates scope data for only this call, for example to add tags to this
+    /// feedback only.
+    /// An active Session Replay is sampled and flushed during capture, using `onErrorSampleRate`
+    /// in buffer mode, and its ID is associated with the feedback.
+    /// - warning: This is an experimental feature and may still have bugs.
+    /// - parameter feedback: The feedback to send to Sentry.
+    /// - parameter block: The block mutating the scope only for this call.
+    public static func capture(feedback: SentryFeedback, block: @escaping (Scope) -> Void) {
+      capture(feedback: feedback, scope: callScope(block))
+    }
+
     #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
     /// A UIKit view controller that displays the Sentry user feedback form.
     /// - warning: This is an experimental feature and may still have bugs.

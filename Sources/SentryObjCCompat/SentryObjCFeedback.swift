@@ -53,6 +53,16 @@ import Foundation
         _source
     }
 
+    @objc public var customSource: String? {
+        get {
+            if case .custom(let value) = wrapped.source {
+                return value
+            }
+            return nil
+        }
+        set { wrapped.source = newValue.map { .custom($0) } ?? _source.underlying }
+    }
+
     @objc public var eventId: SentryObjCId {
         SentryObjCId(wrapped.eventId)
     }

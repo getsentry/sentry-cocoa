@@ -709,8 +709,7 @@
     /// A block that configures the user feedback feature.
     ///
     /// Use this to customize the form shown by `SentrySDK.feedback.show()`,
-    /// `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`. Configure the deprecated
-    /// managed widget only via `SentryUserFeedbackConfiguration.configureWidget`.
+    /// `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`.
     @available(iOSApplicationExtension, unavailable)
     @objc public var configureUserFeedback: SentryUserFeedbackConfigurationCallback? {
         didSet {

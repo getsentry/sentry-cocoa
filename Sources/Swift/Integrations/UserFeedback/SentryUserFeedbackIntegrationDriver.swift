@@ -6,7 +6,6 @@ import UIKit
 
 /**
  * An integration managing a workflow for end users to report feedback via Sentry.
- * - note: The managed widget is deprecated and will be removed in v10; prefer presenting the form from your own UI.
  */
 @available(iOSApplicationExtension, unavailable)
 final class SentryUserFeedbackIntegrationDriver: NSObject {
@@ -156,24 +155,6 @@ private extension SentryUserFeedbackIntegrationDriver {
     var presenter: UIViewController? {
 
         return SentryFeedbackFormPresenter.presentingViewController()
-    }
-}
-
-extension UIView {
-    /// In order to present our form, we need a `UIViewController` on which to call `presentViewController`. This computed var helps to find one. While we may know the owning UIVC for our own widget button, we won't know the makeup of the view/controller hierarchy if a customer uses their own button with `SentryUserFeedbackConfiguration.customButton`.
-    /// - returns: The innermost `UIViewController` instance managing the receiving view.
-    var controller: UIViewController? {
-        var responder = next
-        while responder != nil {
-            guard let resolvedResponder = responder else { break }
-            let klass = type(of: resolvedResponder)
-            guard klass.isSubclass(of: UIViewController.self) else {
-                responder = resolvedResponder.next
-                continue
-            }
-            return resolvedResponder as? UIViewController
-        }
-        return nil
     }
 }
 
