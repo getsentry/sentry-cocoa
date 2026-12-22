@@ -317,7 +317,7 @@ private class E2EMetricsTestClient: TestClient {
         )
     }()
 
-    override func getTelemetryProcessor() -> Any {
+    override func getTelemetryProcessor() -> SentryObjCTelemetryProcessor {
         return testProcessor
     }
 }

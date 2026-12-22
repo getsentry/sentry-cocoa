@@ -1,6 +1,5 @@
 #import "SentrySDKInternal.h"
 #import "SentryAppStartMeasurement.h"
-#import "SentryClient+Private.h"
 #import "SentryHub+Private.h"
 #import "SentryInternalDefines.h"
 #import "SentryLogC.h"

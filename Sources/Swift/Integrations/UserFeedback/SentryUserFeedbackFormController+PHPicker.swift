@@ -58,7 +58,7 @@ extension SentryUserFeedbackFormController {
         let filename = Self.screenshotFilename(suggestedName: provider.suggestedName, type: type)
         let contentType = type.preferredMIMEType
         // Forms can be created before the SDK has a client.
-        let maxAttachmentSize = (SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options)?
+        let maxAttachmentSize = (SentrySDKInternal.currentHub().getClient()?.options)?
             .maxAttachmentSize ?? Options().maxAttachmentSize
 
         loadScreenshot(
