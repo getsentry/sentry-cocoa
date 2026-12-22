@@ -92,7 +92,7 @@ public class SentryId: NSObject {
     }
 }
 
-/// Reads a `SentryId` out of the `id` seam used by Objective-C headers.
+/// Bridges an `Any` value coming from Objective-C to `SentryId`.
 func sentryId(from object: Any?) -> SentryId {
     guard let sentryId = object as? SentryId else {
         SentrySDKLog.error(
@@ -103,7 +103,8 @@ func sentryId(from object: Any?) -> SentryId {
     return sentryId
 }
 
-/// Reads a `SentryId` out of the `id` seam, keeping `nil` when Objective-C passed `nil`.
+/// Bridges an `Any` value coming from Objective-C to `SentryId`, keeping `nil` when Objective-C
+/// passed `nil`.
 func optionalSentryId(from object: Any?) -> SentryId? {
     if object == nil {
         return nil

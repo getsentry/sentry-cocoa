@@ -1,9 +1,10 @@
 internal import _SentryPrivate
 import Foundation
 
-// Typed Swift overlays for the `id` seam. Objective-C headers cannot name `SentryId`, so the
-// imported methods return `Any`. These overloads give Swift callers the previous signatures and
-// forward to the untyped import, which is what `TestClient` overrides.
+// Helpers that bridge `Any` coming from Objective-C to `SentryId` in Swift. Objective-C headers
+// cannot name `SentryId`, so the imported methods return `Any`. These overloads give Swift callers
+// the previous signatures and forward to the Objective-C methods, which is what `TestClient`
+// overrides.
 
 extension SentryClientInternal {
     @nonobjc @discardableResult
