@@ -71,6 +71,7 @@
 #import "SentryTraceProfiler.h"
 #import "SentryTracePropagation.h"
 #import "SentryTracer+Private.h"
+#import "SentryTransportFactory.h"
 #import "SentryUIViewControllerSwizzlingHelper.h"
 #import "SentryURLRequestWrapper.h"
 #import "SentryUncaughtNSExceptions.h"

@@ -858,7 +858,7 @@ class SentrySDKInternalTests: XCTestCase {
 
         SentrySDK.close()
 
-        XCTAssertNil(SentrySDKInternal.currentHub().client())
+        XCTAssertNil(SentrySDKInternal.currentHub().getClient())
     }
 
     func testClose_ClosesClient() {
@@ -867,7 +867,7 @@ class SentrySDKInternalTests: XCTestCase {
             options.removeAllIntegrations()
         }
 
-        let client = SentrySDKInternal.currentHub().client()
+        let client = SentrySDKInternal.currentHub().getClient()
         SentrySDK.close()
 
         XCTAssertFalse(client?.isEnabled ?? true)
