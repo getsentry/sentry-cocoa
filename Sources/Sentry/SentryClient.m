@@ -8,7 +8,6 @@
 #import "SentryClient+SessionsAndCrashes.h"
 #import "SentryClient+Telemetry.h"
 #import "SentryCrashStackEntryMapper.h"
-#import "SentryDefaultTelemetryProcessorTransport.h"
 #import "SentryDefaultThreadInspector.h"
 #import "SentryDeviceContextKeys.h"
 #import "SentryInternalDefines.h"
