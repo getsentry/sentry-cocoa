@@ -108,6 +108,7 @@
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10077)
 - Show the failed C assertion in the crash event's exception value instead of generic `SIGABRT` details when Darwin records the assertion message (#10049)
 - Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#9887)
+- Allow using Spotlight without a DSN. When `enableSpotlight` is `true` and no DSN is set, the SDK now sends events and transactions to Spotlight only (#10170)
 
 ### Fixes
 
