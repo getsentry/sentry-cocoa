@@ -75,19 +75,6 @@ final class SentryClientAttachmentsTests: XCTestCase {
         XCTAssertEqual(result.map { $0.filename }, ["first-processed", "second-processed"])
     }
 
-    func testProcessAttachments_whenProcessorReturnsOtherObjects_shouldIgnoreItsResult() {
-        // -- Arrange --
-        let sut = SentryClientAttachments(currentScopeStorage: currentScopeStorage)
-        sut.addProcessor(TestProcessor { _ in ["not an attachment"] })
-        let attachments = [attachment("first")]
-
-        // -- Act --
-        let result = sut.processAttachments(attachments, for: Event())
-
-        // -- Assert --
-        XCTAssertEqual(result, attachments)
-    }
-
     func testRemoveProcessor_shouldOnlyRemoveThatProcessor() {
         // -- Arrange --
         let sut = SentryClientAttachments(currentScopeStorage: currentScopeStorage)
@@ -101,33 +88,22 @@ final class SentryClientAttachmentsTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(sut.processors.count, 1)
-        XCTAssertIdentical(sut.processors.first as AnyObject, second)
-    }
-
-    func testAddProcessor_whenObjectIsNotAProcessor_shouldIgnoreIt() {
-        // -- Arrange --
-        let sut = SentryClientAttachments(currentScopeStorage: currentScopeStorage)
-
-        // -- Act --
-        sut.addProcessor(NSObject())
-
-        // -- Assert --
-        XCTAssertEqual(sut.processors.count, 0)
+        XCTAssertIdentical(sut.processors.first, second)
     }
 
     private func attachment(_ filename: String) -> Attachment {
         Attachment(data: Data(), filename: filename)
     }
 
-    private final class TestProcessor: NSObject, SentryClientAttachmentProcessor {
-        private let callback: ([Attachment]) -> [Any]
+    private final class TestProcessor: SentryClientAttachmentProcessor {
+        private let callback: ([Attachment]) -> [Attachment]
 
-        init(callback: @escaping ([Attachment]) -> [Any]) {
+        init(callback: @escaping ([Attachment]) -> [Attachment]) {
             self.callback = callback
         }
 
-        func processAttachments(_ attachments: [Any], for event: Any) -> [Any] {
-            callback(attachments as? [Attachment] ?? [])
+        func processAttachments(_ attachments: [Attachment], for event: Event) -> [Attachment] {
+            callback(attachments)
         }
     }
 }
