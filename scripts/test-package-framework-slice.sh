@@ -126,6 +126,22 @@ for sdk in iphoneos macosx; do
     fi
 done
 
+# Preserving members must still honor an architecture subset of a universal input.
+echo 'int other(void) { return 2; }' > "$work/other.c"
+xcrun --sdk macosx clang -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 -c "$work/other.c" -o "$work/other.o"
+xcrun libtool -static -o "$work/libFixture.a" "$work/fixture.o" "$work/other.o"
+build_fixture --product-type static --archs arm64 --preserve-objects
+xcrun lipo "$framework/Fixture" -thin arm64 -output "$work/thin.a"
+if [[ "$(xcrun lipo -archs "$framework/Fixture")" != arm64 ]] || \
+    [[ "$(xcrun ar -t "$work/thin.a" | grep -E '\.o$' | sort)" != $'fixture.o\nother.o' ]]; then
+    log_error 'Expected only arm64 with both original members'
+    exit 1
+fi
+if build_fixture --product-type dynamic --archs arm64 --preserve-objects; then
+    log_error 'Dynamic packaging accepted --preserve-objects'
+    exit 1
+fi
+
 # Put the category in its own archive member. Referencing fixture() alone must
 # retain it in a static consumer without -ObjC, -all_load or -force_load.
 arch="$(uname -m)"

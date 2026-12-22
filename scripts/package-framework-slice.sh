@@ -20,6 +20,7 @@ MODULES_DIR=""
 RESOURCES_DIR=""
 VERSION=""
 PRESERVE_VERSION=false
+PRESERVE_OBJECTS=false
 ARCHS=""
 MERGEABLE=false
 PRODUCT_TYPE=""
@@ -35,6 +36,7 @@ usage() {
     log_info "  -n, --framework-name <name>   Framework/module name (required)"
     log_info "  -t, --product-type <type>     Framework linkage: static or dynamic (required)"
     log_info "  -A, --archs <list>            Space-separated architectures to link (required)"
+    log_info "  -P, --preserve-objects        Keep individual archive members (static only; requires category anchors)"
     log_info "  -M, --mergeable <true|false>  Link with -make_mergeable (default: false)"
     log_info "  -m, --modules <path>          Prepared modules directory, including an optional modulemap (optional)"
     log_info "  -r, --resources <path>        Prepared resources directory (optional)"
@@ -42,6 +44,11 @@ usage() {
 }
 
 while [[ $# -gt 0 ]]; do
+    if [[ "$1" == -P || "$1" == --preserve-objects ]]; then
+        PRESERVE_OBJECTS=true
+        shift
+        continue
+    fi
     if [[ "$1" == -V || "$1" == --preserve-version ]]; then
         PRESERVE_VERSION=true
         shift
@@ -78,6 +85,10 @@ if [[ -z "$PRODUCT_TYPE" ]]; then
 fi
 if [[ "$PRODUCT_TYPE" != static && "$PRODUCT_TYPE" != dynamic ]]; then
     log_error "--product-type must be static or dynamic"
+    usage
+fi
+if [[ "$PRODUCT_TYPE" != static && "$PRESERVE_OBJECTS" == true ]]; then
+    log_error "--preserve-objects requires a static framework"
     usage
 fi
 if [[ "$PRODUCT_TYPE" == static && "$MERGEABLE" == true ]]; then
@@ -387,16 +398,27 @@ link_dir="$(mktemp -d "${TMPDIR:-/tmp}/$FRAMEWORK_NAME.XXXXXX")"
 trap 'rm -rf "$link_dir"' EXIT
 
 if [[ "$PRODUCT_TYPE" == static ]]; then
-    # Fold category-only objects into the same archive member as the SDK symbols.
-    # This retains Objective-C categories without consumer-side linker flags.
-    libraries=()
-    for arch in "${archs[@]}"; do
-        xcrun clang -target "$arch-$target_suffix" -isysroot "$sysroot" -nostdlib \
-            -Wl,-r,-keep_private_externs -Xlinker -force_load -Xlinker "$STATIC_LIB" -o "$link_dir/$arch.o"
-        xcrun libtool -static -o "$link_dir/$arch.a" "$link_dir/$arch.o"
-        libraries+=("$link_dir/$arch.a")
-    done
-    xcrun lipo -create "${libraries[@]}" -output "$binary_path"
+    if [[ "$PRESERVE_OBJECTS" == true ]]; then
+        input_archs="$(xcrun lipo -archs "$STATIC_LIB")"
+        if [[ "$input_archs" == "${archs[*]}" ]]; then
+            cp "$STATIC_LIB" "$binary_path"
+        else
+            extract=()
+            for arch in "${archs[@]}"; do extract+=(-extract "$arch"); done
+            xcrun lipo "$STATIC_LIB" "${extract[@]}" -output "$binary_path"
+        fi
+    else
+        # Fold category-only objects into the same archive member as the SDK symbols.
+        # This retains Objective-C categories without consumer-side linker flags.
+        libraries=()
+        for arch in "${archs[@]}"; do
+            xcrun clang -target "$arch-$target_suffix" -isysroot "$sysroot" -nostdlib \
+                -Wl,-r,-keep_private_externs -Xlinker -force_load -Xlinker "$STATIC_LIB" -o "$link_dir/$arch.o"
+            xcrun libtool -static -o "$link_dir/$arch.a" "$link_dir/$arch.o"
+            libraries+=("$link_dir/$arch.a")
+        done
+        xcrun lipo -create "${libraries[@]}" -output "$binary_path"
+    fi
     # Match the Xcode static bundle's App Store workaround; object deployment targets stay unchanged.
     plutil -replace MinimumOSVersion -string 100.0 "$resources_dir/Info.plist"
     log_info "Static framework slice built: $FW_DIR"

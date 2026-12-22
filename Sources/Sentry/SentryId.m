@@ -1,6 +1,20 @@
 #import "SentryId.h"
 #import "SentryId+Private.h"
 
+#if defined(SENTRY_STATIC_XCFRAMEWORK)
+#    import "SentryMsgPackSerializer.h"
+
+// SentryId is a standalone Objective-C entry point. Consumers can use it without
+// linking SentrySDKInternal or SentryEnvelopeItem, which normally pulls in the
+// NSData and NSURL stream categories. Keep a link-time reference without doing
+// any work during ID creation or at startup.
+__attribute__((used)) static Class
+sentry_linkStreamCategories(void)
+{
+    return [SentryMsgPackSerializer class];
+}
+#endif
+
 @interface SentryId ()
 
 @property (nonatomic) NSUUID *id;
