@@ -1,8 +1,7 @@
 #import <Foundation/Foundation.h>
 @import Sentry;
 
-// Compile twice. Neither model should rely on the other (or SentrySDK) to
-// pull in Objective-C categories from SentryClient.o.
+// Link each model on its own, without referencing SentrySDK.
 int
 main(void)
 {

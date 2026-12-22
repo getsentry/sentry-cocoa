@@ -49,11 +49,6 @@ public class SentryMessage: NSObject, Decodable {
         super.init()
     }
 
-    // Keep the Objective-C dictionary format even when SentryClient.o isn't linked.
-    @_spi(Private) public override var description: String {
-        String(format: "<%@: %p, %@>", NSStringFromClass(type(of: self)), self, serialize() as NSDictionary)
-    }
-
     /// Serializes the message into the Sentry payload dictionary.
     ///
     /// SPI keeps this out of the public snapshot. The method stays in the generated header so the

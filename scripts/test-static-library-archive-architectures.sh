@@ -131,7 +131,7 @@ run_case() {
         touch "$build_products/$configuration/Fixture.bundle/$configuration"
     done
 
-    if [ -n "$expected_error" ]; then
+    if [ -n "$fault" ] && [ -n "$expected_error" ]; then
         # A failed rebuild must not leave a previous distributable looking current.
         mkdir -p "$root/lib/$scheme/watchos"
         printf 'stale library\n' > "$root/lib/$scheme/watchos/lib$scheme.a"
@@ -361,81 +361,6 @@ for fault in nm-error nm-partial-error nm-verification-error strip-error strip-n
         SentrySPM \
         SentrySwift
 done
-
-# MACH_O_TYPE=staticlib still installs <target>.o, but each slice must be an
-# archive. Include a separate category with no exported symbol, like the SDK's.
-cat > "$WORK_DIR/category.m" <<'EOF'
-@interface Fixture @end
-@interface Fixture (Extra)
-- (void)extra;
-@end
-@implementation Fixture (Extra)
-- (void)extra {}
-@end
-EOF
-for arch in arm64 arm64_32; do
-    xcrun --sdk watchos clang -target "$arch-apple-watchos9.0" -isysroot "$sysroot" \
-        -g -c "$WORK_DIR/category.m" -o "$WORK_DIR/objects/category-$arch.o"
-    xcrun libtool -static -no_warning_for_no_symbols -o "$WORK_DIR/target-$arch.a" \
-        "$WORK_DIR/objects/target-$arch-source.o" "$WORK_DIR/objects/category-$arch.o"
-done
-xcrun lipo -create "$WORK_DIR/target-arm64.a" "$WORK_DIR/target-arm64_32.a" -output "$WORK_DIR/target.a"
-xcrun libtool -static -o "$WORK_DIR/dependency.a" "$WORK_DIR/objects/dependency-extra.o"
-run_case individual "$WORK_DIR/dependency.a" '' "$WORK_DIR/target.a" Sentry Sentry --preserve-objects
-run_case individual-thin "$WORK_DIR/dependency.a" '' "$WORK_DIR/target-arm64.a" Sentry Sentry --preserve-objects
-for setting in MACH_O_TYPE=staticlib GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
-    "GCC_PREPROCESSOR_DEFINITIONS=\$(inherited) SENTRY_STATIC_XCFRAMEWORK=1"; do
-    if ! grep -Fxq "$setting" "$WORK_DIR/individual/archive.args" || \
-        grep -Fxq "$setting" "$WORK_DIR/spm-v10/archive.args"; then
-        log_error "Only --preserve-objects may set $setting"
-        exit 1
-    fi
-done
-
-# The compiler can raise the minimum OS for newer architectures (e.g. arm64).
-build_versions() {
-    xcrun otool -arch "$arch" -l "$@" | awk '
-        $1 == "cmd" { build = ($2 == "LC_BUILD_VERSION") }
-        build && $1 == "platform" { platform = $2 }
-        build && $1 == "minos" { print platform, $2 }' | sort
-}
-
-archive="$WORK_DIR/individual/lib/Sentry/watchos/libSentry.a"
-for arch in arm64 arm64_32; do
-    xcrun lipo "$archive" -thin "$arch" -output "$WORK_DIR/$arch.a"
-    members="$(xcrun ar -t "$WORK_DIR/$arch.a")"
-    for member in "target-$arch-source.o" "category-$arch.o" dependency-extra.o; do
-        if ! grep -Fxq "$member" <<< "$members"; then
-            log_error "Missing $member from flattened $arch archive: $members"
-            exit 1
-        fi
-    done
-    expected="$(build_versions "$WORK_DIR/target-$arch.a" "$WORK_DIR/dependency.a")"
-    actual="$(build_versions "$WORK_DIR/$arch.a")"
-    if [[ -z "$expected" || "$actual" != "$expected" ]]; then
-        log_error "Lost watchOS build versions in $arch archive"
-        exit 1
-    fi
-done
-
-run_case not-archive "$WORK_DIR/objects/dependency-matching.o" 'Expected a static archive' \
-    "$WORK_DIR/target.a" Sentry Sentry --preserve-objects
-run_case incomplete-archive "$WORK_DIR/target-arm64.a" 'Missing required Sentry architecture' \
-    "$WORK_DIR/target.a" Sentry Sentry --preserve-objects
-for fault in nm-partial-error strip-error strip-noop; do
-    case "$fault" in
-        nm-partial-error) expected_error='injected nm failure' ;;
-        strip-error) expected_error='injected strip failure' ;;
-        strip-noop) expected_error='Static library still contains debug-map references' ;;
-    esac
-    PACKAGING_FAULT="$fault" run_case "individual-$fault" "$WORK_DIR/dependency.a" \
-        "$expected_error" "$WORK_DIR/target.a" Sentry Sentry --preserve-objects
-done
-
-# Real staticlib inputs contain embedded DWARF instead of OSO debug maps.
-xcrun libtool -static -o "$WORK_DIR/raw.a" "$WORK_DIR/objects/dependency-arm64-source.o"
-PACKAGING_FAULT=strip-noop run_case individual-dwarf "$WORK_DIR/raw.a" \
-    'Static library still contains DWARF' "$WORK_DIR/target-arm64.a" Sentry Sentry --preserve-objects
 
 # Capture the real producer's archive settings without compiling each SDK variant.
 for variant in Sentry Sentry-Dynamic Sentry-Dynamic-WithARM64e; do

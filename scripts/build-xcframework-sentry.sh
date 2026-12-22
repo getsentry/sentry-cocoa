@@ -14,7 +14,6 @@ PACKAGE_PATH="$(cd "$SCRIPT_DIR/.." && pwd)"
 SDKS=""
 variant=Sentry-Dynamic
 slices_only=false
-layout_args=()
 OUTPUT_DIR="$PACKAGE_PATH/XCFrameworkBuildPath"
 
 usage() {
@@ -23,16 +22,10 @@ usage() {
     log_info "  -d, --sdks <list>        Comma-separated SDKs or AllSDKs, iOSOnly, macOSOnly, macCatalystOnly (default: all)"
     log_info "  -o, --output-dir <path>  Build directory (default: <repo>/XCFrameworkBuildPath)"
     log_info "  -s, --slices-only        Build standalone framework slices without assembling an XCFramework"
-    log_info "  -P, --preserve-objects   Keep individual archive members (Sentry only)"
     exit 1
 }
 
 while [[ $# -gt 0 ]]; do
-    if [[ "$1" == -P || "$1" == --preserve-objects ]]; then
-        layout_args=(--preserve-objects)
-        shift
-        continue
-    fi
     if [[ "$1" == -s || "$1" == --slices-only ]]; then
         slices_only=true
         shift
@@ -68,11 +61,6 @@ case "$variant" in
     *) log_error "Not a shipping SDK variant: $variant"; exit 1 ;;
 esac
 
-if [[ "$linkage" != static && ${#layout_args[@]} -gt 0 ]]; then
-    log_error "--preserve-objects requires the static Sentry variant"
-    exit 1
-fi
-
 case "$SDKS" in
     ""|AllSDKs) sdks=( iphoneos iphonesimulator macosx maccatalyst appletvos appletvsimulator watchos watchsimulator xros xrsimulator ) ;;
     iOSOnly) sdks=( iphoneos iphonesimulator ) ;;
@@ -101,8 +89,7 @@ for sdk in "${sdks[@]}"; do
         --package-path "$PACKAGE_PATH" \
         --configuration Release \
         --output-dir "$work" \
-        --swift-optimization-level -Osize \
-        "${layout_args[@]+"${layout_args[@]}"}"
+        --swift-optimization-level -Osize
     prepared="$work/prepared/$sdk"
     "$SCRIPT_DIR/prepare-sentry-framework-inputs.sh" \
         --product-type "$linkage" \
@@ -122,8 +109,7 @@ for sdk in "${sdks[@]}"; do
         --static-lib "$lib" \
         --headers "$prepared/Headers" \
         --modules "$prepared/Modules" \
-        --resources "$prepared/Resources" \
-        "${layout_args[@]+"${layout_args[@]}"}"
+        --resources "$prepared/Resources"
 done
 
 if [[ "$slices_only" == true ]]; then

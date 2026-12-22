@@ -18,61 +18,20 @@ TARGETS = {
 }
 
 
-def xcrun(*args):
-    # otool can print non-text bytes next to relocations.
-    return subprocess.check_output(["xcrun", *args], text=True, errors="replace")
+def category_inventory(archive, arch):
+    # Take expectations from the library before packaging, not the framework
+    # or the linked consumer. Neither packaging nor linking may lose a category.
+    def otool(flags):
+        # otool can print non-text bytes next to relocations.
+        return subprocess.check_output(["xcrun", "otool", "-arch", arch, flags, archive],
+                                       text=True, errors="replace")
 
-
-def check_helpers(archive):
-    # Even an archive containing one member per SwiftPM target masks missing
-    # references. Require the referring and extension objects separately.
-    client = {
-        f"SentryClient+{name}.o": f"SentryClient{name}Linker"
-        for name in (
-            "Attachments", "ErrorEvents", "EventCapture", "EventContext", "EventPreparation",
-            "EventSending", "ReplayAndFeedback", "SessionsAndCrashes", "Telemetry",
-        )
-    }
-    sdk = {
-        "SentryApplicationExtensions.o": "PlaceholderSentryApplication",
-        "SentryProcessInfo.o": "PlaceholderProcessInfoClass",
-        "SentryNSNotificationCenterWrapper.o": "PlaceholderNotificationCenterClass",
-        "Options+Dictionary.o": "PlaceholderOptionsDictionaryClass",
-        "SentryReplayNetworkDetails+Capture.o": "PlaceholderReplayNetworkDetailsClass",
-        "Scope+Event.o": "PlaceholderScopeEventClass",
-        "Scope+Observers.o": "PlaceholderScopeObserversClass",
-        "Scope+State.o": "PlaceholderScopeStateClass",
-    }
-    # Standalone Objective-C consumers need not load the SDK or client.
-    identifier = {"SentryMsgPackSerializer.o": "SentryMsgPackSerializer"}
-    anchors = {"SentryClient.o": client, "SentrySDKInternal.o": sdk, "SentryId.o": identifier}
-    members = set(xcrun("ar", "-t", archive).splitlines())
-    missing = set(anchors).union(*anchors.values()) - members
-    if missing:
-        sys.exit(f"Expected individual archive members, missing: {sorted(missing)}")
-
-    # Some extensions have other live references. Also enforce the explicit
-    # class references, without depending on the Swift mangling prefix.
-    symbols = xcrun("nm", "-A", "-uj", archive).splitlines()
-    failures = []
-    for source, helpers in anchors.items():
-        refs = [line for line in symbols if f":{source}: _OBJC_CLASS_$_" in line]
-        for helper in helpers.values():
-            if not any(line.endswith(helper) for line in refs):
-                failures.append(f"{source} missing reference to {helper}")
-    return failures
-
-
-def category_inventory(archive):
-    # Read the input archive, never the dead-stripped executable. This includes
-    # Swift-generated categories, protocol-only extensions and platform gates.
-    metadata = xcrun("otool", "-ov", archive)
     checks = []
     categories = 0
     expected_checks = 0
     in_catlist = False
     field = None
-    for line in metadata.splitlines():
+    for line in otool("-ov").splitlines():
         if line.startswith("Contents of "):
             in_catlist = "__objc_catlist)" in line
         if not in_catlist:
@@ -96,7 +55,7 @@ def category_inventory(archive):
 
     # Each __objc_catlist entry on the supported hosts is one 64-bit pointer.
     sizes = re.findall(r"sectname __objc_catlist\s+segname \S+\s+addr \S+\s+size (0x\w+)",
-                       xcrun("otool", "-l", archive))
+                       otool("-l"))
     if not categories or categories * 8 != sum(int(size, 16) for size in sizes):
         sys.exit("Incomplete category inventory; check otool output")
     if not checks or len(checks) != expected_checks:
@@ -107,7 +66,8 @@ def category_inventory(archive):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("-f", "--framework", type=Path, required=True, help="Static Sentry.framework")
+    parser.add_argument("-b", "--build-dir", type=Path, default=Path("XCFrameworkBuildPath/build/Sentry"),
+                        help="Static build directory containing lib/ and framework/")
     parser.add_argument("-s", "--sdk", choices=TARGETS, required=True, help="SDK of the framework slice")
     parser.add_argument("-d", "--device", help="Booted simulator UDID (required for simulators)")
     args = parser.parse_args()
@@ -115,23 +75,16 @@ def main():
         parser.error("--device is required only for simulator SDKs")
 
     arch = platform.machine()
+    inventory = category_inventory(args.build_dir / "lib/Sentry" / args.sdk / "libSentry.a", arch)
+    frameworks = args.build_dir / "framework/Sentry" / args.sdk
+    tool = ["xcrun", "--sdk", args.sdk]
+    target = ["-target", f"{arch}-{TARGETS[args.sdk]}", "-F", frameworks]
+    link = [*tool, "swiftc", *target, "-Osize", "-Xlinker", "-dead_strip", "-framework", "Sentry"]
+    runner = ["xcrun", "simctl", "spawn", args.device] if args.device else []
+
     with tempfile.TemporaryDirectory() as tmp:
-        archive = args.framework / "Sentry"
-        if not xcrun("lipo", "-info", archive).startswith("Non-fat"):
-            thin = Path(tmp) / "Sentry.a"
-            xcrun("lipo", archive, "-thin", arch, "-output", thin)
-            archive = thin
-        failures = check_helpers(archive)
-        for failure in failures:
-            print(failure, file=sys.stderr)
-        inventory = category_inventory(archive)
-
-        tool = ["xcrun", "--sdk", args.sdk]
-        target = ["-target", f"{arch}-{TARGETS[args.sdk]}", "-F", args.framework.parent]
-        link = [*tool, "swiftc", *target, "-Osize", "-Xlinker", "-dead_strip", "-framework", "Sentry"]
-        runner = ["xcrun", "simctl", "spawn", args.device] if args.device else []
-
-        # Link each standalone model separately, without the SDK probe's SentrySDK reference.
+        # Each consumer must work without the other consumers' references.
+        failures = []
         for model in ("exception", "message"):
             executable = Path(tmp) / model
             obj = executable.with_suffix(".o")
@@ -145,8 +98,10 @@ def main():
         executable = Path(tmp) / "consumer"
         subprocess.run([*link, Path(__file__).with_suffix(".swift"), "-o", executable], check=True)
         result = subprocess.run([*runner, executable, json.dumps(inventory)])
-        if failures or result.returncode:
-            sys.exit("Static SDK category retention failed")
+        if result.returncode:
+            failures.append("SDK")
+        if failures:
+            sys.exit(f"Static category checks failed: {', '.join(failures)}")
 
 
 if __name__ == "__main__":

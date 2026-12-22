@@ -24,7 +24,6 @@ SCHEME=""
 ARCHITECTURE_TARGET=""
 ARCHS=""
 SWIFT_OPTIMIZATION_LEVEL=""
-PRESERVE_OBJECTS=false
 
 usage() {
     log_info "Usage: $0"
@@ -35,17 +34,11 @@ usage() {
     log_info "  -s, --scheme <name>               Package scheme and output library name (required)"
     log_info "  -A, --archs <list>                Xcode archive architectures (default: package settings)"
     log_info "  -O, --swift-optimization-level <flag>  Override the package Swift optimization level (optional)"
-    log_info "  -P, --preserve-objects            Archive individual objects instead of prelinking each target"
     log_info "  -a, --architecture-target <name>  Archived target whose architectures are required (required)"
     exit 1
 }
 
 while [[ $# -gt 0 ]]; do
-    if [[ "$1" == -P || "$1" == --preserve-objects ]]; then
-        PRESERVE_OBJECTS=true
-        shift
-        continue
-    fi
     if [[ "$1" != -h && "$1" != --help ]] && [[ $# -lt 2 || "$2" == --* ]]; then
         log_error "Missing value for $1"
         usage
@@ -106,11 +99,6 @@ SWIFT_USER_MODULE_VERSION="$(read_swift_user_module_version \
 destination="$(destination_for_sdk "$SDK")"
 archive_path="$ARCHIVE_DIR/$SDK.xcarchive"
 
-archive_dir="$LIB_DIR/$SDK"
-static_lib="$archive_dir/lib${SCHEME}.a"
-debug_static_lib="$archive_dir/lib${SCHEME}-Debug.a"
-# A failed archive, inspection or strip must not leave an earlier distributable looking current.
-rm -f "$static_lib"
 mkdir -p "$ARCHIVE_DIR" "$LIB_DIR"
 
 # Resolve into the archive's package cache before selecting its generated scheme.
@@ -136,12 +124,6 @@ log_info "  Destination:    $destination"
 log_info "  Archive path:   $archive_path"
 
 archive_settings=()
-if [[ "$PRESERVE_OBJECTS" == true ]]; then
-    # Apple strip can skip symbol-less x86_64 members and leave producer paths
-    # in their DWARF. Only the dynamic producer needs debug info for a dSYM.
-    archive_settings+=(MACH_O_TYPE=staticlib GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-        "GCC_PREPROCESSOR_DEFINITIONS=\$(inherited) SENTRY_STATIC_XCFRAMEWORK=1")
-fi
 # Do not ship Objective-C assertions in release binaries.
 if [[ "$CONFIGURATION" == Release ]]; then archive_settings+=(ENABLE_NS_ASSERTIONS=NO); fi
 if [[ -n "$ARCHS" ]]; then archive_settings+=("ARCHS=$ARCHS" ONLY_ACTIVE_ARCH=NO); fi
@@ -167,13 +149,10 @@ set -o pipefail && NSUnbufferedIO=YES xcodebuild archive \
     2>&1 | tee "$ARCHIVE_DIR/$SDK.log" | xcbeautify --preserve-unbeautified
 end_group
 
-# Do not hide a partial find failure behind process substitution.
-products_list="$ARCHIVE_DIR/$SDK-products"
-find "$archive_path/Products" -type f -name "*.o" -print0 > "$products_list"
 objects=()
 while IFS= read -r -d '' object; do
     objects+=( "$object" )
-done < "$products_list"
+done < <(find "$archive_path/Products" -type f -name "*.o" -print0)
 
 if [ ${#objects[@]} -eq 0 ]; then
     log_error "No object files found under $archive_path/Products"
@@ -196,8 +175,7 @@ if [ "${#target_objects[@]}" -ne 1 ]; then
     exit 1
 fi
 
-target_architectures="$(xcrun lipo -archs "${target_objects[0]}")"
-read -r -a target_archs <<< "$target_architectures"
+read -r -a target_archs <<< "$(xcrun lipo -archs "${target_objects[0]}")"
 if [ "${#target_archs[@]}" -eq 0 ]; then
     log_error "Could not read archived $ARCHITECTURE_TARGET architectures"
     exit 1
@@ -211,36 +189,29 @@ if [[ -n "$ARCHS" ]]; then
     fi
 fi
 
-architecture_libraries_dir="$archive_dir/architecture-libraries"
-rm -rf "$architecture_libraries_dir"
-mkdir -p "$architecture_libraries_dir"
-
-# SwiftPM keeps the .o suffix even when MACH_O_TYPE=staticlib. Reject unexpected
-# toolchain output instead of silently shipping prelinked target objects.
-validate_archive() {
-    local product="$1" arch="$2" input="$1" info members
-    info="$(xcrun lipo -info "$product")"
-    if [[ "$info" != Non-fat* ]]; then
-        input="$architecture_libraries_dir/input.a"
-        xcrun lipo "$product" -thin "$arch" -output "$input"
-    fi
-    if ! members="$(xcrun ar -t "$input")" || ! grep -Eq '\.o$' <<< "$members"; then
-        log_error "Expected a static archive of objects for $arch: $product"
-        exit 1
-    fi
-}
-
 for object in "${objects[@]}"; do
     for arch in "${target_archs[@]}"; do
         if ! xcrun lipo "$object" -verify_arch "$arch"; then
             log_error "Missing required $ARCHITECTURE_TARGET architecture ($arch) in $object"
             exit 1
         fi
-        if [[ "$PRESERVE_OBJECTS" == true ]]; then validate_archive "$object" "$arch"; fi
     done
 done
 
 log_info "  Distribution architectures: ${target_archs[*]}"
+
+archive_dir="$LIB_DIR/$SDK"
+debug_static_lib="$archive_dir/lib${SCHEME}-Debug.a"
+static_lib="$archive_dir/lib${SCHEME}.a"
+# A failed cleaning attempt must not leave an earlier distributable looking current.
+rm -f "$static_lib"
+stripped_objects_dir="$archive_dir/stripped-objects"
+rm -rf "$stripped_objects_dir"
+mkdir -p "$stripped_objects_dir"
+
+architecture_libraries_dir="$archive_dir/architecture-libraries"
+rm -rf "$architecture_libraries_dir"
+mkdir -p "$architecture_libraries_dir"
 
 create_static_library() {
     local output="$1"
@@ -249,7 +220,7 @@ create_static_library() {
     for arch in "${target_archs[@]}"; do
         local library
         library="$architecture_libraries_dir/$(basename "$output")-$arch.a"
-        xcrun libtool -static -arch_only "$arch" -no_warning_for_no_symbols -o "$library" "$@"
+        libtool -static -arch_only "$arch" -no_warning_for_no_symbols -o "$library" "$@"
         architecture_libraries+=( "$library" )
     done
     xcrun lipo -create "${architecture_libraries[@]}" -output "$output"
@@ -262,73 +233,51 @@ log_info "  Debug output: $debug_static_lib"
 # It is an intermediate and is not distributed as the static library.
 create_static_library "$debug_static_lib" "${objects[@]}"
 
-log_info "  Static output: $static_lib"
-staged_static_lib="$architecture_libraries_dir/lib${SCHEME}.a"
-if [[ "$PRESERVE_OBJECTS" == true ]]; then
-    # libtool has flattened the target archives without linking their members.
-    # Strip the combined archive directly; the arm64_32 ld -r workaround below
-    # is only for single relocatable objects, not archives.
-    cp "$debug_static_lib" "$staged_static_lib"
-    strip -S "$staged_static_lib"
-else
-    stripped_objects_dir="$archive_dir/stripped-objects"
-    rm -rf "$stripped_objects_dir"
-    mkdir -p "$stripped_objects_dir"
-    stripped_objects=()
-    for object in "${objects[@]}"; do
-        stripped_object="$stripped_objects_dir/${object##*/}"
-        if [ -e "$stripped_object" ]; then
-            log_error "Duplicate product object basename: ${object##*/}"
-            exit 1
-        fi
-        cp "$object" "$stripped_object"
-        # Remove STABS and DWARF debug-map entries that refer to producer-only CI paths, while
-        # retaining all linkable content, including Objective-C categories without global symbols.
-        # Keep inspection outside the conditional so nm errors are fatal and remain visible.
-        nm_output="$(nm -arch all -ap "$stripped_object")"
-        if grep ' OSO ' <<< "$nm_output" > /dev/null; then
-            strip -S "$stripped_object"
-        fi
-        # Apple strip skips linker cleanup for data-only arm64_32 objects (e.g. *_vers.o).
-        if [[ " ${target_archs[*]} " = *" arm64_32 "* ]]; then
-            cleaned_object="$stripped_object.arm64_32"
-            input="$object"
-            if [[ "$(xcrun lipo -archs "$object")" != arm64_32 ]]; then
-                # ld -r can lose LC_BUILD_VERSION when it selects a slice from a universal input.
-                # Give it the thin object so it preserves that object's watchOS deployment target.
-                input="$cleaned_object.input"
-                xcrun lipo "$object" -thin arm64_32 -output "$input"
-            fi
-            ld -r -S -keep_private_externs -arch arm64_32 "$input" -o "$cleaned_object"
-            if [[ "$input" == "$object" ]]; then
-                mv "$cleaned_object" "$stripped_object"
-            else
-                xcrun lipo "$stripped_object" -replace arm64_32 "$cleaned_object" -output "$stripped_object"
-                rm "$input"
-            fi
-        fi
-        stripped_objects+=( "$stripped_object" )
-    done
-    create_static_library "$staged_static_lib" "${stripped_objects[@]}"
-fi
-
-# Publish only after verifying every distributed slice, preserving the debug intermediate.
-debug_maps="$(nm -arch all -ap "$staged_static_lib" | LC_ALL=C awk '/ OSO /')"
-if [[ -n "$debug_maps" ]]; then
-    log_error "Static library still contains debug-map references after stripping: $staged_static_lib"
-    printf '%s\n' "$debug_maps" >&2
-    exit 1
-fi
-if [[ "$PRESERVE_OBJECTS" == true ]]; then
-    # Unlike prelinked objects, raw compiler outputs carry DWARF sections even
-    # when there are no OSO records. Check every architecture for a no-op strip.
-    dwarf="$(xcrun otool -arch all -l "$staged_static_lib" | LC_ALL=C awk '
-        $1 == "segname" && $2 == "__DWARF" { found = 1 }
-        END { print found + 0 }')"
-    if [[ "$dwarf" != 0 ]]; then
-        log_error "Static library still contains DWARF after stripping: $staged_static_lib"
+stripped_objects=()
+for object in "${objects[@]}"; do
+    stripped_object="$stripped_objects_dir/${object##*/}"
+    if [ -e "$stripped_object" ]; then
+        log_error "Duplicate product object basename: ${object##*/}"
         exit 1
     fi
+    cp "$object" "$stripped_object"
+    # Remove STABS and DWARF debug-map entries that refer to producer-only CI paths, while
+    # retaining all linkable content, including Objective-C categories without global symbols.
+    # Keep inspection outside the conditional so nm errors are fatal and remain visible.
+    nm_output="$(nm -arch all -ap "$stripped_object")"
+    if grep ' OSO ' <<< "$nm_output" > /dev/null; then
+        strip -S "$stripped_object"
+    fi
+    # Apple strip skips linker cleanup for data-only arm64_32 objects (e.g. *_vers.o).
+    if [[ " ${target_archs[*]} " = *" arm64_32 "* ]]; then
+        cleaned_object="$stripped_object.arm64_32"
+        input="$object"
+        if [[ "$(xcrun lipo -archs "$object")" != arm64_32 ]]; then
+            # ld -r can lose LC_BUILD_VERSION when it selects a slice from a universal input.
+            # Give it the thin object so it preserves that object's watchOS deployment target.
+            input="$cleaned_object.input"
+            xcrun lipo "$object" -thin arm64_32 -output "$input"
+        fi
+        ld -r -S -keep_private_externs -arch arm64_32 "$input" -o "$cleaned_object"
+        if [[ "$input" == "$object" ]]; then
+            mv "$cleaned_object" "$stripped_object"
+        else
+            xcrun lipo "$stripped_object" -replace arm64_32 "$cleaned_object" -output "$stripped_object"
+            rm "$input"
+        fi
+    fi
+    stripped_objects+=( "$stripped_object" )
+done
+
+log_info "  Static output: $static_lib"
+# Publish only after verifying every distributed slice, preserving the debug intermediate.
+staged_static_lib="$architecture_libraries_dir/lib${SCHEME}.a"
+create_static_library "$staged_static_lib" "${stripped_objects[@]}"
+nm_output="$(nm -arch all -ap "$staged_static_lib")"
+if grep ' OSO ' <<< "$nm_output" > /dev/null; then
+    log_error "Static library still contains debug-map references after stripping: $staged_static_lib"
+    grep ' OSO ' <<< "$nm_output" >&2
+    exit 1
 fi
 mv "$staged_static_lib" "$static_lib"
 end_group

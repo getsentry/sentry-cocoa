@@ -209,13 +209,6 @@ jobs:
       # === Build and validation ===
       - name: Wait for CoreSimulator warmup
         wait: warm-coresimulator
-      - name: Test static category retention
-        if: matrix.sdk == 'xrsimulator'
-        run: |
-          ./scripts/build-xcframework-sentry.sh --variant Sentry --sdks macosx --slices-only \
-            --preserve-objects --output-dir "$RUNNER_TEMP/static-categories"
-          ./scripts/test-static-sdk-categories.py --sdk macosx \
-            --framework "$RUNNER_TEMP/static-categories/build/Sentry/framework/Sentry/macosx/Sentry.framework"
       - name: Build and validate dynamic XCFramework
         run: make build-xcframework-dynamic SDKS=${{ matrix.sdk }}
       - name: Build and validate static XCFramework
