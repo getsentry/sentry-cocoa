@@ -726,7 +726,7 @@ private struct DefaultHub: Hub {
     }
 
     var options: Options {
-        SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options ?? Options()
+        SentrySDKInternal.currentHub().getClient()?.options ?? Options()
     }
 
     var scope: Scope {
@@ -888,7 +888,7 @@ protocol InstallationIdProvider {
 
 struct DefaultInstallationIdProvider: InstallationIdProvider {
     var installationID: String {
-        let options = SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options ?? Options()
+        let options = SentrySDKInternal.currentHub().getClient()?.options ?? Options()
         return SentryInstallation.id(withCacheDirectoryPath: options.cacheDirectoryPath)
     }
 }

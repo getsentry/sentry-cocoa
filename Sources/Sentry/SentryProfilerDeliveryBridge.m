@@ -2,7 +2,6 @@
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 
-#    import "SentryClient+Private.h"
 #    import "SentryDateUtils.h"
 #    import "SentryDevice.h"
 #    import "SentryDeviceContextKeys.h"
