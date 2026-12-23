@@ -12,7 +12,6 @@ class SentryTransportInitializerTests: XCTestCase {
     
     private var fileManager: SentryFileManager!
     private var dateProvider: TestCurrentDateProvider!
-    private var rateLimits: (any RateLimits)!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
@@ -25,7 +24,6 @@ class SentryTransportInitializerTests: XCTestCase {
             dispatchQueueWrapper: TestSentryDispatchQueueWrapper()
         ))
         dateProvider = TestCurrentDateProvider()
-        rateLimits = SentryDependencyContainer.sharedInstance().rateLimits
     }
 
     func testDefault() throws {
@@ -36,7 +34,7 @@ class SentryTransportInitializerTests: XCTestCase {
             options,
             dateProvider: dateProvider,
             sentryFileManager: fileManager,
-            rateLimits: rateLimits,
+            rateLimitProvider: SentryDefaultRateLimitProvider(),
             reachability: TestSentryReachability()
         )
         XCTAssertEqual(result.count, 1)

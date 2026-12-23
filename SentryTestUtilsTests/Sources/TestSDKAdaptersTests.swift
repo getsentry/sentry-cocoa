@@ -117,7 +117,8 @@ final class TestSDKAdaptersTests: XCTestCase {
 
     func testEnvelopeRateLimit_whenRateLimited_shouldForwardTypedDelegateCallback() throws {
         // -- Arrange --
-        let limits = SentryDependencyContainer.sharedInstance().rateLimits
+        let dsn = try SentryDsn(string: TestConstants.dsnForTestCase(type: Self.self, testName: #function))
+        let limits = SentryDefaultRateLimitProvider().rateLimits(for: dsn, dateProvider: TestCurrentDateProvider())
         let url = try XCTUnwrap(URL(string: "https://example.invalid"))
         let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 429, httpVersion: nil, headerFields: ["Retry-After": "60"]))
         limits.update(response)
@@ -165,18 +166,20 @@ final class TestSDKAdaptersTests: XCTestCase {
         let requests = UnavailableRequestManager()
         let reachability = container.reachability
         reachability.skipRegisteringActualCallbacks = true
+        let dsn = try XCTUnwrap(options.parsedDsn)
+        let rateLimits = container.rateLimitProvider.rateLimits(for: dsn, dateProvider: container.dateProvider)
 
         // -- Act --
         let transport = SentryHttpTransportWrapper.make(
-            dsn: try XCTUnwrap(options.parsedDsn),
+            dsn: dsn,
             sendClientReports: false,
             cachedEnvelopeSendDelay: 0,
             dateProvider: container.dateProvider,
             fileManager: fileManager,
             requestManager: requests,
             requestBuilder: SentryNSURLRequestBuilder(),
-            rateLimits: container.rateLimits,
-            envelopeRateLimit: EnvelopeRateLimit(rateLimits: container.rateLimits),
+            rateLimits: rateLimits,
+            envelopeRateLimit: EnvelopeRateLimit(rateLimits: rateLimits),
             dispatchQueueWrapper: queue,
             reachability: reachability
         )

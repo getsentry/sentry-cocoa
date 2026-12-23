@@ -105,6 +105,12 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         SentrySDKInternal.currentHub().startSession()
     }
     
+    private func updateReplayRateLimits(_ response: HTTPURLResponse) throws {
+        let dependencies = SentryDependencyContainer.sharedInstance()
+        let dsn = try XCTUnwrap(dependencies.startOptions?.parsedDsn)
+        dependencies.rateLimitProvider.rateLimits(for: dsn, dateProvider: dependencies.dateProvider).update(response)
+    }
+
     func testInstallWithZeroSampleRates_shouldRemainIdle() throws {
         startSDK(sessionSampleRate: 0, errorSampleRate: 0)
 
@@ -1316,11 +1322,8 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
     }
     
     func testSessionReplayNewSegment_whenReplayRateLimited_shouldDispatchStopToMainQueue() throws {
-        let rateLimiter = TestRateLimits()
-        SentryDependencyContainer.sharedInstance().rateLimits = rateLimiter
-        rateLimiter.rateLimits.append(.replay)
-        
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
+        try updateReplayRateLimits(TestResponseFactory.createRateLimitResponse(headerValue: "60:replay:key"))
         let sut = try getSut()
         let sessionReplay = sut.sessionReplay
         let mainQueue = TestSentryDispatchQueueWrapper()
@@ -1346,11 +1349,8 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
 
     func testSessionReplayNewSegment_whenRateLimitedSegmentOfStoppedReplay_shouldNotStopCurrentReplay() throws {
         // -- Arrange --
-        let rateLimiter = TestRateLimits()
-        SentryDependencyContainer.sharedInstance().rateLimits = rateLimiter
-        rateLimiter.rateLimits.append(.replay)
-
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
+        try updateReplayRateLimits(TestResponseFactory.createRateLimitResponse(headerValue: "60:replay:key"))
         let sut = try getSut()
         let stoppedReplayId = try XCTUnwrap(sut.sessionReplay?.sessionReplayId)
         sut.stop()
@@ -1383,11 +1383,8 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
     }
 
     func testSessionReplayNewSegment_whenRateLimitedAfterManualPause_shouldPreservePauseForNextSession() throws {
-        let rateLimiter = TestRateLimits()
-        SentryDependencyContainer.sharedInstance().rateLimits = rateLimiter
-        rateLimiter.rateLimits.append(.replay)
-
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
+        try updateReplayRateLimits(TestResponseFactory.createRateLimitResponse(headerValue: "60:replay:key"))
         let sut = try getSut()
         sut.pause()
 
@@ -1404,11 +1401,8 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
     }
     
     func testStopBecauseOfAllRateLimit() throws {
-        let rateLimiter = TestRateLimits()
-        SentryDependencyContainer.sharedInstance().rateLimits = rateLimiter
-        rateLimiter.rateLimits.append(.all)
-        
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
+        try updateReplayRateLimits(TestResponseFactory.createRetryAfterResponse(headerValue: "60"))
         let sut = try getSut()
         let sessionReplay = sut.sessionReplay
         
@@ -1427,11 +1421,8 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
     }
     
     func testExplicitStartAfterRateLimit() throws {
-        let rateLimiter = TestRateLimits()
-        SentryDependencyContainer.sharedInstance().rateLimits = rateLimiter
-        rateLimiter.rateLimits.append(.all)
-        
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
+        try updateReplayRateLimits(TestResponseFactory.createRetryAfterResponse(headerValue: "60"))
         let sut = try getSut()
         let sessionReplay = sut.sessionReplay
         

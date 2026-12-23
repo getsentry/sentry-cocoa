@@ -34,7 +34,7 @@ class SentryTransportFactoryTests: XCTestCase {
             options,
             dateProvider: dateProvider,
             sentryFileManager: fileManager,
-            rateLimits: rateLimiting(),
+            rateLimitProvider: SentryDefaultRateLimitProvider(),
             reachability: TestSentryReachability()
         )
         let httpTransport = transports.first
@@ -75,7 +75,7 @@ class SentryTransportFactoryTests: XCTestCase {
             options,
             dateProvider: dateProvider,
             sentryFileManager: fileManager,
-            rateLimits: rateLimiting(),
+            rateLimitProvider: SentryDefaultRateLimitProvider(),
             reachability: TestSentryReachability()
         )
                 
@@ -109,7 +109,7 @@ class SentryTransportFactoryTests: XCTestCase {
                 dateProvider: dateProvider,
                 dispatchQueueWrapper: TestSentryDispatchQueueWrapper()
             ),
-            rateLimits: rateLimiting(),
+            rateLimitProvider: SentryDefaultRateLimitProvider(),
             reachability: TestSentryReachability()
         )
 
@@ -140,7 +140,7 @@ class SentryTransportFactoryTests: XCTestCase {
                 dateProvider: dateProvider,
                 dispatchQueueWrapper: TestSentryDispatchQueueWrapper()
             ),
-            rateLimits: rateLimiting(),
+            rateLimitProvider: SentryDefaultRateLimitProvider(),
             reachability: TestSentryReachability()
         )
 
@@ -165,7 +165,7 @@ class SentryTransportFactoryTests: XCTestCase {
                 dateProvider: dateProvider,
                 dispatchQueueWrapper: TestSentryDispatchQueueWrapper()
             ),
-            rateLimits: rateLimiting(),
+            rateLimitProvider: SentryDefaultRateLimitProvider(),
             reachability: TestSentryReachability()
         )
 
@@ -174,15 +174,5 @@ class SentryTransportFactoryTests: XCTestCase {
         XCTAssertTrue(transports.contains {
             $0.isKind(of: SentrySpotlightTransport.self)
         })
-    }
-
-    // MARK: - Helpers
-
-    private func rateLimiting() -> RateLimits {
-        let dateProvider = TestCurrentDateProvider()
-        let retryAfterHeaderParser = RetryAfterHeaderParser(httpDateParser: HttpDateParser(), currentDateProvider: dateProvider)
-        let rateLimitParser = RateLimitParser(currentDateProvider: dateProvider)
-        
-        return DefaultRateLimits(retryAfterHeaderParser: retryAfterHeaderParser, andRateLimitParser: rateLimitParser, currentDateProvider: dateProvider)
     }
 }

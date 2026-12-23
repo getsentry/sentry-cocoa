@@ -228,10 +228,12 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     }
     var nsDataSwizzling = SentryNSDataSwizzling()
     var nsFileManagerSwizzling = SentryNSFileManagerSwizzling()
-    @objc public var rateLimits: RateLimits = DefaultRateLimits(
-        retryAfterHeaderParser: RetryAfterHeaderParser(httpDateParser: HttpDateParser(), currentDateProvider: Dependencies.dateProvider),
-        andRateLimitParser: RateLimitParser(currentDateProvider: Dependencies.dateProvider),
-        currentDateProvider: Dependencies.dateProvider)
+#if DEBUG // Test support.
+    @objc public internal(set) var rateLimitProvider: SentryRateLimitProvider = SentryDefaultRateLimitProvider()
+#else
+    @objc public let rateLimitProvider: SentryRateLimitProvider = SentryDefaultRateLimitProvider()
+#endif
+
     @objc public var reachability = SentryReachability()
     @objc public var sysctlWrapper = Dependencies.sysctlWrapper
     var debuggerStatusProvider: SentryDebuggerStatusProvider { sysctlWrapper }
@@ -947,7 +949,7 @@ protocol NotificationCenterProvider {
 extension SentryDependencyContainer: NotificationCenterProvider {}
 
 protocol RateLimitsProvider {
-    var rateLimits: RateLimits { get }
+    var rateLimitProvider: SentryRateLimitProvider { get }
 }
 extension SentryDependencyContainer: RateLimitsProvider {}
 

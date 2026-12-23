@@ -10,14 +10,14 @@ extension TransportInitializer {
         _ options: Options,
         dateProvider: SentryCurrentDateProvider,
         sentryFileManager: SentryFileManager,
-        rateLimits: RateLimits,
+        rateLimitProvider: SentryRateLimitProvider,
         reachability: SentryReachability
     ) -> [Transport] {
         requireTestBridgeValue(initTransports(
             options as Any,
             dateProvider: dateProvider,
             sentryFileManager: sentryFileManager,
-            rateLimits: rateLimits,
+            rateLimitProvider: rateLimitProvider,
             reachability: reachability
         ))
     }
