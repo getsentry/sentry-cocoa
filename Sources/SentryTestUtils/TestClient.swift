@@ -230,10 +230,8 @@ import XCTest
     }
 
     public var captureLogInvocations = Invocations<(log: SentryLog, scope: Scope)>()
-    public override func _swiftCaptureLog(_ log: NSObject, with scope: Scope) {
-        if let castLog = log as? SentryLog {
-            captureLogInvocations.record((castLog, scope))
-        }
+    public override func capture(log: SentryLog, scope: Scope) {
+        captureLogInvocations.record((log, scope))
     }
 }
 // swiftlint:enable type_body_length

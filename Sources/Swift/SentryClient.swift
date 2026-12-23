@@ -461,17 +461,8 @@ import Foundation
     ///   - scope: The scope containing event metadata.
     @objc(captureLog:withScope:)
     public func capture(log: SentryLog, scope: Scope) {
-        _swiftCaptureLog(log, with: scope)
-    }
-
-    @_spi(Private) @objc(_swiftCaptureLog:withScope:)
-    public func _swiftCaptureLog(_ log: NSObject, with scope: Scope) {
         guard !isDisabled else {
             logDisabledMessage()
-            return
-        }
-
-        guard let log = log as? SentryLog else {
             return
         }
 
