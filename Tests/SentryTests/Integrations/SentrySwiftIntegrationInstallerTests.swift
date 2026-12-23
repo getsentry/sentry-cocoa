@@ -29,13 +29,15 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
 
     @available(*, deprecated, message: "Testing deprecated App Hang tracking option")
     func testInstall_whenV3Selected_shouldOnlyInstallV3RegardlessOfLegacySetting() throws {
+        // -- Arrange --
+        let options = try Options(dictionary: [
+            "dsn": TestConstants.dsnAsString(username: "SentrySwiftIntegrationInstallerTests"),
+            "hangs": ["enableV3": true]
+        ])
+        options.removeAllIntegrations()
+        _ = try givenFileManager(options: options)
+
         for enableLegacy in [false, true] {
-            // -- Arrange --
-            let options = try Options(dictionary: [
-                "dsn": NSNull(),
-                "hangs": ["enableV3": true]
-            ])
-            options.removeAllIntegrations()
             options.enableAppHangTracking = enableLegacy
             let testHub = TestHub(client: nil, andScope: nil)
             SentrySDKInternal.setCurrentHub(testHub)
@@ -266,11 +268,16 @@ final class SentrySwiftIntegrationInstallerTests: XCTestCase {
     /// The store the installed SDK reads the held report from, with work dispatched to the SDK's
     /// queue running right away.
     private func givenHeldReportStore(options: Options) throws -> SentryHeldFatalReportStore {
+        let fileManager = try givenFileManager(options: options)
+        SentryDependencyContainer.sharedInstance().dispatchQueueWrapper = TestSentryDispatchQueueWrapper()
+        return SentryHeldFatalReportStore(fileManager: fileManager)
+    }
+
+    private func givenFileManager(options: Options) throws -> SentryFileManager {
         let fileManager = try XCTUnwrap(SentryFileManager(options: options, dateProvider: TestCurrentDateProvider(), dispatchQueueWrapper: TestSentryDispatchQueueWrapper()))
         addTeardownBlock { fileManager.deleteAllFolders() }
         SentryDependencyContainer.sharedInstance().fileManager = fileManager
-        SentryDependencyContainer.sharedInstance().dispatchQueueWrapper = TestSentryDispatchQueueWrapper()
-        return SentryHeldFatalReportStore(fileManager: fileManager)
+        return fileManager
     }
 }
 

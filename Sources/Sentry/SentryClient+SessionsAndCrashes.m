@@ -28,6 +28,7 @@ extern NSString *const DropSessionLogMessage;
 - (BOOL)enqueueAppHang:(nullable SentryEvent *)event
                eventId:(SentryId *)eventId
                isFatal:(BOOL)isFatal
+                 scope:(SentryScope *)scope
                   hint:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryHint))hintObject
                session:(nullable SENTRY_SWIFT_MIGRATION_ID(SentrySession))session
 {
@@ -40,11 +41,7 @@ extern NSString *const DropSessionLogMessage;
     if (event != nil && hint != nil) {
         event.eventId = eventId;
         event.isAppHangV3 = YES;
-        event.isFromPreviousProcess = YES;
         event.isFatalEvent = isFatal;
-        // Freeze scope and device metadata, but do not route an inferred hang through the
-        // previous-run crash callback or crashed-session handling.
-        SentryScope *scope = [[SentryScope alloc] init];
         SentryHint *nonnullHint = SENTRY_UNWRAP_NULLABLE(SentryHint, hint);
         nonnullHint.attachments =
             [self processAttachmentsForEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)

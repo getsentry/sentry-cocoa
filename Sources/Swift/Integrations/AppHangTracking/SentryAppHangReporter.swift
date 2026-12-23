@@ -5,23 +5,42 @@ import Foundation
 struct SentryAppHangReporter {
     private typealias FlameGraph = SentryRelayWireFormat.Attachments.FlameGraph
     let sink: SentryEventSourceSink
+    let fileManager: SentryFileManager
+    let currentRunId: SentryCurrentRun.ID
+    var scopeStore: SentryScopePersistentStore?
+    var maxBreadcrumbs: UInt = 100
 
-    func capturePending(from store: SentryAppHangStore, liveDiagnostic: (id: UUID, graph: SentryAppHangFlameGraph.Payload)? = nil, beforeAccepting: () -> Bool) {
+    func capturePending(from store: SentryAppHangStore, liveDiagnostic: SentryAppHangStore.LiveDiagnostic? = nil, beforeAccepting: () -> Bool) {
         guard sink.isAvailable, beforeAccepting() else { return }
         for record in store.pendingReports() {
             let diagnostic: Data?
             if let liveDiagnostic, liveDiagnostic.id == record.id {
                 diagnostic = try? JSONEncoder().encode(liveDiagnostic.graph)
             } else {
-                diagnostic = store.readDiagnostic(for: record)
+                diagnostic = store.readDiagnostic(for: record).flatMap { try? JSONEncoder().encode($0) }
             }
-            let result = submit(record, diagnostic: diagnostic, session: store.readSession(for: record), beforeAccepting: beforeAccepting)
+            let session = abnormalSession(for: record, in: store)
+            let result = submit(record, diagnostic: diagnostic, session: session, beforeAccepting: beforeAccepting)
             guard result == .accepted else { return }
+            if session != nil { fileManager.deleteAbnormalSession() }
             store.complete(record)
         }
     }
 
-    func submit(_ record: SentryAppHangRecord, diagnostic: Data?, session: SentrySession?,
+    private func abnormalSession(for report: SentryAppHangReport, in store: SentryAppHangStore) -> SentrySession? {
+        guard report.isFatal, let session = fileManager.readAbnormalSession(),
+              session.abnormalMechanism == "anr_foreground" else { return nil }
+        if let fatal = store.previousFatalHang {
+            return fatal.episode.id == report.id ? session : nil
+        }
+        // A retry on a later launch only has the end time persisted by the session finalizer.
+        // Compare at the precision of the serialized session.
+        guard let timestamp = session.timestamp,
+              sentry_toIso8601String(timestamp) == sentry_toIso8601String(report.observedAt) else { return nil }
+        return session
+    }
+
+    func submit(_ record: SentryAppHangReport, diagnostic: Data?, session: SentrySession?,
                 beforeAccepting: () -> Bool = { true }) -> SentryEventSourceSubmissionResult {
         let hint: Hint?
         if let diagnostic, hasAttributedStack(diagnostic) {
@@ -34,62 +53,39 @@ struct SentryAppHangReporter {
             hint = nil
         }
         return sink.submit(SentryEventSourceReport(source: .appHangV3, kind: .appHang(hint: hint, session: session),
-                                                   runId: record.runId, event: event(for: record)), beforeAccepting: beforeAccepting)
+                                                   runId: record.episode.runId, event: event(for: record)), beforeAccepting: beforeAccepting)
     }
 
-    private func event(for record: SentryAppHangRecord) -> Event {
-        let fatal = record.state == .fatal
+    private func event(for record: SentryAppHangReport) -> Event {
+        let fatal = record.isFatal
         let event = Event(level: fatal ? .fatal : .error)
         event.eventId = SentryId(uuid: record.id)
-        event.timestamp = record.updatedAt
+        event.timestamp = record.observedAt
         event.isFatalEvent = fatal
-        // The serialized scope belongs to the episode, even if recovery occurred in this process.
-        event.isFromPreviousProcess = true
-        event.releaseName = record.context.release
-        event.dist = record.context.dist
-        event.environment = record.context.environment
-        if let data = record.context.scope, let scope = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            event.tags = scope["tags"] as? [String: String]
-            event.extra = scope["extra"] as? [String: Any]
-            var context = scope["context"] as? [String: [String: Any]] ?? [:]
-            if let trace = scope["traceContext"] as? [String: Any] {
-                context["trace"] = trace
-            }
-            if let replayId = scope["replay_id"] as? String {
-                context["replay"] = ["replay_id": replayId]
-            }
-            event.context = context
-            event.fingerprint = scope["fingerprint"] as? [String]
-            event.environment = scope["environment"] as? String ?? event.environment
-            event.dist = scope["dist"] as? String ?? event.dist
-            event.serializedBreadcrumbs = scope["breadcrumbs"] as? [[String: Any]]
-            if let user = scope["user"] as? [String: Any] {
-                event.user = DefaultUserDeserializer().user(from: user)
-            }
-        }
-        var contexts = event.context ?? [:]
-        contexts["app_hang"] = Self.hangContext(for: record)
-        event.context = contexts
+        event.context = ["app_hang": Self.hangContext(for: record)]
+        record.applyPreviousRunData(to: event, currentRunId: currentRunId, fileManager: fileManager,
+                                    scopeStore: scopeStore, maxBreadcrumbs: maxBreadcrumbs)
         let exception = Exception(value: fatal ? "The app terminated while the main run loop was unresponsive." : "The main run loop was unresponsive and recovered.",
                                   type: fatal ? "Fatal App Hang" : "App Hang")
         let mechanism = Mechanism(type: "AppHangV3")
         mechanism.handled = NSNumber(value: !fatal)
         mechanism.synthetic = true
-        mechanism.data = ["app_hang_duration": record.duration]
+        mechanism.data = ["app_hang_duration": record.episode.episode.duration.timeInterval]
         exception.mechanism = mechanism
         event.exceptions = [exception]
         return event
     }
 
-    private static func hangContext(for record: SentryAppHangRecord) -> [String: Any] {
-        let timing = record.timing
+    private static func hangContext(for record: SentryAppHangReport) -> [String: Any] {
+        let timing = record.episode
+        let episode = timing.episode
         let dates: [String: Date?] = [
-            "run_loop_iteration_started_at": record.startedAt,
+            "run_loop_iteration_started_at": episode.startedAt,
             "profiling_started_at": timing.profilingStartedAt,
             "profiling_ended_at": timing.profilingEndedAt,
-            "foreground_observation_ended_at": timing.foregroundObservationEndedAt,
-            "backgrounded_at": timing.backgroundedAt,
-            "hang_recovery_observed_at": timing.recoveryObservedAt
+            "foreground_observation_ended_at": episode.foregroundObservationEndedAt,
+            "backgrounded_at": episode.backgroundedAt,
+            "hang_recovery_observed_at": episode.recoveryObservedAt
         ]
         return dates.compactMapValues { $0?.timeIntervalSince1970 }
     }

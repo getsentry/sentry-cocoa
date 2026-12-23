@@ -1,15 +1,24 @@
+import Foundation
+
 typealias SentryAppHangTrackerHandler = (_ hang: SentryAppHang) -> Void
-typealias SentryAppHangEpisodeHandler = (_ episode: SentryAppHangEpisode) -> Void
+typealias SentryAppHangEpisodeHandler = (_ token: SentryAppHangTrackerObserverToken, _ episode: SentryAppHangEpisode) -> Void
+typealias SentryAppHangTrackerDependencies = AnyObject & SentryAppHangProfilerDependencies & DispatchQueueWrapperProvider
 typealias SentryAppHangTrackerObserverToken = UUID
 
 // In test/debug builds we use a protocol so that the tracker can be replaced with a mock.
 // In release builds the protocol indirection is eliminated via a typealias.
 #if DEBUG // Test support.
 protocol SentryAppHangTracker {
-    func addObserver(threshold: TimeInterval, handler: @escaping SentryAppHangTrackerHandler) -> SentryAppHangTrackerObserverToken
-    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, tracksProgress: Bool, handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken
+    func addObserver(
+        threshold: TimeInterval,
+        handler: @escaping SentryAppHangTrackerHandler
+    ) -> SentryAppHangTrackerObserverToken
+    func addObserver(
+        onDiagnostic: @escaping SentryAppHangProfiler.Completion,
+        handler: @escaping SentryAppHangEpisodeHandler
+    ) -> SentryAppHangTrackerObserverToken?
     func pauseEpisodeObserver(token: SentryAppHangTrackerObserverToken, backgrounded: Bool) -> Bool
-    func resumeEpisodeObserver(token: SentryAppHangTrackerObserverToken)
+    func resumeObserver(token: SentryAppHangTrackerObserverToken)
     func removeObserver(token: SentryAppHangTrackerObserverToken)
 }
 
@@ -18,63 +27,74 @@ extension SentryDefaultAppHangTracker: SentryAppHangTracker { }
 typealias SentryAppHangTracker = SentryDefaultAppHangTracker
 #endif
 
-/// Debounces raw run-loop delays into hang notifications with per-observer thresholds.
+/// Shares a run-loop subscription between threshold observers and the V3 profiling session.
 final class SentryDefaultAppHangTracker {
     // MARK: - Types
 
-    private enum ObserverEntry {
-        case hang(threshold: TimeInterval, handler: SentryAppHangTrackerHandler, hasBeenNotified: Bool)
-        case episode(SentryAppHangObservation, EpisodeDelivery)
+    private struct HangObserver {
+        let threshold: TimeInterval
+        let handler: SentryAppHangTrackerHandler
+        var hasBeenNotified = false
     }
 
-    private final class EpisodeDelivery {
-        private let handler: SentryAppHangEpisodeHandler
-        // nil means no caller owns delivery. An empty array means a caller owns it but has no backlog.
-        private let pending = SentryMutex<[SentryAppHangEpisode]?>(nil)
+    private struct EpisodeObserver {
+        let onDiagnostic: SentryAppHangProfiler.Completion
+        let handler: SentryAppHangEpisodeHandler
+        enum Status {
+            case active
+            case paused(awaitingRecoveryOf: UUID?)
+        }
+        var status = Status.active
 
-        init(_ handler: @escaping SentryAppHangEpisodeHandler) {
-            self.handler = handler
+        var isActive: Bool {
+            if case .active = status { return true }
+            return false
         }
 
-        // Enqueue while committing the observation transition. Call the returned work outside the tracker lock.
-        func enqueue(_ episode: SentryAppHangEpisode) -> (() -> Void)? {
-            pending.withLock { pending in
-                if pending != nil {
-                    pending?.append(episode)
-                    return nil
-                }
-                pending = []
-                return { [self] in
-                    handler(episode)
-                    while let batch = self.pending.withLock({ pending -> [SentryAppHangEpisode]? in
-                        guard let batch = pending, !batch.isEmpty else {
-                            pending = nil
-                            return nil
-                        }
-                        pending = []
-                        return batch
-                    }) {
-                        batch.forEach(handler)
-                    }
-                }
+        func receives(_ episode: SentryAppHangEpisode) -> Bool {
+            switch status {
+            case .active: return true
+            case .paused(let id): return id == episode.id && episode.outcome != .ongoing
             }
         }
     }
 
     private struct Observers {
         var generation = UUID()
-        var entries: [SentryAppHangTrackerObserverToken: ObserverEntry] = [:]
+        var hangObservers: [SentryAppHangTrackerObserverToken: HangObserver] = [:]
+        var episodeObservers: [SentryAppHangTrackerObserverToken: EpisodeObserver] = [:]
+        var observation: SentryAppHangObservation?
+
+        var isEmpty: Bool {
+            hangObservers.isEmpty && episodeObservers.isEmpty
+        }
+
+        var hasActiveEpisodeObserver: Bool {
+            episodeObservers.values.contains { $0.isActive }
+        }
     }
 
     // MARK: - State
 
+    private let options: SentryHangOptions
+    // The dependency container owns this tracker. Only episode observers need the profiler.
+    private weak var profilerDependencies: SentryAppHangTrackerDependencies?
+    private var profiler: SentryAppHangProfiler?
+    // nil means no caller owns delivery. An empty array means the owner has no backlog.
+    private let pending = SentryMutex<[() -> Void]?>(nil)
+    private let dispatchQueueWrapper: SentryDispatchQueueWrapper
+    private let dateProvider: SentryCurrentDateProvider
     private let runLoopDelayTracker: SentryRunLoopDelayTracker
     private var runLoopDelayTrackerObserverToken: SentryRunLoopDelayTrackerObserverToken?
     private let observers = SentryMutex(Observers())
 
     // MARK: - Implementation
 
-    init(runLoopDelayTracker: SentryRunLoopDelayTracker) {
+    init(runLoopDelayTracker: SentryRunLoopDelayTracker, options: SentryHangOptions, dependencies: SentryAppHangTrackerDependencies) {
+        self.options = options
+        profilerDependencies = dependencies
+        dispatchQueueWrapper = dependencies.dispatchQueueWrapper
+        dateProvider = dependencies.dateProvider
         self.runLoopDelayTracker = runLoopDelayTracker
     }
 
@@ -87,71 +107,156 @@ final class SentryDefaultAppHangTracker {
     /// - Parameter handler: Called on a **background queue** with hang information.
     /// - Precondition: Must be called on main queue.
     func addObserver(threshold: TimeInterval, handler: @escaping SentryAppHangTrackerHandler) -> SentryAppHangTrackerObserverToken {
-        addObserver(.hang(threshold: threshold, handler: handler, hasBeenNotified: false))
+        let token = SentryAppHangTrackerObserverToken()
+        let observer = HangObserver(threshold: threshold, handler: handler)
+        observers.withLock { $0.hangObservers[token] = observer }
+        startIfNecessary()
+        return token
     }
 
-    /// Observes profiling and reporting eligibility changes and recovery on the polling queue.
-    /// Removal interrupts an ongoing episode. If a callback is pending, it delivers the interruption next.
+    /// All V3 observers share one episode and one set of samples for each run-loop delay.
     /// - Precondition: Must be called on main queue.
-    func addObserver(profilingThreshold: SentryDuration, reportingThreshold: SentryDuration, tracksProgress: Bool = false,
-                     handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken {
-        let observation = SentryAppHangObservation(profilingThreshold: profilingThreshold, reportingThreshold: reportingThreshold, tracksProgress: tracksProgress)
-        return addObserver(.episode(observation, EpisodeDelivery(handler)))
+    func addObserver(
+        onDiagnostic: @escaping SentryAppHangProfiler.Completion,
+        handler: @escaping SentryAppHangEpisodeHandler
+    ) -> SentryAppHangTrackerObserverToken? {
+        if profiler == nil, let profilerDependencies {
+            profiler = SentryAppHangProfiler(
+                interval: options.profilingSampleInterval.timeInterval,
+                maxDuration: options.profilingMaxDuration.timeInterval,
+                dependencies: profilerDependencies
+            )
+        }
+        guard profiler != nil else {
+            SentrySDKLog.warning("Unable to create the V3 app hang profiler")
+            return nil
+        }
+        let token = SentryAppHangTrackerObserverToken()
+        observers.withLock { state in
+            if state.observation == nil {
+                state.observation = SentryAppHangObservation(
+                    profilingThreshold: options.profilingThreshold,
+                    reportingThreshold: options.reportingThreshold
+                )
+            } else {
+                state.observation?.resume()
+            }
+            state.episodeObservers[token] = EpisodeObserver(onDiagnostic: onDiagnostic, handler: handler)
+        }
+        startIfNecessary()
+        return token
     }
 
     /// Keep a reportable episode subscribed only for its eventual recovery.
     func pauseEpisodeObserver(token: SentryAppHangTrackerObserverToken, backgrounded: Bool) -> Bool {
         let (retained, deliver) = observers.withLock { state -> (Bool, (() -> Void)?) in
-            guard case .episode(var observation, let delivery)? = state.entries[token] else { return (false, nil) }
-            let (retained, update) = observation.pause(backgrounded: backgrounded)
-            state.entries[token] = .episode(observation, delivery)
-            return (retained, update.flatMap(delivery.enqueue))
+            guard state.episodeObservers[token] != nil else { return (false, nil) }
+            let episodeID = state.observation?.reportableEpisodeID
+            state.episodeObservers[token]?.status = .paused(awaitingRecoveryOf: episodeID)
+            if state.hasActiveEpisodeObserver {
+                return (episodeID != nil, nil)
+            }
+            guard let result = state.observation?.pause(backgrounded: backgrounded, at: dateProvider.date()) else {
+                return (false, nil)
+            }
+            return (result.retained, result.update.flatMap { enqueue($0, for: state.episodeObservers) })
         }
         deliver?()
         return retained
     }
 
-    func resumeEpisodeObserver(token: SentryAppHangTrackerObserverToken) {
+    func resumeObserver(token: SentryAppHangTrackerObserverToken) {
         observers.withLock { state in
-            guard case .episode(var observation, let delivery)? = state.entries[token] else { return }
-            observation.resume()
-            state.entries[token] = .episode(observation, delivery)
+            guard state.episodeObservers[token] != nil else { return }
+            state.episodeObservers[token]?.status = .active
+            state.observation?.resume()
         }
     }
 
-    private func addObserver(_ entry: ObserverEntry) -> SentryAppHangTrackerObserverToken {
-        let token = SentryAppHangTrackerObserverToken()
-        observers.withLock { $0.entries[token] = entry }
-        startIfNecessary()
-        return token
-    }
-
-    /// Removes the observer with the given token
-    ///
-    /// - Precondition: Must be called on main queue
+    /// An integration can be released off main while the main thread is hung.
+    /// Only the last subscriber can stop the shared profiler.
     func removeObserver(token: SentryAppHangTrackerObserverToken) {
-        typealias Interruption = (episode: SentryAppHangEpisode, deliver: (() -> Void)?)
-        // Prevent the removed handler from being deallocated inside `withLock`. Its deinit chain could re-enter the lock and deadlock.
-        let (removed, isEmpty, interruption) = observers.withLock { observers -> (ObserverEntry?, Bool, Interruption?) in
-            let removed = observers.entries.removeValue(forKey: token)
-            let isEmpty = observers.entries.isEmpty
-            if isEmpty {
-                observers.generation = UUID()
+        observers.withLock { state in
+            if state.episodeObservers.count == 1, state.episodeObservers[token] != nil {
+                profiler?.stopSampling()
             }
-            guard case .episode(var observation, let delivery)? = removed, let episode = observation.interrupt() else {
-                return (removed, isEmpty, nil)
+        }
+        dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [self] in
+            removeObserverOnMain(token: token)
+        }
+    }
+
+    private func removeObserverOnMain(token: SentryAppHangTrackerObserverToken) {
+        typealias RemovedObservers = (hang: HangObserver?, episode: EpisodeObserver?)
+        // Release handlers outside the lock because their deinit chains can re-enter the tracker.
+        let (removed, isEmpty, deliver) = observers.withLock { state -> (RemovedObservers, Bool, (() -> Void)?) in
+            let hang = state.hangObservers.removeValue(forKey: token)
+            let observer = state.episodeObservers.removeValue(forKey: token)
+            if state.isEmpty { state.generation = UUID() }
+            guard let observer else { return ((hang, nil), state.isEmpty, nil) }
+
+            var deliver: (() -> Void)?
+            if state.episodeObservers.isEmpty {
+                if let update = state.observation?.interrupt(at: dateProvider.date()) {
+                    let interruption = enqueue(update, for: [token: observer])
+                    deliver = {
+                        SentrySDKLog.debug("Removing V3 app hang observer interrupted an ongoing \(update.episode.duration.timeInterval)s episode")
+                        interruption?()
+                    }
+                } else {
+                    deliver = { SentrySDKLog.debug("Removed V3 app hang observer with no eligible episode to interrupt") }
+                }
+                state.observation = nil
+            } else if observer.isActive, !state.hasActiveEpisodeObserver,
+                      let update = state.observation?.pause(backgrounded: false, at: dateProvider.date()).update {
+                deliver = enqueue(update, for: state.episodeObservers)
             }
-            return (removed, isEmpty, (episode, delivery.enqueue(episode)))
+            return ((hang, observer), state.isEmpty, deliver)
         }
 
-        if isEmpty {
-            stopIfRunning()
+        withExtendedLifetime(removed) {
+            if isEmpty { stopIfRunning() }
         }
-        if let interruption {
-            SentrySDKLog.debug("Removing V3 app hang observer interrupted an ongoing \(interruption.episode.duration.timeInterval)s episode")
-            interruption.deliver?()
-        } else if case .episode? = removed {
-            SentrySDKLog.debug("Removed V3 app hang observer with no eligible episode to interrupt")
+        deliver?()
+    }
+
+    // Commit delivery order under the tracker lock. Call the profiler and observers outside it.
+    private func enqueue(
+        _ update: SentryAppHangObservation.Update,
+        for recipients: [SentryAppHangTrackerObserverToken: EpisodeObserver]
+    ) -> (() -> Void)? {
+        guard let profiler else { return nil }
+        let episode = update.episode
+        let deliver = {
+            profiler.observe(update) { episode, diagnostic in
+                for observer in recipients.values where observer.receives(episode) {
+                    observer.onDiagnostic(episode, diagnostic)
+                }
+            }
+            SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(update.isSamplingEligible), reporting eligible: \(update.isReportingEligible)")
+            for (token, observer) in recipients where observer.receives(episode) {
+                observer.handler(token, episode)
+            }
+        }
+        return pending.withLock { backlog in
+            if backlog != nil {
+                backlog?.append(deliver)
+                return nil
+            }
+            backlog = []
+            return { [pending] in
+                deliver()
+                while let batch = pending.withLock({ backlog -> [() -> Void]? in
+                    guard let batch = backlog, !batch.isEmpty else {
+                        backlog = nil
+                        return nil
+                    }
+                    backlog = []
+                    return batch
+                }) {
+                    batch.forEach { $0() }
+                }
+            }
         }
     }
 
@@ -177,21 +282,16 @@ final class SentryDefaultAppHangTracker {
         let notifications: [() -> Void] = observers.withLock { observers in
             guard observers.generation == generation else { return [] }
             var notifications: [() -> Void] = []
-            for (token, entry) in observers.entries {
-                switch entry {
-                case .hang(let threshold, let handler, let hasBeenNotified):
-                    let isHang = delay.isOngoing && (hasBeenNotified || delay.duration > threshold)
-                    guard isHang != hasBeenNotified else { continue }
-                    observers.entries[token] = .hang(threshold: threshold, handler: handler, hasBeenNotified: isHang)
-                    let hang = SentryAppHang(duration: delay.duration, state: isHang ? .started : .ended)
-                    notifications.append { handler(hang) }
-                case .episode(var observation, let delivery):
-                    let episode = observation.observe(delay)
-                    observers.entries[token] = .episode(observation, delivery)
-                    if let episode, let deliver = delivery.enqueue(episode) {
-                        notifications.append(deliver)
-                    }
-                }
+            for (token, observer) in observers.hangObservers {
+                let isHang = delay.isOngoing && (observer.hasBeenNotified || delay.duration > observer.threshold)
+                guard isHang != observer.hasBeenNotified else { continue }
+                observers.hangObservers[token]?.hasBeenNotified = isHang
+                let hang = SentryAppHang(duration: delay.duration, state: isHang ? .started : .ended)
+                notifications.append { observer.handler(hang) }
+            }
+            if let update = observers.observation?.observe(delay),
+               let deliver = enqueue(update, for: observers.episodeObservers) {
+                notifications.append(deliver)
             }
             return notifications
         }

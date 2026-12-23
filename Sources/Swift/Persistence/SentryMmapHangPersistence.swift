@@ -5,6 +5,7 @@ import Foundation
 final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
     struct Files {
         let metadata: Metadata
+        let episode: SentryHangMappedEpisodeBytes
         let images: SentryHangMappedTable
         let frames: SentryHangMappedTable
         let nodes: SentryHangMappedTable
@@ -21,6 +22,7 @@ final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
             sdkVersion: String,
             capacities: SentryHangPersistence.Capacities
         ) throws {
+            episode = try .init(creating: directory)
             images = try .init(creating: directory, layout: Image.fileLayout, collectionID: id, capacity: capacities.records.images)
             frames = try .init(creating: directory, layout: Frame.fileLayout, collectionID: id, capacity: capacities.records.frames)
             nodes = try .init(creating: directory, layout: Node.fileLayout, collectionID: id, capacity: capacities.records.nodes)
@@ -32,6 +34,7 @@ final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
         init(reading directory: URL, id: SentryHangPersistence.ID, maximumCapacities: SentryHangPersistence.Capacities) throws {
             metadata = try Metadata.Reader().read(from: directory, id: id)
 
+            episode = try .init(reading: directory, collectionID: id)
             images = try .init(reading: directory, layout: Image.fileLayout, collectionID: id, maximumCapacity: maximumCapacities.records.images)
             frames = try .init(reading: directory, layout: Frame.fileLayout, collectionID: id, maximumCapacity: maximumCapacities.records.frames)
             nodes = try .init(reading: directory, layout: Node.fileLayout, collectionID: id, maximumCapacity: maximumCapacities.records.nodes)
@@ -40,26 +43,28 @@ final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
     }
 
     private let files: Files
-    let episode: SentryMappedHangEpisode?
 
     init(
         id: SentryHangPersistence.ID,
         createdAt: Date,
         sdkVersion: String,
         capacities: SentryHangPersistence.Capacities,
-        store: SentryHangCollectionStore,
-        tracksEpisode: Bool = false
+        store: SentryHangCollectionStore
     ) throws {
         // If creation fails because the directory already exists, it is not ours to clean up.
         let directory = try store.createDirectory(for: id)
         do {
             self.files = try Files(creating: directory, id: id, createdAt: createdAt, sdkVersion: sdkVersion, capacities: capacities)
-            episode = tracksEpisode ? try SentryMappedHangEpisode(creating: directory) : nil
         } catch {
             store.removeDirectory(for: id)
             SentrySDKLog.error("Failed to initialize mapped hang collection \(id): \(error.localizedDescription)")
             throw error
         }
+    }
+
+    func publishEpisode(_ episode: SentryHangPersistence.Episode) throws {
+        let writer = Episode.Writer(episode: files.episode)
+        try writer.publish(episode)
     }
 
     func appendImage(_ image: SentryHangPersistence.Image) throws -> SentryHangPersistence.Image.ID {
