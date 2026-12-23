@@ -21,7 +21,7 @@ public class SentrySessionReplayIntegration: NSObject, SwiftIntegration, SentryS
     @objc public let viewPhotographer: SentryViewPhotographer
     
     private let replayOptions: SentryReplayOptions
-    private let rateLimits: RateLimits
+    private let rateLimits: RateLimits?
     private let random: SentryRandomProtocol
     private let captureScheduler: SentrySessionReplayRunLoopCaptureScheduler
     private var startedAsFullSession = false
@@ -79,8 +79,11 @@ public class SentrySessionReplayIntegration: NSObject, SwiftIntegration, SentryS
         self.replayOptions = options.sessionReplay
         self.experimentalOptions = options.experimental
         self.notificationCenter = dependencies.notificationCenterWrapper
-        self.rateLimits = dependencies.rateLimits
-        self.dateProvider = dependencies.dateProvider
+        let dateProvider = dependencies.dateProvider
+        self.dateProvider = dateProvider
+        self.rateLimits = options.parsedDsn.map {
+            dependencies.rateLimitProvider.rateLimits(for: $0, dateProvider: dateProvider)
+        }
         self.random = dependencies.random
         self.captureScheduler = dependencies.sessionReplayCaptureScheduler
         self.debuggerStatusProvider = dependencies.debuggerStatusProvider
@@ -555,7 +558,10 @@ public class SentrySessionReplayIntegration: NSObject, SwiftIntegration, SentryS
     public func sessionReplayNewSegment(replayEvent: SentryReplayEvent, replayRecording: SentryReplayRecording, videoUrl: URL) {
         SentrySDKLog.debug("[Session Replay] New segment with replay event, eventId: \(replayEvent.eventId), segmentId: \(replayEvent.segmentId)")
 
-        if rateLimits.isRateLimitActive(.replay) || rateLimits.isRateLimitActive(.all) {
+        // This check stops recording early. Manual replay can lack a DSN in its own options
+        // while sending through a configured client. The HTTP transport still applies the
+        // sending client's DSN limits before upload.
+        if let rateLimits, rateLimits.isRateLimitActive(.replay) || rateLimits.isRateLimitActive(.all) {
             // A late segment of a stopped replay (e.g. flush then stop then start) must not stop the
             // replay that replaced it, which may be buffering and would outlive the rate limit.
             guard currentReplayId.withLock({ $0 == replayEvent.eventId }) else { return }

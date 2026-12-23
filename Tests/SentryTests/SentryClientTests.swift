@@ -9,7 +9,14 @@ import XCTest
 
 extension SentryClientInternal {
     convenience init(options: Options, fileManager: SentryFileManager) {
-        let transports = TransportInitializer.initTransports(options, dateProvider: SentryDependencyContainer.sharedInstance().dateProvider, sentryFileManager: fileManager, rateLimits: SentryDependencyContainer.sharedInstance().rateLimits, reachability: TestSentryReachability())
+        let dependencies = SentryDependencyContainer.sharedInstance()
+        let transports = TransportInitializer.initTransports(
+            options,
+            dateProvider: dependencies.dateProvider,
+            sentryFileManager: fileManager,
+            rateLimitProvider: dependencies.rateLimitProvider,
+            reachability: TestSentryReachability()
+        )
 
         let transportAdapter = SentryTransportAdapter(transports: transports, options: options)
 
@@ -189,6 +196,143 @@ final class SentryClientTests: XCTestCase {
         super.tearDown()
         // swiftlint:disable:next avoid_clear_test_state - just disabled to allow adding the SwiftLint rule. Please double check if you can remove this when touching this.
         clearTestState()
+    }
+
+    func testCapture_whenOneDsnReceivesRetryAfter_shouldBackOffOnlyThatDsn() throws {
+        // -- Arrange --
+        let (clientA, clientB) = try makeRateLimitTestClients(statusCode: 429, headers: ["Retry-After": "60"])
+        clientB.capture(message: "Triggers the backoff")
+        clientB.flush(timeout: 5)
+        XCTAssertEqual(RateLimitURLProtocol.projects.withLock { $0 }, ["42"])
+
+        // -- Act --
+        clientB.capture(message: "Rate limited")
+        clientB.flush(timeout: 5)
+        clientA.capture(message: "Not rate limited")
+        clientA.flush(timeout: 5)
+
+        // -- Assert --
+        XCTAssertEqual(RateLimitURLProtocol.projects.withLock { $0 }, ["42", "41"])
+    }
+
+    func testCapture_whenOneDsnReceivesCategoryRateLimit_shouldDropOnlyMatchingItemsForThatDsn() throws {
+        // -- Arrange --
+        let (clientA, clientB) = try makeRateLimitTestClients(statusCode: 200, headers: ["X-Sentry-Rate-Limits": "60:error:key"])
+        clientB.capture(message: "Triggers the error rate limit")
+        clientB.flush(timeout: 5)
+        XCTAssertEqual(RateLimitURLProtocol.projects.withLock { $0 }, ["42"])
+
+        // -- Act & Assert --
+        clientB.capture(message: "Rate limited")
+        clientB.flush(timeout: 5)
+        XCTAssertEqual(RateLimitURLProtocol.projects.withLock { $0 }, ["42"])
+
+        clientB.helper.capture(session: SentrySession(releaseName: "release", distinctId: "user"))
+        clientB.flush(timeout: 5)
+        XCTAssertEqual(RateLimitURLProtocol.projects.withLock { $0 }, ["42", "42"])
+
+        clientA.capture(message: "Not rate limited")
+        clientA.flush(timeout: 5)
+        XCTAssertEqual(RateLimitURLProtocol.projects.withLock { $0 }, ["42", "42", "41"])
+    }
+
+#if DEBUG
+    func testInit_whenDsnMissing_shouldNotQueryTheRateLimitProvider() throws {
+        // -- Arrange --
+        let cacheDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+        addTeardownBlock { try FileManager.default.removeItem(at: cacheDirectory) }
+        let options = Options()
+        options.dsn = nil
+        options.enableSpotlight = true
+        options.cacheDirectoryPath = cacheDirectory.path
+        let dependencies = SentryDependencyContainer.sharedInstance()
+        dependencies.dispatchQueueWrapper = TestSentryDispatchQueueWrapper()
+        dependencies.rateLimitProvider = UnexpectedRateLimitProvider()
+
+        // -- Act & Assert --
+        XCTAssertNotNil(SentryClient(options: options))
+    }
+
+    private final class UnexpectedRateLimitProvider: NSObject, SentryRateLimitProvider {
+        func rateLimits(for dsn: SentryDsn, dateProvider: SentryCurrentDateProvider) -> RateLimits {
+            XCTFail("A client without a DSN must not look up a rate limiter")
+            return TestRateLimits()
+        }
+    }
+
+    func testCapture_whenRateLimitProviderInjected_shouldHonorItsBackoff() throws {
+        // -- Arrange --
+        let dependencies = SentryDependencyContainer.sharedInstance()
+        let provider = SentryDefaultRateLimitProvider()
+        let dsn = try SentryDsn(string: "https://key@rate-limit.invalid/42")
+        let rateLimits = provider.rateLimits(for: dsn, dateProvider: dependencies.dateProvider)
+        rateLimits.update(try TestResponseFactory.createRetryAfterResponse(headerValue: "60"))
+        dependencies.rateLimitProvider = provider
+        let (clientA, clientB) = try makeRateLimitTestClients(statusCode: 200, headers: [:])
+
+        // -- Act --
+        clientB.capture(message: "Rate limited by the injected provider")
+        clientB.flush(timeout: 5)
+        clientA.capture(message: "Not rate limited")
+        clientA.flush(timeout: 5)
+
+        // -- Assert --
+        XCTAssertEqual(RateLimitURLProtocol.projects.withLock { $0 }, ["41"])
+    }
+#endif
+
+    private func makeRateLimitTestClients(statusCode: Int, headers: [String: String]) throws -> (SentryClient, SentryClient) {
+        let cacheDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+        addTeardownBlock { try FileManager.default.removeItem(at: cacheDirectory) }
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [RateLimitURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        RateLimitURLProtocol.projects.withLock { $0.removeAll() }
+        RateLimitURLProtocol.response.withLock { $0 = (statusCode, headers) }
+        addTeardownBlock { session.invalidateAndCancel() }
+
+        func makeClient(project: String) throws -> SentryClient {
+            let options = Options()
+            options.dsn = "https://key@rate-limit.invalid/\(project)"
+            options.cacheDirectoryPath = cacheDirectory.path
+            options.urlSession = session
+            options.sendClientReports = false
+            return try XCTUnwrap(SentryClient(options: options))
+        }
+
+        return try (makeClient(project: "41"), makeClient(project: "42"))
+    }
+
+    private final class RateLimitURLProtocol: URLProtocol {
+        static let projects = SentryMutex<[String]>([])
+        static let response = SentryMutex<(Int, [String: String])>((200, [:]))
+
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+        override func startLoading() {
+            guard let url = request.url, let project = url.pathComponents.dropLast().last else {
+                client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+                return
+            }
+            let shouldRateLimit = Self.projects.withLock { projects in
+                let shouldRateLimit = project == "42" && !projects.contains(project)
+                projects.append(project)
+                return shouldRateLimit
+            }
+            let (statusCode, headers) = shouldRateLimit ? Self.response.withLock { $0 } : (200, [:])
+            guard let response = HTTPURLResponse(url: url, statusCode: statusCode, httpVersion: "HTTP/1.1", headerFields: headers) else {
+                client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+                return
+            }
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocolDidFinishLoading(self)
+        }
+
+        override func stopLoading() {}
     }
 
     func testInit_CallsDeleteOldEnvelopeItemsInvocations() throws {

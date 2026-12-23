@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSArray<id<SentryTransport>> *)initTransports:(SentryOptions *)options
                                     dateProvider:(id<SentryCurrentDateProvider>)dateProvider
                                sentryFileManager:(SentryFileManager *)sentryFileManager
-                                      rateLimits:(id<SentryRateLimits>)rateLimits
+                               rateLimitProvider:(id)rateLimitProvider
                                     reachability:(SentryReachability *)reachability
 {
     NSMutableArray<id<SentryTransport>> *transports = [NSMutableArray array];
@@ -25,10 +25,6 @@ NS_ASSUME_NONNULL_BEGIN
     NSURLSession *session = [self getUrlSession:options];
     id<SentryRequestManager> requestManager =
         [[SentryQueueableRequestManager alloc] initWithSession:session];
-    SentryEnvelopeRateLimit *envelopeRateLimit =
-        [[SentryEnvelopeRateLimit alloc] initWithRateLimits:rateLimits];
-    SentryDispatchQueueWrapper *dispatchQueueWrapper = [self createDispatchQueueWrapper];
-
     SentryNSURLRequestBuilder *requestBuilder = [[SentryNSURLRequestBuilder alloc] init];
 
     if (options.enableSpotlight) {
@@ -43,9 +39,14 @@ NS_ASSUME_NONNULL_BEGIN
         SENTRY_LOG_DEBUG(@"Spotlight is disabled in options, not adding Spotlight transport.");
     }
 
-    if (options.parsedDsn) {
+    SentryDsn *dsn = options.parsedDsn;
+    if (dsn != nil) {
         SENTRY_LOG_DEBUG(@"Options contain parsed DSN, creating HTTP transport.");
-        SentryDsn *_Nonnull dsn = SENTRY_UNWRAP_NULLABLE(SentryDsn, options.parsedDsn);
+        id<SentryRateLimits> rateLimits = [rateLimitProvider rateLimitsForDsn:dsn
+                                                                 dateProvider:dateProvider];
+        SentryEnvelopeRateLimit *envelopeRateLimit =
+            [[SentryEnvelopeRateLimit alloc] initWithRateLimits:rateLimits];
+        SentryDispatchQueueWrapper *dispatchQueueWrapper = [self createDispatchQueueWrapper];
 
         SentryHttpTransport *httpTransport =
             [[SentryHttpTransport alloc] initWithDsn:dsn

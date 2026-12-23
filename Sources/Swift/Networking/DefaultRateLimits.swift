@@ -29,6 +29,14 @@ public final class DefaultRateLimits: NSObject, RateLimits {
         super.init()
     }
 
+    convenience init(currentDateProvider: SentryCurrentDateProvider) {
+        self.init(
+            retryAfterHeaderParser: RetryAfterHeaderParser(httpDateParser: HttpDateParser(), currentDateProvider: currentDateProvider),
+            andRateLimitParser: RateLimitParser(currentDateProvider: currentDateProvider),
+            currentDateProvider: currentDateProvider
+        )
+    }
+
     @objc
     public func isRateLimitActive(_ category: SentryDataCategory) -> Bool {
         let categoryDate = rateLimits.getRateLimit(for: category)

@@ -78,6 +78,24 @@ final class SentryDependencyContainerTests: XCTestCase {
 
 #endif // os(macOS)
 
+    func testRateLimits_whenDsnsShareAnEndpoint_shouldScopeBackoffToTheFullDsn() throws {
+        // -- Arrange --
+        let provider = SentryDependencyContainer.sharedInstance().rateLimitProvider
+        let dateProvider = TestCurrentDateProvider()
+        let dsn = "https://first-key@rate-limit.invalid/42"
+        let rateLimits = provider.rateLimits(for: try SentryDsn(string: dsn), dateProvider: dateProvider)
+        let response = try TestResponseFactory.createRetryAfterResponse(headerValue: "60")
+
+        // -- Act --
+        rateLimits.update(response)
+
+        // -- Assert --
+        let sameDsn = try SentryDsn(string: dsn)
+        let differentKey = try SentryDsn(string: "https://second-key@rate-limit.invalid/42")
+        XCTAssertTrue(provider.rateLimits(for: sameDsn, dateProvider: dateProvider).isRateLimitActive(.error))
+        XCTAssertFalse(provider.rateLimits(for: differentKey, dateProvider: dateProvider).isRateLimitActive(.error))
+    }
+
     func testDebuggerStatusProvider_whenUsingDefaultDependencies_shouldUseSysctlWrapper() {
         let container = SentryDependencyContainer.sharedInstance()
 
@@ -156,10 +174,11 @@ final class SentryDependencyContainerTests: XCTestCase {
      * While this testing scenario is atypical for production, we heavily call reset in our tests and saw crashes and problems
      * related to that. Therefore, it makes sense to ensure thread safety.
      */
-    func testThreadSafety_ResetAndAccessProperties() {
+    func testThreadSafety_ResetAndAccessProperties() throws {
 
         let options = Options()
         options.dsn = SentryDependencyContainerTests.dsn
+        let dsn = try XCTUnwrap(options.parsedDsn)
         SentrySDK.setStart(with: options)
 
         let iterations = 100
@@ -196,7 +215,9 @@ final class SentryDependencyContainerTests: XCTestCase {
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().sysctlWrapper)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().debuggerStatusProvider)
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().applicationStateProvider)
-                    XCTAssertNotNil(SentryDependencyContainer.sharedInstance().rateLimits)
+                    let container = SentryDependencyContainer.sharedInstance()
+                    let rateLimits = container.rateLimitProvider.rateLimits(for: dsn, dateProvider: container.dateProvider)
+                    XCTAssertFalse(rateLimits.isRateLimitActive(.all))
                     XCTAssertNotNil(SentryDependencyContainer.sharedInstance().reachability)
 
 #if os(iOS) || os(tvOS)

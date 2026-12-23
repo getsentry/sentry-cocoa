@@ -92,7 +92,7 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         [SentryTransportFactory initTransports:options
                                   dateProvider:dependencies.dateProvider
                              sentryFileManager:fileManager
-                                    rateLimits:dependencies.rateLimits
+                             rateLimitProvider:dependencies.rateLimitProvider
                                   reachability:dependencies.reachability];
 
     SentryTransportAdapter *transportAdapter =
