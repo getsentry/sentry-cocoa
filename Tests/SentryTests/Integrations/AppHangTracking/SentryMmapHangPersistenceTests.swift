@@ -18,6 +18,74 @@ final class SentryMmapHangPersistenceTests: XCTestCase {
         store = try makeMappedTestHangStore()
     }
 
+    func testOpenReadView_whenWriterIsReleased_shouldRecoverRecordedStacks() throws {
+        // -- Arrange --
+        let collectionID = Records.ID(rawValue: UUID())
+        let image = Records.Image(path: "/Tést.app", debugUUID: UUID(), loadAddress: 0x1000, size: 0x2000, preferredLoadAddress: 0)
+        let secondImage = Records.Image(path: "/Other", debugUUID: nil, loadAddress: 0x3000, size: 0x1000, preferredLoadAddress: nil)
+        do {
+            let backend = try SentryMmapHangPersistence(
+                id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: capacities, store: store
+            )
+            let recorder = SentryHangStackRecorder(backend: backend)
+            let stack: [Records.CapturedFrame] = [
+                .init(instructionAddress: 0x1100, image: image),
+                .init(instructionAddress: 0x1200, image: nil)
+            ]
+            try recorder.recordStack(stack, forThread: 8)
+            try recorder.recordStack(stack, forThread: 8)
+            try recorder.recordStack([.init(instructionAddress: 0x3100, image: secondImage)], forThread: UInt64.max)
+        }
+
+        // -- Act --
+        let view = try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: capacities, store: store)
+
+        // -- Assert --
+        XCTAssertEqual(store.listCollectionIDs(), [collectionID])
+        XCTAssertEqual(view.createdAt, createdAt)
+        XCTAssertEqual(view.imageCount, 2)
+        XCTAssertEqual(view.frameCount, 3)
+        XCTAssertEqual(view.nodeCount, 3)
+        XCTAssertEqual(try view.image(at: 0), image)
+        XCTAssertEqual(try view.image(at: 1), secondImage)
+        XCTAssertEqual(try view.frame(at: 0), .init(instructionAddress: 0x1100, imageID: .init(rawValue: 0)))
+        XCTAssertEqual(try view.frame(at: 1), .init(instructionAddress: 0x1200, imageID: nil))
+        XCTAssertEqual(try view.frame(at: 2), .init(instructionAddress: 0x3100, imageID: .init(rawValue: 1)))
+        let nodes = try (0..<view.nodeCount).map(view.node(at:))
+        XCTAssertEqual(nodes.map(\.identity), [
+            .init(parent: .root(threadID: 8), frameID: .init(rawValue: 0)),
+            .init(parent: .node(.init(rawValue: 0)), frameID: .init(rawValue: 1)),
+            .init(parent: .root(threadID: UInt64.max), frameID: .init(rawValue: 2))
+        ])
+        XCTAssertEqual(nodes.map(\.exclusiveSampleCount), [0, 2, 1])
+    }
+
+    func testRecordStack_whenNodeCapacityRunsOut_shouldReopenWithoutAPartialCount() throws {
+        // -- Arrange --
+        let collectionID = Records.ID(rawValue: UUID())
+        let limits = Records.Capacities(images: 0, frames: 3, nodes: 2, stringBytes: 0)
+        let root = Records.CapturedFrame(instructionAddress: 0x1100, image: nil)
+        do {
+            let backend = try SentryMmapHangPersistence(
+                id: collectionID, createdAt: createdAt, sdkVersion: Self.defaultSDKVersion, capacities: limits, store: store
+            )
+            let recorder = SentryHangStackRecorder(backend: backend)
+            try recorder.recordStack([root], forThread: 1)
+
+            // -- Act --
+            let longerStack: [Records.CapturedFrame] = [root, .init(instructionAddress: 0x1200, image: nil), .init(instructionAddress: 0x1300, image: nil)]
+            XCTAssertThrowsError(try recorder.recordStack(longerStack, forThread: 1)) {
+                XCTAssertEqual($0 as? Records.WriteError, .capacityExceeded)
+            }
+        }
+        let view = try SentryMmapHangPersistence.openReadView(id: collectionID, maximumCapacities: limits, store: store)
+
+        // -- Assert --
+        XCTAssertEqual(view.nodeCount, 2)
+        XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 1)
+        XCTAssertEqual(try view.node(at: 1).exclusiveSampleCount, 0)
+    }
+
     func testRecordSample_whenExclusiveCountIsFull_shouldNotWrap() throws {
         // -- Arrange --
         let collectionID = Records.ID(rawValue: UUID())
