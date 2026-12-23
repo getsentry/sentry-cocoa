@@ -75,7 +75,7 @@ extension SentryMmapHangPersistence {
                 let countOffset = offset + RecordLayout.Offset.sampleCount
                 let (nextCount, overflowed) = file.counter(at: countOffset).addingReportingOverflow(1)
                 guard !overflowed else { throw SentryHangPersistence.WriteError.capacityExceeded }
-                // The caller serializes writes. The aligned release store publishes the whole count
+                // The manager serializes writers. The aligned release store publishes the whole count
                 // without exposing a torn value or implying any order of writeback across the files.
                 file.publishCounter(nextCount, at: countOffset)
             }
