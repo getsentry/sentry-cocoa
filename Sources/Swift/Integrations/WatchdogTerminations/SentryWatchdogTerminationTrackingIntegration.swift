@@ -80,12 +80,21 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
     }
 
     private static func syncWatchdogScopeObserver(_ scopeObserver: SentryScopeObserver, from outerScope: Scope) {
-        // Add the observer to the scope so that it can be notified when the scope changes.
-        outerScope.add(scopeObserver)
+        outerScope.performWithContextLocked {
+            outerScope.add(scopeObserver)
+            let context = outerScope.contextDictionary
+            let seedContext = {
+                scopeObserver.setContext(context as? [String: [String: Any]])
+            }
 
-        // Sync the current context to the observer to capture context modifications that happened
-        // before installation.
-        scopeObserver.setContext(outerScope.contextDictionary as? [String: [String: Any]])
+            // A reentrant flag update can be overwritten before setContext returns.
+            if let buffer = outerScope.featureFlagBuffer as? SentryFeatureFlagBufferWrapper {
+                buffer.withContextNotification(in: context, notify: seedContext)
+            } else {
+                seedContext()
+            }
+        }
+
         scopeObserver.setUser(outerScope.userObject)
         scopeObserver.setEnvironment(outerScope.environmentString)
         scopeObserver.setDist(outerScope.distString)

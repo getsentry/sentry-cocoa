@@ -12,6 +12,7 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
     private class Fixture {
         let crashWrapper = TestSentryCrashWrapper(processInfoWrapper: ProcessInfo.processInfo)
         let dispatchQueue = TestSentryDispatchQueueWrapper()
+        var priorityWaits: [TimeInterval] = []
         
         var sut: SentryCrashReportSink {
             return getSut(crashHandlerEventSource: TestEventSources.crashHandlerEventSource())
@@ -37,6 +38,9 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
         fixture = Fixture()
         
         givenSdkWithHub()
+        getTestClient().waitForPriorityEnvelopes = { [weak self] timeout in
+            self?.fixture.priorityWaits.append(timeout)
+        }
     }
     
     override func tearDown() {
@@ -88,61 +92,66 @@ class SentryCrashReportSinkTests: SentrySDKIntegrationTestsBase {
     
     func testAppStartCrash_LowerBound_CallsFlush() throws {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 0.001
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
-        XCTAssertEqual(1, client.flushInvocations.count)
-        XCTAssertEqual(try XCTUnwrap(client.flushInvocations.first), 5, accuracy: 0.001)
+        XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(1, fixture.priorityWaits.count)
+        XCTAssertEqual(try XCTUnwrap(fixture.priorityWaits.first), 5, accuracy: 0.001)
         XCTAssertEqual(0, fixture.dispatchQueue.dispatchAsyncCalled)
     }
-    
+
     func testAppStartCrash_LowerBound_SetsDetectedStartUpCrash() {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 0.001
-        
+
         filterReportWithAttachment()
-        
+
         XCTAssertEqual(SentrySDK.detectedStartUpCrash, true)
     }
-    
+
     func testAppStartCrash_UpperBound_CallsFlush() throws {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 2.0
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
-        XCTAssertEqual(1, client.flushInvocations.count)
-        XCTAssertEqual(try XCTUnwrap(client.flushInvocations.first), 5, accuracy: 0.001)
+        XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(1, fixture.priorityWaits.count)
+        XCTAssertEqual(try XCTUnwrap(fixture.priorityWaits.first), 5, accuracy: 0.001)
         XCTAssertEqual(0, fixture.dispatchQueue.dispatchAsyncCalled)
     }
-    
+
     func testAppStartCrash_DurationTooSmall_DoesNotCallFlush() {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 0
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(0, fixture.priorityWaits.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
-    
+
     func testAppStartCrash_DurationNegative_DoesNotCallFlush() {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = -0.001
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(0, fixture.priorityWaits.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
-    
+
     func testAppStartCrash_DurationTooBig_DoesNotCallFlush() {
         fixture.crashWrapper.internalDurationFromCrashStateInitToLastCrash = 2.00001
-        
+
         filterReportWithAttachment()
-        
+
         let client = getTestClient()
         XCTAssertEqual(0, client.flushInvocations.count)
+        XCTAssertEqual(0, fixture.priorityWaits.count)
         XCTAssertEqual(1, fixture.dispatchQueue.dispatchAsyncCalled)
     }
     
