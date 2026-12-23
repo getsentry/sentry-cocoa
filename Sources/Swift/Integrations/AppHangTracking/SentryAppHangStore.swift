@@ -1,64 +1,41 @@
 import Foundation
 
-/// Owns the mapped episode lifecycle and its handoff to the normal envelope transport.
-// swiftlint:disable:next type_body_length
+/// Coordinates App Hangs V3 recordings and makes pending reports available for delivery.
+///
+/// Tracks the latest reportable observation and finalizes each episode after sampling stops.
+/// At startup, it uses previous-run app state to identify an unresolved foreground hang.
+/// If a crash was recorded, it waits for matching crash evidence before classifying the hang.
+///
+/// The caller serializes episode updates and stops sampling before finalizing a recording.
+/// The store does not detect hangs or send events.
 final class SentryAppHangStore {
     typealias Diagnostic = SentryAppHangFlameGraph.Payload
 
-    /// Mapped storage holds the writer during sampling and only the collection ID afterwards.
-    private enum Storage<Mapped> {
-        case mapped(Mapped)
-        case memory(SentryInMemoryHangPersistence)
-    }
-
     private struct Recording {
-        let storage: Storage<SentryMmapHangPersistence>
         let crashHandlerEnabled: Bool
         var latest: SentryHangPersistence.Episode?
-
-        var backend: any SentryHangPersistenceBackend {
-            switch storage {
-            case .mapped(let backend): return backend
-            case .memory(let backend): return backend
-            }
-        }
     }
-
-    private typealias DiagnosticSource = Storage<SentryHangPersistence.ID>
-
-    // The node cap covers the benchmarked sampling workload and stays below the observed
-    // jump in heap usage (see PR #9864). Frame and image caps match it to allow one distinct
-    // frame per node and one distinct image per frame. The string budget is an arbitrary
-    // limit on UTF-8 image paths, not a measured threshold.
-    static let capacities = SentryHangPersistence.Capacities(
-        images: 20_000,
-        frames: 20_000,
-        nodes: 20_000,
-        stringBytes: 4 * 1_024 * 1_024
-    )
 
     private struct State {
         var recordings: [UUID: Recording] = [:]
-        var liveCollections: Set<SentryHangPersistence.ID> = []
         var previousCrashCandidate: SentryHangPersistence.Episode?
         var previousFatal: SentryHangPersistence.Episode?
-        var memoryReports: [UUID: (report: SentryAppHangReport, graph: Diagnostic)] = [:]
     }
 
-    private static let maximumPendingReports = 5
     private let fileManager: SentryFileManager
     private let crashReporterState: SentryCrashReporterState
     let runId: SentryCurrentRun.ID
     private let state = SentryMutex(State())
     private let capturePending: ((SentryAppHangStore) -> Void)?
     private let reportQueue: SentryDispatchQueueWrapper
-    let collections: SentryDefaultHangCollectionStore
+    private let persistence: SentryAppHangEpisodePersistence
 
     init(
         fileManager: SentryFileManager,
         runId: SentryCurrentRun.ID,
         crashReporterState: SentryCrashReporterState,
         reportQueue: SentryDispatchQueueWrapper,
+        persistence: SentryAppHangEpisodePersistence,
         capturePending: ((SentryAppHangStore) -> Void)? = nil
     ) {
         self.capturePending = capturePending
@@ -66,7 +43,7 @@ final class SentryAppHangStore {
         self.fileManager = fileManager
         self.crashReporterState = crashReporterState
         self.runId = runId
-        collections = SentryDefaultHangCollectionStore(fileManager: fileManager)
+        self.persistence = persistence
     }
 
     // MARK: - Recording
@@ -88,123 +65,32 @@ final class SentryAppHangStore {
                 profilingEndedAt: profiling.endedAt
             )
             recording.latest = checkpoint
-            if case .mapped(let writer) = recording.storage {
-                do {
-                    try writer.publishEpisode(checkpoint)
-                } catch {
-                    SentrySDKLog.warning("Unable to persist app hang checkpoint \(episode.id): \(error)")
-                }
+            do {
+                try persistence.publishEpisode(checkpoint)
+            } catch {
+                SentrySDKLog.warning("Unable to persist app hang checkpoint \(episode.id): \(error)")
             }
         }
         state.withLock { $0.recordings[episode.id] = recording }
     }
 
     private func startRecording(_ episode: SentryAppHangEpisode) -> Recording {
-        let id = SentryHangPersistence.ID(rawValue: episode.id)
         let crashHandlerEnabled = crashReporterState.installed
-        if let writer = try? startCollection(id: id, createdAt: episode.observedAt) {
-            return Recording(storage: .mapped(writer), crashHandlerEnabled: crashHandlerEnabled)
-        }
-        let memory = SentryInMemoryHangPersistence(capacities: Self.capacities)
-        return Recording(storage: .memory(memory), crashHandlerEnabled: crashHandlerEnabled)
+        persistence.startRecording(id: .init(rawValue: episode.id), createdAt: episode.observedAt)
+        return Recording(crashHandlerEnabled: crashHandlerEnabled)
     }
 
     func makeRecorder(for episodeID: UUID) -> SentryHangStackRecorder? {
-        let backend = state.withLock { $0.recordings[episodeID]?.backend }
-        return backend.map { SentryHangStackRecorder(backend: $0) }
-    }
-
-    /// The sampling queue has drained. Release the mapped writer before opening a read view.
-    private func detachRecording(for episodeID: UUID) -> (DiagnosticSource, SentryHangPersistence.Episode?)? {
-        guard let recording = state.withLock({ $0.recordings.removeValue(forKey: episodeID) }) else { return nil }
-        switch recording.storage {
-        case .mapped: return (.mapped(.init(rawValue: episodeID)), recording.latest)
-        case .memory(let memory): return (.memory(memory), recording.latest)
-        }
+        persistence.recordingBackend(for: .init(rawValue: episodeID)).map { SentryHangStackRecorder(backend: $0) }
     }
 
     func finishRecording(for episodeID: UUID) {
-        guard let (source, latest) = detachRecording(for: episodeID) else { return }
+        guard let recording = state.withLock({ $0.recordings.removeValue(forKey: episodeID) }) else { return }
+        let id = SentryHangPersistence.ID(rawValue: episodeID)
         reportQueue.dispatchAsync { [self] in
-            guard let latest, latest.episode.outcome == .recovered else {
-                if case .mapped(let id) = source { discardCollection(id: id) }
-                return
-            }
-            switch source {
-            case .mapped(let id):
-                state.withLock { _ = $0.liveCollections.remove(id) }
-                trimPendingReports(loadPendingReports())
-            case .memory(let backend):
-                if let graph = SentryAppHangFlameGraph.makePayload(
-                    images: backend.images, frames: backend.frames, nodes: backend.nodes,
-                    attributedThreadID: SentryAppHangFlameGraph.mainThreadID
-                ) {
-                    stageMemoryReport(SentryAppHangReport(episode: latest, isFatal: false), graph: graph)
-                }
-            }
-            capturePending?(self)
-        }
-    }
-
-    // MARK: - Collections
-
-    func startCollection(id: SentryHangPersistence.ID, createdAt: Date) throws -> SentryMmapHangPersistence {
-        state.withLock { _ = $0.liveCollections.insert(id) }
-        do {
-            return try SentryMmapHangPersistence(
-                id: id, createdAt: createdAt, sdkVersion: SentryMeta.versionString, capacities: Self.capacities, store: collections
-            )
-        } catch {
-            state.withLock { _ = $0.liveCollections.remove(id) }
-            throw error
-        }
-    }
-
-    func discardCollection(id: SentryHangPersistence.ID) {
-        collections.removeDirectory(for: id)
-        state.withLock { _ = $0.liveCollections.remove(id) }
-    }
-
-    func readCollection(id: SentryHangPersistence.ID) throws -> SentryMmapHangPersistence.ReadView {
-        try SentryMmapHangPersistence.openReadView(id: id, maximumCapacities: Self.capacities, store: collections)
-    }
-
-    func readEpisode(id: SentryHangPersistence.ID) throws -> SentryHangPersistence.Episode? {
-        guard let directory = collections.existingDirectory(for: id) else { return nil }
-        do {
-            return try SentryMmapHangPersistence.Episode.Reader().read(from: directory, id: id)
-        } catch let error as POSIXError where error.code == .ENOENT {
-            return nil
-        }
-    }
-
-    /// Return the surviving collections for restoration, skipping any still being recorded.
-    @discardableResult
-    func pruneCollections(now: Date) -> [SentryHangPersistence.ID] {
-        let cutoff = now.addingTimeInterval(-30 * 24 * 60 * 60)
-        return collections.listCollectionIDs().filter { id in
-            guard !state.withLock({ $0.liveCollections.contains(id) }),
-                  let directory = collections.existingDirectory(for: id) else { return false }
-            do {
-                let metadata = try SentryMmapHangPersistence.Metadata.Reader().read(from: directory, id: id)
-                if metadata.createdAt >= cutoff { return true }
-            } catch SentryHangMappedStorageError.unsupportedVersion {
-                // A different SDK release may still be able to read this collection.
-                return false
-            } catch {
-                SentrySDKLog.warning("Removing unreadable mapped app hang \(id): \(error)")
-            }
-            collections.removeDirectory(for: id)
-            return false
-        }
-    }
-
-    private func stageMemoryReport(_ report: SentryAppHangReport, graph: Diagnostic) {
-        state.withLock { state in
-            state.memoryReports[report.id] = (report, graph)
-            if state.memoryReports.count > Self.maximumPendingReports,
-               let oldest = state.memoryReports.values.filter({ $0.report.id != report.id }).min(by: { $0.report.observedAt < $1.report.observedAt }) {
-                state.memoryReports.removeValue(forKey: oldest.report.id)
+            persistence.finishRecording(id: id, checkpoint: recording.latest)
+            if recording.latest?.episode.outcome == .recovered {
+                capturePending?(self)
             }
         }
     }
@@ -222,11 +108,17 @@ final class SentryAppHangStore {
               let previous = fileManager.readPreviousAppState(), previous.runId != nil else { return nil }
         if let previousFatalHang { return previousFatalHang }
         var candidate: SentryHangPersistence.Episode?
-        for id in collections.listCollectionIDs() {
-            guard let checkpoint = try? readEpisode(id: id), !checkpoint.isInferredFatal,
-                  isFatal(checkpoint, previous: previous, current: currentAppState),
-                  candidate.map({ $0.episode.observedAt < checkpoint.episode.observedAt }) != false else { continue }
-            candidate = checkpoint
+        for id in persistence.persistedEpisodeIDs() {
+            do {
+                guard let checkpoint = try persistence.readEpisode(id: id), !checkpoint.isInferredFatal,
+                      isFatal(checkpoint, previous: previous, current: currentAppState),
+                      candidate.map({ $0.episode.observedAt < checkpoint.episode.observedAt }) != false else { continue }
+                candidate = checkpoint
+            } catch SentryAppHangEpisodePersistenceError.unsupportedVersion {
+                SentrySDKLog.debug("Skipping fatal app hang classification for \(id) with an unsupported episode version")
+            } catch {
+                SentrySDKLog.error("Unable to read app hang \(id) for fatal classification: \(error)")
+            }
         }
         if crashedLastLaunch {
             state.withLock { $0.previousCrashCandidate = candidate }
@@ -253,10 +145,8 @@ final class SentryAppHangStore {
     }
 
     private func persistInferredFatal(id: SentryHangPersistence.ID) -> Bool {
-        guard let directory = collections.existingDirectory(for: id) else { return false }
         do {
-            try SentryMmapHangPersistence.Episode.markInferredFatal(in: directory, id: id)
-            return true
+            return try persistence.markInferredFatal(id: id)
         } catch {
             SentrySDKLog.warning("Unable to persist fatal app hang classification for \(id): \(error)")
             return false
@@ -278,82 +168,51 @@ final class SentryAppHangStore {
     /// Enqueue before the first capture or recording of this launch.
     func restoreReports(now: Date) {
         reportQueue.dispatchAsync { [self] in
-            let reports = pruneCollections(now: now).compactMap { id in
-                restoreReport(id: id)
+            let cutoff = now.addingTimeInterval(-30 * 24 * 60 * 60)
+            let episodes = persistence.pruneCollections(before: cutoff).compactMap { id in
+                restoreEpisode(id: id)
             }
-            trimPendingReports(reports)
+            persistence.trimPersistedEpisodes(episodes)
             capturePending?(self)
         }
     }
 
-    private func restoreReport(id: SentryHangPersistence.ID) -> SentryAppHangReport? {
+    private func restoreEpisode(id: SentryHangPersistence.ID) -> SentryHangPersistence.Episode? {
         do {
-            if let checkpoint = try readEpisode(id: id) {
+            if let checkpoint = try persistence.readEpisode(id: id) {
                 if checkpoint.isInferredFatal || checkpoint.episode.outcome == .recovered {
-                    return SentryAppHangReport(episode: checkpoint, isFatal: checkpoint.isInferredFatal)
+                    return checkpoint
                 }
                 // The native crash source may finish processing after startup restoration.
                 if checkpoint.runId == runId || state.withLock({ $0.previousCrashCandidate?.episode.id == id.rawValue }) { return nil }
             }
-        } catch SentryHangMappedStorageError.unsupportedVersion {
+        } catch SentryAppHangEpisodePersistenceError.unsupportedVersion {
             return nil
         } catch {
-            SentrySDKLog.warning("Removing unreadable mapped app hang episode \(id): \(error)")
+            SentrySDKLog.warning("Removing unreadable app hang episode \(id): \(error)")
         }
-        collections.removeDirectory(for: id)
+        persistence.removePersistedEpisode(id: id)
         return nil
     }
 
     // MARK: - Pending reports
 
     func pendingReports() -> [SentryAppHangReport] {
-        let memory = state.withLock { $0.memoryReports.values.map(\.report) }
-        return (loadPendingReports() + memory).sorted { $0.observedAt < $1.observedAt }
+        persistence.pendingEpisodes().map {
+            SentryAppHangReport(episode: $0, isFatal: $0.isInferredFatal)
+        }.sorted { $0.observedAt < $1.observedAt }
     }
 
     func readDiagnostic(for report: SentryAppHangReport) -> Diagnostic? {
-        let id = report.id
-        if let graph = state.withLock({ $0.memoryReports[id]?.graph }) {
-            return graph
-        }
         do {
-            return try readMappedDiagnostic(id: .init(rawValue: id))
+            return try persistence.readDiagnostic(id: .init(rawValue: report.id))
         } catch {
-            SentrySDKLog.warning("Unable to reconstruct mapped app hang \(id): \(error)")
+            SentrySDKLog.warning("Unable to reconstruct app hang \(report.id): \(error)")
             return nil
         }
     }
 
-    func readMappedDiagnostic(id: SentryHangPersistence.ID) throws -> Diagnostic? {
-        let view = try readCollection(id: id)
-        let images = try (0..<view.imageCount).map(view.image(at:))
-        let frames = try (0..<view.frameCount).map(view.frame(at:))
-        let nodes = try (0..<view.nodeCount).map(view.node(at:))
-
-        return SentryAppHangFlameGraph.makePayload(
-            images: images, frames: frames, nodes: nodes, attributedThreadID: SentryAppHangFlameGraph.mainThreadID
-        )
-    }
-
     func complete(_ report: SentryAppHangReport) {
-        let id = report.id
-        if state.withLock({ $0.memoryReports.removeValue(forKey: id) }) == nil {
-            collections.removeDirectory(for: .init(rawValue: id))
-        }
-    }
-
-    private func trimPendingReports(_ reports: [SentryAppHangReport]) {
-        for expired in reports.sorted(by: { $0.observedAt < $1.observedAt }).dropLast(Self.maximumPendingReports) {
-            collections.removeDirectory(for: .init(rawValue: expired.id))
-        }
-    }
-
-    private func loadPendingReports() -> [SentryAppHangReport] {
-        collections.listCollectionIDs().compactMap { id -> SentryAppHangReport? in
-            guard !state.withLock({ $0.liveCollections.contains(id) }),
-                  let checkpoint = try? readEpisode(id: id) else { return nil }
-            guard checkpoint.isInferredFatal || checkpoint.episode.outcome == .recovered else { return nil }
-            return SentryAppHangReport(episode: checkpoint, isFatal: checkpoint.isInferredFatal)
-        }
+        persistence.complete(id: .init(rawValue: report.id))
     }
 }

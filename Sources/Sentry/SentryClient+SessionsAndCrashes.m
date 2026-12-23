@@ -25,7 +25,7 @@ extern NSString *const DropSessionLogMessage;
 
 @implementation SentryClientInternal (SessionsAndCrashes)
 
-- (BOOL)enqueueAppHang:(nullable SentryEvent *)event
+- (BOOL)enqueueAppHang:(SentryEvent *)event
                eventId:(SentryId *)eventId
                isFatal:(BOOL)isFatal
                  scope:(SentryScope *)scope
@@ -38,22 +38,19 @@ extern NSString *const DropSessionLogMessage;
 
     SentryEvent *_Nullable preparedEvent = nil;
     SentryHint *_Nullable hint = hintObject;
-    if (event != nil && hint != nil) {
+    if (hint != nil) {
         event.eventId = eventId;
         event.isAppHangV3 = YES;
         event.isFatalEvent = isFatal;
         SentryHint *nonnullHint = SENTRY_UNWRAP_NULLABLE(SentryHint, hint);
-        nonnullHint.attachments =
-            [self processAttachmentsForEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)
-                                 attachments:nonnullHint.attachments];
+        nonnullHint.attachments = [self processAttachmentsForEvent:event
+                                                       attachments:nonnullHint.attachments];
         preparedEvent = [self prepareEvent:event
                                  withScope:scope
                     alwaysAttachStacktrace:NO
                               isFatalEvent:NO
                                       hint:nonnullHint];
         preparedEvent.eventId = eventId;
-    } else if (hint != nil) {
-        [self recordLostEvent:SentryDataCategoryError reason:SentryDiscardReasonBeforeSend];
     }
 
     return !self.isDisabled &&

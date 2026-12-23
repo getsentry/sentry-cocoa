@@ -887,7 +887,10 @@ private final class TrackerDependencies: TrackerTestProviders {
         config.cacheDirectoryPath = NSTemporaryDirectory().appending(UUID().uuidString)
         let files = try SentryFileManager(options: config, dateProvider: clock, dispatchQueueWrapper: TestSentryDispatchQueueWrapper())
         fileManager = files
-        appHangStore = SentryAppHangStore(fileManager: files, runId: currentRun.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: reportQueue)
+        appHangStore = SentryAppHangStore(
+            fileManager: files, runId: currentRun.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: reportQueue,
+            persistence: SentryDefaultAppHangEpisodePersistence(collections: SentryDefaultHangCollectionStore(fileManager: files))
+        )
         let main = SentryThread(threadId: 0)
         main.isMain = true
         let frame = Frame()

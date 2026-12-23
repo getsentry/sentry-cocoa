@@ -122,7 +122,7 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
         fixture.options.experimental.hangs.enableV3 = true
         fixture.storePreviousAppState(previous)
         try recordHang(.ongoing, runId: oldRun.id, appState: previous)
-        let receiving = SentryAppHangStore(fileManager: fixture.fileManager, runId: newRun.id, crashReporterState: fixture.crashReporterState, reportQueue: fixture.dispatchQueue)
+        let receiving = makeHangStore(runId: newRun.id)
         let sut = fixture.getSut(customCurrentAppState: current, appHangStore: receiving)
 
         // -- Act and assert --
@@ -146,7 +146,7 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
             // -- Arrange --
             try recordHang(outcome, runId: matchingRun ? oldRun.id : SentryCurrentRun().id, appState: previous)
             fixture.crashReporterState.internalCrashedLastLaunch = crashed
-            let receiving = SentryAppHangStore(fileManager: fixture.fileManager, runId: newRun.id, crashReporterState: fixture.crashReporterState, reportQueue: fixture.dispatchQueue)
+            let receiving = makeHangStore(runId: newRun.id)
             receiving.classifyPreviousRun(currentAppState: current, crashedLastLaunch: crashed)
             receiving.restoreReports(now: current.systemBootTimestamp.addingTimeInterval(10))
             let sut = fixture.getSut(customCurrentAppState: current, appHangStore: receiving)
@@ -156,15 +156,25 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
         }
     }
 
+    private func makeHangStore(runId: SentryCurrentRun.ID) -> SentryAppHangStore {
+        SentryAppHangStore(
+            fileManager: fixture.fileManager, runId: runId, crashReporterState: fixture.crashReporterState, reportQueue: fixture.dispatchQueue,
+            persistence: SentryDefaultAppHangEpisodePersistence(collections: SentryDefaultHangCollectionStore(fileManager: fixture.fileManager))
+        )
+    }
+
     private func recordHang(_ outcome: SentryAppHangEpisode.Outcome, runId: SentryCurrentRun.ID, appState: SentryAppState) throws {
-        let store = SentryAppHangStore(fileManager: fixture.fileManager, runId: runId, crashReporterState: fixture.crashReporterState, reportQueue: fixture.dispatchQueue)
         let observedAt = appState.systemBootTimestamp.addingTimeInterval(10)
         let episode = SentryAppHangEpisode(
             id: UUID(), startedAt: observedAt.addingTimeInterval(-1), observedAt: observedAt,
             foregroundObservationEndedAt: outcome == .ongoing ? nil : observedAt, backgroundedAt: nil,
             duration: .seconds(1), outcome: outcome
         )
-        let backend = try store.startCollection(id: .init(rawValue: episode.id), createdAt: episode.observedAt)
+        let backend = try SentryMmapHangPersistence(
+            id: .init(rawValue: episode.id), createdAt: episode.observedAt, sdkVersion: "1.2.3",
+            capacities: .init(images: 1, frames: 1, nodes: 1, stringBytes: 32),
+            store: SentryDefaultHangCollectionStore(fileManager: fixture.fileManager)
+        )
         try backend.publishEpisode(
             .init(episode: episode, runId: runId, crashHandlerEnabled: true, profilingStartedAt: nil, profilingEndedAt: nil)
         )

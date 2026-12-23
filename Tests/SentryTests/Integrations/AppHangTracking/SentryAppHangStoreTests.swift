@@ -8,6 +8,7 @@ import XCTest
 
 final class SentryAppHangStoreTests: XCTestCase {
     private var fileManager: SentryFileManager!
+    private var collections: SentryDefaultHangCollectionStore { .init(fileManager: fileManager) }
     private var writers: [UUID: SentryMmapHangPersistence] = [:]
     private let boot = Date(timeIntervalSince1970: 1_000)
     private let time = Date(timeIntervalSince1970: 2_000)
@@ -65,7 +66,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         let original = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: original, address: 0x1234))
         let id = SentryHangPersistence.ID(rawValue: episodeId)
-        let directory = try XCTUnwrap(original.collections.existingDirectory(for: id))
+        let directory = try XCTUnwrap(collections.existingDirectory(for: id))
         fileManager.store(appState(run: oldRun))
         fileManager.moveAppStateToPreviousAppState()
         let store = makeStore(run: newRun)
@@ -86,7 +87,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted(),
                        ["episode.bin", "frames.bin", "images.bin", "metadata.bin", "nodes.bin", "strings.bin"])
         retry.complete(report)
-        XCTAssertNil(retry.collections.existingDirectory(for: id))
+        XCTAssertNil(collections.existingDirectory(for: id))
     }
 
     func testRestoreReports_whenEpisodeDisappears_shouldPreserveClassificationForWatchdog() throws {
@@ -97,7 +98,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         fileManager.moveAppStateToPreviousAppState()
         let relaunched = makeStore(run: newRun)
         let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
-        let directory = try XCTUnwrap(store.collections.existingDirectory(for: .init(rawValue: episodeId)))
+        let directory = try XCTUnwrap(collections.existingDirectory(for: .init(rawValue: episodeId)))
 
         // -- Act --
         fileManager.removeFile(atPath: directory.appendingPathComponent("episode.bin").path)
@@ -327,7 +328,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         }
         XCTAssertEqual(submittedSession?.sessionId, session.sessionId)
         XCTAssertTrue(makeStore(run: SentryCurrentRun()).pendingReports().isEmpty)
-        XCTAssertTrue(reopened.collections.listCollectionIDs().isEmpty)
+        XCTAssertTrue(collections.listCollectionIDs().isEmpty)
     }
 
     func testCapturePending_whenNativeCrashOverlapsOnlyOneHang_shouldSendDistinctCrashAndHang() throws {
@@ -407,15 +408,14 @@ final class SentryAppHangStoreTests: XCTestCase {
         try file.publishEpisode(.init(episode: episode, runId: store.runId, crashHandlerEnabled: true, profilingStartedAt: nil, profilingEndedAt: nil))
 
         // -- Assert --
-        let updated = try XCTUnwrap(store.readEpisode(id: id))
+        let updated = try XCTUnwrap(readEpisode(id: id))
         XCTAssertEqual(updated.episode.duration, .seconds(5))
         XCTAssertEqual(updated.episode.observedAt, time.addingTimeInterval(3))
     }
 
     func testPublish_whenRunIdIsInvalid_shouldRejectUpdateAndLeaveEpisodeUnpublished() throws {
         // -- Arrange --
-        let store = makeStore(run: oldRun)
-        let backend = try createCollection(in: store, id: episodeId, createdAt: time)
+        let backend = try createCollection(id: episodeId, createdAt: time)
         let episode = SentryAppHangEpisode(
             id: episodeId, startedAt: time.addingTimeInterval(-2), observedAt: time,
             foregroundObservationEndedAt: nil, backgroundedAt: nil, duration: .seconds(2), outcome: .ongoing
@@ -429,7 +429,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertThrowsError(try backend.publishEpisode(update)) {
             XCTAssertEqual($0 as? SentryHangPersistence.WriteError, .invalidRunID)
         }
-        XCTAssertNil(try store.readEpisode(id: .init(rawValue: episodeId)))
+        XCTAssertNil(try readEpisode(id: .init(rawValue: episodeId)))
     }
 
     func testClassifyPreviousRun_whenEpisodeVersionIsUnsupported_shouldRetainCollection() throws {
@@ -437,7 +437,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         let store = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: store))
         let id = SentryHangPersistence.ID(rawValue: episodeId)
-        let directory = try XCTUnwrap(store.collections.existingDirectory(for: id))
+        let directory = try XCTUnwrap(collections.existingDirectory(for: id))
         let url = directory.appendingPathComponent("episode.bin")
         var bytes = try Data(contentsOf: url)
         bytes[4] = 4 // Change the version without touching the magic.
@@ -453,7 +453,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         // -- Assert --
         XCTAssertNil(fatal)
         XCTAssertTrue(relaunched.pendingReports().isEmpty)
-        XCTAssertNotNil(relaunched.collections.existingDirectory(for: id))
+        XCTAssertNotNil(collections.existingDirectory(for: id))
     }
 
     func testReadEpisode_whenFatalFlagsContradictObservation_shouldRejectCheckpoint() throws {
@@ -463,7 +463,7 @@ final class SentryAppHangStoreTests: XCTestCase {
             let id = SentryHangPersistence.ID(rawValue: UUID())
             XCTAssertNotNil(record(outcome, in: store, id: id.rawValue))
             writers[id.rawValue] = nil
-            let directory = try XCTUnwrap(store.collections.existingDirectory(for: id))
+            let directory = try XCTUnwrap(collections.existingDirectory(for: id))
             let url = directory.appendingPathComponent("episode.bin")
             var bytes = try Data(contentsOf: url)
 
@@ -473,7 +473,7 @@ final class SentryAppHangStoreTests: XCTestCase {
             try bytes.write(to: url)
 
             // -- Assert --
-            XCTAssertThrowsError(try store.readEpisode(id: id)) {
+            XCTAssertThrowsError(try readEpisode(id: id)) {
                 XCTAssertEqual($0 as? SentryHangMappedStorageError, .invalidLayout)
             }
         }
@@ -484,7 +484,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         let store = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: store))
         let id = SentryHangPersistence.ID(rawValue: episodeId)
-        let directory = try XCTUnwrap(store.collections.existingDirectory(for: id))
+        let directory = try XCTUnwrap(collections.existingDirectory(for: id))
         let url = directory.appendingPathComponent("episode.bin")
         var bytes = try Data(contentsOf: url)
         // Generation 1 publishes the second slot. Damage only the unpublished first slot.
@@ -494,7 +494,7 @@ final class SentryAppHangStoreTests: XCTestCase {
 
         // -- Act --
         XCTAssertTrue(fileManager.write(bytes, toPath: url.path))
-        let restored = try XCTUnwrap(store.readEpisode(id: id))
+        let restored = try XCTUnwrap(readEpisode(id: id))
 
         // -- Assert --
         XCTAssertEqual(restored.episode.id, episodeId)
@@ -526,26 +526,27 @@ final class SentryAppHangStoreTests: XCTestCase {
 
     func testPruneCollections_whenOldOrIncomplete_shouldRetainRecentCollections() throws {
         // -- Arrange --
-        let store = makeStore(run: newRun)
+        let persistence = SentryDefaultAppHangEpisodePersistence(collections: collections)
         let recent = UUID()
         let expired = UUID()
         let incomplete = SentryHangPersistence.ID(rawValue: UUID())
-        try writeCollection(in: store, id: recent, address: 0x1234)
-        try writeCollection(in: store, id: expired, address: 0x1234, createdAt: time.addingTimeInterval(-31 * 24 * 60 * 60))
-        _ = try store.collections.createDirectory(for: incomplete)
+        try writeCollection(id: recent, address: 0x1234)
+        try writeCollection(id: expired, address: 0x1234, createdAt: time.addingTimeInterval(-31 * 24 * 60 * 60))
+        _ = try collections.createDirectory(for: incomplete)
 
         // -- Act --
-        store.pruneCollections(now: time)
+        let retained = persistence.pruneCollections(before: time.addingTimeInterval(-30 * 24 * 60 * 60))
 
         // -- Assert --
-        XCTAssertEqual(store.collections.listCollectionIDs(), [.init(rawValue: recent)])
+        XCTAssertEqual(retained, [.init(rawValue: recent)])
+        XCTAssertEqual(collections.listCollectionIDs(), [.init(rawValue: recent)])
     }
 
     func testClassifyPreviousRun_whenEvidenceIsCorrupt_shouldNotInferFatality() throws {
         // -- Arrange --
         let store = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: store))
-        let directory = try XCTUnwrap(store.collections.existingDirectory(for: .init(rawValue: episodeId)))
+        let directory = try XCTUnwrap(collections.existingDirectory(for: .init(rawValue: episodeId)))
         XCTAssertTrue(fileManager.write(Data("invalid metadata".utf8), toPath: directory.appendingPathComponent("episode.bin").path))
         fileManager.store(appState(run: oldRun))
         fileManager.moveAppStateToPreviousAppState()
@@ -571,7 +572,10 @@ final class SentryAppHangStoreTests: XCTestCase {
     private func makeStore(run: SentryCurrentRun) -> SentryAppHangStore {
         let queue = TestSentryDispatchQueueWrapper()
         addTeardownBlock { queue.dispatchAsyncInvocations.removeAll() }
-        return SentryAppHangStore(fileManager: fileManager, runId: run.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: queue)
+        return SentryAppHangStore(
+            fileManager: fileManager, runId: run.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: queue,
+            persistence: SentryDefaultAppHangEpisodePersistence(collections: collections)
+        )
     }
 
     private func record(_ outcome: SentryAppHangEpisode.Outcome, in store: SentryAppHangStore, id: UUID? = nil,
@@ -585,29 +589,33 @@ final class SentryAppHangStoreTests: XCTestCase {
         let record = SentryHangPersistence.Episode(episode: episode, runId: store.runId, crashHandlerEnabled: crashHandlerEnabled, profilingStartedAt: nil, profilingEndedAt: nil)
         do {
             if writers[id] == nil {
-                let backend = try createCollection(in: store, id: id, createdAt: time)
+                let backend = try createCollection(id: id, createdAt: time)
                 if let address { try writeSample(to: backend, address: address, parent: parent) }
                 writers[id] = backend
             }
             let file = try XCTUnwrap(writers[id])
             try file.publishEpisode(record)
-            return try store.readEpisode(id: .init(rawValue: id))
+            return try readEpisode(id: .init(rawValue: id))
         } catch {
             XCTFail("Could not create mapped episode: \(error)")
             return nil
         }
     }
 
-    private func writeCollection(in store: SentryAppHangStore, id: UUID, address: UInt64, createdAt: Date? = nil) throws {
-        let backend = try createCollection(in: store, id: id, createdAt: createdAt ?? time)
+    private func writeCollection(id: UUID, address: UInt64, createdAt: Date? = nil) throws {
+        let backend = try createCollection(id: id, createdAt: createdAt ?? time)
         try writeSample(to: backend, address: address, parent: .root(threadID: 0))
     }
 
-    private func createCollection(in store: SentryAppHangStore, id: UUID, createdAt: Date) throws -> SentryMmapHangPersistence {
+    private func createCollection(id: UUID, createdAt: Date) throws -> SentryMmapHangPersistence {
         try .init(
             id: .init(rawValue: id), createdAt: createdAt, sdkVersion: "1.2.3", capacities: .init(images: 1, frames: 1, nodes: 1, stringBytes: 32),
-            store: store.collections
+            store: collections
         )
+    }
+
+    private func readEpisode(id: SentryHangPersistence.ID) throws -> SentryHangPersistence.Episode? {
+        try SentryMmapHangPersistence.readEpisode(id: id, store: collections)
     }
 
     private func writeSample(to backend: SentryMmapHangPersistence, address: UInt64, parent: SentryHangPersistence.Node.Parent) throws {
