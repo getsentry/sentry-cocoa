@@ -67,6 +67,13 @@ static NSString *const SENTRY_CONTEXT_APP_KEY = @"app";
 - (void)performWithBreadcrumbsLocked:(void(NS_NOESCAPE ^)(void))block
     NS_SWIFT_NAME(performWithBreadcrumbsLocked(_:));
 
+/**
+ * Holds the context lock so an observer can be registered and seeded without a concurrent
+ * context update being overwritten by the initial snapshot.
+ */
+- (void)performWithContextLocked:(void(NS_NOESCAPE ^)(void))block
+    NS_SWIFT_NAME(performWithContextLocked(_:));
+
 - (void)overlayOnEvent:(SentryEvent *)event maxBreadcrumb:(NSUInteger)maxBreadcrumbs;
 
 - (void)addFeatureFlagWithName:(NSString *)name
