@@ -46,7 +46,10 @@ final class SentryAppHangReporterTests: XCTestCase {
             XCTAssertEqual(report.event.context?["replay"]?["replay_id"] as? String, "0123456789abcdef0123456789abcdef")
             XCTAssertEqual(report.event.level, fatal ? .fatal : .error)
             let exception = try XCTUnwrap(report.event.exceptions?.first)
+            XCTAssertEqual(exception.type, fatal ? "FatalAppHang" : "NonFatalAppHang")
             XCTAssertNil(exception.stacktrace)
+            XCTAssertEqual(exception.mechanism?.type, "AppHangV3")
+            XCTAssertEqual(exception.mechanism?.synthetic?.boolValue, true)
             XCTAssertEqual(exception.mechanism?.handled?.boolValue, !fatal)
             XCTAssertEqual(report.event.timestamp, record.observedAt)
             guard case .appHang(let hint?, _) = report.kind else { return XCTFail("Expected a hang with a flamegraph") }
@@ -69,9 +72,9 @@ final class SentryAppHangReporterTests: XCTestCase {
 
         // -- Assert --
         let event = try XCTUnwrap(sink.submittedReports.first?.event)
-        XCTAssertEqual(event.exceptions?.first?.mechanism?.data?["app_hang_duration"] as? Double, 2)
+        XCTAssertNil(event.exceptions?.first?.mechanism?.data?["app_hang_duration"])
         XCTAssertEqual(event.context?["app_hang"] as? [String: Double], [
-            "run_loop_iteration_started_at": 98, "profiling_started_at": 98.25, "profiling_ended_at": 99.75,
+            "duration": 2, "run_loop_iteration_started_at": 98, "profiling_started_at": 98.25, "profiling_ended_at": 99.75,
             "foreground_observation_ended_at": 100, "backgrounded_at": 101, "hang_recovery_observed_at": 160
         ])
     }

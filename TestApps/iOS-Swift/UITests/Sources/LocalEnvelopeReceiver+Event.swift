@@ -96,6 +96,7 @@ extension LocalEnvelopeReceiver {
 
         struct Contexts: Decodable, Sendable {
             struct Hang: Decodable, Sendable {
+                let duration: TimeInterval
                 let runLoopIterationStartedAt: Date
                 let profilingStartedAt: Date?
                 let profilingEndedAt: Date?
@@ -115,14 +116,9 @@ extension LocalEnvelopeReceiver {
         }
 
         struct Mechanism: Decodable, Sendable {
-            struct Details: Decodable, Sendable {
-                let appHangDuration: TimeInterval?
-            }
-
             let type: String?
             let handled: Bool?
             let synthetic: Bool?
-            let data: Details?
         }
 
         private struct ExceptionValues: Decodable, Sendable {

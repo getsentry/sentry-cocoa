@@ -50,9 +50,16 @@ enum ScenarioEventAsserter {
         let crashException = EventAssertions.valuesArray(crash.event["exception"], key: "values").first
         try EventAssertions.assert(!EventAssertions.valuesArray(crashException?["stacktrace"], key: "frames").isEmpty, "Expected the independent crash's stack")
         let hangException = EventAssertions.valuesArray(hang.event["exception"], key: "values").first
+        try EventAssertions.assert(hangException?["type"] as? String == "FatalAppHang", "Expected the fatal hang exception type")
         try EventAssertions.assert(hangException?["stacktrace"] == nil, "Use the flame graph rather than an exception stack for the hang")
         try EventAssertions.assert(hang.event["level"] as? String == "fatal", "Expected a fatal hang")
-        try EventAssertions.assert(mechanism(of: hang.event)["handled"] as? Bool == false, "Expected an unhandled hang")
+        let hangMechanism = mechanism(of: hang.event)
+        try EventAssertions.assert(hangMechanism["handled"] as? Bool == false, "Expected an unhandled hang")
+        try EventAssertions.assert(hangMechanism["synthetic"] as? Bool == true, "Expected a synthetic hang mechanism")
+        let context = EventAssertions.dictionary(EventAssertions.dictionary(hang.event["contexts"])["app_hang"])
+        try EventAssertions.assert((context["duration"] as? Double ?? 0) > 0, "Expected a positive hang duration in the app hang context")
+        let mechanismData = EventAssertions.dictionary(hangMechanism["data"])
+        try EventAssertions.assert(mechanismData["app_hang_duration"] == nil, "Hang duration must not appear in mechanism data")
         try EventAssertions.assert(EventAssertions.string(hang.event["event_id"]) != EventAssertions.string(crash.event["event_id"]), "Expected separate event IDs")
         try EventAssertions.assert(hang.items.contains {
             $0.header["filename"] as? String == "flamegraph.json" && $0.header["attachment_type"] as? String == "event.flamegraph" && !$0.payload.isEmpty

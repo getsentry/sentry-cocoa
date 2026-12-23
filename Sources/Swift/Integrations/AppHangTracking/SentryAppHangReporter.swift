@@ -60,11 +60,10 @@ struct SentryAppHangReporter {
         event.context = ["app_hang": Self.hangContext(for: record)]
         applyPreviousRunData(to: event, runId: record.episode.runId)
         let exception = Exception(value: fatal ? "The app terminated while the main run loop was unresponsive." : "The main run loop was unresponsive and recovered.",
-                                  type: fatal ? "Fatal App Hang" : "App Hang")
+                                  type: fatal ? "FatalAppHang" : "NonFatalAppHang")
         let mechanism = Mechanism(type: "AppHangV3")
         mechanism.handled = NSNumber(value: !fatal)
         mechanism.synthetic = true
-        mechanism.data = ["app_hang_duration": record.episode.episode.duration.timeInterval]
         exception.mechanism = mechanism
         event.exceptions = [exception]
         return event
@@ -102,7 +101,9 @@ struct SentryAppHangReporter {
             "backgrounded_at": episode.backgroundedAt,
             "hang_recovery_observed_at": episode.recoveryObservedAt
         ]
-        return dates.compactMapValues { $0?.timeIntervalSince1970 }
+        var context = dates.compactMapValues { $0?.timeIntervalSince1970 }
+        context["duration"] = episode.duration.timeInterval
+        return context
     }
 
     private func hasAttributedStack(_ data: Data) -> Bool {

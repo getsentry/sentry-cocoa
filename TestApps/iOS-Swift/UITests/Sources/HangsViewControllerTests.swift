@@ -23,7 +23,7 @@ final class HangsViewControllerTests: BaseUITest {
 
         let event = try await awaitEvent(timeout: 5) { $0.mechanism == "AppHangV3" }
         XCTAssertEqual(event.level, "error")
-        XCTAssertEqual(event.exception?.type, "App Hang")
+        XCTAssertEqual(event.exception?.type, "NonFatalAppHang")
         XCTAssertEqual(event.exception?.value, "The main run loop was unresponsive and recovered.")
         XCTAssertEqual(event.exception?.mechanism?.handled, true)
         try assertCommonFields(event, during: triggeredAt...Date())
@@ -47,7 +47,7 @@ final class HangsViewControllerTests: BaseUITest {
 
         let event = try await awaitHang()
         XCTAssertEqual(event.level, "fatal")
-        XCTAssertEqual(event.exception?.type, "Fatal App Hang")
+        XCTAssertEqual(event.exception?.type, "FatalAppHang")
         XCTAssertEqual(event.exception?.value, "The app terminated while the main run loop was unresponsive.")
         XCTAssertEqual(event.exception?.mechanism?.handled, false)
         try assertCommonFields(event, during: triggeredAt...relaunchStartedAt)
@@ -87,7 +87,7 @@ final class HangsViewControllerTests: BaseUITest {
         let event = try await awaitHang()
         try assertCommonFields(event, during: triggeredAt...Date())
         XCTAssertEqual(event.exception?.mechanism?.handled, true)
-        let duration = try XCTUnwrap(event.exception?.mechanism?.data?.appHangDuration)
+        let duration = try XCTUnwrap(event.contexts?.appHang?.duration)
         XCTAssertGreaterThan(duration, 1, "The hang stays reportable after sampling stops")
         let samples = try XCTUnwrap(event.attachments.first { $0.type == "event.flamegraph" }?.attributedSampleCount)
         XCTAssertGreaterThan(samples, 0)
@@ -203,7 +203,7 @@ final class HangsViewControllerTests: BaseUITest {
         XCTAssertNil(exception.threadId)
         let mechanism = try XCTUnwrap(exception.mechanism)
         XCTAssertEqual(mechanism.synthetic, true)
-        let duration = try XCTUnwrap(mechanism.data?.appHangDuration)
+        let duration = try XCTUnwrap(event.contexts?.appHang?.duration)
         XCTAssertGreaterThan(duration, 0)
         XCTAssertLessThanOrEqual(duration, episode.upperBound.timeIntervalSince(episode.lowerBound), "Hang duration is measured in seconds")
         try assertHangTiming(event, handled: mechanism.handled)
