@@ -542,6 +542,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
             watchdogTerminationLogic: watchdogLogic,
+            hangEvidence: options.experimental.hangs.enableV3 ? .v3 : .legacy,
             fileManager: fileManager,
             dateProvider: dateProvider
         )
