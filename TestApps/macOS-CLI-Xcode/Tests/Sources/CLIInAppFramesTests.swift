@@ -24,6 +24,17 @@ final class CLIInAppFramesTests: XCTestCase {
         try assertMainExecutableClassification(executable: symlink)
     }
 
+    func testCLI_whenMainRunLoopStalls_shouldDetectV3AppHang() throws {
+        // -- Arrange --
+        let executable = cliExecutableURL
+
+        // -- Act --
+        let text = try runCLI(executable: executable, arguments: ["--validate-app-hang-tracking"])
+
+        // -- Assert --
+        XCTAssertTrue(text.contains("CLI main run-loop hang detected"), text)
+    }
+
     private var cliExecutableURL: URL {
         Bundle(for: CLIInAppFramesTests.self).bundleURL
             .deletingLastPathComponent()
@@ -35,9 +46,19 @@ final class CLIInAppFramesTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) throws {
+        let text = try runCLI(executable: executable, arguments: ["--validate-in-app-frames"], file: file, line: line)
+        XCTAssertTrue(text.contains("CLI main executable frame classification validated"), text, file: file, line: line)
+    }
+
+    private func runCLI(
+        executable: URL,
+        arguments: [String],
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) throws -> String {
         let process = Process()
         process.executableURL = executable
-        process.arguments = ["--validate-in-app-frames"]
+        process.arguments = arguments
         let output = Pipe()
         process.standardOutput = output
         process.standardError = output
@@ -48,13 +69,13 @@ final class CLIInAppFramesTests: XCTestCase {
         wait(for: [terminated], timeout: 30)
         guard !process.isRunning else {
             process.terminate()
-            return
+            return ""
         }
 
         let data = output.fileHandleForReading.readDataToEndOfFile()
         let text = try XCTUnwrap(String(data: data, encoding: .utf8), file: file, line: line)
         XCTAssertEqual(process.terminationReason, .exit, text, file: file, line: line)
         XCTAssertEqual(process.terminationStatus, 0, text, file: file, line: line)
-        XCTAssertTrue(text.contains("CLI main executable frame classification validated"), text, file: file, line: line)
+        return text
     }
 }
