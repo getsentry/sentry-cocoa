@@ -1193,8 +1193,7 @@ NS_ASSUME_NONNULL_BEGIN
         }
     }
 #endif
-    [client _swiftCaptureLog:log
-                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
+    [client captureLog:log withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
 }
 
 #pragma mark - Protected

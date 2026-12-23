@@ -3921,7 +3921,7 @@ final class SentryClientTests: XCTestCase {
         )
         let scope = Scope()
 
-        sut._swiftCaptureLog(log, with: scope)
+        sut.capture(log: log, scope: scope)
 
         // Verify that the log was passed to the log buffer
         XCTAssertEqual(testProcessor.addLogInvocations.count, 1)
@@ -3946,7 +3946,7 @@ final class SentryClientTests: XCTestCase {
         let scope = Scope()
 
         // -- Act --
-        sut._swiftCaptureLog(log, with: scope)
+        sut.capture(log: log, scope: scope)
 
         // -- Assert --
         XCTAssertEqual(testProcessor.addLogInvocations.count, 1)
@@ -3984,7 +3984,7 @@ final class SentryClientTests: XCTestCase {
         let scope = Scope()
 
         // -- Act --
-        sut._swiftCaptureLog(log, with: scope)
+        sut.capture(log: log, scope: scope)
 
         // -- Assert --
         XCTAssertTrue(beforeSendCalled)
@@ -4011,7 +4011,7 @@ final class SentryClientTests: XCTestCase {
         let log = SentryLog(level: .info, body: "Original message")
 
         // -- Act --
-        sut._swiftCaptureLog(log, with: Scope())
+        sut.capture(log: log, scope: Scope())
 
         // -- Assert --
         XCTAssertEqual(testProcessor.addLogInvocations.count, 1)
@@ -4040,7 +4040,7 @@ final class SentryClientTests: XCTestCase {
         let dispatchAsyncCallsBefore = fixture.dispatchQueue.dispatchAsyncCalled
 
         // -- Act --
-        sut._swiftCaptureLog(log, with: scope)
+        sut.capture(log: log, scope: scope)
 
         // -- Assert --
         XCTAssertTrue(beforeSendCalled)
@@ -4073,7 +4073,7 @@ final class SentryClientTests: XCTestCase {
         let scope = Scope()
 
         // -- Act --
-        sut._swiftCaptureLog(log, with: scope)
+        sut.capture(log: log, scope: scope)
 
         // -- Assert --
         XCTAssertEqual(testProcessor.addLogInvocations.count, 1)
@@ -4107,7 +4107,7 @@ final class SentryClientTests: XCTestCase {
         let scope = Scope()
 
         // -- Act --
-        sut._swiftCaptureLog(log, with: scope)
+        sut.capture(log: log, scope: scope)
 
         // -- Assert --
         XCTAssertTrue(beforeSendCalled, "beforeSendLog should be called")
@@ -4128,7 +4128,7 @@ final class SentryClientTests: XCTestCase {
     }
 
     func testCaptureLog_whenClientDisabled_logDropped() {
-        // The full isDisabled logic is covered elsewhere; this just verifies _swiftCaptureLog
+        // The full isDisabled logic is covered elsewhere; this just verifies capture(log:scope:)
         // consults it. We use the no-DSN case as a representative disabled state.
         // -- Arrange --
         let sut = fixture.getSutWithNoDsn()
@@ -4140,7 +4140,7 @@ final class SentryClientTests: XCTestCase {
         let scope = Scope()
 
         // -- Act --
-        sut._swiftCaptureLog(log, with: scope)
+        sut.capture(log: log, scope: scope)
 
         // -- Assert --
         XCTAssertEqual(testProcessor.addLogInvocations.count, 0, "Log should be dropped when the client is disabled")
