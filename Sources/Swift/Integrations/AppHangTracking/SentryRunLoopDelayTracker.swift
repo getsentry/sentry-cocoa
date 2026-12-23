@@ -223,15 +223,16 @@ final class SentryDefaultRunLoopDelayTracker<T: SentryRunLoopObserver, Dependenc
             let timeout = DispatchTime.now() + DispatchTimeInterval.milliseconds(Int(pollingInterval * 1_000))
             let result = semaphore.wait(timeout: timeout)
             let duration = dateProvider.systemUptime() - started
+            let observedAt = dateProvider.date()
             switch result {
             case .timedOut:
                 // Invoke the snapshot outside the lock so handlers can add or remove observers.
                 guard let handlers = snapshotHandlers(observationID: observationID) else { return }
-                handlers.forEach { $0(.init(duration: duration, isOngoing: true)) }
+                handlers.forEach { $0(.init(duration: duration, isOngoing: true, observedAt: observedAt)) }
                 hasTimedOut = true
             case .success:
                 if hasTimedOut, let handlers = snapshotHandlers(observationID: observationID) {
-                    handlers.forEach { $0(.init(duration: duration, isOngoing: false)) }
+                    handlers.forEach { $0(.init(duration: duration, isOngoing: false, observedAt: observedAt)) }
                 }
                 return
             }

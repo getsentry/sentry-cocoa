@@ -68,11 +68,13 @@ import Foundation
         }
         self.osVersion = osVersion
         
-        // Validate and extract vendorId
-        guard let vendorId = jsonObject["vendor_id"] as? String else {
-            return nil
-        }
-        self.vendorId = vendorId
+        // macOS has no identifier for vendor. UIKit watchdog inference requires it.
+        vendorId = jsonObject["vendor_id"] as? String
+        #if os(macOS)
+        guard vendorId != nil || jsonObject["vendor_id"] == nil else { return nil }
+        #else
+        guard vendorId != nil else { return nil }
+        #endif
         
         // Validate and extract isDebugging
         guard let isDebugging = jsonObject["is_debugging"] as? Bool else {

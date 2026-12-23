@@ -19,7 +19,7 @@ struct SentryMmapHangV1Fixture {
     let secondImage = SentryHangPersistence.Image(path: "/b", debugUUID: nil, loadAddress: 0x3000, size: 0x2000, preferredLoadAddress: 0x4000)
 
     var files: [String: Data] {
-        ["metadata.bin": metadata, "images.bin": images, "frames.bin": frames, "nodes.bin": nodes, "strings.bin": strings]
+        ["metadata.bin": metadata, "episode.bin": episode, "images.bin": images, "frames.bin": frames, "nodes.bin": nodes, "strings.bin": strings]
     }
 
     private var collectionIDBytes: Data {
@@ -32,6 +32,11 @@ struct SentryMmapHangV1Fixture {
             + mappedTestWords(0x3FF0_0000_0000_0000)
             + Data(sdkVersion.utf8)
             + Data(repeating: 0, count: 128 - sdkVersion.utf8.count) // NUL terminator and reserved padding.
+    }
+
+    private var episode: Data {
+        Data([0x53, 0x48, 0x45, 0x50, 1, 0, 0, 0]) // SHEP, v1
+            + Data(repeating: 0, count: 184) // Unpublished header and two empty slots.
     }
 
     private var images: Data {
