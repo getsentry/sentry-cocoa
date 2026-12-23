@@ -31,11 +31,12 @@ import Foundation
         super.init()
     }
 
-    /// Waits for optional replay recovery, then flushes with the remaining budget.
+    /// Waits for optional replay recovery, then flushes high-priority envelopes with the remaining budget.
     @objc public func flushAfterReplayRecoveryIdle() {
+        let waitForPriorityEnvelopes = SentrySDKInternal.currentHub().getClient()?.waitForPriorityEnvelopes
         let start = CFAbsoluteTimeGetCurrent()
         _ = idleGate.waitForIdle(timeout: Self.recoveryWaitTimeout)
         let elapsed = CFAbsoluteTimeGetCurrent() - start
-        SentrySDKInternal.flush(timeout: Self.flushTimeout(afterWaiting: elapsed))
+        waitForPriorityEnvelopes?(Self.flushTimeout(afterWaiting: elapsed))
     }
 }
