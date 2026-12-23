@@ -4,6 +4,7 @@
 @_spi(Private) @testable import Sentry
 #endif
 import _SentryPrivate
+import Darwin
 import SentryTestUtils
 import XCTest
 
@@ -84,6 +85,8 @@ class SentryDefaultThreadInspectorTests: XCTestCase {
     func testGetCurrentThreadsWithStackTrace_whenStableIDsRequested_shouldKeepTheCurrentThreadIDAcrossCaptures() throws {
         // -- Arrange --
         let sut = fixture.getSut(testWithRealMachineContextWrapper: true)
+        var expectedID: UInt64 = 0
+        XCTAssertEqual(pthread_threadid_np(nil, &expectedID), 0)
 
         // -- Act --
         let first = sut.getCurrentThreadsWithStackTrace(usingStableIDs: true)
@@ -93,8 +96,8 @@ class SentryDefaultThreadInspectorTests: XCTestCase {
         try XCTSkipIf(first.isEmpty || second.isEmpty, "Thread capture is unavailable when the runner exceeds the inspector's thread limit")
         let firstID = try XCTUnwrap(first.first(where: { $0.current?.boolValue == true })?.threadId)
         let secondID = try XCTUnwrap(second.first(where: { $0.current?.boolValue == true })?.threadId)
-        XCTAssertGreaterThan(firstID.uint64Value, 0)
-        XCTAssertEqual(firstID, secondID)
+        XCTAssertEqual(firstID.uint64Value, expectedID)
+        XCTAssertEqual(secondID.uint64Value, expectedID)
     }
 
     func testGetCurrentThreadsWithStacktrace() {

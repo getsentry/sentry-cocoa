@@ -122,7 +122,7 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
         fixture.options.experimental.hangs.enableV3 = true
         fixture.storePreviousAppState(previous)
         try recordHang(.ongoing, runId: oldRun.id, appState: previous)
-        let receiving = SentryAppHangStore(fileManager: fixture.fileManager, runId: newRun.id)
+        let receiving = SentryAppHangStore(fileManager: fixture.fileManager, runId: newRun.id, crashReporterState: fixture.crashReporterState, reportQueue: fixture.dispatchQueue)
         let sut = fixture.getSut(customCurrentAppState: current, appHangStore: receiving)
 
         // -- Act and assert --
@@ -146,8 +146,9 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
             // -- Arrange --
             try recordHang(outcome, runId: matchingRun ? oldRun.id : SentryCurrentRun().id, appState: previous)
             fixture.crashReporterState.internalCrashedLastLaunch = crashed
-            let receiving = SentryAppHangStore(fileManager: fixture.fileManager, runId: newRun.id)
+            let receiving = SentryAppHangStore(fileManager: fixture.fileManager, runId: newRun.id, crashReporterState: fixture.crashReporterState, reportQueue: fixture.dispatchQueue)
             receiving.classifyPreviousRun(currentAppState: current, crashedLastLaunch: crashed)
+            receiving.restoreReports(now: current.systemBootTimestamp.addingTimeInterval(10))
             let sut = fixture.getSut(customCurrentAppState: current, appHangStore: receiving)
 
             // -- Act and assert --
@@ -156,13 +157,17 @@ class SentryWatchdogTerminationLogicTests: XCTestCase {
     }
 
     private func recordHang(_ outcome: SentryAppHangEpisode.Outcome, runId: SentryCurrentRun.ID, appState: SentryAppState) throws {
-        let store = SentryAppHangStore(fileManager: fixture.fileManager, runId: runId)
-        let episode = SentryAppHangEpisode(duration: .seconds(1), isSamplingEligible: true, isReportingEligible: true, outcome: outcome)
+        let store = SentryAppHangStore(fileManager: fixture.fileManager, runId: runId, crashReporterState: fixture.crashReporterState, reportQueue: fixture.dispatchQueue)
         let observedAt = appState.systemBootTimestamp.addingTimeInterval(10)
-        let backend = try store.startCollection(id: .init(rawValue: episode.id), createdAt: observedAt)
-        XCTAssertNotNil(store.record(episode, observedAt: observedAt, startedAt: observedAt.addingTimeInterval(-1), timing: .init(), mapped: backend.episode) {
-            .init(release: appState.releaseName, environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
-        })
+        let episode = SentryAppHangEpisode(
+            id: UUID(), startedAt: observedAt.addingTimeInterval(-1), observedAt: observedAt,
+            foregroundObservationEndedAt: outcome == .ongoing ? nil : observedAt, backgroundedAt: nil,
+            duration: .seconds(1), outcome: outcome
+        )
+        let backend = try store.startCollection(id: .init(rawValue: episode.id), createdAt: episode.observedAt)
+        try backend.publishEpisode(
+            .init(episode: episode, runId: runId, crashHandlerEnabled: true, profilingStartedAt: nil, profilingEndedAt: nil)
+        )
     }
 
     // MARK: - Watchdog Termination Tracking Disabled

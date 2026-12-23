@@ -29,9 +29,6 @@ class BaseUITest: XCTestCase {
         // The exact `ui-tests` environment disables HTTP transport in Debug builds.
         app.launchEnvironment[SentrySDKOverrides.Scope.environment.rawValue] = capturesSentryEnvelopes ? "ui-tests-local" : "ui-tests"
         app.launchArguments.append(SentrySDKOverrides.Special.wipeDataOnLaunch.rawValue)
-        if capturesSentryEnvelopes {
-            app.launchArguments.append(SentrySDKOverrides.WatchdogTerminations.disableTracking.rawValue)
-        }
         if automaticallyLaunchAndTerminateApp {
             launchApp(activateBeforeLaunch: !capturesSentryEnvelopes)
         }

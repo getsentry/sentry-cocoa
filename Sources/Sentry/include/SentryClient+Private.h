@@ -224,6 +224,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)enqueueAppHang:(nullable SentryEvent *)event
                eventId:(SentryId *)eventId
                isFatal:(BOOL)isFatal
+                 scope:(SentryScope *)scope
                   hint:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
                session:(nullable SENTRY_SWIFT_MIGRATION_ID(SentrySession))session;
 

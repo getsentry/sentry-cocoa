@@ -225,7 +225,8 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private var _crashHandlerEventSource: SentryCrashHandlerEventSource?
     @objc public lazy var crashHandlerEventSource: SentryCrashHandlerEventSource = getLazyVar(\._crashHandlerEventSource) {
         SentryCrashHandlerEventSource(sink: eventSourceSink) { [weak self] runId, timestamp in
-            self?.capturePendingAppHangs(withoutCrashReporter: nil, nativeCrash: (runId, timestamp))
+            guard let self, self.startOptions?.experimental.hangs.enableV3 == true else { return }
+            self.appHangStore?.classifyCrash(runId: runId, timestamp: timestamp)
         }
     }
     var nsDataSwizzling = SentryNSDataSwizzling()
@@ -265,91 +266,46 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         SentryDefaultRunLoopDelayTracker(dependencies: self)
     }()
     lazy var appHangTracker: SentryAppHangTracker = {
-        SentryDefaultAppHangTracker(runLoopDelayTracker: self.runLoopDelayTracker)
+        SentryDefaultAppHangTracker(
+            runLoopDelayTracker: self.runLoopDelayTracker,
+            options: self.startOptions?.experimental.hangs ?? SentryHangOptions(),
+            dependencies: self
+        )
     }()
 
-    private var _appHangProfilingQueue: SentryDispatchQueueWrapper?
-    private var _appHangPersistenceQueue: SentryDispatchQueueWrapper?
     private var _appHangStore: SentryAppHangStore?
 
-    private func getAppHangStore(_ options: Options) -> SentryAppHangStore? {
-        guard options.experimental.hangs.enableV3 else { return nil }
-        return getOptionalLazyVar(\._appHangStore) {
+    var appHangStore: SentryAppHangStore? {
+        getOptionalLazyVar(\._appHangStore) {
             guard let fileManager else { return nil }
-            let store = SentryAppHangStore(fileManager: fileManager, runId: currentRun.id)
-            let now = dateProvider.date()
-            appHangProfilingQueue.dispatchAsync { store.pruneCollections(now: now) }
-            return store
-        }
-    }
-
-    private var appHangProfilingQueue: SentryDispatchQueueWrapper {
-        getLazyVar(\._appHangProfilingQueue) {
-            dispatchFactory.createUtilityQueue("io.sentry.app-hang-profiling", relativePriority: 0)
-        }
-    }
-
-    // Classify the previous run before recording new evidence and stage each recovered report before capture.
-    private var appHangPersistenceQueue: SentryDispatchQueueWrapper {
-        getLazyVar(\._appHangPersistenceQueue) {
-            dispatchFactory.createUtilityQueue("io.sentry.app-hang-persistence", relativePriority: 0)
-        }
-    }
-
-    func capturePendingAppHangs() {
-        let currentAppState: SentryAppState?
-        #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
-        currentAppState = SentrySDKInternal.startInvocations == 1 && !SentrySDKInternal.crashReporterInstalled
-            ? appStateManager.buildCurrentAppState() : nil
-        #else
-        currentAppState = nil
-        #endif
-        capturePendingAppHangs(withoutCrashReporter: currentAppState)
-    }
-
-    private func capturePendingAppHangs(
-        withoutCrashReporter currentAppState: SentryAppState?,
-        liveDiagnostic: (id: UUID, graph: SentryAppHangFlameGraph.Payload)? = nil,
-        nativeCrash: (runId: SentryCurrentRun.ID, timestamp: Date)? = nil
-    ) {
-        guard let options = startOptions, let store = getAppHangStore(options) else { return }
-        let reporter = SentryAppHangReporter(sink: eventSourceSink)
-        let hub = SentrySDKInternal.currentHub()
-        appHangPersistenceQueue.dispatchAsync { [weak hub] in
-            guard let hub, hub === SentrySDKInternal.currentHub() else { return }
-            if let currentAppState {
-                store.classifyPreviousRun(currentAppState: currentAppState, crashedLastLaunch: nil)
-            }
-            if let nativeCrash { store.classifyCrash(runId: nativeCrash.runId, timestamp: nativeCrash.timestamp) }
-            reporter.capturePending(from: store, liveDiagnostic: liveDiagnostic) {
-                hub === SentrySDKInternal.currentHub()
-            }
-        }
-    }
-
-    func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
-        let persistence = startOptions.flatMap { options in
-            getAppHangStore(options).map { store in
-                let scope = SentrySDKInternal.currentHub().scope
-                let release = options.releaseName
-                let environment = options.environment
-                let dist = options.dist ?? Bundle.main.infoDictionary?["CFBundleVersion"] as? String
-                let crashHandlerEnabled = SentrySDKInternal.crashReporterInstalled
-                let inAppIncludes = options.inAppIncludes
-                return SentryAppHangProfiler.Persistence(store: store, queue: appHangPersistenceQueue) {
-                    .init(release: release, environment: environment, dist: dist,
-                          scope: SentrySerializationSwift.data(withJSONObject: scope.serialize()), crashHandlerEnabled: crashHandlerEnabled,
-                          inAppIncludes: inAppIncludes)
+            let hub = SentrySDKInternal.currentHub()
+            return SentryAppHangStore(
+                fileManager: fileManager,
+                runId: currentRun.id,
+                crashReporterState: activeCrashReporterState,
+                reportQueue: dispatchFactory.createUtilityQueue("io.sentry.app-hang-reports", relativePriority: 0)
+            ) { [weak self, weak hub] store, diagnostic in
+                guard let self, let hub, hub === SentrySDKInternal.currentHub(), let options = self.startOptions else { return }
+                let reporter = SentryAppHangReporter(sink: self.eventSourceSink, fileManager: fileManager, currentRunId: store.runId,
+                                                     scopeStore: self.scopePersistentStore, maxBreadcrumbs: options.maxBreadcrumbs)
+                reporter.capturePending(from: store, liveDiagnostic: diagnostic) {
+                    hub === SentrySDKInternal.currentHub()
                 }
             }
         }
-        let hub = SentrySDKInternal.currentHub()
-        return SentryAppHangProfiler(interval: interval, maxDuration: maxDuration, dependencies: self, queue: appHangProfilingQueue, persistence: persistence) { [weak self, weak hub] episode, diagnostic in
-            onFinished(episode, diagnostic)
-            if episode.outcome == .recovered, hub != nil, hub === SentrySDKInternal.currentHub() {
-                let liveDiagnostic = (try? diagnostic.get()).map { (id: episode.id, graph: $0) }
-                self?.capturePendingAppHangs(withoutCrashReporter: nil, liveDiagnostic: liveDiagnostic)
-            }
+    }
+
+    private var _appHangEpisodeProcessingQueue: SentryDispatchQueueWrapper?
+    var appHangEpisodeProcessingQueue: SentryDispatchQueueWrapper {
+        getLazyVar(\._appHangEpisodeProcessingQueue) {
+            dispatchFactory.createUtilityQueue("io.sentry.app-hang-episodes", relativePriority: 0)
+        }
+    }
+
+    private var _appHangStackSamplingQueue: SentryDispatchQueueWrapper?
+    var appHangStackSamplingQueue: SentryDispatchQueueWrapper {
+        getLazyVar(\._appHangStackSamplingQueue) {
+            dispatchFactory.createUtilityQueue("io.sentry.app-hang-profiling", relativePriority: 0)
         }
     }
 
@@ -519,6 +475,16 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         }
     }
 
+    private func makeWatchdogTerminationLogic(_ options: Options) -> SentryWatchdogTerminationLogic {
+        SentryWatchdogTerminationLogic(
+            options: options,
+            activeCrashReporterState: activeCrashReporterState,
+            isSimulatorBuild: Self.isSimulatorBuild,
+            appStateManager: appStateManager,
+            appHangStore: options.experimental.hangs.enableV3 ? appHangStore : nil
+        )
+    }
+
     private var terminationTracker: SentryWatchdogTerminationTracker?
     func getWatchdogTerminationTracker(_ options: Options) -> SentryWatchdogTerminationTracker? {
         getOptionalLazyVar(\.terminationTracker) {
@@ -535,16 +501,9 @@ extension SentryFileManager: SentryFileManagerProtocol { }
 
             let dispatchQueueWrapper = dispatchFactory.createUtilityQueue("io.sentry.watchdog-termination-tracker", relativePriority: 0)
 
-            let logic = SentryWatchdogTerminationLogic(
-                options: options,
-                activeCrashReporterState: activeCrashReporterState,
-                isSimulatorBuild: Self.isSimulatorBuild,
-                appStateManager: appStateManager,
-                appHangStore: getAppHangStore(options)
-            )
             return SentryWatchdogTerminationTracker(
                 options: options,
-                watchdogTerminationLogic: logic,
+                watchdogTerminationLogic: makeWatchdogTerminationLogic(options),
                 appStateManager: appStateManager,
                 dispatchQueueWrapper: dispatchQueueWrapper,
                 fileManager: fileManager,
@@ -619,44 +578,36 @@ extension SentryFileManager: SentryFileManagerProtocol { }
             return nil
         }
 
-        let hangEvidence: PreviousRunSessionFinalizer.HangEvidence
+        // Watchdog detection needs the decision even when there is no session to finalize.
+        var fatalAt: Date?
         #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
-        let appHangStore = getAppHangStore(options)
-        if let appHangStore {
-            // Classify before the new run writes evidence, even if no session needs finalizing.
-            let fatal = SentrySDKInternal.startInvocations == 1
-                ? appHangStore.classifyPreviousRun(currentAppState: appStateManager.buildCurrentAppState(), crashedLastLaunch: crashedLastLaunch)
-                : nil
-            hangEvidence = .v3(fatal: fatal.map { record in
-                (timestamp: record.updatedAt, storeSession: { appHangStore.writeSession($0, for: record) })
-            })
-        } else {
-            hangEvidence = .legacy
+        if options.experimental.hangs.enableV3, SentrySDKInternal.startInvocations == 1 {
+            fatalAt = appHangStore?.classifyPreviousRun(
+                currentAppState: appStateManager.buildCurrentAppState(),
+                crashedLastLaunch: crashedLastLaunch
+            )?.episode.observedAt
         }
-        #else
-        hangEvidence = .legacy
         #endif
+        let hangEvidence: PreviousRunSessionFinalizer.HangEvidence = options.experimental.hangs.enableV3 ? .v3(fatalAt: fatalAt) : .legacy
 
-        let isWatchdogTermination: (() -> Bool)?
-        #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        isWatchdogTermination = SentryWatchdogTerminationLogic(
-            options: options,
-            activeCrashReporterState: activeCrashReporterState,
-            isSimulatorBuild: Self.isSimulatorBuild,
-            appStateManager: appStateManager,
-            appHangStore: appHangStore
-        ).isWatchdogTermination
-        #else
-        isWatchdogTermination = nil
-        #endif
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         return PreviousRunSessionFinalizer(
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
-            isWatchdogTermination: isWatchdogTermination,
+            watchdogTerminationLogic: makeWatchdogTerminationLogic(options),
             hangEvidence: hangEvidence,
             fileManager: fileManager,
             dateProvider: dateProvider
         )
+#else
+        return PreviousRunSessionFinalizer(
+            crashedLastLaunch: crashedLastLaunch,
+            activeDurationSinceLastCrash: activeDurationSinceLastCrash,
+            hangEvidence: hangEvidence,
+            fileManager: fileManager,
+            dateProvider: dateProvider
+        )
+#endif
     }
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
@@ -1290,10 +1241,15 @@ protocol AppHangTrackerProvider {
 }
 extension SentryDependencyContainer: AppHangTrackerProvider { }
 
-protocol AppHangProfilerBuilder {
-    func capturePendingAppHangs()
-    func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler
+protocol AppHangStoreProvider {
+    var appHangStore: SentryAppHangStore? { get }
 }
-extension SentryDependencyContainer: AppHangProfilerBuilder { }
+extension SentryDependencyContainer: AppHangStoreProvider { }
+
+protocol AppHangProfilerQueueProvider {
+    var appHangEpisodeProcessingQueue: SentryDispatchQueueWrapper { get }
+    var appHangStackSamplingQueue: SentryDispatchQueueWrapper { get }
+}
+extension SentryDependencyContainer: AppHangProfilerQueueProvider { }
 
 //swiftlint:enable file_length missing_docs

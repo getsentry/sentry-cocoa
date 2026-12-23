@@ -54,14 +54,14 @@ struct SentryHubEventSourceSink: SentryEventSourceSink {
             hub.capture(event: report.event, scope: hub.scope, hint: hint)
             return .accepted
         case let .appHang(hint, session):
-            return enqueueHang(report.event, hint: hint, session: session, client: client, beforeAccepting: beforeAccepting)
+            return enqueueHang(report.event, hint: hint, session: session, scope: hub.scope, client: client, beforeAccepting: beforeAccepting)
         }
     }
 
     private func enqueueHang(_ event: Event, hint: Hint?, session: SentrySession?,
-                             client: SentryClientInternal, beforeAccepting: () -> Bool) -> SentryEventSourceSubmissionResult {
+                             scope: Scope, client: SentryClientInternal, beforeAccepting: () -> Bool) -> SentryEventSourceSubmissionResult {
         guard !client.isDisabled else { return .unavailable }
         guard beforeAccepting() else { return .withdrawn }
-        return client.enqueueAppHang(event, eventId: event.eventId, isFatal: event.isFatalEvent, hint: hint, session: session) ? .accepted : .unavailable
+        return client.enqueueAppHang(event, eventId: event.eventId, isFatal: event.isFatalEvent, scope: scope, hint: hint, session: session) ? .accepted : .unavailable
     }
 }

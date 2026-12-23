@@ -8,12 +8,28 @@ import _SentryPrivate
 import XCTest
 
 final class SentryAppHangReporterTests: XCTestCase {
+    private var files: SentryFileManager!
+    private let currentRun = SentryCurrentRun()
+
+    override func setUpWithError() throws {
+        try super.setUpWithError()
+        let options = Options()
+        options.dsn = "https://test@example.invalid/1"
+        options.cacheDirectoryPath = NSTemporaryDirectory().appending(UUID().uuidString)
+        files = try SentryFileManager(options: options, dateProvider: TestCurrentDateProvider(), dispatchQueueWrapper: TestSentryDispatchQueueWrapper())
+    }
+
+    override func tearDown() {
+        files?.deleteAllFolders()
+        super.tearDown()
+    }
+
     func testSubmit_whenDiagnosticIsUsable_shouldReportOutcomeWithOriginalContextAndNoCompetingStack() throws {
         for fatal in [false, true] {
             // -- Arrange --
             let sink = TestEventSourceSink()
-            let reporter = SentryAppHangReporter(sink: sink)
             let record = makeRecord(fatal: fatal)
+            let reporter = try makeReporter(sink: sink, files: files, previousRun: record.episode.runId)
             let graph = try flamegraph()
 
             // -- Act --
@@ -23,7 +39,7 @@ final class SentryAppHangReporterTests: XCTestCase {
             XCTAssertEqual(result, .accepted)
             let report = try XCTUnwrap(sink.submittedReports.first)
             XCTAssertEqual(report.source, .appHangV3)
-            XCTAssertEqual(report.runId, record.runId)
+            XCTAssertEqual(report.runId, record.episode.runId)
             XCTAssertEqual(report.event.releaseName, "original@1")
             XCTAssertEqual(report.event.dist, "7")
             XCTAssertEqual(report.event.tags, ["run": "original"])
@@ -32,7 +48,7 @@ final class SentryAppHangReporterTests: XCTestCase {
             let exception = try XCTUnwrap(report.event.exceptions?.first)
             XCTAssertNil(exception.stacktrace)
             XCTAssertEqual(exception.mechanism?.handled?.boolValue, !fatal)
-            XCTAssertEqual(report.event.timestamp, record.updatedAt)
+            XCTAssertEqual(report.event.timestamp, record.observedAt)
             guard case .appHang(let hint?, _) = report.kind else { return XCTFail("Expected a hang with a flamegraph") }
             let attachment = try XCTUnwrap(hint.attachments.first)
             XCTAssertEqual(attachment.filename, "flamegraph.json")
@@ -45,12 +61,8 @@ final class SentryAppHangReporterTests: XCTestCase {
     func testSubmit_whenRecoveryWasObservedAfterBackgrounding_shouldKeepTimestampsSeparateFromDuration() throws {
         // -- Arrange --
         let sink = TestEventSourceSink()
-        let reporter = SentryAppHangReporter(sink: sink)
-        var record = makeRecord(fatal: false)
-        record.updatedAt = Date(timeIntervalSince1970: 160)
-        record.timing = .init(profilingStartedAt: Date(timeIntervalSince1970: 98.25), profilingEndedAt: Date(timeIntervalSince1970: 99.75),
-                              foregroundObservationEndedAt: Date(timeIntervalSince1970: 100), backgroundedAt: Date(timeIntervalSince1970: 101),
-                              recoveryObservedAt: record.updatedAt)
+        let reporter = SentryAppHangReporter(sink: sink, fileManager: files, currentRunId: currentRun.id)
+        let record = makeRecord(fatal: false, backgrounded: true)
 
         // -- Act --
         _ = reporter.submit(record, diagnostic: try flamegraph(), session: nil)
@@ -67,7 +79,7 @@ final class SentryAppHangReporterTests: XCTestCase {
     func testSubmit_whenDiagnosticIsMissingOrInvalid_shouldNotSubmitAnEvent() {
         // -- Arrange --
         let sink = TestEventSourceSink()
-        let reporter = SentryAppHangReporter(sink: sink)
+        let reporter = SentryAppHangReporter(sink: sink, fileManager: files, currentRunId: currentRun.id)
         let record = makeRecord(fatal: false)
 
         // -- Act and assert --
@@ -96,8 +108,8 @@ final class SentryAppHangReporterTests: XCTestCase {
                 hint.attachments.append(Attachment(data: Data("details".utf8), filename: "details.txt"))
                 return event
             }
-            let reporter = SentryAppHangReporter(sink: fixture.sink)
             let record = makeRecord(fatal: true)
+            let reporter = try makeReporter(sink: fixture.sink, files: fixture.files, previousRun: record.episode.runId)
             let session = SentrySession(releaseName: "original@1", distinctId: "user")
             session.endAbnormal(withTimestamp: Date())
             session.abnormalMechanism = "anr_foreground"
@@ -131,21 +143,20 @@ final class SentryAppHangReporterTests: XCTestCase {
         let fixture = try CaptureFixture(options: options)
         defer { fixture.files.deleteAllFolders() }
         let run = SentryCurrentRun()
-        let store = SentryAppHangStore(fileManager: fixture.files, runId: run.id)
-        let episode = SentryAppHangEpisode(duration: .seconds(2), isSamplingEligible: true, isReportingEligible: true, outcome: .recovered)
+        let store = SentryAppHangStore(fileManager: fixture.files, runId: run.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: TestSentryDispatchQueueWrapper())
+        let record = makeRecord(fatal: false, runId: run.id)
+        let episode = record.episode.episode
         let now = Date()
         let id = SentryHangPersistence.ID(rawValue: episode.id)
         let samples = try store.startCollection(id: id, createdAt: now)
         let frame = try samples.appendFrame(.init(instructionAddress: 0x1000, imageID: nil))
         let node = try samples.appendNode(.init(parent: .root(threadID: 0), frameID: frame))
         try samples.recordSample(endingAt: node)
-        let record = try XCTUnwrap(store.record(episode, observedAt: now, startedAt: now.addingTimeInterval(-2), timing: .init(), mapped: samples.episode) {
-            .init(release: "original@1", environment: nil, dist: nil, scope: nil, crashHandlerEnabled: true)
-        })
-        store.stageRecovery(record, mapped: true, memoryDiagnostic: nil)
+        try samples.publishEpisode(record.episode)
+        let relaunched = SentryAppHangStore(fileManager: fixture.files, runId: currentRun.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: TestSentryDispatchQueueWrapper())
 
         // -- Act --
-        SentryAppHangReporter(sink: fixture.sink).capturePending(from: store) { true }
+        SentryAppHangReporter(sink: fixture.sink, fileManager: fixture.files, currentRunId: currentRun.id).capturePending(from: relaunched) { true }
 
         // -- Assert --
         XCTAssertNil(store.collections.existingDirectory(for: id))
@@ -190,12 +201,26 @@ final class SentryAppHangReporterTests: XCTestCase {
         }
     }
 
-    private func makeRecord(fatal: Bool) -> SentryAppHangRecord {
-        let episode = SentryAppHangEpisode(duration: .seconds(2), isSamplingEligible: true, isReportingEligible: true, outcome: fatal ? .ongoing : .recovered)
-        return SentryAppHangRecord(episode: episode, runId: SentryCurrentRun().id, observedAt: Date(timeIntervalSince1970: 100),
-                                   state: fatal ? .fatal : .recovered,
-                                   context: .init(release: "original@1", environment: "production", dist: "7",
-                                                  scope: Data("{\"tags\":{\"run\":\"original\"},\"replay_id\":\"0123456789abcdef0123456789abcdef\"}".utf8), crashHandlerEnabled: true))
+    private func makeReporter(sink: SentryEventSourceSink, files: SentryFileManager, previousRun: SentryCurrentRun.ID) throws -> SentryAppHangReporter {
+        let scope = try XCTUnwrap(SentryScopePersistentStore(fileManager: files, dispatchQueueWrapper: TestSentryDispatchQueueWrapper()))
+        scope.writeDistToDisk(dist: "7")
+        scope.writeTagsToDisk(tags: ["run": "original"])
+        scope.writeContextToDisk(context: ["replay": ["replay_id": "0123456789abcdef0123456789abcdef"]])
+        scope.moveAllCurrentStateToPreviousState()
+        files.store(SentryAppState(releaseName: "original@1", osVersion: "1", vendorId: "sample-vendor", isDebugging: false,
+                                   systemBootTimestamp: Date(timeIntervalSince1970: 1), runId: previousRun))
+        files.moveAppStateToPreviousAppState()
+        return SentryAppHangReporter(sink: sink, fileManager: files, currentRunId: currentRun.id, scopeStore: scope)
+    }
+
+    private func makeRecord(fatal: Bool, backgrounded: Bool = false, runId: SentryCurrentRun.ID = SentryCurrentRun().id) -> SentryAppHangReport {
+        let episode = SentryAppHangEpisode(id: UUID(), startedAt: Date(timeIntervalSince1970: 98), observedAt: Date(timeIntervalSince1970: backgrounded ? 160 : 100),
+                                           foregroundObservationEndedAt: fatal ? nil : Date(timeIntervalSince1970: 100),
+                                           backgroundedAt: backgrounded ? Date(timeIntervalSince1970: 101) : nil,
+                                           duration: .seconds(2), outcome: fatal ? .ongoing : .recovered)
+        let checkpoint = SentryHangPersistence.Episode(episode: episode, runId: runId, crashHandlerEnabled: true,
+                                                       profilingStartedAt: Date(timeIntervalSince1970: 98.25), profilingEndedAt: Date(timeIntervalSince1970: 99.75))
+        return SentryAppHangReport(episode: checkpoint, isFatal: fatal)
     }
 
     private func flamegraph() throws -> Data {

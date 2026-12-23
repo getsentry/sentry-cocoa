@@ -217,14 +217,17 @@ final class HangsViewControllerTests: BaseUITest {
     private func assertHangTiming(_ event: LocalEnvelopeReceiver.Event, handled: Bool?) throws {
         let context = try XCTUnwrap(event.contexts?.appHang)
         let start = try XCTUnwrap(context.profilingStartedAt)
-        let end = try XCTUnwrap(context.profilingEndedAt)
         XCTAssertLessThanOrEqual(context.runLoopIterationStartedAt, start)
-        XCTAssertLessThanOrEqual(start, end)
         if handled == true {
+            let end = try XCTUnwrap(context.profilingEndedAt)
             let recovery = try XCTUnwrap(context.hangRecoveryObservedAt)
+            XCTAssertLessThanOrEqual(start, end)
             XCTAssertLessThanOrEqual(end, recovery)
             XCTAssertEqual(context.foregroundObservationEndedAt, recovery)
         } else {
+            // SIGKILL interrupts sampling before the ten-second profiling deadline.
+            XCTAssertNil(context.profilingEndedAt)
+            XCTAssertNil(context.foregroundObservationEndedAt)
             XCTAssertNil(context.hangRecoveryObservedAt)
         }
     }
