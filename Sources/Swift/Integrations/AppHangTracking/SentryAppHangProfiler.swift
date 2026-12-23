@@ -9,9 +9,6 @@ final class SentryAppHangProfiler {
     private typealias Records = SentryHangPersistence
     private static let mainThreadID = SentryAppHangFlameGraph.mainThreadID
 
-    typealias Diagnostic = SentryAppHangStore.DiagnosticResult
-    typealias Completion = (SentryAppHangEpisode, Diagnostic) -> Void
-
     private let interval: TimeInterval
     private let maxDuration: TimeInterval
     private let inspector: SentryThreadInspector
@@ -63,7 +60,7 @@ final class SentryAppHangProfiler {
         episodeProcessingQueue = dependencies.appHangEpisodeProcessingQueue
     }
 
-    func observe(_ update: SentryAppHangObservation.Update, onFinished: @escaping Completion) {
+    func observe(_ update: SentryAppHangObservation.Update) {
         let episode = update.episode
         let snapshot = sampling.withLock { $0.snapshot(for: episode) }
         episodeProcessingQueue.dispatchAsync { [self] in
@@ -75,7 +72,7 @@ final class SentryAppHangProfiler {
             case .paused, .backgrounded:
                 stackSamplingQueue.dispatchAsync { [self] in cancelNextSample() }
             case .recovered, .interrupted:
-                stackSamplingQueue.dispatchAsync { [self] in finish(episode, onFinished: onFinished) }
+                stackSamplingQueue.dispatchAsync { [self] in finish(episode.id) }
             }
         }
     }
@@ -194,11 +191,9 @@ final class SentryAppHangProfiler {
         return UInt64(value.dropFirst(2), radix: 16)
     }
 
-    private func finish(_ episode: SentryAppHangEpisode, onFinished: @escaping Completion) {
+    private func finish(_ episodeID: UUID) {
         cancelNextSample()
         recorder = nil
-        store.finishRecording(for: episode.id) { result in
-            onFinished(episode, result)
-        }
+        store.finishRecording(for: episodeID)
     }
 }

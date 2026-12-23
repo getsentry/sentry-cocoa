@@ -4,12 +4,6 @@ import Foundation
 // swiftlint:disable:next type_body_length
 final class SentryAppHangStore {
     typealias Diagnostic = SentryAppHangFlameGraph.Payload
-    typealias DiagnosticResult = Result<Diagnostic, DiagnosticFailure>
-
-    enum DiagnosticFailure: Error {
-        case missingMainThread
-        case persistence(Error)
-    }
 
     /// Mapped storage holds the writer during sampling and only the collection ID afterwards.
     private enum Storage<Mapped> {
@@ -56,8 +50,7 @@ final class SentryAppHangStore {
     private let crashReporterState: SentryCrashReporterState
     let runId: SentryCurrentRun.ID
     private let state = SentryMutex(State())
-    typealias LiveDiagnostic = (id: UUID, graph: Diagnostic)
-    private let capturePending: ((SentryAppHangStore, LiveDiagnostic?) -> Void)?
+    private let capturePending: ((SentryAppHangStore) -> Void)?
     private let reportQueue: SentryDispatchQueueWrapper
     let collections: SentryDefaultHangCollectionStore
 
@@ -66,7 +59,7 @@ final class SentryAppHangStore {
         runId: SentryCurrentRun.ID,
         crashReporterState: SentryCrashReporterState,
         reportQueue: SentryDispatchQueueWrapper,
-        capturePending: ((SentryAppHangStore, LiveDiagnostic?) -> Void)? = nil
+        capturePending: ((SentryAppHangStore) -> Void)? = nil
     ) {
         self.capturePending = capturePending
         self.reportQueue = reportQueue
@@ -130,50 +123,26 @@ final class SentryAppHangStore {
         }
     }
 
-    func finishRecording(for episodeID: UUID, completion: @escaping (DiagnosticResult) -> Void) {
+    func finishRecording(for episodeID: UUID) {
         guard let (source, latest) = detachRecording(for: episodeID) else { return }
         reportQueue.dispatchAsync { [self] in
-            // Only reportable hangs have a checkpoint.
-            guard let latest else {
+            guard let latest, latest.episode.outcome == .recovered else {
                 if case .mapped(let id) = source { discardCollection(id: id) }
                 return
             }
-            let result = makeDiagnostic(from: source)
             switch source {
             case .mapped(let id):
-                if latest.episode.outcome == .recovered {
-                    state.withLock { _ = $0.liveCollections.remove(id) }
-                    trimPendingReports(loadPendingReports())
-                } else {
-                    discardCollection(id: id)
-                }
-            case .memory:
-                if latest.episode.outcome == .recovered, case .success(let graph) = result {
+                state.withLock { _ = $0.liveCollections.remove(id) }
+                trimPendingReports(loadPendingReports())
+            case .memory(let backend):
+                if let graph = SentryAppHangFlameGraph.makePayload(
+                    images: backend.images, frames: backend.frames, nodes: backend.nodes,
+                    attributedThreadID: SentryAppHangFlameGraph.mainThreadID
+                ) {
                     stageMemoryReport(SentryAppHangReport(episode: latest, isFatal: false), graph: graph)
                 }
             }
-            completion(result)
-            if latest.episode.outcome == .recovered {
-                capturePending?(self, (try? result.get()).map { (episodeID, $0) })
-            }
-        }
-    }
-
-    private func makeDiagnostic(from source: DiagnosticSource) -> DiagnosticResult {
-        do {
-            let payload: Diagnostic?
-            switch source {
-            case .mapped(let id):
-                payload = try readMappedDiagnostic(id: id)
-            case .memory(let backend):
-                payload = SentryAppHangFlameGraph.makePayload(
-                    images: backend.images, frames: backend.frames, nodes: backend.nodes,
-                    attributedThreadID: SentryAppHangFlameGraph.mainThreadID
-                )
-            }
-            return payload.map { .success($0) } ?? .failure(.missingMainThread)
-        } catch {
-            return .failure(.persistence(error))
+            capturePending?(self)
         }
     }
 
@@ -276,7 +245,7 @@ final class SentryAppHangStore {
             let id = SentryHangPersistence.ID(rawValue: candidate.episode.id)
             guard restoreReport(id: id, fatal: candidate) != nil else { return }
             state.withLock { $0.previousCrashCandidate = nil }
-            capturePending?(self, nil)
+            capturePending?(self)
         }
     }
 
@@ -300,7 +269,7 @@ final class SentryAppHangStore {
                 restoreReport(id: id, fatal: fatal)
             }
             trimPendingReports(reports)
-            capturePending?(self, nil)
+            capturePending?(self)
         }
     }
 
