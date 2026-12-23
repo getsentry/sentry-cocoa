@@ -232,6 +232,10 @@ final class SentryAppHangStore {
             state.withLock { $0.previousCrashCandidate = candidate }
             return nil
         }
+        // Commit before session and watchdog decisions. The next launch can rotate the
+        // original app state out even if this launch exits before report restoration.
+        guard var candidate, persistInferredFatal(id: .init(rawValue: candidate.episode.id)) else { return nil }
+        candidate.isInferredFatal = true
         state.withLock { $0.previousFatal = candidate }
         return candidate
     }
@@ -242,10 +246,20 @@ final class SentryAppHangStore {
         reportQueue.dispatchAsync { [self] in
             guard let candidate = state.withLock({ $0.previousCrashCandidate }), candidate.runId == runId,
                   abs(timestamp.timeIntervalSince(candidate.episode.observedAt)) <= 1 else { return }
-            let id = SentryHangPersistence.ID(rawValue: candidate.episode.id)
-            guard restoreReport(id: id, fatal: candidate) != nil else { return }
+            guard persistInferredFatal(id: .init(rawValue: candidate.episode.id)) else { return }
             state.withLock { $0.previousCrashCandidate = nil }
             capturePending?(self)
+        }
+    }
+
+    private func persistInferredFatal(id: SentryHangPersistence.ID) -> Bool {
+        guard let directory = collections.existingDirectory(for: id) else { return false }
+        do {
+            try SentryMmapHangPersistence.Episode.markInferredFatal(in: directory, id: id)
+            return true
+        } catch {
+            SentrySDKLog.warning("Unable to persist fatal app hang classification for \(id): \(error)")
+            return false
         }
     }
 
@@ -264,26 +278,15 @@ final class SentryAppHangStore {
     /// Enqueue before the first capture or recording of this launch.
     func restoreReports(now: Date) {
         reportQueue.dispatchAsync { [self] in
-            let fatal = previousFatalHang
             let reports = pruneCollections(now: now).compactMap { id in
-                restoreReport(id: id, fatal: fatal)
+                restoreReport(id: id)
             }
             trimPendingReports(reports)
             capturePending?(self)
         }
     }
 
-    private func restoreReport(id: SentryHangPersistence.ID, fatal: SentryHangPersistence.Episode?) -> SentryAppHangReport? {
-        if let fatal, id.rawValue == fatal.episode.id {
-            guard let directory = collections.existingDirectory(for: id) else { return nil }
-            do {
-                try SentryMmapHangPersistence.Episode.markInferredFatal(in: directory, id: id)
-            } catch {
-                SentrySDKLog.warning("Unable to persist fatal app hang classification for \(id): \(error)")
-            }
-            return SentryAppHangReport(episode: fatal, isFatal: true)
-        }
-
+    private func restoreReport(id: SentryHangPersistence.ID) -> SentryAppHangReport? {
         do {
             if let checkpoint = try readEpisode(id: id) {
                 if checkpoint.isInferredFatal || checkpoint.episode.outcome == .recovered {
@@ -349,9 +352,8 @@ final class SentryAppHangStore {
         collections.listCollectionIDs().compactMap { id -> SentryAppHangReport? in
             guard !state.withLock({ $0.liveCollections.contains(id) }),
                   let checkpoint = try? readEpisode(id: id) else { return nil }
-            let isFatal = checkpoint.isInferredFatal || (checkpoint.episode.outcome == .ongoing && previousFatalHang?.episode.id == id.rawValue)
-            guard isFatal || checkpoint.episode.outcome == .recovered else { return nil }
-            return SentryAppHangReport(episode: checkpoint, isFatal: isFatal)
+            guard checkpoint.isInferredFatal || checkpoint.episode.outcome == .recovered else { return nil }
+            return SentryAppHangReport(episode: checkpoint, isFatal: checkpoint.isInferredFatal)
         }
     }
 }
