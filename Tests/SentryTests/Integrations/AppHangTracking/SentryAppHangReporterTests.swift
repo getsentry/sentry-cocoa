@@ -123,7 +123,7 @@ final class SentryAppHangReporterTests: XCTestCase {
 
             // -- Assert --
             XCTAssertEqual(calls.invocations.count, hasDiagnostic ? 1 : 0)
-            let cached = try XCTUnwrap(fixture.files.getOldestEnvelope())
+            let cached = try XCTUnwrap(fixture.files.getNextEnvelope())
             let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: cached.contents))
             let includesEvent = hasDiagnostic && !dropEvent
             XCTAssertEqual(envelope.items.map(\.header.type), includesEvent ? ["event", "attachment", "attachment", "session"] : ["session"])
@@ -163,7 +163,7 @@ final class SentryAppHangReporterTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(store.collections.existingDirectory(for: id))
-        let cached = try XCTUnwrap(fixture.files.getOldestEnvelope())
+        let cached = try XCTUnwrap(fixture.files.getNextEnvelope())
         let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: cached.contents))
         XCTAssertEqual(envelope.header.eventId, SentryId(uuid: episode.id))
         XCTAssertEqual(envelope.items.map(\.header.type), ["event", "attachment"])

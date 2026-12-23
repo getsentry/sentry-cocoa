@@ -29,6 +29,9 @@
  */
 @property (nonatomic) BOOL hasFlushDrainStarted;
 
+// Installed on the transport queue after all earlier asynchronous stores, including replay.
+@property (nullable, nonatomic, strong) dispatch_semaphore_t priorityWaiter;
+
 @property (nonatomic, strong) id<SentryCurrentDateProvider> dateProvider;
 @property (nonatomic, strong) SentryReachability *reachability;
 
@@ -47,6 +50,9 @@
     NSMutableDictionary<NSString *, SentryDiscardedEvent *> *discardedEvents;
 
 @property (nonatomic, strong) NSMutableArray<SentryEnvelope *> *notStoredEnvelopes;
+
+// A failed write or an eviction can leave an in-flight request with no path on disk.
+@property (nonatomic) BOOL sendingPriorityEnvelope;
 
 /**
  * Synching with a dispatch queue to have concurrent reads and writes as barrier blocks is roughly
@@ -290,6 +296,55 @@
     }
 }
 
+- (BOOL)waitForPriorityEnvelopes:(NSTimeInterval)timeout
+{
+    dispatch_time_t deadline = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(timeout * NSEC_PER_SEC));
+    dispatch_semaphore_t waiter = dispatch_semaphore_create(0);
+    __block BOOL expired = NO;
+    [self.dispatchQueue dispatchAsyncWithBlock:^{
+        @synchronized(self) {
+            if (expired) {
+                return;
+            }
+            self.priorityWaiter = waiter;
+        }
+        [self signalIfPriorityDrained];
+        [self sendAllCachedEnvelopes];
+    }];
+    BOOL completed = dispatch_semaphore_wait(waiter, deadline) == 0;
+    @synchronized(self) {
+        expired = YES;
+        if (self.priorityWaiter == waiter) {
+            self.priorityWaiter = nil;
+        }
+    }
+    return completed;
+}
+
+- (void)signalIfPriorityDrained
+{
+    dispatch_semaphore_t waiter;
+    @synchronized(self) {
+        waiter = self.priorityWaiter;
+    }
+    if (waiter == nil) {
+        return;
+    }
+    @synchronized(self.notStoredEnvelopes) {
+        if (self.sendingPriorityEnvelope) {
+            return;
+        }
+        for (SentryEnvelope *envelope in self.notStoredEnvelopes) {
+            if (envelope.isHighPriority) {
+                return;
+            }
+        }
+    }
+    if (![self.fileManager hasHighPriorityEnvelope]) {
+        dispatch_semaphore_signal(waiter);
+    }
+}
+
 /**
  * SentryEnvelopeRateLimitDelegate.
  */
@@ -371,12 +426,13 @@
     @synchronized(self.notStoredEnvelopes) {
         if (self.notStoredEnvelopes.count > 0) {
             envelope = self.notStoredEnvelopes[0];
+            self.sendingPriorityEnvelope = envelope.isHighPriority;
             [self.notStoredEnvelopes removeObjectAtIndex:0];
         }
     }
 
     if (envelope == nil) {
-        SentryFileContents *envelopeFileContents = [self.fileManager getOldestEnvelope];
+        SentryFileContents *envelopeFileContents = [self.fileManager getNextEnvelope];
         if (nil == envelopeFileContents) {
             SENTRY_LOG_DEBUG(@"No envelopes left to send.");
             [self finishedSending];
@@ -384,6 +440,9 @@
         }
 
         envelopeFilePath = envelopeFileContents.path;
+        @synchronized(self.notStoredEnvelopes) {
+            self.sendingPriorityEnvelope = envelopeFileContents.isHighPriority;
+        }
 
         envelope = [SentrySerializationSwift envelopeWithData:envelopeFileContents.contents];
         if (nil == envelope) {
@@ -426,9 +485,13 @@
     if (envelopePath != nil) {
         [self.fileManager removeFileAtPath:SENTRY_UNWRAP_NULLABLE(NSString, envelopePath)];
     }
+    @synchronized(self.notStoredEnvelopes) {
+        self.sendingPriorityEnvelope = NO;
+    }
     @synchronized(self) {
         self.isSending = NO;
     }
+    [self signalIfPriorityDrained];
 
     __weak SentryHttpTransport *weakSelf = self;
     dispatch_block_t block = ^{
@@ -509,8 +572,16 @@
 
 - (void)finishedSending
 {
+    @synchronized(self.notStoredEnvelopes) {
+        self.sendingPriorityEnvelope = NO;
+    }
     @synchronized(self) {
         self.isSending = NO;
+        // An offline attempt ends the wait, but its file keeps priority for the retry.
+        dispatch_semaphore_t waiter = self.priorityWaiter;
+        if (waiter != nil) {
+            dispatch_semaphore_signal(waiter);
+        }
         dispatch_group_t flushGroup = self.flushGroup;
         if (flushGroup != nil && self.hasFlushDrainStarted) {
             [self stopFlushingGroup:flushGroup];

@@ -955,7 +955,13 @@ NS_ASSUME_NONNULL_BEGIN
 
     // Envelopes are stored only when crash occurs. We should not start a new session when
     // the app is about to crash.
-    [client storeEnvelope:[self updateSessionState:envelope startNewSession:NO]];
+    SentryEnvelope *envelopeToStore = [self updateSessionState:envelope startNewSession:NO];
+    for (SentryEnvelopeItem *item in envelopeToStore.items) {
+        if ([item.type isEqualToString:SentryEnvelopeItemTypes.event]) {
+            [item markHighPriority];
+        }
+    }
+    [client storeEnvelope:envelopeToStore];
 }
 
 - (void)captureEnvelope:(id)envelope
