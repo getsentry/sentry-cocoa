@@ -4,6 +4,7 @@
 @_spi(Private) @testable import Sentry
 #endif
 import _SentryPrivate
+import Darwin
 import SentryTestUtils
 import XCTest
 
@@ -60,7 +61,7 @@ class SentryDefaultThreadInspectorTests: XCTestCase {
         defer { sentryThreadSuspensionRelease() }
 
         // -- Act --
-        let buffer = sentryDefaultThreadInspectorCaptureThreads()
+        let buffer = sentryDefaultThreadInspectorCaptureThreads(false)
         defer { sentryDefaultThreadInspectorFreeThreadInfoBuffer(buffer) }
 
         // -- Assert --
@@ -70,7 +71,7 @@ class SentryDefaultThreadInspectorTests: XCTestCase {
 
     func testCaptureThreads_whenCaptureReturns_shouldReleaseAdmissionBeforeBufferIsFreed() throws {
         // -- Arrange --
-        let buffer = try XCTUnwrap(sentryDefaultThreadInspectorCaptureThreads())
+        let buffer = try XCTUnwrap(sentryDefaultThreadInspectorCaptureThreads(false))
         defer { sentryDefaultThreadInspectorFreeThreadInfoBuffer(buffer) }
 
         // -- Act --
@@ -79,6 +80,24 @@ class SentryDefaultThreadInspectorTests: XCTestCase {
 
         // -- Assert --
         XCTAssertTrue(acquired)
+    }
+
+    func testGetCurrentThreadsWithStackTrace_whenStableIDsRequested_shouldKeepTheCurrentThreadIDAcrossCaptures() throws {
+        // -- Arrange --
+        let sut = fixture.getSut(testWithRealMachineContextWrapper: true)
+        var expectedID: UInt64 = 0
+        XCTAssertEqual(pthread_threadid_np(nil, &expectedID), 0)
+
+        // -- Act --
+        let first = sut.getCurrentThreadsWithStackTrace(usingStableIDs: true)
+        let second = sut.getCurrentThreadsWithStackTrace(usingStableIDs: true)
+
+        // -- Assert --
+        try XCTSkipIf(first.isEmpty || second.isEmpty, "Thread capture is unavailable when the runner exceeds the inspector's thread limit")
+        let firstID = try XCTUnwrap(first.first(where: { $0.current?.boolValue == true })?.threadId)
+        let secondID = try XCTUnwrap(second.first(where: { $0.current?.boolValue == true })?.threadId)
+        XCTAssertEqual(firstID.uint64Value, expectedID)
+        XCTAssertEqual(secondID.uint64Value, expectedID)
     }
 
     func testGetCurrentThreadsWithStacktrace() {
