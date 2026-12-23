@@ -4,8 +4,9 @@ set -euo pipefail
 # Temporary script for the simslim A/B experiment. See .github/workflows/simslim-experiment.yml.
 
 # Disable SC1091 because it won't work with pre-commit
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./scripts/ci-utils.sh disable=SC1091
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/ci-utils.sh"
+source "$SCRIPT_DIR/ci-utils.sh"
 
 SIMSLIM_VERSION="0.18.1"
 SIMSLIM_SHA256="7b6df93cc0884624988b20da588db696439a8ed549ec03b601f563654332ac74"
@@ -20,14 +21,14 @@ INSTALL_DIR="${RUNNER_TEMP:-/tmp}/simslim"
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") --action <prepare|measure> [OPTIONS]
+Usage: $(basename "$0") --action <install|boot|measure> [OPTIONS]
 
 OPTIONS:
-    -a, --action <action>        'prepare' installs simslim and slims the shut-down simulator,
+    -a, --action <action>        'install' downloads simslim, 'boot' boots the simulator, and
                                  'measure' reports memory use of a booted simulator (required)
-    -v, --variant <variant>      'stock' or 'slim' (required)
-    -d, --device <device_name>   Simulator device name (required for prepare)
-    -o, --os-version <version>   Simulator iOS version (required for prepare)
+    -v, --variant <variant>      'stock' or 'slim' (required for boot and measure)
+    -d, --device <device_name>   Simulator device name (required for boot)
+    -o, --os-version <version>   Simulator iOS version (required for boot)
     -u, --udid <udid>            Simulator UDID (required for measure)
     -l, --label <label>          Name of the measurement (required for measure)
 
@@ -47,18 +48,15 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ "$VARIANT" != "stock" && "$VARIANT" != "slim" ]]; then
-    log_error "Error: --variant must be 'stock' or 'slim'"
-    usage
-fi
-
-prepare() {
-    if [[ -z "$DEVICE_NAME" || -z "$OS_VERSION" ]]; then
-        log_error "Error: --device and --os-version are required for prepare"
+require_variant() {
+    if [[ "$VARIANT" != "stock" && "$VARIANT" != "slim" ]]; then
+        log_error "Error: --variant must be 'stock' or 'slim'"
         usage
     fi
+}
 
-    # Install in both variants, because the stock variant uses `simslim measure`.
+# Both variants need simslim, because the stock variant uses `simslim measure`.
+install() {
     local archive="simslim-v${SIMSLIM_VERSION}-macos-arm64.tar.gz"
     mkdir -p "$INSTALL_DIR"
     curl --fail --silent --show-error --location --retry 3 \
@@ -66,21 +64,31 @@ prepare() {
         "https://github.com/MobAI-App/simslim/releases/download/v${SIMSLIM_VERSION}/$archive"
     echo "$SIMSLIM_SHA256  $INSTALL_DIR/$archive" | shasum -a 256 --check
     tar -xzf "$INSTALL_DIR/$archive" -C "$INSTALL_DIR"
+}
 
-    if [[ "$VARIANT" == "stock" ]]; then
-        log_info "Leaving the simulator stock"
-        return
+boot() {
+    require_variant
+    if [[ -z "$DEVICE_NAME" || -z "$OS_VERSION" ]]; then
+        log_error "Error: --device and --os-version are required for boot"
+        usage
     fi
 
-    local runtime udid
-    runtime=$(xcrun simctl list runtimes -j | jq -er --arg version "$OS_VERSION" \
-        'first(.runtimes[] | select(.platform == "iOS" and .version == $version) | .identifier)')
-    udid=$(xcrun simctl list devices available -j | jq -er --arg runtime "$runtime" --arg name "$DEVICE_NAME" \
-        'first(.devices[$runtime][] | select(.name == $name) | .udid)')
-    "$INSTALL_DIR/simslim" on "$udid" --no-boot
+    if [[ "$VARIANT" == "slim" ]]; then
+        local runtime udid
+        runtime=$(xcrun simctl list runtimes -j | jq -er --arg version "$OS_VERSION" \
+            'first(.runtimes[] | select(.platform == "iOS" and .version == $version) | .identifier)')
+        udid=$(xcrun simctl list devices available -j | jq -er --arg runtime "$runtime" --arg name "$DEVICE_NAME" \
+            'first(.devices[$runtime][] | select(.name == $name) | .udid)')
+        # Disables the services while the simulator is off, then boots it once.
+        "$INSTALL_DIR/simslim" on "$udid"
+    fi
+
+    # Validates the device and sets the outputs. Boots it in the stock variant.
+    "$SCRIPT_DIR/ci-boot-simulator.sh" --headless --device "$DEVICE_NAME" --os-version "$OS_VERSION" --platform iOS
 }
 
 measure() {
+    require_variant
     if [[ -z "$UDID" || -z "$LABEL" ]]; then
         log_error "Error: --udid and --label are required for measure"
         usage
@@ -99,7 +107,8 @@ measure() {
 }
 
 case "$ACTION" in
-    prepare) prepare ;;
+    install) install ;;
+    boot) boot ;;
     measure) measure ;;
-    *) log_error "Error: --action must be 'prepare' or 'measure'"; usage ;;
+    *) log_error "Error: --action must be 'install', 'boot', or 'measure'"; usage ;;
 esac

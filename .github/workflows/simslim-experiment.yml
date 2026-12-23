@@ -57,20 +57,17 @@ jobs:
           OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
         run: ./scripts/ci-ensure-runtime-loaded.sh --os-version "$OS_VERSION" --platform iOS
 
-      - name: Prepare simulator
-        env:
-          VARIANT: ${{ matrix.variant }}
-          DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
-          OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
-        run: ./scripts/ci-simslim-experiment.sh --action prepare --variant "$VARIANT" --device "$DEVICE_NAME" --os-version "$OS_VERSION"
+      - name: Install simslim
+        run: ./scripts/ci-simslim-experiment.sh --action install
 
       - name: Boot simulator
         id: boot-simulator
         background: true
         env:
+          VARIANT: ${{ matrix.variant }}
           DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
           OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
-        run: ./scripts/ci-boot-simulator.sh --headless --device "$DEVICE_NAME" --os-version "$OS_VERSION" --platform iOS
+        run: ./scripts/ci-simslim-experiment.sh --action boot --variant "$VARIANT" --device "$DEVICE_NAME" --os-version "$OS_VERSION"
 
       - run: make init-ci-build
 
