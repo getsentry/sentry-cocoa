@@ -29,7 +29,7 @@ extension SentryMmapHangPersistence {
             static let byteCount = Offset.debugUUID + SentryMappedBytes.bytesPerUuid
 
             fileprivate enum Offset {
-                /// Bitmask indicating which optional fields are present. Seven reserved bytes keep
+                /// Optional field presence and in-app classification. Seven reserved bytes keep
                 /// the subsequent fields naturally aligned.
                 static let flags = 0
                 /// Start of the path relative to the string data, excluding the string table header.
@@ -56,7 +56,11 @@ extension SentryMmapHangPersistence {
             /// Distinguishes an absent preferred address from a real address of zero.
             static let hasPreferredLoadAddress = Self(rawValue: 2)
 
-            static let known: Self = [.hasDebugUUID, .hasPreferredLoadAddress]
+            /// Distinguish an unknown classification from an image known to be outside the app.
+            static let hasInApp = Self(rawValue: 4)
+            static let inApp = Self(rawValue: 8)
+
+            static let known: Self = [.hasDebugUUID, .hasPreferredLoadAddress, .hasInApp, .inApp]
         }
 
         /// Appends image records and their paths to one collection's tables.
@@ -94,6 +98,10 @@ extension SentryMmapHangPersistence {
                     file.storeUUID(debugUUID, at: offset + RecordLayout.Offset.debugUUID)
                     flags.insert(.hasDebugUUID)
                 }
+                if let inApp = image.inApp {
+                    flags.insert(.hasInApp)
+                    if inApp { flags.insert(.inApp) }
+                }
                 file.storeByte(flags.rawValue, at: offset + RecordLayout.Offset.flags)
             }
         }
@@ -104,6 +112,7 @@ extension SentryMmapHangPersistence {
             func read(from file: SentryMappedBytes, at offset: Int, strings: SentryHangMappedTable) throws -> SentryHangPersistence.Image {
                 let flags = Flags(rawValue: file.byte(at: offset + RecordLayout.Offset.flags))
                 guard flags.isSubset(of: .known) else { throw SentryHangMappedStorageError.invalidLayout }
+                guard !flags.contains(.inApp) || flags.contains(.hasInApp) else { throw SentryHangMappedStorageError.invalidLayout }
                 let reference = pathReference(from: file, at: offset)
                 let path = try Strings.Reader().read(from: strings, at: reference.offset, length: reference.length)
                 return .init(
@@ -111,7 +120,8 @@ extension SentryMmapHangPersistence {
                     debugUUID: flags.contains(.hasDebugUUID) ? file.uuid(at: offset + RecordLayout.Offset.debugUUID) : nil,
                     loadAddress: file.word(at: offset + RecordLayout.Offset.loadAddress),
                     size: file.word(at: offset + RecordLayout.Offset.size),
-                    preferredLoadAddress: flags.contains(.hasPreferredLoadAddress) ? file.word(at: offset + RecordLayout.Offset.preferredLoadAddress) : nil
+                    preferredLoadAddress: flags.contains(.hasPreferredLoadAddress) ? file.word(at: offset + RecordLayout.Offset.preferredLoadAddress) : nil,
+                    inApp: flags.contains(.hasInApp) ? flags.contains(.inApp) : nil
                 )
             }
 

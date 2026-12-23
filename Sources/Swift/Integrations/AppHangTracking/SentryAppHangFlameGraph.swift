@@ -3,10 +3,12 @@
 enum SentryAppHangFlameGraph {
     typealias Payload = SentryRelayWireFormat.Attachments.FlameGraph
 
+    // Reserve zero for the attributed tree, independently of the kernel's ID for the main thread.
+    static let mainThreadID: UInt64 = 0
+
     static func makePayload(
         images: [SentryHangPersistence.Image], frames: [SentryHangPersistence.Frame],
-        nodes: [SentryHangPersistence.Node], attributedThreadID: UInt64,
-        inApp: [SentryHangPersistence.Image: Bool]
+        nodes: [SentryHangPersistence.Node], attributedThreadID: UInt64
     ) -> Payload? {
         guard let counts = inclusiveCounts(for: nodes) else { return nil }
         var nodeIndices: [Int: Int] = [:]
@@ -50,7 +52,7 @@ enum SentryAppHangFlameGraph {
         return Payload(
             frames: retainedFrames.map { frame in
                 let image = frame.imageID.map { images[$0.rawValue] }
-                return .init(instructionAddress: address(frame.instructionAddress), package: image?.path, inApp: image.flatMap { inApp[$0] })
+                return .init(instructionAddress: address(frame.instructionAddress), package: image?.path, inApp: image?.inApp)
             },
             nodes: payloadNodes.enumerated().map { index, node in
                 .init(frameID: node.frame, sampleCount: node.count, children: children[index].isEmpty ? nil : children[index])

@@ -4,7 +4,7 @@ import Foundation
 import UIKit
 #endif
 
-typealias SentryHangTrackingV3IntegrationDependencies = AppHangTrackerProvider & ApplicationProvider & ExtensionDetectorProvider & NotificationCenterProvider & DispatchQueueWrapperProvider & AppHangProfilerBuilder
+typealias SentryHangTrackingV3IntegrationDependencies = AppHangTrackerProvider & ApplicationProvider & ExtensionDetectorProvider & NotificationCenterProvider & DispatchQueueWrapperProvider & AppHangStoreProvider & AppStateManagerProvider & DateProviderProvider
 
 /// Observes main run-loop delays while the app is active, or for the SDK lifetime on headless macOS.
 /// The SDK installs and uninstalls this integration on the main thread.
@@ -12,14 +12,10 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
     static var name: String { "SentryHangTrackingV3Integration" }
 
     private let appHangTracker: SentryAppHangTracker
+    private let appStateManager: SentryAppStateManager
     private let notificationCenter: SentryNSNotificationCenterWrapper
     private let dispatchQueueWrapper: SentryDispatchQueueWrapper
-    private let profilingThreshold: SentryDuration
-    private let reportingThreshold: SentryDuration
-    private let profilerBuilder: AppHangProfilerBuilder
-    private let sampleInterval: TimeInterval
-    private let maxDuration: TimeInterval
-    private var subscription: (token: SentryAppHangTrackerObserverToken, profiler: SentryAppHangProfiler)?
+    private var observerToken: SentryAppHangTrackerObserverToken?
     private var isActive = false
     private var isInstalled = true
 
@@ -30,15 +26,18 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
             return nil
         }
 
+        guard let appHangStore = dependencies.appHangStore else {
+            SentrySDKLog.fatal("App hang store is not available")
+            return nil
+        }
+
         appHangTracker = dependencies.appHangTracker
+        appStateManager = dependencies.appStateManager
         notificationCenter = dependencies.notificationCenterWrapper
         dispatchQueueWrapper = dependencies.dispatchQueueWrapper
-        profilingThreshold = options.experimental.hangs.profilingThreshold
-        reportingThreshold = options.experimental.hangs.reportingThreshold
-        sampleInterval = options.experimental.hangs.profilingSampleInterval.timeInterval
-        maxDuration = options.experimental.hangs.profilingMaxDuration.timeInterval
-        profilerBuilder = dependencies
         super.init()
+
+        appHangStore.restoreReports(now: dependencies.dateProvider.date())
 
         #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
         notificationCenter.addObserver(self, selector: #selector(didBecomeActive), name: Application.didBecomeActiveNotification, object: nil)
@@ -47,7 +46,9 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         notificationCenter.addObserver(self, selector: #selector(didEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
         #endif
-        if dependencies.application()?.mainThread_isActive == true { startObserving() }
+        let isActive = dependencies.application()?.mainThread_isActive == true
+        appStateManager.start(isActive: isActive)
+        if isActive { startObserving() }
         #elseif os(macOS)
         // A CLI can drive the main run loop without posting AppKit lifecycle notifications.
         startObserving()
@@ -59,17 +60,17 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         isInstalled = false
         notificationCenter.removeObserver(self, name: nil, object: nil)
         stopObserving()
+        #if os(macOS) && !SENTRY_NO_UI_FRAMEWORK
+        appStateManager.stop(withForce: true)
+        #elseif (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+        appStateManager.stop()
+        #endif
     }
 
     deinit {
         // Replacing the SDK hub can release this integration without calling uninstall().
         notificationCenter.removeObserver(self, name: nil, object: nil)
-        if let (token, profiler) = subscription {
-            profiler.stop()
-            dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [appHangTracker] in
-                appHangTracker.removeObserver(token: token)
-            }
-        }
+        stopObserving()
     }
 
     @objc private func didBecomeActive() {
@@ -98,7 +99,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
 
     private func pauseObserving(backgrounded: Bool) {
         isActive = false
-        guard let (token, _) = subscription else { return }
+        guard let token = observerToken else { return }
         if !appHangTracker.pauseEpisodeObserver(token: token, backgrounded: backgrounded) {
             stopObserving()
         }
@@ -107,38 +108,26 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
     private func startObserving() {
         guard isInstalled else { return }
         isActive = true
-        if let (token, _) = subscription {
-            appHangTracker.resumeEpisodeObserver(token: token)
+        if let token = observerToken {
+            appHangTracker.resumeObserver(token: token)
             return
         }
-        let profiler = profilerBuilder.getAppHangProfiler(interval: sampleInterval, maxDuration: maxDuration) { episode, diagnostic in
-            Self.logDiagnostic(diagnostic, for: episode)
-        }
-        let token = appHangTracker.addObserver(
-            profilingThreshold: profilingThreshold,
-            reportingThreshold: reportingThreshold,
-            tracksProgress: true
-        ) { [weak self] episode in
-            SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(episode.isSamplingEligible), reporting eligible: \(episode.isReportingEligible)")
-            profiler.observe(episode)
-            if episode.outcome == .recovered {
-                self?.dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [weak self] in
-                    guard let self, !isActive, subscription?.profiler === profiler else { return }
-                    stopObserving()
-                }
+        observerToken = appHangTracker.addObserver(onDiagnostic: Self.logDiagnostic) { [weak self] token, episode in
+            guard episode.outcome == .recovered else { return }
+            self?.dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [weak self] in
+                guard let self, !isActive, observerToken == token else { return }
+                stopObserving()
             }
         }
-        subscription = (token, profiler)
     }
 
     private func stopObserving() {
-        guard let (token, profiler) = subscription else { return }
-        subscription = nil
-        profiler.stop()
+        guard let token = observerToken else { return }
+        observerToken = nil
         appHangTracker.removeObserver(token: token)
     }
 
-    private static func logDiagnostic(_ diagnostic: SentryAppHangProfiler.Diagnostic, for episode: SentryAppHangEpisode) {
+    private static func logDiagnostic(for episode: SentryAppHangEpisode, diagnostic: SentryAppHangProfiler.Diagnostic) {
         switch diagnostic {
         case .success(let graph):
             SentrySDKLog.debug("V3 app hang \(episode.outcome) flame graph contains \(graph.nodes.count) nodes across \(graph.trees.count) trees")

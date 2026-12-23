@@ -21,6 +21,18 @@ extension SentryHangPersistence {
 
     enum WriteError: Error {
         case capacityExceeded
+        case invalidRunID
+    }
+
+    /// A reportable observation and the original run's profiling and crash-handling context.
+    struct Episode {
+        let episode: SentryAppHangEpisode
+        let runId: SentryCurrentRun.ID
+        let crashHandlerEnabled: Bool
+        let profilingStartedAt: Date?
+        let profilingEndedAt: Date?
+        /// A later launch inferred termination while the last observed outcome was ongoing.
+        var isInferredFatal = false
     }
 
     /// Describes where a binary was loaded in the process that produced the samples, so a later
@@ -33,6 +45,8 @@ extension SentryHangPersistence {
         let loadAddress: UInt64
         let size: UInt64
         let preferredLoadAddress: UInt64?
+        /// Classification from the sampled process, independent of the next launch's options.
+        var inApp: Bool?
     }
 
     /// A frame in the original process's address space, before image IDs are assigned.

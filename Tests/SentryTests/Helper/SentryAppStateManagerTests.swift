@@ -236,7 +236,7 @@ final class SentryAppStateManagerTests: XCTestCase {
     }
 
     func testUpdateAppState() {
-        sut.storeCurrentAppState()
+        sut.storeCurrentAppState(isActive: false)
 
         XCTAssertFalse(fixture.fileManager.readAppState()!.wasTerminated)
 

@@ -37,9 +37,23 @@ final class SentryMappedFile {
         self.byteCount = byteCount
     }
 
-    init(reading url: URL, minimumByteCount: Int, maximumByteCount: Int) throws {
+    convenience init(reading url: URL, minimumByteCount: Int, maximumByteCount: Int) throws {
+        try self.init(opening: url, minimumByteCount: minimumByteCount, maximumByteCount: maximumByteCount, access: .readOnly)
+    }
+
+    convenience init(updating url: URL, minimumByteCount: Int, maximumByteCount: Int) throws {
+        try self.init(opening: url, minimumByteCount: minimumByteCount, maximumByteCount: maximumByteCount, access: .readWrite)
+    }
+
+    private enum Access {
+        case readOnly
+        case readWrite
+    }
+
+    private init(opening url: URL, minimumByteCount: Int, maximumByteCount: Int, access: Access) throws {
         // Opening a FIFO can block before fstat has a chance to reject it.
-        let descriptor = open(url.path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)
+        let flags = access == .readWrite ? O_RDWR : O_RDONLY
+        let descriptor = open(url.path, flags | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)
         guard descriptor >= 0 else { throw Self.ioError() }
         defer { _ = close(descriptor) }
 
@@ -49,8 +63,8 @@ final class SentryMappedFile {
               byteCount > 0, byteCount >= minimumByteCount, byteCount <= maximumByteCount else {
             throw MappingError.invalidSizeOrFileType
         }
-        // The size ceiling is checked before mapping, and recovery cannot change the file.
-        self.address = try Self.map(descriptor, byteCount: byteCount, protection: PROT_READ)
+        let protection = access == .readWrite ? PROT_READ | PROT_WRITE : PROT_READ
+        self.address = try Self.map(descriptor, byteCount: byteCount, protection: protection)
         self.byteCount = byteCount
     }
 

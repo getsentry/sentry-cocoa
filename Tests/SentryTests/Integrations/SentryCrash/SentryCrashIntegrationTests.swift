@@ -1197,7 +1197,7 @@ class MockCrashDependencies: CrashIntegrationProvider {
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
             watchdogTerminationLogic: watchdogLogic,
-            hangEvidence: options.experimental.hangs.enableV3 ? .v3 : .legacy,
+            hangEvidence: options.experimental.hangs.enableV3 ? .v3(fatalAt: nil) : .legacy,
             fileManager: fileManager,
             dateProvider: dateProvider
         )

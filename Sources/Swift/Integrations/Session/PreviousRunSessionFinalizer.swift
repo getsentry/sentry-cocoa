@@ -20,13 +20,14 @@ final class PreviousRunSessionFinalizer {
     private let fileManager: SentryFileManager
     private let dateProvider: SentryCurrentDateProvider
 
-    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     enum HangEvidence {
         case legacy
-        case v3
+        case v3(fatalAt: Date?)
     }
 
     private let hangEvidence: HangEvidence
+
+    #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     private let watchdogTerminationLogic: SentryWatchdogTerminationLogic?
 
     init(
@@ -48,11 +49,13 @@ final class PreviousRunSessionFinalizer {
     init(
         crashedLastLaunch: Bool,
         activeDurationSinceLastCrash: TimeInterval,
+        hangEvidence: HangEvidence = .legacy,
         fileManager: SentryFileManager,
         dateProvider: SentryCurrentDateProvider
     ) {
         self.crashedLastLaunch = crashedLastLaunch
         self.activeDurationSinceLastCrash = activeDurationSinceLastCrash
+        self.hangEvidence = hangEvidence
         self.fileManager = fileManager
         self.dateProvider = dateProvider
     }
@@ -61,6 +64,11 @@ final class PreviousRunSessionFinalizer {
     func finalizeIfNeeded() {
         guard let session = fileManager.readCurrentSession() else {
             SentrySDKLog.debug("No current session found to end.")
+            return
+        }
+
+        if !crashedLastLaunch, case .v3(let fatalAt?) = hangEvidence {
+            endAbnormal(session, at: max(session.started, fatalAt))
             return
         }
 
@@ -93,9 +101,13 @@ final class PreviousRunSessionFinalizer {
             return
         }
 
-        session.endAbnormal(withTimestamp: appHangEvent.timestamp ?? Date())
+        endAbnormal(session, at: appHangEvent.timestamp ?? Date())
+#endif
+    }
+
+    private func endAbnormal(_ session: SentrySession, at timestamp: Date) {
+        session.endAbnormal(withTimestamp: timestamp)
         fileManager.storeAbnormalSession(session)
         fileManager.deleteCurrentSession()
-#endif
     }
 }
