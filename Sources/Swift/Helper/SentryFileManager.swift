@@ -1,4 +1,4 @@
-// swiftlint:disable missing_docs file_length
+// swiftlint:disable missing_docs file_length type_body_length
 internal import _SentryPrivate
 
 // swiftlint:disable:next type_body_length
@@ -25,7 +25,7 @@ internal import _SentryPrivate
     @objc public var previousBreadcrumbsFilePathTwo: String {
         helper.previousBreadcrumbsFilePathTwo
     }
-    
+
     convenience init(dateProvider: SentryCurrentDateProvider, dispatchQueueWrapper: SentryDispatchQueueWrapper) throws {
         let helper = try SentryFileManagerHelper(placeholder: "" as NSObject)
         self.init(helper: helper, dateProvider: dateProvider, dispatchQueueWrapper: dispatchQueueWrapper)
@@ -35,7 +35,7 @@ internal import _SentryPrivate
         let helper = try SentryFileManagerHelper(options: options)
         self.init(helper: helper, dateProvider: dateProvider, dispatchQueueWrapper: dispatchQueueWrapper)
     }
-        
+
     init(helper: SentryFileManagerHelper, dateProvider: SentryCurrentDateProvider, dispatchQueueWrapper: SentryDispatchQueueWrapper) {
         dispatchQueue = dispatchQueueWrapper
         self.dateProvider = dateProvider
@@ -53,7 +53,7 @@ internal import _SentryPrivate
             write(envelope, toPath: path)
         }
     }
-    
+
     @objc public func getEnvelopesPath(_ filePath: String) -> String? {
         helper.getEnvelopesPath(filePath)
     }
@@ -83,11 +83,11 @@ internal import _SentryPrivate
             self?.helper.deleteOldEnvelopes(fromAllSentryPaths: now)
         }
     }
-    
+
     @objc public func deleteAllEnvelopes() {
         helper.deleteAllEnvelopes()
     }
-    
+
     @objc public func getSentryPathAsURL() -> URL {
         helper.getSentryPathAsURL()
     }
@@ -95,19 +95,19 @@ internal import _SentryPrivate
     @objc public func moveState(_ stateFilePath: String, toPreviousState previousStateFilePath: String) {
         helper.moveState(stateFilePath, toPreviousState: previousStateFilePath)
     }
-    
+
     @objc public func storeCurrentSession(_ session: SentrySession) {
         helper.storeCurrentSessionData(SentrySerializationSwift.data(withJSONObject: session.serializeForPersistence()))
     }
-    
+
     @objc public func readCurrentSession() -> SentrySession? {
         helper.readCurrentSession().flatMap { SentrySerializationSwift.session(with: $0) }
     }
-    
+
     @objc public func deleteCurrentSession() {
         helper.deleteCurrentSession()
     }
-    
+
     @objc public func storeCrashedSession(_ session: SentrySession) {
         helper.storeCrashedSessionData(SentrySerializationSwift.data(withJSONObject: session.serializeForPersistence()))
     }
@@ -115,7 +115,7 @@ internal import _SentryPrivate
     @objc public func readCrashedSession() -> SentrySession? {
         helper.readCrashedSession().flatMap { SentrySerializationSwift.session(with: $0) }
     }
-    
+
     @objc public func deleteCrashedSession() {
         helper.deleteCrashedSession()
     }
@@ -123,23 +123,23 @@ internal import _SentryPrivate
     @objc public func storeAbnormalSession(_ session: SentrySession) {
         helper.storeAbnormalSessionData(SentrySerializationSwift.data(withJSONObject: session.serializeForPersistence()))
     }
-    
+
     @objc public func readAbnormalSession() -> SentrySession? {
         helper.readAbnormalSession().flatMap { SentrySerializationSwift.session(with: $0) }
     }
-    
+
     @objc public func deleteAbnormalSession() {
         helper.deleteAbnormalSession()
     }
-    
+
     @objc public func storeTimestampLast(inForeground timestamp: Date) {
         helper.storeTimestampLast(inForeground: timestamp)
     }
-    
+
     @objc public func readTimestampLastInForeground() -> Date? {
         helper.readTimestampLastInForeground()
     }
-    
+
     @objc public func deleteTimestampLastInForeground() {
         helper.deleteTimestampLastInForeground()
     }
@@ -152,19 +152,19 @@ internal import _SentryPrivate
 
         helper.storeAppStateData(data)
     }
-    
+
     @objc public func moveAppStateToPreviousAppState() {
         helper.moveAppStateToPreviousAppState()
     }
-    
+
     @objc public func readAppState() -> SentryAppState? {
         helper.readAppStateData().flatMap { SentrySerializationSwift.appState(with: $0) }
     }
-    
+
     @objc public func readPreviousAppState() -> SentryAppState? {
         helper.readPreviousAppState().flatMap { SentrySerializationSwift.appState(with: $0) }
     }
-    
+
     @objc public func deleteAppState() {
         helper.deleteAppState()
     }
@@ -172,19 +172,19 @@ internal import _SentryPrivate
     @objc public func moveBreadcrumbsToPreviousBreadcrumbs() {
         helper.moveBreadcrumbsToPreviousBreadcrumbs()
     }
-    
+
     @objc public func readPreviousBreadcrumbs() -> [Any] {
         helper.readPreviousBreadcrumbs()
     }
-    
+
     @objc public func readTimezoneOffset() -> NSNumber? {
         helper.readTimezoneOffset()
     }
-    
+
     @objc public func storeTimezoneOffset(_ offset: Int) {
         helper.storeTimezoneOffset(offset)
     }
-    
+
     @objc public func deleteTimezoneOffset() {
         helper.deleteTimezoneOffset()
     }
@@ -192,15 +192,15 @@ internal import _SentryPrivate
     @objc(storeAppHangEvent:) public func storeAppHang(_ event: Event) {
         helper.storeAppHang(event)
     }
-    
+
     @objc public func readAppHangEvent() -> Event? {
         helper.readAppHangEvent()
     }
-    
+
     @objc public func appHangEventExists() -> Bool {
         helper.appHangEventExists()
     }
-    
+
     @objc public func deleteAppHangEvent() {
         helper.deleteAppHangEvent()
     }
@@ -208,31 +208,31 @@ internal import _SentryPrivate
     @objc public static func createDirectory(atPath path: String) throws {
         try SentryFileManagerHelper.createDirectory(atPath: path)
     }
-    
+
     @objc public func deleteAllFolders() {
         helper.deleteAllFolders()
     }
-    
+
     @objc public func removeFile(atPath path: String) {
         helper.removeFile(atPath: path)
     }
-    
+
     @objc public func allFilesInFolder(_ path: String) -> [String] {
         helper.allFiles(inFolder: path)
     }
-    
+
     @objc public func isDirectory(_ path: String) -> Bool {
         helper.isDirectory(path)
     }
-    
+
     @objc public func readData(fromPath path: String) throws -> Data {
         try helper.readData(fromPath: path)
     }
-    
+
     @discardableResult @objc(writeData:toPath:) public func write(_ data: Data, toPath: String) -> Bool {
         helper.write(data, toPath: toPath)
     }
-    
+
     // MARK: Internal
 
     func storageDirectoryURL(named name: SentryStorageDirectoryName) -> URL {
@@ -260,19 +260,19 @@ internal import _SentryPrivate
     func clearDiskState() {
         helper.clearDiskState()
     }
-    
+
     var envelopesPath: String {
         helper.envelopesPath
     }
-    
+
     var timezoneOffsetFilePath: String {
         helper.timezoneOffsetFilePath
     }
-    
+
     var eventsPath: String {
         helper.eventsPath
     }
-    
+
     // MARK: Private
 
     private let helper: SentryFileManagerHelper
@@ -406,4 +406,4 @@ private extension SentryFileManager {
         }
     }
 }
-// swiftlint:enable missing_docs
+// swiftlint:enable missing_docs type_body_length
