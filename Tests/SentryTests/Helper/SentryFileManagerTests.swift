@@ -39,6 +39,8 @@ class SentryFileManagerTests: XCTestCase {
             
             options = Options()
             options.dsn = TestConstants.dsnForTestCase(type: SentryFileManagerTests.self)
+            // Many tests depend on the exact cache size, so they must not depend on the default.
+            options.maxCacheItems = UInt(maxCacheItems)
 
             sessionEnvelope = SentryEnvelope(session: session)
             
@@ -459,13 +461,22 @@ class SentryFileManagerTests: XCTestCase {
         XCTAssertFalse(logOutput.loggedMessages.contains(where: { $0.contains("[error]") }))
     }
     
-    func testDefaultMaxEnvelopes() {
-        for _ in 0...(fixture.maxCacheItems + 1) {
+    func testDefaultMaxEnvelopes() throws {
+        // -- Arrange --
+        let options = Options()
+        options.dsn = TestConstants.dsnForTestCase(type: SentryFileManagerTests.self)
+        let defaultMaxCacheItems = options.maxCacheItems
+        let sut = try SentryFileManager(options: options, dateProvider: fixture.currentDateProvider, dispatchQueueWrapper: fixture.dispatchQueueWrapper)
+
+        // -- Act --
+        for _ in 0...(defaultMaxCacheItems + 1) {
             sut.store(TestConstants.envelope)
         }
         
+        // -- Assert --
         let events = sut.getAllEnvelopes()
-        XCTAssertEqual(fixture.maxCacheItems, events.count)
+        XCTAssertEqual(100, defaultMaxCacheItems)
+        XCTAssertEqual(Int(defaultMaxCacheItems), events.count)
     }
     
     func testDefaultMaxEnvelopes_CallsEnvelopeItemDeleted() {
@@ -630,23 +641,59 @@ class SentryFileManagerTests: XCTestCase {
         }
     }
     
-    func testGetOldestEnvelope() {
+    func testGetNextEnvelope() throws {
         givenMaximumEnvelopes()
-        
-        let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getOldestEnvelope()?.contents ?? Data())
-        
+
+        let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getNextEnvelope()?.contents ?? Data())
+
         XCTAssertEqual(try XCTUnwrap(fixture.eventIds.element(at: 11)), actualEnvelope?.header.eventId)
     }
-    
-    func testGetOldestEnvelope_WhenNoEnvelopes() {
-        XCTAssertNil(sut.getOldestEnvelope())
+
+    func testGetNextEnvelope_WhenNoEnvelopes() {
+        XCTAssertNil(sut.getNextEnvelope())
     }
-    
-    func testGetOldestEnvelope_WithGarbageInEnvelopesFolder() {
+
+    func testGetNextEnvelope_WithGarbageInEnvelopesFolder() {
         givenGarbageInEnvelopesFolder()
-        
-        let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getOldestEnvelope()?.contents ?? Data())
+
+        let actualEnvelope = SentrySerializationSwift.envelope(with: sut.getNextEnvelope()?.contents ?? Data())
         XCTAssertNil(actualEnvelope)
+    }
+
+    func testGetNextEnvelope_whenMultipleHighPriorityEnvelopesExist_shouldReturnNewestFirstAndRegularOldestFirst() throws {
+        // -- Arrange --
+        let regularOld = SentryEnvelope(event: Event())
+        let crashOldEvent = Event(level: .fatal)
+        crashOldEvent.isFatalEvent = true
+        let crashOld = SentryEnvelope(event: crashOldEvent)
+        let regularNew = SentryEnvelope(event: Event())
+        let crashNewEvent = Event(level: .fatal)
+        crashNewEvent.isFatalEvent = true
+        let crashNew = SentryEnvelope(event: crashNewEvent)
+
+        sut.store(regularOld)
+        advanceTime(bySeconds: 1)
+        sut.store(crashOld)
+        advanceTime(bySeconds: 1)
+        sut.store(regularNew)
+        advanceTime(bySeconds: 1)
+        sut.store(crashNew)
+
+        // -- Act --
+        var eventIds: [SentryId?] = []
+        while let next = sut.getNextEnvelope() {
+            let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: next.contents))
+            eventIds.append(envelope.header.eventId)
+            sut.removeFile(atPath: next.path)
+        }
+
+        // -- Assert --
+        XCTAssertEqual(eventIds, [
+            crashNew.header.eventId,
+            crashOld.header.eventId,
+            regularOld.header.eventId,
+            regularNew.header.eventId
+        ])
     }
     
     func testStoreAndReadCurrentSession() {
