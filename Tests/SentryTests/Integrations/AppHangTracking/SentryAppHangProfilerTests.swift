@@ -170,14 +170,14 @@ final class SentryAppHangProfilerTests: XCTestCase {
         // -- Act --
         fixture.queue.invokeLastDispatchAfterWorkItem()
         let id = SentryHangPersistence.ID(rawValue: hang.episode.id)
-        let view = try fixture.store.readCollection(id: id)
+        let view = try fixture.readCollection(id: id)
         XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 1)
         profiler.observe(fixture.episode(.interrupted, id: hang.episode.id))
 
         // -- Assert --
         XCTAssertEqual(fixture.inspector.captures, 2)
         XCTAssertEqual(fixture.queue.dispatchAfterWorkItemInvocations.count, 1)
-        XCTAssertNil(fixture.store.collections.existingDirectory(for: id))
+        XCTAssertNil(fixture.collections.existingDirectory(for: id))
         XCTAssertTrue(fixture.store.pendingReports().isEmpty)
     }
 
@@ -278,7 +278,7 @@ final class SentryAppHangProfilerTests: XCTestCase {
     func testObserve_whenFirstUnwindIsInFlight_shouldPublishEligibilityAndRecoveryWithoutWaiting() throws {
         // -- Arrange --
         let fixture = try Fixture()
-        let store = fixture.store
+        let persistence = fixture.persistence
         let profiler = try fixture.makeProfiler(maxDuration: 10)
         let hang = fixture.episode(.ongoing)
         let id = SentryHangPersistence.ID(rawValue: hang.episode.id)
@@ -287,9 +287,9 @@ final class SentryAppHangProfilerTests: XCTestCase {
         fixture.inspector.onCapture = { [weak profiler, queue = fixture.queue] in
             queue.dispatchAsyncExecutesBlock = false
             do {
-                states.record(try XCTUnwrap(store.readEpisode(id: id)).episode.outcome)
+                states.record(try XCTUnwrap(persistence.readEpisode(id: id)).episode.outcome)
                 profiler?.observe(recovery)
-                states.record(try XCTUnwrap(store.readEpisode(id: id)).episode.outcome)
+                states.record(try XCTUnwrap(persistence.readEpisode(id: id)).episode.outcome)
             } catch {
                 XCTFail("Expected readable evidence during the unwind: \(error)")
             }
@@ -306,7 +306,6 @@ final class SentryAppHangProfilerTests: XCTestCase {
     func testObserve_whenDiskIsAvailable_shouldPersistSamplesInMappedCollection() throws {
         // -- Arrange --
         let fixture = try Fixture()
-        let store = fixture.store
         let profiler = try fixture.makeProfiler(maxDuration: 10)
         let id = UUID()
 
@@ -317,7 +316,7 @@ final class SentryAppHangProfilerTests: XCTestCase {
         profiler.observe(fixture.episode(.recovered, id: id, duration: .seconds(2)))
 
         // -- Assert --
-        let view = try store.readCollection(id: .init(rawValue: id))
+        let view = try fixture.readCollection(id: .init(rawValue: id))
         XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 2)
         XCTAssertEqual(try fixture.diagnostic().nodes.map(\.sampleCount), [2])
         XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.files.getSentryPathAsURL().appendingPathComponent("app-hang-v3.flamegraph").path))
@@ -328,7 +327,6 @@ final class SentryAppHangProfilerTests: XCTestCase {
         let fixture = try Fixture()
         let writer = fixture.reportQueue
         writer.dispatchAsyncExecutesBlock = false
-        let store = fixture.store
         let profiler = try fixture.makeProfiler(maxDuration: 3)
         let episode = fixture.episode(.ongoing)
 
@@ -346,11 +344,11 @@ final class SentryAppHangProfilerTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(fixture.inspector.captures, 3)
         let id = SentryHangPersistence.ID(rawValue: episode.episode.id)
-        XCTAssertEqual(try store.readEpisode(id: id)?.episode.duration, .seconds(4))
-        let view = try store.readCollection(id: id)
+        XCTAssertEqual(try fixture.persistence.readEpisode(id: id)?.episode.duration, .seconds(4))
+        let view = try fixture.readCollection(id: id)
         XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 3)
         writer.dispatchAsyncInvocations.invocations.forEach { $0() }
-        let record = try XCTUnwrap(store.readEpisode(id: id))
+        let record = try XCTUnwrap(fixture.persistence.readEpisode(id: id))
         XCTAssertEqual(record.episode.outcome, .ongoing)
         XCTAssertEqual(record.episode.duration, .seconds(4))
     }
@@ -358,7 +356,6 @@ final class SentryAppHangProfilerTests: XCTestCase {
     func testObserve_whenHangOutlastsSampling_shouldKeepUpdatingEpisodeTiming() throws {
         // -- Arrange --
         let fixture = try Fixture()
-        let store = fixture.store
         let profiler = try fixture.makeProfiler(maxDuration: 0.5)
         let id = UUID()
         profiler.observe(fixture.episode(.ongoing, id: id))
@@ -372,7 +369,7 @@ final class SentryAppHangProfilerTests: XCTestCase {
         profiler.observe(fixture.episode(.ongoing, id: id, duration: .seconds(7)))
 
         // -- Assert --
-        let record = try XCTUnwrap(store.readEpisode(id: .init(rawValue: id)))
+        let record = try XCTUnwrap(fixture.persistence.readEpisode(id: .init(rawValue: id)))
         XCTAssertEqual(record.episode.duration, .seconds(7))
         XCTAssertNotNil(record.profilingStartedAt)
         XCTAssertNotNil(record.profilingEndedAt)
@@ -382,12 +379,11 @@ final class SentryAppHangProfilerTests: XCTestCase {
     func testObserve_whenNextHangRecoversBeforeSampling_shouldNotReusePreviousProfilingTimes() throws {
         // -- Arrange --
         let fixture = try Fixture()
-        let store = fixture.store
         let profiler = try fixture.makeProfiler()
         let first = fixture.episode(.ongoing)
         profiler.observe(first)
         profiler.observe(fixture.episode(.recovered, id: first.episode.id))
-        let firstRecord = try XCTUnwrap(store.readEpisode(id: .init(rawValue: first.episode.id)))
+        let firstRecord = try XCTUnwrap(fixture.persistence.readEpisode(id: .init(rawValue: first.episode.id)))
         XCTAssertNotNil(firstRecord.profilingStartedAt)
         XCTAssertNotNil(firstRecord.profilingEndedAt)
         fixture.date.advance(by: 10)
@@ -399,7 +395,7 @@ final class SentryAppHangProfilerTests: XCTestCase {
         profiler.observe(fixture.episode(.recovered, id: second.episode.id))
 
         // -- Assert --
-        let secondRecord = try XCTUnwrap(store.readEpisode(id: .init(rawValue: second.episode.id)))
+        let secondRecord = try XCTUnwrap(fixture.persistence.readEpisode(id: .init(rawValue: second.episode.id)))
         XCTAssertEqual(secondRecord.episode.outcome, .recovered)
         XCTAssertNil(secondRecord.profilingStartedAt)
         XCTAssertNil(secondRecord.profilingEndedAt)
@@ -412,11 +408,11 @@ final class SentryAppHangProfilerTests: XCTestCase {
         let profiler = try fixture.makeProfiler(maxDuration: 10)
         let episode = fixture.episode(.ongoing)
         let id = SentryHangPersistence.ID(rawValue: episode.episode.id)
-        let existingDirectory = try store.collections.createDirectory(for: id)
+        let existingDirectory = try fixture.collections.createDirectory(for: id)
 
         // -- Act --
         profiler.observe(episode)
-        XCTAssertNil(try store.readEpisode(id: id), "In-memory sampling must not leave restart evidence")
+        XCTAssertNil(try fixture.persistence.readEpisode(id: id), "In-memory sampling must not leave restart evidence")
         XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.files.getSentryPathAsURL().appendingPathComponent("app-hang-v3.plist").path))
         fixture.date.setSystemUptime(0.25)
         fixture.queue.invokeLastDispatchAfterWorkItem()
@@ -424,12 +420,15 @@ final class SentryAppHangProfilerTests: XCTestCase {
 
         // -- Assert --
         XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: existingDirectory.path).isEmpty)
-        XCTAssertThrowsError(try store.readCollection(id: id))
+        XCTAssertThrowsError(try fixture.readCollection(id: id))
         let pending = try XCTUnwrap(store.pendingReports().first)
         XCTAssertEqual(pending.id, episode.episode.id)
         let graph = try XCTUnwrap(store.readDiagnostic(for: pending))
         XCTAssertEqual(graph.nodes.map(\.sampleCount), [2])
-        let relaunched = SentryAppHangStore(fileManager: fixture.files, runId: SentryCurrentRun().id, crashReporterState: TestSentryCrashReporterState(), reportQueue: TestSentryDispatchQueueWrapper())
+        let relaunched = SentryAppHangStore(
+            fileManager: fixture.files, runId: SentryCurrentRun().id, crashReporterState: TestSentryCrashReporterState(),
+            reportQueue: TestSentryDispatchQueueWrapper(), persistence: SentryDefaultAppHangEpisodePersistence(collections: fixture.collections)
+        )
         XCTAssertTrue(relaunched.pendingReports().isEmpty)
         store.complete(pending)
         XCTAssertTrue(store.pendingReports().isEmpty)
@@ -442,7 +441,7 @@ final class SentryAppHangProfilerTests: XCTestCase {
         let id = SentryHangPersistence.ID(rawValue: UUID())
         let start = fixture.date.date().addingTimeInterval(-0.25)
         profiler.observe(fixture.episode(.ongoing, id: id.rawValue, duration: .milliseconds(250), reporting: false))
-        XCTAssertNil(try fixture.store.readEpisode(id: id))
+        XCTAssertNil(try fixture.persistence.readEpisode(id: id))
 
         // -- Act --
         fixture.date.advance(by: 0.75)
@@ -451,11 +450,11 @@ final class SentryAppHangProfilerTests: XCTestCase {
         profiler.observe(fixture.episode(.ongoing, id: id.rawValue, duration: .seconds(2)))
 
         // -- Assert --
-        let record = try XCTUnwrap(fixture.store.readEpisode(id: id))
+        let record = try XCTUnwrap(fixture.persistence.readEpisode(id: id))
         XCTAssertEqual(record.episode.startedAt, start)
         XCTAssertEqual(record.episode.duration, .seconds(2))
         XCTAssertTrue(record.crashHandlerEnabled)
-        let directory = try XCTUnwrap(fixture.store.collections.existingDirectory(for: id))
+        let directory = try XCTUnwrap(fixture.collections.existingDirectory(for: id))
         XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent("context.plist").path))
     }
 
@@ -472,15 +471,14 @@ final class SentryAppHangProfilerTests: XCTestCase {
             }
         }
         let writer = fixture.reportQueue
-        let store = fixture.store
         let profiler = try fixture.makeProfiler(maxDuration: 10)
         let id = UUID()
 
         // -- Act and assert --
         profiler.observe(fixture.episode(.ongoing, id: id, duration: .milliseconds(250), reporting: false))
-        XCTAssertNil(try store.readEpisode(id: .init(rawValue: id)))
+        XCTAssertNil(try fixture.persistence.readEpisode(id: .init(rawValue: id)))
         profiler.observe(fixture.episode(.ongoing, id: id))
-        let unresolved = try XCTUnwrap(store.readEpisode(id: .init(rawValue: id)))
+        let unresolved = try XCTUnwrap(fixture.persistence.readEpisode(id: .init(rawValue: id)))
         XCTAssertEqual(unresolved.episode.outcome, .ongoing)
 
         writer.dispatchAsyncExecutesBlock = false
@@ -492,7 +490,7 @@ final class SentryAppHangProfilerTests: XCTestCase {
         profiler.observe(fixture.episode(.recovered, id: id, duration: .seconds(2)))
 
         XCTAssertTrue(onHandoff.isEmpty)
-        let view = try store.readCollection(id: .init(rawValue: id))
+        let view = try fixture.readCollection(id: .init(rawValue: id))
         XCTAssertEqual(try view.node(at: 0).exclusiveSampleCount, 3)
         writer.dispatchAsyncInvocations.invocations.dropFirst(initialWrites).forEach { $0() }
         XCTAssertEqual(onHandoff.first, .recovered)
@@ -530,7 +528,7 @@ final class SentryAppHangProfilerTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(outcomes.invocations, [.ongoing, .interrupted])
         XCTAssertEqual(fixture.inspector.captures, 1)
-        XCTAssertTrue(fixture.store.collections.listCollectionIDs().isEmpty)
+        XCTAssertTrue(fixture.collections.listCollectionIDs().isEmpty)
     }
 
     func testObserve_whenEverySnapshotFails_shouldExposeMissingDiagnostic() throws {
@@ -550,6 +548,8 @@ final class SentryAppHangProfilerTests: XCTestCase {
 
     private final class Fixture: SentryAppHangTrackerDependencies {
         let files: SentryFileManager
+        let collections: SentryDefaultHangCollectionStore
+        let persistence: SentryDefaultAppHangEpisodePersistence
         let store: SentryAppHangStore
         var appHangStore: SentryAppHangStore? { store }
         let dispatchQueueWrapper = SentryDispatchQueueWrapper()
@@ -573,8 +573,9 @@ final class SentryAppHangProfilerTests: XCTestCase {
             files = try SentryFileManager(options: options, dateProvider: date, dispatchQueueWrapper: TestSentryDispatchQueueWrapper())
             let crashReporter = TestSentryCrashReporterState()
             crashReporter.internalInstalled = true
-            store = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id, crashReporterState: crashReporter,
-                                       reportQueue: reportQueue, capturePending: capturePending)
+            collections = SentryDefaultHangCollectionStore(fileManager: files)
+            persistence = SentryDefaultAppHangEpisodePersistence(collections: collections)
+            store = SentryAppHangStore(fileManager: files, runId: SentryCurrentRun().id, crashReporterState: crashReporter, reportQueue: reportQueue, persistence: persistence, capturePending: capturePending)
             date.setSystemUptime(0)
             mainThread.isMain = true
             let frame = Frame()
@@ -605,6 +606,10 @@ final class SentryAppHangProfilerTests: XCTestCase {
         func diagnostic(for id: UUID? = nil) throws -> SentryAppHangStore.Diagnostic {
             let report = try XCTUnwrap(store.pendingReports().first { id == nil || $0.id == id })
             return try XCTUnwrap(store.readDiagnostic(for: report))
+        }
+
+        func readCollection(id: SentryHangPersistence.ID) throws -> SentryMmapHangPersistence.ReadView {
+            try SentryMmapHangPersistence.openReadView(id: id, maximumCapacities: SentryDefaultAppHangEpisodePersistence.defaultCapacities, store: collections)
         }
 
         func makeProfiler(maxDuration: TimeInterval = 0.5) throws -> SentryAppHangProfiler {

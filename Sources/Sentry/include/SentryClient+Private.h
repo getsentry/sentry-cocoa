@@ -223,7 +223,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SentryClientInternal (SessionsAndCrashes)
 
-- (BOOL)enqueueAppHang:(nullable SentryEvent *)event
+- (BOOL)enqueueAppHang:(SentryEvent *)event
                eventId:(SentryId *)eventId
                isFatal:(BOOL)isFatal
                  scope:(SentryScope *)scope

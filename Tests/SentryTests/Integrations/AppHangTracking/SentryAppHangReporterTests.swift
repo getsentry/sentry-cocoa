@@ -146,23 +146,30 @@ final class SentryAppHangReporterTests: XCTestCase {
         let fixture = try CaptureFixture(options: options)
         defer { fixture.files.deleteAllFolders() }
         let run = SentryCurrentRun()
-        let store = SentryAppHangStore(fileManager: fixture.files, runId: run.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: TestSentryDispatchQueueWrapper())
+        let collections = SentryDefaultHangCollectionStore(fileManager: fixture.files)
+        let persistence = SentryDefaultAppHangEpisodePersistence(collections: collections)
         let record = makeRecord(fatal: false, runId: run.id)
         let episode = record.episode.episode
-        let now = Date()
         let id = SentryHangPersistence.ID(rawValue: episode.id)
-        let samples = try store.startCollection(id: id, createdAt: now)
-        let frame = try samples.appendFrame(.init(instructionAddress: 0x1000, imageID: nil))
-        let node = try samples.appendNode(.init(parent: .root(threadID: 0), frameID: frame))
-        try samples.recordSample(endingAt: node)
-        try samples.publishEpisode(record.episode)
-        let relaunched = SentryAppHangStore(fileManager: fixture.files, runId: currentRun.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: TestSentryDispatchQueueWrapper())
+        persistence.startRecording(id: id, createdAt: episode.observedAt)
+        do {
+            let samples = try XCTUnwrap(persistence.recordingBackend(for: id))
+            let frame = try samples.appendFrame(.init(instructionAddress: 0x1000, imageID: nil))
+            let node = try samples.appendNode(.init(parent: .root(threadID: 0), frameID: frame))
+            try samples.recordSample(endingAt: node)
+        }
+        try persistence.publishEpisode(record.episode)
+        persistence.finishRecording(id: id, checkpoint: record.episode)
+        let relaunched = SentryAppHangStore(
+            fileManager: fixture.files, runId: currentRun.id, crashReporterState: TestSentryCrashReporterState(),
+            reportQueue: TestSentryDispatchQueueWrapper(), persistence: SentryDefaultAppHangEpisodePersistence(collections: collections)
+        )
 
         // -- Act --
         SentryAppHangReporter(sink: fixture.sink, fileManager: fixture.files, currentRunId: currentRun.id).capturePending(from: relaunched) { true }
 
         // -- Assert --
-        XCTAssertNil(store.collections.existingDirectory(for: id))
+        XCTAssertNil(collections.existingDirectory(for: id))
         let cached = try XCTUnwrap(fixture.files.getNextEnvelope())
         let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: cached.contents))
         XCTAssertEqual(envelope.header.eventId, SentryId(uuid: episode.id))

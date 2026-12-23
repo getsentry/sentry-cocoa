@@ -283,7 +283,10 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                 fileManager: fileManager,
                 runId: currentRun.id,
                 crashReporterState: activeCrashReporterState,
-                reportQueue: dispatchFactory.createUtilityQueue("io.sentry.app-hang-reports", relativePriority: 0)
+                reportQueue: dispatchFactory.createUtilityQueue("io.sentry.app-hang-reports", relativePriority: 0),
+                persistence: SentryDefaultAppHangEpisodePersistence(
+                    collections: SentryDefaultHangCollectionStore(fileManager: fileManager)
+                )
             ) { [weak self, weak hub] store in
                 guard let self, let hub, hub === SentrySDKInternal.currentHub(), let options = self.startOptions else { return }
                 let reporter = SentryAppHangReporter(sink: self.eventSourceSink, fileManager: fileManager, currentRunId: store.runId,
