@@ -34,8 +34,8 @@ import Foundation
     }
     private let sessionDelegateStorage = SentryMutex(WeakSessionDelegate())
 
-    @objc var transportAdapter: SentryTransportAdapter
-    @objc var telemetryProcessor: SentryObjCTelemetryProcessor
+    var transportAdapter: SentryTransportAdapter
+    var telemetryProcessor: SentryObjCTelemetryProcessor
     var logScopeApplier: SentryLogScopeApplier
     let debugImageProvider: SentryDebugImageProvider
     let random: SentryRandomProtocol
@@ -149,7 +149,7 @@ import Foundation
 
     /// Logs that data is dropped because the client is disabled, so every capture path logs the
     /// same message.
-    @_spi(Private) @objc public func logDisabledMessage() {
+    func logDisabledMessage() {
         SentrySDKLog.debug("SDK disabled or no DSN set. Won't do anything.")
     }
 
@@ -496,7 +496,7 @@ import Foundation
 
     /// Exposes the telemetry processor so Swift code can forward metrics to it directly.
     /// `SentryMetric` is a Swift struct and cannot be passed through Objective-C methods.
-    @_spi(Private) @objc public func getTelemetryProcessor() -> SentryObjCTelemetryProcessor {
+    func getTelemetryProcessor() -> SentryObjCTelemetryProcessor {
         telemetryProcessor
     }
 
