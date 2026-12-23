@@ -21,6 +21,11 @@ internal import _SentryPrivate
         internalHelper.getCurrentThreadsWithStackTrace()
     }
 
+    /// Returns captured stacks with kernel thread IDs instead of enumeration indices.
+    func getCurrentHangThreads() -> [SentryThread] {
+        internalHelper.getCurrentThreadsWithStackTrace(usingStableIDs: true)
+    }
+
     @objc public func getCurrentThreads() -> [SentryThread] {
         internalHelper.getCurrentThreads()
     }

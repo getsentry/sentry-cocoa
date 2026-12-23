@@ -736,19 +736,57 @@ final class SentryAppHangObservationTests: XCTestCase {
 
 #if (os(iOS) || os(tvOS) || os(visionOS) || os(macOS)) && !SENTRY_NO_UI_FRAMEWORK
 final class SentryHangTrackingV3IntegrationTests: XCTestCase {
-    private struct Dependencies: SentryHangTrackingV3IntegrationDependencies {
+    private struct Dependencies: SentryHangTrackingV3IntegrationDependencies, SentryAppHangProfilerDependencies {
         let delayTracker = MockSentryRunLoopDelayTracker()
         let appHangTracker: SentryAppHangTracker
         let notificationCenter = NotificationCenter()
         var notificationCenterWrapper: SentryNSNotificationCenterWrapper { notificationCenter }
         let dispatchQueueWrapper = SentryDispatchQueueWrapper()
         let extensionDetector = SentryExtensionDetector(infoPlistWrapper: SentryInfoPlistWrapper())
+        private let inspector = TestThreadInspector(options: nil)
+        var threadInspector: SentryThreadInspector { inspector }
+        let debugImageProvider = SentryDebugImageProvider()
+        let clock = TestCurrentDateProvider()
+        var dateProvider: SentryCurrentDateProvider { clock }
+        let profilerQueue = TestSentryDispatchQueueWrapper()
+        let recovered = Invocations<(episode: SentryAppHangEpisode, diagnostic: SentryAppHangProfiler.Diagnostic)>()
 
         init() {
             appHangTracker = SentryDefaultAppHangTracker(runLoopDelayTracker: delayTracker)
+            let main = SentryThread(threadId: 0)
+            main.isMain = true
+            let frame = Frame()
+            frame.instructionAddress = "0x1000"
+            main.stacktrace = SentryStacktrace(frames: [frame], registers: [:])
+            inspector.allThreads = [main]
         }
 
         func application() -> SentryApplication? { nil }
+
+        func getAppHangProfiler(interval: TimeInterval, maxDuration: TimeInterval, onFinished: @escaping SentryAppHangProfiler.Completion) -> SentryAppHangProfiler {
+            SentryAppHangProfiler(interval: interval, maxDuration: maxDuration, dependencies: self, queue: profilerQueue) { [recovered] episode, diagnostic in
+                if episode.outcome == .recovered { recovered.record((episode, diagnostic)) }
+                onFinished(episode, diagnostic)
+            }
+        }
+    }
+
+    func testObserve_whenProfilingThresholdReached_shouldStartSamplingAtConfiguredInterval() throws {
+        // -- Arrange --
+        let dependencies = Dependencies()
+        let options = Options()
+        options.experimental.hangs.enableV3 = true
+        options.experimental.hangs.profilingThreshold = .milliseconds(500)
+        options.experimental.hangs.profilingSampleInterval = .milliseconds(125)
+        let integration = try XCTUnwrap(SentryHangTrackingV3Integration(with: options, dependencies: dependencies))
+        defer { integration.uninstall() }
+        dependencies.notificationCenter.post(name: Application.didBecomeActiveNotification, object: nil)
+
+        // -- Act and assert --
+        dependencies.delayTracker.simulateDelay(duration: 0.25, ongoing: true)
+        XCTAssertTrue(dependencies.profilerQueue.dispatchAfterWorkItemInvocations.isEmpty)
+        dependencies.delayTracker.simulateDelay(duration: 0.5, ongoing: true)
+        XCTAssertEqual(dependencies.profilerQueue.dispatchAfterWorkItemInvocations.first?.interval, 0.125)
     }
 
     func testTracking_whenDelayIsBelowExactReportingThreshold_shouldNotBecomeReportable() throws {
@@ -765,9 +803,7 @@ final class SentryHangTrackingV3IntegrationTests: XCTestCase {
         SentrySDKLog._configure(true, diagnosticLevel: .debug)
         let dependencies = Dependencies()
         let options = Options()
-        #if !SDK_V10
         options.experimental.hangs.enableV3 = true
-        #endif
         options.experimental.hangs.reportingThreshold = SentryDuration(secondsComponent: 1, attosecondsComponent: 1)
         let integration = try XCTUnwrap(SentryHangTrackingV3Integration(with: options, dependencies: dependencies))
         defer { integration.uninstall() }
@@ -781,6 +817,44 @@ final class SentryHangTrackingV3IntegrationTests: XCTestCase {
         let updates = logOutput.loggedMessages.filter { $0.contains("V3 app hang ongoing:") }
         XCTAssertEqual(updates.map { $0.contains("reporting eligible: true") }, [false, true])
     }
+
+    #if (os(iOS) || os(tvOS)) && !SENTRY_NO_UI_FRAMEWORK
+    func testLifecycle_whenForegroundHangRecoversInBackground_shouldKeepForegroundSamples() throws {
+        // -- Arrange --
+        let dependencies = Dependencies()
+        let options = Options()
+        options.experimental.hangs.enableV3 = true
+        options.experimental.hangs.reportingThreshold = .seconds(1)
+        let integration = try XCTUnwrap(SentryHangTrackingV3Integration(with: options, dependencies: dependencies))
+        defer { integration.uninstall() }
+        let center = dependencies.notificationCenter
+        let delayTracker = dependencies.delayTracker
+        center.post(name: Application.didBecomeActiveNotification, object: nil)
+        dependencies.clock.setSystemUptime(1.25)
+        delayTracker.simulateDelay(duration: 1.25, ongoing: true)
+        let foregroundSampleTimers = dependencies.profilerQueue.dispatchAfterWorkItemInvocations.count
+        XCTAssertGreaterThan(foregroundSampleTimers, 0)
+
+        // -- Act --
+        center.post(name: Application.willResignActiveNotification, object: nil)
+        center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        XCTAssertTrue(dependencies.recovered.isEmpty, "Backgrounding alone is not recovery")
+        dependencies.clock.setSystemUptime(9)
+        delayTracker.simulateDelay(duration: 9, ongoing: true)
+        dependencies.profilerQueue.invokeLastDispatchAfterWorkItem()
+        XCTAssertEqual(dependencies.profilerQueue.dispatchAfterWorkItemInvocations.count, foregroundSampleTimers)
+        dependencies.clock.setSystemUptime(10)
+        delayTracker.simulateDelay(duration: 10, ongoing: false)
+
+        // -- Assert --
+        let result = try XCTUnwrap(dependencies.recovered.first, "Expected recovery after backgrounding")
+        XCTAssertEqual(dependencies.recovered.count, 1)
+        XCTAssertEqual(result.episode.duration, .seconds(1.25))
+        let payload = try result.diagnostic.get()
+        XCTAssertEqual(payload.frames.map(\.instructionAddress), ["0x1000"])
+        XCTAssertEqual(payload.nodes.map(\.sampleCount), [1])
+    }
+    #endif
 
     #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     func testLifecycle_whenForegroundHangRecoversInBackground_shouldKeepForegroundDuration() throws {
