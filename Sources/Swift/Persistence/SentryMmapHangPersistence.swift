@@ -67,6 +67,26 @@ final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
         try writer.publish(episode)
     }
 
+    static func readEpisode(id: SentryHangPersistence.ID, store: SentryHangCollectionStore) throws -> SentryHangPersistence.Episode? {
+        guard let directory = store.existingDirectory(for: id) else { return nil }
+        do {
+            return try Episode.Reader().read(from: directory, id: id)
+        } catch let error as POSIXError where error.code == .ENOENT {
+            return nil
+        }
+    }
+
+    static func markInferredFatal(id: SentryHangPersistence.ID, store: SentryHangCollectionStore) throws -> Bool {
+        guard let directory = store.existingDirectory(for: id) else { return false }
+        try Episode.markInferredFatal(in: directory, id: id)
+        return true
+    }
+
+    static func readCreationDate(id: SentryHangPersistence.ID, store: SentryHangCollectionStore) throws -> Date? {
+        guard let directory = store.existingDirectory(for: id) else { return nil }
+        return try Metadata.Reader().read(from: directory, id: id).createdAt
+    }
+
     func appendImage(_ image: SentryHangPersistence.Image) throws -> SentryHangPersistence.Image.ID {
         let writer = Image.Writer(imagesTable: files.images, stringsTable: files.strings)
         return try writer.append(image)

@@ -279,7 +279,10 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                 fileManager: fileManager,
                 runId: currentRun.id,
                 crashReporterState: activeCrashReporterState,
-                reportQueue: dispatchFactory.createUtilityQueue("io.sentry.app-hang-reports", relativePriority: 0)
+                reportQueue: dispatchFactory.createUtilityQueue("io.sentry.app-hang-reports", relativePriority: 0),
+                persistence: SentryDefaultAppHangEpisodePersistence(
+                    collections: SentryDefaultHangCollectionStore(fileManager: fileManager)
+                )
             )
         }
     }
