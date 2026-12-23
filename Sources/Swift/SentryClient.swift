@@ -491,12 +491,10 @@ import Foundation
         telemetryProcessor
     }
 
-    /// Records a dropped trace metric. Boxed in `SentryMetricObjC` because `SentryMetric` is a
-    /// Swift struct.
-    @_spi(Private) @objc(recordDroppedTraceMetricInClientReport:)
-    public func recordDroppedTraceMetric(inClientReport metric: SentryMetricObjC) {
+    /// Records a dropped trace metric in the client report.
+    func recordDroppedTraceMetric(inClientReport metric: SentryMetric) {
         recordDroppedItemInClientReport(itemCategory: .traceMetric, byteCategory: .traceMetricByte) {
-            metric.serializedByteCount()
+            SentryMetricClientReport.serializedByteCount(for: metric)
         }
     }
 
