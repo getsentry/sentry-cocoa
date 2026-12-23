@@ -76,7 +76,7 @@ final class SentryMetricsIntegration<Dependencies: SentryMetricsIntegrationDepen
                 SentrySDKLog.debug("Metric dropped by beforeSendMetric callback.")
                 // The byte size is computed lazily on a background queue inside the client, so the
                 // calling thread isn't blocked by serialization.
-                client.recordDroppedTraceMetric(inClientReport: SentryMetricObjC(metric: metricToSend))
+                client.recordDroppedTraceMetric(inClientReport: metricToSend)
                 return
             }
             mutableMetric = processedItem
