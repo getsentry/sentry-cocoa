@@ -499,6 +499,13 @@
     },
     {
       "kind": "ObjCMethodDecl",
+      "name": "milliseconds:",
+      "parent": "SentryObjCDuration",
+      "returnType": "instancetype _Nonnull",
+      "instance": false
+    },
+    {
+      "kind": "ObjCMethodDecl",
       "name": "nameSource",
       "parent": "SentryObjCTransactionContext",
       "returnType": "SentryObjCTransactionNameSource",
@@ -566,6 +573,13 @@
       "parent": "SentryObjCTraceHeader",
       "returnType": "SentryObjCSampleDecision",
       "instance": true
+    },
+    {
+      "kind": "ObjCMethodDecl",
+      "name": "seconds:",
+      "parent": "SentryObjCDuration",
+      "returnType": "instancetype _Nonnull",
+      "instance": false
     },
     {
       "kind": "ObjCMethodDecl",
@@ -970,6 +984,13 @@
     },
     {
       "kind": "ObjCMethodDecl",
+      "name": "milliseconds:",
+      "parent": "SentryObjCDuration",
+      "returnType": "SentryObjCDuration * _Nonnull",
+      "instance": false
+    },
+    {
+      "kind": "ObjCMethodDecl",
       "name": "nameSource",
       "parent": "SentryObjCTransactionContext",
       "returnType": "enum SentryObjCTransactionNameSource",
@@ -1044,6 +1065,13 @@
       "parent": "SentryObjCTraceHeader",
       "returnType": "enum SentryObjCSampleDecision",
       "instance": true
+    },
+    {
+      "kind": "ObjCMethodDecl",
+      "name": "seconds:",
+      "parent": "SentryObjCDuration",
+      "returnType": "SentryObjCDuration * _Nonnull",
+      "instance": false
     },
     {
       "kind": "ObjCMethodDecl",

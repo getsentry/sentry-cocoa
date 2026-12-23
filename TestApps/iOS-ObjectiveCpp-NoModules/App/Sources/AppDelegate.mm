@@ -16,6 +16,12 @@
         options.debug = YES;
         options.tracesSampleRate = @1.0;
 
+        options.experimental.hangs.enableV3 = YES;
+        options.experimental.hangs.profilingThreshold = [SentryObjCDuration milliseconds:250];
+        options.experimental.hangs.profilingSampleInterval = [SentryObjCDuration milliseconds:50];
+        options.experimental.hangs.reportingThreshold = [SentryObjCDuration seconds:1];
+        options.experimental.hangs.profilingMaxDuration = [SentryObjCDuration seconds:10];
+
         options.sessionReplay.sessionSampleRate = 0;
         options.sessionReplay.onErrorSampleRate = 1;
     }];

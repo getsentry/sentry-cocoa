@@ -136,6 +136,9 @@ import Foundation
             features.append("metricKitHangFlamegraphAttachment")
         }
 #endif // os(iOS) || os(macOS) || os(visionOS)
+        if options.experimental.hangs.enableV3 {
+            features.append("appHangsV3")
+        }
 
         return features
     }

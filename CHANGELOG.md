@@ -26,6 +26,32 @@
 
 - Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10079)
 
+### Features
+
+- Add Swift, Objective-C, and hybrid configuration APIs for upcoming experimental App Hangs V3 (#9841)
+
+  Configure the tracker through `options.experimental.hangs` before starting the SDK:
+
+  ```swift
+  SentrySDK.start { options in
+      options.experimental.hangs.enableV3 = true
+      options.experimental.hangs.profilingThreshold = .milliseconds(250) // start all-thread sampling
+      options.experimental.hangs.profilingSampleInterval = .milliseconds(50) // time between snapshots
+      options.experimental.hangs.reportingThreshold = .seconds(1) // minimum reportable hang duration
+      options.experimental.hangs.profilingMaxDuration = .seconds(10) // sampling limit, measured from sampling start
+  }
+  ```
+
+  The timing values above are the defaults and are independent of `appHangTimeoutInterval`.
+
+  In v10, V3 will be the always enabled default and `enableV3` is unavailable.
+
+  Objective-C consumers configure the same options through `SentryObjCHangOptions` and
+  `SentryObjCDuration`. Hybrid SDKs pass timings as numeric seconds in the nested `hangs`
+  dictionary.
+
+  This change adds the configuration API. Tracker integration and event delivery are separate work.
+
 ## 9.37.0
 
 ### Features
