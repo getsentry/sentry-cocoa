@@ -10,15 +10,10 @@ struct SentryAppHangReporter {
     var scopeStore: SentryScopePersistentStore?
     var maxBreadcrumbs: UInt = 100
 
-    func capturePending(from store: SentryAppHangStore, liveDiagnostic: SentryAppHangStore.LiveDiagnostic? = nil, beforeAccepting: () -> Bool) {
+    func capturePending(from store: SentryAppHangStore, beforeAccepting: () -> Bool) {
         guard sink.isAvailable, beforeAccepting() else { return }
         for record in store.pendingReports() {
-            let diagnostic: Data?
-            if let liveDiagnostic, liveDiagnostic.id == record.id {
-                diagnostic = try? JSONEncoder().encode(liveDiagnostic.graph)
-            } else {
-                diagnostic = store.readDiagnostic(for: record).flatMap { try? JSONEncoder().encode($0) }
-            }
+            let diagnostic = store.readDiagnostic(for: record).flatMap { try? JSONEncoder().encode($0) }
             let session = abnormalSession(for: record, in: store)
             let result = submit(record, diagnostic: diagnostic, session: session, beforeAccepting: beforeAccepting)
             guard result == .accepted else { return }
@@ -63,8 +58,7 @@ struct SentryAppHangReporter {
         event.timestamp = record.observedAt
         event.isFatalEvent = fatal
         event.context = ["app_hang": Self.hangContext(for: record)]
-        record.applyPreviousRunData(to: event, currentRunId: currentRunId, fileManager: fileManager,
-                                    scopeStore: scopeStore, maxBreadcrumbs: maxBreadcrumbs)
+        applyPreviousRunData(to: event, runId: record.episode.runId)
         let exception = Exception(value: fatal ? "The app terminated while the main run loop was unresponsive." : "The main run loop was unresponsive and recovered.",
                                   type: fatal ? "Fatal App Hang" : "App Hang")
         let mechanism = Mechanism(type: "AppHangV3")
@@ -74,6 +68,27 @@ struct SentryAppHangReporter {
         exception.mechanism = mechanism
         event.exceptions = [exception]
         return event
+    }
+
+    // The client applies the live scope for this run. Previous scope and breadcrumbs rotate
+    // at startup, so a report pending for more than one launch must not use them.
+    private func applyPreviousRunData(to event: Event, runId: SentryCurrentRun.ID) {
+        guard runId != currentRunId else { return }
+        event.isFromPreviousProcess = true
+        guard let previous = fileManager.readPreviousAppState(), previous.runId == runId else { return }
+
+        event.releaseName = previous.releaseName
+        event.user = scopeStore?.readPreviousUserFromDisk()
+        event.dist = scopeStore?.readPreviousDistFromDisk()
+        event.environment = scopeStore?.readPreviousEnvironmentFromDisk()
+        event.tags = scopeStore?.readPreviousTagsFromDisk()
+        event.extra = scopeStore?.readPreviousExtrasFromDisk()
+        event.fingerprint = scopeStore?.readPreviousFingerprintFromDisk()
+        if let context = scopeStore?.readPreviousContextFromDisk() {
+            event.context = context.merging(event.context ?? [:]) { _, existing in existing }
+        }
+        event.breadcrumbs = []
+        event.serializedBreadcrumbs = Array(fileManager.readPreviousBreadcrumbs().suffix(Int(clamping: maxBreadcrumbs)))
     }
 
     private static func hangContext(for record: SentryAppHangReport) -> [String: Any] {

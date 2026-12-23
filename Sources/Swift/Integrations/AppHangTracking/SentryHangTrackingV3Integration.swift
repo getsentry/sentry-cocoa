@@ -112,7 +112,7 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
             appHangTracker.resumeObserver(token: token)
             return
         }
-        observerToken = appHangTracker.addObserver(onDiagnostic: Self.logDiagnostic) { [weak self] token, episode in
+        observerToken = appHangTracker.addObserver { [weak self] token, episode in
             guard episode.outcome == .recovered else { return }
             self?.dispatchQueueWrapper.dispatchAsyncOnMainQueueIfNotMainThread { [weak self] in
                 guard let self, !isActive, observerToken == token else { return }
@@ -125,14 +125,5 @@ final class SentryHangTrackingV3Integration<Dependencies: SentryHangTrackingV3In
         guard let token = observerToken else { return }
         observerToken = nil
         appHangTracker.removeObserver(token: token)
-    }
-
-    private static func logDiagnostic(for episode: SentryAppHangEpisode, diagnostic: SentryAppHangProfiler.Diagnostic) {
-        switch diagnostic {
-        case .success(let graph):
-            SentrySDKLog.debug("V3 app hang \(episode.outcome) flame graph contains \(graph.nodes.count) nodes across \(graph.trees.count) trees")
-        case .failure(let failure):
-            SentrySDKLog.warning("Unable to collect a V3 app hang flame graph: \(failure)")
-        }
     }
 }

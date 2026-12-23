@@ -284,11 +284,11 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                 runId: currentRun.id,
                 crashReporterState: activeCrashReporterState,
                 reportQueue: dispatchFactory.createUtilityQueue("io.sentry.app-hang-reports", relativePriority: 0)
-            ) { [weak self, weak hub] store, diagnostic in
+            ) { [weak self, weak hub] store in
                 guard let self, let hub, hub === SentrySDKInternal.currentHub(), let options = self.startOptions else { return }
                 let reporter = SentryAppHangReporter(sink: self.eventSourceSink, fileManager: fileManager, currentRunId: store.runId,
                                                      scopeStore: self.scopePersistentStore, maxBreadcrumbs: options.maxBreadcrumbs)
-                reporter.capturePending(from: store, liveDiagnostic: diagnostic) {
+                reporter.capturePending(from: store) {
                     hub === SentrySDKInternal.currentHub()
                 }
             }

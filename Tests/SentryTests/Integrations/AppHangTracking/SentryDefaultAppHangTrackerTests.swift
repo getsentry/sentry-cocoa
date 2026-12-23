@@ -26,12 +26,12 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         let dependencies = try TrackerDependencies()
         let delayTracker = dependencies.delayTracker
         let sut = dependencies.appHangTracker
-        let eligible = try XCTUnwrap(sut.addObserver(onDiagnostic: { _, _ in }) { _, _ in })
+        let eligible = try XCTUnwrap(sut.addObserver { _, _ in })
         delayTracker.simulateDelay(duration: 0.5, ongoing: true)
 
         // -- Act --
         sut.removeObserver(token: eligible)
-        let belowThreshold = try XCTUnwrap(sut.addObserver(onDiagnostic: { _, _ in }) { _, _ in })
+        let belowThreshold = try XCTUnwrap(sut.addObserver { _, _ in })
         delayTracker.simulateDelay(duration: 0.1, ongoing: true)
         sut.removeObserver(token: belowThreshold)
 
@@ -50,7 +50,7 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         let pollingFinished = expectation(description: "Polling callback returned")
         let resumeCallback = DispatchSemaphore(value: 0)
         let outcomes = Invocations<SentryAppHangEpisode.Outcome>()
-        let token = try XCTUnwrap(sut.addObserver(onDiagnostic: { _, _ in }) { _, episode in
+        let token = try XCTUnwrap(sut.addObserver { _, episode in
             if episode.outcome == .ongoing {
                 callbackStarted.fulfill()
                 _ = resumeCallback.wait(timeout: .now() + 5)
@@ -78,12 +78,12 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         let dependencies = try TrackerDependencies()
         let delayTracker = dependencies.delayTracker
         let sut = dependencies.appHangTracker
-        let first = try XCTUnwrap(sut.addObserver(onDiagnostic: { _, _ in }) { _, _ in })
+        let first = try XCTUnwrap(sut.addObserver { _, _ in })
         let oldHandler = try XCTUnwrap(delayTracker.snapshotHandlers().first)
         delayTracker.simulateDelay(duration: 0.5, ongoing: true)
         sut.removeObserver(token: first)
         let callbacks = Invocations<SentryAppHangEpisode>()
-        let second = try XCTUnwrap(sut.addObserver(onDiagnostic: { _, _ in }) { _, episode in callbacks.record(episode) })
+        let second = try XCTUnwrap(sut.addObserver { _, episode in callbacks.record(episode) })
         defer { sut.removeObserver(token: second) }
 
         // -- Act --
@@ -105,10 +105,8 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         let clock = dependencies.clock
         clock.driftTimeForEveryRead = true
         let observations = Invocations<SentryAppHangEpisode>()
-        let diagnostics = Invocations<SentryAppHangProfiler.Diagnostic>()
-        let onDiagnostic: SentryAppHangProfiler.Completion = { _, graph in diagnostics.record(graph) }
-        let first = try XCTUnwrap(sut.addObserver(onDiagnostic: onDiagnostic) { _, episode in observations.record(episode) })
-        let second = try XCTUnwrap(sut.addObserver(onDiagnostic: onDiagnostic) { _, episode in observations.record(episode) })
+        let first = try XCTUnwrap(sut.addObserver { _, episode in observations.record(episode) })
+        let second = try XCTUnwrap(sut.addObserver { _, episode in observations.record(episode) })
         defer {
             sut.removeObserver(token: first)
             sut.removeObserver(token: second)
@@ -125,24 +123,22 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         XCTAssertEqual(observations.invocations.map(\.observedAt), [ongoingAt, ongoingAt, recoveredAt, recoveredAt])
         XCTAssertEqual(Set(observations.invocations.map(\.id)).count, 1)
         XCTAssertEqual(dependencies.profilerQueue.dispatchAfterWorkItemInvocations.count, 1)
-        XCTAssertEqual(diagnostics.count, 2)
-        for diagnostic in diagnostics.invocations {
-            XCTAssertEqual(try diagnostic.get().nodes.map(\.sampleCount), [1])
-        }
+        let store = try XCTUnwrap(dependencies.appHangStore)
+        let reports = store.pendingReports()
+        XCTAssertEqual(reports.count, 1)
+        let report = try XCTUnwrap(reports.first)
+        XCTAssertEqual(report.id, observations.first?.id)
+        XCTAssertEqual(try XCTUnwrap(store.readDiagnostic(for: report)).nodes.map(\.sampleCount), [1])
     }
 
     func testRemoveObserver_whenAnotherObserverRemains_shouldContinueSamplingTheSameHang() throws {
         // -- Arrange --
         let dependencies = try TrackerDependencies()
         let tracker = dependencies.appHangTracker
-        let first = try XCTUnwrap(tracker.addObserver(onDiagnostic: { _, _ in
-            XCTFail("Removed observer received a diagnostic")
-        }) { _, _ in })
-        let diagnostics = Invocations<SentryAppHangProfiler.Diagnostic>()
+        let firstUpdates = Invocations<SentryAppHangEpisode.Outcome>()
+        let first = try XCTUnwrap(tracker.addObserver { _, episode in firstUpdates.record(episode.outcome) })
         let updates = Invocations<SentryAppHangEpisode>()
-        let second = try XCTUnwrap(tracker.addObserver(onDiagnostic: { _, result in
-            diagnostics.record(result)
-        }) { _, episode in updates.record(episode) })
+        let second = try XCTUnwrap(tracker.addObserver { _, episode in updates.record(episode) })
         defer { tracker.removeObserver(token: second) }
         dependencies.delayTracker.simulateDelay(duration: 1, ongoing: true)
 
@@ -154,8 +150,13 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(updates.invocations.map(\.outcome), [.ongoing, .recovered])
         XCTAssertEqual(Set(updates.invocations.map(\.id)).count, 1)
-        XCTAssertEqual(diagnostics.count, 1)
-        XCTAssertEqual(try XCTUnwrap(diagnostics.first).get().nodes.map(\.sampleCount), [2])
+        XCTAssertEqual(firstUpdates.invocations, [.ongoing])
+        let store = try XCTUnwrap(dependencies.appHangStore)
+        let reports = store.pendingReports()
+        XCTAssertEqual(reports.count, 1)
+        let report = try XCTUnwrap(reports.first)
+        XCTAssertEqual(report.id, updates.first?.id)
+        XCTAssertEqual(try XCTUnwrap(store.readDiagnostic(for: report)).nodes.map(\.sampleCount), [2])
     }
 
     func testAddObserver_whenDelayCrossesBothThresholds_shouldNotifyOnlyOnTransitions() throws {
@@ -165,7 +166,7 @@ final class SentryDefaultAppHangTrackerTests: XCTestCase {
         let sut = dependencies.appHangTracker
         let clock = dependencies.clock
         let callbacks = Invocations<SentryAppHangEpisode>()
-        let token = try XCTUnwrap(sut.addObserver(onDiagnostic: { _, _ in }) { _, episode in callbacks.record(episode) })
+        let token = try XCTUnwrap(sut.addObserver { _, episode in callbacks.record(episode) })
 
         // -- Act --
         delayTracker.simulateDelay(duration: 0.2, ongoing: true)
