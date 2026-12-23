@@ -20,7 +20,15 @@ open class SentryClientInternal: NSObject {
     @objc public var options: Options
     @objc public var fileManager: SentryFileManager
     @objc public var threadInspector: SentryDefaultThreadInspector
-    @objc public weak var sessionDelegate: SentrySessionDelegate?
+
+    /// The hub sets and clears the delegate when it binds a client, which can happen concurrently
+    /// from several threads. A Swift `weak` reference isn't safe to write concurrently, so the lock
+    /// guards every access.
+    @objc public var sessionDelegate: SentrySessionDelegate? {
+        get { sessionDelegateStorage.withLock { $0.delegate } }
+        set { sessionDelegateStorage.withLock { $0.delegate = newValue } }
+    }
+    private let sessionDelegateStorage = SentryMutex(WeakSessionDelegate())
 
     @objc var transportAdapter: SentryTransportAdapter
     @objc var telemetryProcessor: SentryObjCTelemetryProcessor
@@ -561,5 +569,9 @@ open class SentryClientInternal: NSObject {
         flush(timeout: timeout)
         SentrySDKLog.debug("Closed the Client.")
     }
+}
+
+private struct WeakSessionDelegate {
+    weak var delegate: SentrySessionDelegate?
 }
 // swiftlint:enable missing_docs file_length type_body_length
