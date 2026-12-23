@@ -28,6 +28,10 @@ SENTRY_EXTERN BOOL sentry_isLaunchProfileCorrelatedToTraces(void);
  */
 @interface SentryProfiler : NSObject
 
+/** Snapshotted when a sampling profiler starts. */
+@property (class, atomic) BOOL flutterMode;
+@property (nonatomic, readonly) BOOL usesFlutterMode;
+
 @property (strong, nonatomic) SentryProfilingId *profilerId;
 @property (strong, nonatomic) SentryProfilerState *state;
 @property (assign, nonatomic) SentryProfilerTruncationReason truncationReason;

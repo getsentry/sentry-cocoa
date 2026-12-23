@@ -25,6 +25,7 @@ namespace profiling {
             std::function<void(const Backtrace &)> callback;
             std::atomic_uint64_t &numSamples;
             std::function<void()> onThreadStart;
+            bool allow8ByteAlignedFrames;
         };
 
         void
@@ -65,7 +66,8 @@ namespace profiling {
                 }
 
                 params->numSamples.fetch_add(1, std::memory_order_relaxed);
-                enumerateBacktracesForAllThreads(params->callback, params->cache);
+                enumerateBacktracesForAllThreads(
+                    params->callback, params->cache, params->allow8ByteAlignedFrames);
             }
             pthread_cleanup_pop(1);
             pthread_cleanup_pop(1);
@@ -74,10 +76,11 @@ namespace profiling {
 
     } // namespace
 
-    SamplingProfiler::SamplingProfiler(
-        std::function<void(const Backtrace &)> callback, std::uint32_t samplingRateHz)
+    SamplingProfiler::SamplingProfiler(std::function<void(const Backtrace &)> callback,
+        std::uint32_t samplingRateHz, bool allow8ByteAlignedFrames)
         : callback_(std::move(callback))
         , cache_(std::make_unique<ThreadMetadataCache>())
+        , allow8ByteAlignedFrames_(allow8ByteAlignedFrames)
         , isInitialized_(false)
         , isSampling_(false)
         , port_(0)
@@ -140,7 +143,7 @@ namespace profiling {
         }
 
         const auto params = new SamplingThreadParams { port_, clock_, delaySpec_, cache_.get(),
-            callback_, std::ref(numSamples_), std::move(onThreadStart) };
+            callback_, std::ref(numSamples_), std::move(onThreadStart), allow8ByteAlignedFrames_ };
         if (SENTRY_ASYNC_SAFE_LOG_ERRNO_RETURN(
                 pthread_create(&thread_, &attr, samplingThreadMain, params))
             != 0) {

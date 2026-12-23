@@ -16,6 +16,100 @@ class SentryInternalProfilingApiTests: XCTestCase {
         dependencies: MockProfilingDependencies(dateProvider: mockDateProvider)
     )
 
+    func testFlutterMode_whenSDKCloses_shouldRestoreDefault() {
+        // -- Arrange --
+        SentrySDK.internal.profiling.flutterMode = true
+        XCTAssertTrue(sut.flutterMode)
+
+        // -- Act --
+        SentrySDK.close()
+
+        // -- Assert --
+        XCTAssertFalse(sut.flutterMode)
+    }
+
+    func testStart_whenModeChangesDuringPendingStop_shouldApplyOnlyToNewSamplers() throws {
+        if sentry_threadSanitizerIsPresent() {
+            throw XCTSkip("Native profiling is disabled under Thread Sanitizer.")
+        }
+        for initialMode in [false, true] {
+            // -- Arrange --
+            defer {
+                SentryContinuousProfiler.stopTimerAndCleanup()
+                sut.flutterMode = false
+            }
+            sut.flutterMode = initialMode
+            SentryContinuousProfiler.start()
+            let original = try XCTUnwrap(SentryContinuousProfiler.profiler())
+            SentryContinuousProfiler.stop()
+
+            // -- Act --
+            sut.flutterMode = !initialMode
+            SentryContinuousProfiler.start()
+
+            // -- Assert --
+            XCTAssertTrue(original === SentryContinuousProfiler.profiler())
+            XCTAssertEqual(original.usesFlutterMode, initialMode)
+
+            // -- Act --
+            SentryContinuousProfiler.stopTimerAndCleanup()
+            SentryContinuousProfiler.start()
+
+            // -- Assert --
+            let next = try XCTUnwrap(SentryContinuousProfiler.profiler())
+            XCTAssertFalse(original === next)
+            XCTAssertEqual(next.usesFlutterMode, !initialMode)
+        }
+    }
+
+    func testConfigureLaunchProfilingForNextLaunch_whenCalledFromObjC_shouldKeepOriginalSelector() {
+        // -- Arrange --
+        let selector = NSSelectorFromString("configureLaunchProfilingForNextLaunchWithOptions:")
+
+        // -- Act & Assert --
+        XCTAssertTrue(SentryLaunchProfiling.responds(to: selector))
+    }
+
+    func testLaunchProfiling_whenSDKStarts_shouldPersistFlutterModeBeforeAsyncSetup() throws {
+        if sentry_threadSanitizerIsPresent() {
+            throw XCTSkip("Native profiling is disabled under Thread Sanitizer.")
+        }
+        // -- Arrange --
+        let oldDebug = SentrySDKLog.isDebug
+        let oldLevel = SentrySDKLog.diagnosticLevel
+        let queue = TestSentryDispatchQueueWrapper()
+        SentryDependencyContainer.sharedInstance().dispatchQueueWrapper = queue
+        queue.blockBeforeMainBlock = { false }
+        defer {
+            queue.blockBeforeMainBlock = { true }
+            SentryContinuousProfiler.stopTimerAndCleanup()
+            SentryLaunchProfiling.stopAndDiscardLaunchProfileTracer(hub: nil)
+            removeAppLaunchProfilingConfigFile()
+            SentrySDK.close()
+            SentrySDKLogSupport.configure(oldDebug, diagnosticLevel: oldLevel)
+        }
+        let options = Options.noIntegrations()
+        options.dsn = TestConstants.dsnForTestCase(type: Self.self)
+        options.configureProfiling = {
+            $0.lifecycle = .manual
+            $0.profileAppStarts = true
+            $0.sessionSampleRate = 1
+        }
+
+        // -- Act --
+        sut.flutterMode = true
+        SentrySDK.start(options: options)
+        sut.flutterMode = false
+        queue.blockBeforeMainBlock = { true }
+        try XCTUnwrap(queue.blockOnMainInvocations.last)()
+        SentryLaunchProfiling.startLaunchProfileWithoutDeduplication()
+
+        // -- Assert --
+        let profiler = try XCTUnwrap(SentryContinuousProfiler.profiler())
+        XCTAssertTrue(profiler.usesFlutterMode)
+        XCTAssertFalse(sut.flutterMode, "Last launch's mode only applies to the launch sampler.")
+    }
+
     // MARK: - currentProfilerId
 
     func testCurrentProfilerId_whenProfilerIsRunning_shouldReturnItsWireIdentifier() throws {

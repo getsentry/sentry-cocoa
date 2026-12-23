@@ -306,6 +306,11 @@ static BOOL sdkStarted;
                         @"close() may lead to undefined behavior.");
     }
 
+#if SENTRY_TARGET_PROFILING_SUPPORTED
+    // Capture the mode before SDK setup can be deferred to the main queue.
+    const BOOL flutterMode = SentryProfiler.flutterMode;
+#endif
+
     [self setStartOptions:options];
 
     [SentrySDKLogSupport configure:options.debug diagnosticLevel:options.diagnosticLevel];
@@ -385,7 +390,7 @@ static BOOL sdkStarted;
             }
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
-            sentry_sdkInitProfilerTasks(options, hub);
+            sentry_sdkInitProfilerTasks(options, hub, flutterMode);
 #endif // SENTRY_TARGET_PROFILING_SUPPORTED
         }];
 
@@ -710,6 +715,7 @@ static BOOL sdkStarted;
     [SentryDependencyContainer.sharedInstance.dispatchQueueWrapper dispatchSyncOnMainQueue:^{
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
+        SentryProfiler.flutterMode = NO;
         [SentryContinuousProfiler stop];
 #endif // SENTRY_TARGET_PROFILING_SUPPORTED
 

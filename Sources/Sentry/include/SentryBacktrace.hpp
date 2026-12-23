@@ -39,13 +39,15 @@ namespace profiling {
      * @param maxDepth The maximum number of addresses to collect, this should
      * be less than or equal to the size of the buffer.
      * @param skip An optional number of stack frames to skip at the beginning.
+     * @param allow8ByteAlignedFrames Allow 8-byte-aligned frame pointers on ARM64.
      *
      * @return The actual number of addresses collected. Returns 0 if a backtrace
      * could not be collected.
      */
     NOT_TAIL_CALLED NEVER_INLINE std::size_t backtrace(const ThreadHandle &targetThread,
         const ThreadHandle &callingThread, std::uintptr_t *addresses, const StackBounds &bounds,
-        bool *reachedEndOfStackPtr, std::size_t maxDepth, std::size_t skip = 0) noexcept;
+        bool *reachedEndOfStackPtr, std::size_t maxDepth, std::size_t skip = 0,
+        bool allow8ByteAlignedFrames = false) noexcept;
 
     /**
      * Attempts to collect backtraces for every thread in the process, except the
@@ -56,9 +58,10 @@ namespace profiling {
      *
      * @param f The function to call for each entry.
      * @param cache The cache used to look up thread metadata.
+     * @param allow8ByteAlignedFrames Allow 8-byte-aligned frame pointers on ARM64.
      */
-    void enumerateBacktracesForAllThreads(
-        const std::function<void(const Backtrace &)> &f, ThreadMetadataCache *cache);
+    void enumerateBacktracesForAllThreads(const std::function<void(const Backtrace &)> &f,
+        ThreadMetadataCache *cache, bool allow8ByteAlignedFrames = false);
 
 } // namespace profiling
 } // namespace sentry

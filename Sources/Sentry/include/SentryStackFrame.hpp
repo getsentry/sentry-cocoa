@@ -21,15 +21,28 @@ namespace profiling {
         /** Return address of this stack frame. */
         const std::uintptr_t returnAddress;
 
+        // Word alignment alone allows the caller to overlap the saved return address.
+        static inline bool
+        canFollow(std::uintptr_t current, std::uintptr_t next) noexcept
+        {
+            return next > current && next - current >= sizeof(StackFrame);
+        }
+
         /**
          * Returns whether the specified stack frame pointer is aligned.
          * @param framePtr The frame pointer to check for alignment.
+         * @param allow8ByteAlignedFrames Allow 8-byte alignment on ARM64.
          * @return Whether the pointer is aligned.
          */
         static inline bool
-        isAligned(std::uintptr_t framePtr) noexcept
+        isAligned(std::uintptr_t framePtr, bool allow8ByteAlignedFrames = false) noexcept
         {
-#if CPU(X86_64) || CPU(X86) || CPU(ARM64)
+#if CPU(ARM64)
+            // Dart AOT can push a single word on its managed stack. Its saved frame
+            // pointer can be 8-byte aligned even though the hardware SP is 16-byte aligned.
+            return (framePtr & (allow8ByteAlignedFrames ? 0x7 : 0xf)) == 0;
+#elif CPU(X86_64) || CPU(X86)
+            (void)allow8ByteAlignedFrames;
             // x86_64 requires the stack pointer to be aligned to 16 bytes for
             // function calls, even though the minimum alignment is 8 bytes. We
             // enforce the stricter 16 byte alignment here.
@@ -40,11 +53,9 @@ namespace profiling {
             // GCC >= 4.5.
             // Reference: https://en.wikipedia.org/wiki/X86_calling_conventions
             // Reference: https://stackoverflow.com/a/40325384
-            //
-            // ARM64 is the same -- 8 byte minimum, 16 bytes for function calls:
-            // https://community.arm.com/developer/ip-products/processors/b/processors-ip-blog/posts/using-the-stack-in-aarch64-implementing-push-and-pop
             return (framePtr & 0xf) == 0;
 #elif CPU(ARM)
+            (void)allow8ByteAlignedFrames;
             // ARM requires 8 byte alignment for external interfaces (function calls)
             // http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.faqs/ka4127.html
             return (framePtr & 0xf) == 8;
