@@ -1,0 +1,103 @@
+# Temporary experiment, do not merge. Compares the iOS Crash E2E shards on a stock simulator and
+# on one slimmed with https://github.com/MobAI-App/simslim. The steps mirror test-crash-e2e.yml.
+name: Simslim Experiment
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/simslim-experiment.yml"
+      - "scripts/ci-simslim-experiment.sh"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  crash-e2e:
+    name: Shard ${{ matrix.shard }} ${{ matrix.variant }} ${{ matrix.run }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      # Leave GitHub-hosted macOS capacity for regular CI.
+      max-parallel: 4
+      matrix:
+        run: [1, 2, 3]
+        shard: ["1", "2"]
+        variant: [stock, slim]
+
+    steps:
+      - name: Warm CoreSimulator
+        id: warm-coresimulator
+        background: true
+        continue-on-error: true
+        run: xcrun simctl list runtimes -j > /dev/null
+      # No SSH key here, because this job runs a third-party binary.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Wait for CoreSimulator warmup
+        wait: warm-coresimulator
+      - name: Setup Xcode
+        uses: ./.github/actions/setup-xcode
+        with:
+          version: "26"
+
+      - name: Resolve test destination
+        id: resolve-test-destination
+        uses: ./.github/actions/resolve-test-destination
+        with:
+          platform: iOS
+
+      - name: Ensure required runtime is loaded
+        timeout-minutes: 5
+        env:
+          OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
+        run: ./scripts/ci-ensure-runtime-loaded.sh --os-version "$OS_VERSION" --platform iOS
+
+      - name: Prepare simulator
+        env:
+          VARIANT: ${{ matrix.variant }}
+          DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
+          OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
+        run: ./scripts/ci-simslim-experiment.sh --action prepare --variant "$VARIANT" --device "$DEVICE_NAME" --os-version "$OS_VERSION"
+
+      - name: Boot simulator
+        id: boot-simulator
+        background: true
+        env:
+          DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
+          OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
+        run: ./scripts/ci-boot-simulator.sh --headless --device "$DEVICE_NAME" --os-version "$OS_VERSION" --platform iOS
+
+      - run: make init-ci-build
+
+      - name: Build Crash E2E apps
+        env:
+          SHARD: ${{ matrix.shard }}
+          DESTINATION: platform=iOS Simulator,name=${{ steps.resolve-test-destination.outputs.TEST_DEVICE }},OS=${{ steps.resolve-test-destination.outputs.TEST_OS }}
+        run: ./TestApps/CrashE2E/run-crash-e2e.sh --build-only --quiet-build --shard "$SHARD" --platform ios --ios-destination "$DESTINATION"
+
+      - name: Wait for simulator readiness
+        wait: boot-simulator
+
+      - name: Measure before scenarios
+        env:
+          VARIANT: ${{ matrix.variant }}
+          DEVICE_UDID: ${{ steps.boot-simulator.outputs.device-udid }}
+        run: ./scripts/ci-simslim-experiment.sh --action measure --label before --variant "$VARIANT" --udid "$DEVICE_UDID"
+
+      - name: Run Crash E2E scenarios
+        env:
+          SHARD: ${{ matrix.shard }}
+          DEVICE_UDID: ${{ steps.boot-simulator.outputs.device-udid }}
+        run: ./TestApps/CrashE2E/run-crash-e2e.sh --skip-build --keep-going --keep-artifacts --shard "$SHARD" --platform ios --ios-device-id "$DEVICE_UDID"
+
+      - name: Measure after scenarios
+        if: ${{ !cancelled() && steps.boot-simulator.outputs.device-udid != '' }}
+        env:
+          VARIANT: ${{ matrix.variant }}
+          DEVICE_UDID: ${{ steps.boot-simulator.outputs.device-udid }}
+        run: ./scripts/ci-simslim-experiment.sh --action measure --label after --variant "$VARIANT" --udid "$DEVICE_UDID"
