@@ -19,7 +19,7 @@ private let crashTimeScreenshotWriter: @convention(c) (UnsafePointer<CChar>) -> 
 final class SentryScreenshotIntegration<Dependencies: ScreenshotIntegrationProvider>: NSObject, SwiftIntegration, SentryClientAttachmentProcessor {
     private let options: Options
     private let screenshotSource: SentryScreenshotSource
-    private weak var client: SentryClientInternal?
+    private weak var client: SentryClient?
 
     init?(with options: Options, dependencies: Dependencies) {
         guard options.attachScreenshot else {

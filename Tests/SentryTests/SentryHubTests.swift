@@ -111,7 +111,7 @@ class SentryHubTests: XCTestCase {
         sentryOption.dsn = "https://6cc9bae94def43cab8444a99e0031c28@o447951.ingest.sentry.io/5428557"
                 
         let scope = Scope()
-        let sentryHub = SentryHubInternal(client: SentryClientInternal(options: sentryOption), andScope: scope)
+        let sentryHub = SentryHubInternal(client: SentryClient(options: sentryOption), andScope: scope)
 
         let error = NSError(domain: "Test.CaptureErrorWithRealDSN", code: 12)
         sentryHub.capture(error: error)
@@ -178,7 +178,7 @@ class SentryHubTests: XCTestCase {
 
     func testAddFeatureFlag_mutatesHubScope() throws {
         let scope = Scope()
-        let hub = SentryHub(client: SentryClient(helper: fixture.client), andScope: scope)
+        let hub = SentryHub(client: fixture.client, andScope: scope)
 
         hub.addFeatureFlag(name: "checkout", result: true)
 
@@ -328,7 +328,7 @@ class SentryHubTests: XCTestCase {
     }
 
     func testAddUserToTheScope() throws {
-        let client = SentryClientInternal(
+        let client = SentryClient(
             options: fixture.options,
             fileManager: fixture.fileManager
         )
@@ -1233,7 +1233,7 @@ class SentryHubTests: XCTestCase {
     func testCaptureFatalEventWithResult_whenBeforeSendDropsEvent_shouldDeleteCrashedSession() throws {
         let options = fixture.options
         options.beforeSend = { _, _ in nil }
-        let client = SentryClientInternal(options: options, fileManager: fixture.fileManager)
+        let client = SentryClient(options: options, fileManager: fixture.fileManager)
         let hub = SentryHubInternal(client: client, andScope: fixture.scope)
         fixture.fileManager.storeCrashedSession(fixture.crashedSession)
 
@@ -1252,7 +1252,7 @@ class SentryHubTests: XCTestCase {
     func testCaptureFatalEventWithResult_whenClientIsDisabled_shouldPreserveCrashedSession() throws {
         let options = fixture.options
         options.enabled = false
-        let client = SentryClientInternal(options: options, fileManager: fixture.fileManager)
+        let client = SentryClient(options: options, fileManager: fixture.fileManager)
         let hub = SentryHubInternal(client: client, andScope: fixture.scope)
         fixture.fileManager.storeCrashedSession(fixture.crashedSession)
 
@@ -1327,7 +1327,7 @@ class SentryHubTests: XCTestCase {
         sut = fixture.getSut()
         let options = fixture.options
         options.releaseName = nil
-        let client = SentryClientInternal(options: options)
+        let client = SentryClient(options: options)
         sut.bindClient(client)
         
         givenCrashedSession()
@@ -1404,7 +1404,7 @@ class SentryHubTests: XCTestCase {
     }
     
     func testCaptureReplay() throws {
-        class SentryClientMockReplay: SentryClientInternal {
+        class SentryClientMockReplay: SentryClient {
             var replayEvent: SentryReplayEvent?
             var replayRecording: SentryReplayRecording?
             var videoUrl: URL?
@@ -1954,7 +1954,7 @@ class SentryHubTests: XCTestCase {
         // Arrange
         let sut = fixture.getSut()
         let currentClient = fixture.client
-        let newClient = SentryClientInternal(options: fixture.options)
+        let newClient = SentryClient(options: fixture.options)
 
         // Act
         sut.bindClient(newClient)

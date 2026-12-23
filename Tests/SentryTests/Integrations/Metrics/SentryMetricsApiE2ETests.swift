@@ -1,5 +1,5 @@
-@_spi(Private) import SentryTestUtils
 @_spi(Private) @testable import Sentry
+@_spi(Private) @testable import SentryTestUtils
 import _SentryPrivate
 import Foundation
 import XCTest

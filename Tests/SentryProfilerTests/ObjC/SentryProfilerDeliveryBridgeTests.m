@@ -380,8 +380,7 @@
 - (void)testCaptureChunk_whenHubReplacedBeforeDispatch_shouldCaptureOnlyOnOriginatingHub
 {
     // -- Arrange --
-    SentryClientInternal *client =
-        [[SentryClientInternal alloc] initWithOptions:[[SentryOptions alloc] init]];
+    SentryClient *client = [[SentryClient alloc] initWithOptions:[[SentryOptions alloc] init]];
     SentryProfilerDeliveryTestHub *origin =
         [[SentryProfilerDeliveryTestHub alloc] initWithClient:client andScope:nil];
     [origin.scope setEnvironment:@"origin-environment"];
@@ -425,7 +424,7 @@
 {
     // -- Arrange --
     SentryProfilerDeliveryTestHub *origin = [[SentryProfilerDeliveryTestHub alloc]
-        initWithClient:[[SentryClientInternal alloc] initWithOptions:[[SentryOptions alloc] init]]
+        initWithClient:[[SentryClient alloc] initWithOptions:[[SentryOptions alloc] init]]
               andScope:nil];
     [SentrySDKInternal setCurrentHub:origin];
     TestProfilerDeliveryBackend *backend = [[TestProfilerDeliveryBackend alloc] init];
@@ -443,7 +442,7 @@
     [origin close];
     [origin bindClient:nil];
     SentryProfilerDeliveryTestHub *replacement = [[SentryProfilerDeliveryTestHub alloc]
-        initWithClient:[[SentryClientInternal alloc] initWithOptions:[[SentryOptions alloc] init]]
+        initWithClient:[[SentryClient alloc] initWithOptions:[[SentryOptions alloc] init]]
               andScope:nil];
     [SentrySDKInternal setCurrentHub:replacement];
     XCTAssertNotNil(backend.pendingBlock);
@@ -464,7 +463,7 @@
 {
     // -- Arrange --
     SentryProfilerDeliveryTestHub *hub = [[SentryProfilerDeliveryTestHub alloc]
-        initWithClient:[[SentryClientInternal alloc] initWithOptions:[[SentryOptions alloc] init]]
+        initWithClient:[[SentryClient alloc] initWithOptions:[[SentryOptions alloc] init]]
               andScope:nil];
     [SentrySDKInternal setCurrentHub:hub];
     TestProfilerDeliveryBackend *backend = [[TestProfilerDeliveryBackend alloc] init];
@@ -501,8 +500,7 @@
 - (void)testCaptureChunk_whenSnapshotProvided_shouldPreservePayloadAndEnvelopeIdentity
 {
     // -- Arrange --
-    SentryClientInternal *client =
-        [[SentryClientInternal alloc] initWithOptions:[[SentryOptions alloc] init]];
+    SentryClient *client = [[SentryClient alloc] initWithOptions:[[SentryOptions alloc] init]];
     SentryProfilerDeliveryTestHub *hub =
         [[SentryProfilerDeliveryTestHub alloc] initWithClient:client andScope:nil];
     [hub.scope setEnvironment:@"delivery-scope"];
@@ -567,8 +565,7 @@
 - (void)testCaptureChunk_whenMetricsCannotBeEncoded_shouldNotCaptureEnvelope
 {
     // -- Arrange --
-    SentryClientInternal *client =
-        [[SentryClientInternal alloc] initWithOptions:[[SentryOptions alloc] init]];
+    SentryClient *client = [[SentryClient alloc] initWithOptions:[[SentryOptions alloc] init]];
     SentryProfilerDeliveryTestHub *hub =
         [[SentryProfilerDeliveryTestHub alloc] initWithClient:client andScope:nil];
     [SentrySDKInternal setCurrentHub:hub];

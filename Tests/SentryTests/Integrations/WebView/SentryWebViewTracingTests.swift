@@ -90,7 +90,7 @@ final class SentryWebViewTracingTests: XCTestCase {
     func testMakeScriptSource_whenSpanActive_shouldUseSpanAndStripTransaction() throws {
         // -- Arrange --
         let scope = Scope()
-        let sentryHub = SentryHubInternal(client: SentryClientInternal(options: options), andScope: scope)
+        let sentryHub = SentryHubInternal(client: SentryClient(options: options), andScope: scope)
         let tracer = SentryTracer(
             transactionContext: TransactionContext(name: "/user/jane@example.com", operation: "ui.load", sampled: .yes, sampleRate: nil, sampleRand: nil),
             hub: sentryHub
@@ -404,7 +404,7 @@ final class SentryWebViewTracingTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeHub(scope: Scope) -> SentryHubInternal {
-        SentryHubInternal(client: SentryClientInternal(options: options), andScope: scope)
+        SentryHubInternal(client: SentryClient(options: options), andScope: scope)
     }
 
     /// A page whose first script stores the `sentry-trace` tag it sees, proving the tags exist before

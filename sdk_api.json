@@ -33174,7 +33174,7 @@
               "ObjC"
             ],
             "declKind": "Constructor",
-            "init_kind": "Designated",
+            "init_kind": "Convenience",
             "kind": "Constructor",
             "mangledName": "$s6Sentry0A6ClientC7optionsACSgAA7OptionsC_tcfc",
             "moduleName": "Sentry",
@@ -33200,7 +33200,6 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33236,7 +33235,6 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33266,7 +33264,6 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33302,7 +33299,6 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33332,7 +33328,6 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33368,7 +33363,6 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33402,7 +33396,6 @@
               }
             ],
             "declAttributes": [
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33436,7 +33429,6 @@
               }
             ],
             "declAttributes": [
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33466,7 +33458,6 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33502,7 +33493,6 @@
             ],
             "declAttributes": [
               "DiscardableResult",
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33524,7 +33514,6 @@
               }
             ],
             "declAttributes": [
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33558,7 +33547,6 @@
               }
             ],
             "declAttributes": [
-              "Final",
               "ObjC"
             ],
             "declKind": "Func",
@@ -33584,7 +33572,6 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
@@ -33605,7 +33592,6 @@
               }
             ],
             "declAttributes": [
-              "Final",
               "ObjC"
             ],
             "declKind": "Var",
@@ -33629,10 +33615,10 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A6ClientC7optionsAA7OptionsCvg",
                 "moduleName": "Sentry",
@@ -33656,15 +33642,14 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
+                "implicit": true,
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A6ClientC7optionsAA7OptionsCvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setOptions:",
                 "printedName": "Set()",
                 "usr": "c:@M@Sentry@objc(cs)SentryClient(im)setOptions:"
               }
@@ -33678,10 +33663,11 @@
               }
             ],
             "declAttributes": [
-              "Final",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
+            "hasStorage": true,
             "kind": "Var",
             "mangledName": "$s6Sentry0A6ClientC7optionsAA7OptionsCvp",
             "moduleName": "Sentry",
@@ -33748,11 +33734,9 @@
           }
         ],
         "declAttributes": [
-          "Final",
           "ObjC"
         ],
         "declKind": "Class",
-        "hasMissingDesignatedInitializers": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry0A6ClientC",
         "moduleName": "Sentry",

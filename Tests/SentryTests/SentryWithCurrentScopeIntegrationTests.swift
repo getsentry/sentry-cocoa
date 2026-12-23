@@ -20,14 +20,14 @@ final class SentryWithCurrentScopeIntegrationTests: XCTestCase {
             transportAdapter = TestTransportAdapter(transports: [transport], options: options)
         }
 
-        func getSut() throws -> SentryClientInternal {
+        func getSut() throws -> SentryClient {
             let fileManager = try TestFileManager(
                 options: options,
                 dateProvider: TestCurrentDateProvider(),
                 dispatchQueueWrapper: TestSentryDispatchQueueWrapper()
             )
 
-            return SentryClientInternal(
+            return SentryClient(
                 options: options,
                 dateProvider: TestCurrentDateProvider(),
                 transportAdapter: transportAdapter,

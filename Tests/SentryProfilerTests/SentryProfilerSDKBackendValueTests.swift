@@ -122,7 +122,7 @@ final class SentryProfilerSDKBackendValueTests: XCTestCase {
             )
             container.framesTracker = tracker
             options?.dsn = TestConstants.dsnForTestCase(type: SentryProfilerSDKBackendValueTests.self)
-            let client = options.flatMap { SentryClientInternal(options: $0) }
+            let client = options.flatMap { SentryClient(options: $0) }
             XCTAssertTrue(options == nil || client != nil)
             SentrySDKInternal.setCurrentHub(SentryHubInternal(client: client, andScope: nil))
             tracker.start()

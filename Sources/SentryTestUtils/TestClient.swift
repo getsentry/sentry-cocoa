@@ -5,8 +5,9 @@ import SentryTestUtilsObjC
 import XCTest
 
 // swiftlint:disable type_body_length
-/// `open` because subclassed in test targets, e.g. to override `getTelemetryProcessor()`.
-@_spi(Private) open class TestClient: SentryClientInternal {
+/// Test targets subclass this through `@testable import SentryTestUtils`, e.g. to override
+/// `getTelemetryProcessor()`.
+@_spi(Private) public class TestClient: SentryClient {
 
     public init?(options: Options) {
         let fileManager: TestFileManager

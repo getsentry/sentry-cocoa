@@ -28,7 +28,7 @@ final class SentryWebViewTracePropagationIntegrationTests: XCTestCase {
         super.setUp()
         originalHub = SentrySDKInternal.currentHub()
         scope = Scope()
-        SentrySDKInternal.setCurrentHub(SentryHubInternal(client: SentryClientInternal(options: options), andScope: scope))
+        SentrySDKInternal.setCurrentHub(SentryHubInternal(client: SentryClient(options: options), andScope: scope))
     }
 
     override func tearDown() {

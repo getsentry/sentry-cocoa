@@ -43,7 +43,7 @@ class SentrySpanTests: XCTestCase {
             return getSut(client: TestClient(options: options)!)
         }
         
-        func getSut(client: SentryClientInternal) -> Span {
+        func getSut(client: SentryClient) -> Span {
             let hub = SentryHubInternal(client: client, andScope: nil, activeCrashReporterState: TestSentryCrashReporterState(), andDispatchQueue: TestSentryDispatchQueueWrapper())
             return hub.startTransaction(name: someTransaction, operation: someOperation)
         }

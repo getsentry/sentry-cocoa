@@ -817,7 +817,7 @@ class SentryFeedbackTests: XCTestCase {
         let transportAdapter = TestTransportAdapter(transports: [transport], options: options)
         let dateProvider = TestCurrentDateProvider()
 
-        let client = SentryClientInternal(
+        let client = SentryClient(
             options: options,
             dateProvider: dateProvider,
             transportAdapter: transportAdapter,
@@ -864,7 +864,7 @@ class SentryFeedbackTests: XCTestCase {
         let transportAdapter = TestTransportAdapter(transports: [transport], options: options)
         let dateProvider = TestCurrentDateProvider()
 
-        let client = SentryClientInternal(
+        let client = SentryClient(
             options: options,
             dateProvider: dateProvider,
             transportAdapter: transportAdapter,
@@ -911,7 +911,7 @@ class SentryFeedbackTests: XCTestCase {
         let transportAdapter = TestTransportAdapter(transports: [transport], options: options)
         let dateProvider = TestCurrentDateProvider()
 
-        let client = SentryClientInternal(
+        let client = SentryClient(
             options: options,
             dateProvider: dateProvider,
             transportAdapter: transportAdapter,

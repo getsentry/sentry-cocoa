@@ -117,7 +117,7 @@ Build `SentryObjC` and `SentryObjCCompat`. When the type is mirrored, the wrappe
 - Stripping `@objc` from types that are already Swift, including the V10 `SentrySDK` pattern.
 - `SentryDefines.h` and `SentryProfilingConditionals.h`, which are macro-only.
 - `SentryError.h` and `SentrySpanStatus.h`. They stay Objective-C while C functions take those enums.
-- Internal classes that only need the `id` seam: `SentryHubInternal`, `SentryClientInternal`, `SentrySDKInternal`, `SentryTracer`, and `SentrySpanInternal`.
+- Internal classes that only need the `id` seam: `SentryHubInternal`, `SentrySDKInternal`, `SentryTracer`, and `SentrySpanInternal`.
 
 ## Internal conversions
 

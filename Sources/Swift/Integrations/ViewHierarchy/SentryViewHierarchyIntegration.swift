@@ -22,7 +22,7 @@ private let crashTimeViewHierarchyWriter: @convention(c) (UnsafePointer<CChar>) 
 final class SentryViewHierarchyIntegration<Dependencies: SentryViewHierarchyIntegrationProvider>: NSObject, SwiftIntegration, SentryClientAttachmentProcessor {
     private let options: Options
     private let viewHierarchyProvider: SentryViewHierarchyProvider
-    private weak var client: SentryClientInternal?
+    private weak var client: SentryClient?
 
     init?(with options: Options, dependencies: Dependencies) {
         guard options.attachViewHierarchy else {

@@ -33,7 +33,7 @@ final class SentryOutgoingTraceTests: XCTestCase {
     func testCurrent_whenTracerBoundToScope_shouldUseSpan() throws {
         // -- Arrange --
         let scope = Scope()
-        let hub = SentryHubInternal(client: SentryClientInternal(options: options), andScope: scope)
+        let hub = SentryHubInternal(client: SentryClient(options: options), andScope: scope)
         let tracer = SentryTracer(
             transactionContext: TransactionContext(name: "transaction", operation: "ui.load", sampled: .yes, sampleRate: nil, sampleRand: nil),
             hub: hub
@@ -54,7 +54,7 @@ final class SentryOutgoingTraceTests: XCTestCase {
     func testCurrent_whenChildSpanBoundToScope_shouldUseChildHeaderAndTracerBaggage() throws {
         // -- Arrange --
         let scope = Scope()
-        let hub = SentryHubInternal(client: SentryClientInternal(options: options), andScope: scope)
+        let hub = SentryHubInternal(client: SentryClient(options: options), andScope: scope)
         let tracer = SentryTracer(
             transactionContext: TransactionContext(name: "transaction", operation: "ui.load", sampled: .yes, sampleRate: nil, sampleRand: nil),
             hub: hub

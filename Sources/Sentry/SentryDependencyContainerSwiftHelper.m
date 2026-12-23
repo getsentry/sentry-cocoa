@@ -57,20 +57,19 @@
 + (nullable NSDate *)readTimestampLastInForeground
 {
     SentryHubInternal *hub = [SentrySDKInternal currentHub];
-    return [[((SentryClientInternal *)[hub getClient]) fileManager] readTimestampLastInForeground];
+    return [[((SentryClient *)[hub getClient]) fileManager] readTimestampLastInForeground];
 }
 
 + (void)deleteTimestampLastInForeground
 {
     SentryHubInternal *hub = [SentrySDKInternal currentHub];
-    [[((SentryClientInternal *)[hub getClient]) fileManager] deleteTimestampLastInForeground];
+    [[((SentryClient *)[hub getClient]) fileManager] deleteTimestampLastInForeground];
 }
 
 + (void)storeTimestampLastInForeground:(NSDate *)timestamp
 {
     SentryHubInternal *hub = [SentrySDKInternal currentHub];
-    [[((SentryClientInternal *)[hub getClient]) fileManager]
-        storeTimestampLastInForeground:timestamp];
+    [[((SentryClient *)[hub getClient]) fileManager] storeTimestampLastInForeground:timestamp];
 }
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED

@@ -2,7 +2,7 @@
 #import "SentryHub+SwiftPrivate.h"
 #import "SentryHub.h"
 
-@class SentryClientInternal;
+@class SentryClient;
 @class SentryEnvelopeItem;
 @class SentryId;
 @class SentryTransaction;
@@ -37,7 +37,7 @@ NS_ASSUME_NONNULL_BEGIN
                            name:(NSString *)name;
 - (void)removeAllIntegrations;
 
-- (SentryClientInternal *_Nullable)client;
+- (SentryClient *_Nullable)client;
 
 - (void)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event;
 
@@ -68,7 +68,7 @@ NS_ASSUME_NONNULL_BEGIN
  * the snapshotted client became unavailable, making the capture retryable.
  */
 - (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId
-                                   client:(SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))client;
+                                   client:(SENTRY_SWIFT_MIGRATION_ID(SentryClient))client;
 
 - (void)closeCachedSessionWithTimestamp:(NSDate *_Nullable)timestamp;
 

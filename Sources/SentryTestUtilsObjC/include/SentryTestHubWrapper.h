@@ -11,7 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface SentryTestHubWrapper : SentryHubInternal
 
-- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))client
+- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClient))client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope;
 
 - (SentryId *)wrapper_captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event

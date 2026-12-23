@@ -10,7 +10,7 @@ final class SentrySDKThreadTests: XCTestCase {
 #if !os(watchOS)
 
         let options = Options()
-        let sut = SentryHubInternal(client: SentryClientInternal(options: options), andScope: nil)
+        let sut = SentryHubInternal(client: SentryClient(options: options), andScope: nil)
 
         for _ in 0..<100 {
 
@@ -21,7 +21,7 @@ final class SentrySDKThreadTests: XCTestCase {
 
             for _ in 0..<100 {
                 queue.async {
-                    sut.bindClient(SentryClientInternal(options: options))
+                    sut.bindClient(SentryClient(options: options))
                     sut.capture(message: "Test message")
                     exp.fulfill()
                 }
@@ -51,7 +51,7 @@ final class SentrySDKThreadTests: XCTestCase {
 
             // Install a hub whose only strong reference is the static currentHub, so nil'ing it
             // deallocates the hub - the exact condition that triggers the use-after-free.
-            SentrySDKInternal.setCurrentHub(SentryHubInternal(client: SentryClientInternal(options: options), andScope: nil))
+            SentrySDKInternal.setCurrentHub(SentryHubInternal(client: SentryClient(options: options), andScope: nil))
 
             let exp = expectation(description: "wait")
             exp.expectedFulfillmentCount = 200

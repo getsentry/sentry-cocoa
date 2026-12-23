@@ -896,7 +896,7 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         options.dsn = TestConstants.dsnAsString(username: "SentryKSCrashIntegrationTests")
         options.tracesSampleRate = 1.0
 
-        let client = SentryClientInternal(options: options)
+        let client = SentryClient(options: options)
         defer { client?.fileManager.deleteAllEnvelopes() }
         let hub = SentryHubInternal(client: client, andScope: nil)
         let originalHub = SentrySDKInternal.currentHub()
@@ -929,7 +929,7 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         options.dsn = TestConstants.dsnAsString(username: "SentryKSCrashIntegrationTests")
         options.tracesSampleRate = 1.0
 
-        let client = SentryClientInternal(options: options)
+        let client = SentryClient(options: options)
         defer { client?.fileManager.deleteAllEnvelopes() }
         let hub = SentryHubInternal(client: client, andScope: nil)
         let originalHub = SentrySDKInternal.currentHub()
@@ -958,7 +958,7 @@ class SentryKSCrashIntegrationTests: XCTestCase {
         options.dsn = TestConstants.dsnAsString(username: "SentryKSCrashIntegrationTests")
         options.tracesSampleRate = 1.0
 
-        let client = SentryClientInternal(options: options)
+        let client = SentryClient(options: options)
         defer { client?.fileManager.deleteAllEnvelopes() }
         let hub = SentryHubInternal(client: client, andScope: nil)
         let originalHub = SentrySDKInternal.currentHub()

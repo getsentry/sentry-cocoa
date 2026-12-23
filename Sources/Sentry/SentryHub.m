@@ -15,7 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SentryHubInternal () <SentryLoggerDelegate, SentrySessionDelegate>
 
-@property (nullable, atomic, strong) SentryClientInternal *client;
+@property (nullable, atomic, strong) SentryClient *client;
 @property (nullable, nonatomic, strong) SentryScope *scope;
 @property (nonatomic) SentryDispatchQueueWrapper *dispatchQueue;
 @property (nonatomic, strong) id<SentryCrashReporterState> activeCrashReporterState;
@@ -24,7 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) NSUInteger errorsBeforeSession;
 @property (nonatomic, weak) id<SentrySessionListener> sessionListener;
 
-- (instancetype)initWithClient:(nullable SentryClientInternal *)client
+- (instancetype)initWithClient:(nullable SentryClient *)client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
       activeCrashReporterState:(id<SentryCrashReporterState>)activeCrashReporterState
           scopeContextEnricher:(id<SentryScopeContextEnricher>)scopeContextEnricher
@@ -41,7 +41,7 @@ NS_ASSUME_NONNULL_BEGIN
     NSUInteger _pendingTransactionCaptureCount;
 }
 
-- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))client
+- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClient))client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     return [self initWithClient:client
@@ -52,7 +52,7 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 /** Internal constructor for testing */
-- (instancetype)initWithClient:(nullable SentryClientInternal *)client
+- (instancetype)initWithClient:(nullable SentryClient *)client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
       activeCrashReporterState:(id<SentryCrashReporterState>)activeCrashReporterState
               andDispatchQueue:(SentryDispatchQueueWrapper *)dispatchQueue
@@ -64,7 +64,7 @@ NS_ASSUME_NONNULL_BEGIN
                 andDispatchQueue:dispatchQueue];
 }
 
-- (instancetype)initWithClient:(nullable SentryClientInternal *)client
+- (instancetype)initWithClient:(nullable SentryClient *)client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
       activeCrashReporterState:(id<SentryCrashReporterState>)activeCrashReporterState
           scopeContextEnricher:(id<SentryScopeContextEnricher>)scopeContextEnricher
@@ -223,7 +223,7 @@ NS_ASSUME_NONNULL_BEGIN
     SENTRY_LOG_DEBUG(@"A cached session was found.");
 
     // Make sure there's a client bound.
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client == nil) {
         SENTRY_LOG_DEBUG(@"No client bound.");
         return;
@@ -252,7 +252,7 @@ NS_ASSUME_NONNULL_BEGIN
         return;
     }
 
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     SENTRY_LOG_DEBUG(@"Capturing session with status: %@",
         [self createSessionDebugString:SENTRY_UNWRAP_NULLABLE(SentrySession, session)]);
     [client captureSession:SENTRY_UNWRAP_NULLABLE(SentrySession, session)];
@@ -301,7 +301,7 @@ NS_ASSUME_NONNULL_BEGIN
     SentryEvent *event = untypedEvent;
     event.isFatalEvent = YES;
 
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client == nil) {
         return SentryId.empty;
     }
@@ -334,7 +334,7 @@ NS_ASSUME_NONNULL_BEGIN
     SentryEvent *event = untypedEvent;
     event.isFatalEvent = YES;
 
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client == nil) {
         return SentryId.empty;
     }
@@ -348,10 +348,9 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 - (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId
-                                   client:(SENTRY_SWIFT_MIGRATION_ID(
-                                              SentryClientInternal))untypedClient
+                                   client:(SENTRY_SWIFT_MIGRATION_ID(SentryClient))untypedClient
 {
-    SentryClientInternal *client = untypedClient;
+    SentryClient *client = untypedClient;
     if (![eventId isEqual:SentryId.empty]) {
         return YES;
     }
@@ -451,7 +450,7 @@ NS_ASSUME_NONNULL_BEGIN
         return;
     }
 
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         [client saveCrashTransaction:transaction
                            withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
@@ -477,7 +476,7 @@ NS_ASSUME_NONNULL_BEGIN
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
 {
     SentryEvent *event = untypedEvent;
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureEvent:event
                           withScope:scope
@@ -613,7 +612,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (SentryId *)captureMessage:(NSString *)message
                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureMessage:message withScope:scope];
     }
@@ -624,7 +623,7 @@ NS_ASSUME_NONNULL_BEGIN
                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
             attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureMessage:message withScope:scope attachAllThreads:attachAllThreads];
     }
@@ -639,7 +638,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (SentryId *)captureError:(NSError *)error withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
 
     if (client != nil) {
         return [client captureError:error withScope:scope];
@@ -651,7 +650,7 @@ NS_ASSUME_NONNULL_BEGIN
                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
           attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureError:error withScope:scope attachAllThreads:attachAllThreads];
     }
@@ -667,7 +666,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (SentryId *)captureException:(NSException *)exception
                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
 
     if (client != nil) {
         return [client captureException:exception withScope:scope];
@@ -679,7 +678,7 @@ NS_ASSUME_NONNULL_BEGIN
                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
               attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureException:exception
                               withScope:scope
@@ -693,7 +692,7 @@ NS_ASSUME_NONNULL_BEGIN
                       hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
     SentryEvent *event = untypedEvent;
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureEvent:event withScope:scope hint:hint];
     }
@@ -704,7 +703,7 @@ NS_ASSUME_NONNULL_BEGIN
                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                       hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureError:error withScope:scope hint:hint];
     }
@@ -715,7 +714,7 @@ NS_ASSUME_NONNULL_BEGIN
                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                           hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureException:exception withScope:scope hint:hint];
     }
@@ -726,7 +725,7 @@ NS_ASSUME_NONNULL_BEGIN
                    withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                         hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         return [client captureMessage:message withScope:scope hint:hint];
     }
@@ -737,7 +736,7 @@ NS_ASSUME_NONNULL_BEGIN
 {
     SentryEvent *event = untypedEvent;
     SentryScope *scope = self.scope;
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
 
     if (client != nil) {
         return [client captureEventIncrementingSessionErrorCount:event withScope:scope];
@@ -750,7 +749,7 @@ NS_ASSUME_NONNULL_BEGIN
 {
     SentryEvent *event = untypedEvent;
     SentryScope *scope = self.scope;
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
 
     if (client != nil) {
         SentryHint *resolvedHint = hint ?: [[SentryHint alloc] init];
@@ -773,7 +772,7 @@ NS_ASSUME_NONNULL_BEGIN
                       attachments:(NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryAttachment)> *)
                                       feedbackAttachments
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
 #if SENTRY_TARGET_REPLAY_SUPPORTED
         if (!client.isDisabled && serializedFeedback[@"replay_id"] == nil) {
@@ -821,14 +820,14 @@ NS_ASSUME_NONNULL_BEGIN
     [self.scope addBreadcrumb:SENTRY_UNWRAP_NULLABLE(SentryBreadcrumb, nullableCrumb)];
 }
 
-- (nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))getClient
+- (nullable SENTRY_SWIFT_MIGRATION_ID(SentryClient))getClient
 {
     return self.client;
 }
 
-- (void)bindClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))untypedClient
+- (void)bindClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClient))untypedClient
 {
-    SentryClientInternal *client = untypedClient;
+    SentryClient *client = untypedClient;
     self.client.sessionDelegate = nil;
 
     self.client = client;
@@ -842,7 +841,7 @@ NS_ASSUME_NONNULL_BEGIN
 {
     @synchronized(self) {
         if (_scope == nil) {
-            SentryClientInternal *client = self.client;
+            SentryClient *client = self.client;
             if (client != nil) {
                 _scope =
                     [[SentryScope alloc] initWithMaxBreadcrumbs:client.options.maxBreadcrumbs
@@ -860,7 +859,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)configureScope:(void (^)(SENTRY_SWIFT_MIGRATION_ID(SentryScope)scope))callback
 {
     SentryScope *scope = self.scope;
-    SentryClientInternal *client = _client;
+    SentryClient *client = _client;
     if (client != nil && scope != nil) {
         callback(scope);
     }
@@ -954,7 +953,7 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)storeEnvelope:(id)envelope
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client == nil) {
         return;
     }
@@ -966,7 +965,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)captureEnvelope:(id)envelope
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client == nil) {
         return;
     }
@@ -986,7 +985,7 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)captureNonTerminatingEnvelope:(id)envelope
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client == nil) {
         return;
     }
@@ -1133,7 +1132,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)flush:(NSTimeInterval)timeout
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client == nil) {
         return;
     }
@@ -1145,7 +1144,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)close
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client != nil) {
         // A closed client doesn't capture anymore, so we wait for pending transaction captures
         // first. The time spent waiting counts against the shutdownTimeInterval.
@@ -1172,7 +1171,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)captureLog:(SentryLog *)log
 {
-    SentryClientInternal *client = self.client;
+    SentryClient *client = self.client;
     if (client == nil) {
         SENTRY_LOG_WARN(@"No client configured. Dropping log.");
         return;
