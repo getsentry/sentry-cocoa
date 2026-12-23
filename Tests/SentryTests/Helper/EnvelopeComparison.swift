@@ -14,7 +14,7 @@ extension XCTest {
             return
         }
         
-        guard let unzippedExpected = sentry_unzippedData(expectedEnvelope), let unzippedActual = sentry_unzippedData(actualEnvelope) else {
+        guard let unzippedExpected = sentry_brotliDecompressedData(expectedEnvelope), let unzippedActual = sentry_brotliDecompressedData(actualEnvelope) else {
             XCTFail(message)
             return
         }

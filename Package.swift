@@ -193,7 +193,6 @@ targets += [
             .unsafeFlags(["-Wno-strict-prototypes"])
         ] + cSettings,
         linkerSettings: [
-            .linkedLibrary("z"),
             // Equality categories have no referenced symbols to pull them out of a static archive.
             .unsafeFlags(["-Xlinker", "-ObjC"])
         ]
