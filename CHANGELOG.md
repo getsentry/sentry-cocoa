@@ -4,36 +4,6 @@
 
 ### Features
 
-- Send recovered and inferred fatal App Hangs V3 with a flamegraph and the observed hang duration (#9866)
-
-## 9.38.0
-
-### Fixes
-
-- Avoid deadlocks between SDK thread collectors by skipping bulk stack snapshots while another collector is suspending threads (#10138)
-- Release Mach thread lists when bulk stack snapshots exceed the supported thread count, preventing kernel resource leaks (#10140)
-
-### Improvements
-
-- Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#10192)
-- Raise the default of `options.maxCacheItems` from 30 to 100 envelopes, so devices that are offline for a while drop fewer envelopes (#9617)
-- Send crashes, watchdog terminations, fatal app hangs, and MetricKit crash and memory exception diagnostics before ordinary cached envelopes, even after a restart. After a startup crash, the SDK waits for priority sends within the existing timeout while the rest of the cache drains in the background. Eviction remains oldest first (#9617)
-
-## 9.37.1
-
-### Fixes
-
-- Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10054)
-- Identify the actual main thread when capturing all thread stack traces, even when it is not first in the capture order (#10081)
-- Wake the SentryCrash cache worker during SDK shutdown to avoid a main-thread stall of up to one second (#10101)
-- Prevent SDK startup crashes when stored SentryCrash reports or app state contain malformed Unicode escapes (#10102)
-
-### Improvements
-
-- Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10079)
-
-### Features
-
 - Add Swift, Objective-C, and hybrid configuration APIs for upcoming experimental App Hangs V3 (#9841)
 
   Configure the tracker through `options.experimental.hangs` before starting the SDK:
@@ -62,6 +32,33 @@
 
 - Sample thread stacks during experimental App Hangs V3 and aggregate them into an in-memory flamegraph. All-thread snapshots are skipped when another SDK collector is already suspending threads (#9864)
 - Persist experimental App Hangs V3 diagnostics during a hang so the SDK can identify a likely fatal hang on the next launch (#9865)
+- Send recovered and inferred fatal App Hangs V3 with a flamegraph and the observed hang duration (#9866)
+
+## 9.38.0
+
+### Fixes
+
+- Avoid deadlocks between SDK thread collectors by skipping bulk stack snapshots while another collector is suspending threads (#10138)
+- Release Mach thread lists when bulk stack snapshots exceed the supported thread count, preventing kernel resource leaks (#10140)
+
+### Improvements
+
+- Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#10192)
+- Raise the default of `options.maxCacheItems` from 30 to 100 envelopes, so devices that are offline for a while drop fewer envelopes (#9617)
+- Send crashes, watchdog terminations, fatal app hangs, and MetricKit crash and memory exception diagnostics before ordinary cached envelopes, even after a restart. After a startup crash, the SDK waits for priority sends within the existing timeout while the rest of the cache drains in the background. Eviction remains oldest first (#9617)
+
+## 9.37.1
+
+### Fixes
+
+- Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10054)
+- Identify the actual main thread when capturing all thread stack traces, even when it is not first in the capture order (#10081)
+- Wake the SentryCrash cache worker during SDK shutdown to avoid a main-thread stall of up to one second (#10101)
+- Prevent SDK startup crashes when stored SentryCrash reports or app state contain malformed Unicode escapes (#10102)
+
+### Improvements
+
+- Stop calling `description` and `debugDescription` of views and layers while building Session Replay mask regions on the main thread, which can be expensive for views that override them, such as React Native's `RCTParagraphComponentView` (#10079)
 
 ## 9.37.0
 
