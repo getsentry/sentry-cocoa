@@ -1133,6 +1133,7 @@
                         <segue destination="WaX-S9-H5w" kind="relationship" relationship="viewControllers" id="FlP-dO-Q4y"/>
                         <segue destination="fdb-vc-001" kind="relationship" relationship="viewControllers" id="fdb-tab-seg"/>
                         <segue destination="3U9-VC-HIs" kind="relationship" relationship="viewControllers" id="n0K-OU-cdk"/>
+                        <segue destination="FR5-8q-Q3K" kind="relationship" relationship="viewControllers" id="o6h-Jz-bXC"/>
                     </connections>
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="ZEF-L9-zzL" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -2154,6 +2155,91 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="eWR-rF-pWw" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="647" y="2341"/>
+        </scene>
+        <!--Hangs-->
+        <scene sceneID="Coj-Lg-ER9">
+            <objects>
+                <viewController title="Hangs" id="FR5-8q-Q3K" customClass="HangsViewController" customModule="iOS_Swift" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="iGl-Lk-IVw">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="MEf-1L-t7H">
+                                <rect key="frame" x="16" y="67.000000000000014" width="361" height="272"/>
+                                <subviews>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="YVI-er-tzo" userLabel="Non-Fatal Hang: Catalog Refresh (~4 s)">
+                                        <rect key="frame" x="0.0" y="0.0" width="361" height="34.333333333333336"/>
+                                        <state key="normal" title="Button"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="io.sentry.ui-test.hangs.non-fatal.catalog"/>
+                                        <buttonConfiguration key="configuration" style="filled" title="Non-Fatal Hang: Catalog Refresh (~4 s)"/>
+                                        <connections>
+                                            <action selector="triggerCatalogHangDiagnostic:" destination="FR5-8q-Q3K" eventType="touchUpInside" id="Vau-aa-nyJ"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="iP7-Jy-QA1" userLabel="Non-Fatal Hang: Checkout (~4 s)">
+                                        <rect key="frame" x="0.0" y="50.333333333333329" width="361" height="34.333333333333329"/>
+                                        <state key="normal" title="Button"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="io.sentry.ui-test.hangs.non-fatal.checkout"/>
+                                        <buttonConfiguration key="configuration" style="filled" title="Non-Fatal Hang: Checkout (~4 s)"/>
+                                        <connections>
+                                            <action selector="triggerCheckoutHangDiagnostic:" destination="FR5-8q-Q3K" eventType="touchUpInside" id="Ruz-BQ-kn4"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="zdZ-7t-3n3" userLabel="Fatal Hang: Catalog Refresh (~2 s)">
+                                        <rect key="frame" x="0.0" y="100.66666666666666" width="361" height="34.333333333333343"/>
+                                        <state key="normal" title="Button"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="io.sentry.ui-test.hangs.fatal.catalog"/>
+                                        <buttonConfiguration key="configuration" style="filled" title="Fatal Hang: Catalog Refresh (~2 s)"/>
+                                        <connections>
+                                            <action selector="triggerFatalCatalogHangDiagnostic:" destination="FR5-8q-Q3K" eventType="touchUpInside" id="SK1-9s-1HZ"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="UNp-la-aPl" userLabel="Fatal Hang: Checkout (~2 s)">
+                                        <rect key="frame" x="0.0" y="151" width="361" height="34.333333333333343"/>
+                                        <state key="normal" title="Button"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="io.sentry.ui-test.hangs.fatal.checkout"/>
+                                        <buttonConfiguration key="configuration" style="filled" title="Fatal Hang: Checkout (~2 s)"/>
+                                        <connections>
+                                            <action selector="triggerFatalCheckoutHangDiagnostic:" destination="FR5-8q-Q3K" eventType="touchUpInside" id="R4e-sF-NaH"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="yLg-KQ-5jd">
+                                        <rect key="frame" x="0.0" y="201.33333333333334" width="361" height="34.333333333333336"/>
+                                        <state key="normal" title="Button"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="io.sentry.ui-test.hangs.flush"/>
+                                        <buttonConfiguration key="configuration" style="filled" title="Flush"/>
+                                        <connections>
+                                            <action selector="flushEvents:" destination="FR5-8q-Q3K" eventType="touchUpInside" id="uo1-Dd-O1R"/>
+                                        </connections>
+                                    </button>
+                                    <label opaque="NO" contentMode="left" text="Not flushed" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="vns-Io-2LD">
+                                        <rect key="frame" x="0.0" y="251.66666666666666" width="361" height="20.333333333333332"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="io.sentry.ui-test.hangs.flush-status"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="COb-eq-NXe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="COb-eq-NXe" firstAttribute="trailing" secondItem="MEf-1L-t7H" secondAttribute="trailing" constant="16" id="Kd8-Qc-ZVV"/>
+                            <constraint firstItem="COb-eq-NXe" firstAttribute="top" secondItem="MEf-1L-t7H" secondAttribute="top" constant="-8" id="NSe-mS-WHo"/>
+                            <constraint firstItem="COb-eq-NXe" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="MEf-1L-t7H" secondAttribute="bottom" constant="8" id="nvR-Pu-XG3"/>
+                            <constraint firstItem="MEf-1L-t7H" firstAttribute="leading" secondItem="COb-eq-NXe" secondAttribute="leading" constant="16" id="xqj-6v-363"/>
+                        </constraints>
+                    </view>
+                    <tabBarItem key="tabBarItem" title="Hangs" selectedImage="flame.gauge.open" catalog="system" id="Smq-ae-xxv"/>
+                    <navigationItem key="navigationItem" title="Hangs" id="r4W-bW-osY"/>
+                    <connections>
+                        <outlet property="flushStatusLabel" destination="vns-Io-2LD" id="mCh-9p-rzL"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="PlJ-x5-2pC" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1306" y="2341"/>
         </scene>
     </scenes>
     <resources>

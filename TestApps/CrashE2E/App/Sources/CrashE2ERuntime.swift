@@ -9,6 +9,7 @@ enum CrashE2EScenario: String {
     case drain
     case harnessTimeout = "harness-timeout"
     case signal
+    case crashDuringHang = "crash-during-hang"
     case nsException = "ns-exception"
     case nsExceptionRethrow = "ns-exception-rethrow"
     case nsExceptionSubclass = "ns-exception-subclass"
@@ -46,6 +47,7 @@ struct CrashE2EConfiguration {
     let cacheDirectoryPath: String?
     let managedHandlerMarkerPath: String?
     let exitAfterSeconds: TimeInterval?
+    let trackAppHangs: Bool
 
     static func fromProcessInfo(_ processInfo: ProcessInfo = .processInfo) -> CrashE2EConfiguration {
         let arguments = processInfo.arguments
@@ -69,7 +71,8 @@ struct CrashE2EConfiguration {
             scenario: scenario,
             cacheDirectoryPath: cacheDirectoryPath,
             managedHandlerMarkerPath: managedHandlerMarkerPath,
-            exitAfterSeconds: exitAfterSeconds
+            exitAfterSeconds: exitAfterSeconds,
+            trackAppHangs: scenario == .crashDuringHang || arguments.contains("--track-app-hangs")
         )
     }
 
@@ -112,6 +115,11 @@ enum CrashE2ERuntime {
             abortBecausePreSDKScenarioReturned()
         case .sigterm:
             waitForExternalSigterm()
+        case .crashDuringHang:
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 2.25) { abort() }
+                Thread.sleep(forTimeInterval: 8)
+            }
         case .harnessTimeout:
             // Keep the UI responsive so this tests the runner deadline, not the OS watchdog.
             Thread.detachNewThread {
@@ -159,6 +167,9 @@ enum CrashE2ERuntime {
             NSLog("CrashE2E - will trigger scenario synchronously: \(configuration.scenario.rawValue)")
             Thread.sleep(forTimeInterval: 0.5)
             CrashE2ECrashTriggers.trigger(configuration.scenario)
+        case .crashDuringHang:
+            NSLog("CrashE2E - crash-during-hang requires the UI run loop")
+            exit(EXIT_FAILURE)
         }
     }
 
@@ -177,6 +188,7 @@ enum CrashE2ERuntime {
             options.enableAutoSessionTracking = true
             options.enableSwizzling = true
             options.enableAppHangTracking = false
+            options.experimental.hangs.enableV3 = configuration.trackAppHangs
             #if os(macOS)
             options.enableUncaughtNSExceptionReporting = true
             #endif
