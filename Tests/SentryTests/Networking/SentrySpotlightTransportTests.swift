@@ -132,15 +132,9 @@ final class SentrySpotlightTransportTests: XCTestCase {
         let request = try XCTUnwrap(requestManager.requests.first)
         XCTAssertEqual(request.url?.absoluteString, options.spotlightUrl)
 
-        let expectedData = try getSerializedCompressedData(envelope: givenEventEnvelope())
-        let expectedDataCountLower = expectedData.count - 40
-        let expectedDataCountUpper = expectedData.count + 40
-
-        // Compressing doesn't always produce the same results
-        // We only want to know if the attachment got removed. Therefore, a comparison with a range is acceptable.
-        let expectedBodyCountRange = (expectedDataCountLower...expectedDataCountUpper)
-        let actualBodyCount = try XCTUnwrap(request.httpBody?.count)
-        XCTAssertTrue(expectedBodyCountRange.contains(actualBodyCount), "Expected body size to be in range of \(expectedBodyCountRange), but was \(actualBodyCount)")
+        let body = try XCTUnwrap(sentry_brotliDecompressedData(XCTUnwrap(request.httpBody)))
+        let sentEnvelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: body))
+        XCTAssertEqual(sentEnvelope.items.map { $0.header.type }, [SentryEnvelopeItemTypes.event])
     }
 
     func testShouldKeepEventAndTransaction_AndStripAttachment_WhenEnvelopeHasMixedItems() throws {
