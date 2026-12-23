@@ -1,12 +1,13 @@
 internal import _SentryPrivate
 
-/// For proper statistics in release health, we need to make sure we don't send session updates
-/// without sending a session init first. In other words, we can't drop a session init. The
-/// @c SentryFileManager deletes an envelope once the maximum amount of envelopes is stored. When
-/// this happens and the envelope to delete contains a session init we look for the next envelope
-/// containing a session update for the same session. If such a session envelope is found we migrate
-/// the init flag. If none is found we delete the envelope. We don't migrate other envelope items as
-/// events.
+/// For proper statistics in release health, every session must be sent with its init flag exactly
+/// once. Relay doesn't require the init to arrive before other updates of the same session, but if
+/// the init is dropped, the session is missing from the totals while its errors and crashes still
+/// count. Therefore, we can't drop a session init. The @c SentryFileManager deletes an envelope once
+/// the maximum amount of envelopes is stored. When this happens and the envelope to delete contains
+/// a session init we look for the next envelope containing a session update for the same session.
+/// If such a session envelope is found we migrate the init flag. If none is found we delete the
+/// envelope. We don't migrate other envelope items as events.
 @_spi(Private) @objc public final class SentryMigrateSessionInit: NSObject {
 
     /// Checks if the envelope of the passed file path contains an envelope item with a session init. If
@@ -22,7 +23,7 @@ internal import _SentryPrivate
         guard let envelope else {
             return false
         }
-        
+
         for item in envelope.items {
             if item.header.type == SentryEnvelopeItemTypes.session {
                 guard let data = item.data else {
@@ -40,7 +41,7 @@ internal import _SentryPrivate
 
         return false
     }
-    
+
     private static func setInitFlagOnNextEnvelopeWithSameSessionId(session: SentrySession, envelopesDirPath: String, envelopeFilePaths: [String]) -> Bool {
         let fileManager = FileManager.default
         for envelopeFilePath in envelopeFilePaths {
@@ -48,7 +49,7 @@ internal import _SentryPrivate
             guard let envelopeData = fileManager.contents(atPath: envelopePath) else {
                 continue
             }
-            
+
             if let envelope = SentrySerializationSwift.envelope(with: envelopeData) {
                 let didSetInitFlag = Self.setInitFlagIfContainsSameSessionId(sessionId: session.sessionId, envelope: envelope, envelopeFilePath: envelopePath)
                 if didSetInitFlag {
@@ -58,7 +59,7 @@ internal import _SentryPrivate
         }
         return false
     }
-    
+
     private static func setInitFlagIfContainsSameSessionId(sessionId: UUID, envelope: SentryEnvelope, envelopeFilePath: String) -> Bool {
         for item in envelope.items {
             if item.header.type == SentryEnvelopeItemTypes.session {

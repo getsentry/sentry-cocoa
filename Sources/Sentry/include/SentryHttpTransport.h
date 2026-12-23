@@ -29,6 +29,9 @@ SENTRY_NO_INIT
        dispatchQueueWrapper:(SentryDispatchQueueWrapper *)dispatchQueueWrapper
                reachability:(SentryReachability *)reachability;
 
+/** Wait for a priority drain without blocking or shortening a concurrent full flush. */
+- (BOOL)waitForPriorityEnvelopes:(NSTimeInterval)timeout;
+
 #if defined(DEBUG) // Test support.
 /**
  * Runs on the thread that called @c flush:, after it stops waiting and before it cleans up, so a
