@@ -8,6 +8,7 @@
 #    import "SentryProfilerSDKAdapter.h"
 #    import "SentryProfilerState.h"
 #    import "SentryProfilingLog.h"
+#    include <memory>
 #    include <mutex>
 
 #    if SENTRY_HAS_UIKIT
@@ -43,6 +44,47 @@ BOOL _stopCalled;
 NSObject *_observerToken;
 #    endif // SENTRY_HAS_UIKIT
 
+// Protected by the continuous profiler lock so recording and chunk rotation are atomic.
+// A nil buffer selects native frames. An empty buffer means the hybrid SDK saw no delays.
+using Frame = NSDictionary<NSString *, NSNumber *>;
+struct CustomFrameBuffer {
+    NSMutableArray<Frame *> *slow = [[NSMutableArray alloc] init];
+    NSMutableArray<Frame *> *frozen = [[NSMutableArray alloc] init];
+    NSTimeInterval chunkStart = SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
+
+    NSInteger
+    append(BOOL isFrozen, NSInteger index, NSInteger count,
+        SentryCustomProfileFrameProvider provider, NSTimeInterval now)
+    {
+        // A minute at 120 Hz fits even if every frame is delayed. Only materialize
+        // accepted measurements, and never ask the producer for frames beyond capacity.
+        constexpr NSUInteger maxFrames = 8192;
+        auto destination = isFrozen ? frozen : slow;
+        // Bound work under the lock even when every input is stale or invalid.
+        constexpr NSInteger batchSize = 256;
+        const auto end = index + MIN(batchSize, count - index);
+        for (; index < end && destination.count < maxFrames; ++index) {
+            const auto frame = provider(isFrozen, index);
+            if (frame.endTimestamp >= chunkStart && frame.endTimestamp <= now
+                && frame.durationNanoseconds > 0) {
+                [destination addObject:@{
+                    @"timestamp" : @(frame.endTimestamp),
+                    @"value" : @(frame.durationNanoseconds)
+                }];
+            }
+        }
+        return destination.count == maxFrames ? count : index;
+    }
+
+    void
+    clear()
+    {
+        [slow removeAllObjects];
+        [frozen removeAllObjects];
+    }
+};
+std::unique_ptr<CustomFrameBuffer> _customFrames;
+
 void
 disableTimer()
 {
@@ -65,9 +107,19 @@ _sentry_threadUnsafe_transmitChunkEnvelope(void)
     NSDictionary *_Nonnull metricProfilerState =
         [profiler.metricProfiler copyAndClearMetricProfilerData];
 
+    SentryProfilingFrameMeasurements *screenFrameData = nil;
+    if (_customFrames) {
+        screenFrameData = [[SentryProfilingFrameMeasurements alloc]
+            initWithSlowFrameTimestamps:_customFrames->slow
+                  frozenFrameTimestamps:_customFrames->frozen
+                    frameRateTimestamps:@[]];
+        _customFrames->clear();
+        _customFrames->chunkStart = SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
+    }
 #    if SENTRY_HAS_UIKIT
-    SentryProfilingFrameMeasurements *screenFrameData =
-        [SentryProfilerSDKAdapter.shared copyFrameMeasurements];
+    if (!_customFrames) {
+        screenFrameData = [SentryProfilerSDKAdapter.shared copyFrameMeasurements];
+    }
     [SentryProfilerSDKAdapter.shared resetProfilingTimestamps];
 #    endif // SENTRY_HAS_UIKIT
 
@@ -79,16 +131,16 @@ _sentry_threadUnsafe_transmitChunkEnvelope(void)
                           metrics:^{
                               return serializeContinuousProfileMetrics(metricProfilerState);
                           }
-#    if SENTRY_HAS_UIKIT
-                           frames:screenFrameData
-#    endif
-    ];
+                           frames:screenFrameData];
 }
 
 void
 _sentry_unsafe_stopTimerAndCleanup()
 {
     disableTimer();
+    if (_customFrames) {
+        _customFrames->clear();
+    }
 #    if SENTRY_HAS_UIKIT
     if (_observerToken != nil) {
         [SentryProfilerSDKAdapter.shared removeObserver:_observerToken];
@@ -128,6 +180,9 @@ _sentry_unsafe_stopTimerAndCleanup()
         dispatch_once(&onceToken, ^{ _profileSessionID = [[SentryProfilingId alloc] init]; });
         _threadUnsafe_gContinuousCurrentProfiler.profilerId = _profileSessionID;
         profiler = _threadUnsafe_gContinuousCurrentProfiler;
+        if (_customFrames) {
+            _customFrames->chunkStart = SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
+        }
 #    if SENTRY_HAS_UIKIT
         _observerToken = [SentryProfilerSDKAdapter.shared
             addObserverForName:UIApplicationWillResignActiveNotification
@@ -185,6 +240,39 @@ _sentry_unsafe_stopTimerAndCleanup()
 {
     std::lock_guard<std::mutex> l(_threadUnsafe_gContinuousProfilerLock);
     return _threadUnsafe_gContinuousCurrentProfiler.profilerId;
+}
+
++ (BOOL)useCustomFrameMeasurements
+{
+    std::lock_guard<std::mutex> l(_threadUnsafe_gContinuousProfilerLock);
+    return _customFrames != nullptr;
+}
+
++ (void)setUseCustomFrameMeasurements:(BOOL)enabled
+{
+    std::lock_guard<std::mutex> l(_threadUnsafe_gContinuousProfilerLock);
+    if (enabled && !_customFrames) {
+        _customFrames = std::make_unique<CustomFrameBuffer>();
+    } else if (!enabled) {
+        _customFrames.reset();
+    }
+}
+
++ (void)recordFrameMeasurementsWithSlowCount:(NSInteger)slowCount
+                                 frozenCount:(NSInteger)frozenCount
+                                    provider:(NS_NOESCAPE SentryCustomProfileFrameProvider)provider
+{
+    NSInteger slowIndex = 0;
+    NSInteger frozenIndex = 0;
+    while (slowIndex < slowCount || frozenIndex < frozenCount) {
+        std::lock_guard<std::mutex> l(_threadUnsafe_gContinuousProfilerLock);
+        if (!_customFrames || ![_threadUnsafe_gContinuousCurrentProfiler isRunning]) {
+            return;
+        }
+        const auto now = SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
+        slowIndex = _customFrames->append(NO, slowIndex, slowCount, provider, now);
+        frozenIndex = _customFrames->append(YES, frozenIndex, frozenCount, provider, now);
+    }
 }
 
 #    pragma mark - Private

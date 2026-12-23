@@ -171,14 +171,10 @@ NSMutableDictionary<NSString *, id> *_Nullable sentry_serializedTraceProfileData
 }
 
 NSMutableDictionary<NSString *, id> *
-sentry_serializedContinuousProfileChunk(
-    NSDictionary<NSString *, id> *profileData, NSDictionary<NSString *, id> *serializedMetrics,
-    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages
-#    if SENTRY_HAS_UIKIT
-    ,
-    SentryProfilingFrameMeasurements *_Nullable gpuData
-#    endif // SENTRY_HAS_UIKIT
-)
+sentry_serializedContinuousProfileChunk(NSDictionary<NSString *, id> *profileData,
+    NSDictionary<NSString *, id> *serializedMetrics,
+    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages,
+    SentryProfilingFrameMeasurements *_Nullable gpuData)
 {
     NSMutableArray<SentryProfilingSample *> *const samples = profileData[@"profile"][@"samples"];
     // !!!: assumption: in trace profiling, we would avoid sending a payload with less than 2
@@ -202,7 +198,6 @@ sentry_serializedContinuousProfileChunk(
     // add the gathered metrics
     NSDictionary<NSString *, id> *metrics = serializedMetrics;
 
-#    if SENTRY_HAS_UIKIT
     if (gpuData != nil) {
         SentryProfilingFrameMeasurements *_Nonnull frames
             = SENTRY_UNWRAP_NULLABLE(SentryProfilingFrameMeasurements, gpuData);
@@ -232,7 +227,6 @@ sentry_serializedContinuousProfileChunk(
         }
         metrics = mutableMetrics;
     }
-#    endif // SENTRY_HAS_UIKIT
 
     if (metrics.count > 0) {
         payload[@"measurements"] = metrics;

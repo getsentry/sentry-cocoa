@@ -711,6 +711,7 @@ static BOOL sdkStarted;
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
         [SentryContinuousProfiler stop];
+        SentryContinuousProfiler.useCustomFrameMeasurements = NO;
 #endif // SENTRY_TARGET_PROFILING_SUPPORTED
 
         startTimestamp = nil;
