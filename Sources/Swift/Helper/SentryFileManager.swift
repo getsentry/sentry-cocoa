@@ -48,7 +48,8 @@ internal import _SentryPrivate
     }
 
     @discardableResult @objc(storeEnvelope:) public func store(_ envelope: SentryEnvelope) -> String? {
-        helper.storeEnvelope(withCurrentTime: dateProvider.date().timeIntervalSince1970) { [self] path in
+        let suffix = envelope.isHighPriority ? SentryFileContents.prioritySuffix : ".json"
+        return helper.storeEnvelope(withCurrentTime: dateProvider.date().timeIntervalSince1970, fileSuffix: suffix) { [self] path in
             write(envelope, toPath: path)
         }
     }
@@ -61,15 +62,18 @@ internal import _SentryPrivate
         allFilesContentInFolder(path: envelopesPath)
     }
 
-    @objc public func getOldestEnvelope() -> SentryFileContents? {
-        let pathsOfAllEnvelopes = helper.pathsOfAllEnvelopes()
-        
-        if let pathsOfAllEnvelopes, pathsOfAllEnvelopes.count > 0 {
-            let filePath = pathsOfAllEnvelopes[0]
-            return getFileContents(folderPath: envelopesPath, filePath: filePath)
-        }
+    @objc public var hasHighPriorityEnvelope: Bool {
+        helper.pathsOfAllEnvelopes()?.contains { $0.hasSuffix(SentryFileContents.prioritySuffix) } == true
+    }
 
-        return nil
+    /// Prefer the newest crash for delivery only. Cache rotation still uses the chronological listing.
+    @objc public func getNextEnvelope() -> SentryFileContents? {
+        guard let paths = helper.pathsOfAllEnvelopes() else { return nil }
+        for path in paths.reversed() where path.hasSuffix(SentryFileContents.prioritySuffix) {
+            if let file = getFileContents(folderPath: envelopesPath, filePath: path) { return file }
+        }
+        guard let oldest = paths.first(where: { !$0.hasSuffix(SentryFileContents.prioritySuffix) }) else { return nil }
+        return getFileContents(folderPath: envelopesPath, filePath: oldest)
     }
 
     @objc public func deleteOldEnvelopeItems() {
@@ -274,13 +278,13 @@ internal import _SentryPrivate
     private let helper: SentryFileManagerHelper
     private let dispatchQueue: SentryDispatchQueueWrapper
     private let dateProvider: SentryCurrentDateProvider
-    
+
     private func allFilesContentInFolder(path: String) -> [SentryFileContents] {
         allFilesInFolder(path).compactMap { filePath in
             getFileContents(folderPath: path, filePath: filePath)
         }
     }
-    
+
     private func getFileContents(folderPath: String, filePath: String) -> SentryFileContents? {
         let finalPath = (folderPath as NSString).appendingPathComponent(filePath)
         guard let content = FileManager.default.contents(atPath: finalPath) else {
@@ -288,19 +292,21 @@ internal import _SentryPrivate
         }
         return SentryFileContents(path: finalPath, contents: content)
     }
-    
+
+    /// Evicts the oldest envelopes regardless of send priority. Before reporting items as lost,
+    /// try to move a session's `init` flag to the next cached update for the same session.
     private func handleEnvelopesLimit() {
         let envelopeFilePaths = allFilesInFolder(envelopesPath)
         let numberOfEnvelopesToRemove = envelopeFilePaths.count - Int(helper.maxEnvelopes)
         if numberOfEnvelopesToRemove <= 0 {
             return
         }
-        
+
         for i in 0..<numberOfEnvelopesToRemove {
             let envelopeFilePath = (envelopesPath as NSString).appendingPathComponent(envelopeFilePaths[i])
             var envelopePathsCopy = Array(envelopeFilePaths)
             envelopePathsCopy.remove(at: i)
-            
+
             let envelopeData = FileManager.default.contents(atPath: envelopeFilePath)
             let envelope = SentrySerializationSwift.envelope(with: envelopeData ?? Data())
             let didMigrateSessionInit: Bool
@@ -309,17 +315,13 @@ internal import _SentryPrivate
             } else {
                 didMigrateSessionInit = false
             }
-            
+
             for item in envelope?.items ?? [] {
                 let rateLimitCategory = SentryDataCategory(itemType: item.header.type)
-                // When migrating the session init, the envelope to delete still contains the session
-                // migrated to another envelope. Therefore, the envelope item is not deleted but
-                // migrated.
-                
                 if didMigrateSessionInit && rateLimitCategory == SentryDataCategory.session {
                     continue
                 }
-                
+
                 envelopeDeletedCallback?(item, rateLimitCategory)
             }
             removeFile(atPath: envelopeFilePath)

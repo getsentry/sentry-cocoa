@@ -192,11 +192,13 @@ _non_thread_safe_removeFileAtPath(NSString *path)
 #pragma mark - Envelope
 
 - (nullable NSString *)storeEnvelopeWithCurrentTime:(NSTimeInterval)currentTime
+                                         fileSuffix:(NSString *)fileSuffix
                                         writeToPath:(BOOL (^)(NSString *path))writeToPath
 {
     @synchronized(self) {
         NSString *path = [self.envelopesPath
-            stringByAppendingPathComponent:[self uniqueAscendingJsonName:currentTime]];
+            stringByAppendingPathComponent:[self uniqueAscendingJsonName:currentTime
+                                                                  suffix:fileSuffix]];
         SENTRY_LOG_DEBUG(@"Writing envelope to path: %@", path);
 
         if (!writeToPath(path)) {
@@ -1002,15 +1004,15 @@ removeAppLaunchProfilingConfigFile(void)
 
 #pragma mark - Private Others
 
-- (NSString *)uniqueAscendingJsonName:(NSTimeInterval)currentTime
+- (NSString *)uniqueAscendingJsonName:(NSTimeInterval)currentTime suffix:(NSString *)suffix
 {
     // %f = double
     // %05lu = unsigned with always 5 digits and leading zeros if number is too small. We
     //      need this because otherwise 10 would be sorted before 2 for example.
     // %@ = NSString
     // For example 978307200.000000-00001-3FE8C3AE-EB9C-4BEB-868C-14B8D47C33DD.json
-    return [NSString stringWithFormat:@"%f-%05lu-%@.json", currentTime,
-        (unsigned long)self.currentFileCounter++, [NSUUID UUID].UUIDString];
+    return [NSString stringWithFormat:@"%f-%05lu-%@%@", currentTime,
+        (unsigned long)self.currentFileCounter++, [NSUUID UUID].UUIDString, suffix];
 }
 
 - (void)clearDiskState
