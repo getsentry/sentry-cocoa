@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- Send recovered and inferred fatal App Hangs V3 with a flamegraph and the observed hang duration (#9866)
+
 ## 9.37.1
 
 ### Fixes
