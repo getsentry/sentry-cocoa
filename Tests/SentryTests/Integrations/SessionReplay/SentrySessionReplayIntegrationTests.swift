@@ -1021,7 +1021,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         SentryDependencyContainer.sharedInstance().sessionReplayBreadcrumbConverter = CustomBreadcrumbConverter()
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
         
-        let client = SentryClientInternal(options: try XCTUnwrap(SentrySDK.startOption))
+        let client = SentryClient(options: try XCTUnwrap(SentrySDK.startOption))
         let scope = Scope()
         let hub = TestHub(client: client, andScope: scope)
         SentrySDKInternal.setCurrentHub(hub)
@@ -1068,7 +1068,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
         SentrySDK.internal.replay.configure(breadcrumbConverter: CustomBreadcrumbConverter(), screenshotProvider: nil)
 
-        let client = SentryClientInternal(options: try XCTUnwrap(SentrySDK.startOption))
+        let client = SentryClient(options: try XCTUnwrap(SentrySDK.startOption))
         let scope = Scope()
         let hub = TestHub(client: client, andScope: scope)
         SentrySDKInternal.setCurrentHub(hub)
@@ -1097,7 +1097,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
 
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
 
-        let client = SentryClientInternal(options: try XCTUnwrap(SentrySDK.startOption))
+        let client = SentryClient(options: try XCTUnwrap(SentrySDK.startOption))
         let scope = Scope()
         let hub = TestHub(client: client, andScope: scope)
         SentrySDKInternal.setCurrentHub(hub)
@@ -1140,7 +1140,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
             }
         })
         
-        let client = SentryClientInternal(options: try XCTUnwrap(SentrySDK.startOption))
+        let client = SentryClient(options: try XCTUnwrap(SentrySDK.startOption))
         let scope = Scope()
         let hub = TestHub(client: client, andScope: scope)
         SentrySDKInternal.setCurrentHub(hub)
@@ -1920,7 +1920,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         let sut = try getSut()
         let scope = ReplayIdClearObservingScope()
         scope.replayId = SentryId().sentryIdString
-        let client = SentryClientInternal(options: try XCTUnwrap(SentrySDK.startOption))
+        let client = SentryClient(options: try XCTUnwrap(SentrySDK.startOption))
         SentrySDKInternal.setCurrentHub(SentryHubInternal(client: client, andScope: scope))
 
         var sessionReplayWasCleared = false
@@ -1986,7 +1986,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         crash: Event,
         replay: (replay: SentryReplayEvent, recording: SentryReplayRecording, video: URL)?
     ) {
-        let client = SentryClientInternal(options: try XCTUnwrap(SentrySDK.startOption))
+        let client = SentryClient(options: try XCTUnwrap(SentrySDK.startOption))
         let hub = TestHub(client: client, andScope: Scope())
         SentrySDKInternal.setCurrentHub(hub)
         let replayCapture = expectation(description: "Replay capture")

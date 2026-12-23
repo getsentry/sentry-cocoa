@@ -10,7 +10,7 @@ import Foundation
     ///   - client: The client to bind to the hub.
     ///   - scope: The scope to use for the hub.
     @objc(initWithClient:andScope:) public init(client: SentryClient?, andScope scope: Scope?) {
-        helper = SentryHubInternal(client: client?.helper, andScope: scope)
+        helper = SentryHubInternal(client: client, andScope: scope)
     }
 
     /// Starts a new `SentrySession`. If there's a running `SentrySession`, it ends it before starting the new one.
@@ -233,10 +233,7 @@ import Foundation
 
     /// Returns a client if there is a bound client on the Hub.
     @objc public func getClient() -> SentryClient? {
-        if let client = self.helper.getClient() {
-            return SentryClient(helper: client)
-        }
-        return nil
+        helper.getClient()
     }
 
     /// Returns either the current scope or a new one if it was `nil`.
@@ -256,7 +253,7 @@ import Foundation
 
     /// Binds a different client to the hub.
     @objc public func bindClient(_ client: SentryClient?) {
-        helper.bindClient(client?.helper)
+        helper.bindClient(client)
     }
 
     /// Checks if integration is activated.

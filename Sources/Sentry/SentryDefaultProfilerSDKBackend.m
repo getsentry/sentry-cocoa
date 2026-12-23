@@ -292,8 +292,7 @@
 - (void)stopFramesTrackerIfUnused
 {
     // Automatic performance tracing and app hang tracking may still need the frames tracker.
-    SentryOptions *options =
-        [((SentryClientInternal *)[[SentrySDKInternal currentHub] getClient]) options];
+    SentryOptions *options = [((SentryClient *)[[SentrySDKInternal currentHub] getClient]) options];
     BOOL shouldStop = options == nil || !options.enableAutoPerformanceTracing;
     if (shouldStop) {
         [SentryDependencyContainer.sharedInstance.framesTracker stop];

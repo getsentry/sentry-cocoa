@@ -248,7 +248,7 @@
     options.dsn = @"https://public@example.com/1";
     options.profiling = [[SentryProfileOptions alloc] init];
     options.profiling.lifecycle = SentryProfileLifecycleTrace;
-    SentryClientInternal *client = [[SentryClientInternal alloc] initWithOptions:options];
+    SentryClient *client = [[SentryClient alloc] initWithOptions:options];
     SentryHubInternal *hub = [[SentryHubInternal alloc] initWithClient:client andScope:nil];
     SentryTransactionContext *context =
         [[SentryTransactionContext alloc] initWithTraceId:[[SentryId alloc] init]
@@ -317,7 +317,7 @@
     options.dsn = @"https://public@example.com/1";
     options.profiling = [[SentryProfileOptions alloc] init];
     options.profiling.lifecycle = SentryProfileLifecycleTrace;
-    SentryClientInternal *client = [[SentryClientInternal alloc] initWithOptions:options];
+    SentryClient *client = [[SentryClient alloc] initWithOptions:options];
 
     // -- Act & Assert --
     XCTAssertTrue(sentry_profilerUsesTraceLifecycle(client));

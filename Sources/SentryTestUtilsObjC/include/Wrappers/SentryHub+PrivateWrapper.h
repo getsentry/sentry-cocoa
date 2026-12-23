@@ -6,14 +6,14 @@ NS_ASSUME_NONNULL_BEGIN
 // As with the client test initializer, erase only Swift-owned types at the Clang boundary.
 @interface SentryHubInternal (Test)
 
-- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))client
+- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClient))client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
       activeCrashReporterState:(SENTRY_SWIFT_MIGRATION_ID(
                                    id<SentryCrashReporterState>))activeCrashReporterState
               andDispatchQueue:(SENTRY_SWIFT_MIGRATION_ID(SentryDispatchQueueWrapper))dispatchQueue
     NS_SWIFT_NAME(init(testClient:andScope:activeCrashReporterState:andDispatchQueue:));
 
-- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))client
+- (instancetype)initWithClient:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryClient))client
                       andScope:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
       activeCrashReporterState:(SENTRY_SWIFT_MIGRATION_ID(
                                    id<SentryCrashReporterState>))activeCrashReporterState

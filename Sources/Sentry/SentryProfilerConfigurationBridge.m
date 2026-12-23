@@ -51,7 +51,7 @@ sentry_profilerTraceDecision(SentryTracerConfiguration *configuration,
             transactionContext);
     }
 
-    SentryClientInternal *client = hub.getClient;
+    SentryClient *client = hub.getClient;
     if (client != nil && [client.options isContinuousProfilingEnabled]) {
         SentryProfileOptions *options = client.options.profiling;
         if (options == nil) {
@@ -69,7 +69,7 @@ sentry_profilerTraceDecision(SentryTracerConfiguration *configuration,
 }
 
 BOOL
-sentry_profilerUsesTraceLifecycle(SentryClientInternal *_Nullable client)
+sentry_profilerUsesTraceLifecycle(SentryClient *_Nullable client)
 {
     return client != nil && [client.options isContinuousProfilingEnabled] &&
         [client.options isProfilingCorrelatedToTraces];

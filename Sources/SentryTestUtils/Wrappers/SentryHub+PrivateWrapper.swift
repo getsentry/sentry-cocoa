@@ -6,7 +6,7 @@ import XCTest
 extension SentryHubInternal {
     // Preserve implicit unwrapping of crash-reporter state in existing test fixtures.
     @_spi(Private) @nonobjc public convenience init(
-        client: SentryClientInternal?,
+        client: SentryClient?,
         andScope scope: Scope?,
         activeCrashReporterState: SentryCrashReporterState,
         andDispatchQueue dispatchQueue: SentryDispatchQueueWrapper

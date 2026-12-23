@@ -7,7 +7,7 @@
 #    import "SentryProfilingConfiguration.h"
 #    import "SentryProfilingTraceDecision.h"
 
-@class SentryClientInternal;
+@class SentryClient;
 @class SentryHubInternal;
 @class SentryOptions;
 @class SentryTracerConfiguration;
@@ -29,7 +29,7 @@ SENTRY_EXTERN SentryProfilingConfiguration sentry_profilerConfigurationSnapshot(
 SENTRY_EXTERN SentryProfilingTraceDecision sentry_profilerTraceDecision(
     SentryTracerConfiguration *configuration, SentryHubInternal *_Nullable hub,
     SentryTransactionContext *transactionContext);
-SENTRY_EXTERN BOOL sentry_profilerUsesTraceLifecycle(SentryClientInternal *_Nullable client);
+SENTRY_EXTERN BOOL sentry_profilerUsesTraceLifecycle(SentryClient *_Nullable client);
 
 SENTRY_EXTERN_C_END
 

@@ -328,7 +328,7 @@ static BOOL sdkStarted;
     startInvocations++;
     startTimestamp = [SentryDependencyContainer.sharedInstance.dateProvider date];
 
-    SentryClientInternal *newClient = [[SentryClientInternal alloc] initWithOptions:options];
+    SentryClient *newClient = [[SentryClient alloc] initWithOptions:options];
     [newClient.fileManager moveAppStateToPreviousAppState];
     [newClient.fileManager moveBreadcrumbsToPreviousBreadcrumbs];
     [SentryDependencyContainer.sharedInstance
@@ -681,8 +681,7 @@ static BOOL sdkStarted;
         // Gatekeeper
         return;
     }
-    SentryOptions *options
-        = ((SentryClientInternal *)[SentrySDKInternal.currentHub getClient]).options;
+    SentryOptions *options = ((SentryClient *)[SentrySDKInternal.currentHub getClient]).options;
 
     [SentrySwiftIntegrationInstaller installWith:options];
 }

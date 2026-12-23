@@ -627,11 +627,11 @@ extension SentryDependencyContainer: ScreenshotSourceProvider { }
 #endif // os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 
 protocol ClientProvider {
-    var client: SentryClientInternal? { get }
+    var client: SentryClient? { get }
 }
 
 extension SentryDependencyContainer: ClientProvider {
-    var client: SentryClientInternal? {
+    var client: SentryClient? {
         // Eventually we will want to have the current shared hub to live in the dependency container as well
         // Until then, we proxy the static accessor.
         SentrySDKInternal.currentHub().getClient()

@@ -86,9 +86,9 @@ final class SentryMetricsIntegration<Dependencies: SentryMetricsIntegrationDepen
     }
 }
 
-// MARK: - SentryClientInternal Metrics Extension
+// MARK: - SentryClient Metrics Extension
 
-extension SentryClientInternal {
+extension SentryClient {
 
     /// Captures a metric by forwarding it to the telemetry processor's metrics buffer.
     /// This method stays entirely in Swift, avoiding the ObjC boundary since SentryMetric is a Swift struct.

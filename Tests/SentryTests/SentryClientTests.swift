@@ -3,7 +3,7 @@
 import _SentryPrivate
 import XCTest
 
-extension SentryClientInternal {
+extension SentryClient {
     convenience init(options: Options, fileManager: SentryFileManager) {
         let transports = TransportInitializer.initTransports(options, dateProvider: SentryDependencyContainer.sharedInstance().dateProvider, sentryFileManager: fileManager, rateLimits: SentryDependencyContainer.sharedInstance().rateLimits, reachability: TestSentryReachability())
 
@@ -113,13 +113,13 @@ final class SentryClientTests: XCTestCase {
             SentryDependencyContainer.sharedInstance().extraContextProvider = extraContentProvider
         }
 
-        func getSut(configureOptions: (Options) -> Void = { _ in }) -> SentryClientInternal {
+        func getSut(configureOptions: (Options) -> Void = { _ in }) -> SentryClient {
             let options = Options()
             options.dsn = SentryClientTests.dsn
             options.removeAllIntegrations()
             configureOptions(options)
 
-            return SentryClientInternal(
+            return SentryClient(
                 options: options,
                 dateProvider: dateProvider,
                 transportAdapter: transportAdapter,
@@ -135,13 +135,13 @@ final class SentryClientTests: XCTestCase {
             )
         }
 
-        func getSutWithNoDsn() -> SentryClientInternal {
+        func getSutWithNoDsn() -> SentryClient {
             getSut(configureOptions: { options in
                 options.parsedDsn = nil
             })
         }
 
-        func getSutDisabledSdk() -> SentryClientInternal {
+        func getSutDisabledSdk() -> SentryClient {
             getSut(configureOptions: { options in
                 options.enabled = false
             })
@@ -187,7 +187,7 @@ final class SentryClientTests: XCTestCase {
     }
 
     func testInit_CallsDeleteOldEnvelopeItemsInvocations() throws {
-        _ = SentryClientInternal(options: Options(), fileManager: fixture.fileManager)
+        _ = SentryClient(options: Options(), fileManager: fixture.fileManager)
 
         XCTAssertEqual(1, fixture.fileManager.deleteOldEnvelopeItemsInvocations.count)
     }
@@ -470,7 +470,7 @@ final class SentryClientTests: XCTestCase {
         SentryDependencyContainer.sharedInstance().applicationOverride = TestSentryUIApplication()
         let scope = fixture.scope
         scope.currentScreen = "TransactionScreen"
-        let hub = SentryHubInternal(client: SentryClientInternal(options: Options()), andScope: scope)
+        let hub = SentryHubInternal(client: SentryClient(options: Options()), andScope: scope)
 
         let tracer = SentryTracer(transactionContext: TransactionContext(operation: "Operation"), hub: hub)
 
@@ -835,7 +835,7 @@ final class SentryClientTests: XCTestCase {
     private static let metricKitProcessStartDate = Date(timeIntervalSince1970: 1_700_000_000)
 
     @discardableResult
-    private func givenHubScopeWithCurrentRunData(client: SentryClientInternal) -> Scope {
+    private func givenHubScopeWithCurrentRunData(client: SentryClient) -> Scope {
         let scope = Scope()
         let hub = SentryHubInternal(client: client, andScope: scope, activeCrashReporterState: TestSentryCrashReporterState(), andDispatchQueue: TestSentryDispatchQueueWrapper())
         SentrySDK.setStart(with: client.options)
@@ -3392,7 +3392,7 @@ final class SentryClientTests: XCTestCase {
 
         let options = Options()
         options.dsn = SentryClientTests.dsn
-        let client = SentryClientInternal(options: options)
+        let client = SentryClient(options: options)
 
         XCTAssertNil(client)
     }
@@ -4188,7 +4188,7 @@ extension SentryClientTests {
         #endif
     }
 
-    private func beforeSendReturnsNil(capture: (SentryClientInternal) -> Void) {
+    private func beforeSendReturnsNil(capture: (SentryClient) -> Void) {
         capture(fixture.getSut(configureOptions: { options in
             options.beforeSend = { _, _ in
                 nil
@@ -4196,7 +4196,7 @@ extension SentryClientTests {
         }))
     }
 
-    private func beforeSendTransactionReturnsNil(capture: (SentryClientInternal) -> Void) {
+    private func beforeSendTransactionReturnsNil(capture: (SentryClient) -> Void) {
         capture(fixture.getSut(configureOptions: { options in
             configureBeforeSendTransaction(options) { _ in nil }
         }))

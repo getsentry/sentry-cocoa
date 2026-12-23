@@ -27,7 +27,7 @@
         initWithDictionary:@{ @"dsn" : @"https://username:password@app.getsentry.com/12345" }
           didFailWithError:&error];
 
-    SentryClientInternal *client = [[SentryClientInternal alloc] initWithOptions:options];
+    SentryClient *client = [[SentryClient alloc] initWithOptions:options];
     XCTAssertNil(error);
     XCTAssertNil([SentrySDKInternal.currentHub getClient]);
     [SentrySDKInternal.currentHub bindClient:client];
