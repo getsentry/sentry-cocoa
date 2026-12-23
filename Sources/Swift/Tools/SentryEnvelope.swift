@@ -34,8 +34,11 @@ internal import _SentryPrivate
         let item = SentryEnvelopeItem(event: event)
         self.init(header: SentryEnvelopeHeader(id: event.eventId), singleItem: item)
     }
-    
+
     @objc public let header: SentryEnvelopeHeader
     @objc public let items: [SentryEnvelopeItem]
+
+    /// Local delivery priority. The cache filename preserves it without changing the wire format.
+    @objc public var isHighPriority: Bool { items.contains(where: \.isHighPriority) }
 }
 // swiftlint:enable missing_docs

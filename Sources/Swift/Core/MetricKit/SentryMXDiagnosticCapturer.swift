@@ -55,6 +55,9 @@ final class SentryMXDiagnosticCapturer {
         let handled = diagnosticReport.isHandled
         var event = Event(level: diagnostic.level ?? (handled ? .warning : .error))
         event.timestamp = diagnostic.timestamp
+        // Unhandled diagnostics mean the app was terminated, so send them before older cached
+        // envelopes, like fatal events. They aren't marked as fatal, see the comment at the submit.
+        event.isHighPriority = !handled
 
         if isFromPreviousProcess(diagnostic: diagnostic) {
             // The client doesn't apply the current scope to events from a previous process, so the

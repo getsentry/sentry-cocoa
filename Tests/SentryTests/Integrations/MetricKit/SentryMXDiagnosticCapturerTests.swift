@@ -3,6 +3,7 @@
 #else
 @_spi(Private) @testable import Sentry
 #endif
+import _SentryPrivate
 import SentryTestUtils
 import XCTest
 
@@ -120,6 +121,47 @@ final class SentryMXDiagnosticCapturerTests: XCTestCase {
             return XCTFail("Expected a diagnostic report")
         }
         XCTAssertNil(runEnd)
+    }
+
+    func testCapture_whenDiagnosticIsACrash_shouldMarkEventAsHighPriority() throws {
+        // -- Arrange --
+        let eventSourceSink = TestEventSourceSink()
+        let sut = givenSut(attachDiagnosticAsAttachment: false, eventSourceSink: eventSourceSink)
+
+        // -- Act --
+        sut.capture(try givenDiagnostic(report: .crash))
+
+        // -- Assert --
+        let report = try XCTUnwrap(eventSourceSink.submittedReports.first)
+        XCTAssertTrue(report.event.isHighPriority)
+        XCTAssertFalse(report.event.isFatalEvent)
+    }
+
+    func testCapture_whenDiagnosticIsAMemoryException_shouldMarkEventAsHighPriority() throws {
+        // -- Arrange --
+        let eventSourceSink = TestEventSourceSink()
+        let sut = givenSut(attachDiagnosticAsAttachment: false, eventSourceSink: eventSourceSink, enabledDiagnostics: [.memoryException])
+
+        // -- Act --
+        sut.capture(try givenDiagnostic(report: .memoryException))
+
+        // -- Assert --
+        let report = try XCTUnwrap(eventSourceSink.submittedReports.first)
+        XCTAssertTrue(report.event.isHighPriority)
+        XCTAssertFalse(report.event.isFatalEvent)
+    }
+
+    func testCapture_whenDiagnosticIsAHang_shouldNotMarkEventAsHighPriority() throws {
+        // -- Arrange --
+        let eventSourceSink = TestEventSourceSink()
+        let sut = givenSut(attachDiagnosticAsAttachment: false, eventSourceSink: eventSourceSink, enabledDiagnostics: [.hang])
+
+        // -- Act --
+        sut.capture(try givenDiagnostic(report: .hang))
+
+        // -- Assert --
+        let report = try XCTUnwrap(eventSourceSink.submittedReports.first)
+        XCTAssertFalse(report.event.isHighPriority)
     }
 
     func testCapture_whenThereIsNoRunIdDecoder_shouldSubmitReportWithoutRunId() throws {

@@ -845,7 +845,7 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         XCTAssertTrue(transaction.isFinished)
 
         XCTAssertEqual(1, client?.fileManager.getAllEnvelopes().count)
-        let transactionEnvelopeFileContents = try XCTUnwrap(client?.fileManager.getOldestEnvelope())
+        let transactionEnvelopeFileContents = try XCTUnwrap(client?.fileManager.getNextEnvelope())
         let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: transactionEnvelopeFileContents.contents))
         XCTAssertEqual(1, envelope.items.count)
         XCTAssertEqual("transaction", envelope.items.first?.header.type)
@@ -871,7 +871,7 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         // -- Assert --
         XCTAssertTrue(transaction.isFinished)
         XCTAssertEqual(1, client.fileManager.getAllEnvelopes().count)
-        let contents = try XCTUnwrap(client.fileManager.getOldestEnvelope())
+        let contents = try XCTUnwrap(client.fileManager.getNextEnvelope())
         let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: contents.contents))
         XCTAssertEqual(1, envelope.items.count)
         XCTAssertEqual("transaction", envelope.items.first?.header.type)
@@ -918,7 +918,7 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         sentrycrash_invokeSaveTransaction()
 
         XCTAssertEqual(1, client?.fileManager.getAllEnvelopes().count)
-        let transactionEnvelopeFileContents = try XCTUnwrap(client?.fileManager.getOldestEnvelope())
+        let transactionEnvelopeFileContents = try XCTUnwrap(client?.fileManager.getNextEnvelope())
         let envelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: transactionEnvelopeFileContents.contents))
         XCTAssertEqual(1, envelope.items.count)
         XCTAssertEqual("transaction", envelope.items.first?.header.type)

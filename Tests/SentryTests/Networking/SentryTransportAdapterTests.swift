@@ -4,6 +4,7 @@
 #else
 @_spi(Private) @testable import Sentry
 #endif
+import _SentryPrivate
 import XCTest
 
 class SentryTransportAdapterTests: XCTestCase {
@@ -65,6 +66,59 @@ class SentryTransportAdapterTests: XCTestCase {
         try assertSentEnvelope(expected: expectedEnvelope)
     }
     
+    func testSendEvent_whenEventIsFatal_shouldMarkEnvelopeAsHighPriority() throws {
+        // -- Arrange --
+        let event = Event(level: .fatal)
+        event.isFatalEvent = true
+
+        // -- Act --
+        sut.send(event: event, traceContext: nil, attachments: [])
+
+        // -- Assert --
+        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
+        XCTAssertTrue(envelope.isHighPriority)
+    }
+
+    func testSendEventWithSession_whenEventIsFatal_shouldMarkEnvelopeAsHighPriority() throws {
+        // -- Arrange --
+        let event = Event(level: .fatal)
+        event.isFatalEvent = true
+        let session = SentrySession(releaseName: "1.0.1", distinctId: "some-id")
+
+        // -- Act --
+        sut.send(event, session: session, attachments: [])
+
+        // -- Assert --
+        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
+        XCTAssertTrue(envelope.isHighPriority)
+    }
+
+    func testSendEvent_whenNonFatalEventIsHighPriority_shouldMarkEnvelopeAsHighPriority() throws {
+        // -- Arrange --
+        // For example, a MetricKit crash diagnostic, which isn't marked as fatal.
+        let event = Event(level: .error)
+        event.isHighPriority = true
+
+        // -- Act --
+        sut.send(event: event, traceContext: nil, attachments: [])
+
+        // -- Assert --
+        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
+        XCTAssertTrue(envelope.isHighPriority)
+    }
+
+    func testSendEvent_whenEventIsNotFatal_shouldNotMarkEnvelopeAsHighPriority() throws {
+        // -- Arrange --
+        let event = Event(level: .error)
+
+        // -- Act --
+        sut.send(event: event, traceContext: nil, attachments: [])
+
+        // -- Assert --
+        let envelope = try XCTUnwrap(fixture.transport1.sentEnvelopes.first)
+        XCTAssertFalse(envelope.isHighPriority)
+    }
+
     func testStoreEvent_StoresCorrectEnvelope() throws {
         let event = TestData.event
         sut.store(event, traceContext: nil)
