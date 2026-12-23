@@ -3910,7 +3910,7 @@ final class SentryClientTests: XCTestCase {
 
         // Create a test log buffer to verify addLog is called
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         let log = SentryLog(
             timestamp: Date(timeIntervalSince1970: 1_627_846_801),
@@ -3934,7 +3934,7 @@ final class SentryClientTests: XCTestCase {
         let sut = fixture.getSut()
 
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         let log = SentryLog(
             timestamp: Date(timeIntervalSince1970: 1_627_846_801),
@@ -3978,7 +3978,7 @@ final class SentryClientTests: XCTestCase {
         }
 
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         let log = SentryLog(level: .info, body: "Original message")
         let scope = Scope()
@@ -4006,7 +4006,7 @@ final class SentryClientTests: XCTestCase {
         sut.options.beforeSendLog = { _ in replacement }
 
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         let log = SentryLog(level: .info, body: "Original message")
 
@@ -4032,7 +4032,7 @@ final class SentryClientTests: XCTestCase {
         }
 
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         let log = SentryLog(level: .info, body: "This log should be dropped")
         let scope = Scope()
@@ -4067,7 +4067,7 @@ final class SentryClientTests: XCTestCase {
         sut.options.beforeSendLog = nil
 
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         let log = SentryLog(level: .debug, body: "Debug message")
         let scope = Scope()
@@ -4101,7 +4101,7 @@ final class SentryClientTests: XCTestCase {
         }
 
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         let log = SentryLog(level: .info, body: "Test message")
         let scope = Scope()
@@ -4118,7 +4118,7 @@ final class SentryClientTests: XCTestCase {
         let sut = fixture.getSut()
 
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         XCTAssertEqual(testProcessor.forwardTelemetryDataInvocations.count, 0)
 
@@ -4134,7 +4134,7 @@ final class SentryClientTests: XCTestCase {
         let sut = fixture.getSutWithNoDsn()
 
         let testProcessor = TestTelemetryProcessorForClient()
-        Dynamic(sut).telemetryProcessor = testProcessor
+        sut.telemetryProcessor = testProcessor
 
         let log = SentryLog(level: .info, body: "This log should be dropped")
         let scope = Scope()

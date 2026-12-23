@@ -852,7 +852,7 @@ class SentryNetworkTrackerIntegrationTestServerTests: XCTestCase {
             expectedEnvelopeItemType: expectedEnvelopeItemType
         )
         let client = SentrySDKInternal.currentHub().getClient()
-        Dynamic(client).transportAdapter = SentryTransportAdapter(transports: [transport], options: options)
+        client?.transportAdapter = SentryTransportAdapter(transports: [transport], options: options)
         return transport
     }
 
