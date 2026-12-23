@@ -1,6 +1,6 @@
 import Foundation
 
-/// Disk-backed storage for one hang. The manager owns the writer and serializes whole stack
+/// Disk-backed storage for one hang. The caller owns the writer and serializes whole stack
 /// observations. Only start recovery after that writer has stopped or its process has ended.
 final class SentryMmapHangPersistence: SentryHangPersistenceBackend {
     struct Files {
