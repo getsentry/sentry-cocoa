@@ -203,7 +203,7 @@ import UIKit
         fileManager?.readPreviousAppState()
     }
 
-    func storeCurrentAppState(isActive: Bool = false) {
+    func storeCurrentAppState(isActive: Bool) {
         let state = buildCurrentAppState()
         state.isActive = isActive
         fileManager?.store(state)
