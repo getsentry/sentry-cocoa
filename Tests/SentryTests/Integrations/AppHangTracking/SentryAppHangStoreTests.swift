@@ -36,19 +36,12 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertNotNil(record(.ongoing, in: original, address: 0x1234))
         fileManager.store(previous)
         fileManager.moveAppStateToPreviousAppState()
-        let queue = TestSentryDispatchQueueWrapper()
-        defer { queue.dispatchAsyncInvocations.removeAll() }
-        queue.dispatchAsyncExecutesBlock = false
-        let relaunched = SentryAppHangStore(fileManager: fileManager, runId: newRun.id, crashReporterState: TestSentryCrashReporterState(), reportQueue: queue)
+        let relaunched = makeStore(run: newRun)
         let current = appState(run: newRun)
 
         // -- Act --
         let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: current, crashedLastLaunch: false))
         relaunched.restoreReports(now: time)
-        let id = SentryHangPersistence.ID(rawValue: episodeId)
-        XCTAssertFalse(try XCTUnwrap(relaunched.readEpisode(id: id)).isInferredFatal)
-        queue.invokeLastDispatchAsync()
-        XCTAssertTrue(try XCTUnwrap(relaunched.readEpisode(id: id)).isInferredFatal)
         let report = try XCTUnwrap(relaunched.pendingReports().first)
         let nextID = UUID()
         XCTAssertNotNil(record(.ongoing, in: relaunched, id: nextID, address: 0x4567))
@@ -67,7 +60,7 @@ final class SentryAppHangStoreTests: XCTestCase {
         XCTAssertEqual(graph.nodes.map(\.sampleCount), [1])
     }
 
-    func testRestoreReports_whenFatal_shouldPersistDecisionInEpisodeWithoutExtraFiles() throws {
+    func testRestoreReports_whenRelaunchExitsAfterClassification_shouldRestoreTheFatalHang() throws {
         // -- Arrange --
         let original = makeStore(run: oldRun)
         XCTAssertNotNil(record(.ongoing, in: original, address: 0x1234))
@@ -78,8 +71,8 @@ final class SentryAppHangStoreTests: XCTestCase {
         let store = makeStore(run: newRun)
 
         // -- Act --
-        store.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false)
-        store.restoreReports(now: time)
+        XCTAssertNotNil(store.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
+        // Exit before the report queue can restore the hang. The next launch rotates the original app state out.
         fileManager.store(appState(run: newRun))
         fileManager.moveAppStateToPreviousAppState()
         let retry = makeStore(run: SentryCurrentRun())
