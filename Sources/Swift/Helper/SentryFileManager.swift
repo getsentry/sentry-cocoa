@@ -1,6 +1,7 @@
 // swiftlint:disable missing_docs file_length type_body_length
 internal import _SentryPrivate
 
+// swiftlint:disable:next type_body_length
 @_spi(Private) @objc public class SentryFileManager: NSObject {
 
     @objc public var envelopeDeletedCallback: ((SentryEnvelopeItem, SentryDataCategory) -> Void)?
