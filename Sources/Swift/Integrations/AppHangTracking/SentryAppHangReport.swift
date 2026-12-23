@@ -10,11 +10,20 @@ struct SentryAppHangReport {
 
     /// The client applies the live scope for this run. The SDK's previous scope and breadcrumbs
     /// rotate at startup, so a report pending for more than one launch must not use them.
-    func applyPreviousRunData(to event: Event, currentRunId: SentryCurrentRun.ID, fileManager: SentryFileManager,
-                              scopeStore: SentryScopePersistentStore?, maxBreadcrumbs: UInt) {
-        guard episode.runId != currentRunId else { return }
+    func applyPreviousRunData(
+        to event: Event,
+        currentRunId: SentryCurrentRun.ID,
+        fileManager: SentryFileManager,
+        scopeStore: SentryScopePersistentStore?,
+        maxBreadcrumbs: UInt
+    ) {
+        guard episode.runId != currentRunId else {
+            return
+        }
         event.isFromPreviousProcess = true
-        guard let previous = fileManager.readPreviousAppState(), previous.runId == episode.runId else { return }
+        guard let previous = fileManager.readPreviousAppState(), previous.runId == episode.runId else {
+            return
+        }
 
         event.releaseName = previous.releaseName
         event.user = scopeStore?.readPreviousUserFromDisk()
