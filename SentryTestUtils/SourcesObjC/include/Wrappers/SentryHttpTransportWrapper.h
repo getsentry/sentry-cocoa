@@ -24,6 +24,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (Class)httpTransportClass;
 
++ (BOOL)waitForPriorityEnvelopes:(NSTimeInterval)timeout
+                     onTransport:(SENTRY_SWIFT_MIGRATION_ID(id<SentryTransport>))transport
+    NS_SWIFT_NAME(waitForPriorityEnvelopes(_:onTransport:));
+
 #if defined(DEBUG) // Test support.
 + (void)setFlushWaitFinishedCallback:(nullable void (^)(void))callback
                          onTransport:(SENTRY_SWIFT_MIGRATION_ID(id<SentryTransport>))transport;

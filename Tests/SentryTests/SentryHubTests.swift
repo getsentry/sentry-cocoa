@@ -1621,6 +1621,37 @@ class SentryHubTests: XCTestCase {
         XCTAssertEqual("crashed", json["status"] as? String)
     }
 
+    func testStoreEnvelope_whenDeserializedEventEnvelope_shouldMarkEventItemHighPriority() throws {
+        // -- Arrange --
+        sut.startSession()
+        let rawData = try XCTUnwrap(SentrySerializationSwift.data(with: givenUnhandledExceptionEnvelope()))
+        let deserialized = try XCTUnwrap(SentrySerializationSwift.envelope(with: rawData))
+        XCTAssertFalse(deserialized.isHighPriority)
+
+        // -- Act --
+        sut.store(deserialized)
+
+        // -- Assert --
+        let stored = try XCTUnwrap(fixture.client.storedEnvelopeInvocations.first)
+        XCTAssertTrue(stored.isHighPriority)
+        let eventItem = try XCTUnwrap(stored.items.first(where: { $0.header.type == SentryEnvelopeItemTypes.event }))
+        let sessionItem = try XCTUnwrap(stored.items.first(where: { $0.header.type == SentryEnvelopeItemTypes.session }))
+        XCTAssertTrue(eventItem.isHighPriority)
+        XCTAssertFalse(sessionItem.isHighPriority)
+    }
+
+    func testStoreEnvelope_whenSessionOnlyEnvelope_shouldNotMarkHighPriority() throws {
+        // -- Arrange --
+        let sessionEnvelope = SentryEnvelope(session: SentrySession(releaseName: "1.0.0", distinctId: "some-id"))
+
+        // -- Act --
+        sut.store(sessionEnvelope)
+
+        // -- Assert --
+        let stored = try XCTUnwrap(fixture.client.storedEnvelopeInvocations.first)
+        XCTAssertFalse(stored.isHighPriority)
+    }
+
     // MARK: - captureNonTerminating
 
     func testCaptureNonTerminating_whenUnhandledException_shouldKeepSessionOkAndPendingUnhandled() throws {
