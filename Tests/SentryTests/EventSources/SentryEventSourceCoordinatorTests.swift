@@ -89,6 +89,23 @@ final class SentryEventSourceCoordinatorTests: XCTestCase {
         XCTAssertNil(runEnd)
     }
 
+    func testSubmit_whenMetricKitHangFollowsV3HangFromSameRun_shouldForwardBoth() {
+        // -- Arrange --
+        let sut = givenSut()
+        let runId = SentryCurrentRun().id
+        let hang = Event(level: .fatal)
+        let diagnostic = Event(level: .error)
+        diagnostic.timestamp = hang.timestamp
+        let v3 = SentryEventSourceReport(source: .appHangV3, kind: .appHang(hint: Hint(), session: nil), runId: runId, event: hang)
+        let metricKit = SentryEventSourceReport(source: .metricKit, kind: .diagnostic(attachments: [], runEnd: nil), runId: runId, event: diagnostic)
+
+        // -- Act & Assert --
+        XCTAssertEqual(sut.submit(v3), .accepted)
+        XCTAssertEqual(sut.submit(metricKit), .accepted)
+        XCTAssertEqual(downstream.submittedReports.map(\.source), [.appHangV3, .metricKit])
+        XCTAssertEqual(downstream.submittedReports.map(\.event.eventId), [hang.eventId, diagnostic.eventId])
+    }
+
     func testSubmit_whenDownstreamIsUnavailable_shouldReturnUnavailable() {
         // -- Arrange --
         downstream.isAvailable = false

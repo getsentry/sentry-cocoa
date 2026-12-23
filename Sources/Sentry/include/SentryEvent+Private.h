@@ -20,6 +20,9 @@
  */
 @property (nonatomic) BOOL isFromPreviousProcess;
 
+/** An in-process hang report already contains frozen release, distribution and scope data. */
+@property (nonatomic) BOOL isAppHangV3;
+
 /**
  * This indicates whether the transport sends this event's envelope before older cached envelopes.
  * Envelopes of events with @c isFatalEvent are always sent first. This flag covers app terminations

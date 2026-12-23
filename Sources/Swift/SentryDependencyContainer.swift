@@ -224,7 +224,10 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     }
     private var _crashHandlerEventSource: SentryCrashHandlerEventSource?
     @objc public lazy var crashHandlerEventSource: SentryCrashHandlerEventSource = getLazyVar(\._crashHandlerEventSource) {
-        SentryCrashHandlerEventSource(sink: eventSourceSink)
+        SentryCrashHandlerEventSource(sink: eventSourceSink) { [weak self] runId, timestamp in
+            guard let self, self.startOptions?.experimental.hangs.enableV3 == true else { return }
+            self.appHangStore?.classifyCrash(runId: runId, timestamp: timestamp)
+        }
     }
     var nsDataSwizzling = SentryNSDataSwizzling()
     var nsFileManagerSwizzling = SentryNSFileManagerSwizzling()
@@ -275,6 +278,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     var appHangStore: SentryAppHangStore? {
         getOptionalLazyVar(\._appHangStore) {
             guard let fileManager else { return nil }
+            let hub = SentrySDKInternal.currentHub()
             return SentryAppHangStore(
                 fileManager: fileManager,
                 runId: currentRun.id,
@@ -283,7 +287,14 @@ extension SentryFileManager: SentryFileManagerProtocol { }
                 persistence: SentryDefaultAppHangEpisodePersistence(
                     collections: SentryDefaultHangCollectionStore(fileManager: fileManager)
                 )
-            )
+            ) { [weak self, weak hub] store in
+                guard let self, let hub, hub === SentrySDKInternal.currentHub(), let options = self.startOptions else { return }
+                let reporter = SentryAppHangReporter(sink: self.eventSourceSink, fileManager: fileManager, currentRunId: store.runId,
+                                                     scopeStore: self.scopePersistentStore, maxBreadcrumbs: options.maxBreadcrumbs)
+                reporter.capturePending(from: store) {
+                    hub === SentrySDKInternal.currentHub()
+                }
+            }
         }
     }
 

@@ -20,9 +20,9 @@ protocol SentryAppHangEpisodePersistence {
     /// Memory-only recordings receive their final observation through `finishRecording` instead.
     func publishEpisode(_ checkpoint: SentryHangPersistence.Episode) throws
 
-    /// Closes a recording after sampling stops and returns its diagnostic, if available.
+    /// Closes a recording after sampling stops and makes a recovered episode available for delivery.
     /// Pass a nil checkpoint to discard an episode that never became reportable.
-    func finishRecording(id: SentryHangPersistence.ID, checkpoint: SentryHangPersistence.Episode?) throws -> SentryAppHangFlameGraph.Payload?
+    func finishRecording(id: SentryHangPersistence.ID, checkpoint: SentryHangPersistence.Episode?)
 
     /// Lists on-disk recovery candidates without exposing collections that writers still use.
     func persistedEpisodeIDs() -> [SentryHangPersistence.ID]
@@ -65,7 +65,7 @@ typealias SentryAppHangEpisodePersistence = SentryDefaultAppHangEpisodePersisten
 
 private typealias SentryAppHangRecordingFinalizer = (
     SentryDefaultAppHangEpisodePersistence, SentryHangPersistence.ID, SentryHangPersistence.Episode?
-) throws -> SentryAppHangFlameGraph.Payload?
+) -> Void
 
 private protocol SentryAppHangEpisodeRecording: SentryHangPersistenceBackend {
     func publishEpisode(_ checkpoint: SentryHangPersistence.Episode) throws
@@ -150,9 +150,9 @@ final class SentryDefaultAppHangEpisodePersistence {
 
     /// Call after the sampling queue releases its recorder. A nil checkpoint means the
     /// episode never became reportable. Only recovered episodes are retained for delivery.
-    func finishRecording(id: SentryHangPersistence.ID, checkpoint: SentryHangPersistence.Episode?) throws -> SentryAppHangFlameGraph.Payload? {
-        guard let finalize = detachRecording(id: id) else { return nil }
-        return try finalize(self, id, checkpoint)
+    func finishRecording(id: SentryHangPersistence.ID, checkpoint: SentryHangPersistence.Episode?) {
+        let finalize = detachRecording(id: id)
+        finalize?(self, id, checkpoint)
     }
 
     /// Release the service's reference to the writer before invoking its finalizer.
@@ -253,7 +253,7 @@ final class SentryDefaultAppHangEpisodePersistence {
         }
     }
 
-    fileprivate func readMappedDiagnostic(id: SentryHangPersistence.ID) throws -> SentryAppHangFlameGraph.Payload? {
+    private func readMappedDiagnostic(id: SentryHangPersistence.ID) throws -> SentryAppHangFlameGraph.Payload? {
         let view = try SentryMmapHangPersistence.openReadView(id: id, maximumCapacities: capacities, store: collections)
         let images = try (0..<view.imageCount).map(view.image(at:))
         let frames = try (0..<view.frameCount).map(view.frame(at:))
@@ -270,20 +270,13 @@ final class SentryDefaultAppHangEpisodePersistence {
 
 extension SentryMmapHangPersistence: SentryAppHangEpisodeRecording {
     fileprivate func makeFinalizer() -> SentryAppHangRecordingFinalizer {
-        // Reopening a collection must not keep its mapped writer alive.
+        // Release the writer before making the collection visible to the delivery path.
         { persistence, id, checkpoint in
-            guard let checkpoint else {
+            if checkpoint?.episode.outcome == .recovered {
+                persistence.retainMappedEpisodeForDelivery(id: id)
+            } else {
                 persistence.removePersistedEpisode(id: id)
-                return nil
             }
-            defer {
-                if checkpoint.episode.outcome == .recovered {
-                    persistence.retainMappedEpisodeForDelivery(id: id)
-                } else {
-                    persistence.removePersistedEpisode(id: id)
-                }
-            }
-            return try persistence.readMappedDiagnostic(id: id)
         }
     }
 }
@@ -295,15 +288,12 @@ extension SentryInMemoryHangPersistence: SentryAppHangEpisodeRecording {
 
     fileprivate func makeFinalizer() -> SentryAppHangRecordingFinalizer {
         { [self] persistence, id, checkpoint in
-            guard let checkpoint else { return nil }
-            let diagnostic = SentryAppHangFlameGraph.makePayload(
-                images: images, frames: frames, nodes: nodes,
-                attributedThreadID: SentryAppHangFlameGraph.mainThreadID
-            )
-            if checkpoint.episode.outcome == .recovered, let diagnostic {
-                persistence.stageMemoryEpisode(checkpoint, diagnostic: diagnostic, id: id)
-            }
-            return diagnostic
+            guard let checkpoint, checkpoint.episode.outcome == .recovered,
+                  let diagnostic = SentryAppHangFlameGraph.makePayload(
+                    images: images, frames: frames, nodes: nodes,
+                    attributedThreadID: SentryAppHangFlameGraph.mainThreadID
+                  ) else { return }
+            persistence.stageMemoryEpisode(checkpoint, diagnostic: diagnostic, id: id)
         }
     }
 }

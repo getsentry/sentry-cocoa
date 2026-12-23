@@ -23,9 +23,10 @@ final class SentryAppHangEpisodePersistenceTests: XCTestCase {
         persistence.startRecording(id: id, createdAt: time.addingTimeInterval(10))
         let checkpoint = recoveredEpisode(id: id)
         try persistence.publishEpisode(checkpoint)
-        let graph = try XCTUnwrap(persistence.finishRecording(id: id, checkpoint: checkpoint))
+        persistence.finishRecording(id: id, checkpoint: checkpoint)
 
         // -- Assert --
+        let graph = try XCTUnwrap(persistence.readDiagnostic(id: id))
         XCTAssertEqual(graph.frames.map(\.instructionAddress), ["0x1234"])
         XCTAssertEqual(graph.nodes.map(\.sampleCount), [1])
         XCTAssertNil(persistence.recordingBackend(for: id))
@@ -53,7 +54,9 @@ final class SentryAppHangEpisodePersistenceTests: XCTestCase {
         }
 
         // -- Act --
-        let diagnostic = try persistence.finishRecording(id: id, checkpoint: checkpoint)
+        persistence.finishRecording(id: id, checkpoint: checkpoint)
+        reopened = false
+        let diagnostic = try persistence.readDiagnostic(id: id)
 
         // -- Assert --
         XCTAssertTrue(reopened)
@@ -74,7 +77,8 @@ final class SentryAppHangEpisodePersistenceTests: XCTestCase {
             try recordSample(in: persistence, id: id)
             let checkpoint = recoveredEpisode(id: id)
             try persistence.publishEpisode(checkpoint)
-            XCTAssertEqual(try persistence.finishRecording(id: id, checkpoint: checkpoint)?.nodes.map(\.sampleCount), [1])
+            persistence.finishRecording(id: id, checkpoint: checkpoint)
+            XCTAssertEqual(try persistence.readDiagnostic(id: id)?.nodes.map(\.sampleCount), [1])
         }
 
         // -- Assert --
@@ -99,7 +103,7 @@ final class SentryAppHangEpisodePersistenceTests: XCTestCase {
         XCTAssertFalse(persistence.persistedEpisodeIDs().contains(id))
 
         // -- Act --
-        XCTAssertNil(try persistence.finishRecording(id: id, checkpoint: nil))
+        persistence.finishRecording(id: id, checkpoint: nil)
 
         // -- Assert --
         XCTAssertNil(persistence.recordingBackend(for: id))

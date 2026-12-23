@@ -256,6 +256,126 @@ final class SentryAppHangStoreTests: XCTestCase {
         }
     }
 
+    func testCapturePending_whenBackgroundedHangRecoveredBeforeLaterKill_shouldReportOnceAsNonFatal() throws {
+        // -- Arrange --
+        let original = makeStore(run: oldRun)
+        let previous = appState(run: oldRun)
+        fileManager.store(previous)
+        XCTAssertNotNil(record(.ongoing, in: original, address: 0x1234))
+        previous.isActive = false
+        fileManager.store(previous)
+        XCTAssertEqual(record(.backgrounded, in: original)?.episode.outcome, .backgrounded)
+        XCTAssertEqual(record(.recovered, in: original)?.episode.outcome, .recovered)
+        // Model an unrelated foreground termination before handing off the recovered report.
+        previous.isActive = true
+        fileManager.store(previous)
+        fileManager.moveAppStateToPreviousAppState()
+        let relaunched = makeStore(run: newRun)
+        let sink = TestEventSourceSink()
+        let reporter = SentryAppHangReporter(sink: sink, fileManager: fileManager, currentRunId: newRun.id)
+
+        // -- Act --
+        let fatal = relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false)
+        reporter.capturePending(from: relaunched) { true }
+        reporter.capturePending(from: relaunched) { true }
+
+        // -- Assert --
+        XCTAssertNil(fatal)
+        XCTAssertEqual(sink.submittedReports.count, 1)
+        let report = try XCTUnwrap(sink.submittedReports.first)
+        XCTAssertEqual(report.event.eventId, SentryId(uuid: episodeId))
+        XCTAssertEqual(report.event.level, .error)
+        let mechanism = try XCTUnwrap(report.event.exceptions?.first?.mechanism)
+        XCTAssertEqual(mechanism.type, "AppHangV3")
+        XCTAssertEqual(mechanism.handled?.boolValue, true)
+        guard case .appHang(let hint?, let session) = report.kind else {
+            return XCTFail("Expected a hang with a flame graph")
+        }
+        XCTAssertNil(session)
+        XCTAssertEqual(hint.attachments.map(\.filename), ["flamegraph.json"])
+    }
+
+    func testPendingReports_whenAppExitsBeforeHandoff_shouldRetainTheClassifiedEpisodeUntilAccepted() throws {
+        // -- Arrange --
+        let original = makeStore(run: oldRun)
+        XCTAssertNotNil(record(.ongoing, in: original, address: 0x1000))
+        fileManager.store(appState(run: oldRun))
+        fileManager.moveAppStateToPreviousAppState()
+        let relaunched = makeStore(run: newRun)
+        let fatal = try XCTUnwrap(relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: false))
+        let session = SentrySession(releaseName: "example@1", distinctId: "user")
+        session.endAbnormal(withTimestamp: fatal.episode.observedAt)
+        session.abnormalMechanism = "anr_foreground"
+        fileManager.storeAbnormalSession(session)
+        relaunched.restoreReports(now: time)
+        let thirdRun = SentryCurrentRun()
+        let reopened = makeStore(run: thirdRun)
+        XCTAssertNil(reopened.classifyPreviousRun(currentAppState: appState(run: thirdRun), crashedLastLaunch: false))
+        let sink = TestEventSourceSink()
+        let reporter = SentryAppHangReporter(sink: sink, fileManager: fileManager, currentRunId: thirdRun.id)
+
+        // -- Act and assert --
+        sink.isAvailable = false
+        reporter.capturePending(from: reopened) { true }
+        XCTAssertEqual(reopened.pendingReports().map(\.id), [fatal.episode.id])
+        XCTAssertNotNil(fileManager.readAbnormalSession())
+        sink.isAvailable = true
+        reporter.capturePending(from: reopened) { true }
+        XCTAssertEqual(sink.submittedReports.first?.event.eventId, SentryId(uuid: fatal.episode.id))
+        XCTAssertNil(fileManager.readAbnormalSession())
+        guard case .appHang(_, let submittedSession) = try XCTUnwrap(sink.submittedReports.first).kind else {
+            return XCTFail("Expected a hang with its abnormal session")
+        }
+        XCTAssertEqual(submittedSession?.sessionId, session.sessionId)
+        XCTAssertTrue(makeStore(run: SentryCurrentRun()).pendingReports().isEmpty)
+        XCTAssertTrue(collections.listCollectionIDs().isEmpty)
+    }
+
+    func testCapturePending_whenNativeCrashOverlapsOnlyOneHang_shouldSendDistinctCrashAndHang() throws {
+        // -- Arrange --
+        let original = makeStore(run: oldRun)
+        XCTAssertNotNil(record(.ongoing, in: original, address: 0x1234))
+        fileManager.store(appState(run: oldRun))
+        fileManager.moveAppStateToPreviousAppState()
+        let relaunched = makeStore(run: newRun)
+        let sink = TestEventSourceSink()
+        let reporter = SentryAppHangReporter(sink: sink, fileManager: fileManager, currentRunId: newRun.id)
+        XCTAssertNil(relaunched.classifyPreviousRun(currentAppState: appState(run: newRun), crashedLastLaunch: true))
+        let unrelatedSession = SentrySession(releaseName: "example@1", distinctId: "user")
+        unrelatedSession.endAbnormal(withTimestamp: time.addingTimeInterval(-60))
+        unrelatedSession.abnormalMechanism = "anr_foreground"
+        fileManager.storeAbnormalSession(unrelatedSession)
+
+        // -- Act --
+        relaunched.restoreReports(now: time)
+        relaunched.classifyCrash(runId: newRun.id, timestamp: time)
+        relaunched.classifyCrash(runId: oldRun.id, timestamp: time.addingTimeInterval(30))
+        XCTAssertTrue(relaunched.pendingReports().isEmpty)
+        let source = SentryCrashHandlerEventSource(sink: sink) { runId, timestamp in
+            relaunched.classifyCrash(runId: runId, timestamp: timestamp)
+        }
+        let crash = Event(level: .fatal)
+        crash.timestamp = time
+        let rawReport: [String: Any] = ["user": [SentryCurrentRun.userInfoKey: oldRun.id.rawValue],
+                                        "report": ["timestamp": time.timeIntervalSince1970]]
+        XCTAssertEqual(source.submit(crash, crashReport: rawReport, isRetainedOnFailure: false) { true }, .accepted)
+        XCTAssertNil(relaunched.previousFatalHang, "Crash overlap must not affect session or watchdog classification")
+        let reopened = makeStore(run: SentryCurrentRun())
+        XCTAssertEqual(reopened.pendingReports().map(\.id), [episodeId], "The confirmed hang survives a relaunch before capture")
+        reporter.capturePending(from: relaunched) { true }
+        reporter.capturePending(from: relaunched) { true }
+
+        // -- Assert --
+        XCTAssertEqual(sink.submittedReports.map(\.source), [.crashHandler, .appHangV3])
+        let hang = try XCTUnwrap(sink.submittedReports.element(at: 1))
+        XCTAssertEqual(hang.event.eventId, SentryId(uuid: episodeId))
+        XCTAssertEqual(hang.event.exceptions?.first?.mechanism?.handled, false)
+        guard case .appHang(let hint?, let session) = hang.kind else { return XCTFail("Expected separate fatal hang") }
+        XCTAssertEqual(hint.attachments.map(\.filename), ["flamegraph.json"])
+        XCTAssertNil(session, "Only the crash ends the previous session")
+        XCTAssertEqual(fileManager.readAbnormalSession()?.sessionId, unrelatedSession.sessionId)
+    }
+
     func testReadDiagnostic_whenMappedTreeIsInvalid_shouldDropTheDiagnosticNotTheOutcome() throws {
         // -- Arrange --
         let store = makeStore(run: oldRun)

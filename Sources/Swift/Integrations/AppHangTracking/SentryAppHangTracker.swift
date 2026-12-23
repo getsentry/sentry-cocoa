@@ -13,10 +13,7 @@ protocol SentryAppHangTracker {
         threshold: TimeInterval,
         handler: @escaping SentryAppHangTrackerHandler
     ) -> SentryAppHangTrackerObserverToken
-    func addObserver(
-        onDiagnostic: @escaping SentryAppHangProfiler.Completion,
-        handler: @escaping SentryAppHangEpisodeHandler
-    ) -> SentryAppHangTrackerObserverToken?
+    func addObserver(handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken?
     func pauseEpisodeObserver(token: SentryAppHangTrackerObserverToken, backgrounded: Bool) -> Bool
     func resumeObserver(token: SentryAppHangTrackerObserverToken)
     func removeObserver(token: SentryAppHangTrackerObserverToken)
@@ -38,7 +35,6 @@ final class SentryDefaultAppHangTracker {
     }
 
     private struct EpisodeObserver {
-        let onDiagnostic: SentryAppHangProfiler.Completion
         let handler: SentryAppHangEpisodeHandler
         enum Status {
             case active
@@ -116,10 +112,7 @@ final class SentryDefaultAppHangTracker {
 
     /// All V3 observers share one episode and one set of samples for each run-loop delay.
     /// - Precondition: Must be called on main queue.
-    func addObserver(
-        onDiagnostic: @escaping SentryAppHangProfiler.Completion,
-        handler: @escaping SentryAppHangEpisodeHandler
-    ) -> SentryAppHangTrackerObserverToken? {
+    func addObserver(handler: @escaping SentryAppHangEpisodeHandler) -> SentryAppHangTrackerObserverToken? {
         if profiler == nil, let profilerDependencies {
             profiler = SentryAppHangProfiler(
                 interval: options.profilingSampleInterval.timeInterval,
@@ -141,7 +134,7 @@ final class SentryDefaultAppHangTracker {
             } else {
                 state.observation?.resume()
             }
-            state.episodeObservers[token] = EpisodeObserver(onDiagnostic: onDiagnostic, handler: handler)
+            state.episodeObservers[token] = EpisodeObserver(handler: handler)
         }
         startIfNecessary()
         return token
@@ -228,11 +221,7 @@ final class SentryDefaultAppHangTracker {
         guard let profiler else { return nil }
         let episode = update.episode
         let deliver = {
-            profiler.observe(update) { episode, diagnostic in
-                for observer in recipients.values where observer.receives(episode) {
-                    observer.onDiagnostic(episode, diagnostic)
-                }
-            }
+            profiler.observe(update)
             SentrySDKLog.debug("V3 app hang \(episode.outcome): \(episode.duration.timeInterval)s, sampling eligible: \(update.isSamplingEligible), reporting eligible: \(update.isReportingEligible)")
             for (token, observer) in recipients where observer.receives(episode) {
                 observer.handler(token, episode)

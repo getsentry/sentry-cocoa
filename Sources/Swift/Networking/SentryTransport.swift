@@ -19,6 +19,9 @@ public protocol Transport: NSObjectProtocol {
     @objc(storeEnvelope:)
     func store(_ envelope: SentryEnvelope)
 
+    @objc(enqueueDurably:)
+    optional func enqueueDurably(_ envelope: SentryEnvelope) -> Bool
+
     @objc(recordLostEvent:reason:)
     func recordLostEvent(_ category: SentryDataCategory, reason: SentryDiscardReason)
 

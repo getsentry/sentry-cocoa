@@ -68,6 +68,7 @@ final class PreviousRunSessionFinalizer {
         }
 
         if !crashedLastLaunch, case .v3(let fatalAt?) = hangEvidence {
+            session.abnormalMechanism = "anr_foreground"
             endAbnormal(session, at: max(session.started, fatalAt))
             return
         }

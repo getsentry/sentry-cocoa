@@ -3,19 +3,13 @@ import Foundation
 /// Coordinates App Hangs V3 recordings and makes pending reports available for delivery.
 ///
 /// Tracks the latest reportable observation and finalizes each episode after sampling stops.
-/// On launch, it infers a fatal hang only when previous-run app state corroborates an
-/// unresolved episode and no crash was recorded.
+/// At startup, it uses previous-run app state to identify an unresolved foreground hang.
+/// If a crash was recorded, it waits for matching crash evidence before classifying the hang.
 ///
 /// The caller serializes episode updates and stops sampling before finalizing a recording.
 /// The store does not detect hangs or send events.
 final class SentryAppHangStore {
     typealias Diagnostic = SentryAppHangFlameGraph.Payload
-    typealias DiagnosticResult = Result<Diagnostic, DiagnosticFailure>
-
-    enum DiagnosticFailure: Error {
-        case missingMainThread
-        case persistence(Error)
-    }
 
     private struct Recording {
         let crashHandlerEnabled: Bool
@@ -24,6 +18,7 @@ final class SentryAppHangStore {
 
     private struct State {
         var recordings: [UUID: Recording] = [:]
+        var previousCrashCandidate: SentryHangPersistence.Episode?
         var previousFatal: SentryHangPersistence.Episode?
     }
 
@@ -31,6 +26,7 @@ final class SentryAppHangStore {
     private let crashReporterState: SentryCrashReporterState
     let runId: SentryCurrentRun.ID
     private let state = SentryMutex(State())
+    private let capturePending: ((SentryAppHangStore) -> Void)?
     private let reportQueue: SentryDispatchQueueWrapper
     private let persistence: SentryAppHangEpisodePersistence
 
@@ -39,8 +35,10 @@ final class SentryAppHangStore {
         runId: SentryCurrentRun.ID,
         crashReporterState: SentryCrashReporterState,
         reportQueue: SentryDispatchQueueWrapper,
-        persistence: SentryAppHangEpisodePersistence
+        persistence: SentryAppHangEpisodePersistence,
+        capturePending: ((SentryAppHangStore) -> Void)? = nil
     ) {
+        self.capturePending = capturePending
         self.reportQueue = reportQueue
         self.fileManager = fileManager
         self.crashReporterState = crashReporterState
@@ -86,20 +84,13 @@ final class SentryAppHangStore {
         persistence.recordingBackend(for: .init(rawValue: episodeID)).map { SentryHangStackRecorder(backend: $0) }
     }
 
-    func finishRecording(for episodeID: UUID, completion: @escaping (DiagnosticResult) -> Void) {
+    func finishRecording(for episodeID: UUID) {
         guard let recording = state.withLock({ $0.recordings.removeValue(forKey: episodeID) }) else { return }
         let id = SentryHangPersistence.ID(rawValue: episodeID)
-        reportQueue.dispatchAsync { [persistence] in
-            let result: DiagnosticResult
-            do {
-                let diagnostic = try persistence.finishRecording(id: id, checkpoint: recording.latest)
-                result = diagnostic.map { .success($0) } ?? .failure(.missingMainThread)
-            } catch {
-                result = .failure(.persistence(error))
-            }
-            // Only reportable hangs have a checkpoint.
-            if recording.latest != nil {
-                completion(result)
+        reportQueue.dispatchAsync { [self] in
+            persistence.finishRecording(id: id, checkpoint: recording.latest)
+            if recording.latest?.episode.outcome == .recovered {
+                capturePending?(self)
             }
         }
     }
@@ -113,7 +104,7 @@ final class SentryAppHangStore {
     // Session finalization and watchdog detection need the decision before report restoration.
     @discardableResult
     func classifyPreviousRun(currentAppState: SentryAppState, crashedLastLaunch: Bool) -> SentryHangPersistence.Episode? {
-        guard currentAppState.runId == runId, !crashedLastLaunch,
+        guard currentAppState.runId == runId,
               let previous = fileManager.readPreviousAppState(), previous.runId != nil else { return nil }
         if let previousFatalHang { return previousFatalHang }
         var candidate: SentryHangPersistence.Episode?
@@ -129,19 +120,37 @@ final class SentryAppHangStore {
                 SentrySDKLog.error("Unable to read app hang \(id) for fatal classification: \(error)")
             }
         }
-        guard var candidate else { return nil }
-        let id = SentryHangPersistence.ID(rawValue: candidate.episode.id)
-        do {
-            // Commit before session and watchdog decisions. The next launch can rotate the
-            // original app state out even if this launch exits before report restoration.
-            guard try persistence.markInferredFatal(id: id) else { return nil }
-        } catch {
-            SentrySDKLog.warning("Unable to persist fatal app hang classification for \(id): \(error)")
+        if crashedLastLaunch {
+            state.withLock { $0.previousCrashCandidate = candidate }
             return nil
         }
+        // Commit before session and watchdog decisions. The next launch can rotate the
+        // original app state out even if this launch exits before report restoration.
+        guard var candidate, persistInferredFatal(id: .init(rawValue: candidate.episode.id)) else { return nil }
         candidate.isInferredFatal = true
         state.withLock { $0.previousFatal = candidate }
         return candidate
+    }
+
+    /// Crash reports have second precision and ongoing observations are one second apart.
+    /// Only the crash ends the session, even when the hang also produces a fatal event.
+    func classifyCrash(runId: SentryCurrentRun.ID, timestamp: Date) {
+        reportQueue.dispatchAsync { [self] in
+            guard let candidate = state.withLock({ $0.previousCrashCandidate }), candidate.runId == runId,
+                  abs(timestamp.timeIntervalSince(candidate.episode.observedAt)) <= 1 else { return }
+            guard persistInferredFatal(id: .init(rawValue: candidate.episode.id)) else { return }
+            state.withLock { $0.previousCrashCandidate = nil }
+            capturePending?(self)
+        }
+    }
+
+    private func persistInferredFatal(id: SentryHangPersistence.ID) -> Bool {
+        do {
+            return try persistence.markInferredFatal(id: id)
+        } catch {
+            SentrySDKLog.warning("Unable to persist fatal app hang classification for \(id): \(error)")
+            return false
+        }
     }
 
     private func isFatal(_ checkpoint: SentryHangPersistence.Episode, previous: SentryAppState, current: SentryAppState) -> Bool {
@@ -164,6 +173,7 @@ final class SentryAppHangStore {
                 restoreEpisode(id: id)
             }
             persistence.trimPersistedEpisodes(episodes)
+            capturePending?(self)
         }
     }
 
@@ -173,7 +183,8 @@ final class SentryAppHangStore {
                 if checkpoint.isInferredFatal || checkpoint.episode.outcome == .recovered {
                     return checkpoint
                 }
-                if checkpoint.runId == runId { return nil }
+                // The native crash source may finish processing after startup restoration.
+                if checkpoint.runId == runId || state.withLock({ $0.previousCrashCandidate?.episode.id == id.rawValue }) { return nil }
             }
         } catch SentryAppHangEpisodePersistenceError.unsupportedVersion {
             return nil

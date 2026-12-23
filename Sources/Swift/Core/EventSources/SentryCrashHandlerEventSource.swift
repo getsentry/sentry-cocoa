@@ -1,4 +1,5 @@
 internal import _SentryPrivate
+import Foundation
 
 /// The crash handler's side of the event source protocol.
 ///
@@ -8,10 +9,11 @@ internal import _SentryPrivate
 /// doesn't know the crash handler from the others.
 @_spi(Private) @objc public final class SentryCrashHandlerEventSource: NSObject {
     private let sink: SentryEventSourceSink
+    private let onAcceptedCrash: ((SentryCurrentRun.ID, Date) -> Void)?
 
-    /// - Parameter sink: The sink that takes the reports of the crash handler.
-    init(sink: SentryEventSourceSink) {
+    init(sink: SentryEventSourceSink, onAcceptedCrash: ((SentryCurrentRun.ID, Date) -> Void)? = nil) {
         self.sink = sink
+        self.onAcceptedCrash = onAcceptedCrash
     }
 
     /// Whether the sink can take reports right now. The crash handler checks it before converting
@@ -48,7 +50,16 @@ internal import _SentryPrivate
             runId: SentryCurrentRun.runId(ofCrashReport: crashReport),
             event: event
         )
-        return sink.submit(report, beforeAccepting: beforeAccepting)
+        // Snapshot the converted occurrence time before user filters can mutate the event.
+        // A report without a stored timestamp can default to the conversion time.
+        let timestamp = event.timestamp
+        let storedTimestamp = (crashReport["report"] as? [String: Any])?["timestamp"]
+        let result = sink.submit(report, beforeAccepting: beforeAccepting)
+        if result == .accepted, let runId = report.runId, let timestamp,
+           storedTimestamp is NSNumber || storedTimestamp is String {
+            onAcceptedCrash?(runId, timestamp)
+        }
+        return result
     }
 
     /// The crash handler stores the paths of the screenshot and the view hierarchy it took when
