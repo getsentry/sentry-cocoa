@@ -52,8 +52,8 @@ class SentryNSURLRequestBuilderTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Encoding"), "br")
-        let body = try XCTUnwrap(request.httpBody)
-        XCTAssertEqual(sentry_brotliDecompressedData(body), SentrySerializationSwift.data(with: envelope))
+        let body = try XCTUnwrap(sentry_brotliDecompressedData(XCTUnwrap(request.httpBody)))
+        try assertSerializedEnvelope(body, hasItemOf: envelope)
     }
 
     func testCreateEnvelopeRequestWithDsn_whenEnvelopeHasReplayVideo_shouldNotCompressBody() throws {
@@ -66,7 +66,7 @@ class SentryNSURLRequestBuilderTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(request.value(forHTTPHeaderField: "Content-Encoding"))
-        XCTAssertEqual(request.httpBody, SentrySerializationSwift.data(with: envelope))
+        try assertSerializedEnvelope(XCTUnwrap(request.httpBody), hasItemOf: envelope)
     }
 
     func testCreateEnvelopeRequestWithUrl_whenEnvelopeHasReplayVideo_shouldNotCompressBody() throws {
@@ -79,7 +79,7 @@ class SentryNSURLRequestBuilderTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(request.value(forHTTPHeaderField: "Content-Encoding"))
-        XCTAssertEqual(request.httpBody, SentrySerializationSwift.data(with: envelope))
+        try assertSerializedEnvelope(XCTUnwrap(request.httpBody), hasItemOf: envelope)
     }
 
     // Helper
@@ -107,6 +107,16 @@ class SentryNSURLRequestBuilderTests: XCTestCase {
         let data = Data(String(repeating: "payload", count: 100).utf8)
         let header = SentryEnvelopeItemHeader(type: itemType, length: UInt(data.count))
         return SentryEnvelope(id: SentryId(), singleItem: SentryEnvelopeItem(header: header, data: data))
+    }
+
+    /// Serializing an envelope twice doesn't always produce the same bytes: on CI the two results had
+    /// the same size but differed, which points to the JSON key order of the header. Therefore, this
+    /// compares the parsed item instead of the whole body.
+    private func assertSerializedEnvelope(_ data: Data, hasItemOf envelope: SentryEnvelope, file: StaticString = #filePath, line: UInt = #line) throws {
+        let actual = try XCTUnwrap(SentrySerializationSwift.envelope(with: data), file: file, line: line)
+        XCTAssertEqual(actual.items.count, 1, file: file, line: line)
+        XCTAssertEqual(actual.items.first?.header.type, envelope.items.first?.header.type, file: file, line: line)
+        XCTAssertEqual(actual.items.first?.data, envelope.items.first?.data, file: file, line: line)
     }
 
     private func givenEnvelopeWithInvalidData() -> SentryEnvelope {

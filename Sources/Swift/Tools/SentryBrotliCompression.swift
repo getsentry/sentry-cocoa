@@ -1,4 +1,4 @@
-import Compression
+internal import Compression
 import Foundation
 
 enum SentryBrotliCompressionError: Error {
