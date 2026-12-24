@@ -245,6 +245,7 @@ run_release_for_prs: &run_release_for_prs
   - "scripts/ci-diagnostics.sh"
   - "scripts/ci-utils.sh"
   - "scripts/build-xcframework-sentry.sh"
+  - "scripts/test-static-sdk-categories.*"
   - "scripts/validate-xcframework*.sh"
   - "scripts/xcframework-utils.sh"
   - "scripts/assemble-xcframework.sh"
