@@ -314,7 +314,7 @@ public struct SentrySDKWrapper {
         }
 
 #if !os(macOS) && !os(tvOS) && !os(watchOS) && !os(visionOS)
-        options.configureUserFeedback = configureFeedback(config:)
+        options.configureFeedback = configureFeedback(config:)
 #endif // !os(macOS) && !os(tvOS) && !os(watchOS) && !os(visionOS)
 
         // Integration: Metrics
@@ -468,7 +468,7 @@ public struct SentrySDKWrapper {
 extension SentrySDKWrapper {
     var layoutOffset: UIOffset { UIOffset(horizontal: 25, vertical: 75) }
 
-    func configureFeedbackForm(config: SentryUserFeedbackFormConfiguration) {
+    func configureFeedbackForm(config: SentryFeedbackFormConfiguration) {
         config.useSentryUser = !SentrySDKOverrides.Feedback.noUserInjection.boolValue
         config.formTitle = "Jank Report"
         config.isEmailRequired = SentrySDKOverrides.Feedback.requireEmail.boolValue
@@ -488,7 +488,7 @@ extension SentrySDKWrapper {
         }
     }
 
-    func configureFeedbackTheme(config: SentryUserFeedbackThemeConfiguration) {
+    func configureFeedbackTheme(config: SentryFeedbackThemeConfiguration) {
         let fontFamily: String
         if Locale.current.languageCode == "ar" { // arabic; ar_EG
             fontFamily = "Damascus"
@@ -511,7 +511,7 @@ extension SentrySDKWrapper {
         config.buttonForeground = .white
     }
 
-    func configureFeedback(config: SentryUserFeedbackConfiguration) {
+    func configureFeedback(config: SentryFeedbackConfiguration) {
         let shouldConfigureDeprecatedWidget = SentrySDKOverrides.Feedback.disableAutoInject.boolValue
         guard !args.contains(SentrySDKOverrides.Feedback.allDefaults.rawValue) else {
             configureHooks(config: config)
@@ -527,7 +527,7 @@ extension SentrySDKWrapper {
 
     }
 
-    func configureHooks(config: SentryUserFeedbackConfiguration) {
+    func configureHooks(config: SentryFeedbackConfiguration) {
         config.onFormOpen = {
             updateHookMarkers(forEvent: "onFormOpen")
         }

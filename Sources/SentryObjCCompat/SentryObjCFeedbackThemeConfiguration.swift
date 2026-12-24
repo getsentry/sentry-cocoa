@@ -5,15 +5,15 @@ import Foundation
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 import UIKit
 
-@objc(SentryObjCUserFeedbackThemeConfiguration) public final class SentryObjCUserFeedbackThemeConfiguration: NSObject {
-    internal let wrapped: SentryUserFeedbackThemeConfiguration
+@objc(SentryObjCFeedbackThemeConfiguration) public final class SentryObjCFeedbackThemeConfiguration: NSObject {
+    internal let wrapped: SentryFeedbackThemeConfiguration
 
-    internal init(_ wrapped: SentryUserFeedbackThemeConfiguration) {
+    internal init(_ wrapped: SentryFeedbackThemeConfiguration) {
         self.wrapped = wrapped
     }
 
     @objc public override init() {
-        self.wrapped = SentryUserFeedbackThemeConfiguration()
+        self.wrapped = SentryFeedbackThemeConfiguration()
     }
 
     @objc public var fontFamily: String? {
@@ -56,8 +56,8 @@ import UIKit
         set { wrapped.errorColor = newValue }
     }
 
-    @objc public var outlineStyle: SentryObjCUserFeedbackFormElementOutlineStyle {
-        get { SentryObjCUserFeedbackFormElementOutlineStyle(wrapped.outlineStyle) }
+    @objc public var outlineStyle: SentryObjCFeedbackFormElementOutlineStyle {
+        get { SentryObjCFeedbackFormElementOutlineStyle(wrapped.outlineStyle) }
         set { wrapped.outlineStyle = newValue.wrapped }
     }
 

@@ -23,7 +23,7 @@ private final class ScreenshotPickerDelegate: NSObject, PHPickerViewControllerDe
     }
 }
 
-extension SentryUserFeedbackFormController {
+extension SentryFeedbackFormController {
     func makeScreenshotPicker() -> PHPickerViewController {
         var configuration = PHPickerConfiguration()
         configuration.filter = .images

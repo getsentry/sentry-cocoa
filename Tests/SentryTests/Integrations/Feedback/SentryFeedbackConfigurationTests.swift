@@ -4,9 +4,9 @@ import XCTest
 #if os(iOS)
 import UIKit
 
-final class SentryUserFeedbackConfigurationTests: XCTestCase {
+final class SentryFeedbackConfigurationTests: XCTestCase {
     func testApplyConfigurationBuilders_whenBuildersSet_shouldApplyBuilders() {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
         sut.configureForm = { form in
             form.formTitle = "Custom title"
         }
@@ -21,7 +21,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
     }
 
     func testCopyForPresentation_whenPresentationFieldsSet_shouldDeepCopyPresentationFields() throws {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
         sut.animations = false
         sut.tags = ["source": "global"]
         sut.formConfig.formTitle = "Global title"
@@ -29,7 +29,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
         sut.formConfig.enableScreenshot = false
         sut.formConfig.screenshotErrorText = "Choose another image"
         sut.theme.background = .red
-        sut.theme.outlineStyle = SentryUserFeedbackThemeConfiguration.SentryFormElementOutlineStyle(
+        sut.theme.outlineStyle = SentryFeedbackThemeConfiguration.SentryFormElementOutlineStyle(
             color: .green,
             cornerRadius: 7,
             outlineWidth: 3)
@@ -62,7 +62,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
     }
 
     func testConfigurationForPresentation_whenNoConfigure_shouldReturnSameConfiguration() {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
 
         let result = sut.configurationForPresentation(configure: nil)
 
@@ -70,7 +70,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
     }
 
     func testConfigurationForPresentation_whenConfigureSet_shouldApplyToCopyOnly() throws {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
         sut.animations = true
         sut.tags = ["source": "global"]
         sut.formConfig.formTitle = "Global title"
@@ -99,7 +99,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
     }
 
     func testConfigurationForPresentation_whenLocalLabelsSet_shouldDeriveAccessibilityLabelsFromLocalLabels() {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
 
         let result = sut.configurationForPresentation { config in
             config.configureForm = { form in
@@ -123,7 +123,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
     }
 
     func testConfigurationForPresentation_whenLocalForegroundSet_shouldDeriveButtonForegroundFromLocalForeground() {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
         sut.theme.foreground = .red
 
         let result = sut.configurationForPresentation { config in
@@ -139,7 +139,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
     }
 
     func testConfigurationForPresentation_whenDefaultOutlineStyleCopied_shouldKeepDefaultOutlineStyle() {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
 
         let result = sut.configurationForPresentation { config in
             config.configureTheme = { theme in
@@ -152,7 +152,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
     }
 
     func testConfigurationForPresentation_whenDefaultOutlineStyleValuesChanged_shouldPreserveValuesAndDefaultIdentity() {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
         sut.theme.outlineStyle.color = .red
         sut.theme.outlineStyle.cornerRadius = 9
         sut.theme.outlineStyle.outlineWidth = 2
@@ -169,7 +169,7 @@ final class SentryUserFeedbackConfigurationTests: XCTestCase {
     }
 
     func testConfigurationForPresentation_whenBuildersAppendValues_shouldNotReapplyGlobalBuilders() {
-        let sut = SentryUserFeedbackConfiguration()
+        let sut = SentryFeedbackConfiguration()
         var globalConfigureFormCalls = 0
         var localConfigureFormCalls = 0
         sut.configureForm = { form in

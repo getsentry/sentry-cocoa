@@ -109,7 +109,7 @@ struct AnyIntegration {
         #endif
 
         #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
-        integrations.append(.init(UserFeedbackIntegration.self))
+        integrations.append(.init(FeedbackIntegration.self))
         #endif
 
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK

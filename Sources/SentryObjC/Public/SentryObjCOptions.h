@@ -27,7 +27,7 @@
 @class SentryObjCSamplingContext;
 @class SentryObjCScope;
 @class SentryObjCSpan;
-@class SentryObjCUserFeedbackConfiguration;
+@class SentryObjCFeedbackConfiguration;
 #if SENTRY_OBJC_WEBVIEW_SUPPORTED
 @class SentryObjCWebViewTracingOptions;
 #endif
@@ -317,10 +317,10 @@ NS_ASSUME_NONNULL_BEGIN
 #if TARGET_OS_IOS && SENTRY_OBJC_HAS_UIKIT
 
 /**
- * A block that configures the user feedback feature.
+ * A block that configures the feedback feature.
  */
-@property (nonatomic, copy, nullable) void (^configureUserFeedback)
-    (SentryObjCUserFeedbackConfiguration *configuration)
+@property (nonatomic, copy, nullable) void (^configureFeedback)
+    (SentryObjCFeedbackConfiguration *configuration)
         NS_EXTENSION_UNAVAILABLE("Not available in app extensions.");
 
 #endif

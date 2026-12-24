@@ -491,7 +491,7 @@ extension SentrySDK {
     /// - warning: This is an experimental feature and may still have bugs.
     /// - parameter feedback: The feedback to send to Sentry.
     /// - note: If you'd prefer not to build the UI required to gather the feedback from the user,
-    /// configure the managed form with `SentryOptions.configureUserFeedback` and present it with
+    /// configure the managed form with `SentryOptions.configureFeedback` and present it with
     /// `SentrySDK.feedback.show()`, `SentrySDK.FeedbackForm`, or SwiftUI's
     /// `sentryFeedback(isPresented:)`. See https://docs.sentry.io/platforms/apple/user-feedback/
     /// for more information.
@@ -530,10 +530,10 @@ extension SentrySDK {
     }
 
     #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
-    /// A UIKit view controller that displays the Sentry user feedback form.
+    /// A UIKit view controller that displays the Sentry feedback form.
     /// - warning: This is an experimental feature and may still have bugs.
     @available(iOSApplicationExtension, unavailable)
-    public typealias FeedbackForm = SentryUserFeedbackFormController
+    public typealias FeedbackForm = SentryFeedbackFormController
 
     /// The API for capturing user feedback.
     ///

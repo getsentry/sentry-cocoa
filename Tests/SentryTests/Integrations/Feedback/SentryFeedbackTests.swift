@@ -16,11 +16,11 @@ class SentryFeedbackTests: XCTestCase {
     private typealias FeedbackTestCase = (config: FeedbackTestCaseConfiguration, shouldValidate: Bool, expectedSubmitButtonAccessibilityHint: String)
 
     private class Fixture {
-        let config: SentryUserFeedbackConfiguration
+        let config: SentryFeedbackConfiguration
         let testCaseConfig: FeedbackTestCaseConfiguration
-        lazy var controller = SentryUserFeedbackFormController(preparedConfig: config, screenshot: self.testCaseConfig.includeScreenshot ? UIImage() : nil)
+        lazy var controller = SentryFeedbackFormController(preparedConfig: config, screenshot: self.testCaseConfig.includeScreenshot ? UIImage() : nil)
 
-        init(config: SentryUserFeedbackConfiguration, testCaseConfig: FeedbackTestCaseConfiguration) {
+        init(config: SentryFeedbackConfiguration, testCaseConfig: FeedbackTestCaseConfiguration) {
             config.configureForm?(config.formConfig)
             config.configureTheme?(config.theme)
             self.config = config
@@ -28,10 +28,10 @@ class SentryFeedbackTests: XCTestCase {
         }
     }
 
-    private final class TestFormDelegate: NSObject, SentryUserFeedbackFormDelegate {
+    private final class TestFormDelegate: NSObject, SentryFeedbackFormDelegate {
         private(set) var closeCalls = 0
 
-        func userFeedbackFormDidClose(_ form: SentryUserFeedbackFormController) {
+        func feedbackFormDidClose(_ form: SentryFeedbackFormController) {
             closeCalls += 1
         }
     }
@@ -47,10 +47,10 @@ class SentryFeedbackTests: XCTestCase {
     }
 
     func testFormLifecycle_whenFormAppears_shouldCallOpenOnce() {
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         var openCalls = 0
         config.onFormOpen = { openCalls += 1 }
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
 
         sut.beginAppearanceTransition(true, animated: false)
         sut.endAppearanceTransition()
@@ -61,11 +61,11 @@ class SentryFeedbackTests: XCTestCase {
     }
 
     func testFormLifecycle_whenPresentationDismisses_shouldCallCloseOnce() {
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         let delegate = TestFormDelegate()
         var closeCalls = 0
         config.onFormClose = { closeCalls += 1 }
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.delegate = delegate
         let presentationController = UIPresentationController(presentedViewController: sut, presenting: nil)
 
@@ -79,10 +79,10 @@ class SentryFeedbackTests: XCTestCase {
     }
 
     func testFormLifecycle_whenPresentingParentDismisses_shouldCallCloseOnce() {
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         var closeCalls = 0
         config.onFormClose = { closeCalls += 1 }
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         let parent = DismissingParentViewController()
         parent.addChild(sut)
         parent.view.addSubview(sut.view)
@@ -97,12 +97,12 @@ class SentryFeedbackTests: XCTestCase {
     }
 
     func testFormLifecycle_whenSameFormIsPresentedAgain_shouldCallHooksAgain() {
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         var openCalls = 0
         var closeCalls = 0
         config.onFormOpen = { openCalls += 1 }
         config.onFormClose = { closeCalls += 1 }
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         let presentationController = UIPresentationController(presentedViewController: sut, presenting: nil)
 
         sut.beginAppearanceTransition(true, animated: false)
@@ -118,11 +118,11 @@ class SentryFeedbackTests: XCTestCase {
 
     func testForm_whenScreenshotSelectionEnabled_shouldShowAddScreenshotButton() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.formConfig.enableScreenshot = true
 
         // -- Act --
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
 
         // -- Assert --
         XCTAssertFalse(sut.viewModel.addScreenshotButton.isHidden)
@@ -131,10 +131,10 @@ class SentryFeedbackTests: XCTestCase {
 
     func testForm_whenScreenshotSelectionDisabledByDefault_shouldHideAddScreenshotButton() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
 
         // -- Act --
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
 
         // -- Assert --
         XCTAssertTrue(sut.viewModel.addScreenshotButton.isHidden)
@@ -144,9 +144,9 @@ class SentryFeedbackTests: XCTestCase {
 #if !targetEnvironment(macCatalyst)
     func testForm_whenScreenshotStackHidden_shouldNotOccupyVerticalSpace() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.formConfig.enableScreenshot = true
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         let window = UIWindow(windowScene: Self.mockWindowScene)
         window.rootViewController = sut
         window.makeKeyAndVisible()
@@ -164,12 +164,12 @@ class SentryFeedbackTests: XCTestCase {
 
     func testForm_whenAddScreenshotLabelsConfigured_shouldUseConfiguredLabels() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.formConfig.addScreenshotButtonLabel = "Attach image"
         config.formConfig.addScreenshotButtonAccessibilityLabel = "Choose an image to attach"
 
         // -- Act --
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
 
         // -- Assert --
         XCTAssertEqual(sut.viewModel.addScreenshotButton.title(for: .normal), "Attach image")
@@ -178,9 +178,9 @@ class SentryFeedbackTests: XCTestCase {
 
     func testForm_whenScreenshotLoading_shouldShowActivityIndicatorAndHideButtonTitle() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.formConfig.addScreenshotButtonLabel = "Attach image"
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
 
         // -- Act --
         sut.viewModel.setScreenshotLoading(true)
@@ -203,9 +203,9 @@ class SentryFeedbackTests: XCTestCase {
 
     func testMakeScreenshotErrorAlert_whenErrorTextConfigured_shouldUseConfiguredText() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.formConfig.screenshotErrorText = "Choose a different image."
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
 
         // -- Act --
         let alert = sut.makeScreenshotErrorAlert()
@@ -220,10 +220,10 @@ class SentryFeedbackTests: XCTestCase {
 #if !targetEnvironment(macCatalyst)
     func testFinishLoadingScreenshot_whenLoadingFails_shouldPresentConfiguredErrorAlert() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
         config.formConfig.screenshotErrorText = "Choose a different image."
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         let window = UIWindow(windowScene: Self.mockWindowScene)
         window.rootViewController = sut
         window.makeKeyAndVisible()
@@ -245,10 +245,10 @@ class SentryFeedbackTests: XCTestCase {
 
     func testForm_whenScreenshotProvided_shouldShowRemoveScreenshotButton() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
 
         // -- Act --
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: UIImage())
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: UIImage())
 
         // -- Assert --
         XCTAssertTrue(sut.viewModel.addScreenshotButton.isHidden)
@@ -257,8 +257,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testSetScreenshot_whenImageSelected_shouldUseOriginalAttachment() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         let image = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 100)).image { _ in }
         let data = try XCTUnwrap(image.pngData())
         let attachment = Attachment(data: data, filename: "selected.png", contentType: "image/png")
@@ -280,7 +280,7 @@ class SentryFeedbackTests: XCTestCase {
 
     func testScreenshotFilename_whenSuggestedNameHasMismatchedImageExtension_shouldReplaceExtension() {
         // -- Act --
-        let filename = SentryUserFeedbackFormController.screenshotFilename(
+        let filename = SentryFeedbackFormController.screenshotFilename(
             suggestedName: "selected.heic",
             type: .jpeg
         )
@@ -291,7 +291,7 @@ class SentryFeedbackTests: XCTestCase {
 
     func testScreenshotFilename_whenSuggestedNameHasMatchingImageExtension_shouldPreserveExtension() {
         // -- Act --
-        let filename = SentryUserFeedbackFormController.screenshotFilename(
+        let filename = SentryFeedbackFormController.screenshotFilename(
             suggestedName: "selected.jpeg",
             type: .jpeg
         )
@@ -302,7 +302,7 @@ class SentryFeedbackTests: XCTestCase {
 
     func testScreenshotFilename_whenSuggestedNameHasDottedBasename_shouldAppendExtension() {
         // -- Act --
-        let filename = SentryUserFeedbackFormController.screenshotFilename(
+        let filename = SentryFeedbackFormController.screenshotFilename(
             suggestedName: "selected.final",
             type: .jpeg
         )
@@ -330,7 +330,7 @@ class SentryFeedbackTests: XCTestCase {
         }
 
         // -- Act --
-        let screenshot = SentryUserFeedbackFormController.loadSelectedScreenshot(
+        let screenshot = SentryFeedbackFormController.loadSelectedScreenshot(
             from: url,
             error: nil,
             filename: "selected.heic",
@@ -349,9 +349,9 @@ class SentryFeedbackTests: XCTestCase {
 
     func testRemoveScreenshot_whenImageSelected_shouldRemoveAttachment() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.formConfig.enableScreenshot = true
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         let attachment = Attachment(data: Data(), filename: "selected.png", contentType: "image/png")
         sut.viewModel.setScreenshot(image: UIImage(), attachment: attachment)
 
@@ -366,8 +366,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testMakeScreenshotPicker_shouldSelectOneImageWithoutPhotoLibraryAccess() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
 
         // -- Act --
         let picker = sut.makeScreenshotPicker()
@@ -462,8 +462,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testValidate_whenMessageExceedsMaximumLength_shouldReturnSpecificError() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 4_097)
 
         // -- Act --
@@ -478,8 +478,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testValidate_whenMessageContainsOnlyWhitespace_shouldReportMessageAsMissing() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = " \n\t "
 
         // -- Act --
@@ -494,8 +494,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testValidate_whenMessageContainsOnlyPythonWhitespaceControl_shouldReportMessageAsMissing() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = "\u{1C}"
 
         // -- Act --
@@ -510,8 +510,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testValidate_whenMessageContainsZeroWidthSpace_shouldSucceed() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = "\u{200B}"
 
         // -- Act --
@@ -525,8 +525,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testValidate_whenMessageIsAtMaximumLength_shouldSucceed() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 4_096)
 
         // -- Act --
@@ -540,8 +540,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testValidate_whenDecomposedMessageIsAtMaximumScalarLength_shouldSucceed() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "e\u{301}", count: 2_048)
 
         // -- Act --
@@ -555,8 +555,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testValidate_whenDecomposedMessageExceedsMaximumScalarLength_shouldFail() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "e\u{301}", count: 2_048) + "a"
 
         // -- Act --
@@ -571,10 +571,10 @@ class SentryFeedbackTests: XCTestCase {
 
     func testValidate_whenRequiredFieldsAreMissingAndMessageIsTooLong_shouldReportMissingFields() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.formConfig.isNameRequired = true
         config.formConfig.isEmailRequired = true
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 4_097)
 
         // -- Act --
@@ -589,8 +589,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testMessageCharacterCount_whenBelowVisibilityThreshold_shouldBeHidden() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 3_686)
 
         // -- Act --
@@ -602,8 +602,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testMessageCharacterCount_whenAtVisibilityThreshold_shouldCountUnicodeScalarsAndBeVisible() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 3_685) + "e\u{301}"
 
         // -- Act --
@@ -619,8 +619,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testMessageCharacterCount_whenMessageExceedsMaximumLength_shouldUseErrorColor() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 4_097)
 
         // -- Act --
@@ -635,8 +635,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testMessageCharacterCount_whenCorrectedBelowVisibilityThreshold_shouldHideAgain() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 4_097)
         sut.textViewDidChange(sut.viewModel.messageTextView)
         sut.viewModel.messageTextView.text = "Corrected"
@@ -651,8 +651,8 @@ class SentryFeedbackTests: XCTestCase {
 
     func testMessageCharacterCount_whileInputMethodCompositionIsActive_shouldDeferUpdate() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let config = SentryFeedbackConfiguration()
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 4_097)
         let markedTextView = MarkedTextView()
         markedTextView.text = sut.viewModel.messageTextView.text
@@ -673,11 +673,11 @@ class SentryFeedbackTests: XCTestCase {
 
     func testMessageCharacterCount_whenFontFamilyConfigured_shouldUseThemeFont() {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.theme.fontFamily = "Helvetica"
 
         // -- Act --
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
 
         // -- Assert --
         XCTAssertEqual(sut.viewModel.messageCharacterCountLabel.font.familyName, "Helvetica")
@@ -686,9 +686,9 @@ class SentryFeedbackTests: XCTestCase {
 #if !targetEnvironment(macCatalyst)
     func testSubmitFeedback_whenMessageExceedsMaximumLength_shouldPresentSpecificError() throws {
         // -- Arrange --
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
-        let sut = SentryUserFeedbackFormController(preparedConfig: config, screenshot: nil)
+        let sut = SentryFeedbackFormController(preparedConfig: config, screenshot: nil)
         sut.viewModel.messageTextView.text = String(repeating: "a", count: 4_097)
         let window = UIWindow(windowScene: Self.mockWindowScene)
         window.rootViewController = sut
@@ -782,7 +782,7 @@ class SentryFeedbackTests: XCTestCase {
 
     func testSubmitButtonAccessibilityHint() throws {
         for input in inputCombinations {
-            let config = SentryUserFeedbackConfiguration()
+            let config = SentryFeedbackConfiguration()
             config.configureForm = {
                 $0.isNameRequired = input.config.requiresName
                 $0.isEmailRequired = input.config.requiresEmail

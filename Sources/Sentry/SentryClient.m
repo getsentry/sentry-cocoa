@@ -304,11 +304,11 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
         = event.type == nil || ![event.type isEqualToString:SentryEnvelopeItemTypes.transaction];
     BOOL eventIsNotReplay
         = event.type == nil || ![event.type isEqualToString:SentryEnvelopeItemTypes.replayVideo];
-    BOOL eventIsNotUserFeedback
+    BOOL eventIsNotFeedback
         = event.type == nil || ![event.type isEqualToString:SentryEnvelopeItemTypes.feedback];
 
     // Transactions and replays have their own sampleRate
-    if (eventIsNotATransaction && eventIsNotReplay && eventIsNotUserFeedback &&
+    if (eventIsNotATransaction && eventIsNotReplay && eventIsNotFeedback &&
         [self isSampled:self.options.sampleRate]) {
         SENTRY_LOG_DEBUG(@"Event got sampled, will not send the event");
         [self recordLostEvent:SentryDataCategoryError reason:SentryDiscardReasonSampleRate];
@@ -343,7 +343,7 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
     // We don't want to attach debug meta and stacktraces for transactions, replays or user
     // feedback.
-    if (eventIsNotATransaction && eventIsNotReplay && eventIsNotUserFeedback) {
+    if (eventIsNotATransaction && eventIsNotReplay && eventIsNotFeedback) {
         BOOL shouldAttachStacktrace = alwaysAttachStacktrace || self.options.attachStacktrace
             || (nil != event.exceptions && [event.exceptions count] > 0);
 
@@ -472,7 +472,7 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
                                    withReason:SentryDiscardReasonBeforeSend
                          withCurrentSpanCount:&currentSpanCount];
         }
-    } else if (eventIsNotUserFeedback && !eventIsATransaction && event != nil) {
+    } else if (eventIsNotFeedback && !eventIsATransaction && event != nil) {
         if (self.options.beforeSend != nil) {
             [hint updateFromEvent:SENTRY_UNWRAP_NULLABLE(SentryEvent, event)];
             event = self.options.beforeSend(SENTRY_UNWRAP_NULLABLE(SentryEvent, event), hint);
