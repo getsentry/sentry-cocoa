@@ -96,7 +96,7 @@ final class SentrySpotlightTransportTests: XCTestCase {
         let request = try XCTUnwrap(requestManager.requests.first)
         XCTAssertEqual(request.url?.absoluteString, options.spotlightUrl)
 
-        let expectedData = try getSerializedGzippedData(envelope: eventEnvelope)
+        let expectedData = try getSerializedCompressedData(envelope: eventEnvelope)
         try compareEnvelopes(request.httpBody, expectedData, message: "Envelopes should be equal")
     }
 
@@ -114,7 +114,7 @@ final class SentrySpotlightTransportTests: XCTestCase {
         let request = try XCTUnwrap(requestManager.requests.first)
         XCTAssertEqual(request.url?.absoluteString, options.spotlightUrl)
 
-        let expectedData = try getSerializedGzippedData(envelope: transactionEnvelope)
+        let expectedData = try getSerializedCompressedData(envelope: transactionEnvelope)
         try compareEnvelopes(request.httpBody, expectedData, message: "Envelopes should be equal")
     }
 
@@ -132,15 +132,9 @@ final class SentrySpotlightTransportTests: XCTestCase {
         let request = try XCTUnwrap(requestManager.requests.first)
         XCTAssertEqual(request.url?.absoluteString, options.spotlightUrl)
 
-        let expectedData = try getSerializedGzippedData(envelope: givenEventEnvelope())
-        let expectedDataCountLower = expectedData.count - 40
-        let expectedDataCountUpper = expectedData.count + 40
-
-        // Compressing with GZip doesn't always produce the same results
-        // We only want to know if the attachment got removed. Therefore, a comparison with a range is acceptable.
-        let expectedBodyCountRange = (expectedDataCountLower...expectedDataCountUpper)
-        let actualBodyCount = try XCTUnwrap(request.httpBody?.count)
-        XCTAssertTrue(expectedBodyCountRange.contains(actualBodyCount), "Expected body size to be in range of \(expectedBodyCountRange), but was \(actualBodyCount)")
+        let body = try XCTUnwrap(sentry_brotliDecompressedData(XCTUnwrap(request.httpBody)))
+        let sentEnvelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: body))
+        XCTAssertEqual(sentEnvelope.items.map { $0.header.type }, [SentryEnvelopeItemTypes.event])
     }
 
     func testShouldKeepEventAndTransaction_AndStripAttachment_WhenEnvelopeHasMixedItems() throws {
@@ -163,7 +157,7 @@ final class SentrySpotlightTransportTests: XCTestCase {
         XCTAssertEqual(request.url?.absoluteString, options.spotlightUrl)
 
         let expectedEnvelope = SentryEnvelope(header: envelope.header, items: [eventItem, transactionItem])
-        let expectedData = try getSerializedGzippedData(envelope: expectedEnvelope)
+        let expectedData = try getSerializedCompressedData(envelope: expectedEnvelope)
         try compareEnvelopes(request.httpBody, expectedData, message: "Should keep event and transaction and strip the attachment")
     }
 
@@ -182,7 +176,7 @@ final class SentrySpotlightTransportTests: XCTestCase {
         XCTAssertEqual(self.requestManager.requests.count, 1)
 
         let request = try XCTUnwrap(requestManager.requests.first)
-        let expectedData = try getSerializedGzippedData(envelope: envelope)
+        let expectedData = try getSerializedCompressedData(envelope: envelope)
         try compareEnvelopes(request.httpBody, expectedData, message: "Should keep all event items")
     }
 
@@ -203,7 +197,7 @@ final class SentrySpotlightTransportTests: XCTestCase {
 
         let request = try XCTUnwrap(requestManager.requests.first)
         let expectedEnvelope = SentryEnvelope(header: envelope.header, items: [])
-        let expectedData = try getSerializedGzippedData(envelope: expectedEnvelope)
+        let expectedData = try getSerializedCompressedData(envelope: expectedEnvelope)
         try compareEnvelopes(request.httpBody, expectedData, message: "Should send an envelope without items when no items are allowed")
     }
 
@@ -273,9 +267,9 @@ final class SentrySpotlightTransportTests: XCTestCase {
         XCTAssertEqual(logMessages.count, 1)
     }
 
-    private func getSerializedGzippedData(envelope: SentryEnvelope) throws -> Data {
+    private func getSerializedCompressedData(envelope: SentryEnvelope) throws -> Data {
         let expectedData = try XCTUnwrap(SentrySerializationSwift.data(with: envelope)) as NSData
-        return try SentryNSDataUtils.sentry_gzipped(with: expectedData as Data, compressionLevel: -1)
+        return try SentryBrotliCompression.compress(expectedData as Data)
     }
 }
 

@@ -249,7 +249,7 @@ class SentryFileManagerTests: XCTestCase {
         XCTAssertEqual(1, envelopes.count)
         
         let actualData = try XCTUnwrap(envelopes.first).contents
-        try compareEnvelopes(expectedData, actualData as Data, message: "Envelopes are not equal")
+        try compareEnvelopes(expectedData, actualData as Data, brotliCompressed: false, message: "Envelopes are not equal")
     }
     
     func testStore_whenEnvelopeHeaderIsInvalid_shouldReturnNilWithoutLeavingFiles() {
