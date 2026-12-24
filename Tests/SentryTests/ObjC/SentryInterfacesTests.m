@@ -2,7 +2,6 @@
 #import <XCTest/XCTest.h>
 
 #import "SentryDateUtils.h"
-#import "SentryFrame.h"
 #import "SentryId.h"
 #import "SentrySwift.h"
 
