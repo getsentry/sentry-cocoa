@@ -20,19 +20,19 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         clearTestState()
     }
 
-    func testInstructionAddress() {
-        let frame = sut.mapAddress(2_412_813_376)
+    func testInstructionAddress() throws {
+        let frame = try sut.mapAddress(2_412_813_376)
 
         XCTAssertEqual("0x000000008fd09c40", frame.instructionAddress ?? "")
     }
 
-    func testImageFromCache() {
+    func testImageFromCache() throws {
         let image = createBinaryImage(2_488_998_912)
         let cache = SentryDependencyContainer.sharedInstance().binaryImageCache
         cache.start(false)
         cache.binaryImageAdded(image)
 
-        let frame = sut.mapAddress(2_488_998_950)
+        let frame = try sut.mapAddress(2_488_998_950)
 
         XCTAssertEqual("0x00000000945b1c00", frame.imageAddress ?? "")
         XCTAssertEqual("Expected Name at 2488998912", frame.package)
@@ -40,7 +40,7 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         cache.stop()
     }
 
-    func testMapAddress_whenMainExecutableHasNoIncludes_shouldUseMainImageIdentity() {
+    func testMapAddress_whenMainExecutableHasNoIncludes_shouldUseMainImageIdentity() throws {
         // -- Arrange --
         let processInfo = MockSentryProcessInfo()
         processInfo.overrides.processPath = "/opt/bin/cli"
@@ -54,14 +54,14 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         let mapper = SentryCrashStackEntryMapper(inAppLogic: SentryInAppLogic(inAppIncludes: []))
 
         // -- Act --
-        let frame = mapper.mapAddress(150)
+        let frame = try mapper.mapAddress(150)
 
         // -- Assert --
         XCTAssertEqual(frame.inApp, true)
         XCTAssertEqual(frame.package, "/opt/bin/cli")
     }
 
-    func testMapAddress_whenAnotherImageHasSameFilename_shouldNotTreatItAsMainExecutable() {
+    func testMapAddress_whenAnotherImageHasSameFilename_shouldNotTreatItAsMainExecutable() throws {
         // -- Arrange --
         let (cache, _, _) = startCache(images: [
             SentryBinaryImageInfo(name: "/opt/bin/cli", uuid: "main", vmAddress: 0, address: 100, size: 100),
@@ -71,14 +71,14 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         let mapper = SentryCrashStackEntryMapper(inAppLogic: SentryInAppLogic(inAppIncludes: []))
 
         // -- Act --
-        let frame = mapper.mapAddress(350)
+        let frame = try mapper.mapAddress(350)
 
         // -- Assert --
         XCTAssertEqual(frame.inApp, false)
         XCTAssertEqual(frame.package, "/other/bin/cli")
     }
 
-    func testMapAddress_whenFrameworkMatchesIncludePrefix_shouldRemainInApp() {
+    func testMapAddress_whenFrameworkMatchesIncludePrefix_shouldRemainInApp() throws {
         // -- Arrange --
         let (cache, _, _) = startCache(images: [
             SentryBinaryImageInfo(name: "/opt/bin/cli", uuid: "main", vmAddress: 0, address: 100, size: 100),
@@ -88,13 +88,13 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         let mapper = SentryCrashStackEntryMapper(inAppLogic: SentryInAppLogic(inAppIncludes: ["helper"]))
 
         // -- Act --
-        let frame = mapper.mapAddress(350)
+        let frame = try mapper.mapAddress(350)
 
         // -- Assert --
         XCTAssertEqual(frame.inApp, true)
     }
 
-    func testMapAddress_whenMappingRepeatedly_shouldKeepMainImageResolvedAtCacheStart() {
+    func testMapAddress_whenMappingRepeatedly_shouldKeepMainImageResolvedAtCacheStart() throws {
         // -- Arrange --
         let (cache, processInfo, provider) = startCache(images: [
             SentryBinaryImageInfo(name: "/opt/bin/cli", uuid: "main", vmAddress: 0, address: 100, size: 100),
@@ -107,8 +107,8 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
 
         // -- Act --
         cache.start(false)
-        let frames = (0..<10).map { _ in mapper.mapAddress(150) }
-        let otherFrame = mapper.mapAddress(350)
+        let frames = try (0..<10).map { _ in try mapper.mapAddress(150) }
+        let otherFrame = try mapper.mapAddress(350)
 
         // -- Assert --
         XCTAssertTrue(frames.allSatisfy { $0.inApp == true })
@@ -116,7 +116,7 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         XCTAssertEqual(provider.refreshInvocations, refreshesAfterStart)
     }
 
-    func testMapAddress_whenCacheRestarts_shouldResolveMainImageAgain() {
+    func testMapAddress_whenCacheRestarts_shouldResolveMainImageAgain() throws {
         // -- Arrange --
         let (cache, processInfo, _) = startCache(images: [
             SentryBinaryImageInfo(name: "/opt/bin/cli", uuid: "main", vmAddress: 0, address: 100, size: 100),
@@ -131,11 +131,11 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         cache.start(false)
 
         // -- Assert --
-        XCTAssertEqual(mapper.mapAddress(150).inApp, false)
-        XCTAssertEqual(mapper.mapAddress(350).inApp, true)
+        XCTAssertEqual(try mapper.mapAddress(150).inApp, false)
+        XCTAssertEqual(try mapper.mapAddress(350).inApp, true)
     }
 
-    func testMapAddress_whenImageIsMissing_shouldNotMatchMainImageAtZeroAddress() {
+    func testMapAddress_whenImageIsMissing_shouldNotMatchMainImageAtZeroAddress() throws {
         // -- Arrange --
         let (cache, _, _) = startCache(images: [
             SentryBinaryImageInfo(name: "/opt/bin/cli", uuid: "main", vmAddress: 0, address: 0, size: 100)
@@ -144,7 +144,7 @@ class SentryCrashStackEntryMapperTests: XCTestCase {
         let mapper = SentryCrashStackEntryMapper(inAppLogic: SentryInAppLogic(inAppIncludes: []))
 
         // -- Act --
-        let frame = mapper.mapAddress(500)
+        let frame = try mapper.mapAddress(500)
 
         // -- Assert --
         XCTAssertEqual(frame.inApp, false)
