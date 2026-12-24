@@ -2884,6 +2884,39 @@ final class SentryClientTests: XCTestCase {
         assertNothingSent()
     }
 
+    func testCaptureMessage_whenNoDsnAndSpotlightEnabled_shouldSendEvent() throws {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.dsn = nil
+            options.enableSpotlight = true
+        })
+
+        // -- Act --
+        let eventId = sut.capture(message: fixture.messageAsString)
+
+        // -- Assert --
+        XCTAssertFalse(sut.isDisabled)
+        XCTAssertNotEqual(eventId, SentryId.empty)
+        XCTAssertEqual(try lastSentEvent().eventId, eventId)
+    }
+
+    func testCaptureMessage_whenSpotlightEnabledAndSdkDisabled_shouldNotSendEvent() {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.dsn = nil
+            options.enableSpotlight = true
+            options.enabled = false
+        })
+
+        // -- Act --
+        let eventId = sut.capture(message: fixture.messageAsString)
+
+        // -- Assert --
+        XCTAssertTrue(sut.isDisabled)
+        eventId.assertIsEmpty()
+        assertNothingSent()
+    }
+
     func testDisabled_MessageNotSent() {
         let sut = fixture.getSutDisabledSdk()
         let eventId = sut.capture(message: fixture.messageAsString)

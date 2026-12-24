@@ -521,7 +521,12 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
 
 - (BOOL)isDisabled
 {
-    return !_isEnabled || !self.options.enabled || nil == self.options.parsedDsn;
+    if (!_isEnabled || !self.options.enabled) {
+        return YES;
+    }
+
+    // Spotlight receives envelopes locally and doesn't need a DSN.
+    return self.options.parsedDsn == nil && !self.options.enableSpotlight;
 }
 
 - (void)logDisabledMessage
