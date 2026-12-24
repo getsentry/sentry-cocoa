@@ -100,6 +100,7 @@
 - Rename `DebugMeta` to `DebugImage` (Objective-C: `SentryDebugMeta` to `SentryDebugImage`, SentryObjC: `SentryObjCDebugMeta` to `SentryObjCDebugImage`), and rename the hybrid SDK serializer methods `serialize(debugMeta:)` and `serializeDebugMeta:` to `serialize(debugImage:)` and `serializeDebugImage:`. Swift code can keep using `DebugMeta` and SentryObjC code can keep using `SentryObjCDebugMeta`, which are now deprecated aliases (#10071)
 - Stop populating `device_app_hash` in the app context, which Sentry shows as the `app.device` tag. The SDK no longer derives an identifier from the vendor identifier or MAC address. Searches, alerts and dashboards that use `app.device` don't match events from v10; use `user.id` instead, which defaults to the installation ID (#10168)
 - Make `SentryFeedback.SentryFeedbackSource` a Swift-only enum whose `custom` case takes an optional `String`, so Swift code writes `.custom()` instead of `.custom`, and make the `SentryFeedback` initializer Swift-only. Objective-C code uses `SentryObjCFeedback` instead (#10034)
+- Remove the `SentryMechanismContext.h` public header. `MechanismContext` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. (#10193)
 
 ### Improvements
 
