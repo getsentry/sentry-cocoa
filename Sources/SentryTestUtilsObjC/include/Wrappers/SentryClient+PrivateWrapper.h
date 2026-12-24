@@ -32,7 +32,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)setFileManager:(SENTRY_SWIFT_MIGRATION_ID(SentryFileManager))fileManager
     NS_SWIFT_NAME(test_setFileManager(_:));
 #endif
-- (SentryId *)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
                     withSession:(SENTRY_SWIFT_MIGRATION_ID(SentrySession))session
                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     NS_SWIFT_NAME(captureFatalEvent(_:with:with:));
@@ -46,25 +47,29 @@ NS_ASSUME_NONNULL_BEGIN
     NS_SWIFT_NAME(capture(_:replayRecording:video:with:));
 - (void)storeEnvelope:(SENTRY_SWIFT_MIGRATION_ID(SentryEnvelope))envelope NS_SWIFT_NAME(store(_:));
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                      hint:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                               hint:(nullable SENTRY_SWIFT_MIGRATION_ID(
+                                                        SentryHint))hint
     NS_SWIFT_NAME(capture(event:scope:hint:));
-- (SentryId *)captureError:(NSError *)error
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                      hint:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                               hint:(nullable SENTRY_SWIFT_MIGRATION_ID(
+                                                        SentryHint))hint
     NS_SWIFT_NAME(capture(error:scope:hint:));
-- (SentryId *)captureException:(NSException *)exception
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureException:(NSException *)exception
                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                           hint:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
     NS_SWIFT_NAME(capture(exception:scope:hint:));
-- (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                        hint:(nullable SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
+                                            withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                                 hint:(nullable SENTRY_SWIFT_MIGRATION_ID(
+                                                          SentryHint))hint
     NS_SWIFT_NAME(capture(message:scope:hint:));
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
-                  withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-    additionalEnvelopeItems:(NSArray *)items
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))event
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                            additionalEnvelopeItems:(NSArray *)items
     NS_SWIFT_NAME(capture(event:scope:additionalEnvelopeItems:));
 @end
 

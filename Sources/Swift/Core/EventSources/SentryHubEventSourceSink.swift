@@ -36,9 +36,9 @@ struct SentryHubEventSourceSink: SentryEventSourceSink {
             let eventId: SentryId
             switch report.crashedSession {
             case .storedForPreviousRun:
-                eventId = hub.captureFatalEvent(report.event, scope: scope, preserveCrashedSessionOnFailure: isRetainedOnFailure)
+                eventId = sentryId(from: hub.captureFatalEvent(report.event, scope: scope, preserveCrashedSessionOnFailure: isRetainedOnFailure))
             case let .carried(session):
-                eventId = hub.captureFatalEvent(report.event, scope: scope, crashedSession: session)
+                eventId = sentryId(from: hub.captureFatalEvent(report.event, scope: scope, crashedSession: session))
             }
             // An empty event ID is still final when the client dropped the event on purpose. It
             // only means the report wasn't taken when the client went away during the capture.

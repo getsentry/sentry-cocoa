@@ -11,7 +11,6 @@ FOUNDATION_EXPORT const unsigned char SentryVersionString[];
 #    import <Sentry/SentryDefines.h>
 #    import <Sentry/SentryError.h>
 #    import <Sentry/SentryFrame.h>
-#    import <Sentry/SentryId.h>
 #    import <Sentry/SentryLevel.h>
 #    import <Sentry/SentryNSError.h>
 #    import <Sentry/SentrySerializable.h>

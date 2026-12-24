@@ -1,6 +1,5 @@
 #import <XCTest/XCTest.h>
 #if SWIFT_PACKAGE
-#    import "SentryId.h"
 #    import "SentrySwift.h"
 #else
 @import Sentry;

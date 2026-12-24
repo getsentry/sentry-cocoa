@@ -113,7 +113,7 @@ extension SentrySDK {
     /// - parameter event: The event to send to Sentry.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(event: Event) -> SentryId {
-        return SentrySDKInternal.capture(event: event)
+        return sentryId(from: SentrySDKInternal.capture(event: event))
     }
 
     /// Captures a manually created event and sends it to Sentry. Only the data in this scope object will
@@ -122,7 +122,7 @@ extension SentrySDK {
     /// - parameter scope: The scope containing event metadata.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(event: Event, scope: Scope) -> SentryId {
-        return SentrySDKInternal.capture(event: event, scope: scope)
+        return sentryId(from: SentrySDKInternal.capture(event: event, scope: scope))
     }
 
     /// Captures a manually created event and sends it to Sentry. Maintains the global scope but mutates
@@ -131,7 +131,7 @@ extension SentrySDK {
     /// - parameter block: The block mutating the scope only for this call.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(event: Event, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.capture(event: event, block: block)
+        return sentryId(from: SentrySDKInternal.capture(event: event, block: block))
     }
 
     /// Captures a manually created event and sends it to Sentry, with a per-call override for
@@ -142,7 +142,7 @@ extension SentrySDK {
     /// - Returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(event: Event, attachAllThreads: Bool) -> SentryId {
         event.attachAllThreadsOverride = NSNumber(value: attachAllThreads)
-        return SentrySDKInternal.capture(event: event)
+        return sentryId(from: SentrySDKInternal.capture(event: event))
     }
 
     /// Captures a manually created event and sends it to Sentry, with a per-call override for
@@ -155,7 +155,7 @@ extension SentrySDK {
     /// - Returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(event: Event, attachAllThreads: Bool, block: @escaping (Scope) -> Void) -> SentryId {
         event.attachAllThreadsOverride = NSNumber(value: attachAllThreads)
-        return SentrySDKInternal.capture(event: event, block: block)
+        return sentryId(from: SentrySDKInternal.capture(event: event, block: block))
     }
 
     /// Captures a manually created event and sends it to Sentry with a user-provided hint.
@@ -164,7 +164,7 @@ extension SentrySDK {
     /// - parameter hint: The hint providing additional context for callbacks.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(event: Event, hint: Hint) -> SentryId {
-        return SentrySDKInternal.capture(event: event, scope: SentrySDKInternal.currentHub().scope, hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(event: event, scope: SentrySDKInternal.currentHub().scope, hint: hint))
     }
 
     /// Captures a manually created event and sends it to Sentry with a user-provided hint.
@@ -174,7 +174,7 @@ extension SentrySDK {
     /// - parameter hint: The hint providing additional context for callbacks.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(event: Event, scope: Scope, hint: Hint) -> SentryId {
-        return SentrySDKInternal.capture(event: event, scope: scope, hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(event: event, scope: scope, hint: hint))
     }
 
     /// Captures a manually created event and sends it to Sentry with a user-provided hint.
@@ -184,7 +184,7 @@ extension SentrySDK {
     /// - parameter block: The block mutating the scope only for this call.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(event: Event, hint: Hint, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.capture(event: event, scope: callScope(block), hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(event: event, scope: callScope(block), hint: hint))
     }
 
     // MARK: - Transaction Management
@@ -257,7 +257,7 @@ extension SentrySDK {
     /// - parameter error: The error to send to Sentry.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(error: Error) -> SentryId {
-        return SentrySDKInternal.capture(error: error)
+        return sentryId(from: SentrySDKInternal.capture(error: error))
     }
 
     /// Captures an error event and sends it to Sentry. Only the data in this scope object will be added
@@ -266,7 +266,7 @@ extension SentrySDK {
     /// - parameter scope: The scope containing event metadata.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(error: Error, scope: Scope) -> SentryId {
-        return SentrySDKInternal.capture(error: error, scope: scope)
+        return sentryId(from: SentrySDKInternal.capture(error: error, scope: scope))
     }
 
     /// Captures an error event and sends it to Sentry. Maintains the global scope but mutates scope data
@@ -275,7 +275,7 @@ extension SentrySDK {
     /// - parameter block: The block mutating the scope only for this call.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(error: Error, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.capture(error: error, block: block)
+        return sentryId(from: SentrySDKInternal.capture(error: error, block: block))
     }
 
     /// Captures an error event and sends it to Sentry, with a per-call override for attaching all
@@ -286,7 +286,7 @@ extension SentrySDK {
     /// - Returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(error: Error, attachAllThreads: Bool) -> SentryId {
         let hub = SentrySDKInternal.currentHub()
-        return hub.captureError(error as NSError, with: hub.scope, attachAllThreads: NSNumber(value: attachAllThreads))
+        return sentryId(from: hub.captureError(error as NSError, with: hub.scope, attachAllThreads: NSNumber(value: attachAllThreads)))
     }
 
     /// Captures an error event and sends it to Sentry, with a per-call override for attaching all
@@ -297,7 +297,7 @@ extension SentrySDK {
     ///   - block: The block mutating the scope only for this call.
     /// - Returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(error: Error, attachAllThreads: Bool, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.currentHub().captureError(error as NSError, with: callScope(block), attachAllThreads: NSNumber(value: attachAllThreads))
+        return sentryId(from: SentrySDKInternal.currentHub().captureError(error as NSError, with: callScope(block), attachAllThreads: NSNumber(value: attachAllThreads)))
     }
 
     /// Captures an error event and sends it to Sentry with a user-provided hint.
@@ -306,7 +306,7 @@ extension SentrySDK {
     /// - parameter hint: The hint providing additional context for callbacks.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(error: Error, hint: Hint) -> SentryId {
-        return SentrySDKInternal.capture(error: error as NSError, scope: SentrySDKInternal.currentHub().scope, hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(error: error as NSError, scope: SentrySDKInternal.currentHub().scope, hint: hint))
     }
 
     /// Captures an error event and sends it to Sentry with a user-provided hint.
@@ -316,7 +316,7 @@ extension SentrySDK {
     /// - parameter hint: The hint providing additional context for callbacks.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(error: Error, scope: Scope, hint: Hint) -> SentryId {
-        return SentrySDKInternal.capture(error: error as NSError, scope: scope, hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(error: error as NSError, scope: scope, hint: hint))
     }
 
     /// Captures an error event and sends it to Sentry with a user-provided hint.
@@ -326,7 +326,7 @@ extension SentrySDK {
     /// - parameter block: The block mutating the scope only for this call.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(error: Error, hint: Hint, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.capture(error: error as NSError, scope: callScope(block), hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(error: error as NSError, scope: callScope(block), hint: hint))
     }
 
     // MARK: - Exception Capture
@@ -335,7 +335,7 @@ extension SentrySDK {
     /// - parameter exception: The exception to send to Sentry.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(exception: NSException) -> SentryId {
-        return SentrySDKInternal.capture(exception: exception)
+        return sentryId(from: SentrySDKInternal.capture(exception: exception))
     }
 
     /// Captures an exception event and sends it to Sentry. Only the data in this scope object will be
@@ -344,7 +344,7 @@ extension SentrySDK {
     /// - parameter scope: The scope containing event metadata.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(exception: NSException, scope: Scope) -> SentryId {
-        return SentrySDKInternal.capture(exception: exception, scope: scope)
+        return sentryId(from: SentrySDKInternal.capture(exception: exception, scope: scope))
     }
 
     /// Captures an exception event and sends it to Sentry. Maintains the global scope but mutates scope
@@ -353,7 +353,7 @@ extension SentrySDK {
     /// - parameter block: The block mutating the scope only for this call.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(exception: NSException, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.capture(exception: exception, block: block)
+        return sentryId(from: SentrySDKInternal.capture(exception: exception, block: block))
     }
 
     /// Captures an exception event and sends it to Sentry, with a per-call override for attaching
@@ -364,7 +364,7 @@ extension SentrySDK {
     /// - Returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(exception: NSException, attachAllThreads: Bool) -> SentryId {
         let hub = SentrySDKInternal.currentHub()
-        return hub.capture(exception, with: hub.scope, attachAllThreads: NSNumber(value: attachAllThreads))
+        return sentryId(from: hub.capture(exception, with: hub.scope, attachAllThreads: NSNumber(value: attachAllThreads)))
     }
 
     /// Captures an exception event and sends it to Sentry, with a per-call override for attaching all
@@ -375,7 +375,7 @@ extension SentrySDK {
     ///   - block: The block mutating the scope only for this call.
     /// - Returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(exception: NSException, attachAllThreads: Bool, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.currentHub().capture(exception, with: callScope(block), attachAllThreads: NSNumber(value: attachAllThreads))
+        return sentryId(from: SentrySDKInternal.currentHub().capture(exception, with: callScope(block), attachAllThreads: NSNumber(value: attachAllThreads)))
     }
 
     /// Captures an exception event and sends it to Sentry with a user-provided hint.
@@ -384,7 +384,7 @@ extension SentrySDK {
     /// - parameter hint: The hint providing additional context for callbacks.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(exception: NSException, hint: Hint) -> SentryId {
-        return SentrySDKInternal.capture(exception: exception, scope: SentrySDKInternal.currentHub().scope, hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(exception: exception, scope: SentrySDKInternal.currentHub().scope, hint: hint))
     }
 
     /// Captures an exception event and sends it to Sentry with a user-provided hint.
@@ -394,7 +394,7 @@ extension SentrySDK {
     /// - parameter hint: The hint providing additional context for callbacks.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(exception: NSException, scope: Scope, hint: Hint) -> SentryId {
-        return SentrySDKInternal.capture(exception: exception, scope: scope, hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(exception: exception, scope: scope, hint: hint))
     }
 
     /// Captures an exception event and sends it to Sentry with a user-provided hint.
@@ -404,7 +404,7 @@ extension SentrySDK {
     /// - parameter block: The block mutating the scope only for this call.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(exception: NSException, hint: Hint, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.capture(exception: exception, scope: callScope(block), hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(exception: exception, scope: callScope(block), hint: hint))
     }
 
     // MARK: - Message Capture
@@ -413,7 +413,7 @@ extension SentrySDK {
     /// - parameter message: The message to send to Sentry.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(message: String) -> SentryId {
-        return SentrySDKInternal.capture(message: message)
+        return sentryId(from: SentrySDKInternal.capture(message: message))
     }
 
     /// Captures a message event and sends it to Sentry. Only the data in this scope object will be added
@@ -422,7 +422,7 @@ extension SentrySDK {
     /// - parameter scope: The scope containing event metadata.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(message: String, scope: Scope) -> SentryId {
-        return SentrySDKInternal.capture(message: message, scope: scope)
+        return sentryId(from: SentrySDKInternal.capture(message: message, scope: scope))
     }
 
     /// Captures a message event and sends it to Sentry. Maintains the global scope but mutates scope
@@ -431,7 +431,7 @@ extension SentrySDK {
     /// - parameter block: The block mutating the scope only for this call.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(message: String, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.capture(message: message, block: block)
+        return sentryId(from: SentrySDKInternal.capture(message: message, block: block))
     }
 
     /// Captures a message event and sends it to Sentry, with a per-call override for attaching all
@@ -442,7 +442,7 @@ extension SentrySDK {
     /// - Returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(message: String, attachAllThreads: Bool) -> SentryId {
         let hub = SentrySDKInternal.currentHub()
-        return hub.captureMessage(message, with: hub.scope, attachAllThreads: NSNumber(value: attachAllThreads))
+        return sentryId(from: hub.captureMessage(message, with: hub.scope, attachAllThreads: NSNumber(value: attachAllThreads)))
     }
 
     /// Captures a message event and sends it to Sentry, with a per-call override for attaching all
@@ -453,7 +453,7 @@ extension SentrySDK {
     ///   - block: The block mutating the scope only for this call.
     /// - Returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(message: String, attachAllThreads: Bool, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.currentHub().captureMessage(message, with: callScope(block), attachAllThreads: NSNumber(value: attachAllThreads))
+        return sentryId(from: SentrySDKInternal.currentHub().captureMessage(message, with: callScope(block), attachAllThreads: NSNumber(value: attachAllThreads)))
     }
 
     /// Captures a message event and sends it to Sentry with a user-provided hint.
@@ -462,7 +462,7 @@ extension SentrySDK {
     /// - parameter hint: The hint providing additional context for callbacks.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(message: String, hint: Hint) -> SentryId {
-        return SentrySDKInternal.capture(message: message, scope: SentrySDKInternal.currentHub().scope, hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(message: message, scope: SentrySDKInternal.currentHub().scope, hint: hint))
     }
 
     /// Captures a message event and sends it to Sentry with a user-provided hint.
@@ -472,7 +472,7 @@ extension SentrySDK {
     /// - parameter hint: The hint providing additional context for callbacks.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(message: String, scope: Scope, hint: Hint) -> SentryId {
-        return SentrySDKInternal.capture(message: message, scope: scope, hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(message: message, scope: scope, hint: hint))
     }
 
     /// Captures a message event and sends it to Sentry with a user-provided hint.
@@ -482,7 +482,7 @@ extension SentrySDK {
     /// - parameter block: The block mutating the scope only for this call.
     /// - returns: The `SentryId` of the event or `SentryId.empty` if the event is not sent.
     @discardableResult public static func capture(message: String, hint: Hint, block: @escaping (Scope) -> Void) -> SentryId {
-        return SentrySDKInternal.capture(message: message, scope: callScope(block), hint: hint)
+        return sentryId(from: SentrySDKInternal.capture(message: message, scope: callScope(block), hint: hint))
     }
 
     /// Captures user feedback that was manually gathered and sends it to Sentry.

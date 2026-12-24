@@ -3,7 +3,6 @@
 #import "SentryCrashReportConverter.h"
 #import "SentryHub+Private.h"
 #import "SentryHub.h"
-#import "SentryId.h"
 #import "SentryLogC.h"
 #import "SentrySwift.h"
 

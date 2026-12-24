@@ -6,8 +6,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class SentryId;
-
 /**
  * Holds the app start trace ID and the first screen name that standalone app start transactions
  * and the first UIViewController transaction share.
@@ -19,18 +17,19 @@ NS_ASSUME_NONNULL_BEGIN
  * the standalone app start transaction and the first UIViewController transaction
  * share the same trace.
  */
-+ (void)setAppStartTraceId:(nullable SentryId *)traceId;
++ (void)setAppStartTraceId:(SENTRY_SWIFT_MIGRATION_ID(SentryId)_Nullable)traceId
+    NS_SWIFT_NAME(setAppStartTrace(_:));
 
 /**
  * Returns the app start trace ID without clearing it.
  */
-+ (nullable SentryId *)appStartTraceId;
++ (SENTRY_SWIFT_MIGRATION_ID(SentryId)_Nullable)appStartTraceId;
 
 /**
  * Atomically reads and clears the app start trace ID. Use this when a consumer
  * should only receive the trace ID once (e.g., @c SentryPerformanceTracker).
  */
-+ (nullable SentryId *)consumeAppStartTraceId;
++ (SENTRY_SWIFT_MIGRATION_ID(SentryId)_Nullable)consumeAppStartTraceId;
 
 /**
  * Stores the name of the first UIViewController rendered during app launch.

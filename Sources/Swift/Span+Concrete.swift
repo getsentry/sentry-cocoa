@@ -42,6 +42,12 @@ extension SentrySpanInternal {
     }
 
     @nonobjc
+    var traceId: SentryId {
+        get { sentryId(from: (self as? Span)?.traceId) }
+        set { (self as? Span)?.traceId = newValue }
+    }
+
+    @nonobjc
     var sampleDecision: SentrySampleDecision {
         get { (self as? Span)?.sampled ?? .undecided }
         set { (self as? Span)?.sampled = newValue }

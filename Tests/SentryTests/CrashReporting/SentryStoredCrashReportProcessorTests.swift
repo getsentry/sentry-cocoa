@@ -8,7 +8,7 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     private final class ClientClearedDuringCapture: TestClient {
         var captureFatalEventInvocationCount = 0
 
-        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> Any {
             clearClientWithoutCapturing()
         }
 
@@ -16,7 +16,7 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
             _ event: Any,
             session: Any,
             scope: Any
-        ) -> SentryId {
+        ) -> Any {
             clearClientWithoutCapturing()
         }
 
@@ -28,7 +28,7 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     }
 
     private final class ClientClosedDuringCapture: TestClient {
-        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> Any {
             closeWithoutCapturing()
         }
 
@@ -36,7 +36,7 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
             _ event: Any,
             session: Any,
             scope: Any
-        ) -> SentryId {
+        ) -> Any {
             closeWithoutCapturing()
         }
 
@@ -47,7 +47,7 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
     }
 
     private final class EmptyCaptureClient: TestClient {
-        public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
+        public override func captureFatalEvent(_ event: Any, with scope: Any) -> Any {
             SentryId.empty
         }
 
@@ -55,7 +55,7 @@ final class SentryStoredCrashReportProcessorTests: SentrySDKIntegrationTestsBase
             _ event: Any,
             session: Any,
             scope: Any
-        ) -> SentryId {
+        ) -> Any {
             SentryId.empty
         }
     }
