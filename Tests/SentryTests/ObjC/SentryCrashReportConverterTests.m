@@ -3,7 +3,6 @@
 @import _SentryPrivate;
 #import "SentryCrashReportConverter.h"
 #import "SentryDateUtils.h"
-#import "SentryMechanismContext.h"
 #import "SentrySwift.h"
 #import <XCTest/XCTest.h>
 #import <signal.h>

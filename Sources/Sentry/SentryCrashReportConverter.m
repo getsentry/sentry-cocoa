@@ -3,7 +3,6 @@
 #import "SentryFormatter.h"
 #import "SentryInternalDefines.h"
 #import "SentryLogC.h"
-#import "SentryMechanismContext.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySwift.h"
 #import <signal.h>

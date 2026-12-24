@@ -64,9 +64,6 @@ public class Mechanism: NSObject, Decodable {
 
     /// Information from the operating system or runtime on the exception
     /// mechanism.
-    ///
-    /// `meta` stays the Objective-C `SentryMechanismContext` type until that type
-    /// is converted.
     public var meta: MechanismContext?
 
     // Do not declare `init()`. Leaving it undeclared makes the generated header
