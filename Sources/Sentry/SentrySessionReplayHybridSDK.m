@@ -10,16 +10,16 @@
 + (id<SentryRRWebEvent>)createBreadcrumbwithTimestamp:(NSDate *)timestamp
                                              category:(NSString *)category
                                               message:(nullable NSString *)message
-                                                level:(SentryLevel)level
+                                                level:(NSUInteger)level
                                                  data:(nullable NSDictionary<NSString *, id> *)data
 {
     SENTRY_LOG_DEBUG(@"[Session Replay] Creating breadcrumb with timestamp: %@, category: %@, "
                      @"message: %@, level: %lu, data: %@",
-        timestamp, category, message, level, data);
+        timestamp, category, message, (unsigned long)level, data);
     return [[SentryRRWebBreadcrumbEvent alloc] initWithTimestamp:timestamp
                                                         category:category
                                                          message:message
-                                                           level:level
+                                                           level:(SentryLevel)level
                                                             data:data];
 }
 
