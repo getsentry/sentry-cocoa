@@ -283,6 +283,10 @@ final class SentryClientTests: XCTestCase {
 #endif
 
     private func makeRateLimitTestClients(statusCode: Int, headers: [String: String]) throws -> (SentryClient, SentryClient) {
+#if os(watchOS)
+        // The tests would hit the real network instead of RateLimitURLProtocol.
+        throw XCTSkip("watchOS doesn't support custom URLProtocol classes")
+#else
         let cacheDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
         addTeardownBlock { try FileManager.default.removeItem(at: cacheDirectory) }
@@ -304,6 +308,7 @@ final class SentryClientTests: XCTestCase {
         }
 
         return try (makeClient(project: "41"), makeClient(project: "42"))
+#endif
     }
 
     private final class RateLimitURLProtocol: URLProtocol {
