@@ -38,8 +38,6 @@ SENTRY_EXTERN NSString *const SentrySpanOperationUiActionClick;
 SENTRY_EXTERN BOOL SentrySpanOperationIsUIEvent(NSString *operation);
 
 SENTRY_EXTERN NSString *const SentrySpanOperationAppStart;
-SENTRY_EXTERN NSString *const SentrySpanOperationAppStartCold;
-SENTRY_EXTERN NSString *const SentrySpanOperationAppStartWarm;
 
 SENTRY_EXTERN NSString *const SentrySpanOperationUiLoad;
 

@@ -29,6 +29,16 @@ extension Options {
         }
     }
 
+    private func isDsnOmitted(_ value: Any?) -> Bool {
+        guard let value else {
+            return true
+        }
+        guard let dsn = value as? String else {
+            return false
+        }
+        return dsn.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     // swiftlint:disable:next cyclomatic_complexity function_body_length
     private func apply(dictionary: [String: Any]) throws {
         if let debug = boolValue(dictionary["debug"]) {
@@ -39,7 +49,10 @@ extension Options {
             self.diagnosticLevel = diagnosticLevel
         }
 
-        if !(dictionary["dsn"] is NSNull) {
+        // Spotlight works without a DSN, so a missing or empty one is only an error when Spotlight is
+        // disabled. An invalid DSN is always an error.
+        let canOmitDsn = boolValue(dictionary["enableSpotlight"]) == true && isDsnOmitted(dictionary["dsn"])
+        if !(dictionary["dsn"] is NSNull) && !canOmitDsn {
             let dsn = dictionary["dsn"] as? String ?? ""
             self.parsedDsn = try SentryDsn(string: dsn)
             self.dsn = dsn
