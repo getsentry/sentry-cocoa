@@ -646,7 +646,7 @@ protocol Hub {
     func updateSessionForDroppedEventNonTerminating(unhandled: Bool)
     func captureErrorEvent(event: Event)
     func captureErrorEvent(event: Event, hint: Hint)
-    func setTrace(_ traceId: SentryId, spanId: SpanId)
+    func setTrace(_ traceId: SentryId, spanId: SpanId, sampled: Bool?, sampleRand: Double?)
     var currentOptions: Options? { get }
     var options: Options { get }
     var scope: Scope { get }
@@ -715,9 +715,14 @@ private struct DefaultHub: Hub {
         SentrySDKInternal.currentHub().captureErrorEvent(event, withHint: hint)
     }
 
-    func setTrace(_ traceId: SentryId, spanId: SpanId) {
+    func setTrace(_ traceId: SentryId, spanId: SpanId, sampled: Bool?, sampleRand: Double?) {
         SentrySDKInternal.currentHub().configureScope { scope in
-            scope.setPropagationContext(traceId: traceId, spanId: spanId)
+            scope.setPropagationContext(
+                traceId: traceId,
+                spanId: spanId,
+                sampled: sampled,
+                sampleRand: sampleRand
+            )
         }
     }
 

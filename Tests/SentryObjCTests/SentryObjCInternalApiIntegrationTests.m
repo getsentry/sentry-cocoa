@@ -50,6 +50,17 @@ static NSString *const kTestDSN = @"https://key@sentry.io/123";
     [SentryObjCSDK.internal setTrace:traceId spanId:spanId];
 }
 
+- (void)testSetTrace_withSamplingFields_shouldNotCrash
+{
+    // -- Arrange --
+    SentryObjCId *traceId = [[SentryObjCId alloc] init];
+    SentryObjCSpanId *spanId = [[SentryObjCSpanId alloc] init];
+
+    // -- Act & Assert --
+    [SentryObjCSDK.internal setTrace:traceId spanId:spanId sampled:@YES sampleRand:@0.25];
+    [SentryObjCSDK.internal setTrace:traceId spanId:spanId sampled:nil sampleRand:nil];
+}
+
 #pragma mark - setLogOutput:
 
 - (void)testSetLogOutput_whenSet_shouldNotCrash

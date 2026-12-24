@@ -28,6 +28,7 @@
 - Make `Scope.propagationContext` public and read-only to read the trace ID and span ID the SDK propagates when no span is active (#10036)
 - Add `Hint.isUnhandledException` and `Hint.isMetricKitEvent` to check in `beforeSend` whether an event contains an unhandled exception or comes from a MetricKit diagnostic (#10041)
 - Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and an optional value on `SentryFeedback.SentryFeedbackSource.custom` (`SentryObjCFeedback.customSource` in SentryObjC) to send a free-form feedback `source` (#10034)
+- Add `SentrySDK.internal.setTrace(_:spanId:sampled:sampleRand:)` so hybrid SDKs can pass the sampling decision of the trace, which the SDK propagates as the sampled flag in `sentry-trace` and as `sentry-sample_rand` in `baggage` (#10186)
 
 ### Breaking Changes
 
@@ -151,6 +152,7 @@
 - Objective-C `SentryTransactionContext` built with a `SpanContext` initializer now has an empty name, so transaction serialization stays valid JSON (#9984)
 - Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10067)
 - Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
+- Omit the sampled flag from the `sentry-trace` header of outgoing requests when no span is active, instead of marking the trace as not sampled, so the downstream service makes the sampling decision (#10186)
 - Provide the app start measurement to hybrid SDKs such as React Native and Flutter again, instead of sending a native app start transaction with a duration of zero (#10163)
 
 ## 9.36.0

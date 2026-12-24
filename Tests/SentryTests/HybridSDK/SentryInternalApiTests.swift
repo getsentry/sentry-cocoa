@@ -594,4 +594,55 @@ class SentryInternalApiTests: XCTestCase {
         XCTAssertEqual(scope.propagationContext.traceId, traceId)
         XCTAssertEqual(scope.propagationContext.spanId, spanId)
     }
+
+    func testSetTrace_whenSamplingFieldsPassed_shouldSetThemOnPropagationContext() {
+        // -- Arrange --
+        let traceId = SentryId()
+        let spanId = SpanId()
+
+        let scope = Scope()
+        let client = TestClient(options: Options())
+        let hub = TestHub(client: client, andScope: scope)
+        SentrySDKInternal.setCurrentHub(hub)
+
+        // -- Act --
+        SentrySDK.internal.setTrace(traceId, spanId: spanId, sampled: true, sampleRand: 0.25)
+
+        // -- Assert --
+        XCTAssertEqual(scope.propagationContext.traceId, traceId)
+        XCTAssertEqual(scope.propagationContext.spanId, spanId)
+        XCTAssertEqual(scope.propagationContext.sampled, true)
+        XCTAssertEqual(scope.propagationContext.sampleRand, 0.25)
+    }
+
+    func testSetTrace_whenSamplingFieldsNil_shouldLeaveThemUnset() {
+        // -- Arrange --
+        let scope = Scope()
+        let client = TestClient(options: Options())
+        let hub = TestHub(client: client, andScope: scope)
+        SentrySDKInternal.setCurrentHub(hub)
+
+        // -- Act --
+        SentrySDK.internal.setTrace(SentryId(), spanId: SpanId(), sampled: nil, sampleRand: nil)
+
+        // -- Assert --
+        XCTAssertNil(scope.propagationContext.sampled)
+        XCTAssertNil(scope.propagationContext.sampleRand)
+    }
+
+    func testSetTrace_whenCalledWithoutSamplingFields_shouldClearPreviousSamplingFields() {
+        // -- Arrange --
+        let scope = Scope()
+        let client = TestClient(options: Options())
+        let hub = TestHub(client: client, andScope: scope)
+        SentrySDKInternal.setCurrentHub(hub)
+        SentrySDK.internal.setTrace(SentryId(), spanId: SpanId(), sampled: true, sampleRand: 0.25)
+
+        // -- Act --
+        SentrySDK.internal.setTrace(SentryId(), spanId: SpanId())
+
+        // -- Assert --
+        XCTAssertNil(scope.propagationContext.sampled)
+        XCTAssertNil(scope.propagationContext.sampleRand)
+    }
 }
