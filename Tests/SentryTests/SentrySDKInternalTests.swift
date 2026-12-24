@@ -687,7 +687,7 @@ class SentrySDKInternalTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(2, SentrySDKInternal.startInvocations)
         XCTAssertEqual(secondOptions.dsn, SentrySDKInternal.currentHub().getClient()?.options.dsn)
-        XCTAssertEqual(secondOptions.dsn, SentrySDKInternal.options?.dsn)
+        XCTAssertEqual(secondOptions.dsn, SentrySDK.startOption?.dsn)
     }
 
     func testSDKStartTimestamp() {

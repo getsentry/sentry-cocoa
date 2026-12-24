@@ -29,7 +29,7 @@ class SentryFileIOTrackerSwiftHelpersTests: XCTestCase {
         SentrySDKInternal.setCurrentHub(hub)
 
         tracker = SentryFileIOTracker(
-            threadInspector: SentryThreadInspector(),
+            threadInspector: SentryThreadInspector(options: nil),
             processInfoWrapper: MockSentryProcessInfo()
         )
     }

@@ -52,6 +52,16 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private let profilingSDKBackend = SentryDefaultProfilerSDKBackend()
 #endif
     private let paramLock = NSRecursiveLock()
+    private let startOptionsHolder: SentryStartOptionsHolder
+
+    override convenience init() {
+        self.init(startOptionsHolder: SentryStartOptionsHolder())
+    }
+
+    private init(startOptionsHolder: SentryStartOptionsHolder) {
+        self.startOptionsHolder = startOptionsHolder
+        super.init()
+    }
 
     private func getLazyVar<T>(_ keyPath: ReferenceWritableKeyPath<SentryDependencyContainer, T?>, builder: () -> T) -> T {
         paramLock.synchronized {
@@ -75,12 +85,29 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         }
     }
 
+#if DEBUG // Test support.
+    /// Runs `body` while holding the lock that lazy dependency builders hold.
+    func withDependencyLockForTesting(_ body: () -> Void) {
+        paramLock.synchronized(body)
+    }
+#endif
+
     // MARK: Public
 
-    private var _startOptions: Options?
+    /// The options passed to `SentrySDK.start`, see ``SentryStartOptionsHolder``. Every client owns
+    /// its options, so code that has a hub or a client must read the options from there.
+    ///
+    /// Only use this where no client is available:
+    /// - Building the lazy dependencies of this container. `start` needs some of them before it binds
+    ///   the client, which happens asynchronously when starting on a background thread. Don't read the
+    ///   client in their builders: they hold `paramLock`, and `SentrySDKInternal.currentHub` accesses
+    ///   this container while holding its own lock, so this could deadlock.
+    /// - SwiftUI code that also runs in Xcode previews, where the SDK never creates a client.
+    ///
+    /// ``reset()`` keeps the options, so dependencies created after closing the SDK still work.
     @objc public var startOptions: Options? {
-        get { paramLock.synchronized { _startOptions } }
-        set { paramLock.synchronized { _startOptions = newValue } }
+        get { startOptionsHolder.options }
+        set { startOptionsHolder.options = newValue }
     }
 
     @objc public static func sharedInstance() -> SentryDependencyContainer {
@@ -94,17 +121,13 @@ extension SentryFileManager: SentryFileManagerProtocol { }
      */
     @objc public static func reset() {
         instanceLock.synchronized {
-            // Access _startOptions directly instead of through the paramLock-protected getter
-            // to avoid a deadlock: instanceLock → paramLock here vs paramLock → instanceLock
-            // in lazy var builders that transitively call sharedInstance(). This is safe because
-            // instanceLock blocks the only external write path (SentrySDK.setStart → sharedInstance).
-            let currentOptions = instance._startOptions
             instance.reachability.removeAllObservers()
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
             instance._framesTracker?.stop()
 #endif
-            let newInstance = SentryDependencyContainer()
-            newInstance._startOptions = currentOptions
+            // The new container shares the holder, so the start options survive the reset without
+            // being read here.
+            let newInstance = SentryDependencyContainer(startOptionsHolder: instance.startOptionsHolder)
 #if os(iOS) || os(macOS)
             newInstance.profilingSDKBackend.activate()
 #endif
@@ -354,7 +377,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
 
     private var _uiViewControllerPerformanceTracker: SentryUIViewControllerPerformanceTracker?
     @objc public lazy var uiViewControllerPerformanceTracker = getLazyVar(\._uiViewControllerPerformanceTracker) {
-        SentryUIViewControllerPerformanceTracker()
+        SentryUIViewControllerPerformanceTracker(options: self.startOptions)
     }
 
     private var _framesTracker: SentryFramesTracker?
@@ -572,7 +595,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
     private var _fileManager: SentryFileManager?
     @objc public lazy var fileManager: SentryFileManager? = getOptionalLazyVar(\._fileManager) {
         do {
-            return try SentryFileManager(dateProvider: Dependencies.dateProvider, dispatchQueueWrapper: Dependencies.dispatchQueueWrapper)
+            return try SentryFileManager(options: self.startOptions, dateProvider: Dependencies.dateProvider, dispatchQueueWrapper: Dependencies.dispatchQueueWrapper)
         } catch {
             SentrySDKLog.debug("Could not create file manager - \(error)")
             return nil
@@ -647,6 +670,7 @@ protocol Hub {
     func captureErrorEvent(event: Event)
     func captureErrorEvent(event: Event, hint: Hint)
     func setTrace(_ traceId: SentryId, spanId: SpanId)
+    /// The options of the client bound to the hub, or `nil` when the SDK isn't enabled.
     var currentOptions: Options? { get }
     var options: Options { get }
     var scope: Scope { get }
@@ -722,11 +746,13 @@ private struct DefaultHub: Hub {
     }
 
     var currentOptions: Options? {
-        SentryDependencyContainer.sharedInstance().startOptions
+        // Not `currentHub()`: it creates a hub when there is none, and this is read for every
+        // network request, also after the SDK is closed.
+        SentrySDKInternal.existingCurrentHub()?.getClient()?.getOptions() as? Options
     }
 
     var options: Options {
-        SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options ?? Options()
+        currentOptions ?? Options()
     }
 
     var scope: Scope {

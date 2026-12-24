@@ -66,9 +66,10 @@ NS_ASSUME_NONNULL_BEGIN
 + (SentryHubInternal *)currentHub;
 
 /**
- * The option used to start the SDK
+ * The hub the SDK currently uses, or @c nil when there is none. Unlike @c currentHub this doesn't
+ * create a hub, so it's safe for code that only wants to read state.
  */
-@property (nonatomic, nullable, readonly, class) SentryOptions *options;
++ (nullable SentryHubInternal *)existingCurrentHub;
 
 /**
  * Needed by hybrid SDKs as react-native to synchronously store an envelope to disk.
