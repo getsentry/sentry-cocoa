@@ -20,18 +20,18 @@ public enum SentryLevel: UInt, Sendable {
 
     @objc(kSentryLevelFatal)
     case fatal = 5
-}
 
-private let levelNames = ["none", "debug", "info", "warning", "error", "fatal"]
+    private static let levelNames = ["none", "debug", "info", "warning", "error", "fatal"]
+}
 
 extension SentryLevel: CustomStringConvertible {
     public var description: String {
-        return levelNames[Int(self.rawValue)]
+        return Self.levelNames[Int(self.rawValue)]
     }
 
     static func fromName(_ name: String?) -> SentryLevel? {
         guard let name,
-              let index = levelNames.firstIndex(of: name),
+              let index = Self.levelNames.firstIndex(of: name),
               let level = SentryLevel(rawValue: UInt(index)) else {
             return nil
         }
