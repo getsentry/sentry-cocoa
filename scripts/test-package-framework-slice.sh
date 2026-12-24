@@ -141,9 +141,23 @@ EOF
 xcrun --sdk macosx clang -arch "$arch" -mmacosx-version-min=12.0 -c "$work/category.m" -o "$work/category.o"
 xcrun lipo "$work/fixture.o" -thin "$arch" -output "$work/native.o"
 xcrun libtool -static -o "$work/libFixture.a" "$work/native.o" "$work/category.o"
+# Without --sdk-version, the full version is the one given.
+build_fixture --archs "$arch" --product-type dynamic
+actual="$(plutil -extract SentrySDKVersion raw "$framework/Resources/Info.plist")"
+if [[ "$actual" != "$fixture_version" ]]; then
+    log_error "SentrySDKVersion defaults to '$actual', expected '$fixture_version'"
+    exit 1
+fi
 fixture_version=1.2.3+abc123
+# The bundle version keys drop the pre-release, so only SentrySDKVersion can tell an rc from its release.
+fixture_sdk_version=1.2.3-rc.1+abc123
 for linkage in dynamic static; do
-    build_fixture --archs "$arch" --product-type "$linkage" --preserve-version
+    build_fixture --archs "$arch" --product-type "$linkage" --preserve-version --sdk-version "$fixture_sdk_version"
+    actual="$(plutil -extract SentrySDKVersion raw "$framework/Resources/Info.plist")"
+    if [[ "$actual" != "$fixture_sdk_version" ]]; then
+        log_error "$linkage: SentrySDKVersion is '$actual', expected '$fixture_sdk_version'"
+        exit 1
+    fi
     for key in CFBundleVersion CFBundleShortVersionString; do
         actual="$(plutil -extract "$key" raw "$framework/Resources/Info.plist")"
         if [[ "$actual" != "$fixture_version" ]]; then
@@ -169,11 +183,20 @@ xcodebuild -create-xcframework -framework "$framework" -output "$xcframework"
 module="$xcframework/macos-$arch/Fixture.framework/Modules/Fixture.swiftmodule"
 mkdir -p "$module"
 printf '// swift-module-flags: -module-name Fixture -user-module-version 1.2.3\n' > "$module/$arch-apple-macos.swiftinterface"
-"$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected-version '1.2.3-rc.1+abc123'
-if "$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected-version '1.2.4'; then
-    log_error 'Validation accepted the wrong release version'
+"$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected-version "$fixture_sdk_version"
+for wrong_version in 1.2.4 1.2.3 1.2.3-rc.2+abc123; do
+    if "$SCRIPT_DIR/validate-xcframework.sh" --xcframework "$xcframework" --expected-version "$wrong_version"; then
+        log_error "Validation accepted the wrong release version $wrong_version"
+        exit 1
+    fi
+done
+plutil -remove SentrySDKVersion "$xcframework/macos-$arch/Fixture.framework/Resources/Info.plist"
+if "$SCRIPT_DIR/validate-xcframework-info-plist.sh" --xcframework "$xcframework"; then
+    log_error 'Validation accepted a framework without SentrySDKVersion'
     exit 1
 fi
+plutil -insert SentrySDKVersion -string "$fixture_sdk_version" "$xcframework/macos-$arch/Fixture.framework/Resources/Info.plist"
+"$SCRIPT_DIR/validate-xcframework-info-plist.sh" --xcframework "$xcframework"
 
 # A header with extended attributes must not acquire a second ._*.h in the module.
 xattr -w com.example.fixture value "$xcframework/macos-$arch/Fixture.framework/Headers/Fixture.h"

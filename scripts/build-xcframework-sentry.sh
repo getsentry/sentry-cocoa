@@ -72,6 +72,7 @@ esac
 version="$(read_xcconfig_value_or_exit \
     --key MARKETING_VERSION \
     --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
+sdk_version="$(read_sdk_version_or_exit --file "$PACKAGE_PATH/Sources/Swift/Helper/SentryMeta.swift")"
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 work="$OUTPUT_DIR/build/$variant"
@@ -103,6 +104,7 @@ for sdk in "${sdks[@]}"; do
         --sdk "$sdk" \
         --framework-name "$framework_name" \
         --version "$version" --preserve-version \
+        --sdk-version "$sdk_version" \
         --output-dir "$work" \
         --product-type "$linkage" \
         --archs "$archs" \
