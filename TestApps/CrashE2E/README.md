@@ -23,6 +23,8 @@ Each job builds with `--build-only` while the simulator boots in a background st
 
 `--build-only` selects the simulator for the build destination but doesn't boot it.
 
+The CI simulator is slimmed with [simslim](https://github.com/MobAI-App/simslim), which turns off background services such as Siri, Spotlight, iCloud, and push notifications. The `macos-26` runners have 7 GB of memory, and a regular simulator uses about 4 GB of it. If a new scenario needs one of these services, or passes locally but fails in CI, run `simslim on <UDID>` on a local simulator to reproduce the CI setup. `simslim off <UDID>` restores it.
+
 ## Runner regression tests
 
 These standalone macOS tests do not build the SDK or require a simulator:
