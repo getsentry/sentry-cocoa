@@ -151,6 +151,7 @@
 - Objective-C `SentryTransactionContext` built with a `SpanContext` initializer now has an empty name, so transaction serialization stays valid JSON (#9984)
 - Include the SDK privacy manifest in apps that build Sentry from source with Swift Package Manager (#10067)
 - Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
+- Fix `HttpDateParser` failing to parse RFC 7231 HTTP dates on non-English locales or non-Gregorian calendars (#10189)
 - Provide the app start measurement to hybrid SDKs such as React Native and Flutter again, instead of sending a native app start transaction with a duration of zero (#10163)
 
 ## 9.36.0
