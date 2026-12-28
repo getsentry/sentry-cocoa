@@ -19,4 +19,31 @@ class SentryNSURLRequestTests: XCTestCase {
         let request = try XCTUnwrap(SentryURLRequestFactory.envelopeRequest(with: SentryNSURLRequestTests.dsn(), data: Data()))
         XCTAssertEqual(request.allHTTPHeaderFields?["User-Agent"], "\(SentryMeta.sdkName)/\(SentryMeta.versionString)")
     }
+
+    func testEnvelopeRequest_shouldCompressBodyWithBrotli() throws {
+        // -- Arrange --
+        let data = Data(String(repeating: #"{"type":"event"}\#n"#, count: 100).utf8)
+
+        // -- Act --
+        let request = try SentryURLRequestFactory.envelopeRequest(with: SentryNSURLRequestTests.dsn(), data: data)
+
+        // -- Assert --
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Encoding"), "br")
+        let body = try XCTUnwrap(request.httpBody)
+        XCTAssertLessThan(body.count, data.count)
+        XCTAssertEqual(sentry_brotliDecompressedData(body), data)
+    }
+
+    func testEnvelopeRequest_whenCompressBodyIsFalse_shouldSendBodyAsIsWithoutContentEncoding() throws {
+        // -- Arrange --
+        let data = Data(String(repeating: #"{"type":"event"}\#n"#, count: 100).utf8)
+
+        // -- Act --
+        let request = try SentryURLRequestFactory.envelopeRequest(with: SentryNSURLRequestTests.dsn(), data: data, compressBody: false)
+
+        // -- Assert --
+        XCTAssertNil(request.value(forHTTPHeaderField: "Content-Encoding"))
+        XCTAssertEqual(request.httpBody, data)
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/x-sentry-envelope")
+    }
 }

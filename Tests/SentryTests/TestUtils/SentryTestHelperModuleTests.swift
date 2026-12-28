@@ -27,15 +27,36 @@ final class SentryTestHelperModuleTests: XCTestCase {
         XCTAssertNil(caught)
     }
 
-    func testUnzip_whenGivenGzipData_shouldDecompress() throws {
+    /// The stream comes from the reference `brotli` command-line tool, so tests that decode request
+    /// bodies with this helper also prove that other Brotli decoders accept what the SDK sends.
+    func testBrotliDecompress_whenGivenReferenceStream_shouldDecompress() throws {
         // -- Arrange --
-        let compressed = try XCTUnwrap(Data(base64Encoded: "H4sIAAAAAAACE0vNK0vNyS9IBQBoeJWKCAAAAA=="))
+        let compressed = try XCTUnwrap(Data(base64Encoded: "jwOAZW52ZWxvcGUD"))
 
         // -- Act --
-        let data = sentry_unzippedData(compressed)
+        let data = sentry_brotliDecompressedData(compressed)
 
         // -- Assert --
         XCTAssertEqual(data, Data("envelope".utf8))
+    }
+
+    func testBrotliDecompress_whenStreamTruncated_shouldReturnNil() throws {
+        // -- Arrange --
+        let compressed = try XCTUnwrap(Data(base64Encoded: "jwOAZW52ZWxvcGUD"))
+
+        // -- Act --
+        let data = sentry_brotliDecompressedData(compressed.dropLast(4))
+
+        // -- Assert --
+        XCTAssertNil(data)
+    }
+
+    func testBrotliDecompress_whenGivenUncompressedData_shouldReturnNil() {
+        // -- Act --
+        let data = sentry_brotliDecompressedData(Data(#"{"event_id":"12c2d058d58442709aa2eca08bf20986"}"#.utf8))
+
+        // -- Assert --
+        XCTAssertNil(data)
     }
 
     func testRuntimeWrapper_whenImported_shouldConformToSwiftProtocol() {

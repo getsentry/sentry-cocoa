@@ -198,7 +198,6 @@ targets += [
             .define("SENTRY_NO_UI_FRAMEWORK", to: "1", .when(traits: ["NoUIFramework"]))
         ] + cSettings,
         linkerSettings: [
-            .linkedLibrary("z"),
             // Equality categories have no referenced symbols to pull them out of a static archive.
             .unsafeFlags(["-Xlinker", "-ObjC"])
         ]

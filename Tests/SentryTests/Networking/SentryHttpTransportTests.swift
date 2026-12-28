@@ -286,8 +286,8 @@ class SentryHttpTransportTests: XCTestCase {
 
         let actualData = try XCTUnwrap(request.httpBody)
         let expectedData = try XCTUnwrap(fixture.requestManager.requests.last?.httpBody)
-        let decompressedActualData = try XCTUnwrap(sentry_unzippedData(actualData))
-        let decompressedExpectedData = try XCTUnwrap(sentry_unzippedData(expectedData))
+        let decompressedActualData = try XCTUnwrap(sentry_brotliDecompressedData(actualData))
+        let decompressedExpectedData = try XCTUnwrap(sentry_brotliDecompressedData(expectedData))
         let actualEnvelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: decompressedActualData))
         let expectedEnvelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: decompressedExpectedData))
         try EnvelopeUtils.assertEnvelope(expected: expectedEnvelope, actual: actualEnvelope)
@@ -520,8 +520,8 @@ class SentryHttpTransportTests: XCTestCase {
         let sessionRequest = try XCTUnwrap(SentryURLRequestFactory.envelopeRequest(with: SentryHttpTransportTests.dsn(), data: sessionData))
 
         if fixture.requestManager.requests.invocations.count > 3 {
-            let unzippedBody = try XCTUnwrap(sentry_unzippedData(XCTUnwrap(sessionRequest.httpBody)))
-            let requestUnzippedBody = try XCTUnwrap(sentry_unzippedData(XCTUnwrap(XCTUnwrap(fixture.requestManager.requests.invocations.element(at: 3)).httpBody)))
+            let unzippedBody = try XCTUnwrap(sentry_brotliDecompressedData(XCTUnwrap(sessionRequest.httpBody)))
+            let requestUnzippedBody = try XCTUnwrap(sentry_brotliDecompressedData(XCTUnwrap(XCTUnwrap(fixture.requestManager.requests.invocations.element(at: 3)).httpBody)))
             let actualEnvelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: unzippedBody))
             let expectedEnvelope = try XCTUnwrap(SentrySerializationSwift.envelope(with: requestUnzippedBody))
             try EnvelopeUtils.assertEnvelope(expected: expectedEnvelope, actual: actualEnvelope)

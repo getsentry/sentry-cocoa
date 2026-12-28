@@ -20,7 +20,6 @@
 // Existing helpers retain their paths until the test-support layout migration.
 #import "ExceptionCatcher.h"
 #import "MockUIScene.h"
-#import "NSData+Unzip.h"
 #import "SentryBooleanSerialization.h"
 #import "SentryInitializeForGettingSubclassesNotCalled.h"
 #import "SentryInvalidJSONString.h"

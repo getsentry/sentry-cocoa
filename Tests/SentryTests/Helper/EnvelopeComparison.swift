@@ -2,7 +2,9 @@ import SentryTestUtils
 import XCTest
 
 extension XCTest {
-    func compareEnvelopes(_ expectedEnvelope: Data?, _ actualEnvelope: Data?, message: String) throws {
+    /// - Parameter brotliCompressed: Pass `false` to compare serialized envelopes that are not
+    ///   compressed, such as the ones stored on disk. Request bodies are compressed.
+    func compareEnvelopes(_ expectedEnvelope: Data?, _ actualEnvelope: Data?, brotliCompressed: Bool = true, message: String) throws {
         
         enum EnvelopeData: Equatable {
             case dictionary(NSDictionary)
@@ -14,8 +16,9 @@ extension XCTest {
             return
         }
         
-        guard let unzippedExpected = sentry_unzippedData(expectedEnvelope), let unzippedActual = sentry_unzippedData(actualEnvelope) else {
-            XCTFail(message)
+        let decompress: (Data) -> Data? = { brotliCompressed ? sentry_brotliDecompressedData($0) : $0 }
+        guard let unzippedExpected = decompress(expectedEnvelope), let unzippedActual = decompress(actualEnvelope) else {
+            XCTFail("\(message): the envelopes are not valid Brotli streams")
             return
         }
         
