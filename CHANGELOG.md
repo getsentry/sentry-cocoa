@@ -5,6 +5,7 @@
 ### Fixes
 
 - Isolate transport rate limits by DSN so backoff from one Sentry project no longer drops events bound for another (#10214)
+- Fix `HttpDateParser` failing to parse RFC 7231 HTTP dates on non-English locales or non-Gregorian calendars (#10241)
 
 ## 9.38.0
 
