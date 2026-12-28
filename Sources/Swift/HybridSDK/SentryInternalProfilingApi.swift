@@ -21,9 +21,10 @@ public struct SentryInternalProfilingApi {
         SentryContinuousProfiler.currentProfilerID()?.stringValue
     }
 
-    /// Selects hybrid frame measurements for continuous profile chunks, even when no
-    /// frames were reported. Disabling this discards pending measurements. Native
-    /// frame tracking for spans, app hangs and trace profiles is unaffected.
+    /// Uses only the hybrid SDK's slow and frozen frames for continuous profile chunks.
+    /// Chunks omit `screen_frame_rates` and never fall back to native measurements when
+    /// the hybrid SDK reports no frames. Disabling this discards pending measurements.
+    /// Native frame tracking for spans, app hangs and trace profiles is unaffected.
     @_spi(Private)
     public var useCustomFrameMeasurements: Bool {
         get { SentryContinuousProfiler.useCustomFrameMeasurements }

@@ -52,8 +52,9 @@ struct CustomFrameBuffer {
     NSMutableArray<Frame *> *frozen = [[NSMutableArray alloc] init];
     NSTimeInterval chunkStart = SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
 
+    // Return the next unread index, or count when this category has no room left.
     NSInteger
-    append(BOOL isFrozen, NSInteger index, NSInteger count,
+    appendBatch(BOOL isFrozen, NSInteger index, NSInteger count,
         SentryCustomProfileFrameProvider provider, NSTimeInterval now)
     {
         // A minute at 120 Hz fits even if every frame is delayed. Only materialize
@@ -74,6 +75,17 @@ struct CustomFrameBuffer {
             }
         }
         return destination.count == maxFrames ? count : index;
+    }
+
+    SentryProfilingFrameMeasurements *
+    copyAndClear()
+    {
+        auto snapshot = [[SentryProfilingFrameMeasurements alloc] initWithSlowFrameTimestamps:slow
+                                                                        frozenFrameTimestamps:frozen
+                                                                          frameRateTimestamps:@[]];
+        clear();
+        chunkStart = SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
+        return snapshot;
     }
 
     void
@@ -109,12 +121,7 @@ _sentry_threadUnsafe_transmitChunkEnvelope(void)
 
     SentryProfilingFrameMeasurements *screenFrameData = nil;
     if (_customFrames) {
-        screenFrameData = [[SentryProfilingFrameMeasurements alloc]
-            initWithSlowFrameTimestamps:_customFrames->slow
-                  frozenFrameTimestamps:_customFrames->frozen
-                    frameRateTimestamps:@[]];
-        _customFrames->clear();
-        _customFrames->chunkStart = SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
+        screenFrameData = _customFrames->copyAndClear();
     }
 #    if SENTRY_HAS_UIKIT
     if (!_customFrames) {
@@ -270,8 +277,8 @@ _sentry_unsafe_stopTimerAndCleanup()
             return;
         }
         const auto now = SentryProfilerSDKAdapter.shared.date.timeIntervalSince1970;
-        slowIndex = _customFrames->append(NO, slowIndex, slowCount, provider, now);
-        frozenIndex = _customFrames->append(YES, frozenIndex, frozenCount, provider, now);
+        slowIndex = _customFrames->appendBatch(NO, slowIndex, slowCount, provider, now);
+        frozenIndex = _customFrames->appendBatch(YES, frozenIndex, frozenCount, provider, now);
     }
 }
 
