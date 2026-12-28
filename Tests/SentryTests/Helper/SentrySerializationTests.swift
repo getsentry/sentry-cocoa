@@ -299,6 +299,39 @@ class SentrySerializationTests: XCTestCase {
         XCTAssertNil(SentrySerializationSwift.envelope(with: itemData))
     }
     
+    func testEnvelopeWithData_whenLengthExceedsIntMax_shouldReturnNil() {
+        // -- Arrange --
+        let data = Data("{}\n{\"type\":\"event\",\"length\":\(UInt.max)}\n{}".utf8)
+
+        // -- Act --
+        let envelope = SentrySerializationSwift.envelope(with: data)
+
+        // -- Assert --
+        XCTAssertNil(envelope)
+    }
+
+    func testEnvelopeWithData_whenLengthIsIntMax_shouldReturnNil() {
+        // -- Arrange --
+        let data = Data("{}\n{\"type\":\"event\",\"length\":\(Int.max)}\n{}".utf8)
+
+        // -- Act --
+        let envelope = SentrySerializationSwift.envelope(with: data)
+
+        // -- Assert --
+        XCTAssertNil(envelope)
+    }
+
+    func testEnvelopeWithData_whenLengthIsNegative_shouldReturnNil() {
+        // -- Arrange --
+        let data = Data("{}\n{\"type\":\"event\",\"length\":-1}\n{}".utf8)
+
+        // -- Act --
+        let envelope = SentrySerializationSwift.envelope(with: data)
+
+        // -- Assert --
+        XCTAssertNil(envelope)
+    }
+
     func testEnvelopeWithData_ItemHeaderDefinesLengthButAttachmentIsEmpty_ReturnsNil() throws {
         let eventId = SentryId(uuidString: "12c2d058-d584-4270-9aa2-eca08bf20986")
         
