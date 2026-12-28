@@ -46,6 +46,16 @@ import Foundation
         set { wrapped.attachments = newValue.map(\.wrapped) }
     }
 
+    @objc public var isUnhandledException: Bool {
+        wrapped.isUnhandledException
+    }
+
+    #if os(iOS) || os(macOS) || os(visionOS)
+    @objc public var isMetricKitEvent: Bool {
+        wrapped.isMetricKitEvent
+    }
+    #endif
+
     @objc public func setHintValue(_ value: Any?, forKey key: String) {
         if let value = value {
             wrapped.setHintValue(value, forKey: key)

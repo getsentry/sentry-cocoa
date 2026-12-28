@@ -145,16 +145,14 @@ extension Scope {
     func storeContext(value: [String: Any], key: String) {
         synchronized(contextDictionary) {
             contextDictionary.setValue(value, forKey: key)
-            let contextCopy = contextDictionaryCopy()
-            notifyObservers { $0.setContext(contextCopy) }
+            notifyContextObserversLocked()
         }
     }
 
     func deleteContext(key: String) {
         synchronized(contextDictionary) {
             contextDictionary.removeObject(forKey: key)
-            let contextCopy = contextDictionaryCopy()
-            notifyObservers { $0.setContext(contextCopy) }
+            notifyContextObserversLocked()
         }
     }
 
@@ -190,10 +188,6 @@ extension Scope {
         deleteBreadcrumbs()
         synchronized(tagDictionary) { tagDictionary.removeAllObjects() }
         synchronized(extraDictionary) { extraDictionary.removeAllObjects() }
-        synchronized(contextDictionary) {
-            contextDictionary.removeAllObjects()
-            featureFlagBuffer.removeAll()
-        }
         synchronized(fingerprintArray) { fingerprintArray.removeAllObjects() }
         deleteAttachments()
         synchronized(spanLock) { spanStorage = nil }
@@ -208,7 +202,15 @@ extension Scope {
         environmentString = nil
         levelEnum = .none
 
-        notifyObservers { $0.clear() }
+        synchronized(contextDictionary) {
+            contextDictionary.removeAllObjects()
+            featureFlagBuffer.removeAll()
+        }
+        // Keep observer file I/O outside the context lock. An observer can clear a flag
+        // published during reset, so the next evaluation must publish it again.
+        featureFlagBuffer.withContextCacheInvalidated {
+            notifyObservers { $0.clear() }
+        }
     }
 
     /// Attachments currently stored on the scope.

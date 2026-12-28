@@ -164,8 +164,6 @@ extension SentryAppLaunchProfilingTests {
         XCTAssertNotNil(SentryLaunchProfiling.launchTracer)
 
         // Act
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
         let tracer = try fixture.newTransaction(testingAppLaunchSpans: true, automaticTransaction: true)
         let ttd = SentryTimeToDisplayTracker(name: "UIViewController", waitForFullDisplay: true, dispatchQueueWrapper: fixture.dispatchQueueWrapper)
         ttd.start(for: tracer)
@@ -195,8 +193,6 @@ extension SentryAppLaunchProfilingTests {
         XCTAssertNil(SentryLaunchProfiling.launchTracer)
 
         // Act
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
         let tracer = try fixture.newTransaction(testingAppLaunchSpans: true, automaticTransaction: true)
         let ttd = SentryTimeToDisplayTracker(name: "UIViewController", waitForFullDisplay: true, dispatchQueueWrapper: fixture.dispatchQueueWrapper)
         ttd.start(for: tracer)
@@ -227,8 +223,6 @@ extension SentryAppLaunchProfilingTests {
         XCTAssertNotNil(SentryLaunchProfiling.launchTracer)
 
         // Act
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
         let tracer = try fixture.newTransaction(testingAppLaunchSpans: true, automaticTransaction: true)
         let ttd = SentryTimeToDisplayTracker(name: "UIViewController", waitForFullDisplay: false, dispatchQueueWrapper: fixture.dispatchQueueWrapper)
         ttd.start(for: tracer)
@@ -257,8 +251,6 @@ extension SentryAppLaunchProfilingTests {
         XCTAssertNil(SentryLaunchProfiling.launchTracer)
 
         // Act
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
         let tracer = try fixture.newTransaction(testingAppLaunchSpans: true, automaticTransaction: true)
         let ttd = SentryTimeToDisplayTracker(name: "UIViewController", waitForFullDisplay: false, dispatchQueueWrapper: fixture.dispatchQueueWrapper)
         ttd.start(for: tracer)

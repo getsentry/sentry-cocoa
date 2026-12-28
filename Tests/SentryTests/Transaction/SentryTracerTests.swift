@@ -35,8 +35,6 @@ class SentryTracerTests: XCTestCase {
         let transactionContext: TransactionContext
         
         let appStartOperation = "app.start"
-        let appStartWarmOperation = "app.start.warm"
-        let appStartColdOperation = "app.start.cold"
         
         let currentDateProvider = TestCurrentDateProvider()
         var appStart: Date
@@ -473,21 +471,6 @@ class SentryTracerTests: XCTestCase {
         assertOneTransactionCaptured(sut)
     }
 
-    #if os(iOS) || os(tvOS)
-    func testFinish_WaitForAllChildren_StartTimeModified_NoTransactionCaptured() {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-        advanceTime(bySeconds: 1)
-        
-        let sut = fixture.getSut()
-        advanceTime(bySeconds: 499)
-        
-        sut.finish()
-        
-        assertTransactionNotCaptured(sut)
-    }
-    #endif // os(iOS) || os(tvOS)
-    
     func testFinish_IdleTimeout_ExceedsMaxDuration_NoTransactionCaptured() {
         let sut = fixture.getSut(idleTimeout: fixture.idleTimeout)
         
@@ -699,22 +682,6 @@ class SentryTracerTests: XCTestCase {
         XCTAssertTrue(sut.isFinished)
     }
 
-    #if os(iOS) || os(tvOS)
-    func testAddColdAppStartMeasurement_PutOnNextAutoUITransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-        
-        whenFinishingAutoUITransaction(startTimestamp: 5)
-
-        try assertMeasurements([
-            "app_start_cold": ["value": fixture.appStartDuration * 1_000]
-        ])
-
-        let transaction = try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first!.event as? Transaction)
-        assertAppStartsSpanAdded(transaction: transaction, startType: "Cold Start", operation: fixture.appStartColdOperation, appStartMeasurement: appStartMeasurement)
-    }
-    #endif // os(iOS) || os(tvOS)
-
     func test_startChildWithDelegate() {
         let delegate = TracerDelegate()
 
@@ -769,210 +736,6 @@ class SentryTracerTests: XCTestCase {
 
     #if os(iOS) || os(tvOS)
 
-    func testAddPreWarmedAppStartMeasurement_PutOnNextAutoUITransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold, preWarmed: true)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-
-        whenFinishingAutoUITransaction(startTimestamp: 5)
-
-        try assertMeasurements([
-            "app_start_cold": ["value": fixture.appStartDuration * 1_000]
-        ])
-
-        let transaction = try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first!.event as? Transaction)
-        assertPreWarmedAppStartsSpanAdded(transaction: transaction, startType: "Cold Start", operation: fixture.appStartColdOperation, appStartMeasurement: appStartMeasurement)
-    }
-
-    func testAddWarmAppStartMeasurement_PutOnNextAutoUITransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .warm)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-        
-        advanceTime(bySeconds: -(fixture.appStartDuration + 4))
-
-        let sut = fixture.getSut()
-        advanceTime(bySeconds: 1)
-        sut.finish()
-        
-        XCTAssertEqual(1, fixture.hub.capturedEventsWithScopes.count)
-
-        assertAppStartMeasurementOn(transaction: try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first?.event as? Transaction), appStartMeasurement: appStartMeasurement)
-    }
-    
-    func testAddAppStartMeasurementWhileTransactionRunning_PutOnNextAutoUITransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .warm)
-        
-        advanceTime(bySeconds: -(fixture.appStartDuration + 4))
-
-        let sut = fixture.getSut()
-        advanceTime(bySeconds: 1)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-        sut.finish()
-        
-        XCTAssertEqual(self.fixture.hub.capturedEventsWithScopes.count, 1)
-
-        assertAppStartMeasurementOn(transaction: try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first?.event as? Transaction), appStartMeasurement: appStartMeasurement)
-    }
-    
-    func testAddAppStartMeasurement_PutOnFirstFinishedAutoUITransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .warm)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-
-        advanceTime(bySeconds: 0.5)
-
-        let firstTransaction = fixture.getSut()
-        advanceTime(bySeconds: 0.5)
-
-        let secondTransaction = fixture.getSut()
-        advanceTime(bySeconds: 0.5)
-        secondTransaction.finish()
-
-        XCTAssertEqual(self.fixture.hub.capturedEventsWithScopes.count, 1)
-
-        firstTransaction.finish()
-        
-        XCTAssertEqual(self.fixture.hub.capturedEventsWithScopes.count, 2)
-        
-        guard fixture.hub.capturedEventsWithScopes.invocations.count > 1 else {
-            XCTFail("Not enough events captured")
-            return
-        }
-        
-        var events = fixture.hub.capturedEventsWithScopes.invocations
-        let firstEvent = events.removeFirst()
-        let secondEvent = events.removeFirst()
-        
-        let serializedFirstTransaction = secondEvent.event.serialize()
-        XCTAssertNil(serializedFirstTransaction["measurements"])
-        
-        assertAppStartMeasurementOn(transaction: try XCTUnwrap(firstEvent.event as? Transaction), appStartMeasurement: appStartMeasurement)
-    }
-    
-    func testAddUnknownAppStartMeasurement_NotPutOnNextTransaction() throws {
-        SentrySDKInternal.setAppStartMeasurement(SentryAppStartMeasurement(
-            type: SentryAppStartType.unknown,
-            isPreWarmed: false,
-            appStartTimestamp: fixture.currentDateProvider.date(),
-            runtimeInitSystemTimestamp: fixture.currentDateProvider.systemTime(),
-            duration: 0.5,
-            runtimeInitTimestamp: fixture.currentDateProvider.date(),
-            moduleInitializationTimestamp: fixture.currentDateProvider.date(),
-            sdkStartTimestamp: fixture.currentDateProvider.date(),
-            didFinishLaunchingTimestamp: fixture.currentDateProvider.date()
-        ))
-        
-        fixture.getSut().finish()
-        
-        try assertAppStartMeasurementNotPutOnTransaction()
-    }
-    
-    func testPreWarmedColdAppStart_AddsStartTypeToContext() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold, preWarmed: true)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-
-        whenFinishingAutoUITransaction(startTimestamp: 5)
-
-        try assertAppStartTypeAddedtoContext(expected: "cold.prewarmed")
-    }
-
-    func testColdAppStart_AddsStartTypeToContext() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold, preWarmed: false)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-
-        whenFinishingAutoUITransaction(startTimestamp: 5)
-
-        try assertAppStartTypeAddedtoContext(expected: "cold")
-    }
-
-    func testPreWarmedWarmAppStart_AddsStartTypeToContext() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .warm, preWarmed: true)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-
-        whenFinishingAutoUITransaction(startTimestamp: 5)
-
-        try assertAppStartTypeAddedtoContext(expected: "warm.prewarmed")
-    }
-
-    func testPreWarmedWarmAppStart_DoesntAddStartTypeToContext() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .unknown, preWarmed: true)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-
-        whenFinishingAutoUITransaction(startTimestamp: 5)
-
-        try assertAppStartTypeAddedtoContext(expected: nil)
-    }
-
-    func testAddWarmAppStartMeasurement_NotPutOnNonAutoUITransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .warm)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-        
-        let sut = try XCTUnwrap(fixture.hub.startTransaction(transactionContext: TransactionContext(name: "custom", operation: "custom")) as? SentryTracer)
-        sut.finish()
-        
-        XCTAssertNotNil(SentrySDKInternal.getAppStartMeasurement())
-        
-        XCTAssertEqual(1, fixture.hub.capturedEventsWithScopes.count)
-        let serializedTransaction = try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first).event.serialize()
-        
-        let measurements = serializedTransaction["measurements"] as? [String: [String: Int]]
-        
-        XCTAssertNil(measurements)
-        
-        let spans = try XCTUnwrap(serializedTransaction["spans"]! as? [[String: Any]])
-        XCTAssertEqual(0, spans.count)
-    }
-    
-    func testAddWarmAppStartMeasurement_TooOldTransaction_NotPutOnTransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .warm)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-        
-        advanceTime(bySeconds: fixture.appStartDuration + 5.01)
-
-        let sut = fixture.getSut()
-        advanceTime(bySeconds: 1.0)
-        sut.finish()
-        
-        try assertAppStartMeasurementNotPutOnTransaction()
-    }
-    
-    func testAddWarmAppStartMeasurement_TooYoungTransaction_NotPutOnTransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .warm)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-        
-        advanceTime(bySeconds: -(fixture.appStartDuration + 4.01))
-
-        let sut = fixture.getSut()
-        advanceTime(bySeconds: 1.0)
-        sut.finish()
-        
-        try assertAppStartMeasurementNotPutOnTransaction()
-    }
-    
-    func testAppStartMeasurementHybridSDKModeEnabled_NotPutOnTransaction() throws {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .warm)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-        SentrySDK.internal.appStart.hybridSDKMode = true
-        
-        let sut = fixture.getSut()
-        sut.finish()
-        
-        try assertAppStartMeasurementNotPutOnTransaction()
-    }
-    
-    func testAppStartTransaction_AddsDebugMeta() {
-        let appStartMeasurement = fixture.getAppStartMeasurement(type: .cold)
-        SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
-
-        whenFinishingAutoUITransaction(startTimestamp: 5)
-        
-        XCTAssertEqual(self.fixture.hub.capturedEventsWithScopes.count, 1)
-        let serializedTransaction = fixture.hub.capturedEventsWithScopes.first?.event.serialize()
-        
-        let debugMeta = serializedTransaction?["debug_meta"] as? [String: Any]
-        XCTAssertEqual(debugMeta?.count, fixture.debugImageProvider.getDebugImagesFromCache().count)
-        
-        XCTAssertEqual(2, fixture.debugImageProvider.getDebugImagesFromCacheInvocations.count, "The tracer must retrieve all the debug images from the cache, cause otherwise it can cause app hangs.")
-    }
-    
     func testNoAppStartTransaction_AddsNoDebugMeta() {
         whenFinishingAutoUITransaction(startTimestamp: 5)
 
@@ -1024,31 +787,6 @@ class SentryTracerTests: XCTestCase {
             "Application Init"
         ])
         XCTAssertEqual(Set(spanOperations), ["app.start.pre_runtime_init", "app.start.runtime_init", "app.start.uikit_init", "app.start.application_init"])
-    }
-
-    func testFinish_whenBothConfigAndGlobalAppStartSet_shouldUseConfig() throws {
-        // In practice only one of config or global should be set, never both. This test
-        // verifies that if both happen to be set, the config measurement wins.
-        let globalMeasurement = fixture.getAppStartMeasurement(type: .warm)
-        SentrySDKInternal.setAppStartMeasurement(globalMeasurement)
-
-        let configMeasurement = fixture.getAppStartMeasurement(type: .cold)
-        let context = TransactionContext(name: "App Start", nameSource: .component, operation: fixture.appStartOperation, origin: SentryTraceOriginAutoAppStart)
-        let sut = fixture.hub.startTransaction(
-            with: context,
-            bindToScope: false,
-            customSamplingContext: [:],
-            configuration: SentryTracerConfiguration(block: {
-                $0.appStartMeasurement = configMeasurement
-            })
-        )
-        sut.finish()
-
-        // The config measurement must be used (cold), verified via span data (not measurements).
-        let serializedFirst = try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first).event.serialize()
-        let extra = serializedFirst["extra"] as? [String: Any]
-        let coldValue = try XCTUnwrap(extra?["app.vitals.start.cold.value"] as? NSNumber)
-        XCTAssertEqual(coldValue.doubleValue, fixture.appStartDuration * 1_000, accuracy: 0.001)
     }
 
     func testFinish_whenStandaloneAppStart_sharesTraceIdWithFirstUILoad() throws {
@@ -1475,44 +1213,6 @@ class SentryTracerTests: XCTestCase {
         XCTAssertEqual(spans.count, children * (grandchildren + 1) + 1)
     }
 
-    #if os(iOS) || os(tvOS)
-
-    func testConcurrentTransactions_OnlyOneGetsMeasurement() {
-        SentrySDKInternal.setAppStartMeasurement(fixture.getAppStartMeasurement(type: .warm))
-        
-        let queue = DispatchQueue(label: "testConcurrentTransactions_OnlyOneGetsMeasurement", attributes: [.concurrent, .initiallyInactive] )
-
-        let transactions = 5
-        let finishTransactionExpectation = XCTestExpectation(description: "Finish transactions")
-        finishTransactionExpectation.expectedFulfillmentCount = transactions
-
-        for _ in 0..<transactions {
-            queue.async {
-                let tracer = self.fixture.getSut()
-
-                tracer.finish()
-                finishTransactionExpectation.fulfill()
-            }
-        }
-        
-        queue.activate()
-
-        wait(for: [finishTransactionExpectation], timeout: 10.0)
-
-        XCTAssertEqual(fixture.hub.capturedEventsWithScopes.count, transactions, "Expected \(transactions) transactions to be captured, but got \(fixture.hub.capturedEventsWithScopes.count)")
-
-        let transactionsWithAppStartMeasurement = fixture.hub.capturedEventsWithScopes.invocations.filter { pair in
-            let serializedTransaction = pair.event.serialize()
-            let measurements = serializedTransaction["measurements"] as? [String: [String: Int]]
-            return measurements == ["app_start_warm": ["value": 500]]
-        }
-        
-        XCTAssertEqual(transactionsWithAppStartMeasurement.count, 1, "Only one transaction should have the app start measurement, but got \(transactionsWithAppStartMeasurement.count)")
-
-    }
-
-    #endif // os(iOS) || os(tvOS)
-    
     func testChildren_whenReadConcurrently_shouldWaitForMutationLock() throws {
         // -- Arrange --
         let sut = fixture.getSut()
@@ -1780,113 +1480,12 @@ class SentryTracerTests: XCTestCase {
         XCTAssertEqual(1, fixture.hub.capturedEventsWithScopes.count)
     }
 
-    #if os(iOS) || os(tvOS)
-    private func assertAppStartsSpanAdded(transaction: Transaction, startType: String, operation: String, appStartMeasurement: SentryAppStartMeasurement) {
-        let spans: [SentrySpanInternal]? = Dynamic(transaction).spans
-        XCTAssertEqual(spans?.count, 6)
-        
-        let appLaunchSpan = spans?.first { span in
-            span.spanDescription == startType
-        }
-        let trace: SentryTracer? = Dynamic(transaction).trace
-        XCTAssertEqual(operation, appLaunchSpan?.operation)
-        XCTAssertEqual("auto.app.start", appLaunchSpan?.origin)
-        XCTAssertEqual(trace?.spanId, appLaunchSpan?.parentSpanId)
-        XCTAssertEqual(appStartMeasurement.appStartTimestamp, appLaunchSpan?.startTimestamp)
-        XCTAssertEqual(fixture.appStartEnd, appLaunchSpan?.timestamp)
-        
-        func assertSpan(_ description: String, _ startTimestamp: Date, _ timestamp: Date) {
-            let span = spans?.first { span in
-                span.spanDescription == description
-            }
-            
-            XCTAssertEqual(operation, span?.operation)
-            XCTAssertEqual("auto.app.start", span?.origin)
-            XCTAssertEqual(appLaunchSpan?.spanId, span?.parentSpanId)
-            XCTAssertEqual(startTimestamp, span?.startTimestamp)
-            XCTAssertEqual(timestamp, span?.timestamp)
-        }
-        
-        assertSpan("Pre Runtime Init", appStartMeasurement.appStartTimestamp, appStartMeasurement.runtimeInitTimestamp)
-        assertSpan("Runtime Init to Pre Main Initializers", appStartMeasurement.runtimeInitTimestamp, appStartMeasurement.moduleInitializationTimestamp)
-        assertSpan("UIKit Init", appStartMeasurement.moduleInitializationTimestamp, appStartMeasurement.sdkStartTimestamp)
-        assertSpan("Application Init", appStartMeasurement.sdkStartTimestamp, appStartMeasurement.didFinishLaunchingTimestamp)
-        assertSpan("Initial Frame Render", appStartMeasurement.didFinishLaunchingTimestamp, fixture.appStartEnd)
-    }
-
-    private func assertAppStartMeasurementOn(transaction: Transaction, appStartMeasurement: SentryAppStartMeasurement) {
-        let serializedTransaction = transaction.serialize()
-        let measurements = serializedTransaction["measurements"] as? [String: [String: Int]]
-
-        let appStartDurationInMillis = Int(fixture.appStartDuration * 1_000)
-        XCTAssertEqual(["app_start_warm": ["value": appStartDurationInMillis]], measurements)
-
-        assertAppStartsSpanAdded(transaction: transaction, startType: "Warm Start", operation: fixture.appStartWarmOperation, appStartMeasurement: appStartMeasurement)
-    }
-
-    private func assertPreWarmedAppStartsSpanAdded(transaction: Transaction, startType: String, operation: String, appStartMeasurement: SentryAppStartMeasurement) {
-            let spans: [SentrySpanInternal]? = Dynamic(transaction).spans
-            XCTAssertEqual(spans?.count, 4)
-
-            let appLaunchSpan = spans?.first { span in
-                span.spanDescription == startType
-            }
-            let trace: SentryTracer? = Dynamic(transaction).trace
-            XCTAssertEqual(operation, appLaunchSpan?.operation)
-            XCTAssertEqual(trace?.spanId, appLaunchSpan?.parentSpanId)
-            XCTAssertEqual(appStartMeasurement.appStartTimestamp, appLaunchSpan?.startTimestamp)
-            XCTAssertEqual(fixture.appStartEnd.timeIntervalSince1970, appLaunchSpan?.timestamp?.timeIntervalSince1970)
-
-            func assertSpan(_ description: String, _ startTimestamp: Date, _ timestamp: Date) {
-                let span = spans?.first { span in
-                    span.spanDescription == description
-                }
-
-                XCTAssertEqual(operation, span?.operation)
-                XCTAssertEqual(appLaunchSpan?.spanId, span?.parentSpanId)
-                XCTAssertEqual(startTimestamp, span?.startTimestamp)
-                XCTAssertEqual(timestamp, span?.timestamp)
-            }
-
-            assertSpan("UIKit Init", appStartMeasurement.moduleInitializationTimestamp, appStartMeasurement.sdkStartTimestamp)
-            assertSpan("Application Init", appStartMeasurement.sdkStartTimestamp, appStartMeasurement.didFinishLaunchingTimestamp)
-            assertSpan("Initial Frame Render", appStartMeasurement.didFinishLaunchingTimestamp, fixture.appStartEnd)
-        }
-
-    private func assertAppStartMeasurementNotPutOnTransaction() throws {
-        XCTAssertEqual(1, fixture.hub.capturedEventsWithScopes.count)
-        let serializedTransaction = try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first).event.serialize()
-        XCTAssertNil(serializedTransaction["measurements"])
-        
-        let spans = try XCTUnwrap(serializedTransaction["spans"]! as? [[String: Any]])
-        XCTAssertEqual(0, spans.count)
-    }
-
-#endif // os(iOS) || os(tvOS)
-    
     private func assertNoMeasurementsAdded() throws {
         XCTAssertEqual(1, fixture.hub.capturedEventsWithScopes.count)
         let serializedTransaction = try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first).event.serialize()
         XCTAssertNil(serializedTransaction["measurements"])
     }
     
-    private func assertMeasurements(_ expectedMeasurements: [String: [String: Double]]) throws {
-        XCTAssertEqual(1, fixture.hub.capturedEventsWithScopes.count)
-        let serializedTransaction = try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first).event.serialize()
-        let measurements = serializedTransaction["measurements"] as? [String: [String: Double]]
-
-        XCTAssertEqual(expectedMeasurements, measurements)
-    }
-
-    private func assertAppStartTypeAddedtoContext(expected: String?) throws {
-        XCTAssertEqual(1, fixture.hub.capturedEventsWithScopes.count)
-        let serializedTransaction = try XCTUnwrap(fixture.hub.capturedEventsWithScopes.first).event.serialize()
-        let context = serializedTransaction["contexts"] as? [String: [String: Any]]
-
-        let appContext = context?["app"] as? [String: String]
-        XCTAssertEqual(expected, appContext?["start_type"])
-    }
-
     // MARK: - canBeFinished TOCTOU race (issue #8012)
 
     func testCanBeFinished_ConcurrentChildFinish_DoesNotCrash() throws {

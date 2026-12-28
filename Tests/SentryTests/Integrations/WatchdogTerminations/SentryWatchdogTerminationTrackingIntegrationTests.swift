@@ -278,6 +278,46 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         XCTAssertEqual(fixture.watchdogTerminationAttributesProcessor.setFingerprintInvocations.count, 2)
     }
 
+    func testInit_whenFlagAlreadyRecorded_shouldSeedWithoutRepeatingUpdate() throws {
+        // -- Arrange --
+        let scope = fixture.scope
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Act --
+        sut = try XCTUnwrap(fixture.getSut())
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        let contexts = fixture.watchdogTerminationAttributesProcessor.setContextInvocations
+        XCTAssertEqual(contexts.count, 1)
+        let context = try XCTUnwrap(contexts.first)
+        let values = try XCTUnwrap(context?["flags"]?["values"] as? [[String: Any]])
+        XCTAssertEqual(values.first?["result"] as? Bool, true)
+    }
+
+    func testInit_whenFlagChangesDuringContextSeed_shouldRestoreLatestFlag() throws {
+        // -- Arrange --
+        let scope = fixture.scope
+        let processor = fixture.watchdogTerminationAttributesProcessor
+        processor.beforeSetContext = { context in
+            guard context?["flags"] == nil else { return }
+            scope.addFeatureFlag(name: "checkout", result: true)
+        }
+        defer { processor.beforeSetContext = nil }
+
+        // -- Act --
+        sut = try XCTUnwrap(fixture.getSut())
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        let publishedResults = processor.setContextInvocations.invocations.map { context in
+            let values = context?["flags"]?["values"] as? [[String: Any]]
+            return values?.first?["result"] as? Bool
+        }
+        XCTAssertEqual(publishedResults, [true, nil, true])
+    }
+
     func testInit_shouldSetCurrentContextOnScopeObserver() throws {
         // -- Arrange --
         fixture.scope.contextDictionary = ["foo": ["key": "value"]]

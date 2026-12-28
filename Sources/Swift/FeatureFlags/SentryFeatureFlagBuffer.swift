@@ -1,3 +1,5 @@
+import Foundation
+
 // swiftlint:disable missing_docs
 
 // Keep in sync with the default of Options.maxFeatureFlags.
@@ -5,9 +7,19 @@ let defaultMaxScopeFeatureFlags = 100
 private let maxSpanFeatureFlags = 10
 
 final class SentryFeatureFlagBuffer {
+    /// A missing cache means observers may be out of sync. A cached nil means they
+    /// already received a context without flags.
+    private struct CachedContext {
+        let flags: NSDictionary?
+    }
+
     private struct State {
-        var evaluations: [SentryFeatureFlagEvaluation]
+        var evaluations: [SentryFeatureFlagEvaluation] {
+            didSet { cachedContext = nil }
+        }
         var indexesByFlag: [String: Int]
+        var cachedContext: CachedContext?
+        var notificationsInFlight = 0
     }
 
     private let maxSize: Int
@@ -61,12 +73,11 @@ final class SentryFeatureFlagBuffer {
             }
             let evaluation = SentryFeatureFlagEvaluation(flag: name, result: value.asSentryFeatureFlagValue)
             if let existingIndex = state.indexesByFlag[evaluation.flag] {
-                switch overflowBehavior {
-                case .dropOldest:
+                if overflowBehavior == .dropOldest, existingIndex != state.evaluations.count - 1 {
                     state.evaluations.remove(at: existingIndex)
                     state.evaluations.append(evaluation)
                     Self.rebuildIndexes(&state)
-                case .rejectNew:
+                } else if state.evaluations[existingIndex] != evaluation {
                     state.evaluations[existingIndex] = evaluation
                 }
                 return
@@ -94,12 +105,69 @@ final class SentryFeatureFlagBuffer {
         }
     }
 
-    func serializeForContext() -> [String: Any]? {
-        let values = allEvaluations.map { $0.serializeForContext() }
-        guard !values.isEmpty else {
-            return nil
+    /// Returns whether observers need a context update. Repeated evaluations of the
+    /// newest flag can skip both serialization and the crash and watchdog writes.
+    /// The caller holds the scope's context lock through notification.
+    func updateContextIfNeeded(in context: NSMutableDictionary) -> Bool {
+        // Direct SPI writes can replace the entry without notifying observers. Compare the
+        // original objects, since bridging through a Swift dictionary can lose identity.
+        let current = context["flags"] as AnyObject?
+        let update = state.withLock { state -> CachedContext? in
+            if let cached = state.cachedContext, cached.flags === current { return nil }
+
+            let next = CachedContext(flags: Self.serializeForContext(state.evaluations) as NSDictionary?)
+            state.cachedContext = next
+            return next
         }
-        return ["values": values]
+        guard let update else { return false }
+        context["flags"] = update.flags
+        return true
+    }
+
+    /// Forces the next evaluation to notify observers without discarding any flags.
+    func invalidateContextCache() {
+        state.withLock { $0.cachedContext = nil }
+    }
+
+    /// A generic context write may have replaced the flags before observers are notified.
+    func withContextNotification(in context: NSMutableDictionary, notify: () -> Void) {
+        trackNotification(context: context, notify: notify)
+    }
+
+    /// Invalidate both the existing cache and any updates published while observers clear.
+    func withContextCacheInvalidated(_ clearObservers: () -> Void) {
+        trackNotification(context: nil, notify: clearObservers)
+    }
+
+    private func trackNotification(context: NSDictionary?, notify: () -> Void) {
+        let sentFlags = context?["flags"] as AnyObject?
+        state.withLock { state in
+            state.notificationsInFlight += 1
+            // Clearing observers is different from publishing a context without flags.
+            if context == nil || state.cachedContext?.flags !== sentFlags {
+                state.cachedContext = nil
+            }
+        }
+
+        notify()
+
+        // An older notification can still overwrite this one. Invalidate before it
+        // resumes, but allow a callback to repeat its own value without recursing.
+        state.withLock { state in
+            state.notificationsInFlight -= 1
+            if state.notificationsInFlight > 0 {
+                state.cachedContext = nil
+            }
+        }
+    }
+
+    func serializeForContext() -> [String: Any]? {
+        Self.serializeForContext(allEvaluations)
+    }
+
+    private static func serializeForContext(_ evaluations: [SentryFeatureFlagEvaluation]) -> [String: Any]? {
+        guard !evaluations.isEmpty else { return nil }
+        return ["values": evaluations.map { $0.serializeForContext() }]
     }
 
     func serializeForSpanData() -> [String: Any] {

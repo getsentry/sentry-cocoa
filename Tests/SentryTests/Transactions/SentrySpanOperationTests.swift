@@ -67,11 +67,4 @@ class SentrySpanOperationTests: XCTestCase {
         XCTAssertEqual(SentrySpanOperationAppStart, "app.start")
     }
 
-    func testAppStartCold_shouldBeExpectedValue() {
-        XCTAssertEqual(SentrySpanOperationAppStartCold, "app.start.cold")
-    }
-
-    func testAppStartWarm_shouldBeExpectedValue() {
-        XCTAssertEqual(SentrySpanOperationAppStartWarm, "app.start.warm")
-    }
 }

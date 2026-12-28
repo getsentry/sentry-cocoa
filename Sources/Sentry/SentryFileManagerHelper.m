@@ -140,7 +140,13 @@ _non_thread_safe_removeFileAtPath(NSString *path)
 
     NSString *_Nullable nullableDsnHash = [options.parsedDsn getHash];
     if (nullableDsnHash == nil) {
-        SENTRY_LOG_FATAL(@"No DSN provided, using base path for envelopes: %@", self.basePath);
+        if (options.enableSpotlight) {
+            SENTRY_LOG_DEBUG(@"No DSN provided, but Spotlight is enabled. Using base path for "
+                             @"envelopes: %@",
+                self.basePath);
+        } else {
+            SENTRY_LOG_FATAL(@"No DSN provided, using base path for envelopes: %@", self.basePath);
+        }
     }
 
     // We decided against changing the `sentryPath` and use a null fallback instead, because this

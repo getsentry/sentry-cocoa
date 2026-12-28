@@ -298,7 +298,7 @@ class SentryAppStartTrackerTests: NotificationCenterTestCase {
     func testHybridSDKs_ColdStart() {
         hybridAppStart()
 
-        assertStandaloneTransaction(type: .cold)
+        assertValidHybridStart(type: .cold)
     }
 
     func testHybridSDKs_SecondStart_SystemNotRebooted_IsWarmStart() {
@@ -307,7 +307,44 @@ class SentryAppStartTrackerTests: NotificationCenterTestCase {
         fixture.fileManager.moveAppStateToPreviousAppState()
         hybridAppStart()
 
-        assertStandaloneTransaction(type: .warm)
+        assertValidHybridStart(type: .warm)
+    }
+
+    func testStart_whenHybridSDKMode_shouldExposeMeasurementToHybridSDKs() throws {
+        // -- Arrange --
+        let receivedMeasurements = Invocations<SentryAppStartMeasurement?>()
+        SentrySDK.internal.appStart.onMeasurementAvailable = { receivedMeasurements.record($0) }
+        defer { SentrySDK.internal.appStart.onMeasurementAvailable = nil }
+
+        // -- Act --
+        hybridAppStart()
+
+        // -- Assert --
+        let measurement = try XCTUnwrap(SentrySDK.internal.appStart.measurement)
+        XCTAssertEqual(receivedMeasurements.count, 1)
+        XCTAssertIdentical(try XCTUnwrap(receivedMeasurements.first), measurement)
+
+        let measurementWithSpans = try XCTUnwrap(SentrySDK.internal.appStart.measurementWithSpans)
+        XCTAssertEqual(measurementWithSpans["type"] as? String, "cold")
+    }
+
+    func testStart_whenHybridSDKMode_shouldNotCaptureTransaction() {
+        // -- Act --
+        hybridAppStart()
+
+        // -- Assert --
+        XCTAssertEqual(standaloneHub.capturedTransactionsWithScope.count, 0)
+    }
+
+    func testExtendAppStart_whenHybridSDKMode_shouldNotCreateExtendedSpan() {
+        // -- Arrange --
+        hybridAppStart()
+
+        // -- Act --
+        SentrySDK.extendAppStart()
+
+        // -- Assert --
+        XCTAssertNil(SentrySDK.getExtendedAppStartSpan())
     }
 
     func testBackgroundLaunch_whenStandalone_shouldClearAppStartTraceId() {

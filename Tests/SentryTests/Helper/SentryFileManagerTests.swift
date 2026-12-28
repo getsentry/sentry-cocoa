@@ -188,6 +188,20 @@ class SentryFileManagerTests: XCTestCase {
         })
     }
 
+    func testInit_whenDSNIsMissingAndSpotlightEnabled_shouldNotLogFatal() throws {
+        // -- Arrange --
+        let output = TestLogOutput()
+        SentrySDKLog.setLogOutput(output)
+        fixture.options.dsn = nil
+        fixture.options.enableSpotlight = true
+
+        // -- Act --
+        _ = try fixture.getSut()
+
+        // -- Assert --
+        XCTAssertFalse(output.loggedMessages.contains { $0.contains("[fatal]") })
+    }
+
     func testInitDoesNotOverrideDirectories() throws {
         sut.store(TestConstants.envelope)
         sut.storeCurrentSession(SentrySession(releaseName: "1.0.0", distinctId: "some-id"))

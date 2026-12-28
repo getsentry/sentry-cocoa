@@ -6,6 +6,41 @@
 import XCTest
 
 final class SentryOptionsDictionaryTests: XCTestCase {
+    func testInitWithDictionary_whenSpotlightEnabledAndDsnNotProvided_shouldInitializeWithoutDsn() throws {
+        // -- Arrange --
+        let dictionaries: [[String: Any]] = [
+            ["enableSpotlight": true],
+            ["enableSpotlight": true, "dsn": ""],
+            ["enableSpotlight": true, "dsn": " \n"],
+            ["enableSpotlight": true, "dsn": NSNull()]
+        ]
+
+        for dictionary in dictionaries {
+            // -- Act --
+            let options = try Options(dictionary: dictionary)
+
+            // -- Assert --
+            XCTAssertTrue(options.enableSpotlight, "\(dictionary)")
+            XCTAssertNil(options.dsn, "\(dictionary)")
+            XCTAssertNil(options.parsedDsn, "\(dictionary)")
+        }
+    }
+
+    func testInitWithDictionary_whenSpotlightEnabledAndDsnInvalid_shouldThrow() {
+        // -- Arrange --
+        let invalidDsns: [Any] = ["https://sentry.io", true]
+
+        for dsn in invalidDsns {
+            // -- Act & Assert --
+            XCTAssertThrowsError(try Options(dictionary: ["enableSpotlight": true, "dsn": dsn]), "\(dsn)")
+        }
+    }
+
+    func testInitWithDictionary_whenSpotlightDisabledAndDsnNotProvided_shouldThrow() {
+        XCTAssertThrowsError(try Options(dictionary: ["enableSpotlight": false]))
+        XCTAssertThrowsError(try Options(dictionary: ["enableSpotlight": false, "dsn": ""]))
+    }
+
     func testInitWithDictionary_whenUserPersistenceConfigured_shouldUseBooleanValue() throws {
         // -- Arrange --
         let base: [String: Any] = ["dsn": "https://username:password@sentry.io/1"]

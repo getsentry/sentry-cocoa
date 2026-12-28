@@ -99,6 +99,13 @@ class SentryScopeSwiftTests: XCTestCase {
         return try XCTUnwrap(featureFlags["values"] as? [[String: Any]])
     }
 
+    private func crashFeatureFlagValues() throws -> [[String: Any]] {
+        let json = try XCTUnwrap(sentrycrash_scopesync_getScope().pointee.context)
+        let data = Data(String(cString: json).utf8)
+        let context = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: [String: Any]])
+        return try XCTUnwrap(context["flags"]?["values"] as? [[String: Any]])
+    }
+
     private func featureFlagValues(from event: Event) throws -> [[String: Any]] {
         let flags = try XCTUnwrap(contextEntry(event.context?["flags"]))
         return try XCTUnwrap(flags["values"] as? [[String: Any]])
@@ -373,12 +380,78 @@ class SentryScopeSwiftTests: XCTestCase {
     func testFeatureFlags_whenMaxFeatureFlagsIsZero_shouldNotRecordFlagsContext() throws {
         // -- Arrange --
         let scope = Scope(maxBreadcrumbs: 5, maxFeatureFlags: 0)
+        let observer = fixture.observer
+        scope.add(observer)
+        scope.span = fixture.transaction
 
         // -- Act --
         scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: false)
 
         // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 1, "An unseeded observer needs only the first empty context")
+        XCTAssertNil(observer.context?["flags"])
         XCTAssertNil(serializeFeatureFlags(from: scope))
+        let span = try XCTUnwrap(fixture.transaction as? SentrySpanInternal)
+        let data = try XCTUnwrap(span.serialize()["data"] as? [String: Any])
+        XCTAssertEqual(data["flag.evaluation.checkout"] as? Bool, false)
+    }
+
+    func testAddFeatureFlag_whenDisabledWithManualFlagsContext_shouldPublishRemovalOnce() {
+        // -- Arrange --
+        let scope = Scope(maxBreadcrumbs: 5, maxFeatureFlags: 0)
+        scope.setContext(value: ["custom": true], key: "flags")
+        let observer = fixture.observer
+        scope.add(observer)
+
+        // -- Act --
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 1)
+        XCTAssertNil(observer.context?["flags"])
+        XCTAssertNil(serializeFeatureFlags(from: scope))
+    }
+
+    func testAddFeatureFlag_whenDisabledAndObserverMissedRemoval_shouldPublishRemovalOnce() {
+        // -- Arrange --
+        let scope = Scope(maxBreadcrumbs: 5, maxFeatureFlags: 0)
+        let observer = fixture.observer
+        scope.setContext(value: ["custom": true], key: "flags")
+        observer.setContext(scope.context())
+        scope.removeContext(key: "flags")
+        // Cache the empty context before registering the observer that missed the removal.
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.add(observer)
+
+        // -- Act --
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertNil(observer.context?["flags"])
+        XCTAssertEqual(observer.setContextInvocations, 2)
+    }
+
+    func testAddFeatureFlag_whenDisabledAndPublishedFlagsAreRemovedDirectly_shouldPublishRemovalOnce() {
+        // -- Arrange --
+        let scope = Scope(maxBreadcrumbs: 5, maxFeatureFlags: 0)
+        let observer = fixture.observer
+        scope.add(observer)
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.contextDictionary["flags"] = ["custom": true]
+        scope.setContext(value: ["name": "test"], key: "app")
+        XCTAssertEqual(observer.context?["flags"]?["custom"] as? Bool, true)
+        scope.contextDictionary.removeObject(forKey: "flags")
+
+        // -- Act --
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertNil(observer.context?["flags"])
+        XCTAssertEqual(observer.setContextInvocations, 3)
     }
 
     func testInitWithScope_whenMaxFeatureFlagsConfigured_shouldPreserveLimitInCopy() throws {
@@ -1320,6 +1393,384 @@ class SentryScopeSwiftTests: XCTestCase {
         XCTAssertEqual(values.element(at: 0)?["result"] as? Bool, true)
     }
 
+    func testAddFeatureFlag_whenUnchanged_shouldOnlyUpdateActiveSpan() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.span = fixture.transaction
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 1)
+        let span = try XCTUnwrap(fixture.transaction as? SentrySpanInternal)
+        let data = try XCTUnwrap(span.serialize()["data"] as? [String: Any])
+        XCTAssertEqual(data["flag.evaluation.checkout"] as? Bool, true)
+    }
+
+    func testAddFeatureFlag_whenUnrelatedContextChanges_shouldNotRepeatUpdate() {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.setContext(value: ["name": "test"], key: "app")
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 2)
+        XCTAssertNotNil(observer.context?["flags"])
+    }
+
+    func testAddFeatureFlag_whenValueChanges_shouldNotifyObservers() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: false)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 2)
+        let flags = try XCTUnwrap(observer.context?["flags"])
+        let values = try XCTUnwrap(flags["values"] as? [[String: Any]])
+        XCTAssertEqual(values.count, 1)
+        XCTAssertEqual(values.element(at: 0)?["result"] as? Bool, false)
+    }
+
+    func testAddFeatureFlag_whenObserverReenters_shouldRestoreLatestCrashContext() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.add(SentryKSCrash.Scope.Observer(maxBreadcrumbs: 5))
+        defer { sentrycrash_scopesync_reset() }
+        sut.addFeatureFlag(name: "first", result: true)
+        sut.addFeatureFlag(name: "second", result: true)
+        observer.onNextContext = { [weak sut] in
+            sut?.addFeatureFlag(name: "first", result: false)
+        }
+        // The crash observer receives the nested update before the outer one.
+        sut.addFeatureFlag(name: "first", result: true)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "first", result: false)
+        sut.addFeatureFlag(name: "first", result: false)
+
+        // -- Assert --
+        let values = try crashFeatureFlagValues()
+        XCTAssertEqual(values.compactMap { $0["flag"] as? String }, ["second", "first"])
+        XCTAssertEqual(values.last?["result"] as? Bool, false)
+        XCTAssertEqual(observer.setContextInvocations, 5)
+    }
+
+    func testAddFeatureFlag_whenReevaluatedDuringOuterNotification_shouldRestoreCrashContext() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let first = fixture.observer
+        let last = fixture.observer
+        sut.add(first)
+        sut.add(SentryKSCrash.Scope.Observer(maxBreadcrumbs: 5))
+        defer { sentrycrash_scopesync_reset() }
+        sut.add(last)
+        first.onNextContext = { [weak sut, weak last] in
+            sut?.addFeatureFlag(name: "checkout", result: false)
+            // The outer notification will overwrite the crash snapshot before reaching last.
+            last?.onNextContext = { [weak sut] in
+                sut?.addFeatureFlag(name: "checkout", result: false)
+            }
+        }
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(try serializeFeatureFlagValues(from: sut).first?["result"] as? Bool, false)
+        XCTAssertEqual(try crashFeatureFlagValues().first?["result"] as? Bool, false)
+    }
+
+    func testAddFeatureFlag_whenBufferWasUpdatedDirectly_shouldPublishLatestFlags() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "first", result: true)
+        sut.featureFlagBuffer.add(name: "second", result: true)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "second", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 2)
+        let values = try XCTUnwrap(observer.context?["flags"]?["values"] as? [[String: Any]])
+        XCTAssertEqual(values.compactMap { $0["flag"] as? String }, ["first", "second"])
+    }
+
+    func testAddFeatureFlag_whenFlagsContextReplaced_shouldRestoreFlags() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.setContext(value: ["custom": "value"], key: "flags")
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 3)
+        let flags = try XCTUnwrap(observer.context?["flags"])
+        let values = try XCTUnwrap(flags["values"] as? [[String: Any]])
+        XCTAssertEqual(values.element(at: 0)?["flag"] as? String, "checkout")
+        XCTAssertEqual(try serializeFeatureFlagValues(from: sut).count, 1)
+    }
+
+    func testAddFeatureFlag_whenFlagsContextRemoved_shouldRestoreFlags() {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.removeContext(key: "flags")
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 3)
+        XCTAssertNotNil(observer.context?["flags"])
+    }
+
+    func testAddFeatureFlag_whenRemovedFlagsSnapshotIsRestoredDirectly_shouldRepublishToObserver() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        let flags = try XCTUnwrap(sut.contextDictionary["flags"] as? NSDictionary)
+
+        sut.removeContext(key: "flags")
+        sut.contextDictionary["flags"] = flags
+        XCTAssertNil(observer.context?["flags"])
+        XCTAssertEqual(observer.setContextInvocations, 2)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.context?["flags"] as NSDictionary?, flags)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        XCTAssertEqual(observer.setContextInvocations, 3, "Only the first evaluation after restoration should republish")
+    }
+
+    func testClear_whenFlagIsAddedDuringReset_shouldClearItFromScopeAndObserver() {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        // The user reset callback lets us publish a flag before clear() notifies the observer.
+        sut.configureUserPersistence { [weak sut] _ in
+            sut?.addFeatureFlag(name: "checkout", result: true)
+        }
+
+        // -- Act --
+        sut.clear()
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 1)
+        XCTAssertEqual(observer.clearInvocations, 1)
+        XCTAssertNil(observer.context?["flags"])
+        XCTAssertNil(sut.context()["flags"])
+    }
+
+    func testClear_whenFlagIsReevaluatedBetweenObservers_shouldRestoreCrashContext() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let first = fixture.observer
+        let last = fixture.observer
+        sut.add(first)
+        sut.add(SentryKSCrash.Scope.Observer(maxBreadcrumbs: 5))
+        defer { sentrycrash_scopesync_reset() }
+        sut.add(last)
+        first.beforeClear = { [weak sut] in
+            sut?.addFeatureFlag(name: "checkout", result: true)
+        }
+        last.beforeClear = { [weak sut] in
+            sut?.addFeatureFlag(name: "checkout", result: true)
+        }
+
+        // -- Act --
+        sut.clear()
+
+        // -- Assert --
+        XCTAssertEqual(try serializeFeatureFlagValues(from: sut).first?["result"] as? Bool, true)
+        XCTAssertEqual(try crashFeatureFlagValues().first?["result"] as? Bool, true)
+    }
+
+    func testClear_whenResetsOverlap_shouldRestoreCrashContext() throws {
+        // -- Arrange --
+        let sut = Scope()
+        let first = fixture.observer
+        let last = fixture.observer
+        sut.add(first)
+        sut.add(SentryKSCrash.Scope.Observer(maxBreadcrumbs: 5))
+        defer { sentrycrash_scopesync_reset() }
+        sut.add(last)
+        first.beforeClear = { [weak sut, weak first, weak last] in
+            first?.beforeClear = nil
+            sut?.clear()
+            // The inner reset has finished, but the outer one still has observers to clear.
+            sut?.addFeatureFlag(name: "checkout", result: true)
+            last?.beforeClear = { [weak sut] in
+                sut?.addFeatureFlag(name: "checkout", result: true)
+            }
+        }
+
+        // -- Act --
+        sut.clear()
+
+        // -- Assert --
+        XCTAssertEqual(try serializeFeatureFlagValues(from: sut).first?["result"] as? Bool, true)
+        XCTAssertEqual(try crashFeatureFlagValues().first?["result"] as? Bool, true)
+    }
+
+    func testAddFeatureFlag_whenObserverClearOvertakesPublication_shouldRestoreUnchangedFlag() {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        let clearStarted = expectation(description: "Scope reset has reached the observer")
+        let clearFinished = expectation(description: "Scope clear has returned")
+        let flagPublished = DispatchSemaphore(value: 0)
+        observer.beforeClear = {
+            clearStarted.fulfill()
+            XCTAssertEqual(flagPublished.wait(timeout: .now() + 5), .success, "Flag publication was blocked by observer clear")
+        }
+        DispatchQueue.global().async {
+            sut.clear()
+            clearFinished.fulfill()
+        }
+        wait(for: [clearStarted], timeout: 5)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        flagPublished.signal()
+        wait(for: [clearFinished], timeout: 5)
+
+        let expected: [[String: AnyHashable]] = [["flag": "checkout", "result": true]]
+        XCTAssertEqual(sut.context()["flags"]?["values"] as? [[String: AnyHashable]], expected)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.context?["flags"]?["values"] as? [[String: AnyHashable]], expected)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        XCTAssertEqual(observer.setContextInvocations, 2, "Only the first evaluation after clear should republish")
+    }
+
+    func testAddFeatureFlag_whenClearLeavesObserversWithDifferentFlags_shouldPublishRemovalOnce() {
+        // -- Arrange --
+        let scope = Scope(maxBreadcrumbs: 5, maxFeatureFlags: 0)
+        let first = fixture.observer
+        let second = fixture.observer
+        scope.add(first)
+        scope.add(second)
+        second.beforeClear = { [weak scope] in
+            // The first observer has already cleared; the second is about to clear.
+            scope?.setContext(value: ["custom": true], key: "flags")
+        }
+        scope.clear()
+        XCTAssertEqual(first.context?["flags"]?["custom"] as? Bool, true)
+        XCTAssertNil(second.context?["flags"])
+        scope.contextDictionary.removeObject(forKey: "flags")
+
+        // -- Act --
+        scope.addFeatureFlag(name: "checkout", result: true)
+        scope.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertNil(first.context?["flags"])
+        XCTAssertEqual(first.setContextInvocations, 2)
+        XCTAssertEqual(second.setContextInvocations, 2)
+    }
+
+    func testAddFeatureFlag_whenScopeCleared_shouldRestoreFlags() {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.clear()
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 2)
+        XCTAssertNotNil(observer.context?["flags"])
+    }
+
+    func testAddFeatureFlag_whenFlagsCleared_shouldNotifyNextEvaluation() {
+        // -- Arrange --
+        let sut = Scope()
+        let observer = fixture.observer
+        sut.add(observer)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.clearFeatureFlags()
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 3)
+        XCTAssertNotNil(observer.context?["flags"])
+    }
+
+    func testAddFeatureFlag_whenClonedScopeReevaluatesNewestFlag_shouldNotify() {
+        // -- Arrange --
+        let scope = Scope()
+        scope.addFeatureFlag(name: "checkout", result: true)
+        let cloned = Scope(scope: scope)
+        let observer = fixture.observer
+        cloned.add(observer)
+
+        // -- Act --
+        cloned.addFeatureFlag(name: "checkout", result: true)
+        cloned.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(observer.setContextInvocations, 1)
+        XCTAssertNotNil(observer.context?["flags"])
+    }
+
+    func testAddFeatureFlag_whenObserverAddedAfterPublication_shouldRepublishUnchangedFlagOnce() {
+        // -- Arrange --
+        let sut = Scope()
+        let first = fixture.observer
+        sut.add(first)
+        sut.addFeatureFlag(name: "checkout", result: true)
+        // An observer seeded before it was registered can miss a publication in between.
+        let second = fixture.observer
+        sut.add(second)
+
+        // -- Act --
+        sut.addFeatureFlag(name: "checkout", result: true)
+        sut.addFeatureFlag(name: "checkout", result: true)
+
+        // -- Assert --
+        let expected: [[String: AnyHashable]] = [["flag": "checkout", "result": true]]
+        XCTAssertEqual(second.context?["flags"]?["values"] as? [[String: AnyHashable]], expected)
+        XCTAssertEqual(second.setContextInvocations, 1)
+        XCTAssertEqual(first.setContextInvocations, 2)
+    }
+
     func testScopeObserver_clearFeatureFlags_shouldRemoveFlagsContext() {
         let sut = Scope()
         let observer = fixture.observer
@@ -1841,8 +2292,14 @@ class SentryScopeSwiftTests: XCTestCase {
         }
         
         var context: [String: [String: Any]]?
+        var onNextContext: (() -> Void)?
+        var setContextInvocations = 0
         func setContext(_ context: [String: [String: Any]]?) {
+            setContextInvocations += 1
             self.context = context
+            let callback = onNextContext
+            onNextContext = nil
+            callback?()
         }
         
         var traceContext: [String: Any]?
@@ -1883,9 +2340,12 @@ class SentryScopeSwiftTests: XCTestCase {
             clearBreadcrumbInvocations += 1
         }
         
+        var beforeClear: (() -> Void)?
         var clearInvocations = 0
         func clear() {
+            beforeClear?()
             clearInvocations += 1
+            context = nil
         }
         
         var user: User?

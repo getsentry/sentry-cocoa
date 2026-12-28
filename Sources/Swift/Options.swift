@@ -19,7 +19,7 @@
     }
 
     /// The DSN tells the SDK where to send the events to. If this value is not provided, the SDK will
-    /// not send any events.
+    /// not send any events, except to Spotlight when ``enableSpotlight`` is `true`.
     @objc public var dsn: String? {
         didSet {
             do {
@@ -359,10 +359,9 @@
     /// duration a user has to wait after clicking the app icon until the app is responsive.
     ///
     /// @note You can filter for different app start types in Discover with
-    /// `app.vitals.start.type:cold.prewarmed`,
-    /// `app.vitals.start.type:warm.prewarmed`,
-    /// `app.vitals.start.type:cold`, and
-    /// `app.vitals.start.type:warm`.
+    /// `app.vitals.start.type:cold`,
+    /// `app.vitals.start.type:warm`, and
+    /// `app.vitals.start.prewarmed:true`.
     ///
     /// - Warning: Unavailable when the SwiftPM `NoUIFramework` trait is enabled.
     ///
@@ -651,6 +650,8 @@
 
     /// Whether to enable Spotlight for local development. For more information see
     /// https://spotlightjs.com/.
+    ///
+    /// Spotlight works without a ``dsn``. In that case, the SDK only sends data to Spotlight.
     ///
     /// @note Only set this option to @c true while developing, not in production!
     @objc public var enableSpotlight: Bool = false {

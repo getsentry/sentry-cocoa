@@ -39,7 +39,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * The DSN tells the SDK where to send the events to. If this value is not provided, the SDK will
- * not send any events.
+ * not send any events, except to Spotlight when @c enableSpotlight is @c YES.
  */
 @property (nonatomic, copy, nullable) NSString *dsn;
 
@@ -527,6 +527,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Whether to enable Spotlight for local development.
+ *
+ * Spotlight works without a @c dsn. In that case, the SDK only sends data to Spotlight.
  * @note Only set this option to @c YES while developing, not in production!
  * @note Default is @c NO.
  */

@@ -13,6 +13,17 @@ extension Scope {
     @objc(addScopeObserver:)
     public func add(_ observer: AnyObject) {
         observerStorage.withLock { $0.append(observer) }
+        featureFlagBuffer.invalidateContextCache()
+    }
+
+    /// Register and seed together so a concurrent update cannot arrive before the initial context.
+    func addAndSyncContext(_ observer: SentryScopeObserver) {
+        synchronized(contextDictionary) {
+            observerStorage.withLock { $0.append(observer) }
+            featureFlagBuffer.withContextNotification(in: contextDictionary) {
+                observer.setContext(contextDictionaryCopy())
+            }
+        }
     }
 
     /// Replaces the propagation context and notifies observers.
@@ -32,7 +43,9 @@ extension Scope {
         }
         synchronized(contextDictionary) {
             featureFlagBuffer.add(name: name, result: result)
-            updateFeatureFlagsContextLocked()
+            if featureFlagBuffer.updateContextIfNeeded(in: contextDictionary) {
+                notifyContextObserversLocked()
+            }
         }
         activeSpan?.addFeatureFlagInternal(name: name, result: result)
     }
@@ -43,7 +56,8 @@ extension Scope {
     public func clearFeatureFlagsInternal() {
         synchronized(contextDictionary) {
             featureFlagBuffer.removeAll()
-            updateFeatureFlagsContextLocked()
+            contextDictionary.removeObject(forKey: "flags")
+            notifyContextObserversLocked()
         }
     }
 

@@ -225,6 +225,15 @@ public final class SentryAppStartTracker: NSObject {
             didFinishLaunchingTimestamp: finalDidFinishLaunchingTimestamp
         )
 
+        // Hybrid SDKs read the measurement through SentrySDK.internal.appStart and report the app start
+        // themselves. A native transaction would be a duplicate with a duration of zero.
+        if SentrySDKInternal.appStartMeasurementHybridSDKMode {
+            // No native transaction will follow, so extendAppStart() must not open one.
+            extendedAppLaunchManager.markAppStartCreated()
+            SentrySDKInternal.setAppStartMeasurement(appStartMeasurement)
+            return
+        }
+
         self.reportingStrategy.report(appStartMeasurement, traceId: traceId)
     }
     // swiftlint:enable function_body_length
