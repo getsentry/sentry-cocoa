@@ -79,6 +79,80 @@ class SentryEnvelopeRateLimitTests: XCTestCase {
         XCTAssertEqual(SentryEnvelopeItemTypes.event, try XCTUnwrap(actual.items.first).header.type)
     }
     
+    func testRemoveRateLimitedItems_whenLogByteLimitActive_shouldDropLogItems() throws {
+        // -- Arrange --
+        rateLimits.rateLimits = [SentryDataCategory.logByte]
+        let envelope = getTelemetryEnvelope()
+
+        // -- Act --
+        let actual = sut.removeRateLimitedItems(envelope)
+
+        // -- Assert --
+        XCTAssertEqual(
+            [SentryEnvelopeItemTypes.event, SentryEnvelopeItemTypes.traceMetric],
+            actual.items.map { $0.header.type }
+        )
+        // The dropped item is reported with the count category, as the transport records the
+        // byte outcome on its own.
+        XCTAssertEqual([SentryDataCategory.logItem], delegate.envelopeItemsDropped.invocations)
+        XCTAssertEqual(
+            [SentryEnvelopeItemTypes.log],
+            delegate.droppedItems.invocations.map { $0.header.type }
+        )
+    }
+
+    func testRemoveRateLimitedItems_whenTraceMetricByteLimitActive_shouldDropTraceMetricItems() throws {
+        // -- Arrange --
+        rateLimits.rateLimits = [SentryDataCategory.traceMetricByte]
+        let envelope = getTelemetryEnvelope()
+
+        // -- Act --
+        let actual = sut.removeRateLimitedItems(envelope)
+
+        // -- Assert --
+        XCTAssertEqual(
+            [SentryEnvelopeItemTypes.event, SentryEnvelopeItemTypes.log],
+            actual.items.map { $0.header.type }
+        )
+        XCTAssertEqual([SentryDataCategory.traceMetric], delegate.envelopeItemsDropped.invocations)
+        XCTAssertEqual(
+            [SentryEnvelopeItemTypes.traceMetric],
+            delegate.droppedItems.invocations.map { $0.header.type }
+        )
+    }
+
+    func testRemoveRateLimitedItems_whenLogItemAndLogByteLimitsActive_shouldDropLogItemOnce() throws {
+        // -- Arrange --
+        rateLimits.rateLimits = [SentryDataCategory.logItem, SentryDataCategory.logByte]
+        let envelope = getTelemetryEnvelope()
+
+        // -- Act --
+        let actual = sut.removeRateLimitedItems(envelope)
+
+        // -- Assert --
+        XCTAssertEqual(
+            [SentryEnvelopeItemTypes.event, SentryEnvelopeItemTypes.traceMetric],
+            actual.items.map { $0.header.type }
+        )
+        XCTAssertEqual([SentryDataCategory.logItem], delegate.envelopeItemsDropped.invocations)
+    }
+
+    private func getTelemetryEnvelope() -> SentryEnvelope {
+        let logItem = SentryEnvelopeItem(
+            type: SentryEnvelopeItemTypes.log,
+            data: Data("{}".utf8),
+            contentType: "application/vnd.sentry.items.log+json",
+            itemCount: 1
+        )
+        let metricItem = SentryEnvelopeItem(
+            type: SentryEnvelopeItemTypes.traceMetric,
+            data: Data("{}".utf8),
+            contentType: "application/vnd.sentry.items.trace-metric+json",
+            itemCount: 1
+        )
+        return SentryEnvelope(id: SentryId(), items: [SentryEnvelopeItem(event: Event()), logItem, metricItem])
+    }
+
     private func getEnvelope() -> SentryEnvelope {
         var envelopeItems = [SentryEnvelopeItem]()
         for _ in 0...2 {
