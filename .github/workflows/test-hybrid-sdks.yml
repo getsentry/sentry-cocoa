@@ -244,6 +244,9 @@ jobs:
           corepack enable
       - name: Install SDK JS Dependencies
         working-directory: sentry-react-native
+        env:
+          # pmd-bin lints Java and downloads a JRE on install, which the iOS tests don't need.
+          PMD_BIN_SKIP_JAVA_DOWNLOAD: "true"
         run: yarn install
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         name: Cache Ruby
