@@ -8,20 +8,26 @@ source "$SCRIPT_DIR/ci-utils.sh"
 source "$SCRIPT_DIR/xcframework-utils.sh"
 
 XCFRAMEWORK_PATH=""
+EXPECTED_VERSION=""
 
 usage() {
-    log_info "Usage: $0 --xcframework <path>"
-    log_info "  --xcframework <path>    XCFramework bundle to validate (required)"
+    log_info "Usage: $0 --xcframework <path> [--expected-version <version>]"
+    log_info "  --xcframework <path>          XCFramework bundle to validate (required)"
+    log_info "  --expected-version <version>  Full SDK version SentrySDKVersion must equal (default: only require the key)"
     exit 1
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --xcframework)
+        --xcframework|--expected-version)
             if [ $# -lt 2 ]; then
                 usage
             fi
-            XCFRAMEWORK_PATH="$2"
+            if [ "$1" = --xcframework ]; then
+                XCFRAMEWORK_PATH="$2"
+            else
+                EXPECTED_VERSION="$2"
+            fi
             shift 2
             ;;
         -h|--help)
@@ -50,6 +56,7 @@ REQUIRED_KEYS=(
     CFBundleShortVersionString
     CFBundleSupportedPlatforms
     CFBundleVersion
+    SentrySDKVersion
 )
 
 NONEMPTY_KEYS=(
@@ -110,6 +117,12 @@ while IFS= read -r -d '' framework_path; do
             validation_errors=$((validation_errors + 1))
         fi
     done
+
+    sdk_version="$(printf '%s' "$plist_json" | jq -r '.SentrySDKVersion // empty')"
+    if [ -n "$EXPECTED_VERSION" ] && [ -n "$sdk_version" ] && [ "$sdk_version" != "$EXPECTED_VERSION" ]; then
+        log_error "$framework_name: SentrySDKVersion is '$sdk_version', expected '$EXPECTED_VERSION'"
+        validation_errors=$((validation_errors + 1))
+    fi
 done < <(find "$XCFRAMEWORK_PATH" -name "*.framework" -type d -print0)
 
 if [ "$frameworks_checked" -eq 0 ]; then

@@ -13,7 +13,7 @@ EXPECTED_VERSION=""
 usage() {
     log_info "Usage: $0 --xcframework <path> [--expected-version <version>]"
     log_info "  --xcframework <path>          XCFramework bundle to validate (required)"
-    log_info "  --expected-version <version>  SDK version to check in Swift interfaces (default: checkout version)"
+    log_info "  --expected-version <version>  SDK version to check in Swift interfaces and SentrySDKVersion (default: checkout version, SentrySDKVersion unchecked)"
     exit 1
 }
 
@@ -49,5 +49,7 @@ require_xcframework "$XCFRAMEWORK_PATH"
 "$SCRIPT_DIR/validate-xcframework-format.sh" --xcframework "$XCFRAMEWORK_PATH"
 "$SCRIPT_DIR/validate-xcframework-architectures.sh" --xcframework "$XCFRAMEWORK_PATH"
 "$SCRIPT_DIR/validate-xcframework-symbols.sh" --xcframework "$XCFRAMEWORK_PATH"
-"$SCRIPT_DIR/validate-xcframework-info-plist.sh" --xcframework "$XCFRAMEWORK_PATH"
+info_plist_args=()
+if [ -n "$EXPECTED_VERSION" ]; then info_plist_args+=(--expected-version "$EXPECTED_VERSION"); fi
+"$SCRIPT_DIR/validate-xcframework-info-plist.sh" --xcframework "$XCFRAMEWORK_PATH" ${info_plist_args[@]+"${info_plist_args[@]}"}
 "$SCRIPT_DIR/validate-xcframework-swift-module-version.sh" --xcframework "$XCFRAMEWORK_PATH" --expected-version "$EXPECTED_VERSION"

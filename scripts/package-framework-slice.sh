@@ -20,6 +20,7 @@ MODULES_DIR=""
 RESOURCES_DIR=""
 VERSION=""
 PRESERVE_VERSION=false
+SDK_VERSION=""
 ARCHS=""
 MERGEABLE=false
 PRODUCT_TYPE=""
@@ -32,6 +33,7 @@ usage() {
     log_info "  -o, --output-dir <path>       Output directory (required)"
     log_info "  -v, --version <semver>        Framework version string (required)"
     log_info "  -V, --preserve-version        Use --version verbatim for both bundle version keys (always enabled for static slices)"
+    log_info "  -S, --sdk-version <semver>    Full SDK version, including pre-release and build metadata, for SentrySDKVersion (default: --version)"
     log_info "  -n, --framework-name <name>   Framework/module name (required)"
     log_info "  -t, --product-type <type>     Framework linkage: static or dynamic (required)"
     log_info "  -A, --archs <list>            Space-separated architectures to link (required)"
@@ -57,6 +59,7 @@ while [[ $# -gt 0 ]]; do
         -H|--headers)     HEADERS_DIR="$2";  shift 2 ;;
         -o|--output-dir)  OUTPUT_DIR="$2";   shift 2 ;;
         -v|--version)     VERSION="$2";      shift 2 ;;
+        -S|--sdk-version) SDK_VERSION="$2";  shift 2 ;;
         -n|--framework-name) FRAMEWORK_NAME="$2"; shift 2 ;;
         -t|--product-type) PRODUCT_TYPE="$2"; shift 2 ;;
         -A|--archs) ARCHS="$2"; shift 2 ;;
@@ -144,6 +147,8 @@ else
     BUNDLE_SHORT_VERSION="${VERSION%%+*}"
     BUNDLE_VERSION="${BUNDLE_SHORT_VERSION%%-*}"
 fi
+# The bundle version keys cannot name a pre-release, so a key of our own carries the full version.
+SDK_VERSION="${SDK_VERSION:-$VERSION}"
 
 deployment_targets_xcconfig="$SCRIPT_DIR/../Sources/Configuration/DeploymentTargets.xcconfig"
 if [ ! -f "$deployment_targets_xcconfig" ]; then
@@ -376,7 +381,9 @@ cat > "$resources_dir/Info.plist" <<EOF
   <key>DTXcodeBuild</key>
   <string>$xcode_build</string>
   <key>$OS_VERSION_KEY</key>
-  <string>$MIN_OS_VERSION</string>${DEVICE_PLIST_ENTRIES:+
+  <string>$MIN_OS_VERSION</string>
+  <key>SentrySDKVersion</key>
+  <string>$SDK_VERSION</string>${DEVICE_PLIST_ENTRIES:+
 $DEVICE_PLIST_ENTRIES}
 </dict>
 </plist>

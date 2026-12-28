@@ -71,6 +71,8 @@ The framework ships one privacy manifest, the SDK's [`PrivacyInfo.xcprivacy`](..
 
 [`package-framework-slice.sh`](../scripts/package-framework-slice.sh) writes the framework's `Info.plist`, including `UIDeviceFamily` and, for iOS devices, `UIRequiredDeviceCapabilities`. Each slice also records the Xcode version and build, compiler identifier, target platform, and SDK in the same `DT*` keys as an Xcode-built framework. Use these keys to identify the toolchain that produced the SDK, independently of the Xcode version used to build the host app. `BuildMachineOSBuild` is omitted because it describes the build host rather than the toolchain or target.
 
+The `SentrySDKVersion` key holds the full SDK version from `SentryMeta.versionString`, such as `9.36.0-beta.1`. Read it to tell a pre-release from its final release: Apple restricts `CFBundleShortVersionString` and `CFBundleVersion` to period-separated integers, so release builds write only `9.36.0` there. `validate-xcframework.sh --expected-version` fails when the key differs from the given version.
+
 The [release workflow](../.github/workflows/release.yml) links the [Swift consumer](../TestApps/SPM-Swift-Static) against the shipping ZIP for every expected destination. Apps do not need `-ObjC` to retain SDK categories. To check a ZIP locally:
 
 ```bash

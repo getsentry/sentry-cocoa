@@ -89,12 +89,14 @@ fi
 
 if [ "$VARIANT" = "dynamic" ] || [ "$VARIANT" = "both" ]; then
     version="$(read_xcconfig_value_or_exit --key MARKETING_VERSION --file "$PACKAGE_PATH/Sources/Configuration/Versioning.xcconfig")"
+    sdk_version="$(read_sdk_version_or_exit --file "$PACKAGE_PATH/Sources/Swift/Helper/SentryMeta.swift")"
     for sdk in "${sdk_list[@]}"; do
         archs="$(sdk_base_architectures "$sdk")"
         "$SCRIPT_DIR/package-framework-slice.sh" \
             --product-type dynamic \
             --framework-name SentryObjC \
             --version "$version" \
+            --sdk-version "$sdk_version" \
             --sdk "$sdk" \
             --archs "$archs" \
             --static-lib "$OUTPUT_DIR/lib/SentryObjC/$sdk/libSentryObjC-Debug.a" \
