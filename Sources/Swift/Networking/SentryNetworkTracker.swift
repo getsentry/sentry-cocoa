@@ -654,7 +654,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         }
         #endif
 
-        let breadcrumb = Breadcrumb(level: level, category: "http", data: data)
+        let breadcrumb = Breadcrumb(level: level, category: Breadcrumb.Category.http, data: data)
         breadcrumb.type = "http"
 
         let hint = Hint()

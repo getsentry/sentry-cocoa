@@ -88,7 +88,7 @@ final class SentryHingeBreadcrumbs {
             direction = angleDelta > 0 ? "opening" : "closing"
         }
 
-        let crumb = Breadcrumb(level: .info, category: "device.event")
+        let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent)
         crumb.type = "system"
         crumb.setData(value: "HINGE_STATE_CHANGE", key: "action")
         crumb.setData(value: direction, key: "direction")
