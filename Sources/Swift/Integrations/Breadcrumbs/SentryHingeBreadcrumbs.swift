@@ -90,10 +90,10 @@ final class SentryHingeBreadcrumbs {
 
         let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent)
         crumb.type = "system"
-        crumb.setData(value: "HINGE_STATE_CHANGE", key: "action")
-        crumb.setData(value: direction, key: "direction")
-        crumb.setData(value: hingeState.status.breadcrumbValue, key: "status")
-        crumb.setData(value: lastReportedState.status.breadcrumbValue, key: "previous_status")
+        crumb.setData(value: "HINGE_STATE_CHANGE", key: Breadcrumb.DataKey.DeviceEvent.action)
+        crumb.setData(value: direction, key: Breadcrumb.DataKey.DeviceEvent.hingeDirection)
+        crumb.setData(value: hingeState.status.breadcrumbValue, key: Breadcrumb.DataKey.DeviceEvent.hingeStatus)
+        crumb.setData(value: lastReportedState.status.breadcrumbValue, key: Breadcrumb.DataKey.DeviceEvent.hingePreviousStatus)
         delegate.add(crumb)
     }
 }

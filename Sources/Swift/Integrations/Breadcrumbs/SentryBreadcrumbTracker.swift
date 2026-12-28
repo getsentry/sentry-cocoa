@@ -89,7 +89,7 @@ import Cocoa
             guard let self = self else { return }
             let crumb = Breadcrumb(level: .warning, category: Breadcrumb.Category.deviceEvent)
             crumb.type = "system"
-            crumb.setData(value: "LOW_MEMORY", key: "action")
+            crumb.setData(value: "LOW_MEMORY", key: Breadcrumb.DataKey.DeviceEvent.action)
             crumb.message = "Low memory"
             self.delegate?.add(crumb)
         }
@@ -101,7 +101,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "foreground")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: Breadcrumb.DataKey.AppLifecycle.state, dataValue: "foreground")
         }
         notificationObservers.append(willEnterForegroundObserver)
         
@@ -111,7 +111,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "active")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: Breadcrumb.DataKey.AppLifecycle.state, dataValue: "active")
         }
         notificationObservers.append(didBecomeActiveObserver)
         
@@ -121,7 +121,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "inactive")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: Breadcrumb.DataKey.AppLifecycle.state, dataValue: "inactive")
         }
         notificationObservers.append(willResignActiveObserver)
         
@@ -131,7 +131,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "background")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: Breadcrumb.DataKey.AppLifecycle.state, dataValue: "background")
         }
         notificationObservers.append(didEnterBackgroundObserver)
     }
@@ -147,7 +147,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "active")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: Breadcrumb.DataKey.AppLifecycle.state, dataValue: "active")
         }
         notificationObservers.append(didBecomeActiveObserver)
         
@@ -157,7 +157,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "inactive")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: Breadcrumb.DataKey.AppLifecycle.state, dataValue: "inactive")
         }
         notificationObservers.append(willResignActiveObserver)
     }
@@ -247,22 +247,22 @@ import Cocoa
     
     @_spi(Private)
     public static func extractData(from view: UIView, includeAccessibilityIdentifier: Bool) -> [String: Any] {
-        var result: [String: Any] = ["view": SwiftDescriptor.getSanitizedViewDescription(view)]
+        var result: [String: Any] = [Breadcrumb.DataKey.Touch.view: SwiftDescriptor.getSanitizedViewDescription(view)]
 
         if view.tag > 0 {
-            result["tag"] = view.tag
+            result[Breadcrumb.DataKey.Touch.tag] = view.tag
         }
 
         if includeAccessibilityIdentifier,
            let identifier = view.accessibilityIdentifier,
            !identifier.isEmpty {
-            result["accessibilityIdentifier"] = identifier
+            result[Breadcrumb.DataKey.Touch.accessibilityIdentifier] = identifier
         }
 
         if let button = view as? UIButton,
            let title = button.currentTitle,
            !title.isEmpty {
-            result["title"] = title
+            result[Breadcrumb.DataKey.Touch.title] = title
         }
 
         return result
@@ -271,29 +271,29 @@ import Cocoa
     private static func fetchInfo(about controller: UIViewController) -> [String: Any] {
         var info: [String: Any] = [:]
         
-        info["screen"] = SwiftDescriptor.getViewControllerClassName(controller)
+        info[Breadcrumb.DataKey.UILifecycle.screen] = SwiftDescriptor.getViewControllerClassName(controller)
         
         if let title = controller.navigationItem.title, !title.isEmpty {
-            info["title"] = controller.navigationItem.title
+            info[Breadcrumb.DataKey.UILifecycle.title] = controller.navigationItem.title
         } else if let title = controller.title, !title.isEmpty {
-            info["title"] = title
+            info[Breadcrumb.DataKey.UILifecycle.title] = title
         }
         
-        info["beingPresented"] = controller.isBeingPresented ? "true" : "false"
+        info[Breadcrumb.DataKey.UILifecycle.beingPresented] = controller.isBeingPresented ? "true" : "false"
         
         if let presentingViewController = controller.presentingViewController {
-            info["presentingViewController"] = SwiftDescriptor.getViewControllerClassName(presentingViewController)
+            info[Breadcrumb.DataKey.UILifecycle.presentingViewController] = SwiftDescriptor.getViewControllerClassName(presentingViewController)
         }
         
         if let parentViewController = controller.parent {
-            info["parentViewController"] = SwiftDescriptor.getViewControllerClassName(parentViewController)
+            info[Breadcrumb.DataKey.UILifecycle.parentViewController] = SwiftDescriptor.getViewControllerClassName(parentViewController)
         }
         
         if let window = controller.view?.window {
-            info["window"] = SwiftDescriptor.getSanitizedViewDescription(window)
-            info["window_isKeyWindow"] = window.isKeyWindow ? "true" : "false"
-            info["window_windowLevel"] = String(describing: window.windowLevel.rawValue)
-            info["is_window_rootViewController"] = (window.rootViewController == controller) ? "true" : "false"
+            info[Breadcrumb.DataKey.UILifecycle.window] = SwiftDescriptor.getSanitizedViewDescription(window)
+            info[Breadcrumb.DataKey.UILifecycle.windowIsKeyWindow] = window.isKeyWindow ? "true" : "false"
+            info[Breadcrumb.DataKey.UILifecycle.windowLevel] = String(describing: window.windowLevel.rawValue)
+            info[Breadcrumb.DataKey.UILifecycle.isWindowRootViewController] = (window.rootViewController == controller) ? "true" : "false"
         }
         
         return info
@@ -305,7 +305,7 @@ extension SentryBreadcrumbTracker: SentryReachabilityObserver {
     public func connectivityChanged(_ connected: Bool, typeDescription: String) {
         let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceConnectivity)
         crumb.type = "connectivity"
-        crumb.setData(value: typeDescription, key: "connectivity")
+        crumb.setData(value: typeDescription, key: Breadcrumb.DataKey.DeviceConnectivity.connectivity)
         delegate?.add(crumb)
     }
 }

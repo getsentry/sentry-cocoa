@@ -620,31 +620,31 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         let urlComponents = UrlSanitized(URL: requestURL, options: options.dataCollection)
 
         var data: [String: Any] = [
-            "request_body_size": sessionTask.countOfBytesSent,
-            "response_body_size": sessionTask.countOfBytesReceived
+            Breadcrumb.DataKey.HTTP.requestBodySize: sessionTask.countOfBytesSent,
+            Breadcrumb.DataKey.HTTP.responseBodySize: sessionTask.countOfBytesReceived
         ]
-        data["url"] = urlComponents.sanitizedUrl
-        data["method"] = currentRequest.httpMethod
+        data[Breadcrumb.DataKey.HTTP.url] = urlComponents.sanitizedUrl
+        data[Breadcrumb.DataKey.HTTP.method] = currentRequest.httpMethod
 
         if let requestStart = sessionTask.startDate {
-            data["request_start"] = requestStart
+            data[Breadcrumb.DataKey.HTTP.requestStart] = requestStart
         }
 
         if responseStatusCode != -1 {
-            data["status_code"] = responseStatusCode
-            data["reason"] = HTTPURLResponse.localizedString(forStatusCode: responseStatusCode)
+            data[Breadcrumb.DataKey.HTTP.statusCode] = responseStatusCode
+            data[Breadcrumb.DataKey.HTTP.reason] = HTTPURLResponse.localizedString(forStatusCode: responseStatusCode)
 
             if featureState.isGraphQLOperationTrackingEnabled,
                let operationName = URLSessionTaskHelper.getGraphQLOperationName(from: sessionTask) {
-                data["graphql_operation_name"] = operationName
+                data[Breadcrumb.DataKey.HTTP.graphQLOperationName] = operationName
             }
         }
 
         if let query = urlComponents.query {
-            data["http.query"] = query
+            data[Breadcrumb.DataKey.HTTP.query] = query
         }
         if let fragment = urlComponents.fragment {
-            data["http.fragment"] = fragment
+            data[Breadcrumb.DataKey.HTTP.fragment] = fragment
         }
 
         #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
