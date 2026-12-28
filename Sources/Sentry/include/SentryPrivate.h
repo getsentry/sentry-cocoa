@@ -16,6 +16,7 @@
 #import "SentryHub+Private.h"
 #import "SentryHub+SwiftPrivate.h"
 #import "SentryInternalSerializable.h"
+#import "SentryMappedFileAtomics.h"
 #import "SentryNSDataSwizzlingHelper.h"
 #import "SentryNSDataUtils.h"
 #import "SentryNSExceptionCaptureHelper.h"
