@@ -343,6 +343,39 @@ isFileUtilsCanaryIntact(const GuardedSentryCrashFUPathBuffer *buffer)
     sentrycrashfu_closeBufferedReader(&reader);
 }
 
+- (void)testReadBufferedUntilChar_whenRefillingConsumedBuffer_shouldNotReadPastBuffer
+{
+    // -- Arrange --
+    // The canary sits right after the read buffer, so a refill that reads too far copies canary
+    // bytes into the buffer.
+    struct {
+        char readBuffer[10];
+        char canary[16];
+    } guarded;
+    memset(&guarded, 0, sizeof(guarded));
+    memset(guarded.canary, 0xa5, sizeof(guarded.canary));
+
+    // Fills the read buffer exactly, leaving room for the terminator.
+    NSString *fileContents = @"123456789";
+    NSString *path = [self generateFileWithString:fileContents];
+    SentryCrashBufferedReader reader;
+    XCTAssertTrue(sentrycrashfu_openBufferedReader(
+        &reader, path.UTF8String, guarded.readBuffer, sizeof(guarded.readBuffer)));
+    char dstBuffer[20] = { 0 };
+    int bytesRead = sizeof(dstBuffer) - 1;
+
+    // -- Act --
+    bool result = sentrycrashfu_readBufferedReaderUntilChar(&reader, 'x', dstBuffer, &bytesRead);
+    sentrycrashfu_closeBufferedReader(&reader);
+
+    // -- Assert --
+    XCTAssertFalse(result);
+    XCTAssertEqual(bytesRead, (int)fileContents.length);
+    XCTAssertEqualObjects([NSString stringWithUTF8String:dstBuffer], fileContents);
+    XCTAssertTrue(memchr(guarded.readBuffer, 0xa5, sizeof(guarded.readBuffer)) == NULL,
+        @"Refilling the reader must not copy bytes from outside the read buffer");
+}
+
 - (void)testWriteBuffered
 {
     int writeBufferSize = 5;

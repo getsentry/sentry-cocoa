@@ -5,6 +5,7 @@
 ### Fixes
 
 - Isolate transport rate limits by DSN so backoff from one Sentry project no longer drops events bound for another (#10214)
+- Fix out-of-bounds read in the SentryCrash buffered file reader when refilling its buffer (#10245)
 
 ## 9.38.0
 
