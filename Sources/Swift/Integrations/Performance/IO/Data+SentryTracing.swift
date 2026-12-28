@@ -19,6 +19,7 @@ public extension Data {
     ///   - options: The mask specifying the options to use when reading the data. For more information, see ``NSData.ReadingOptions``.
     /// - Note: See ``Data.init(contentsOf:options:)`` for more information.
     init(contentsOfWithSentryTracing url: URL, options: Data.ReadingOptions = []) throws {
+        sentry_mark_capture_boundary()
         // Gets a tracker instance if the SDK is enabled, otherwise uses the original method.
         let method = { (url: URL, options: Data.ReadingOptions) throws -> Data in
             try Data(contentsOf: url, options: options)
@@ -50,6 +51,7 @@ public extension Data {
     ///   - options: Options for writing the data. Default value is `[]`.
     /// - Note: See ``Data.write(to:options:)`` for more information.
     func writeWithSentryTracing(to url: URL, options: Data.WritingOptions = []) throws {
+        sentry_mark_capture_boundary()
         // Gets a tracker instance if the SDK is enabled, otherwise uses the original method.
         let method = { (data: Data, url: URL, options: Data.WritingOptions) throws in
             try data.write(to: url, options: options)

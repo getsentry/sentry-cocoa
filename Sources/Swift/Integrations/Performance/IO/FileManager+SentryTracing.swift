@@ -24,6 +24,7 @@ public extension FileManager {
     /// - Returns: `true` if the operation was successful or if the item already exists, otherwise `false`.
     /// - Note: See ``FileManager.createFile(atPath:contents:attributes:)`` for more information.
     func createFileWithSentryTracing(atPath path: String, contents data: Data?, attributes attr: [FileAttributeKey: Any]? = nil) -> Bool {
+        sentry_mark_capture_boundary()
         // Using a closure ensures that the same method is used with and without Sentry tracking.
         let method = { (path: String, data: Data?, attr: [FileAttributeKey: Any]?) -> Bool in
             self.createFile(atPath: path, contents: data, attributes: attr)
@@ -53,6 +54,7 @@ public extension FileManager {
     ///                  If the URL specifies a directory, the contents of that directory are recursively removed.
     /// - Note: See ``FileManager.removeItem(at:)`` for more information.
     func removeItemWithSentryTracing(at url: URL) throws {
+        sentry_mark_capture_boundary()
         // It is necessary to check if the SDK is enabled because accessing the tracker will otherwise initialize the
         // dependency container without any configured SDK options. This is a known issue and needs to be fixed in general.
         //
@@ -78,6 +80,7 @@ public extension FileManager {
     ///                   If the path specifies a directory, the contents of that directory are recursively removed.
     /// - Note: See ``FileManager.removeItem(atPath:)`` for more information.
     func removeItemWithSentryTracing(atPath path: String) throws {
+        sentry_mark_capture_boundary()
         // It is necessary to check if the SDK is enabled because accessing the tracker will otherwise initialize the
         // dependency container without any configured SDK options. This is a known issue and needs to be fixed in general.
         //
@@ -108,6 +111,7 @@ public extension FileManager {
     ///             The URL in this parameter must not be a file reference URL and must include the name of the file in its new location.
     /// - Note: See ``FileManager.copyItem(at:to:)`` for more information.
     func copyItemWithSentryTracing(at srcURL: URL, to dstURL: URL) throws {
+        sentry_mark_capture_boundary()
         // It is necessary to check if the SDK is enabled because accessing the tracker will otherwise initialize the
         // dependency container without any configured SDK options. This is a known issue and needs to be fixed in general.
         //
@@ -135,6 +139,7 @@ public extension FileManager {
     ///              This path must include the name of the file or directory in its new location.
     /// - Note: See ``FileManager.copyItem(atPath:toPath:)`` for more information.
     func copyItemWithSentryTracing(atPath srcPath: String, toPath dstPath: String) throws {
+        sentry_mark_capture_boundary()
         // It is necessary to check if the SDK is enabled because accessing the tracker will otherwise initialize the
         // dependency container without any configured SDK options. This is a known issue and needs to be fixed in general.
         //
@@ -163,6 +168,7 @@ public extension FileManager {
     ///             The URL in this parameter must not be a file reference URL and must include the name of the file or directory in its new location.
     /// - Note: See ``FileManager.moveItem(at:to:)`` for more information.
     func moveItemWithSentryTracing(at srcURL: URL, to dstURL: URL) throws {
+        sentry_mark_capture_boundary()
         // It is necessary to check if the SDK is enabled because accessing the tracker will otherwise initialize the
         // dependency container without any configured SDK options. This is a known issue and needs to be fixed in general.
         //
@@ -195,6 +201,7 @@ public extension FileManager {
     ///              This path must include the name of the file or directory in its new location.
     /// - Note: See ``FileManager.moveItem(atPath:toPath:)`` for more information.
     func moveItemWithSentryTracing(atPath srcPath: String, toPath dstPath: String) throws {
+        sentry_mark_capture_boundary()
         // It is necessary to check if the SDK is enabled because accessing the tracker will otherwise initialize the
         // dependency container without any configured SDK options. This is a known issue and needs to be fixed in general.
         //

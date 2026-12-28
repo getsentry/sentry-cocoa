@@ -34,6 +34,118 @@ class SentryStacktraceBuilderTests: XCTestCase {
         clearTestState()
     }
     
+    // MARK: - Capture boundary
+
+    func testCaptureBoundary_whenMarked_shouldKeepFramesFromCallerOfMarkedFunction() throws {
+        // -- Arrange --
+        let sut = fixture.sut
+
+        // -- Act --
+        let unmarked = addresses(of: captureFromUnmarkedFunction(sut))
+        let marked = addresses(of: captureFromMarkedFunction(sut))
+
+        // -- Assert --
+        // Frames are ordered oldest to youngest. Everything above this test method is shared, and the
+        // youngest kept frame is this test method, at a different call site than the unmarked capture.
+        let youngestIndex = try XCTUnwrap(marked.indices.last)
+        XCTAssertEqual(Array(marked.dropLast()), Array(unmarked.prefix(youngestIndex)))
+        XCTAssertNotEqual(marked[youngestIndex], unmarked[youngestIndex])
+        XCTAssertGreaterThan(unmarked.count, marked.count + 2)
+    }
+
+    func testCaptureBoundary_whenMarkedFunctionReturned_shouldKeepAllFrames() {
+        // -- Arrange --
+        let sut = fixture.sut
+        let reference = addresses(of: captureFromUnmarkedFunction(sut))
+
+        // -- Act --
+        markAndReturn()
+        let actual = addresses(of: captureFromUnmarkedFunction(sut))
+
+        // -- Assert --
+        XCTAssertEqual(actual.count, reference.count)
+    }
+
+    func testCaptureBoundary_whenNested_shouldUseYoungestMarker() {
+        // -- Arrange --
+        let sut = fixture.sut
+
+        // -- Act --
+        let direct = addresses(of: captureFromMarkedFunction(sut))
+        let nested = addresses(of: captureFromNestedMarkedFunctions(sut, depth: 1))
+
+        // -- Assert --
+        // The function with the outer marker stands in for non-SDK code that runs beneath an SDK
+        // frame, such as a swizzled method calling the original. Its frame must be kept.
+        XCTAssertEqual(nested.count, direct.count + 1)
+    }
+
+    func testCaptureBoundary_whenMoreNestedMarkersThanCapacity_shouldUseYoungestMarker() {
+        // -- Arrange --
+        let sut = fixture.sut
+
+        // -- Act --
+        let direct = addresses(of: captureFromMarkedFunction(sut))
+        let nested = addresses(of: captureFromNestedMarkedFunctions(sut, depth: 8))
+
+        // -- Assert --
+        XCTAssertEqual(nested.count, direct.count + 8)
+    }
+
+    func testCaptureBoundaryIfNone_whenNoMarker_shouldKeepFramesFromCallerOfMarkedFunction() {
+        // -- Arrange --
+        let sut = fixture.sut
+
+        // -- Act --
+        let direct = addresses(of: captureFromMarkedFunction(sut))
+        let fallback = addresses(of: captureFromFallbackMarkedFunction(sut))
+
+        // -- Assert --
+        XCTAssertEqual(fallback.count, direct.count)
+        XCTAssertEqual(Array(fallback.dropLast()), Array(direct.dropLast()))
+    }
+
+    func testCaptureBoundaryIfNone_whenMarkerOnStack_shouldKeepExistingMarker() {
+        // -- Arrange --
+        let sut = fixture.sut
+
+        // -- Act --
+        let direct = addresses(of: captureFromMarkedFunction(sut))
+        let fallbackBeneathMarker = addresses(of: captureFromMarkedFunctionCallingFallback(sut))
+
+        // -- Assert --
+        XCTAssertEqual(fallbackBeneathMarker.count, direct.count)
+        XCTAssertEqual(Array(fallbackBeneathMarker.dropLast()), Array(direct.dropLast()))
+    }
+
+    func testCaptureBoundary_whenMarkedOnOtherThread_shouldKeepAllFrames() {
+        // -- Arrange --
+        let sut = fixture.sut
+        let reference = addresses(of: captureFromUnmarkedFunction(sut))
+        let markedOnOtherThread = expectation(description: "Marked on other thread")
+
+        // -- Act --
+        var returnAddressOnOtherThread: UInt = 0
+        Thread.detachNewThread {
+            returnAddressOnOtherThread = self.markAndReadReturnAddress()
+            markedOnOtherThread.fulfill()
+        }
+        wait(for: [markedOnOtherThread], timeout: 10)
+        let actual = addresses(of: captureFromUnmarkedFunction(sut))
+
+        // -- Assert --
+        XCTAssertNotEqual(returnAddressOnOtherThread, 0)
+        XCTAssertEqual(actual.count, reference.count)
+    }
+
+    func testCaptureBoundaryReturnAddress_whenNoMarker_shouldReturnZero() {
+        // -- Act --
+        let returnAddress = sentry_capture_boundary_return_address()
+
+        // -- Assert --
+        XCTAssertEqual(returnAddress, 0)
+    }
+
     func testEnoughFrames() {
         let actual = fixture.sut.buildStacktraceForCurrentThread()
         
@@ -203,5 +315,56 @@ class SentryStacktraceBuilderTests: XCTestCase {
             return String(cString: symName)
         }
         return nil
+    }
+
+    // MARK: - Capture boundary helpers
+
+    private func addresses(of stacktrace: SentryStacktrace) -> [String] {
+        stacktrace.frames.compactMap { $0.instructionAddress }
+    }
+
+    @inline(never)
+    private func captureFromMarkedFunction(_ sut: SentryStacktraceBuilder) -> SentryStacktrace {
+        sentry_mark_capture_boundary()
+        return sut.buildStacktraceForCurrentThread()
+    }
+
+    @inline(never)
+    private func captureFromNestedMarkedFunctions(_ sut: SentryStacktraceBuilder, depth: Int) -> SentryStacktrace {
+        sentry_mark_capture_boundary()
+        let result = depth > 1 ? captureFromNestedMarkedFunctions(sut, depth: depth - 1) : captureFromMarkedFunction(sut)
+        // Keeps the call above from becoming a tail call, which would drop this frame.
+        XCTAssertFalse(result.frames.isEmpty)
+        return result
+    }
+
+    @inline(never)
+    private func captureFromFallbackMarkedFunction(_ sut: SentryStacktraceBuilder) -> SentryStacktrace {
+        sentry_mark_capture_boundary_if_none()
+        return sut.buildStacktraceForCurrentThread()
+    }
+
+    @inline(never)
+    private func captureFromMarkedFunctionCallingFallback(_ sut: SentryStacktraceBuilder) -> SentryStacktrace {
+        sentry_mark_capture_boundary()
+        let result = captureFromFallbackMarkedFunction(sut)
+        XCTAssertFalse(result.frames.isEmpty)
+        return result
+    }
+
+    @inline(never)
+    private func markAndReadReturnAddress() -> UInt {
+        sentry_mark_capture_boundary()
+        return sentry_capture_boundary_return_address()
+    }
+
+    @inline(never)
+    private func captureFromUnmarkedFunction(_ sut: SentryStacktraceBuilder) -> SentryStacktrace {
+        sut.buildStacktraceForCurrentThread()
+    }
+
+    @inline(never)
+    private func markAndReturn() {
+        sentry_mark_capture_boundary()
     }
 }
