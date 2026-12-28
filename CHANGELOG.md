@@ -5,6 +5,7 @@
 ### Fixes
 
 - Isolate transport rate limits by DSN so backoff from one Sentry project no longer drops events bound for another (#10214)
+- Replace values of URL query parameters and fragments with sensitive names, such as `token` or `password`, with `[Filtered]` in HTTP breadcrumbs, spans, HTTP client errors, and Session Replay (#10249)
 
 ## 9.38.0
 
