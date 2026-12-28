@@ -116,12 +116,8 @@ using namespace sentry::profiling;
         NSDictionary *profileData = @{ @"profile" : @ { @"samples" : samples } };
 
         // -- Act --
-        NSDictionary *payload = sentry_serializedContinuousProfileChunk(profileData, @{ }, @[]
-#    if SENTRY_HAS_UIKIT
-            ,
-            nil
-#    endif
-        );
+        NSDictionary *payload
+            = sentry_serializedContinuousProfileChunk(profileData, @{ }, @[], nil);
 
         // -- Assert --
         XCTAssertEqualObjects([NSSet setWithArray:payload.allKeys],

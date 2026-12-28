@@ -35,14 +35,10 @@ SENTRY_EXTERN SentryEnvelopeItem *_Nullable sentry_traceProfileEnvelopeItem(Sent
     SentryProfiler *profiler, NSDictionary<NSString *, id> *profilingData,
     SentryTransaction *transaction, NSDate *startTimestamp);
 
-SentryEnvelope *_Nullable sentry_continuousProfileChunkEnvelope(
-    SentryId *profileID, NSDictionary *profileState, NSDictionary *metricProfilerState,
-    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages, SentryHubInternal *hub
-#    if SENTRY_HAS_UIKIT
-    ,
-    SentryProfilingFrameMeasurements *_Nullable gpuData
-#    endif // SENTRY_HAS_UIKIT
-);
+SentryEnvelope *_Nullable sentry_continuousProfileChunkEnvelope(SentryId *profileID,
+    NSDictionary *profileState, NSDictionary *metricProfilerState,
+    NSArray<NSDictionary<NSString *, id> *> *_Nullable debugImages, SentryHubInternal *hub,
+    SentryProfilingFrameMeasurements *_Nullable gpuData);
 
 /** Alternative affordance for use by hybrid SDKs. */
 NSMutableDictionary<NSString *, id> *_Nullable sentry_collectProfileDataHybridSDK(

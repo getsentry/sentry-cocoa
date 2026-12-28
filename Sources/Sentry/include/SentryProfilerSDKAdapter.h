@@ -23,10 +23,7 @@ typedef NSDictionary<NSString *, id> *_Nonnull (^SentryProfilingMetricSerializat
 - (void)captureProfileChunkWithID:(SentryProfilingId *)profileID
                              data:(NSDictionary<NSString *, id> *)profileData
                           metrics:(SentryProfilingMetricSerialization)serializeMetrics
-#    if SENTRY_HAS_UIKIT
-                           frames:(SentryProfilingFrameMeasurements *_Nullable)frames
-#    endif
-    ;
+                           frames:(SentryProfilingFrameMeasurements *_Nullable)frames;
 
 - (SentryProfilingConfiguration)configuration;
 - (SentryProfilingTimestamp)timestamp;

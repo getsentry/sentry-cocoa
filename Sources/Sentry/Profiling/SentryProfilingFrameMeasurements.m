@@ -1,6 +1,6 @@
 #import "SentryProfilingFrameMeasurements.h"
 
-#if SENTRY_TARGET_PROFILING_SUPPORTED && SENTRY_HAS_UIKIT
+#if SENTRY_TARGET_PROFILING_SUPPORTED
 
 @implementation SentryProfilingFrameMeasurements
 
@@ -21,4 +21,4 @@
 
 @end
 
-#endif // SENTRY_TARGET_PROFILING_SUPPORTED && SENTRY_HAS_UIKIT
+#endif // SENTRY_TARGET_PROFILING_SUPPORTED

@@ -252,12 +252,7 @@
 
     // -- Act --
     SentryEnvelope *envelope = sentry_continuousProfileChunkEnvelope([[SentryId alloc] init],
-        [state copyProfilingData], metrics, @[], SentrySDKInternal.currentHub
-#    if SENTRY_HAS_UIKIT
-        ,
-        nil
-#    endif
-    );
+        [state copyProfilingData], metrics, @[], SentrySDKInternal.currentHub, nil);
 
     // -- Assert --
     XCTAssertNotNil(envelope);

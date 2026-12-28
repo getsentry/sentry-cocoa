@@ -394,10 +394,7 @@
                                                            @"01234567-89AB-CDEF-0123-456789ABCDEF"]]
                              data:state
                           metrics:^{ return @ { }; }
-#    if SENTRY_HAS_UIKIT
-                           frames:nil
-#    endif
-    ];
+                           frames:nil];
     SentryProfilerDeliveryTestHub *replacement =
         [[SentryProfilerDeliveryTestHub alloc] initWithClient:client andScope:nil];
     [replacement.scope setEnvironment:@"replacement-environment"];
@@ -436,10 +433,7 @@
                                                            @"01234567-89AB-CDEF-0123-456789ABCDEF"]]
                              data:state
                           metrics:^{ return @ { }; }
-#    if SENTRY_HAS_UIKIT
-                           frames:nil
-#    endif
-    ];
+                           frames:nil];
     [origin close];
     [origin bindClient:nil];
     SentryProfilerDeliveryTestHub *replacement = [[SentryProfilerDeliveryTestHub alloc]
@@ -478,10 +472,7 @@
                                    serializations++;
                                    return @ { };
                                }
-#    if SENTRY_HAS_UIKIT
-                                frames:nil
-#    endif
-    ];
+                                frames:nil];
 
     // -- Assert --
     XCTAssertEqual(serializations, 0U);
@@ -522,10 +513,7 @@
     [adapter captureProfileChunkWithID:profileID
                                   data:state
                                metrics:^{ return metrics; }
-#    if SENTRY_HAS_UIKIT
-                                frames:nil
-#    endif
-    ];
+                                frames:nil];
 
     XCTAssertNotNil(backend.pendingBlock);
     backend.pendingBlock();
@@ -579,10 +567,7 @@
     [backend captureProfileChunkWithID:[[SentryProfilingId alloc] init]
                                   data:state
                                metrics:^{ return @ { @"unsupported" : [NSDate date] }; }
-#    if SENTRY_HAS_UIKIT
-                                frames:nil
-#    endif
-    ];
+                                frames:nil];
 
     XCTAssertNotNil(backend.pendingBlock);
     backend.pendingBlock();
@@ -604,10 +589,7 @@
     [adapter captureProfileChunkWithID:[[SentryProfilingId alloc] init]
                                   data:state
                                metrics:^{ return @ { }; }
-#    if SENTRY_HAS_UIKIT
-                                frames:nil
-#    endif
-    ];
+                                frames:nil];
 
     // -- Assert --
     XCTAssertEqual(hub.envelopeCount, 0U);

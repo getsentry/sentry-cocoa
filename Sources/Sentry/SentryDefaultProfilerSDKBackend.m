@@ -66,9 +66,7 @@
 - (void)captureProfileChunkWithID:(SentryProfilingId *)profileID
                              data:(NSDictionary<NSString *, id> *)profileData
                           metrics:(SentryProfilingMetricSerialization)serializeMetrics
-#    if SENTRY_HAS_UIKIT
                            frames:(SentryProfilingFrameMeasurements *_Nullable)frames
-#    endif
 {
     SentryHubInternal *const hub = SentrySDKInternal.currentHub;
     SentryDebugImageProvider *const debugImageProvider
@@ -85,12 +83,7 @@
         NSDictionary<NSString *, id> *serializedMetrics = serializeMetrics();
         SentryId *identifier = [[SentryId alloc] initWithUuid:profileID.uuid];
         SentryEnvelope *_Nullable envelope = sentry_continuousProfileChunkEnvelope(
-            identifier, profileData, serializedMetrics, images, hub
-#    if SENTRY_HAS_UIKIT
-            ,
-            frames
-#    endif
-        );
+            identifier, profileData, serializedMetrics, images, hub, frames);
         if (envelope == nil) {
             SENTRY_LOG_ERROR(@"Failed to create continuous profile chunk envelope.");
             return;
