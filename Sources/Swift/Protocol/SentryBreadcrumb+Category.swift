@@ -9,6 +9,8 @@ extension Breadcrumb {
     ///     breadcrumb.category == Breadcrumb.Category.uiLifecycle ? nil : breadcrumb
     /// }
     /// ```
+    ///
+    /// See ``Breadcrumb/DataKey`` for the data each category contains.
     public enum Category {
         /// A network request.
         public static let http = "http"

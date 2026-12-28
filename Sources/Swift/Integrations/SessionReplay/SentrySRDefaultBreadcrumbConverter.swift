@@ -33,12 +33,12 @@ extension SentryReplayBreadcrumbConverter {
 @_spi(Private) public class SentrySRDefaultBreadcrumbConverter: NSObject, SentryReplayBreadcrumbConverter {
     
     private let supportedNetworkData = Set<String>([
-        "status_code",
-        "method",
-        "response_body_size",
-        "request_body_size",
-        "http.query",
-        "http.fragment"]
+        Breadcrumb.DataKey.HTTP.statusCode,
+        Breadcrumb.DataKey.HTTP.method,
+        Breadcrumb.DataKey.HTTP.responseBodySize,
+        Breadcrumb.DataKey.HTTP.requestBodySize,
+        Breadcrumb.DataKey.HTTP.query,
+        Breadcrumb.DataKey.HTTP.fragment]
     )
     
     /**
@@ -55,13 +55,13 @@ extension SentryReplayBreadcrumbConverter {
         } else if breadcrumb.category == Breadcrumb.Category.touch {
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "ui.tap", message: breadcrumb.message)
         } else if breadcrumb.type == "connectivity" && breadcrumb.category == Breadcrumb.Category.deviceConnectivity {
-            guard let networkType = breadcrumb.data?["connectivity"] as? String, !networkType.isEmpty  else { return nil }
+            guard let networkType = breadcrumb.data?[Breadcrumb.DataKey.DeviceConnectivity.connectivity] as? String, !networkType.isEmpty  else { return nil }
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "device.connectivity", data: ["state": networkType])
-        } else if let action = breadcrumb.data?["action"] as? String, action == "BATTERY_STATE_CHANGE" {
-            var data = breadcrumb.data?.filter({ item in item.key == "level" || item.key == "plugged" }) ?? [:]
+        } else if let action = breadcrumb.data?[Breadcrumb.DataKey.DeviceEvent.action] as? String, action == "BATTERY_STATE_CHANGE" {
+            var data = breadcrumb.data?.filter({ item in item.key == Breadcrumb.DataKey.DeviceEvent.batteryLevel || item.key == Breadcrumb.DataKey.DeviceEvent.batteryPlugged }) ?? [:]
             
-            data["charging"] = data["plugged"]
-            data["plugged"] = nil
+            data["charging"] = data[Breadcrumb.DataKey.DeviceEvent.batteryPlugged]
+            data[Breadcrumb.DataKey.DeviceEvent.batteryPlugged] = nil
             
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp,
                                               category: "device.battery",
@@ -76,12 +76,12 @@ extension SentryReplayBreadcrumbConverter {
         guard let timestamp = breadcrumb.timestamp else { return nil }
         
         if breadcrumb.category == Breadcrumb.Category.appLifecycle {
-            guard let state = breadcrumb.data?["state"] else { return nil }
+            guard let state = breadcrumb.data?[Breadcrumb.DataKey.AppLifecycle.state] else { return nil }
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "app.\(state)")
-        } else if let position = breadcrumb.data?["position"] as? String, breadcrumb.category == Breadcrumb.Category.deviceOrientation {
+        } else if let position = breadcrumb.data?[Breadcrumb.DataKey.DeviceOrientation.position] as? String, breadcrumb.category == Breadcrumb.Category.deviceOrientation {
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "device.orientation", data: ["position": position])
         } else {
-            if let to = breadcrumb.data?["screen"] as? String {
+            if let to = breadcrumb.data?[Breadcrumb.DataKey.UILifecycle.screen] as? String {
                 return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "navigation", message: to, data: ["to": to])
             } else {
                 return nil
@@ -91,8 +91,8 @@ extension SentryReplayBreadcrumbConverter {
     
     private func networkSpan(_ breadcrumb: Breadcrumb) -> SentryRRWebSpanEvent? {
         guard let timestamp = breadcrumb.timestamp,
-              let description = breadcrumb.data?["url"] as? String,
-              let startTimestamp = breadcrumb.data?["request_start"] as? Date
+              let description = breadcrumb.data?[Breadcrumb.DataKey.HTTP.url] as? String,
+              let startTimestamp = breadcrumb.data?[Breadcrumb.DataKey.HTTP.requestStart] as? Date
         else { return nil }
         var data = [String: Any]()
         

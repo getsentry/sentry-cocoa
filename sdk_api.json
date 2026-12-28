@@ -5044,6 +5044,1753 @@
             "usr": "s:6Sentry10BreadcrumbC8CategoryO"
           },
           {
+            "children": [
+              {
+                "children": [
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO12AppLifecycleO5stateSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO12AppLifecycleO5stateSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO12AppLifecycleO5stateSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "state",
+                    "printedName": "state",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO12AppLifecycleO5stateSSvpZ"
+                  }
+                ],
+                "conformances": [
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss8CopyableP",
+                    "name": "Copyable",
+                    "printedName": "Copyable",
+                    "usr": "s:s8CopyableP"
+                  },
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss9EscapableP",
+                    "name": "Escapable",
+                    "printedName": "Escapable",
+                    "usr": "s:s9EscapableP"
+                  }
+                ],
+                "declKind": "Enum",
+                "kind": "TypeDecl",
+                "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO12AppLifecycleO",
+                "moduleName": "Sentry",
+                "name": "AppLifecycle",
+                "printedName": "AppLifecycle",
+                "usr": "s:6Sentry10BreadcrumbC7DataKeyO12AppLifecycleO"
+              },
+              {
+                "children": [
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO18DeviceConnectivityO12connectivitySSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO18DeviceConnectivityO12connectivitySSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO18DeviceConnectivityO12connectivitySSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "connectivity",
+                    "printedName": "connectivity",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO18DeviceConnectivityO12connectivitySSvpZ"
+                  }
+                ],
+                "conformances": [
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss8CopyableP",
+                    "name": "Copyable",
+                    "printedName": "Copyable",
+                    "usr": "s:s8CopyableP"
+                  },
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss9EscapableP",
+                    "name": "Escapable",
+                    "printedName": "Escapable",
+                    "usr": "s:s9EscapableP"
+                  }
+                ],
+                "declKind": "Enum",
+                "kind": "TypeDecl",
+                "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO18DeviceConnectivityO",
+                "moduleName": "Sentry",
+                "name": "DeviceConnectivity",
+                "printedName": "DeviceConnectivity",
+                "usr": "s:6Sentry10BreadcrumbC7DataKeyO18DeviceConnectivityO"
+              },
+              {
+                "children": [
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO6actionSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO6actionSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO6actionSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "action",
+                    "printedName": "action",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO6actionSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO12batteryLevelSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO12batteryLevelSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO12batteryLevelSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "batteryLevel",
+                    "printedName": "batteryLevel",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO12batteryLevelSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO14batteryPluggedSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO14batteryPluggedSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO14batteryPluggedSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "batteryPlugged",
+                    "printedName": "batteryPlugged",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO14batteryPluggedSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO21currentSecondsFromGMTSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO21currentSecondsFromGMTSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO21currentSecondsFromGMTSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "currentSecondsFromGMT",
+                    "printedName": "currentSecondsFromGMT",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO21currentSecondsFromGMTSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO14hingeDirectionSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO14hingeDirectionSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO14hingeDirectionSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "hingeDirection",
+                    "printedName": "hingeDirection",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO14hingeDirectionSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO19hingePreviousStatusSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO19hingePreviousStatusSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO19hingePreviousStatusSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "hingePreviousStatus",
+                    "printedName": "hingePreviousStatus",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO19hingePreviousStatusSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO11hingeStatusSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO11hingeStatusSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO11hingeStatusSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "hingeStatus",
+                    "printedName": "hingeStatus",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO11hingeStatusSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO22previousSecondsFromGMTSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO22previousSecondsFromGMTSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO22previousSecondsFromGMTSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "previousSecondsFromGMT",
+                    "printedName": "previousSecondsFromGMT",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO22previousSecondsFromGMTSSvpZ"
+                  }
+                ],
+                "conformances": [
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss8CopyableP",
+                    "name": "Copyable",
+                    "printedName": "Copyable",
+                    "usr": "s:s8CopyableP"
+                  },
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss9EscapableP",
+                    "name": "Escapable",
+                    "printedName": "Escapable",
+                    "usr": "s:s9EscapableP"
+                  }
+                ],
+                "declKind": "Enum",
+                "kind": "TypeDecl",
+                "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11DeviceEventO",
+                "moduleName": "Sentry",
+                "name": "DeviceEvent",
+                "printedName": "DeviceEvent",
+                "usr": "s:6Sentry10BreadcrumbC7DataKeyO11DeviceEventO"
+              },
+              {
+                "children": [
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO17DeviceOrientationO8positionSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO17DeviceOrientationO8positionSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO17DeviceOrientationO8positionSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "position",
+                    "printedName": "position",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO17DeviceOrientationO8positionSSvpZ"
+                  }
+                ],
+                "conformances": [
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss8CopyableP",
+                    "name": "Copyable",
+                    "printedName": "Copyable",
+                    "usr": "s:s8CopyableP"
+                  },
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss9EscapableP",
+                    "name": "Escapable",
+                    "printedName": "Escapable",
+                    "usr": "s:s9EscapableP"
+                  }
+                ],
+                "declKind": "Enum",
+                "kind": "TypeDecl",
+                "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO17DeviceOrientationO",
+                "moduleName": "Sentry",
+                "name": "DeviceOrientation",
+                "printedName": "DeviceOrientation",
+                "usr": "s:6Sentry10BreadcrumbC7DataKeyO17DeviceOrientationO"
+              },
+              {
+                "children": [
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO8fragmentSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO8fragmentSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO8fragmentSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "fragment",
+                    "printedName": "fragment",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO8fragmentSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO20graphQLOperationNameSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO20graphQLOperationNameSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO20graphQLOperationNameSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "graphQLOperationName",
+                    "printedName": "graphQLOperationName",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO20graphQLOperationNameSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO6methodSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO6methodSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO6methodSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "method",
+                    "printedName": "method",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO6methodSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO5querySSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO5querySSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO5querySSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "query",
+                    "printedName": "query",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO5querySSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO6reasonSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO6reasonSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO6reasonSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "reason",
+                    "printedName": "reason",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO6reasonSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO15requestBodySizeSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO15requestBodySizeSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO15requestBodySizeSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "requestBodySize",
+                    "printedName": "requestBodySize",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO15requestBodySizeSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO12requestStartSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO12requestStartSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO12requestStartSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "requestStart",
+                    "printedName": "requestStart",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO12requestStartSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO16responseBodySizeSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO16responseBodySizeSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO16responseBodySizeSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "responseBodySize",
+                    "printedName": "responseBodySize",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO16responseBodySizeSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO10statusCodeSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO10statusCodeSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO10statusCodeSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "statusCode",
+                    "printedName": "statusCode",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO10statusCodeSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO3urlSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO3urlSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO3urlSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "url",
+                    "printedName": "url",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO3urlSSvpZ"
+                  }
+                ],
+                "conformances": [
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss8CopyableP",
+                    "name": "Copyable",
+                    "printedName": "Copyable",
+                    "usr": "s:s8CopyableP"
+                  },
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss9EscapableP",
+                    "name": "Escapable",
+                    "printedName": "Escapable",
+                    "usr": "s:s9EscapableP"
+                  }
+                ],
+                "declKind": "Enum",
+                "kind": "TypeDecl",
+                "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO4HTTPO",
+                "moduleName": "Sentry",
+                "name": "HTTP",
+                "printedName": "HTTP",
+                "usr": "s:6Sentry10BreadcrumbC7DataKeyO4HTTPO"
+              },
+              {
+                "children": [
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO23accessibilityIdentifierSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO23accessibilityIdentifierSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO23accessibilityIdentifierSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "accessibilityIdentifier",
+                    "printedName": "accessibilityIdentifier",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO23accessibilityIdentifierSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO3tagSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO3tagSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO3tagSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "tag",
+                    "printedName": "tag",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO3tagSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO5titleSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO5titleSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO5titleSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "title",
+                    "printedName": "title",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO5titleSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO4viewSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO4viewSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO4viewSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "view",
+                    "printedName": "view",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO4viewSSvpZ"
+                  }
+                ],
+                "conformances": [
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss8CopyableP",
+                    "name": "Copyable",
+                    "printedName": "Copyable",
+                    "usr": "s:s8CopyableP"
+                  },
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss9EscapableP",
+                    "name": "Escapable",
+                    "printedName": "Escapable",
+                    "usr": "s:s9EscapableP"
+                  }
+                ],
+                "declKind": "Enum",
+                "kind": "TypeDecl",
+                "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO5TouchO",
+                "moduleName": "Sentry",
+                "name": "Touch",
+                "printedName": "Touch",
+                "usr": "s:6Sentry10BreadcrumbC7DataKeyO5TouchO"
+              },
+              {
+                "children": [
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO14beingPresentedSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO14beingPresentedSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO14beingPresentedSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "beingPresented",
+                    "printedName": "beingPresented",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO14beingPresentedSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO26isWindowRootViewControllerSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO26isWindowRootViewControllerSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO26isWindowRootViewControllerSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "isWindowRootViewController",
+                    "printedName": "isWindowRootViewController",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO26isWindowRootViewControllerSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO20parentViewControllerSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO20parentViewControllerSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO20parentViewControllerSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "parentViewController",
+                    "printedName": "parentViewController",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO20parentViewControllerSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO24presentingViewControllerSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO24presentingViewControllerSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO24presentingViewControllerSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "presentingViewController",
+                    "printedName": "presentingViewController",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO24presentingViewControllerSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO6screenSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO6screenSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO6screenSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "screen",
+                    "printedName": "screen",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO6screenSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO5titleSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO5titleSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO5titleSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "title",
+                    "printedName": "title",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO5titleSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO6windowSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO6windowSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO6windowSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "window",
+                    "printedName": "window",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO6windowSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO08windowIsD6WindowSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO08windowIsD6WindowSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO08windowIsD6WindowSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "windowIsKeyWindow",
+                    "printedName": "windowIsKeyWindow",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO08windowIsD6WindowSSvpZ"
+                  },
+                  {
+                    "accessors": [
+                      {
+                        "accessorKind": "get",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ],
+                        "declKind": "Accessor",
+                        "implicit": true,
+                        "kind": "Accessor",
+                        "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO11windowLevelSSvgZ",
+                        "moduleName": "Sentry",
+                        "name": "Get",
+                        "printedName": "Get()",
+                        "static": true,
+                        "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO11windowLevelSSvgZ"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      }
+                    ],
+                    "declAttributes": [
+                      "HasStorage"
+                    ],
+                    "declKind": "Var",
+                    "hasStorage": true,
+                    "isLet": true,
+                    "kind": "Var",
+                    "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO11windowLevelSSvpZ",
+                    "moduleName": "Sentry",
+                    "name": "windowLevel",
+                    "printedName": "windowLevel",
+                    "static": true,
+                    "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO11windowLevelSSvpZ"
+                  }
+                ],
+                "conformances": [
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss8CopyableP",
+                    "name": "Copyable",
+                    "printedName": "Copyable",
+                    "usr": "s:s8CopyableP"
+                  },
+                  {
+                    "kind": "Conformance",
+                    "mangledName": "$ss9EscapableP",
+                    "name": "Escapable",
+                    "printedName": "Escapable",
+                    "usr": "s:s9EscapableP"
+                  }
+                ],
+                "declKind": "Enum",
+                "kind": "TypeDecl",
+                "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO11UILifecycleO",
+                "moduleName": "Sentry",
+                "name": "UILifecycle",
+                "printedName": "UILifecycle",
+                "usr": "s:6Sentry10BreadcrumbC7DataKeyO11UILifecycleO"
+              }
+            ],
+            "conformances": [
+              {
+                "kind": "Conformance",
+                "mangledName": "$ss8CopyableP",
+                "name": "Copyable",
+                "printedName": "Copyable",
+                "usr": "s:s8CopyableP"
+              },
+              {
+                "kind": "Conformance",
+                "mangledName": "$ss9EscapableP",
+                "name": "Escapable",
+                "printedName": "Escapable",
+                "usr": "s:s9EscapableP"
+              }
+            ],
+            "declKind": "Enum",
+            "isFromExtension": true,
+            "kind": "TypeDecl",
+            "mangledName": "$s6Sentry10BreadcrumbC7DataKeyO",
+            "moduleName": "Sentry",
+            "name": "DataKey",
+            "printedName": "DataKey",
+            "usr": "s:6Sentry10BreadcrumbC7DataKeyO"
+          },
+          {
             "accessors": [
               {
                 "accessorKind": "get",

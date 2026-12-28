@@ -179,13 +179,13 @@ final class SentrySystemEventBreadcrumbs: NSObject {
         // W3C spec says level must be null if it is unknown
         if currentState != .unknown && currentLevel != -1.0 {
             let w3cLevel = currentLevel * 100
-            batteryData["level"] = NSNumber(value: w3cLevel)
+            batteryData[Breadcrumb.DataKey.DeviceEvent.batteryLevel] = NSNumber(value: w3cLevel)
         } else {
             SentrySDKLog.debug("batteryLevel is unknown.")
         }
 
-        batteryData["plugged"] = isPlugged
-        batteryData["action"] = "BATTERY_STATE_CHANGE"
+        batteryData[Breadcrumb.DataKey.DeviceEvent.batteryPlugged] = isPlugged
+        batteryData[Breadcrumb.DataKey.DeviceEvent.action] = "BATTERY_STATE_CHANGE"
 
         return batteryData
     }
@@ -222,9 +222,9 @@ final class SentrySystemEventBreadcrumbs: NSObject {
         }
 
         if currentOrientation.isLandscape {
-            crumb.setData(value: "landscape", key: "position")
+            crumb.setData(value: "landscape", key: Breadcrumb.DataKey.DeviceOrientation.position)
         } else {
-            crumb.setData(value: "portrait", key: "position")
+            crumb.setData(value: "portrait", key: Breadcrumb.DataKey.DeviceOrientation.position)
         }
         crumb.type = "navigation"
         delegate?.add(crumb)
@@ -254,7 +254,7 @@ final class SentrySystemEventBreadcrumbs: NSObject {
     @objc private func systemEventTriggered(_ notification: Notification) {
         let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent)
         crumb.type = "system"
-        crumb.setData(value: notification.name.rawValue, key: "action")
+        crumb.setData(value: notification.name.rawValue, key: Breadcrumb.DataKey.DeviceEvent.action)
         delegate?.add(crumb)
     }
 
@@ -303,12 +303,12 @@ final class SentrySystemEventBreadcrumbs: NSObject {
         let offset = dateProvider.timezoneOffset()
 
         var dataDict: [String: Any] = [
-            "action": "TIMEZONE_CHANGE",
-            "current_seconds_from_gmt": Int64(offset)
+            Breadcrumb.DataKey.DeviceEvent.action: "TIMEZONE_CHANGE",
+            Breadcrumb.DataKey.DeviceEvent.currentSecondsFromGMT: Int64(offset)
         ]
 
         if let storedOffset = storedOffset {
-            dataDict["previous_seconds_from_gmt"] = storedOffset
+            dataDict[Breadcrumb.DataKey.DeviceEvent.previousSecondsFromGMT] = storedOffset
         }
 
         let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent, data: dataDict)
@@ -346,7 +346,7 @@ final class SentrySystemEventBreadcrumbs: NSObject {
         crumb.type = "system"
 
         // We don't add the timezone here, because we already add it in timezoneEventTriggered.
-        crumb.setData(value: "SIGNIFICANT_TIME_CHANGE", key: "action")
+        crumb.setData(value: "SIGNIFICANT_TIME_CHANGE", key: Breadcrumb.DataKey.DeviceEvent.action)
 
         delegate?.add(crumb)
     }
@@ -379,7 +379,7 @@ private extension SentrySystemEventBreadcrumbs {
     @objc func systemClockDidChangeTriggered(_ notification: Notification) {
         let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent)
         crumb.type = "system"
-        crumb.setData(value: "SYSTEM_CLOCK_CHANGE", key: "action")
+        crumb.setData(value: "SYSTEM_CLOCK_CHANGE", key: Breadcrumb.DataKey.DeviceEvent.action)
 
         delegate?.add(crumb)
     }
