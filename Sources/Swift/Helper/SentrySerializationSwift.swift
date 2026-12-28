@@ -216,18 +216,23 @@ internal import _SentryPrivate
                         i += 1 // 0-byte attachment
                     }
 
-                    if bodyLength > 0 && data.count < (i + 1 + Int(bodyLength)) {
+                    // The length comes from the envelope and can be any value. Compare it with the remaining
+                    // bytes before converting it, because converting or adding a huge value would crash.
+                    let bodyStart = i + 1
+                    let remainingBytes = max(0, data.count - bodyStart)
+                    guard bodyLength <= UInt(remainingBytes) else {
                         SentrySDKLog.error(
-                            "Envelope is corrupted or has invalid data. Trying to read \(bodyLength) bytes by skipping \(i + 1) from a buffer of \(data.count) bytes."
+                            "Envelope is corrupted or has invalid data. Trying to read \(bodyLength) bytes by skipping \(bodyStart) from a buffer of \(data.count) bytes."
                         )
                         return nil
                     }
 
-                    let itemBody = (data as NSData).subdata(with: NSRange(location: i + 1, length: Int(bodyLength)))
+                    let itemBodyLength = Int(bodyLength)
+                    let itemBody = (data as NSData).subdata(with: NSRange(location: bodyStart, length: itemBodyLength))
                     let envelopeItem = SentryEnvelopeItem(header: itemHeader, data: itemBody)
                     items.append(envelopeItem)
 
-                    i = i + 1 + Int(bodyLength)
+                    i = bodyStart + itemBodyLength
                     itemHeaderStart = i
                 } catch {
                     SentrySDKLog.error("Failed to parse envelope item header \(error)")
