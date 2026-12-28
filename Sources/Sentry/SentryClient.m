@@ -290,6 +290,9 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
                           currentScope:(SentryScope *_Nullable)currentScope
                                   hint:(SentryHint *)hint
 {
+    // Frames from this method down to the stack capture are always SDK frames. Entry points with
+    // their own marker further up the stack take precedence.
+    sentry_mark_capture_boundary_if_none();
     NSParameterAssert(event);
     if (event == nil) {
         return nil;

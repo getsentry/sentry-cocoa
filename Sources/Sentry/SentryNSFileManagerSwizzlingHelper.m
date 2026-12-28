@@ -1,4 +1,5 @@
 #import "SentryNSFileManagerSwizzlingHelper.h"
+#import "SentryStacktraceBuilder.h"
 #import "SentrySwift.h"
 #import "SentrySwizzle.h"
 #import "SentryTraceOrigin.h"
@@ -35,6 +36,7 @@ static BOOL swizzlingIsActive = FALSE;
             SentrySWArguments(
                 NSString * path, NSData * data, NSDictionary<NSFileAttributeKey, id> * attributes),
             SentrySWReplacement({
+                sentry_mark_capture_boundary();
                 return _tracker != nil
                     ? [_tracker
                           measureNSFileManagerCreateFileAtPath:path

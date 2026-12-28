@@ -1,4 +1,5 @@
 #import "SentryNSDataSwizzlingHelper.h"
+#import "SentryStacktraceBuilder.h"
 #import "SentrySwift.h"
 #import "SentrySwizzle.h"
 #import "SentryTraceOrigin.h"
@@ -26,6 +27,7 @@ static BOOL swizzlingIsActive = FALSE;
     SentrySwizzleInstanceMethod(NSData.class, writeToFileAtomicallySelector,
         SentrySWReturnType(BOOL), SentrySWArguments(NSString * path, BOOL useAuxiliaryFile),
         SentrySWReplacement({
+            sentry_mark_capture_boundary();
             return _tracker != nil
                 ? [_tracker measureNSData:self
                               writeToFile:path
@@ -43,6 +45,7 @@ static BOOL swizzlingIsActive = FALSE;
         SentrySWReturnType(BOOL),
         SentrySWArguments(NSString * path, NSDataWritingOptions writeOptionsMask, NSError * *error),
         SentrySWReplacement({
+            sentry_mark_capture_boundary();
             return _tracker != nil
                 ? [_tracker measureNSData:self
                               writeToFile:path
@@ -63,6 +66,7 @@ static BOOL swizzlingIsActive = FALSE;
         SentrySWReturnType(NSData *),
         SentrySWArguments(NSString * path, NSDataReadingOptions options, NSError * *error),
         SentrySWReplacement({
+            sentry_mark_capture_boundary();
             return _tracker != nil
                 ? [_tracker
                       measureNSDataFromFile:path
@@ -81,6 +85,7 @@ static BOOL swizzlingIsActive = FALSE;
     SEL initWithContentsOfFileSelector = NSSelectorFromString(@"initWithContentsOfFile:");
     SentrySwizzleInstanceMethod(NSData.class, initWithContentsOfFileSelector,
         SentrySWReturnType(NSData *), SentrySWArguments(NSString * path), SentrySWReplacement({
+            sentry_mark_capture_boundary();
             return _tracker != nil
                 ? [_tracker measureNSDataFromFile:path
                                            origin:SentryTraceOriginAutoNSData
@@ -97,6 +102,7 @@ static BOOL swizzlingIsActive = FALSE;
         SentrySWReturnType(NSData *),
         SentrySWArguments(NSURL * url, NSDataReadingOptions options, NSError * *error),
         SentrySWReplacement({
+            sentry_mark_capture_boundary();
             // ObjC callers such as MessageUI may pass a nil URL. The tracker takes a non-optional
             // Swift URL and bridging nil to it traps, so let the original handle it untracked.
             return _tracker != nil && url != nil

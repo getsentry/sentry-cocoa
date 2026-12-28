@@ -28,6 +28,7 @@ extension SentryTypedSwizzle {
             key: key.pointer
         ) { getOriginal in
             { receiver, request, error in
+                sentry_mark_capture_boundary()
                 let callOriginal: (AnyObject, NSFetchRequest<NSFetchRequestResult>, NSErrorPointer) -> NSArray? = { receiver, request, error in
                     let original = unsafeBitCast(
                         getOriginal(),
@@ -69,6 +70,7 @@ extension SentryTypedSwizzle {
             key: key.pointer
         ) { getOriginal in
             { receiver, error in
+                sentry_mark_capture_boundary()
                 let callOriginal: (AnyObject, NSErrorPointer) -> ObjCBool = { receiver, error in
                     let original = unsafeBitCast(
                         getOriginal(),

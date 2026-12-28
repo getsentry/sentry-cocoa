@@ -36,6 +36,8 @@ extension SentryTypedSwizzle {
             key: key.pointer
         ) { getOriginal in
             { receiver, state in
+                // A failed request captures the stack of the thread that changes the task state.
+                sentry_mark_capture_boundary()
                 let callOriginal: (AnyObject, URLSessionTask.State) -> Void = { receiver, forwardedState in
                     let original = unsafeBitCast(
                         getOriginal(),
