@@ -162,4 +162,93 @@ final class UrlSanitizedTests: XCTestCase {
         XCTAssertEqual(sut.query, "query=value")
     }
 
+    func testFragment_whenPairHasSensitiveKey_shouldFilterValue() {
+        // -- Arrange --
+        let url = URL(string: "http://sentry.io#access_token=abc123&state=xyz")!
+
+        // -- Act --
+        let sut = UrlSanitized(URL: url)
+
+        // -- Assert --
+        XCTAssertEqual(sut.fragment, "access_token=[Filtered]&state=xyz")
+    }
+
+    func testFragment_whenHashRouteHasQuery_shouldFilterOnlyQueryValues() {
+        // -- Arrange --
+        let url = URL(string: "http://sentry.io#/callback?token=abc&page=2")!
+
+        // -- Act --
+        let sut = UrlSanitized(URL: url)
+
+        // -- Assert --
+        XCTAssertEqual(sut.fragment, "/callback?token=[Filtered]&page=2")
+    }
+
+    func testFragment_whenNotKeyValuePair_shouldKeepFragment() {
+        // -- Arrange --
+        let url = URL(string: "http://sentry.io#/settings/token")!
+
+        // -- Act --
+        let sut = UrlSanitized(URL: url)
+
+        // -- Assert --
+        XCTAssertEqual(sut.fragment, "/settings/token")
+    }
+
+    func testFragment_whenSensitiveKeyIsPercentEncoded_shouldFilterValue() {
+        // -- Arrange --
+        let url = URL(string: "http://sentry.io#access%5Ftoken=abc")!
+
+        // -- Act --
+        let sut = UrlSanitized(URL: url)
+
+        // -- Assert --
+        XCTAssertEqual(sut.fragment, "access_token=[Filtered]")
+    }
+
+    func testFragment_whenSensitiveValueContainsEncodedSeparators_shouldFilterWholeValue() {
+        // -- Arrange --
+        let url = URL(string: "http://sentry.io#token=abc%26def%3Dghi&page=2")!
+
+        // -- Act --
+        let sut = UrlSanitized(URL: url)
+
+        // -- Assert --
+        XCTAssertEqual(sut.fragment, "token=[Filtered]&page=2")
+    }
+
+    func testQuery_whenPairHasSensitiveKey_shouldFilterValue() {
+        // -- Arrange --
+        let url = URL(string: "http://sentry.io?token=abc&page=2")!
+
+        // -- Act --
+        let sut = UrlSanitized(URL: url)
+
+        // -- Assert --
+        XCTAssertEqual(sut.query, "token=[Filtered]&page=2")
+        XCTAssertEqual(sut.queryItems?.first?.value, "[Filtered]")
+        XCTAssertEqual(sut.queryItems?.last?.value, "2")
+    }
+
+    func testQuery_whenKeyIsRepeated_shouldFilterEveryValue() {
+        // -- Arrange --
+        let url = URL(string: "http://sentry.io?Password=a&Password=b")!
+
+        // -- Act --
+        let sut = UrlSanitized(URL: url)
+
+        // -- Assert --
+        XCTAssertEqual(sut.query, "Password=[Filtered]&Password=[Filtered]")
+    }
+
+    func testQuery_whenNoSensitiveKeys_shouldKeepQuery() {
+        // -- Arrange --
+        let url = URL(string: "http://sentry.io?debug&search=hello%20world&redirect=a%26b")!
+
+        // -- Act --
+        let sut = UrlSanitized(URL: url)
+
+        // -- Assert --
+        XCTAssertEqual(sut.query, "debug&search=hello world&redirect=a&b")
+    }
 }
