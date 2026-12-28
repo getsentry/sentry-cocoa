@@ -1,6 +1,6 @@
-#import "SentryProfilingConditionals.h"
+#import "SentryProfilerTestConditionals.h"
 
-#if SENTRY_TARGET_PROFILING_SUPPORTED && defined(__arm64__) && !__has_feature(thread_sanitizer)
+#if SENTRY_PROFILER_TESTS_SUPPORTED && defined(__arm64__) && !__has_feature(thread_sanitizer)
 
 #    import "SentryBacktrace.hpp"
 #    import "SentrySamplingProfiler.hpp"
