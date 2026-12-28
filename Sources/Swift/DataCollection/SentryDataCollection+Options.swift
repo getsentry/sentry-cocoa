@@ -39,6 +39,9 @@ extension SentryDataCollection {
         /// Controls URL query parameter filtering. All query parameter key names are always included;
         /// the SDK scrubs values for keys matching the sensitive denylist or custom allow/deny terms.
         ///
+        /// Also applies to URL fragments: `key=value` pairs are filtered the same way, and
+        /// ``SentryDataCollection/KeyValueCollectionBehavior/off`` drops the fragment.
+        ///
         /// Defaults to ``SentryDataCollection/KeyValueCollectionBehavior/denyList(terms:)`` (built-in sensitive
         /// denylist only).
         public var urlQueryParams: SentryDataCollection.KeyValueCollectionBehavior
@@ -53,7 +56,7 @@ extension SentryDataCollection {
         ///   - cookies: Cookie collection behavior. Defaults to `.denyList()`.
         ///   - httpHeaders: HTTP header collection for request/response. Defaults to both `.denyList()`.
         ///   - httpBodies: Body types to collect. Defaults to `.all`; pass `[]` to disable.
-        ///   - urlQueryParams: Query parameter collection behavior. Defaults to `.denyList()`.
+        ///   - urlQueryParams: Query parameter and URL fragment collection behavior. Defaults to `.denyList()`.
         public init(
             userInfo: Bool = true,
             cookies: SentryDataCollection.KeyValueCollectionBehavior = .denyList(),

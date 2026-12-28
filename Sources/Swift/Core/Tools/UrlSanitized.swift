@@ -53,7 +53,13 @@ import Foundation
     }
 
     public var fragment: String? {
-        components?.fragment
+        guard urlQueryParamsBehavior != .off, let components, components.fragment != nil,
+              let encodedFragment = components.percentEncodedFragment else {
+            return nil
+        }
+
+        let filteredFragment = filterFragment(encodedFragment)
+        return filteredFragment.removingPercentEncoding ?? filteredFragment
     }
 
     // MARK: - Helpers
@@ -81,6 +87,35 @@ import Foundation
         filterQueryItems(&components)
 
         return components
+    }
+
+    /// Filters `key=value` pairs like query parameters and keeps any other text, such as anchors and hash routes.
+    /// Expects a percent-encoded fragment, so separators inside a value don't split it.
+    private func filterFragment(_ fragment: String) -> String {
+        let route: Substring
+        let pairs: Substring
+        if let querySeparator = fragment.firstIndex(of: "?") {
+            route = fragment[...querySeparator]
+            pairs = fragment[fragment.index(after: querySeparator)...]
+        } else {
+            route = ""
+            pairs = fragment[...]
+        }
+
+        let filteredPairs = pairs.split(separator: "&", omittingEmptySubsequences: false).map { pair -> String in
+            guard let separator = pair.firstIndex(of: "=") else {
+                return String(pair)
+            }
+            let encodedName = String(pair[..<separator])
+            let name = encodedName.removingPercentEncoding ?? encodedName
+            let value = String(pair[pair.index(after: separator)...])
+            let filteredValue = SentryDataCollection.KeyValueFilter.filter(
+                [name: value],
+                behavior: urlQueryParamsBehavior
+            )[name] ?? Self.SENSITIVE_DATA_SUBSTITUTE
+            return "\(encodedName)=\(filteredValue)"
+        }
+        return route + filteredPairs.joined(separator: "&")
     }
 
     private func filterQueryItems(_ components: inout URLComponents) {
