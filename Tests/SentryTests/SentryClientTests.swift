@@ -1373,6 +1373,24 @@ final class SentryClientTests: XCTestCase {
         }
     }
 
+    func testCaptureError_whenPropagationContextHasSamplingFields_shouldAddSampleRandToTraceContext() throws {
+        // -- Arrange --
+        let scope = Scope()
+        let traceId = SentryId()
+        scope.setPropagationContext(traceId: traceId, spanId: SpanId(), sampled: true, sampleRand: 0.25)
+        let sut = fixture.getSut()
+
+        // -- Act --
+        sut.capture(error: error, scope: scope)
+
+        // -- Assert --
+        let arguments = try XCTUnwrap(fixture.transportAdapter.sendEventWithTraceStateInvocations.last)
+        let traceContext = try XCTUnwrap(arguments.traceContext)
+        XCTAssertEqual(traceContext.traceId, traceId)
+        XCTAssertNil(traceContext.sampled)
+        XCTAssertEqual(traceContext.sampleRand, "0.250000")
+    }
+
     func testCaptureErrorWithOutSession() throws {
         let sessionBlockExpectation = expectation(description: "session block gets called")
         let scope = Scope()

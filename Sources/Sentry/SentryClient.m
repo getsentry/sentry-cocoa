@@ -213,10 +213,14 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
     }
 
     if (event.error || event.exceptions.count > 0) {
-        SentryId *traceId = currentScopeSpan.traceId ?: scope.propagationContext.traceId;
-        return [[SentryTraceContext alloc] initWithTraceId:traceId
-                                                   options:self.options
-                                                  replayId:scope.replayId];
+        if (currentScopeSpan != nil) {
+            return [[SentryTraceContext alloc] initWithTraceId:currentScopeSpan.traceId
+                                                       options:self.options
+                                                      replayId:scope.replayId];
+        }
+        return [[SentryTraceContext alloc] initWithPropagationContext:scope.propagationContext
+                                                              options:self.options
+                                                             replayId:scope.replayId];
     }
 
     return nil;

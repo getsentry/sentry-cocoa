@@ -30,6 +30,83 @@ final class SentryOutgoingTraceTests: XCTestCase {
         XCTAssertEqual(baggage.environment, "test")
     }
 
+    func testCurrent_whenNoSpan_shouldNotPropagateSamplingFields() throws {
+        // -- Arrange --
+        let scope = Scope()
+
+        // -- Act --
+        let trace = SentryOutgoingTrace.current(scope: scope, options: options)
+
+        // -- Assert --
+        XCTAssertEqual(trace.traceHeader.sampled, .undecided)
+        XCTAssertEqual(
+            trace.traceHeader.value(),
+            "\(scope.propagationContext.traceId.sentryIdString)-\(scope.propagationContext.spanId.sentrySpanIdString)"
+        )
+        let baggage = try XCTUnwrap(trace.baggage)
+        XCTAssertNil(baggage.sampled)
+        XCTAssertNil(baggage.sampleRand)
+        XCTAssertNil(baggage.sampleRate)
+    }
+
+    func testCurrent_whenPropagationContextSampled_shouldPropagateSampledFlagAndSampleRand() throws {
+        // -- Arrange --
+        let scope = Scope()
+        let traceId = SentryId()
+        let spanId = SpanId()
+        scope.setPropagationContext(traceId: traceId, spanId: spanId, sampled: true, sampleRand: 0.25)
+
+        // -- Act --
+        let trace = SentryOutgoingTrace.current(scope: scope, options: options)
+
+        // -- Assert --
+        XCTAssertFalse(trace.isFromSpan)
+        XCTAssertEqual(
+            trace.traceHeader.value(),
+            "\(traceId.sentryIdString)-\(spanId.sentrySpanIdString)-1"
+        )
+        let baggage = try XCTUnwrap(trace.baggage)
+        XCTAssertEqual(baggage.traceId, traceId)
+        XCTAssertNil(baggage.sampled)
+        XCTAssertEqual(baggage.sampleRand, "0.250000")
+        let header = baggage.toHTTPHeader(withOriginalBaggage: nil)
+        XCTAssertFalse(header.contains("sentry-sampled"), header)
+        XCTAssertTrue(header.contains("sentry-sample_rand=0.250000"), header)
+    }
+
+    func testCurrent_whenPropagationContextNotSampled_shouldPropagateSampledFlagAndSampleRand() throws {
+        // -- Arrange --
+        let scope = Scope()
+        let traceId = SentryId()
+        let spanId = SpanId()
+        scope.setPropagationContext(traceId: traceId, spanId: spanId, sampled: false, sampleRand: 0.75)
+
+        // -- Act --
+        let trace = SentryOutgoingTrace.current(scope: scope, options: options)
+
+        // -- Assert --
+        XCTAssertEqual(
+            trace.traceHeader.value(),
+            "\(traceId.sentryIdString)-\(spanId.sentrySpanIdString)-0"
+        )
+        let baggage = try XCTUnwrap(trace.baggage)
+        XCTAssertNil(baggage.sampled)
+        XCTAssertEqual(baggage.sampleRand, "0.750000")
+    }
+
+    func testCurrent_whenSampleRandOutOfRange_shouldIgnoreSampleRand() throws {
+        // -- Arrange --
+        let scope = Scope()
+        scope.setPropagationContext(traceId: SentryId(), spanId: SpanId(), sampled: true, sampleRand: 1.0)
+
+        // -- Act --
+        let trace = SentryOutgoingTrace.current(scope: scope, options: options)
+
+        // -- Assert --
+        let baggage = try XCTUnwrap(trace.baggage)
+        XCTAssertNil(baggage.sampleRand)
+    }
+
     func testCurrent_whenTracerBoundToScope_shouldUseSpan() throws {
         // -- Arrange --
         let scope = Scope()

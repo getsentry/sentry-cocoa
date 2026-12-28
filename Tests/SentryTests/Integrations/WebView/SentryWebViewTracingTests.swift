@@ -87,6 +87,25 @@ final class SentryWebViewTracingTests: XCTestCase {
         XCTAssertEqual(entries["sentry-environment"], "test")
     }
 
+    func testMakeScriptSource_whenPropagationContextSampled_shouldIncludeSampledFlag() throws {
+        // -- Arrange --
+        let scope = Scope()
+        let hub = makeHub(scope: scope)
+        let traceId = SentryId()
+        let spanId = SpanId()
+        scope.setPropagationContext(traceId: traceId, spanId: spanId, sampled: true, sampleRand: 0.25)
+
+        // -- Act --
+        let source = try XCTUnwrap(SentryWebViewTracePropagation.makeScriptSource(allowedHosts: ["example.com"], hub: hub))
+        let tags = try evaluate(source, host: "example.com")
+
+        // -- Assert --
+        XCTAssertEqual(tags["sentry-trace"], "\(traceId.sentryIdString)-\(spanId.sentrySpanIdString)-1")
+        let entries = SentryBaggageSerialization.decode(try XCTUnwrap(tags["baggage"]))
+        XCTAssertEqual(entries["sentry-sample_rand"], "0.250000")
+        XCTAssertNil(entries["sentry-sampled"])
+    }
+
     func testMakeScriptSource_whenSpanActive_shouldUseSpanAndStripTransaction() throws {
         // -- Arrange --
         let scope = Scope()

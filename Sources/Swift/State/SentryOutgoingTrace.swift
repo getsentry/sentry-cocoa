@@ -20,13 +20,15 @@ struct SentryOutgoingTrace {
             )
         }
 
+        // Read the propagation context once, so a concurrent change can't mix two traces.
+        let propagationContext = scope.propagationContext
         let baggage = TraceContext(
-            trace: scope.propagationContextTraceId,
+            propagationContext: propagationContext,
             options: options,
             replayId: scope.replayId
         ).toBaggage()
         return SentryOutgoingTrace(
-            traceHeader: scope.propagationContextTraceHeader,
+            traceHeader: propagationContext.traceHeader,
             baggage: baggage,
             isFromSpan: false
         )

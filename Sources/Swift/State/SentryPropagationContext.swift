@@ -12,18 +12,43 @@ internal import _SentryPrivate
     /// The id of the span that acts as the parent of data captured without an active span.
     @objc public let spanId: SpanId
 
+    /// The sampling decision a hybrid SDK made for this trace, or `nil` when none was provided.
+    let sampled: Bool?
+
+    /// The random value a hybrid SDK used to make the sampling decision, or `nil` when none was
+    /// provided.
+    let sampleRand: Double?
+
     @_spi(Private) @objc public var traceHeader: TraceHeader {
-        TraceHeader(trace: traceId, spanId: spanId, sampled: .no)
+        // Without a decision the header carries no sampled flag, same as sentry-java, so the
+        // downstream service makes the sampling decision itself.
+        let decision: SentrySampleDecision
+        switch sampled {
+        case .some(true): decision = .yes
+        case .some(false): decision = .no
+        case .none: decision = .undecided
+        }
+        return TraceHeader(trace: traceId, spanId: spanId, sampled: decision)
     }
 
     override init() {
         self.traceId = SentryId()
         self.spanId = SpanId()
+        self.sampled = nil
+        self.sampleRand = nil
     }
 
-    init(traceId: SentryId, spanId: SpanId) {
+    init(traceId: SentryId, spanId: SpanId, sampled: Bool? = nil, sampleRand: Double? = nil) {
         self.traceId = traceId
         self.spanId = spanId
+        self.sampled = sampled
+        if let sampleRand, !(0..<1).contains(sampleRand) {
+            // A value outside of [0, 1) would make downstream SDKs sample inconsistently.
+            SentrySDKLog.warning("Ignoring sampleRand \(sampleRand), because it is not in the range [0, 1).")
+            self.sampleRand = nil
+        } else {
+            self.sampleRand = sampleRand
+        }
     }
 
     func traceContextForEvent() -> [String: String] {

@@ -222,7 +222,7 @@ enum SentryWebViewTracePropagation {
 
         let trace = SentryOutgoingTrace.current(scope: hub.scope, options: options)
         guard let hostsLiteral = jsonLiteral(normalizedHosts),
-              let sentryTraceLiteral = jsonLiteral(sentryTraceValue(for: trace)),
+              let sentryTraceLiteral = jsonLiteral(trace.traceHeader.value()),
               let baggageLiteral = jsonLiteral(baggageValue(for: trace)) else {
             SentrySDKLog.error("Failed to encode the WebView trace propagation script.")
             return nil
@@ -248,20 +248,6 @@ enum SentryWebViewTracePropagation {
         }catch(e){}})();
         true;
         """
-    }
-
-    /// The propagation context's header is marked as not sampled. The browser SDK would inherit
-    /// that decision and drop its pageload, so the flag is omitted to let the page decide, matching
-    /// the JavaScript SDK when no span is active.
-    static func sentryTraceValue(for trace: SentryOutgoingTrace) -> String {
-        guard !trace.isFromSpan else {
-            return trace.traceHeader.value()
-        }
-        return TraceHeader(
-            trace: trace.traceHeader.traceId,
-            spanId: trace.traceHeader.spanId,
-            sampled: .undecided
-        ).value()
     }
 
     /// Returns the `baggage` header without `sentry-transaction`, or `nil` if nothing remains.
