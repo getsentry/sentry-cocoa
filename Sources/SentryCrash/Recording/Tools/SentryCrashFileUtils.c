@@ -589,8 +589,9 @@ static bool
 fillReadBuffer(SentryCrashBufferedReader *reader)
 {
     if (reader->dataStartPos > 0) {
-        memmove(reader->buffer, reader->buffer + reader->dataStartPos, reader->dataStartPos);
-        reader->dataEndPos -= reader->dataStartPos;
+        int remainingData = reader->dataEndPos - reader->dataStartPos;
+        memmove(reader->buffer, reader->buffer + reader->dataStartPos, (size_t)remainingData);
+        reader->dataEndPos = remainingData;
         reader->dataStartPos = 0;
         reader->buffer[reader->dataEndPos] = '\0';
     }
