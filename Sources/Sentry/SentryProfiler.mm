@@ -153,7 +153,7 @@ sentry_isLaunchProfileCorrelatedToTraces(void)
 
 - (BOOL)usesFlutterMode
 {
-    return _samplingProfiler != nullptr && _samplingProfiler->allows8ByteAlignedFrames();
+    return _samplingProfiler != nullptr && _samplingProfiler->usesFlutterMode();
 }
 
 - (BOOL)isRunning

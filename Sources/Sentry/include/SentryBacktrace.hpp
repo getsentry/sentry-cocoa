@@ -58,10 +58,10 @@ namespace profiling {
      *
      * @param f The function to call for each entry.
      * @param cache The cache used to look up thread metadata.
-     * @param allow8ByteAlignedFrames Allow 8-byte-aligned frame pointers on ARM64.
+     * @param flutterMode Use Flutter stack walking rules for all sampled threads.
      */
     void enumerateBacktracesForAllThreads(const std::function<void(const Backtrace &)> &f,
-        ThreadMetadataCache *cache, bool allow8ByteAlignedFrames = false);
+        ThreadMetadataCache *cache, bool flutterMode = false);
 
 } // namespace profiling
 } // namespace sentry

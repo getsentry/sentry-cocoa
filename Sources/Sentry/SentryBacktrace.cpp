@@ -135,7 +135,7 @@ namespace profiling {
 
     void
     enumerateBacktracesForAllThreads(const std::function<void(const Backtrace &)> &f,
-        ThreadMetadataCache *cache, bool allow8ByteAlignedFrames)
+        ThreadMetadataCache *cache, bool flutterMode)
     {
         const auto pair = ThreadHandle::allExcludingCurrent();
         for (const auto &thread : pair.first) {
@@ -190,7 +190,7 @@ namespace profiling {
                 }
 
                 depth = backtrace(*thread, *pair.second, addresses, stackBounds, &reachedEndOfStack,
-                    kMaxBacktraceDepth, 0, allow8ByteAlignedFrames);
+                    kMaxBacktraceDepth, 0, flutterMode);
 
                 thread->resume();
             }
