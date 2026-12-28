@@ -110,6 +110,7 @@
 - Show the failed C assertion in the crash event's exception value instead of generic `SIGABRT` details when Darwin records the assertion message (#10049)
 - Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#9887)
 - Allow using Spotlight without a DSN. When `enableSpotlight` is `true` and no DSN is set, the SDK now sends events and transactions to Spotlight only (#10170)
+- Remove SDK frames from the stack traces of captured events and of file I/O and Core Data spans when the SDK is linked statically, for example when it is built from source with Swift Package Manager (#10242)
 
 ### Fixes
 
