@@ -15,7 +15,10 @@ public struct SentryInternalProfilingApi {
         self.dateProvider = dependencies.dateProvider
     }
 
-    /// Enables Flutter stack walking for all threads in subsequently started profilers.
+    /// Applies Flutter stack walking rules to all threads in newly started profilers.
+    /// On ARM64, the profiler accepts 8-byte-aligned frame pointers. On all architectures,
+    /// it keeps the innermost 128 frames when a stack exceeds the depth limit.
+    ///
     /// Set this before calling `SentrySDK.start` so launch profiling uses it on the
     /// next app launch. Changing it leaves a running sampler unchanged, even on
     /// repeated starts. The setting resets on SDK close.
