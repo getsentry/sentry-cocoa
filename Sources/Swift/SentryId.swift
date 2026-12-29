@@ -96,7 +96,7 @@ public class SentryId: NSObject {
 func sentryId(from object: Any?) -> SentryId {
     guard let sentryId = object as? SentryId else {
         SentrySDKLog.error(
-            "Expected a SentryId and received \(String(describing: type(of: object))). Returning an empty id."
+            "Expected a SentryId and received \(String(describing: object.map { type(of: $0) }))). Returning an empty id."
         )
         return SentryId.empty
     }
