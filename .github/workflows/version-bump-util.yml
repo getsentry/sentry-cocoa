@@ -91,12 +91,6 @@ jobs:
           echo "OLD_VERSION is not defined. Make sure this script is reading the version from the correct file."
           exit 1
 
-      - name: Create fake xcframework for update-package-sha.sh
-        run: |
-          mkdir -p XCFrameworkBuildPath
-          echo "<FAKE STATIC ZIP>" > XCFrameworkBuildPath/Sentry.xcframework.zip
-          echo "<FAKE SENTRYOBJC STATIC ZIP>" > XCFrameworkBuildPath/SentryObjC-Static.xcframework.zip
-
       - name: Bump version
         env:
           NEW_VERSION: ${{ steps.generate-version-number.outputs.NEW_VERSION }}
@@ -104,14 +98,9 @@ jobs:
         run: ./scripts/bump.sh "$OLD_VERSION" "$NEW_VERSION"
 
       - name: Verify outputs of bump.sh
-        run: ./scripts/verify-version.sh --version "${{ steps.generate-version-number.outputs.NEW_VERSION }}"
-
-      - name: Verify outputs of update-package-sha.sh
         run: |
-          ./scripts/verify-package-sha.sh \
-            --static-checksum "7062a80f8a80f8b6d812698af87384751567a6aaa0df6f03b0596d728b22dcfd" \
-            --sentryobjc-static-checksum "75efb1ba6f25d0f666d07474cf3e35bb56688bb938d04ba48bd42a986f8810a1" \
-            --last-release-runid "${{ github.run_id }}"
+          ./scripts/verify-version.sh --version "${{ steps.generate-version-number.outputs.NEW_VERSION }}"
+          git diff --exit-code -- 'Package*.swift' distribution/apple-binaries/Package.swift
 
   # This check validates that either version-bump-util passed or was skipped, which allows us
   # to make version-bump-util a required check with only running the version-bump-util when required.
