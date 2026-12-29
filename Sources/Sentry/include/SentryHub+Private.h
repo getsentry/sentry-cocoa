@@ -67,7 +67,8 @@ NS_ASSUME_NONNULL_BEGIN
  * Returns YES when a fatal-event capture was accepted or intentionally discarded. Returns NO when
  * the snapshotted client became unavailable, making the capture retryable.
  */
-- (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId client:(SentryClientInternal *)client;
+- (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId
+                                   client:(SENTRY_SWIFT_MIGRATION_ID(SentryClientInternal))client;
 
 - (void)closeCachedSessionWithTimestamp:(NSDate *_Nullable)timestamp;
 

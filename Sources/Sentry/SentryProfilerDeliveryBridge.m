@@ -44,8 +44,8 @@ static NSMutableDictionary<NSString *, id> *_Nullable _sentry_enrichedTraceProfi
 #    endif
     );
     if (payload == nil) {
-        [hub.getClient recordLostEvent:SentryDataCategoryProfile
-                                reason:SentryDiscardReasonEventProcessor];
+        [((SentryClientInternal *)hub.getClient) recordLostEvent:SentryDataCategoryProfile
+                                                          reason:SentryDiscardReasonEventProcessor];
         return nil;
     }
 
@@ -69,9 +69,9 @@ static NSMutableDictionary<NSString *, id> *_Nullable _sentry_enrichedTraceProfi
     payload[SENTRY_CONTEXT_DEVICE_KEY] = deviceDict;
 
     payload[@"profile_id"] = [[[SentryId alloc] init] sentryIdString];
-    payload[@"environment"]
-        = ((SentryScope *)hub.scope).environmentString ?: hub.getClient.options.environment;
-    payload[@"release"] = hub.getClient.options.releaseName;
+    payload[@"environment"] = ((SentryScope *)hub.scope).environmentString
+        ?: ((SentryClientInternal *)hub.getClient).options.environment;
+    payload[@"release"] = ((SentryClientInternal *)hub.getClient).options.releaseName;
 
     return payload;
 }
@@ -207,9 +207,9 @@ SentryEnvelope *_Nullable sentry_continuousProfileChunkEnvelope(
 
     payload[@"chunk_id"] = [chunkID sentryIdString];
     payload[@"profiler_id"] = profileID.sentryIdString;
-    payload[@"environment"]
-        = ((SentryScope *)hub.scope).environmentString ?: hub.getClient.options.environment;
-    payload[@"release"] = hub.getClient.options.releaseName;
+    payload[@"environment"] = ((SentryScope *)hub.scope).environmentString
+        ?: ((SentryClientInternal *)hub.getClient).options.environment;
+    payload[@"release"] = ((SentryClientInternal *)hub.getClient).options.releaseName;
     payload[@"platform"] = SentryPlatformName;
 
     NSMutableDictionary *clientInfo = [NSMutableDictionary dictionary];

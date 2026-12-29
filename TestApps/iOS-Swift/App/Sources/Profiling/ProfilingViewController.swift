@@ -160,7 +160,7 @@ private extension ProfilingViewController {
     }
 
     func optionsConfiguration() {
-        guard let options = SentrySDKInternal.currentHub().getClient()?.getOptions() as? Options else { return }
+        guard let options = SentrySDK.startOption else { return }
 
         if let sampleRate = options.tracesSampleRate {
             tracesSampleRateField.text = String(format: "%.2f", sampleRate.floatValue)

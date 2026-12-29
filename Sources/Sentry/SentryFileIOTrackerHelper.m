@@ -313,7 +313,8 @@ NSString *const SENTRY_TRACKING_COUNTER_KEY = @"SENTRY_TRACKING_COUNTER_KEY";
 
 - (BOOL)ignoreFile:(NSString *)path
 {
-    SentryFileManager *fileManager = [SentrySDKInternal.currentHub getClient].fileManager;
+    SentryFileManager *fileManager
+        = ((SentryClientInternal *)[SentrySDKInternal.currentHub getClient]).fileManager;
     return fileManager.sentryPath != nil && [path hasPrefix:fileManager.sentryPath];
 }
 

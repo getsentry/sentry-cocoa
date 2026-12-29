@@ -133,3 +133,11 @@ import Foundation
     }
 
 }
+
+extension SentryHubInternal {
+    /// The client bound to the hub. The Objective-C header types it as `id`, so that Swift can
+    /// import the declaration regardless of the language the client is implemented in.
+    func getClient() -> SentryClientInternal? {
+        getClientObject() as? SentryClientInternal
+    }
+}
