@@ -99,7 +99,7 @@ extension SentryStacktraceBuilder {
     }
 
     class func buildStacktrace(fromFrames frames: [Frame]) -> SentryStacktrace {
-        sentryStacktrace(from: buildStacktraceFromFramesObject(frames.map { $0 as Any }))
+        sentryStacktrace(from: buildStacktraceFromFramesObject(frames))
     }
 }
 
