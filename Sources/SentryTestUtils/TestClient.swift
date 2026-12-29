@@ -86,7 +86,7 @@ open class TestClient: SentryTestClientWrapper {
     }
     
     public var captureEventInvocations = Invocations<Event>()
-    public override func capture(event: Any) -> SentryId {
+    public override func capture(event: Any) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestClient.capture(event:): Expected Event, got \(type(of: event))")
             return SentryId.empty
@@ -96,7 +96,7 @@ open class TestClient: SentryTestClientWrapper {
     }
     
     @_spi(Private) public var captureEventWithScopeInvocations = Invocations<(event: Event, scope: Scope, additionalEnvelopeItems: [SentryEnvelopeItem])>()
-    public override func wrapper_capture(event: Any, scope: Any, additionalEnvelopeItems: [Any]) -> SentryId {
+    public override func wrapper_capture(event: Any, scope: Any, additionalEnvelopeItems: [Any]) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestClient.wrapper_capture: Expected Event, got \(type(of: event))")
             return SentryId.empty
@@ -114,7 +114,7 @@ open class TestClient: SentryTestClientWrapper {
     }
 
     public var captureEventWithScopeAndHintInvocations = Invocations<(event: Event, scope: Scope, hint: Hint?)>()
-    public override func wrapper_capture(event: Any, scope: Any, hint: Any?) -> SentryId {
+    public override func wrapper_capture(event: Any, scope: Any, hint: Any?) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestClient.wrapper_capture: Expected Event, got \(type(of: event))")
             return SentryId.empty
@@ -131,13 +131,13 @@ open class TestClient: SentryTestClientWrapper {
     }
     
     var captureMessageInvocations = Invocations<String>()
-    public override func capture(message: String) -> SentryId {
+    public override func captureMessageObject(_ message: String) -> Any {
         self.captureMessageInvocations.record(message)
         return SentryId()
     }
     
     public var captureMessageWithScopeInvocations = Invocations<(message: String, scope: Scope)>()
-    public override func capture(message: String, scope: Any) -> SentryId {
+    public override func capture(message: String, scope: Any) -> Any {
         guard let scope = scope as? Scope else {
             XCTFail("Expected Scope, got \(type(of: scope))")
             return SentryId()
@@ -147,81 +147,81 @@ open class TestClient: SentryTestClientWrapper {
     }
 
     public var captureMessageWithScopeAttachAllThreadsInvocations = Invocations<(message: String, scope: Scope, attachAllThreads: NSNumber?)>()
-    public override func capture(message: String, scope: Any, attachAllThreads: NSNumber?) -> SentryId {
+    public override func capture(message: String, scope: Any, attachAllThreads: NSNumber?) -> Any {
         guard let scope = scope as? Scope else {
             XCTFail("Expected Scope, got \(type(of: scope))")
             return SentryId()
         }
-        super.capture(message: message, scope: scope, attachAllThreads: attachAllThreads)
+        super.capture(message: message, scope: scope as Any, attachAllThreads: attachAllThreads)
         captureMessageWithScopeAttachAllThreadsInvocations.record((message, scope, attachAllThreads))
         return SentryId()
     }
     
     public var captureErrorInvocations = Invocations<Error>()
-    public override func capture(error: Error) -> SentryId {
-        super.capture(error: error)
+    public override func captureErrorObject(_ error: Error) -> Any {
+        super.captureErrorObject(error)
 
         captureErrorInvocations.record(error)
         return SentryId()
     }
     
     public var captureErrorWithScopeInvocations = Invocations<(error: Error, scope: Scope)>()
-    public override func capture(error: Error, scope: Any) -> SentryId {
+    public override func capture(error: Error, scope: Any) -> Any {
         guard let scope = scope as? Scope else {
             XCTFail("Expected Scope, got \(type(of: scope))")
             return SentryId()
         }
-        super.capture(error: error, scope: scope)
+        super.capture(error: error, scope: scope as Any)
 
         captureErrorWithScopeInvocations.record((error, scope))
         return SentryId()
     }
 
     public var captureErrorWithScopeAttachAllThreadsInvocations = Invocations<(error: Error, scope: Scope, attachAllThreads: NSNumber?)>()
-    public override func capture(error: Error, scope: Any, attachAllThreads: NSNumber?) -> SentryId {
+    public override func capture(error: Error, scope: Any, attachAllThreads: NSNumber?) -> Any {
         guard let scope = scope as? Scope else {
             XCTFail("Expected Scope, got \(type(of: scope))")
             return SentryId()
         }
-        super.capture(error: error, scope: scope, attachAllThreads: attachAllThreads)
+        super.capture(error: error, scope: scope as Any, attachAllThreads: attachAllThreads)
         
         captureErrorWithScopeAttachAllThreadsInvocations.record((error, scope, attachAllThreads))
         return SentryId()
     }
     
     var captureExceptionInvocations = Invocations<NSException>()
-    public override func capture(exception: NSException) -> SentryId {
-        super.capture(exception: exception)
+    public override func captureExceptionObject(_ exception: NSException) -> Any {
+        super.captureExceptionObject(exception)
 
         captureExceptionInvocations.record(exception)
         return SentryId()
     }
     
     public var captureExceptionWithScopeInvocations = Invocations<(exception: NSException, scope: Scope)>()
-    public override func capture(exception: NSException, scope: Any) -> SentryId {
+    public override func capture(exception: NSException, scope: Any) -> Any {
         guard let scope = scope as? Scope else {
             XCTFail("Expected Scope, got \(type(of: scope))")
             return SentryId()
         }
-        super.capture(exception: exception, scope: scope)
+        super.capture(exception: exception, scope: scope as Any)
 
         captureExceptionWithScopeInvocations.record((exception, scope))
         return SentryId()
     }
 
     public var captureExceptionWithScopeAttachAllThreadsInvocations = Invocations<(exception: NSException, scope: Scope, attachAllThreads: NSNumber?)>()
-    public override func capture(exception: NSException, scope: Any, attachAllThreads: NSNumber?) -> SentryId {
+    public override func capture(exception: NSException, scope: Any, attachAllThreads: NSNumber?) -> Any {
         guard let scope = scope as? Scope else {
             XCTFail("Expected Scope, got \(type(of: scope))")
             return SentryId()
         }
-        super.capture(exception: exception, scope: scope, attachAllThreads: attachAllThreads)
+        super.capture(exception: exception, scope: scope as Any, attachAllThreads: attachAllThreads)
         captureExceptionWithScopeAttachAllThreadsInvocations.record((exception, scope, attachAllThreads))
         return SentryId()
     }
 
     @_spi(Private) public var captureEventIncrementingSessionErrorCountInvocations = Invocations<(event: Event, scope: Scope)>()
-    @_spi(Private) public override func captureEventIncrementingSessionErrorCount(_ event: Any, with scope: Any) -> SentryId {
+    @_spi(Private) public override func captureEventIncrementingSessionErrorCount(_ event: Any, with scope: Any) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestClient.captureEventIncrementingSessionErrorCount: Expected Event, got \(type(of: event))")
             return SentryId.empty
@@ -230,14 +230,14 @@ open class TestClient: SentryTestClientWrapper {
             XCTFail("Expected Scope, got \(type(of: scope))")
             return SentryId()
         }
-        super.captureEventIncrementingSessionErrorCount(event, with: scope)
+        super.captureEventIncrementingSessionErrorCount(event as Any, with: scope as Any)
 
         captureEventIncrementingSessionErrorCountInvocations.record((event, scope))
         return SentryId()
     }
 
     public var captureFatalEventInvocations = Invocations<(event: Event, scope: Scope)>()
-    public override func captureFatalEvent(_ event: Any, with scope: Any) -> SentryId {
+    public override func captureFatalEvent(_ event: Any, with scope: Any) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestClient.captureFatalEvent: Expected Event, got \(type(of: event))")
             return SentryId.empty
@@ -253,7 +253,7 @@ open class TestClient: SentryTestClientWrapper {
     @_spi(Private)
     public var captureFatalEventWithSessionInvocations = Invocations<(event: Event, session: SentrySession, scope: Scope)>()
     @_spi(Private)
-    public override func wrapper_captureFatalEvent(_ event: Any, session: Any, scope: Any) -> SentryId {
+    public override func wrapper_captureFatalEvent(_ event: Any, session: Any, scope: Any) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestClient.wrapper_captureFatalEvent: Expected Event, got \(type(of: event))")
             return SentryId.empty

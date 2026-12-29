@@ -14,7 +14,6 @@
 @class SentryEnvelope;
 @class SentryFeedback;
 @class SentryOptions;
-@class SentryId;
 @class SentryHubInternal;
 
 NS_ASSUME_NONNULL_BEGIN

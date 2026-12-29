@@ -1,8 +1,7 @@
+#import "SentryDefines.h"
 #import "SentryProfilingConditionals.h"
 #import "SentryProfilingId.h"
 #import <Foundation/Foundation.h>
-
-@class SentryId;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -13,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 extern "C" {
 #endif
 
-SentryProfilingId *sentry_profilingIdFromSentryId(SentryId *sentryID);
+SentryProfilingId *sentry_profilingIdFromSentryId(SENTRY_SWIFT_MIGRATION_ID(SentryId) sentryID);
 
 #ifdef __cplusplus
 }
