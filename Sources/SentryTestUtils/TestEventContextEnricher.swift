@@ -4,11 +4,11 @@ import Foundation
 @_spi(Private) public class TestEventContextEnricher: SentryEventContextEnricher {
     public init() {}
 
-    public var enrichWithAppStateInvocations = Invocations<[String: Any]>()
-    public var enrichWithAppStateReturnValue: [String: Any]?
+    public var enrichWithAppStateInvocations = Invocations<Contexts>()
+    public var enrichWithAppStateReturnValue: Contexts?
 
-    public func enrichWithAppState(_ context: [String: Any]) -> [String: Any] {
-        enrichWithAppStateInvocations.record(context)
-        return enrichWithAppStateReturnValue ?? context
+    public func enrichWithAppState(_ contexts: Contexts) -> Contexts {
+        enrichWithAppStateInvocations.record(contexts)
+        return enrichWithAppStateReturnValue ?? contexts
     }
 }

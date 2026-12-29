@@ -41,33 +41,41 @@ internal import _SentryPrivate
     #endif
     
     @objc public func getExtraContext() -> [String: Any] {
-        [
-            "device": getExtraDeviceContext(),
-            "app": getExtraAppContext()
-        ]
+        var contexts = Contexts()
+        applyExtraContext(to: &contexts)
+        return contexts.dictionary
     }
-    
-    private func getExtraDeviceContext() -> [String: Any] {
-        var extraDeviceContext: [String: Any] = [
-            SentryDeviceContextFreeMemoryKey: NSNumber(value: memoryMetricsProvider.freeMemorySize),
-            "processor_count": NSNumber(value: processInfoWrapper.processorCount)
-        ]
+
+    /// Updates the device and app contexts with the values that change while the app runs.
+    func applyExtraContext(to contexts: inout Contexts) {
+        var device = contexts.device ?? Contexts.Device()
+        applyExtraDeviceContext(to: &device)
+        contexts.device = device
+
+        var app = contexts.app ?? Contexts.App()
+        app.memory = memoryMetricsProvider.appMemorySize
+        contexts.app = app
+    }
+
+    private func applyExtraDeviceContext(to device: inout Contexts.Device) {
+        device.freeMemory = memoryMetricsProvider.freeMemorySize
+        device.processorCount = processInfoWrapper.processorCount
 
         let thermalState = processInfoWrapper.thermalState
         switch thermalState {
         case .nominal:
-            extraDeviceContext["thermal_state"] = Self.kSentryProcessInfoThermalStateNominal
+            device.thermalState = Self.kSentryProcessInfoThermalStateNominal
         case .fair:
-            extraDeviceContext["thermal_state"] = Self.kSentryProcessInfoThermalStateFair
+            device.thermalState = Self.kSentryProcessInfoThermalStateFair
         case .serious:
-            extraDeviceContext["thermal_state"] = Self.kSentryProcessInfoThermalStateSerious
+            device.thermalState = Self.kSentryProcessInfoThermalStateSerious
         case .critical:
-            extraDeviceContext["thermal_state"] = Self.kSentryProcessInfoThermalStateCritical
+            device.thermalState = Self.kSentryProcessInfoThermalStateCritical
         default:
             SentrySDKLog.warning("Unexpected thermal state enum value: \(thermalState)")
         }
 
-        extraDeviceContext["low_power_mode"] = NSNumber(value: processInfoWrapper.isLowPowerModeEnabled)
+        device.isLowPowerModeEnabled = processInfoWrapper.isLowPowerModeEnabled
 
         // The connection type is only known while the SDK monitors connectivity, which it does as
         // long as it has a transport. `connection_type` is the device context alias of
@@ -75,21 +83,20 @@ internal import _SentryPrivate
         // `network.connection.effective_type` the same way.
         // https://conventions.sentry.dev/attributes/network/
         if let connection = reachability.currentConnection {
-            extraDeviceContext["connection_type"] = connection.type
+            device.connectionType = connection.type
             if let effectiveType = connection.effectiveType {
-                extraDeviceContext["connection_effective_type"] = effectiveType
+                device.connectionEffectiveType = effectiveType
             }
         }
         
         #if (os(iOS)) && !SENTRY_NO_UI_FRAMEWORK
         if deviceWrapper.orientation != .unknown {
-            extraDeviceContext["orientation"]
-            = deviceWrapper.orientation.isPortrait ? "portrait" : "landscape"
+            device.orientation = deviceWrapper.orientation.isPortrait ? "portrait" : "landscape"
         }
 
         if deviceWrapper.isBatteryMonitoringEnabled {
-            extraDeviceContext["charging"] = NSNumber(value: deviceWrapper.batteryState == .charging)
-            extraDeviceContext["battery_level"] = NSNumber(value: Int(deviceWrapper.batteryLevel * 100))
+            device.isCharging = deviceWrapper.batteryState == .charging
+            device.batteryLevel = Double(Int(deviceWrapper.batteryLevel * 100))
         }
 
         #if !targetEnvironment(macCatalyst)
@@ -97,15 +104,10 @@ internal import _SentryPrivate
         // which requires iOS 27.1 and a device with a hinge. The value mirrors the status of the
         // hinge breadcrumbs: closed, partially_open, or fully_open.
         if let hingeState = hingeObserver.currentState, hingeState.status != .unknown {
-            extraDeviceContext["hinge_status"] = hingeState.status.breadcrumbValue
+            device.hingeStatus = hingeState.status.breadcrumbValue
         }
         #endif // !targetEnvironment(macCatalyst)
         #endif
-        return extraDeviceContext
-    }
-    
-    private func getExtraAppContext() -> [String: Any] {
-        [ SentryDeviceContextAppMemoryKey: NSNumber(value: self.memoryMetricsProvider.appMemorySize) ]
     }
 }
 // swiftlint:enable missing_docs

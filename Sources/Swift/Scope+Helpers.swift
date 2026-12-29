@@ -1,23 +1,21 @@
 internal import _SentryPrivate
 import Foundation
 
-private let kSentryScopeSpanStatusSerializationKey = "status"
-
 extension Scope {
     func applySpan(_ span: Span?, to event: Event) {
-        var context = event.context ?? [:]
-        let previousTraceId = contextEntry(context["trace"])?["trace_id"] as? String
+        var context = event.context ?? Contexts()
+        let previousTraceId = context.trace?.traceId
         if event.type == SentryEnvelopeItemTypes.transaction, let transaction = event as? Transaction {
             // Transaction capture is asynchronous, so the scope may no longer hold its tracer.
-            context["trace"] = transaction.trace.serialize()
+            context.trace = Contexts.Trace(transaction.trace.serialize())
         } else {
-            context["trace"] = buildTraceContext(span)
+            context.trace = buildTraceContext(span)
         }
         event.context = context
 
         guard event.type != SentryEnvelopeItemTypes.transaction else { return }
 
-        let updatedTraceId = contextEntry(context["trace"])?["trace_id"] as? String
+        let updatedTraceId = context.trace?.traceId
         if let tracer = SentryTracer.getTracer(span) {
             event.transaction = tracer.transactionContext.name
         } else if span != nil, previousTraceId != nil, previousTraceId != updatedTraceId {
@@ -25,32 +23,34 @@ extension Scope {
         }
     }
 
-    func buildTraceContext(_ span: Span?) -> [String: Any] {
+    func buildTraceContext(_ span: Span?) -> Contexts.Trace {
         // Public spans no longer require the SDK's internal serialization contract.
-        if let serializable = span as? SentryInternalSerializable {
-            return normalizedTraceContext(serializable.serialize())
+        guard let serializable = span as? SentryInternalSerializable else {
+            return propagationContext.traceContextForEvent()
         }
-        return propagationContext.traceContextForEvent()
-    }
-
-    private func normalizedTraceContext(_ dict: [String: Any]) -> [String: Any] {
-        if dict[kSentryScopeSpanStatusSerializationKey] != nil {
-            return dict
-        }
+        var trace = Contexts.Trace(serializable.serialize())
         // Unfinished spans on the scope usually have no status. Default the trace context to OK
         // so it is not reported as undefined. Finishing a span still sets its own status.
-        var mutable = dict
-        mutable[kSentryScopeSpanStatusSerializationKey] = SentrySpanStatus.ok.name
-        return mutable
+        if trace.status == nil {
+            trace.status = SentrySpanStatus.ok.name
+        }
+        return trace
+    }
+
+    func contexts() -> Contexts {
+        Contexts(context())
+    }
+
+    func setContext<Entry: SentryContextEntry>(_ entry: Entry, name: Contexts.Name) {
+        setContext(value: entry.dictionary, key: name.rawValue)
     }
 
     /// Must be called while synchronized on `contextDictionary`.
     func updateFeatureFlagsContextLocked() {
-        let featureFlags = featureFlagBuffer.serializeForContext()
-        if let featureFlags, !featureFlags.isEmpty {
-            contextDictionary["flags"] = featureFlags
+        if let flags = featureFlagBuffer.contextFlags() {
+            contextDictionary[Contexts.Name.flags.rawValue] = flags.dictionary
         } else {
-            contextDictionary.removeObject(forKey: "flags")
+            contextDictionary.removeObject(forKey: Contexts.Name.flags.rawValue)
         }
         let contextCopy = contextDictionaryCopy()
         notifyObservers { $0.setContext(contextCopy) }
@@ -64,22 +64,6 @@ extension Scope {
         for observer in observerSnapshot() {
             guard let observer = observer as? SentryScopeObserver else { continue }
             body(observer)
-        }
-    }
-
-    /// Recursively overlays `source` onto `destination`. Nested dictionaries merge; other values replace.
-    func mergeEntries(from source: NSDictionary, into destination: NSMutableDictionary) {
-        source.enumerateKeysAndObjects { key, value, _ in
-            // Casting from `AnyObject` instead of `Any` keeps the Swift runtime from looking up
-            // an `Error` conformance for every type of value that is not a dictionary.
-            if let sourceDictionary = (value as AnyObject) as? NSDictionary,
-               let existing = destination[key].flatMap({ ($0 as AnyObject) as? NSDictionary }) {
-                let merged = NSMutableDictionary(dictionary: existing)
-                mergeEntries(from: sourceDictionary, into: merged)
-                destination[key] = merged
-                return
-            }
-            destination[key] = value
         }
     }
 

@@ -5,11 +5,11 @@ import UIKit
 #endif
 
 /// Enriches the event context by adding app state information.
-@objc @_spi(Private) public protocol SentryEventContextEnricher {
-    /// Enriches the event context dictionary with app state fields (in_foreground and is_active).
-    /// - Parameter context: The current event context dictionary.
-    /// - Returns: The enriched context dictionary with app state information added.
-    func enrichWithAppState(_ context: [String: Any]) -> [String: Any]
+@_spi(Private) public protocol SentryEventContextEnricher: AnyObject {
+    /// Enriches the event contexts with app state fields (in_foreground and is_active).
+    /// - Parameter contexts: The current event contexts.
+    /// - Returns: The enriched contexts with app state information added.
+    func enrichWithAppState(_ contexts: Contexts) -> Contexts
 }
 
 /// Default implementation of event context enrichment.
@@ -24,50 +24,39 @@ class SentryDefaultEventContextEnricher: SentryEventContextEnricher {
         self.applicationStateProvider = applicationStateProvider
     }
 
-    func enrichWithAppState(_ context: [String: Any]) -> [String: Any] {
+    func enrichWithAppState(_ contexts: Contexts) -> Contexts {
         // Get application state
         guard let appState = applicationStateProvider() else {
             SentrySDKLog.warning("Failed to retrieve application state. Can't enrich event app context with in_foreground and is_active fields.")
-            return context
+            return contexts
         }
 
         // Check if app context exists but is invalid type
-        if let appValue = context["app"], !(appValue is [String: Any]) {
+        if contexts[Contexts.Name.app.rawValue] != nil && contexts.app == nil {
             SentrySDKLog.warning("Event context contains app context with invalid type. Won't enrich app context.")
-            return context
+            return contexts
         }
 
-        // Get or create app context
-        var appContext = (contextEntry(context["app"])) ?? [:]
-
-        // If both fields are set, we don't overwrite them
-        if appContext["in_foreground"] != nil && appContext["is_active"] != nil {
-            return context
+        // Add missing app state fields. If they are set, we don't overwrite them.
+        var app = contexts.app ?? Contexts.App()
+        if app.isInForeground == nil {
+            app.isInForeground = appState != .background
+        }
+        if app.isActive == nil {
+            app.isActive = appState == .active
         }
 
-        // Add missing app state fields
-        let isActive = appState == .active
-        let inForeground = appState != .background
-
-        if appContext["in_foreground"] == nil {
-            appContext["in_foreground"] = inForeground
-        }
-
-        if appContext["is_active"] == nil {
-            appContext["is_active"] = isActive
-        }
-
-        var mutableContext = context
-        mutableContext["app"] = appContext
-        return mutableContext
+        var enriched = contexts
+        enriched.app = app
+        return enriched
     }
 #else
     init() {
     }
 
-    func enrichWithAppState(_ context: [String: Any]) -> [String: Any] {
+    func enrichWithAppState(_ contexts: Contexts) -> Contexts {
         // No-op on non-UIKit platforms
-        return context
+        return contexts
     }
 #endif
 }

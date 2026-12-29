@@ -26,11 +26,11 @@ internal import _SentryPrivate
         self.spanId = spanId
     }
 
-    func traceContextForEvent() -> [String: String] {
-        [
-            "span_id": spanId.sentrySpanIdString,
-            "trace_id": traceId.sentryIdString
-        ]
+    func traceContextForEvent() -> Contexts.Trace {
+        var trace = Contexts.Trace()
+        trace.spanId = spanId
+        trace.traceId = traceId
+        return trace
     }
 }
 // swiftlint:enable missing_docs

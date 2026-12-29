@@ -97,11 +97,9 @@ extension SentryKSCrash.Scope {
             let isLowPowerModeEnabled = processInfo.isLowPowerModeEnabled
 
             SentrySDKInternal.currentHub().configureScope { scope in
-                let existing = scope.contextDictionary[SENTRY_CONTEXT_DEVICE_KEY] as? [String: Any]
-                var device = existing ?? [:]
-
-                device["low_power_mode"] = isLowPowerModeEnabled
-                scope.setContext(value: device, key: SENTRY_CONTEXT_DEVICE_KEY)
+                var device = scope.deviceContext ?? Contexts.Device()
+                device.isLowPowerModeEnabled = isLowPowerModeEnabled
+                scope.setContext(device, name: .device)
             }
         }
     }

@@ -152,7 +152,7 @@ final class SentryClientTests: XCTestCase {
             scope.setEnvironment(environment)
             scope.setTag(value: "value", key: "key")
             scope.addAttachment(TestData.dataAttachment)
-            scope.setContext(value: [SentryDeviceContextFreeMemoryKey: 2_000], key: "device")
+            scope.setContext(value: ["free_memory": 2_000], key: "device")
             return scope
         }
 
@@ -786,7 +786,7 @@ final class SentryClientTests: XCTestCase {
         let deviceContext = try XCTUnwrap(contextEntry(event.context?["device"]))
         XCTAssertEqual(deviceContext["model"] as? String, "iPhone17,1")
         XCTAssertEqual(deviceContext["arch"] as? String, "arm64e")
-        XCTAssertNil(deviceContext[SentryDeviceContextFreeMemoryKey])
+        XCTAssertNil(deviceContext["free_memory"])
         XCTAssertNil(deviceContext["processor_count"])
         XCTAssertNil(event.context?["culture"])
         XCTAssertNil(event.context?["trace"])
@@ -826,7 +826,7 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(appContext["build_type"] as? String, "app store")
         let deviceContext = try XCTUnwrap(contextEntry(event.context?["device"]))
         XCTAssertEqual(deviceContext["model"] as? String, "iPhone17,1")
-        XCTAssertEqual(deviceContext[SentryDeviceContextFreeMemoryKey] as? Int, 123_456)
+        XCTAssertEqual(deviceContext["free_memory"] as? Int, 123_456)
         XCTAssertEqual(capture.attachments.filter { $0.attachmentType == .flamegraph }.map(\.filename), ["flamegraph.json"])
         XCTAssertEqual(capture.attachments.filter { $0.attachmentType != .flamegraph }, [TestData.dataAttachment])
     }
@@ -844,7 +844,7 @@ final class SentryClientTests: XCTestCase {
         // contexts of the current app version are set afterwards.
         scope.setContext(value: ["name": "iOS", "version": "26.0", "build": "23A341", "kernel_version": "Darwin 25.0.0", "rooted": false], key: "os")
         scope.setContext(value: ["app_identifier": "io.sentry.app", "app_name": "App", "app_version": "2.0.0", "app_build": "20", "build_type": "app store", "app_start_time": "2026-10-05T10:00:00.000Z"], key: "app")
-        scope.setContext(value: ["model": "iPhone17,1", "arch": "arm64e", SentryDeviceContextFreeMemoryKey: 1_000], key: "device")
+        scope.setContext(value: ["model": "iPhone17,1", "arch": "arm64e", "free_memory": 1_000], key: "device")
         scope.setTag(value: "value", key: "tag")
         scope.setUser(TestData.user)
         scope.addBreadcrumb(TestData.crumb)
@@ -1800,7 +1800,7 @@ final class SentryClientTests: XCTestCase {
         sut.capture(event: TestData.event)
 
         let actual = try lastSentEvent()
-        let eventFreeMemory = (contextEntry(actual.context?["device"]))?[SentryDeviceContextFreeMemoryKey] as? Int
+        let eventFreeMemory = (contextEntry(actual.context?["device"]))?["free_memory"] as? Int
         XCTAssertEqual(eventFreeMemory, 123_456)
 
         let eventAppMemory = (contextEntry(actual.context?["app"]))?["app_memory"] as? Int
@@ -1879,7 +1879,7 @@ final class SentryClientTests: XCTestCase {
 
         var enrichedContext = contextData
         enrichedContext["app"] = ["in_foreground": true]
-        fixture.eventContextEnricher.enrichWithAppStateReturnValue = enrichedContext.dictionary
+        fixture.eventContextEnricher.enrichWithAppStateReturnValue = enrichedContext
 
         fixture.getSut().capture(event: event)
 
@@ -3900,9 +3900,14 @@ final class SentryClientTests: XCTestCase {
         let event = Event()
         event.isFatalEvent = true
         let scope = Scope()
-        event.context = ["replay": ["replay_id": "someReplay"]]
+        let replayId = SentryId()
+        var replay = Contexts.Replay()
+        replay.replayId = replayId
+        var context = Contexts()
+        context.replay = replay
+        event.context = context
         sut.captureFatalEvent(event, with: SentrySession(releaseName: "", distinctId: ""), with: scope)
-        XCTAssertEqual(scope.replayId, "someReplay")
+        XCTAssertEqual(scope.replayId, replayId.sentryIdString)
     }
 
     func testCaptureLog() throws {

@@ -91,7 +91,7 @@ import Foundation
         )
     }
 
-    @_spi(Private) @objc public init(
+    @_spi(Private) public init(
         options: Options,
         dateProvider: SentryCurrentDateProvider,
         transportAdapter: SentryTransportAdapter,

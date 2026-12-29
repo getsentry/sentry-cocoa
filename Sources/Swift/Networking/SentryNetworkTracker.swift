@@ -542,7 +542,8 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
         event.exceptions = [exception]
         event.request = request
 
-        var responseContext: [String: Any] = ["status_code": httpResponse.statusCode]
+        var responseContext = Contexts.Response()
+        responseContext.statusCode = httpResponse.statusCode
         // Safe: reading the whole dictionary, not a case-sensitive single-header lookup.
         // swiftlint:disable avoid_all_header_fields
         let responseHeaders = httpResponse.allHeaderFields.reduce(into: [String: String]()) { result, entry in
@@ -557,19 +558,22 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
             options: options.dataCollection
         )
         if options.dataCollection.httpHeaders.response != .off {
-            responseContext["headers"] = sanitizedHeaders.headers
+            responseContext.headers = sanitizedHeaders.headers
         }
-        responseContext["cookies"] = sanitizedHeaders.cookies
+        responseContext.cookies = sanitizedHeaders.cookies
         if sessionTask.countOfBytesReceived != 0 {
-            responseContext["body_size"] = sessionTask.countOfBytesReceived
+            responseContext.bodySize = sessionTask.countOfBytesReceived
         }
 
-        var context: [String: Any] = ["response": responseContext]
+        var context = Contexts()
+        context.response = responseContext
         if featureState.isGraphQLOperationTrackingEnabled,
            let operationName = URLSessionTaskHelper.getGraphQLOperationName(from: sessionTask) {
-            context["graphql"] = ["operation_name": operationName]
+            var graphql = Contexts.GraphQL()
+            graphql.operationName = operationName
+            context.graphql = graphql
         }
-        event.context = Contexts(context)
+        event.context = context
 
         let hint = Hint()
         // Don't assign `currentRequest.request`: reading it copies the task's request (#9307).

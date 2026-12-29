@@ -18,7 +18,7 @@ public struct SentryInternalScopeApi {
     public func serializedContexts() -> [String: [String: Any]] {
         let serializedScope = hub.scope.serialize()
         var contexts = serializedScope["context"] as? [String: [String: Any]] ?? [:]
-        contexts["trace"] = serializedScope["traceContext"] as? [String: Any]
+        contexts[Contexts.Name.trace.rawValue] = serializedScope["traceContext"] as? [String: Any]
         return contexts
     }
 

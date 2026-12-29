@@ -369,7 +369,7 @@ private extension Scope {
             guard !observers.isEmpty else { return }
             let traceContext = buildTraceContext(span)
             for observer in observers {
-                (observer as? SentryScopeObserver)?.setTraceContext(traceContext)
+                (observer as? SentryScopeObserver)?.setTraceContext(traceContext.dictionary)
             }
         }
     }
@@ -381,7 +381,7 @@ private extension Scope {
             guard !observers.isEmpty else { return }
             let traceContext = propagationContext.traceContextForEvent()
             for observer in observers {
-                (observer as? SentryScopeObserver)?.setTraceContext(traceContext)
+                (observer as? SentryScopeObserver)?.setTraceContext(traceContext.dictionary)
             }
         }
     }

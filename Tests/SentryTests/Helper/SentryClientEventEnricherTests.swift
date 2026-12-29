@@ -171,6 +171,18 @@ final class SentryClientEventEnricherTests: XCTestCase {
         XCTAssertEqual(other["free_memory"] as? Int, 3)
     }
 
+    func testRemoveExtraDeviceContext_whenNoDeviceOrApp_shouldNotAddThem() {
+        // -- Arrange --
+        let event = Event()
+        event.context = ["other": ["key": "value"]]
+
+        // -- Act --
+        SentryClientEventEnricher.removeExtraDeviceContext(from: event)
+
+        // -- Assert --
+        XCTAssertEqual(event.context?.dictionary as? NSDictionary, ["other": ["key": "value"]])
+    }
+
     private func watchdogTerminationEvent() -> Event {
         let exception = Exception(value: "value", type: "type")
         exception.mechanism = Mechanism(type: SentryWatchdogTerminationConstants.MechanismType)

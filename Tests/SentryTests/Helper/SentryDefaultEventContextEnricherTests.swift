@@ -61,7 +61,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
     func testEnrichEventContext_WhenContextHasOtherData_PreservesIt() throws {
         // Arrange
         let sut = SentryDefaultEventContextEnricher(applicationStateProvider: { .active })
-        let context: [String: Any] = [
+        let context: Contexts = [
             "device": ["model": "iPhone"],
             "user": ["id": "123"]
         ]
@@ -79,7 +79,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
     func testEnrichEventContext_WhenAppContextExists_PreservesOtherAppData() throws {
         // Arrange
         let sut = SentryDefaultEventContextEnricher(applicationStateProvider: { .active })
-        let context: [String: Any] = [
+        let context: Contexts = [
             "app": [
                 "app_version": "1.0.0",
                 "app_build": "100"
@@ -102,7 +102,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
     func testEnrichEventContext_WhenInForegroundAlreadySet_DoesNotOverwrite() throws {
         // Arrange
         let sut = SentryDefaultEventContextEnricher(applicationStateProvider: { .active })
-        let context: [String: Any] = [
+        let context: Contexts = [
             "app": ["in_foreground": false]
         ]
 
@@ -118,7 +118,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
     func testEnrichEventContext_WhenIsActiveAlreadySet_DoesNotOverwrite() throws {
         // Arrange
         let sut = SentryDefaultEventContextEnricher(applicationStateProvider: { .background })
-        let context: [String: Any] = [
+        let context: Contexts = [
             "app": ["is_active": true]
         ]
 
@@ -134,7 +134,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
     func testEnrichEventContext_WhenBothFieldsAlreadySet_DoesNotModify() throws {
         // Arrange
         let sut = SentryDefaultEventContextEnricher(applicationStateProvider: { .active })
-        let context: [String: Any] = [
+        let context: Contexts = [
             "app": [
                 "in_foreground": false,
                 "is_active": false,
@@ -169,10 +169,10 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
 
     // MARK: - Custom Value Preservation Tests
 
-    func testEnrichEventContext_WhenInForegroundIsString_DoesNotOverwrite() throws {
+    func testEnrichEventContext_WhenInForegroundIsString_ReplacesInvalidValue() throws {
         // Arrange
         let sut = SentryDefaultEventContextEnricher(applicationStateProvider: { .active })
-        let context: [String: Any] = [
+        let context: Contexts = [
             "app": ["in_foreground": "custom-value"]
         ]
 
@@ -181,7 +181,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
 
         // Assert
         let appContext = try XCTUnwrap(result["app"] as? [String: Any])
-        XCTAssertEqual(try XCTUnwrap(appContext["in_foreground"] as? String), "custom-value")
+        XCTAssertTrue(try XCTUnwrap(appContext["in_foreground"] as? Bool))
         XCTAssertTrue(try XCTUnwrap(appContext["is_active"] as? Bool))
     }
 
@@ -190,7 +190,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
     func testEnrichEventContext_WhenApplicationStateIsNil_ReturnsUnchangedContext() {
         // Arrange
         let sut = SentryDefaultEventContextEnricher(applicationStateProvider: { nil })
-        let context: [String: Any] = [
+        let context: Contexts = [
             "device": ["model": "iPhone"]
         ]
 
@@ -198,7 +198,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
         let result = sut.enrichWithAppState(context)
 
         // Assert
-        XCTAssertEqual(result as NSDictionary, context as NSDictionary)
+        XCTAssertEqual(result.dictionary as NSDictionary, context.dictionary as NSDictionary)
         // Should not have added app context fields
         XCTAssertNil(result["app"])
     }
@@ -206,7 +206,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
     func testEnrichEventContext_WhenAppContextIsInvalidType_ReturnsUnchangedAndLogsWarning() {
         // Arrange
         let sut = SentryDefaultEventContextEnricher(applicationStateProvider: { .active })
-        let context: [String: Any] = [
+        let context: Contexts = [
             "app": "invalid-type",
             "device": ["model": "iPhone"]
         ]
@@ -215,7 +215,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
         let result = sut.enrichWithAppState(context)
 
         // Assert
-        XCTAssertEqual(result as NSDictionary, context as NSDictionary)
+        XCTAssertEqual(result.dictionary as NSDictionary, context.dictionary as NSDictionary)
         // Verify app field is still the invalid type (unchanged)
         XCTAssertEqual(result["app"] as? String, "invalid-type")
     }
@@ -229,7 +229,7 @@ class SentryDefaultEventContextEnricherTests: XCTestCase {
     func testEnrichEventContext_OnNonUIKitPlatforms_ReturnsContextUnchanged() throws {
         // Arrange
         let sut = SentryDefaultEventContextEnricher()
-        let originalContext: [String: Any] = [
+        let originalContext: Contexts = [
             "device": ["model": "Mac"],
             "app": ["version": "1.0"]
         ]

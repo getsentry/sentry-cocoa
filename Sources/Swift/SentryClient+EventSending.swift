@@ -59,8 +59,8 @@ extension SentryClient {
 
         let attachments = hint.attachments
 
-        if event.isFatalEvent, let replay = event.context?["replay"] as? [String: Any] {
-            scope.replayId = replay["replay_id"] as? String
+        if event.isFatalEvent, let replay = event.context?.replay {
+            scope.replayId = replay.replayId?.sentryIdString
         }
 
         let traceContext = getTraceState(

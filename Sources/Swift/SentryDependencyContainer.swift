@@ -325,7 +325,7 @@ extension SentryFileManager: SentryFileManagerProtocol { }
 #endif
 
     private var _eventContextEnricher: SentryEventContextEnricher?
-    @objc public var eventContextEnricher: SentryEventContextEnricher {
+    public var eventContextEnricher: SentryEventContextEnricher {
         getLazyVar(\._eventContextEnricher) {
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
             SentryDefaultEventContextEnricher(applicationStateProvider: { [weak self] in
