@@ -139,23 +139,11 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         event.dist = self.userContext[@"dist"];
         event.environment = self.userContext[@"environment"];
 
-        NSMutableDictionary *mutableContext =
-            [[NSMutableDictionary alloc] initWithDictionary:self.userContext[@"context"] ?: @{ }];
-        if (self.userContext[@"traceContext"]) {
-            mutableContext[@"trace"] = self.userContext[@"traceContext"];
-        }
-
-        NSMutableDictionary *appContext;
-        if (mutableContext[@"app"] != nil) {
-            appContext = [mutableContext[@"app"] mutableCopy];
-        } else {
-            appContext = [[NSMutableDictionary alloc] init];
-        }
-        appContext[@"in_foreground"] = self.applicationStats[@"application_in_foreground"];
-        appContext[@"is_active"] = self.applicationStats[@"application_active"];
-        mutableContext[@"app"] = appContext;
-        [self addNSExceptionUserInfoToContext:mutableContext];
-        event.context = mutableContext;
+        [event setCrashReportContext:self.userContext[@"context"]
+                        traceContext:self.userContext[@"traceContext"]
+                      isInForeground:self.applicationStats[@"application_in_foreground"]
+                            isActive:self.applicationStats[@"application_active"]
+                   exceptionUserInfo:[self nsExceptionUserInfo]];
 
         event.extra = self.userContext[@"extra"];
         event.tags = self.userContext[@"tags"];
@@ -171,16 +159,7 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         // We want to set the release and dist to the version from the crash report
         // itself otherwise it can happen that we have two different versions when
         // the app crashes right before an app update #218 #219
-        if (nil == event.releaseName && appContext[@"app_identifier"] && appContext[@"app_version"]
-            && appContext[@"app_build"]) {
-            event.releaseName =
-                [NSString stringWithFormat:@"%@@%@+%@", appContext[@"app_identifier"],
-                    appContext[@"app_version"], appContext[@"app_build"]];
-        }
-
-        if (nil == event.dist && appContext[@"app_build"]) {
-            event.dist = appContext[@"app_build"];
-        }
+        [event setMissingReleaseAndDistFromAppContext];
 
         return event;
     } @catch (NSException *exception) {
@@ -562,26 +541,14 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
     return [value substringWithRange:range];
 }
 
-- (void)addNSExceptionUserInfoToContext:(NSMutableDictionary *)context
+- (NSDictionary *_Nullable)nsExceptionUserInfo
 {
     if (![self.exceptionContext[@"type"] isEqualToString:@"nsexception"]) {
-        return;
+        return nil;
     }
 
-    NSDictionary *userInfo = [self
+    return [self
         contextUserInfoFromNSExceptionUserInfo:self.exceptionContext[@"nsexception"][@"userInfo"]];
-    if (userInfo.count == 0) {
-        return;
-    }
-
-    NSMutableDictionary *userInfoContext;
-    if ([context[@"user info"] isKindOfClass:NSDictionary.class]) {
-        userInfoContext = [context[@"user info"] mutableCopy];
-    } else {
-        userInfoContext = [[NSMutableDictionary alloc] init];
-    }
-    [userInfoContext addEntriesFromDictionary:userInfo];
-    context[@"user info"] = userInfoContext;
 }
 
 - (NSDictionary *_Nullable)contextUserInfoFromNSExceptionUserInfo:(id)userInfo

@@ -13,7 +13,6 @@
 #import "SentrySwift.h"
 #import "SentryTime.h"
 #import "SentryTracer+Private.h"
-#import <NSMutableDictionary+Sentry.h>
 
 #if SENTRY_TARGET_PROFILING_SUPPORTED
 #    import "SentryProfiledTracerConcurrency.h"
@@ -846,11 +845,7 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_DEADLINE = 30.0;
             } else {
                 [self setMeasurement:legacyType value:durationMs];
             }
-            NSMutableDictionary *context =
-                [[NSMutableDictionary alloc] initWithDictionary:[transaction context] ?: @{ }];
-            NSDictionary *appContext = @{ @"app" : @ { @"start_type" : appStartType } };
-            [SentryDictionary mergeEntriesFromDictionary:appContext intoDictionary:context];
-            [transaction setContext:context];
+            [transaction setAppStartType:appStartType];
 
             // The backend calculates statistics on the number and size of debug images for app
             // start transactions. Therefore, we add all debug images here.

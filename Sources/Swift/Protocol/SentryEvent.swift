@@ -262,6 +262,67 @@ open class Event: NSObject {
     }
 }
 
+// Objective-C can't use the ``Contexts`` struct, so these set the typed contexts for it. Keep them in
+// this file: static builds drop files that only contain an `@objc` extension.
+extension Event {
+    /// Sets the contexts of an event converted from a crash report.
+    ///
+    /// The values come from a report on disk, which can be malformed, so values of another type are
+    /// ignored.
+    ///
+    /// - Parameters:
+    ///   - context: Contexts of the scope when the app crashed.
+    ///   - traceContext: Trace of the scope when the app crashed. Replaces the one in `context`.
+    ///   - isInForeground: Whether the app was in the foreground.
+    ///   - isActive: Whether the app was active.
+    ///   - exceptionUserInfo: The `userInfo` of the `NSException` that crashed the app.
+    @_spi(Private) @objc(setCrashReportContext:traceContext:isInForeground:isActive:exceptionUserInfo:)
+    public func setCrashReportContext(
+        _ context: Any?,
+        traceContext: Any?,
+        isInForeground: Any?,
+        isActive: Any?,
+        exceptionUserInfo: Any?
+    ) {
+        var contexts = Contexts(context as? [String: Any] ?? [:])
+        if let traceContext = traceContext as? [String: Any] {
+            contexts.trace = Contexts.Trace(traceContext)
+        }
+
+        var app = contexts.app ?? Contexts.App()
+        app.isInForeground = isInForeground as? Bool
+        app.isActive = isActive as? Bool
+        contexts.app = app
+
+        if let exceptionUserInfo = exceptionUserInfo as? [String: Any], !exceptionUserInfo.isEmpty {
+            contexts.userInfo = (contexts.userInfo ?? [:]).merging(exceptionUserInfo) { _, new in new }
+        }
+        self.context = contexts
+    }
+
+    /// Sets the release name and dist from the app context, unless they are already set.
+    @_spi(Private) @objc public func setMissingReleaseAndDistFromAppContext() {
+        guard let app = context?.app else {
+            return
+        }
+        if releaseName == nil, let identifier = app.identifier, let version = app.version, let build = app.build {
+            releaseName = "\(identifier)@\(version)+\(build)"
+        }
+        if dist == nil {
+            dist = app.build
+        }
+    }
+
+    /// Sets how the app started, such as `cold` or `warm.prewarmed`.
+    @_spi(Private) @objc public func setAppStartType(_ startType: String) {
+        var contexts = context ?? Contexts()
+        var app = contexts.app ?? Contexts.App()
+        app.startType = startType
+        contexts.app = app
+        context = contexts
+    }
+}
+
 private func set<Value>(_ key: String, _ value: Value?, on data: inout [String: Any]) {
     if let value {
         data[key] = value
