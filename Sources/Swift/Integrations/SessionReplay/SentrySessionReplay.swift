@@ -455,7 +455,8 @@ private struct SessionSegmentState {
     /// 3. Throttle view-hierarchy activity checks via `shouldCheckCaptureActivity`.
     /// 4. Apply pacing: interaction captures use the base frame interval, idle captures the
     ///    adaptive backoff interval.
-    /// 5. Defer captures while animations are running (up to a maximum deferral), then capture.
+    /// 5. Defer captures during interactions and while animations are running (up to a maximum
+    ///    deferral each), then capture.
     ///
     /// Early exits after stage 1 still call `prepareFullSessionSegmentsIfNeeded` so session
     /// segments are cut on time even when no screenshot is taken.
@@ -491,9 +492,9 @@ private struct SessionSegmentState {
         }
 
         let captureActivityReason = isInteractiveRunLoopMode
-            ? nil
+            ? .interaction
             : rootView.flatMap { SentrySessionReplayCaptureGuard.captureActivityReason(rootView: $0, options: redactOptions) }
-        let isInteractionCapture = isInteractiveRunLoopMode || captureActivityReason == .interaction
+        let isInteractionCapture = captureActivityReason == .interaction
 
         guard shouldCaptureScreenshot(at: now, usesAdaptiveBackoff: !isInteractionCapture) else {
             let activityCheckInterval: TimeInterval
@@ -507,10 +508,7 @@ private struct SessionSegmentState {
             return
         }
 
-        let deferralDecision = screenshotDeferralDecision(
-            activityReason: isInteractionCapture ? nil : captureActivityReason,
-            at: now
-        )
+        let deferralDecision = screenshotDeferralDecision(activityReason: captureActivityReason, at: now)
         if deferralDecision == .defer {
             scheduleNextScreenshot(after: CapturePacing.captureDeferralInterval, from: now)
             prepareFullSessionSegmentsIfNeeded(until: now)
@@ -523,10 +521,12 @@ private struct SessionSegmentState {
                 guard let self = self else { return }
                 defer { self.state.withLock { $0.processingScreenshot = false } }
 
-                if deferralDecision == .captureAfterDeferral {
-                    self.adaptiveScreenshotInterval = 0
-                } else if !isInteractionCapture {
-                    self.updateAdaptiveScreenshotInterval(metadata.mainThreadDuration)
+                if !isInteractionCapture {
+                    if deferralDecision == .captureAfterDeferral {
+                        self.adaptiveScreenshotInterval = 0
+                    } else {
+                        self.updateAdaptiveScreenshotInterval(metadata.mainThreadDuration)
+                    }
                 }
 
                 let finishedAt = self.dateProvider.date()
@@ -641,7 +641,8 @@ private struct SessionSegmentState {
 
     /// Tuning constants for the screenshot capture pacing and adaptive backoff policy.
     private enum CapturePacing {
-        /// Interval to wait before re-evaluating a capture that was deferred due to ongoing animations.
+        /// Interval to wait before re-evaluating a capture that was deferred due to ongoing
+        /// interactions or animations.
         static let captureDeferralInterval: TimeInterval = 0.25
         /// Captures taking at least this long double the adaptive screenshot interval;
         /// faster captures halve it again.
@@ -656,6 +657,12 @@ private struct SessionSegmentState {
         static let maximumAdaptiveCaptureInterval: TimeInterval = 2
         /// Maximum time captures can be deferred due to animations before forcing a capture.
         static let maximumAnimationCaptureDeferralInterval: TimeInterval = 1
+        /// Maximum time captures can be deferred due to interactions before forcing a capture.
+        ///
+        /// A capture blocks the main thread for longer than a frame, which is most noticeable while
+        /// content follows the user's finger. Kept below the default session segment duration so a
+        /// long scroll still captures at least one frame per segment.
+        static let maximumInteractionCaptureDeferralInterval: TimeInterval = 3
         /// Tolerance applied when comparing dates against capture deadlines, to absorb
         /// run-loop scheduling jitter.
         static let screenshotIntervalTolerance: TimeInterval = 0.001
@@ -671,7 +678,13 @@ private struct SessionSegmentState {
         activityReason: SentrySessionReplayCaptureGuard.CaptureActivityReason?,
         at date: Date
     ) -> ScreenshotDeferralDecision {
-        guard activityReason == .animation else {
+        let maximumDeferralInterval: TimeInterval
+        switch activityReason {
+        case .interaction:
+            maximumDeferralInterval = CapturePacing.maximumInteractionCaptureDeferralInterval
+        case .animation:
+            maximumDeferralInterval = CapturePacing.maximumAnimationCaptureDeferralInterval
+        case nil:
             deferredScreenshotStart = nil
             return .none
         }
@@ -682,7 +695,7 @@ private struct SessionSegmentState {
         }
 
         let deferralDuration = date.timeIntervalSince(deferredScreenshotStart)
-        guard deferralDuration >= CapturePacing.maximumAnimationCaptureDeferralInterval else {
+        guard deferralDuration >= maximumDeferralInterval else {
             return .defer
         }
 

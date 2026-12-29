@@ -356,7 +356,7 @@ class SentrySessionReplayTests: XCTestCase {
         XCTAssertFalse(sut.isRunning)
     }
 
-    func testCaptureFrame_whenRunLoopIsTracking_shouldThrottleCapture() {
+    func testCaptureFrame_whenRunLoopIsTracking_shouldDeferCaptureUntilMaximumDeferral() {
         // -- Arrange --
         let fixture = Fixture()
         let sut = fixture.getSut(options: SentryReplayOptions(sessionSampleRate: 1, onErrorSampleRate: 1))
@@ -365,19 +365,35 @@ class SentrySessionReplayTests: XCTestCase {
         // -- Act --
         fixture.dateProvider.advance(by: 1)
         fixture.runLoopCapture(isInteractiveRunLoopMode: true)
+        let capturesWhenTrackingStarts = fixture.screenshotProvider.imageCallCount
+
+        fixture.dateProvider.advance(by: 2.9)
+        fixture.runLoopCapture(isInteractiveRunLoopMode: true)
+        let capturesBeforeMaximumDeferral = fixture.screenshotProvider.imageCallCount
+
+        fixture.dateProvider.advance(by: 0.11)
+        fixture.runLoopCapture(isInteractiveRunLoopMode: true)
+
+        // -- Assert --
+        XCTAssertEqual(capturesWhenTrackingStarts, 0)
+        XCTAssertEqual(capturesBeforeMaximumDeferral, 0)
+        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 1)
+    }
+
+    func testCaptureFrame_whenRunLoopStopsTracking_shouldCaptureDeferredFrame() {
+        // -- Arrange --
+        let fixture = Fixture()
+        let sut = fixture.getSut(options: SentryReplayOptions(sessionSampleRate: 1, onErrorSampleRate: 1))
+        sut.start(rootView: fixture.rootView, fullSession: true)
+        fixture.dateProvider.advance(by: 1)
+        fixture.runLoopCapture(isInteractiveRunLoopMode: true)
+
+        // -- Act --
+        fixture.dateProvider.advance(by: 0.26)
+        fixture.runLoopCapture()
 
         // -- Assert --
         XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 1)
-
-        fixture.dateProvider.advance(by: 0.5)
-        fixture.runLoopCapture(isInteractiveRunLoopMode: true)
-
-        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 1)
-
-        fixture.dateProvider.advance(by: 0.51)
-        fixture.runLoopCapture(isInteractiveRunLoopMode: true)
-
-        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 2)
     }
     
     func testSentReplay_FullSession() {
@@ -1910,7 +1926,7 @@ class SentrySessionReplayTests: XCTestCase {
         XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 2)
     }
 
-    func testNewFrame_whenScrollViewIsDragging_shouldCaptureAtFrameRate() {
+    func testNewFrame_whenScrollViewIsDragging_shouldDeferCaptureUntilMaximumDeferral() {
         // -- Arrange --
         let fixture = Fixture()
         let sut = fixture.getSut(options: SentryReplayOptions(sessionSampleRate: 1, onErrorSampleRate: 1))
@@ -1921,19 +1937,16 @@ class SentrySessionReplayTests: XCTestCase {
         // -- Act --
         fixture.dateProvider.advance(by: 1)
         fixture.runLoopCapture()
+        fixture.dateProvider.advance(by: 2.9)
+        fixture.runLoopCapture()
+        let capturesBeforeMaximumDeferral = fixture.screenshotProvider.imageCallCount
+
+        fixture.dateProvider.advance(by: 0.25)
+        fixture.runLoopCapture()
 
         // -- Assert --
+        XCTAssertEqual(capturesBeforeMaximumDeferral, 0)
         XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 1)
-
-        fixture.dateProvider.advance(by: 0.5)
-        fixture.runLoopCapture()
-
-        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 1)
-
-        fixture.dateProvider.advance(by: 0.51)
-        fixture.runLoopCapture()
-
-        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 2)
     }
 
     func testNewFrame_whenInteractionCaptureIsSlow_shouldNotBackOffCaptureInterval() {
@@ -1950,9 +1963,11 @@ class SentrySessionReplayTests: XCTestCase {
         // -- Act --
         fixture.dateProvider.advance(by: 1)
         fixture.runLoopCapture()
+        fixture.dateProvider.advance(by: 3)
+        fixture.runLoopCapture()
         let capturesAfterSlowInteractionFrame = fixture.screenshotProvider.imageCallCount
-        fixture.screenshotProvider.mainThreadDuration = nil
 
+        scrollView.removeFromSuperview()
         fixture.dateProvider.advance(by: 1)
         fixture.runLoopCapture()
 
@@ -1961,7 +1976,7 @@ class SentrySessionReplayTests: XCTestCase {
         XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 2)
     }
 
-    func testNewFrame_whenInteractionStartsDuringAdaptiveBackoff_shouldCaptureAtFrameRate() {
+    func testNewFrame_whenInteractionCaptureIsForcedDuringAdaptiveBackoff_shouldKeepBackoff() {
         // -- Arrange --
         let fixture = Fixture()
         let options = SentryReplayOptions(sessionSampleRate: 1, onErrorSampleRate: 1)
@@ -1976,13 +1991,24 @@ class SentrySessionReplayTests: XCTestCase {
 
         let scrollView = DraggingScrollView(frame: fixture.rootView.bounds)
         fixture.rootView.addSubview(scrollView)
+        fixture.dateProvider.advance(by: 1)
+        fixture.runLoopCapture()
+        fixture.dateProvider.advance(by: 3)
+        fixture.runLoopCapture()
+        let capturesAfterForcedInteractionFrame = fixture.screenshotProvider.imageCallCount
+        scrollView.removeFromSuperview()
 
         // -- Act --
         fixture.dateProvider.advance(by: 1)
         fixture.runLoopCapture()
+        let capturesAfterFirstIdleFrame = fixture.screenshotProvider.imageCallCount
+        fixture.dateProvider.advance(by: 1)
+        fixture.runLoopCapture()
 
         // -- Assert --
-        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 2)
+        XCTAssertEqual(capturesAfterForcedInteractionFrame, 2)
+        XCTAssertEqual(capturesAfterFirstIdleFrame, 3)
+        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 3)
     }
 
     func testNewFrame_whenScreenshotDeferredPastSegmentDuration_shouldPrepareSegment() throws {
@@ -2000,7 +2026,7 @@ class SentrySessionReplayTests: XCTestCase {
         fixture.runLoopCapture()
 
         // -- Assert --
-        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 1)
+        XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 0)
 
         let createVideoCall = try XCTUnwrap(fixture.replayMaker.lastCallToCreateVideo)
         XCTAssertEqual(createVideoCall.beginning, TestCurrentDateProvider.defaultStartingDate)
@@ -2039,7 +2065,7 @@ class SentrySessionReplayTests: XCTestCase {
         XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 1)
     }
 
-    func testNewFrame_whenAnimationDefersScreenshot_shouldNotThrottleFollowingInteractionCapture() {
+    func testNewFrame_whenInteractionFollowsAnimationDeferral_shouldShareMaximumDeferral() {
         // -- Arrange --
         let fixture = Fixture()
         let sut = fixture.getSut(options: SentryReplayOptions(sessionSampleRate: 1, onErrorSampleRate: 1))
@@ -2059,10 +2085,15 @@ class SentrySessionReplayTests: XCTestCase {
         fixture.runLoopCapture()
 
         // -- Act --
-        fixture.dateProvider.advance(by: 0.1)
+        fixture.dateProvider.advance(by: 0.5)
+        fixture.runLoopCapture(isInteractiveRunLoopMode: true)
+        let capturesWhenInteractionStarts = fixture.screenshotProvider.imageCallCount
+
+        fixture.dateProvider.advance(by: 2.5)
         fixture.runLoopCapture(isInteractiveRunLoopMode: true)
 
         // -- Assert --
+        XCTAssertEqual(capturesWhenInteractionStarts, 0)
         XCTAssertEqual(fixture.screenshotProvider.imageCallCount, 1)
     }
 
