@@ -126,7 +126,7 @@ extension SentrySpanInternal {
         }
         set {
             if let newValue {
-                framesObject = newValue.map { $0 as Any }
+                framesObject = newValue
             } else {
                 framesObject = nil
             }
