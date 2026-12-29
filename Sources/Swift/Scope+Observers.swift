@@ -25,7 +25,7 @@ extension Scope {
         let activeSpan: SentrySpanInternal? = synchronized(spanLock) {
             spanStorage as? SentrySpanInternal
         }
-        synchronized(contextDictionary) {
+        synchronized(contextLock) {
             featureFlagBuffer.add(name: name, result: result)
             updateFeatureFlagsContextLocked()
         }
@@ -36,7 +36,7 @@ extension Scope {
     @_spi(Private)
     @objc(clearFeatureFlags)
     public func clearFeatureFlagsInternal() {
-        synchronized(contextDictionary) {
+        synchronized(contextLock) {
             featureFlagBuffer.removeAll()
             updateFeatureFlagsContextLocked()
         }

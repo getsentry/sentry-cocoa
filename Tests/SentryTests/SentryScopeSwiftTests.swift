@@ -808,19 +808,35 @@ class SentryScopeSwiftTests: XCTestCase {
                        actual?.context?.dictionary as? [String: [String: String]])
     }
 
-    func testApplyToEvent_nonDictionaryContextValue_keepsOtherContext() {
+    func testContextDictionary_whenChanged_shouldNotChangeScope() {
+        // -- Arrange --
         let scope = Scope()
-        scope.contextDictionary["os"] = ["name": "iOS"]
-        scope.contextDictionary["legacy"] = "scalar"
-        let event = Event()
-        event.context = ["app": ["app_id": "abc"], "os": ["version": "17"]]
+        scope.setContext(value: ["name": "iOS"], key: "os")
 
-        let actual = scope.applyTo(event: event, maxBreadcrumbs: 10)
+        // -- Act --
+        let copy = scope.contextDictionary
+        copy["os"] = nil
 
-        XCTAssertEqual(contextEntry(actual?.context?["os"])?["name"] as? String, "iOS")
-        XCTAssertEqual(contextEntry(actual?.context?["os"])?["version"] as? String, "17")
-        XCTAssertEqual(contextEntry(actual?.context?["app"])?["app_id"] as? String, "abc")
-        XCTAssertNil(actual?.context?["legacy"])
+        // -- Assert --
+        XCTAssertEqual(scope.context.os?.name, "iOS")
+        XCTAssertEqual(scope.contextDictionary, ["os": ["name": "iOS"]])
+    }
+
+    func testContext_whenScopeIsCopied_shouldNotShareChanges() {
+        // -- Arrange --
+        let scope = Scope()
+        scope.setContext(value: ["name": "iOS"], key: "os")
+
+        // -- Act --
+        let copy = Scope(scope: scope)
+        copy.setContext(value: ["name": "tvOS"], key: "os")
+        copy.addFeatureFlag(name: "flag", result: true)
+
+        // -- Assert --
+        XCTAssertEqual(scope.context.os?.name, "iOS")
+        XCTAssertNil(scope.context.flags)
+        XCTAssertEqual(copy.context.os?.name, "tvOS")
+        XCTAssertEqual(copy.context.flags?.values?.first?.flag, "flag")
     }
 
     func testApplyToEvent_whenTransactionTracerIsUnbound_shouldPopulateTransactionTrace() throws {
@@ -1207,9 +1223,10 @@ class SentryScopeSwiftTests: XCTestCase {
         sut.add(observer)
 
         sut.setContext(value: ["k": "v"], key: "key")
-        XCTAssertNotNil(observer.lastContext)
-        XCTAssertFalse(observer.lastContext === sut.contextDictionary,
-            "Observer should receive a copy, not the internal mutable contextDictionary")
+        let firstContext = observer.lastContext
+        sut.setContext(value: ["k": "changed"], key: "key")
+        XCTAssertEqual(firstContext, ["key": ["k": "v"]],
+            "Later scope changes must not affect the context the observer received")
 
         sut.setTag(value: "v", key: "key")
         XCTAssertNotNil(observer.lastTags)

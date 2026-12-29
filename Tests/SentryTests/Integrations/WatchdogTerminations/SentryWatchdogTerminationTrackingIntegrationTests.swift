@@ -280,7 +280,7 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
 
     func testInit_shouldSetCurrentContextOnScopeObserver() throws {
         // -- Arrange --
-        fixture.scope.contextDictionary = ["foo": ["key": "value"]]
+        fixture.scope.contextStorage = ["foo": ["key": "value"]]
         fixture.scope.userObject = User(userId: "user1234")
         fixture.scope.distString = "dist-124"
         fixture.scope.environmentString = "test"

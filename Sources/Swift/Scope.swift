@@ -46,8 +46,17 @@ open class Scope: NSObject {
     /// Extras stored on the scope. Mutators lock this dictionary.
     @_spi(Private) @objc public var extraDictionary: NSMutableDictionary
 
-    /// Context stored on the scope. Mutators lock this dictionary.
-    @_spi(Private) @objc public var contextDictionary: NSMutableDictionary
+    /// Guards `contextStorage` and `featureFlagBuffer`, which must stay consistent.
+    let contextLock = NSObject()
+
+    /// Contexts stored on the scope. Lock `contextLock` to use it.
+    var contextStorage = Contexts()
+
+    /// A copy of ``context`` for the Kotlin Multiplatform SDK, which reads it through Objective-C.
+    /// Changing it doesn't change the scope.
+    @objc var contextDictionary: NSMutableDictionary {
+        NSMutableDictionary(dictionary: context.dictionary)
+    }
 
     /// User stored on the scope. `setUser` is what notifies observers.
     /// Reads and writes take `synchronized(self)`, the same lock as `setUser`.
@@ -146,7 +155,6 @@ open class Scope: NSObject {
         breadcrumbArray = NSMutableArray(capacity: Int(resolvedMax))
         tagDictionary = NSMutableDictionary()
         extraDictionary = NSMutableDictionary()
-        contextDictionary = NSMutableDictionary()
         fingerprintArray = NSMutableArray()
         attributesDictionary = NSMutableDictionary()
         featureFlagBuffer = SentryFeatureFlagBufferWrapper.scopeBuffer()
@@ -175,8 +183,8 @@ open class Scope: NSObject {
         extraDictionary.addEntries(from: scope.extras())
         tagDictionary.addEntries(from: scope.tags)
         // Copy the context and the feature-flag buffer together so they stay consistent.
-        synchronized(scope.contextDictionary) {
-            contextDictionary.addEntries(from: scope.contextDictionary.copy() as? [AnyHashable: Any] ?? [:])
+        synchronized(scope.contextLock) {
+            contextStorage = scope.contextStorage
             featureFlagBuffer = scope.featureFlagBuffer.copyBuffer()
         }
         let crumbs = scope.breadcrumbs()

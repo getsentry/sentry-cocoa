@@ -58,7 +58,7 @@ extension SentryKSCrash.Scope {
                 observer.setUser(outerScope.userObject)
                 observer.setTags(outerScope.tags)
                 observer.setExtras(outerScope.extras())
-                observer.setContext(outerScope.contexts())
+                observer.setContext(outerScope.context)
                 observer.setEnvironment(outerScope.environmentString)
                 observer.setDist(outerScope.distString)
                 observer.setFingerprint(outerScope.fingerprints())

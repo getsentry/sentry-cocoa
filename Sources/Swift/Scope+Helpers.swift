@@ -37,22 +37,14 @@ extension Scope {
         return trace
     }
 
-    func contexts() -> Contexts {
-        Contexts(context())
-    }
-
     func setContext<Entry: SentryContextEntry>(_ entry: Entry, name: Contexts.Name) {
         setContext(value: entry.dictionary, key: name.rawValue)
     }
 
-    /// Must be called while synchronized on `contextDictionary`.
+    /// Must be called while synchronized on `contextLock`.
     func updateFeatureFlagsContextLocked() {
-        if let flags = featureFlagBuffer.contextFlags() {
-            contextDictionary[Contexts.Name.flags.rawValue] = flags.dictionary
-        } else {
-            contextDictionary.removeObject(forKey: Contexts.Name.flags.rawValue)
-        }
-        let contextCopy = Contexts(contextDictionaryCopy())
+        contextStorage.flags = featureFlagBuffer.contextFlags()
+        let contextCopy = contextStorage
         notifyObservers { $0.setContext(contextCopy) }
     }
 
@@ -64,30 +56,6 @@ extension Scope {
         for observer in observerSnapshot() {
             body(observer)
         }
-    }
-
-    func contextDictionaryCopy() -> [String: [String: Any]] {
-        if let context = contextDictionary.copy() as? [String: [String: Any]] {
-            return context
-        }
-        // One non-dictionary value must not discard the dictionaries beside it.
-        return bridgedContext(contextDictionary)
-    }
-
-    /// Keeps every top-level dictionary. A value that is not a dictionary cannot be stored on
-    /// `Event.context`, but it must not cause the merged dictionaries to be thrown away.
-    func bridgedContext(_ dictionary: NSDictionary) -> [String: [String: Any]] {
-        var result: [String: [String: Any]] = [:]
-        dictionary.enumerateKeysAndObjects { key, value, _ in
-            guard let key = key as? String, let nested = value as? NSDictionary else { return }
-            var inner: [String: Any] = [:]
-            nested.enumerateKeysAndObjects { innerKey, innerValue, _ in
-                guard let innerKey = innerKey as? String else { return }
-                inner[innerKey] = innerValue
-            }
-            result[key] = inner
-        }
-        return result
     }
 
     func stringDictionary(_ dictionary: NSMutableDictionary) -> [String: String] {

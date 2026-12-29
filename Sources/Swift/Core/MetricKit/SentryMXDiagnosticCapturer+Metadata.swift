@@ -27,7 +27,7 @@ extension SentryMXDiagnosticCapturer {
     func applyMetadata(of metadata: SentryMXDiagnostic.Metadata, to event: Event, runningScope: Scope) {
         applyRelease(appVersion: metadata.appVersion, appBuild: metadata.appBuild, to: event)
 
-        let running = runningScope.contexts()
+        let running = runningScope.context
         var context = event.context ?? Contexts()
         let app = Self.diagnosticAppContext(for: metadata, runningApp: running.app)
         if !app.isEmpty {

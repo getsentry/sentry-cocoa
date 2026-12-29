@@ -843,7 +843,7 @@ class SentrySDKInternalTests: XCTestCase {
 
         wait(for: [expectation], timeout: 5.0)
 
-        let os = try XCTUnwrap (SentrySDKInternal.currentHub().scope.contextDictionary["os"] as? [String: Any])
+        let os = try XCTUnwrap (SentrySDKInternal.currentHub().scope.context["os"] as? [String: Any])
 #if !targetEnvironment(macCatalyst)
         XCTAssertEqual(UIDevice.current.systemVersion, os["version"] as? String)
 #endif
