@@ -1,6 +1,5 @@
 #import "SentryCrashStackEntryMapper.h"
 #import "SentryFormatter.h"
-#import "SentryFrame.h"
 #import "SentrySwift.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -21,7 +20,7 @@ NS_ASSUME_NONNULL_BEGIN
     return self;
 }
 
-- (SentryFrame *)mapAddress:(uintptr_t)address
+- (SENTRY_SWIFT_MIGRATION_ID(SentryFrame))mapAddress:(uintptr_t)address
 {
     SentryFrame *frame = [[SentryFrame alloc] init];
 
