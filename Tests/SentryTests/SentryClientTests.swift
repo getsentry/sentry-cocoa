@@ -1711,7 +1711,7 @@ final class SentryClientTests: XCTestCase {
 
         let actual = try lastSentEvent()
         XCTAssertEqual(oomEvent.eventId, actual.eventId)
-        XCTAssertEqual(oomEvent.context?.count, actual.context?.count)
+        XCTAssertEqual(oomEvent.context?.dictionary.count, actual.context?.dictionary.count)
     }
 
     func testCaptureOOMEvent_WithNoDeviceContext_ContextNotModified() throws {
@@ -1723,7 +1723,7 @@ final class SentryClientTests: XCTestCase {
 
         let actual = try lastSentEvent()
         XCTAssertEqual(oomEvent.eventId, actual.eventId)
-        XCTAssertEqual(oomEvent.context?.count, actual.context?.count)
+        XCTAssertEqual(oomEvent.context?.dictionary.count, actual.context?.dictionary.count)
     }
 #endif
 
@@ -1746,7 +1746,7 @@ final class SentryClientTests: XCTestCase {
         let expectedContext = TestData.context
         XCTAssertEqual(event.user, expectedUser)
         XCTAssertEqual(event.level, .fatal)
-        XCTAssertEqual(event.context?.count, expectedContext.count)
+        XCTAssertEqual(event.context?.dictionary.count, expectedContext.count)
     }
 
     func testCaptureFatalEventWithSession_ScopeWithSpan_NotAppliedToFatalEvent() throws {
@@ -1788,7 +1788,7 @@ final class SentryClientTests: XCTestCase {
 
         // Assert
         let actual = try lastSentEvent()
-        XCTAssertEqual(actual.context?.count, 1)
+        XCTAssertEqual(actual.context?.dictionary.count, 1)
         XCTAssertEqual(actual.context?["my"] as? [String: String], expectedMyContext)
     }
 
@@ -1874,12 +1874,12 @@ final class SentryClientTests: XCTestCase {
 #if os(iOS) || os(tvOS)
     func testCaptureEvent_CallsEventContextEnricher() throws {
         let event = TestData.event
-        let contextData: [String: Any] = ["existing": ["key-1": "value-1"]]
-        event.storeContext(contextData)
+        let contextData: Contexts = ["existing": ["key-1": "value-1"]]
+        event.context = contextData
 
         var enrichedContext = contextData
         enrichedContext["app"] = ["in_foreground": true]
-        fixture.eventContextEnricher.enrichWithAppStateReturnValue = enrichedContext
+        fixture.eventContextEnricher.enrichWithAppStateReturnValue = enrichedContext.dictionary
 
         fixture.getSut().capture(event: event)
 
@@ -3203,7 +3203,7 @@ final class SentryClientTests: XCTestCase {
     func testCaptureFeedback_whenEventProcessorRemovesFeedbackContext_shouldNotSend() {
         let sut = fixture.getSut()
         SentryDependencyContainer.sharedInstance().globalEventProcessor.add { event in
-            event.context?.removeValue(forKey: "feedback")
+            event.context?["feedback"] = nil
             return event
         }
 

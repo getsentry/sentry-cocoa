@@ -580,7 +580,7 @@ class SentryScopeSwiftTests: XCTestCase {
 
     func testApplyToEvent() {
         let actual = fixture.scope.applyTo(event: fixture.event, maxBreadcrumbs: 10)
-        let actualContext = actual?.context as? [String: [String: String]]
+        let actualContext = actual?.context?.dictionary as? [String: [String: String]]
 
         XCTAssertEqual(fixture.tags, actual?.tags)
         XCTAssertEqual(fixture.extra, actual?.extra as? [String: String])
@@ -799,13 +799,13 @@ class SentryScopeSwiftTests: XCTestCase {
         let context = NSMutableDictionary(dictionary: ["my": ["extra": "context"],
                                                        "trace": fixture.scope.propagationContext.traceContextForEvent() ])
         let event = fixture.event
-        event.storeContext(context as? [String: Any])
+        event.context = (context as? [String: Any]).map { Contexts($0) }
         
         let actual = fixture.scope.applyTo(event: event, maxBreadcrumbs: 10)
         
         context.addEntries(from: fixture.context)
         XCTAssertEqual(context as? [String: [String: String]],
-                       actual?.context as? [String: [String: String]])
+                       actual?.context?.dictionary as? [String: [String: String]])
     }
 
     func testApplyToEvent_nonDictionaryContextValue_keepsOtherContext() {
@@ -881,7 +881,7 @@ class SentryScopeSwiftTests: XCTestCase {
             "replacedByDictionary": "scope"
         ], key: "mixed")
         let event = Event()
-        event.storeContext([
+        event.context = [
             "mixed": [
                 "nested": ["event": "added", "shared": "event"],
                 "number": 2,
@@ -889,7 +889,7 @@ class SentryScopeSwiftTests: XCTestCase {
                 "date": Date(timeIntervalSince1970: 0),
                 "replacedByDictionary": ["event": true]
             ] as [String: Any]
-        ])
+        ]
 
         // -- Act --
         let actual = try XCTUnwrap(scope.applyTo(event: event, maxBreadcrumbs: 10))
@@ -907,7 +907,7 @@ class SentryScopeSwiftTests: XCTestCase {
         let context = NSMutableDictionary(dictionary: [
             "first": ["a": "b", "c": "d"], "trace": fixture.scope.propagationContext.traceContextForEvent()])
         let event = fixture.event
-        event.storeContext(context as? [String: Any])
+        event.context = (context as? [String: Any]).map { Contexts($0) }
         
         let expectedAppContext = [
             "first": [ "a": "b", "c": "d", "e": "f"],
@@ -923,7 +923,7 @@ class SentryScopeSwiftTests: XCTestCase {
         scope.setContext(value: ["0": "1"], key: "second")
         
         let actual = scope.applyTo(event: event, maxBreadcrumbs: 10)
-        let actualContext = actual?.context as? [String: [String: String]]
+        let actualContext = actual?.context?.dictionary as? [String: [String: String]]
         
         context.addEntries(from: fixture.context)
         context.addEntries(from: expectedAppContext)

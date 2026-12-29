@@ -44,7 +44,7 @@ class TestData {
         let event = Event(level: SentryLevel.info)
         
         event.breadcrumbs = [crumb]
-        event.storeContext(context.mapValues { $0 as Any })
+        event.context = Contexts(context)
         event.debugMeta = [debugMeta]
         event.dist = "dist"
         event.environment = "environment"

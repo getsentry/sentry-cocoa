@@ -80,7 +80,7 @@ extension SentryClient {
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         if !isFromPreviousProcess && eventIsNotReplay {
-            event.context = eventContextEnricher.enrichWithAppState(event.context ?? [:])
+            event.context = Contexts(eventContextEnricher.enrichWithAppState(event.context?.dictionary ?? [:]))
         }
 #endif
 

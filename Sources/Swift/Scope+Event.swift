@@ -112,13 +112,13 @@ extension Scope {
         if !isRegularEvent {
             newContext.removeValue(forKey: "flags")
         }
-        guard let eventContext = event.context else {
-            event.storeContext(newContext.mapValues { $0 as Any })
+        guard let eventContext = event.context?.dictionary else {
+            event.context = Contexts(newContext)
             return
         }
         let merged = NSMutableDictionary(dictionary: newContext)
         mergeEntries(from: eventContext as NSDictionary, into: merged)
-        event.storeContext(anyDictionary(merged))
+        event.context = Contexts(anyDictionary(merged))
     }
 
     /// Overlays this scope onto an event that already has data from another scope.
@@ -203,14 +203,14 @@ extension Scope {
         guard !overlayContext.isEmpty else {
             return
         }
-        let mergedDictionary = NSMutableDictionary(dictionary: event.context ?? [:])
+        let mergedDictionary = NSMutableDictionary(dictionary: event.context?.dictionary ?? [:])
         mergeEntries(from: overlayContext as NSDictionary, into: mergedDictionary)
         var merged = anyDictionary(mergedDictionary)
         let isRegularEvent = event.type == nil || event.type == SentryEnvelopeItemTypes.event
         if !isRegularEvent {
             merged.removeValue(forKey: "flags")
         }
-        event.storeContext(merged)
+        event.context = Contexts(merged)
     }
 
     private func overlaySpan(on event: Event) {

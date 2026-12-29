@@ -22,7 +22,7 @@ extension SentryClient {
         if let replayId {
             context["replay"] = ["replay_id": replayId]
         }
-        feedbackEvent.context = context
+        feedbackEvent.context = Contexts(context)
 
         guard let preparedEvent = prepareEvent(
             feedbackEvent,

@@ -162,8 +162,8 @@ class SentryEventTests: XCTestCase {
         
         XCTAssertEqual(event.user, decoded.user)
 
-        let eventContext = try XCTUnwrap(event.context as? NSDictionary)
-        let decodedContext = try XCTUnwrap(decoded.context as? NSDictionary)
+        let eventContext = try XCTUnwrap(event.context?.dictionary as? NSDictionary)
+        let decodedContext = try XCTUnwrap(decoded.context?.dictionary as? NSDictionary)
         XCTAssertEqual(eventContext, decodedContext)
 
         // Threads

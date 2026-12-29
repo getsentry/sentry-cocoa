@@ -128,8 +128,8 @@ import Foundation
     }
 
     @objc public var context: [String: Any]? {
-        get { wrapped.context }
-        set { wrapped.context = newValue }
+        get { wrapped.context?.dictionary }
+        set { wrapped.context = newValue.map { Contexts($0) } }
     }
 
     @objc public var threads: [SentryObjCThread]? {
