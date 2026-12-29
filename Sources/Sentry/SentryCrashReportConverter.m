@@ -1,7 +1,6 @@
 #import "SentryCrashReportConverter.h"
 #import "SentryDateUtils.h"
 #import "SentryFormatter.h"
-#import "SentryFrame.h"
 #import "SentryInternalDefines.h"
 #import "SentryLogC.h"
 #import "SentrySanitizerUtils.h"

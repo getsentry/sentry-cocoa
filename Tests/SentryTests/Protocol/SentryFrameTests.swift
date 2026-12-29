@@ -133,7 +133,22 @@ class SentryFrameTests: XCTestCase {
     }
     
     func testSerialize_Bools() {
-        SentryBooleanSerialization.test(Frame(), property: "inApp", serializedProperty: "in_app")
-        SentryBooleanSerialization.test(Frame(), property: "stackStart", serializedProperty: "stack_start")
-    } 
+        // The shared helper requires SentryInternalSerializable. That conformance is an
+        // Objective-C category, so this test checks the same boolean normalization directly.
+        let frame = Frame()
+        let inApp = NSNumber(value: 2)
+        let stackStart = NSNumber(value: 2)
+        frame.inApp = inApp
+        frame.stackStart = stackStart
+
+        let serialized = frame.serialize()
+
+        let serializedInApp = serialized["in_app"] as? NSNumber
+        XCTAssertEqual(true, serializedInApp?.boolValue)
+        XCTAssertNotEqual(inApp, serializedInApp)
+
+        let serializedStackStart = serialized["stack_start"] as? NSNumber
+        XCTAssertEqual(true, serializedStackStart?.boolValue)
+        XCTAssertNotEqual(stackStart, serializedStackStart)
+    }
 }
