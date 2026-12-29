@@ -34,14 +34,22 @@ final class SentryGraphicsImageRenderer {
 
     let size: CGSize
     let scale: CGFloat
+    private let colorSpace: CGColorSpace
+    private let bitmapInfo: UInt32
 
-    init(size: CGSize, scale: CGFloat) {
+    init(
+        size: CGSize,
+        scale: CGFloat,
+        colorSpace: CGColorSpace = CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: UInt32 = CGImageAlphaInfo.premultipliedLast.rawValue
+    ) {
         self.size = size
         self.scale = scale
+        self.colorSpace = colorSpace
+        self.bitmapInfo = bitmapInfo
     }
 
     func image(actions: (Context) -> Void) -> UIImage {
-        let colorSpace = CGColorSpaceCreateDeviceRGB()
         let pixelsPerRow = Int(size.width * scale)
         let pixelsPerColumn = Int(size.height * scale)
         let bytesPerPixel = 4 // 4 bytes for RGBA
@@ -64,7 +72,7 @@ final class SentryGraphicsImageRenderer {
             bitsPerComponent: bitsPerComponent,
             bytesPerRow: bytesPerRow,
             space: colorSpace,
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            bitmapInfo: bitmapInfo
         ) else {
             SentrySDKLog.error("Unable to create context")
             return UIImage()

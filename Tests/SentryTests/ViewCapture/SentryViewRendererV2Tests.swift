@@ -36,8 +36,25 @@ final class SentryViewRendererV2Tests: XCTestCase {
         XCTAssertEqual(image.size, view.bounds.size)
         XCTAssertEqual(image.scale, window.screen.scale)
         XCTAssertEqual(try XCTUnwrap(image.cgImage).width, Int(view.bounds.width * window.screen.scale))
-        assertImagePixelColor(.red, at: CGPoint(x: 5, y: 10), in: image)
-        assertImagePixelColor(.blue, at: CGPoint(x: 30, y: 10), in: image)
+        // The pixel helper reads raw device RGB bytes, which the mask renderer produces from the capture.
+        let maskedImage = SentryMaskRendererV2().maskScreenshot(screenshot: image, size: image.size, masking: [], scale: image.scale)
+        assertImagePixelColor(.red, at: CGPoint(x: 5, y: 10), in: maskedImage)
+        assertImagePixelColor(.blue, at: CGPoint(x: 30, y: 10), in: maskedImage)
+    }
+
+    func testRender_whenUsingDrawHierarchy_shouldUseDisplayP3Bitmap() throws {
+        // -- Arrange --
+        let view = DrawHierarchyView(frame: CGRect(x: 0, y: 0, width: 40, height: 20))
+        let window = hostInWindow(view)
+        defer { window.isHidden = true }
+        let sut = SentryViewRendererV2(enableFastViewRendering: false)
+
+        // -- Act --
+        let image = sut.render(view: view)
+
+        // -- Assert --
+        let colorSpace = try XCTUnwrap(image.cgImage?.colorSpace)
+        XCTAssertEqual(colorSpace.name, CGColorSpace.displayP3)
     }
 
     func testRender_whenUsingFastRendering_shouldRenderSublayers() {
