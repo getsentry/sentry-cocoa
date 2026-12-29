@@ -211,6 +211,78 @@ final class SentryContextsTests: XCTestCase {
         XCTAssertNil(sut.replay?.replayId)
     }
 
+    func testSetMissingReleaseAndDist_whenMissing_shouldUseAppContext() {
+        // -- Arrange --
+        let event = Event()
+        event.context = ["app": ["app_identifier": "io.sentry", "app_version": "1.0", "app_build": "7"]]
+
+        // -- Act --
+        event.setMissingReleaseAndDistFromAppContext()
+
+        // -- Assert --
+        XCTAssertEqual(event.releaseName, "io.sentry@1.0+7")
+        XCTAssertEqual(event.dist, "7")
+    }
+
+    func testSetMissingReleaseAndDist_whenSet_shouldKeepThem() {
+        // -- Arrange --
+        let event = Event()
+        event.releaseName = "release"
+        event.dist = "dist"
+        event.context = ["app": ["app_identifier": "io.sentry", "app_version": "1.0", "app_build": "7"]]
+
+        // -- Act --
+        event.setMissingReleaseAndDistFromAppContext()
+
+        // -- Assert --
+        XCTAssertEqual(event.releaseName, "release")
+        XCTAssertEqual(event.dist, "dist")
+    }
+
+    func testSetAppStartType_whenAppContextExists_shouldKeepOtherValues() {
+        // -- Arrange --
+        let event = Event()
+        event.context = ["app": ["app_name": "name"]]
+
+        // -- Act --
+        event.setAppStartType("cold")
+
+        // -- Assert --
+        XCTAssertEqual(event.context?.dictionary as? NSDictionary, ["app": ["app_name": "name", "start_type": "cold"]])
+    }
+
+    func testSetCrashReportContext_whenValuesAreValid_shouldMergeThem() {
+        // -- Arrange --
+        let event = Event()
+
+        // -- Act --
+        event.setCrashReportContext(
+            ["app": ["app_name": "name"], "trace": ["op": "old"], "user info": ["a": 1, "b": 1]],
+            traceContext: ["op": "new"],
+            isInForeground: true,
+            isActive: false,
+            exceptionUserInfo: ["b": 2]
+        )
+
+        // -- Assert --
+        XCTAssertEqual(event.context?.dictionary as? NSDictionary, [
+            "app": ["app_name": "name", "in_foreground": true, "is_active": false],
+            "trace": ["op": "new"],
+            "user info": ["a": 1, "b": 2]
+        ])
+    }
+
+    func testSetCrashReportContext_whenValuesAreMalformed_shouldIgnoreThem() {
+        // -- Arrange --
+        let event = Event()
+
+        // -- Act --
+        event.setCrashReportContext("a", traceContext: 1, isInForeground: "b", isActive: nil, exceptionUserInfo: [1])
+
+        // -- Assert --
+        XCTAssertEqual(event.context?.dictionary as? NSDictionary, ["app": [String: Any]()])
+    }
+
     func testTrace_whenSampledSet_shouldWriteProtocolKey() {
         // -- Arrange --
         var trace = Contexts.Trace()
