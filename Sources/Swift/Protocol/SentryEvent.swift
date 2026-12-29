@@ -91,15 +91,16 @@ open class Event: NSObject {
     /// User associated with the event.
     open var user: User?
 
-    /// Meta information. Maintained automatically.
+    /// Structured contexts, such as the app and device. Maintained automatically.
     ///
-    /// Entries are usually one dictionary per context type. Crash reports also store other JSON
-    /// values, so this is a dictionary of arbitrary values rather than nested dictionaries.
-    open var context: [String: Any]?
+    /// Use the typed properties of ``Contexts`` for contexts the SDK knows, and its subscript for
+    /// custom contexts.
+    open var context: Contexts?
 
-    /// Writes context that may contain values other than nested dictionaries.
-    func storeContext(_ context: [String: Any]?) {
-        self.context = context
+    /// ``context`` as a dictionary, for Objective-C, which can't use the Swift struct.
+    @_spi(Private) @objc(context) public var contextDictionary: [String: Any]? {
+        get { context?.dictionary }
+        set { context = newValue.map { Contexts($0) } }
     }
 
     /// Threads captured for a crash or a user-reported exception.
@@ -232,7 +233,7 @@ open class Event: NSObject {
         set("modules", modules, on: &serializedData)
         set("stacktrace", serializedObject(stacktrace), on: &serializedData)
         addBreadcrumbs(to: &serializedData)
-        set("contexts", sanitized(context), on: &serializedData)
+        set("contexts", sanitized(context?.dictionary), on: &serializedData)
         if let message {
             set("message", serializedObject(message), on: &serializedData)
         }
@@ -282,11 +283,4 @@ private func serializedObjects(_ objects: [AnyObject]?) -> [Any] {
 
 private func sanitized(_ dictionary: [String: Any]?) -> Any? {
     sentry_sanitize_dictionary(dictionary as NSDictionary?)
-}
-
-/// Reads one context entry as a dictionary.
-///
-/// ``Event/context`` stores arbitrary JSON values, so a subscript is `Any?`.
-func contextEntry(_ value: Any?) -> [String: Any]? {
-    value as? [String: Any]
 }

@@ -569,7 +569,7 @@ final class SentryDefaultNetworkTracker<Dependencies: SentryDefaultNetworkTracke
            let operationName = URLSessionTaskHelper.getGraphQLOperationName(from: sessionTask) {
             context["graphql"] = ["operation_name": operationName]
         }
-        event.storeContext(context)
+        event.context = Contexts(context)
 
         let hint = Hint()
         // Don't assign `currentRequest.request`: reading it copies the task's request (#9307).

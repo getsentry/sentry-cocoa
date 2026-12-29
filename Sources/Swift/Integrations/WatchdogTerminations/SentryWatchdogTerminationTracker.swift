@@ -129,7 +129,7 @@ final class SentryWatchdogTerminationTracker: NSObject {
         appContext["in_foreground"] = true
         context["app"] = appContext
 
-        event.storeContext(context)
+        event.context = Contexts(context)
     }
 
     @objc public func stop() {

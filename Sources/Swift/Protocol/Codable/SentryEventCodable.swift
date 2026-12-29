@@ -90,9 +90,9 @@ extension SentryEventDecodable {
         self.fingerprint = try container.decodeIfPresent([String].self, forKey: .fingerprint)
         self.user = try container.decodeIfPresent(UserDecodable.self, forKey: .user)
         
-        self.storeContext(decodeArbitraryData {
+        self.context = decodeArbitraryData {
             try container.decodeIfPresent([String: ArbitraryData].self, forKey: .context)
-        })
+        }.map { Contexts($0) }
 
         if let rawThreads = try container.decodeIfPresent([String: [SentryThreadDecodable]].self, forKey: .threads) {
             self.threads = rawThreads["values"]
