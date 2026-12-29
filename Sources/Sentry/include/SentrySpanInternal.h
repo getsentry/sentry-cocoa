@@ -5,7 +5,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class SentryId;
 @class SentryTracer;
 
 #if SENTRY_HAS_UIKIT
@@ -16,11 +15,6 @@ NS_ASSUME_NONNULL_BEGIN
 // confusion with the public SentrySpan protocol.
 @interface SentrySpanInternal : NSObject <SentryInternalSerializable>
 SENTRY_NO_INIT
-
-/**
- * Determines which trace the Span belongs to.
- */
-@property (nonatomic) SentryId *traceId;
 
 /**
  * If trace is sampled.

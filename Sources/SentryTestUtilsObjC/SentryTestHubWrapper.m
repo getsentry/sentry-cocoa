@@ -11,7 +11,8 @@
     return [super initWithClient:client andScope:scope];
 }
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
 {
@@ -21,7 +22,8 @@
               additionalEnvelopeItems:additionalEnvelopeItems];
 }
 
-- (SentryId *)wrapper_captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))wrapper_captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
            additionalEnvelopeItems:(NSArray *)additionalEnvelopeItems
 {

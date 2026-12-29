@@ -39,7 +39,7 @@ import Foundation
             let source = SentryTransactionNameSource(rawValue: nameSource) ?? .custom
             let context: TransactionContext
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-            if let appStartTraceId = SentryAppStartMeasurementProvider.consumeAppStartTraceId() {
+            if let appStartTraceId = optionalSentryId(from: SentryAppStartMeasurementProvider.consumeAppStartTraceId()) {
                 context = TransactionContext(
                     name: name,
                     nameSource: source,

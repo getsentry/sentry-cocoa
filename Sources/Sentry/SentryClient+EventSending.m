@@ -29,9 +29,10 @@ extern NSString *const DropSessionLogMessage;
 
 @implementation SentryClientInternal (EventSending)
 
-- (SentryId *)sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-    alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))sendEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                     SentryEvent))untypedEvent
+                                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                          alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
 {
     SentryEvent *event = untypedEvent;
     SentryHint *hint = [[SentryHint alloc] init];
@@ -43,10 +44,11 @@ extern NSString *const DropSessionLogMessage;
                            hint:hint];
 }
 
-- (SentryId *)sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-    alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
-                      hint:(SentryHint *)hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))sendEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                     SentryEvent))untypedEvent
+                                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                          alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+                                            hint:(SentryHint *)hint
 {
     SentryEvent *event = untypedEvent;
     return [self sendEvent:event
@@ -57,10 +59,11 @@ extern NSString *const DropSessionLogMessage;
                            hint:hint];
 }
 
-- (SentryId *)sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-    alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
-              isFatalEvent:(BOOL)isFatalEvent
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))sendEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                     SentryEvent))untypedEvent
+                                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                          alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+                                    isFatalEvent:(BOOL)isFatalEvent
 {
     SentryEvent *event = untypedEvent;
     SentryHint *hint = [[SentryHint alloc] init];
@@ -72,11 +75,12 @@ extern NSString *const DropSessionLogMessage;
                            hint:hint];
 }
 
-- (SentryId *)sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-    alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
-              isFatalEvent:(BOOL)isFatalEvent
-                      hint:(SentryHint *)hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))sendEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                     SentryEvent))untypedEvent
+                                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                          alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
+                                    isFatalEvent:(BOOL)isFatalEvent
+                                            hint:(SentryHint *)hint
 {
     SentryEvent *event = untypedEvent;
     return [self sendEvent:event
@@ -87,7 +91,8 @@ extern NSString *const DropSessionLogMessage;
                            hint:hint];
 }
 
-- (SentryId *)sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
      alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
                isFatalEvent:(BOOL)isFatalEvent
@@ -103,7 +108,8 @@ extern NSString *const DropSessionLogMessage;
                            hint:hint];
 }
 
-- (SentryId *)sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
      alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace
                isFatalEvent:(BOOL)isFatalEvent
@@ -139,9 +145,10 @@ extern NSString *const DropSessionLogMessage;
     return preparedEvent.eventId;
 }
 
-- (SentryId *)sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-            withSession:(nullable SentrySession *)session
-              withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))sendEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                     SentryEvent))untypedEvent
+                                     withSession:(nullable SentrySession *)session
+                                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     SentryEvent *event = untypedEvent;
     SentryHint *hint = [[SentryHint alloc] init];
@@ -154,10 +161,11 @@ extern NSString *const DropSessionLogMessage;
     return [self sendEvent:event withSession:session withScope:scope hint:hint];
 }
 
-- (SentryId *)sendEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-            withSession:(nullable SentrySession *)session
-              withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                   hint:(SentryHint *)hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))sendEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                     SentryEvent))untypedEvent
+                                     withSession:(nullable SentrySession *)session
+                                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                            hint:(SentryHint *)hint
 {
     SentryEvent *event = untypedEvent;
     if (event == nil) {

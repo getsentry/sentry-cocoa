@@ -83,7 +83,7 @@ final class TestClientWrapperTests: XCTestCase {
 
         // -- Act --
         XCTExpectFailure("Invalid envelope items must fail the test") {
-            eventId = client.wrapper_capture(event: event, scope: Scope(), additionalEnvelopeItems: [NSObject()])
+            eventId = sentryId(from: client.wrapper_capture(event: event, scope: Scope(), additionalEnvelopeItems: [NSObject()]))
         }
 
         // -- Assert --
@@ -99,7 +99,7 @@ final class TestClientWrapperTests: XCTestCase {
 
         // -- Act --
         XCTExpectFailure("Invalid fatal-event sessions must fail the test") {
-            eventId = client.wrapper_captureFatalEvent(event, session: NSObject(), scope: Scope())
+            eventId = sentryId(from: client.wrapper_captureFatalEvent(event, session: NSObject(), scope: Scope()))
         }
 
         // -- Assert --

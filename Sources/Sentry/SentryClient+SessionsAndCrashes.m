@@ -21,7 +21,8 @@ extern NSString *const DropSessionLogMessage;
 
 @implementation SentryClientInternal (SessionsAndCrashes)
 
-- (SentryId *)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     SentryEvent *event = untypedEvent;
@@ -33,7 +34,8 @@ extern NSString *const DropSessionLogMessage;
                           hint:hint];
 }
 
-- (SentryId *)captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureFatalEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                     withSession:(SentrySession *)session
                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
@@ -76,7 +78,7 @@ extern NSString *const DropSessionLogMessage;
     [self.transportAdapter storeEvent:preparedEvent traceContext:traceContext];
 }
 
-- (SentryId *)
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))
     captureEventIncrementingSessionErrorCount:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
@@ -85,7 +87,7 @@ extern NSString *const DropSessionLogMessage;
     return [self captureEventIncrementingSessionErrorCount:event withScope:scope hint:hint];
 }
 
-- (SentryId *)
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))
     captureEventIncrementingSessionErrorCount:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                                          hint:(SentryHint *)hint
@@ -97,7 +99,7 @@ extern NSString *const DropSessionLogMessage;
                                                       hint:hint];
 }
 
-- (SentryId *)
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))
     captureEventIncrementingSessionErrorCount:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
                        alwaysAttachStacktrace:(BOOL)alwaysAttachStacktrace

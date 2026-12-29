@@ -298,16 +298,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryId",
-        "printedName": "Sentry.SentryId"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentryLevel",
         "printedName": "Sentry.SentryLevel"
       },
@@ -3192,7 +3182,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -3207,7 +3197,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate0J4Rand7sampled8replayIdACSo0aO0C_S2SSgA6Otcfc",
+            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate0J4Rand7sampled8replayIdAcA0aO0C_S2SSgA6Otcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:",
@@ -3338,7 +3328,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -3353,7 +3343,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate0J4Rand7sampled8replayId03orgO0ACSo0aO0C_S2SSgA7Ptcfc",
+            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate0J4Rand7sampled8replayId03orgO0AcA0aO0C_S2SSgA7Ptcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampleRand:sampled:replayId:orgId:",
@@ -3456,7 +3446,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -3471,7 +3461,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate7sampled8replayIdACSo0aN0C_S2SSgA5Ntcfc",
+            "mangledName": "$s6Sentry7BaggageC5trace9publicKey11releaseName11environment11transaction10sampleRate7sampled8replayIdAcA0aN0C_S2SSgA5Ntcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:publicKey:releaseName:environment:transaction:sampleRate:sampled:replayId:",
@@ -4120,7 +4110,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declAttributes": [
@@ -4128,7 +4118,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry7BaggageC7traceIdSo0aD0Cvg",
+                "mangledName": "$s6Sentry7BaggageC7traceIdAA0aD0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -4140,7 +4130,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -4148,7 +4138,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry7BaggageC7traceIdSo0aD0Cvp",
+            "mangledName": "$s6Sentry7BaggageC7traceIdAA0aD0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
             "printedName": "traceId",
@@ -8380,7 +8370,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declAttributes": [
@@ -8390,7 +8380,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC7eventIdSo0aD0Cvg",
+                "mangledName": "$s6Sentry5EventC7eventIdAA0aD0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -8403,7 +8393,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   },
                   {
                     "kind": "TypeNominal",
@@ -8418,7 +8408,7 @@
                 "implicit": true,
                 "isOpen": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry5EventC7eventIdSo0aD0Cvs",
+                "mangledName": "$s6Sentry5EventC7eventIdAA0aD0Cvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -8430,7 +8420,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -8441,7 +8431,7 @@
             "hasStorage": true,
             "isOpen": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry5EventC7eventIdSo0aD0Cvp",
+            "mangledName": "$s6Sentry5EventC7eventIdAA0aD0Cvp",
             "moduleName": "Sentry",
             "name": "eventId",
             "printedName": "eventId",
@@ -33039,7 +33029,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -33050,7 +33040,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A6ClientC7capture5errorSo0A2IdCs5Error_p_tF",
+            "mangledName": "$s6Sentry0A6ClientC7capture5errorAA0A2IdCs5Error_p_tF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureError:",
@@ -33075,7 +33065,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -33086,7 +33076,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A6ClientC7capture5error5scopeSo0A2IdCs5Error_p_AA5ScopeCtF",
+            "mangledName": "$s6Sentry0A6ClientC7capture5error5scopeAA0A2IdCs5Error_p_AA5ScopeCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureError:withScope:",
@@ -33105,7 +33095,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -33116,7 +33106,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A6ClientC7capture5eventSo0A2IdCAA5EventC_tF",
+            "mangledName": "$s6Sentry0A6ClientC7capture5eventAA0A2IdCAA5EventC_tF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureEvent:",
@@ -33141,7 +33131,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -33152,7 +33142,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A6ClientC7capture5event5scopeSo0A2IdCAA5EventC_AA5ScopeCtF",
+            "mangledName": "$s6Sentry0A6ClientC7capture5event5scopeAA0A2IdCAA5EventC_AA5ScopeCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureEvent:withScope:",
@@ -33171,7 +33161,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -33182,7 +33172,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A6ClientC7capture9exceptionSo0A2IdCSo11NSExceptionC_tF",
+            "mangledName": "$s6Sentry0A6ClientC7capture9exceptionAA0A2IdCSo11NSExceptionC_tF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureException:",
@@ -33207,7 +33197,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -33218,7 +33208,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A6ClientC7capture9exception5scopeSo0A2IdCSo11NSExceptionC_AA5ScopeCtF",
+            "mangledName": "$s6Sentry0A6ClientC7capture9exception5scopeAA0A2IdCSo11NSExceptionC_AA5ScopeCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureException:withScope:",
@@ -33299,7 +33289,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -33316,7 +33306,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A6ClientC7capture7messageSo0A2IdCSS_tF",
+            "mangledName": "$s6Sentry0A6ClientC7capture7messageAA0A2IdCSS_tF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureMessage:",
@@ -33335,7 +33325,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -33352,7 +33342,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A6ClientC7capture7message5scopeSo0A2IdCSS_AA5ScopeCtF",
+            "mangledName": "$s6Sentry0A6ClientC7capture7message5scopeAA0A2IdCSS_AA5ScopeCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureMessage:withScope:",
@@ -38403,7 +38393,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "hasDefaultArg": true,
@@ -38486,11 +38476,11 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOSo0aI0CSgSayAA10AttachmentCGSgtcfc",
+            "mangledName": "$s6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOAA0aI0CSgSayAA10AttachmentCGSgtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "printedName": "init(message:name:email:source:associatedEventId:attachments:)",
-            "usr": "s:6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOSo0aI0CSgSayAA10AttachmentCGSgtcfc"
+            "usr": "s:6Sentry0A8FeedbackC7message4name5email6source17associatedEventId11attachmentsACSS_SSSgAjC0aB6SourceOAA0aI0CSgSayAA10AttachmentCGSgtcfc"
           },
           {
             "children": [
@@ -39887,7 +39877,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -39898,7 +39888,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture5errorSo0A2IdCSo7NSErrorC_tF",
+            "mangledName": "$s6Sentry0A3HubC7capture5errorAA0A2IdCSo7NSErrorC_tF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureError:",
@@ -39923,7 +39913,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -39934,7 +39924,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture5error5scopeSo0A2IdCs5Error_p_AA5ScopeCtF",
+            "mangledName": "$s6Sentry0A3HubC7capture5error5scopeAA0A2IdCs5Error_p_AA5ScopeCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureError:withScope:",
@@ -39965,7 +39955,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -39976,7 +39966,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture5error5scope4hintSo0A2IdCs5Error_p_AA5ScopeCAA4HintCtF",
+            "mangledName": "$s6Sentry0A3HubC7capture5error5scope4hintAA0A2IdCs5Error_p_AA5ScopeCAA4HintCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureError:withScope:hint:",
@@ -39995,7 +39985,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -40006,7 +39996,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture5eventSo0A2IdCAA5EventC_tF",
+            "mangledName": "$s6Sentry0A3HubC7capture5eventAA0A2IdCAA5EventC_tF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureEvent:",
@@ -40031,7 +40021,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -40042,7 +40032,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture5event5scopeSo0A2IdCAA5EventC_AA5ScopeCtF",
+            "mangledName": "$s6Sentry0A3HubC7capture5event5scopeAA0A2IdCAA5EventC_AA5ScopeCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureEvent:withScope:",
@@ -40073,7 +40063,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -40084,7 +40074,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture5event5scope4hintSo0A2IdCAA5EventC_AA5ScopeCAA4HintCtF",
+            "mangledName": "$s6Sentry0A3HubC7capture5event5scope4hintAA0A2IdCAA5EventC_AA5ScopeCAA4HintCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureEvent:withScope:hint:",
@@ -40103,7 +40093,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -40114,7 +40104,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture9exceptionSo0A2IdCSo11NSExceptionC_tF",
+            "mangledName": "$s6Sentry0A3HubC7capture9exceptionAA0A2IdCSo11NSExceptionC_tF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureException:",
@@ -40139,7 +40129,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -40150,7 +40140,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture9exception5scopeSo0A2IdCSo11NSExceptionC_AA5ScopeCtF",
+            "mangledName": "$s6Sentry0A3HubC7capture9exception5scopeAA0A2IdCSo11NSExceptionC_AA5ScopeCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureException:withScope:",
@@ -40181,7 +40171,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -40192,7 +40182,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture9exception5scope4hintSo0A2IdCSo11NSExceptionC_AA5ScopeCAA4HintCtF",
+            "mangledName": "$s6Sentry0A3HubC7capture9exception5scope4hintAA0A2IdCSo11NSExceptionC_AA5ScopeCAA4HintCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureException:withScope:hint:",
@@ -40267,7 +40257,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -40284,7 +40274,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture7messageSo0A2IdCSS_tF",
+            "mangledName": "$s6Sentry0A3HubC7capture7messageAA0A2IdCSS_tF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureMessage:",
@@ -40303,7 +40293,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -40320,7 +40310,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture7message5scopeSo0A2IdCSS_AA5ScopeCtF",
+            "mangledName": "$s6Sentry0A3HubC7capture7message5scopeAA0A2IdCSS_AA5ScopeCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureMessage:withScope:",
@@ -40345,7 +40335,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -40362,7 +40352,7 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3HubC7capture7message5scope4hintSo0A2IdCSS_AA5ScopeCAA4HintCtF",
+            "mangledName": "$s6Sentry0A3HubC7capture7message5scope4hintAA0A2IdCSS_AA5ScopeCAA4HintCtF",
             "moduleName": "Sentry",
             "name": "capture",
             "objc_name": "captureMessage:withScope:hint:",
@@ -41130,7 +41120,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -41141,12 +41131,13 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry0A2IdCACycfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "init",
             "overriding": true,
             "printedName": "init()",
-            "usr": "c:objc(cs)SentryId(im)init"
+            "usr": "c:@M@Sentry@objc(cs)SentryId(im)init"
           },
           {
             "children": [
@@ -41154,7 +41145,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -41164,17 +41155,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry0A2IdC4uuidAC10Foundation4UUIDV_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithUuid:",
             "printedName": "init(uuid:)",
-            "usr": "c:objc(cs)SentryId(im)initWithUuid:"
+            "usr": "c:@M@Sentry@objc(cs)SentryId(im)initWithUuid:"
           },
           {
             "children": [
@@ -41182,7 +41173,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -41192,17 +41183,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry0A2IdC10uuidStringACSS_tcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithUUIDString:",
             "printedName": "init(uuidString:)",
-            "usr": "c:objc(cs)SentryId(im)initWithUUIDString:"
+            "usr": "c:@M@Sentry@objc(cs)SentryId(im)initWithUUIDString:"
           },
           {
             "children": [
@@ -41233,63 +41224,14 @@
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
-            "isOpen": true,
             "kind": "Function",
+            "mangledName": "$s6Sentry0A2IdC7isEqualySbypSgF",
             "moduleName": "Sentry",
             "name": "isEqual",
             "objc_name": "isEqual:",
             "overriding": true,
             "printedName": "isEqual(_:)",
-            "usr": "c:objc(cs)SentryId(im)isEqual:"
-          },
-          {
-            "accessors": [
-              {
-                "accessorKind": "get",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "SentryId",
-                    "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
-                  }
-                ],
-                "declAttributes": [
-                  "Dynamic",
-                  "ObjC"
-                ],
-                "declKind": "Accessor",
-                "isOpen": true,
-                "kind": "Accessor",
-                "moduleName": "Sentry",
-                "name": "Get",
-                "objc_name": "empty",
-                "printedName": "Get()",
-                "static": true,
-                "usr": "c:objc(cs)SentryId(cm)empty"
-              }
-            ],
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "SentryId",
-                "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
-              }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC"
-            ],
-            "declKind": "Var",
-            "isOpen": true,
-            "kind": "Var",
-            "moduleName": "Sentry",
-            "name": "empty",
-            "objc_name": "empty",
-            "printedName": "empty",
-            "static": true,
-            "usr": "c:objc(cs)SentryId(cpy)empty"
+            "usr": "c:@M@Sentry@objc(cs)SentryId(im)isEqual:"
           },
           {
             "accessors": [
@@ -41304,18 +41246,19 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
                   "Dynamic",
-                  "ObjC"
+                  "ObjC",
+                  "Override"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A2IdC11descriptionSSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "sentryIdString",
+                "objc_name": "description",
+                "overriding": true,
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryId(im)sentryIdString"
+                "usr": "c:@M@Sentry@objc(cs)SentryId(im)description"
               }
             ],
             "children": [
@@ -41328,16 +41271,159 @@
             ],
             "declAttributes": [
               "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A2IdC11descriptionSSvp",
+            "moduleName": "Sentry",
+            "name": "description",
+            "objc_name": "description",
+            "overriding": true,
+            "printedName": "description",
+            "usr": "c:@M@Sentry@objc(cs)SentryId(py)description"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryId",
+                    "printedName": "Sentry.SentryId",
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
+                  }
+                ],
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A2IdC5emptyACvgZ",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "static": true,
+                "usr": "c:@M@Sentry@objc(cs)SentryId(cm)empty"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryId",
+                "printedName": "Sentry.SentryId",
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
+              }
+            ],
+            "declAttributes": [
+              "Final",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A2IdC5emptyACvpZ",
+            "moduleName": "Sentry",
+            "name": "empty",
+            "printedName": "empty",
+            "static": true,
+            "usr": "c:@M@Sentry@objc(cs)SentryId(cpy)empty"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declAttributes": [
+                  "Dynamic",
+                  "ObjC",
+                  "Override"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A2IdC4hashSivg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "objc_name": "hash",
+                "overriding": true,
+                "printedName": "Get()",
+                "usr": "c:@M@Sentry@objc(cs)SentryId(im)hash"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declAttributes": [
+              "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A2IdC4hashSivp",
+            "moduleName": "Sentry",
+            "name": "hash",
+            "objc_name": "hash",
+            "overriding": true,
+            "printedName": "hash",
+            "usr": "c:@M@Sentry@objc(cs)SentryId(py)hash"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declAttributes": [
+                  "ObjC"
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A2IdC06sentryB6StringSSvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "c:@M@Sentry@objc(cs)SentryId(im)sentryIdString"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declAttributes": [
+              "ObjC"
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A2IdC06sentryB6StringSSvp",
             "moduleName": "Sentry",
             "name": "sentryIdString",
-            "objc_name": "sentryIdString",
             "printedName": "sentryIdString",
-            "usr": "c:objc(cs)SentryId(py)sentryIdString"
+            "usr": "c:@M@Sentry@objc(cs)SentryId(py)sentryIdString"
           }
         ],
         "conformances": [
@@ -41398,13 +41484,12 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
           "ObjC"
         ],
         "declKind": "Class",
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A2IdC",
         "moduleName": "Sentry",
         "name": "SentryId",
         "objc_name": "SentryId",
@@ -41413,7 +41498,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryId"
+        "usr": "c:@M@Sentry@objc(cs)SentryId"
       },
       {
         "children": [
@@ -41534,7 +41619,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -41551,11 +41636,11 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A11InternalApiV8setTrace_6spanIdySo0aG0C_AA04SpanG0CtF",
+            "mangledName": "$s6Sentry0A11InternalApiV8setTrace_6spanIdyAA0aG0C_AA04SpanG0CtF",
             "moduleName": "Sentry",
             "name": "setTrace",
             "printedName": "setTrace(_:spanId:)",
-            "usr": "s:6Sentry0A11InternalApiV8setTrace_6spanIdySo0aG0C_AA04SpanG0CtF"
+            "usr": "s:6Sentry0A11InternalApiV8setTrace_6spanIdyAA0aG0C_AA04SpanG0CtF"
           },
           {
             "accessors": [
@@ -43016,7 +43101,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -43034,11 +43119,11 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A20InternalProfilingApiV7collect7between3and3forSDySSypGSgs6UInt64V_AKSo0A2IdCtF",
+            "mangledName": "$s6Sentry0A20InternalProfilingApiV7collect7between3and3forSDySSypGSgs6UInt64V_AkA0A2IdCtF",
             "moduleName": "Sentry",
             "name": "collect",
             "printedName": "collect(between:and:for:)",
-            "usr": "s:6Sentry0A20InternalProfilingApiV7collect7between3and3forSDySSypGSgs6UInt64V_AKSo0A2IdCtF"
+            "usr": "s:6Sentry0A20InternalProfilingApiV7collect7between3and3forSDySSypGSgs6UInt64V_AkA0A2IdCtF"
           },
           {
             "children": [
@@ -43046,7 +43131,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -43057,11 +43142,11 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A20InternalProfilingApiV7discard3forySo0A2IdC_tF",
+            "mangledName": "$s6Sentry0A20InternalProfilingApiV7discard3foryAA0A2IdC_tF",
             "moduleName": "Sentry",
             "name": "discard",
             "printedName": "discard(for:)",
-            "usr": "s:6Sentry0A20InternalProfilingApiV7discard3forySo0A2IdC_tF"
+            "usr": "s:6Sentry0A20InternalProfilingApiV7discard3foryAA0A2IdC_tF"
           },
           {
             "children": [
@@ -43069,7 +43154,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -43081,11 +43166,11 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A20InternalProfilingApiV5start3fors6UInt64VSo0A2IdC_tF",
+            "mangledName": "$s6Sentry0A20InternalProfilingApiV5start3fors6UInt64VAA0A2IdC_tF",
             "moduleName": "Sentry",
             "name": "start",
             "printedName": "start(for:)",
-            "usr": "s:6Sentry0A20InternalProfilingApiV5start3fors6UInt64VSo0A2IdC_tF"
+            "usr": "s:6Sentry0A20InternalProfilingApiV5start3fors6UInt64VAA0A2IdC_tF"
           },
           {
             "accessors": [
@@ -43361,7 +43446,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -43372,11 +43457,11 @@
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "kind": "Function",
-            "mangledName": "$s6Sentry0A17InternalReplayApiV15registerTraceIdyySo0aG0CF",
+            "mangledName": "$s6Sentry0A17InternalReplayApiV15registerTraceIdyyAA0aG0CF",
             "moduleName": "Sentry",
             "name": "registerTraceId",
             "printedName": "registerTraceId(_:)",
-            "usr": "s:6Sentry0A17InternalReplayApiV15registerTraceIdyySo0aG0CF"
+            "usr": "s:6Sentry0A17InternalReplayApiV15registerTraceIdyyAA0aG0CF"
           },
           {
             "children": [
@@ -46875,7 +46960,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declAttributes": [
@@ -46885,7 +46970,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A3LogC7traceIdSo0aD0Cvg",
+                "mangledName": "$s6Sentry0A3LogC7traceIdAA0aD0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -46898,7 +46983,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   },
                   {
                     "kind": "TypeNominal",
@@ -46913,7 +46998,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A3LogC7traceIdSo0aD0Cvs",
+                "mangledName": "$s6Sentry0A3LogC7traceIdAA0aD0Cvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -46925,7 +47010,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -46936,7 +47021,7 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A3LogC7traceIdSo0aD0Cvp",
+            "mangledName": "$s6Sentry0A3LogC7traceIdAA0aD0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
             "printedName": "traceId",
@@ -49236,17 +49321,17 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A6MetricV7traceIdSo0aD0Cvg",
+                "mangledName": "$s6Sentry0A6MetricV7traceIdAA0aD0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "s:6Sentry0A6MetricV7traceIdSo0aD0Cvg"
+                "usr": "s:6Sentry0A6MetricV7traceIdAA0aD0Cvg"
               },
               {
                 "accessorKind": "set",
@@ -49255,7 +49340,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   },
                   {
                     "kind": "TypeNominal",
@@ -49266,11 +49351,11 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A6MetricV7traceIdSo0aD0Cvs",
+                "mangledName": "$s6Sentry0A6MetricV7traceIdAA0aD0Cvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "s:6Sentry0A6MetricV7traceIdSo0aD0Cvs"
+                "usr": "s:6Sentry0A6MetricV7traceIdAA0aD0Cvs"
               }
             ],
             "children": [
@@ -49278,7 +49363,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -49287,11 +49372,11 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A6MetricV7traceIdSo0aD0Cvp",
+            "mangledName": "$s6Sentry0A6MetricV7traceIdAA0aD0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
             "printedName": "traceId",
-            "usr": "s:6Sentry0A6MetricV7traceIdSo0aD0Cvp"
+            "usr": "s:6Sentry0A6MetricV7traceIdAA0aD0Cvp"
           },
           {
             "accessors": [
@@ -55527,7 +55612,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declAttributes": [
@@ -55537,7 +55622,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry0A18PropagationContextC7traceIdSo0aE0Cvg",
+                "mangledName": "$s6Sentry0A18PropagationContextC7traceIdAA0aE0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -55549,7 +55634,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -55561,7 +55646,7 @@
             "hasStorage": true,
             "isLet": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry0A18PropagationContextC7traceIdSo0aE0Cvp",
+            "mangledName": "$s6Sentry0A18PropagationContextC7traceIdAA0aE0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
             "printedName": "traceId",
@@ -60180,7 +60265,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60190,12 +60275,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5errorSo0A2IdCs5Error_p_tFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5errorAA0A2IdCs5Error_p_tFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(error:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5errorSo0A2IdCs5Error_p_tFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5errorAA0A2IdCs5Error_p_tFZ"
           },
           {
             "children": [
@@ -60215,7 +60300,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60225,12 +60310,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5error16attachAllThreadsSo0A2IdCs5Error_p_SbtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5error16attachAllThreadsAA0A2IdCs5Error_p_SbtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(error:attachAllThreads:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5error16attachAllThreadsSo0A2IdCs5Error_p_SbtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5error16attachAllThreadsAA0A2IdCs5Error_p_SbtFZ"
           },
           {
             "children": [
@@ -60275,7 +60360,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60285,12 +60370,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5error16attachAllThreads5blockSo0A2IdCs5Error_p_SbyAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5error16attachAllThreads5blockAA0A2IdCs5Error_p_SbyAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(error:attachAllThreads:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5error16attachAllThreads5blockSo0A2IdCs5Error_p_SbyAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5error16attachAllThreads5blockAA0A2IdCs5Error_p_SbyAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -60329,7 +60414,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60339,12 +60424,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5error5blockSo0A2IdCs5Error_p_yAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5error5blockAA0A2IdCs5Error_p_yAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(error:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5error5blockSo0A2IdCs5Error_p_yAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5error5blockAA0A2IdCs5Error_p_yAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -60364,7 +60449,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60374,12 +60459,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5error4hintSo0A2IdCs5Error_p_AA4HintCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5error4hintAA0A2IdCs5Error_p_AA4HintCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(error:hint:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5error4hintSo0A2IdCs5Error_p_AA4HintCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5error4hintAA0A2IdCs5Error_p_AA4HintCtFZ"
           },
           {
             "children": [
@@ -60424,7 +60509,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60434,12 +60519,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5error4hint5blockSo0A2IdCs5Error_p_AA4HintCyAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5error4hint5blockAA0A2IdCs5Error_p_AA4HintCyAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(error:hint:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5error4hint5blockSo0A2IdCs5Error_p_AA4HintCyAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5error4hint5blockAA0A2IdCs5Error_p_AA4HintCyAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -60459,7 +60544,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60469,12 +60554,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5error5scopeSo0A2IdCs5Error_p_AA5ScopeCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5error5scopeAA0A2IdCs5Error_p_AA5ScopeCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(error:scope:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5error5scopeSo0A2IdCs5Error_p_AA5ScopeCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5error5scopeAA0A2IdCs5Error_p_AA5ScopeCtFZ"
           },
           {
             "children": [
@@ -60500,7 +60585,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60510,12 +60595,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5error5scope4hintSo0A2IdCs5Error_p_AA5ScopeCAA4HintCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5error5scope4hintAA0A2IdCs5Error_p_AA5ScopeCAA4HintCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(error:scope:hint:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5error5scope4hintSo0A2IdCs5Error_p_AA5ScopeCAA4HintCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5error5scope4hintAA0A2IdCs5Error_p_AA5ScopeCAA4HintCtFZ"
           },
           {
             "children": [
@@ -60529,7 +60614,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60539,12 +60624,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5eventSo0A2IdCAA5EventC_tFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5eventAA0A2IdCAA5EventC_tFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(event:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5eventSo0A2IdCAA5EventC_tFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5eventAA0A2IdCAA5EventC_tFZ"
           },
           {
             "children": [
@@ -60564,7 +60649,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60574,12 +60659,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5event16attachAllThreadsSo0A2IdCAA5EventC_SbtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5event16attachAllThreadsAA0A2IdCAA5EventC_SbtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(event:attachAllThreads:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5event16attachAllThreadsSo0A2IdCAA5EventC_SbtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5event16attachAllThreadsAA0A2IdCAA5EventC_SbtFZ"
           },
           {
             "children": [
@@ -60624,7 +60709,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60634,12 +60719,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5event16attachAllThreads5blockSo0A2IdCAA5EventC_SbyAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5event16attachAllThreads5blockAA0A2IdCAA5EventC_SbyAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(event:attachAllThreads:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5event16attachAllThreads5blockSo0A2IdCAA5EventC_SbyAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5event16attachAllThreads5blockAA0A2IdCAA5EventC_SbyAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -60678,7 +60763,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60688,12 +60773,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5event5blockSo0A2IdCAA5EventC_yAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5event5blockAA0A2IdCAA5EventC_yAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(event:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5event5blockSo0A2IdCAA5EventC_yAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5event5blockAA0A2IdCAA5EventC_yAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -60713,7 +60798,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60723,12 +60808,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5event4hintSo0A2IdCAA5EventC_AA4HintCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5event4hintAA0A2IdCAA5EventC_AA4HintCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(event:hint:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5event4hintSo0A2IdCAA5EventC_AA4HintCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5event4hintAA0A2IdCAA5EventC_AA4HintCtFZ"
           },
           {
             "children": [
@@ -60773,7 +60858,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60783,12 +60868,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5event4hint5blockSo0A2IdCAA5EventC_AA4HintCyAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5event4hint5blockAA0A2IdCAA5EventC_AA4HintCyAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(event:hint:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5event4hint5blockSo0A2IdCAA5EventC_AA4HintCyAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5event4hint5blockAA0A2IdCAA5EventC_AA4HintCyAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -60808,7 +60893,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60818,12 +60903,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5event5scopeSo0A2IdCAA5EventC_AA5ScopeCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5event5scopeAA0A2IdCAA5EventC_AA5ScopeCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(event:scope:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5event5scopeSo0A2IdCAA5EventC_AA5ScopeCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5event5scopeAA0A2IdCAA5EventC_AA5ScopeCtFZ"
           },
           {
             "children": [
@@ -60849,7 +60934,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60859,12 +60944,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture5event5scope4hintSo0A2IdCAA5EventC_AA5ScopeCAA4HintCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture5event5scope4hintAA0A2IdCAA5EventC_AA5ScopeCAA4HintCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(event:scope:hint:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture5event5scope4hintSo0A2IdCAA5EventC_AA5ScopeCAA4HintCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture5event5scope4hintAA0A2IdCAA5EventC_AA5ScopeCAA4HintCtFZ"
           },
           {
             "children": [
@@ -60878,7 +60963,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60888,12 +60973,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture9exceptionSo0A2IdCSo11NSExceptionC_tFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture9exceptionAA0A2IdCSo11NSExceptionC_tFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(exception:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture9exceptionSo0A2IdCSo11NSExceptionC_tFZ"
+            "usr": "s:6Sentry0A3SDKO7capture9exceptionAA0A2IdCSo11NSExceptionC_tFZ"
           },
           {
             "children": [
@@ -60913,7 +60998,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60923,12 +61008,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture9exception16attachAllThreadsSo0A2IdCSo11NSExceptionC_SbtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture9exception16attachAllThreadsAA0A2IdCSo11NSExceptionC_SbtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(exception:attachAllThreads:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture9exception16attachAllThreadsSo0A2IdCSo11NSExceptionC_SbtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture9exception16attachAllThreadsAA0A2IdCSo11NSExceptionC_SbtFZ"
           },
           {
             "children": [
@@ -60973,7 +61058,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -60983,12 +61068,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture9exception16attachAllThreads5blockSo0A2IdCSo11NSExceptionC_SbyAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture9exception16attachAllThreads5blockAA0A2IdCSo11NSExceptionC_SbyAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(exception:attachAllThreads:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture9exception16attachAllThreads5blockSo0A2IdCSo11NSExceptionC_SbyAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture9exception16attachAllThreads5blockAA0A2IdCSo11NSExceptionC_SbyAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -61027,7 +61112,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -61037,12 +61122,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture9exception5blockSo0A2IdCSo11NSExceptionC_yAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture9exception5blockAA0A2IdCSo11NSExceptionC_yAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(exception:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture9exception5blockSo0A2IdCSo11NSExceptionC_yAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture9exception5blockAA0A2IdCSo11NSExceptionC_yAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -61062,7 +61147,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -61072,12 +61157,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture9exception4hintSo0A2IdCSo11NSExceptionC_AA4HintCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture9exception4hintAA0A2IdCSo11NSExceptionC_AA4HintCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(exception:hint:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture9exception4hintSo0A2IdCSo11NSExceptionC_AA4HintCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture9exception4hintAA0A2IdCSo11NSExceptionC_AA4HintCtFZ"
           },
           {
             "children": [
@@ -61122,7 +61207,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -61132,12 +61217,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture9exception4hint5blockSo0A2IdCSo11NSExceptionC_AA4HintCyAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture9exception4hint5blockAA0A2IdCSo11NSExceptionC_AA4HintCyAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(exception:hint:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture9exception4hint5blockSo0A2IdCSo11NSExceptionC_AA4HintCyAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture9exception4hint5blockAA0A2IdCSo11NSExceptionC_AA4HintCyAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -61157,7 +61242,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -61167,12 +61252,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture9exception5scopeSo0A2IdCSo11NSExceptionC_AA5ScopeCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture9exception5scopeAA0A2IdCSo11NSExceptionC_AA5ScopeCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(exception:scope:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture9exception5scopeSo0A2IdCSo11NSExceptionC_AA5ScopeCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture9exception5scopeAA0A2IdCSo11NSExceptionC_AA5ScopeCtFZ"
           },
           {
             "children": [
@@ -61198,7 +61283,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -61208,12 +61293,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture9exception5scope4hintSo0A2IdCSo11NSExceptionC_AA5ScopeCAA4HintCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture9exception5scope4hintAA0A2IdCSo11NSExceptionC_AA5ScopeCAA4HintCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(exception:scope:hint:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture9exception5scope4hintSo0A2IdCSo11NSExceptionC_AA5ScopeCAA4HintCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture9exception5scope4hintAA0A2IdCSo11NSExceptionC_AA5ScopeCAA4HintCtFZ"
           },
           {
             "children": [
@@ -61327,7 +61412,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -61343,12 +61428,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture7messageSo0A2IdCSS_tFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture7messageAA0A2IdCSS_tFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(message:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture7messageSo0A2IdCSS_tFZ"
+            "usr": "s:6Sentry0A3SDKO7capture7messageAA0A2IdCSS_tFZ"
           },
           {
             "children": [
@@ -61362,7 +61447,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -61378,12 +61463,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture7message16attachAllThreadsSo0A2IdCSS_SbtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture7message16attachAllThreadsAA0A2IdCSS_SbtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(message:attachAllThreads:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture7message16attachAllThreadsSo0A2IdCSS_SbtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture7message16attachAllThreadsAA0A2IdCSS_SbtFZ"
           },
           {
             "children": [
@@ -61422,7 +61507,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -61438,12 +61523,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture7message16attachAllThreads5blockSo0A2IdCSS_SbyAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture7message16attachAllThreads5blockAA0A2IdCSS_SbyAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(message:attachAllThreads:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture7message16attachAllThreads5blockSo0A2IdCSS_SbyAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture7message16attachAllThreads5blockAA0A2IdCSS_SbyAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -61476,7 +61561,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -61492,12 +61577,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture7message5blockSo0A2IdCSS_yAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture7message5blockAA0A2IdCSS_yAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(message:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture7message5blockSo0A2IdCSS_yAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture7message5blockAA0A2IdCSS_yAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -61511,7 +61596,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -61527,12 +61612,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture7message4hintSo0A2IdCSS_AA4HintCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture7message4hintAA0A2IdCSS_AA4HintCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(message:hint:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture7message4hintSo0A2IdCSS_AA4HintCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture7message4hintAA0A2IdCSS_AA4HintCtFZ"
           },
           {
             "children": [
@@ -61571,7 +61656,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -61587,12 +61672,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture7message4hint5blockSo0A2IdCSS_AA4HintCyAA5ScopeCctFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture7message4hint5blockAA0A2IdCSS_AA4HintCyAA5ScopeCctFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(message:hint:block:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture7message4hint5blockSo0A2IdCSS_AA4HintCyAA5ScopeCctFZ"
+            "usr": "s:6Sentry0A3SDKO7capture7message4hint5blockAA0A2IdCSS_AA4HintCyAA5ScopeCctFZ"
           },
           {
             "children": [
@@ -61606,7 +61691,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -61622,12 +61707,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture7message5scopeSo0A2IdCSS_AA5ScopeCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture7message5scopeAA0A2IdCSS_AA5ScopeCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(message:scope:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture7message5scopeSo0A2IdCSS_AA5ScopeCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture7message5scopeAA0A2IdCSS_AA5ScopeCtFZ"
           },
           {
             "children": [
@@ -61647,7 +61732,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -61663,12 +61748,12 @@
             "funcSelfKind": "NonMutating",
             "isFromExtension": true,
             "kind": "Function",
-            "mangledName": "$s6Sentry0A3SDKO7capture7message5scope4hintSo0A2IdCSS_AA5ScopeCAA4HintCtFZ",
+            "mangledName": "$s6Sentry0A3SDKO7capture7message5scope4hintAA0A2IdCSS_AA5ScopeCAA4HintCtFZ",
             "moduleName": "Sentry",
             "name": "capture",
             "printedName": "capture(message:scope:hint:)",
             "static": true,
-            "usr": "s:6Sentry0A3SDKO7capture7message5scope4hintSo0A2IdCSS_AA5ScopeCAA4HintCtFZ"
+            "usr": "s:6Sentry0A3SDKO7capture7message5scope4hintAA0A2IdCSS_AA5ScopeCAA4HintCtFZ"
           },
           {
             "children": [
@@ -76901,7 +76986,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declAttributes": [
@@ -76910,7 +76995,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP7traceIdSo0aD0Cvg",
+                "mangledName": "$s6Sentry4SpanP7traceIdAA0aD0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -76925,7 +77010,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   },
                   {
                     "kind": "TypeNominal",
@@ -76939,7 +77024,7 @@
                 "declKind": "Accessor",
                 "genericSig": "<Self where Self : Sentry.Span>",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry4SpanP7traceIdSo0aD0Cvs",
+                "mangledName": "$s6Sentry4SpanP7traceIdAA0aD0Cvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -76953,7 +77038,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -76961,7 +77046,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry4SpanP7traceIdSo0aD0Cvp",
+            "mangledName": "$s6Sentry4SpanP7traceIdAA0aD0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
             "printedName": "traceId",
@@ -77088,7 +77173,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -77121,7 +77206,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_AA0bF0CALSgSSAA0A14SampleDecisionOtcfc",
+            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation7sampledAcA0aF0C_AA0bF0CALSgSSAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:sampled:",
@@ -77162,7 +77247,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -77195,7 +77280,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_AA0bF0CAMSgS2SSgAA0A14SampleDecisionOtcfc",
+            "mangledName": "$s6Sentry11SpanContextC5trace6spanId06parentF09operation0E11Description7sampledAcA0aF0C_AA0bF0CAMSgS2SSgAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:spanDescription:sampled:",
@@ -77531,7 +77616,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declAttributes": [
@@ -77539,7 +77624,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry11SpanContextC7traceIdSo0aE0Cvg",
+                "mangledName": "$s6Sentry11SpanContextC7traceIdAA0aE0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -77551,7 +77636,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -77559,7 +77644,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry11SpanContextC7traceIdSo0aE0Cvp",
+            "mangledName": "$s6Sentry11SpanContextC7traceIdAA0aE0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
             "printedName": "traceId",
@@ -79314,7 +79399,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declAttributes": [
@@ -79323,7 +79408,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry12TraceContextC7traceIdSo0aE0Cvg",
+                "mangledName": "$s6Sentry12TraceContextC7traceIdAA0aE0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -79335,7 +79420,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -79344,7 +79429,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry12TraceContextC7traceIdSo0aE0Cvp",
+            "mangledName": "$s6Sentry12TraceContextC7traceIdAA0aE0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
             "printedName": "traceId",
@@ -79496,7 +79581,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -79523,7 +79608,7 @@
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry11TraceHeaderC5trace6spanId7sampledACSo0aF0C_AA04SpanF0CAA0A14SampleDecisionOtcfc",
+            "mangledName": "$s6Sentry11TraceHeaderC5trace6spanId7sampledAcA0aF0C_AA04SpanF0CAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:sampled:",
@@ -79696,7 +79781,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryId",
                     "printedName": "Sentry.SentryId",
-                    "usr": "c:objc(cs)SentryId"
+                    "usr": "c:@M@Sentry@objc(cs)SentryId"
                   }
                 ],
                 "declAttributes": [
@@ -79704,7 +79789,7 @@
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry11TraceHeaderC7traceIdSo0aE0Cvg",
+                "mangledName": "$s6Sentry11TraceHeaderC7traceIdAA0aE0Cvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -79716,7 +79801,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               }
             ],
             "declAttributes": [
@@ -79724,7 +79809,7 @@
             ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry11TraceHeaderC7traceIdSo0aE0Cvp",
+            "mangledName": "$s6Sentry11TraceHeaderC7traceIdAA0aE0Cvp",
             "moduleName": "Sentry",
             "name": "traceId",
             "printedName": "traceId",
@@ -80280,7 +80365,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -80321,7 +80406,7 @@
             "init_kind": "Convenience",
             "isFromExtension": true,
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC4name9operation5trace6spanId010parentSpanH00I7Sampled0I10SampleRate0iL4RandACSS_SSSo0aH0CAA0jH0CAOSgAA0aL8DecisionOSo8NSNumberCSgAUtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC4name9operation5trace6spanId010parentSpanH00I7Sampled0I10SampleRate0iL4RandACSS_SSAA0aH0CAA0jH0CAOSgAA0aL8DecisionOSo8NSNumberCSgAUtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithName:operation:traceId:spanId:parentSpanId:parentSampled:parentSampleRate:parentSampleRand:",
@@ -80414,7 +80499,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -80448,7 +80533,7 @@
             "declKind": "Constructor",
             "init_kind": "Convenience",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledACSo0aF0C_AA04SpanF0CALSgSSAA0A14SampleDecisionOtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation7sampledAcA0aF0C_AA04SpanF0CALSgSSAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:sampled:",
@@ -80490,7 +80575,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryId",
                 "printedName": "Sentry.SentryId",
-                "usr": "c:objc(cs)SentryId"
+                "usr": "c:@M@Sentry@objc(cs)SentryId"
               },
               {
                 "kind": "TypeNominal",
@@ -80524,7 +80609,7 @@
             "declKind": "Constructor",
             "init_kind": "Convenience",
             "kind": "Constructor",
-            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledACSo0aF0C_AA04SpanF0CAMSgS2SSgAA0A14SampleDecisionOtcfc",
+            "mangledName": "$s6Sentry18TransactionContextC5trace6spanId06parentF09operation0E11Description7sampledAcA0aF0C_AA04SpanF0CAMSgS2SSgAA0A14SampleDecisionOtcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithTraceId:spanId:parentId:operation:spanDescription:sampled:",
