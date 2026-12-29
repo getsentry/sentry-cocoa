@@ -180,8 +180,8 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
             ])
         }
         let hubScope = SentrySDKInternal.currentHub().scope
-        XCTAssertEqual(hubScope.getContextForKey("app") as? NSDictionary, Self.runningAppContext as NSDictionary)
-        XCTAssertEqual(hubScope.getContextForKey("os") as? NSDictionary, Self.runningOSContext as NSDictionary)
+        XCTAssertEqual(hubScope.context.app?.dictionary as? NSDictionary, Self.runningAppContext as NSDictionary)
+        XCTAssertEqual(hubScope.context.os?.dictionary as? NSDictionary, Self.runningOSContext as NSDictionary)
     }
 
     func testDidReceive_whenDiagnosticHasOnlyAppVersion_shouldSetAppContextWithoutBuild() throws {
@@ -485,7 +485,7 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
         )
         let scope = Scope()
         enricher.enrichScope(scope)
-        let runningDevice = try XCTUnwrap(scope.getContextForKey("device"))
+        let runningDevice = try XCTUnwrap(scope.context.device?.dictionary)
 
         // -- Act --
         let deviceContext = try XCTUnwrap(SentryMXDiagnosticCapturer.diagnosticDeviceContext(runningDevice: Contexts.Device(runningDevice)))

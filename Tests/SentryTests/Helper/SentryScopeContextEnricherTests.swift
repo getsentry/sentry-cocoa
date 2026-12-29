@@ -74,7 +74,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         let scope = Scope()
         getSut().enrichScope(scope)
 
-        let context = try XCTUnwrap(scope.contextDictionary["os"] as? [String: Any])
+        let context = try XCTUnwrap(scope.context["os"] as? [String: Any])
         XCTAssertEqual(context["name"] as? String, "iOS")
         XCTAssertEqual(context["version"] as? String, "17.0.1")
         XCTAssertEqual(context["build"] as? String, "23A344")
@@ -86,7 +86,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         let scope = Scope()
         getSut().enrichScope(scope)
 
-        let context = try XCTUnwrap(scope.contextDictionary["device"] as? [String: Any])
+        let context = try XCTUnwrap(scope.context["device"] as? [String: Any])
 #if targetEnvironment(macCatalyst)
         XCTAssertEqual(context["family"] as? String, "macOS")
 #else
@@ -110,7 +110,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         let scope = Scope()
         getSut().enrichScope(scope)
 
-        let context = try XCTUnwrap(scope.contextDictionary["app"] as? [String: Any])
+        let context = try XCTUnwrap(scope.context["app"] as? [String: Any])
         XCTAssertEqual(context["app_identifier"] as? String, "io.sentry.crashTest")
         XCTAssertEqual(context["app_name"] as? String, "CrashSentry")
         XCTAssertEqual(context["app_build"] as? String, "201702072010")
@@ -125,7 +125,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         let scope = Scope()
         getSut(screenSize: CGSize(width: 390, height: 844)).enrichScope(scope)
 
-        let context = try XCTUnwrap(scope.contextDictionary["device"] as? [String: Any])
+        let context = try XCTUnwrap(scope.context["device"] as? [String: Any])
         XCTAssertEqual(context["screen_width_pixels"] as? CGFloat, 390)
         XCTAssertEqual(context["screen_height_pixels"] as? CGFloat, 844)
     }
@@ -134,7 +134,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
         let scope = Scope()
         getSut().enrichScope(scope)
 
-        let context = try XCTUnwrap(scope.contextDictionary["device"] as? [String: Any])
+        let context = try XCTUnwrap(scope.context["device"] as? [String: Any])
         XCTAssertNil(context["screen_width_pixels"])
         XCTAssertNil(context["screen_height_pixels"])
     }
@@ -148,7 +148,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
 
         getSut(processInfo: processInfo).enrichScope(scope)
 
-        let context = try XCTUnwrap(scope.contextDictionary["device"] as? [String: Any])
+        let context = try XCTUnwrap(scope.context["device"] as? [String: Any])
         XCTAssertEqual(context["ios_app_on_macos"] as? Bool, true)
         XCTAssertNil(context["mac_catalyst_app"])
         XCTAssertEqual(context["ios_app_on_visionos"] as? Bool, true)
@@ -157,7 +157,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
     func testEnrichScopeOmitsRuntimeForNativeApp() {
         let scope = Scope()
         getSut().enrichScope(scope)
-        XCTAssertNil(scope.contextDictionary["runtime"])
+        XCTAssertNil(scope.context["runtime"])
     }
 
     func testEnrichScopeSetsIOSAppOnMacRuntime() throws {
@@ -167,7 +167,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
 
         getSut(processInfo: processInfo).enrichScope(scope)
 
-        let context = try XCTUnwrap(scope.contextDictionary["runtime"] as? [String: String])
+        let context = try XCTUnwrap(scope.context["runtime"] as? [String: String])
         XCTAssertEqual(context["name"], "iOS App on Mac")
         XCTAssertEqual(context["raw_description"], "ios-app-on-mac")
     }
@@ -179,7 +179,7 @@ final class SentryDefaultScopeContextEnricherTests: XCTestCase {
 
         getSut(processInfo: processInfo).enrichScope(scope)
 
-        let context = try XCTUnwrap(scope.contextDictionary["runtime"] as? [String: String])
+        let context = try XCTUnwrap(scope.context["runtime"] as? [String: String])
         XCTAssertEqual(context["name"], "Mac Catalyst App")
         XCTAssertEqual(context["raw_description"], "mac-catalyst-app")
     }

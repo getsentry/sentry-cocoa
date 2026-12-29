@@ -160,7 +160,7 @@ final class SentryKSCrashScopeConfigurationTests: XCTestCase {
 
         // -- Assert --
         let device = try XCTUnwrap(
-            scope.contextDictionary[SENTRY_CONTEXT_DEVICE_KEY] as? [String: Any]
+            scope.context[SENTRY_CONTEXT_DEVICE_KEY] as? [String: Any]
         )
         XCTAssertEqual(device["custom"] as? String, "preserved")
         XCTAssertEqual(

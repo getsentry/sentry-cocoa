@@ -107,7 +107,7 @@ extension Scope {
     }
 
     private func applyContext(to event: Event) {
-        var merged = contexts()
+        var merged = context
         let isRegularEvent = event.type == nil || event.type == SentryEnvelopeItemTypes.event
         if !isRegularEvent {
             merged.flags = nil
@@ -196,7 +196,7 @@ extension Scope {
     }
 
     private func overlayContext(on event: Event) {
-        let overlayContext = contexts()
+        let overlayContext = context
         guard !overlayContext.isEmpty else {
             return
         }
@@ -238,9 +238,9 @@ extension Scope {
         }
         serializedData["traceContext"] = buildTraceContext(spanForTrace).dictionary
 
-        let scopeContext = context()
+        let scopeContext = context
         if !scopeContext.isEmpty {
-            serializedData.setValue(scopeContext, forKey: "context")
+            serializedData.setValue(scopeContext.dictionary, forKey: "context")
         }
 
         serializedData.setValue(userObject?.serialize(), forKey: "user")

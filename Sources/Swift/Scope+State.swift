@@ -143,17 +143,17 @@ extension Scope {
     }
 
     func storeContext(value: [String: Any], key: String) {
-        synchronized(contextDictionary) {
-            contextDictionary.setValue(value, forKey: key)
-            let contextCopy = Contexts(contextDictionaryCopy())
+        synchronized(contextLock) {
+            contextStorage[key] = value
+            let contextCopy = contextStorage
             notifyObservers { $0.setContext(contextCopy) }
         }
     }
 
     func deleteContext(key: String) {
-        synchronized(contextDictionary) {
-            contextDictionary.removeObject(forKey: key)
-            let contextCopy = Contexts(contextDictionaryCopy())
+        synchronized(contextLock) {
+            contextStorage[key] = nil
+            let contextCopy = contextStorage
             notifyObservers { $0.setContext(contextCopy) }
         }
     }
@@ -190,8 +190,8 @@ extension Scope {
         deleteBreadcrumbs()
         synchronized(tagDictionary) { tagDictionary.removeAllObjects() }
         synchronized(extraDictionary) { extraDictionary.removeAllObjects() }
-        synchronized(contextDictionary) {
-            contextDictionary.removeAllObjects()
+        synchronized(contextLock) {
+            contextStorage = Contexts()
             featureFlagBuffer.removeAll()
         }
         synchronized(fingerprintArray) { fingerprintArray.removeAllObjects() }
@@ -260,23 +260,14 @@ extension Scope {
         synchronized(extraDictionary) { anyDictionary(extraDictionary) }
     }
 
-    /// Context currently stored on the scope.
-    @_spi(Private) @objc public func context() -> [String: [String: Any]] {
-        synchronized(contextDictionary) { contextDictionaryCopy() }
+    /// Contexts currently stored on the scope.
+    var context: Contexts {
+        synchronized(contextLock) { contextStorage }
     }
 
     /// Fingerprints currently stored on the scope.
     @_spi(Private) @objc public func fingerprints() -> [String] {
         synchronized(fingerprintArray) { stringArray(fingerprintArray) }
-    }
-
-    /// Returns the context dictionary for one key.
-    @_spi(Private)
-    @objc(getContextForKey:)
-    public func getContextForKey(_ key: String) -> [String: Any]? {
-        synchronized(contextDictionary) {
-            contextDictionary[key] as? [String: Any]
-        }
     }
 
     /// Runs `block` while holding the breadcrumb lock, so `addBreadcrumb` waits.

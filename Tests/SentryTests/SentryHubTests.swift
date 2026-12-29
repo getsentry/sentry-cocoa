@@ -238,10 +238,10 @@ class SentryHubTests: XCTestCase {
     
     func testScopeEnriched_WithInitializer() {
         let hub = SentryHubInternal(client: nil, andScope: Scope())
-        XCTAssertFalse(hub.scope.contextDictionary.allValues.isEmpty)
-        XCTAssertNotNil(hub.scope.contextDictionary["os"])
-        XCTAssertNotNil(hub.scope.contextDictionary["device"])
-        XCTAssertNotNil(hub.scope.contextDictionary["app"])
+        XCTAssertFalse(hub.scope.context.isEmpty)
+        XCTAssertNotNil(hub.scope.context["os"])
+        XCTAssertNotNil(hub.scope.context["device"])
+        XCTAssertNotNil(hub.scope.context["app"])
     }
 
     func testScopeNotEnriched_WhenScopeIsNil() {
@@ -253,10 +253,10 @@ class SentryHubTests: XCTestCase {
         let hub = SentryHubInternal(client: nil, andScope: nil)
 
         let scope = hub.scope
-        XCTAssertFalse(scope.contextDictionary.allValues.isEmpty)
-        XCTAssertNotNil(scope.contextDictionary["os"])
-        XCTAssertNotNil(scope.contextDictionary["device"])
-        XCTAssertNotNil(scope.contextDictionary["app"])
+        XCTAssertFalse(scope.context.isEmpty)
+        XCTAssertNotNil(scope.context["os"])
+        XCTAssertNotNil(scope.context["device"])
+        XCTAssertNotNil(scope.context["app"])
     }
     
     func testAddBreadcrumb_WithCallbackModifies() {

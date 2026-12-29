@@ -176,10 +176,10 @@ extension TelemetryScopeApplier {
 
 extension Scope: TelemetryScopeApplier {
     var osContext: Contexts.OS? {
-        getContextForKey(Contexts.Name.os.rawValue).map(Contexts.OS.init)
+        context.os
     }
 
     var deviceContext: Contexts.Device? {
-        getContextForKey(Contexts.Name.device.rawValue).map(Contexts.Device.init)
+        context.device
     }
 }

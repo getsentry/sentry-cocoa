@@ -16,10 +16,10 @@ public struct SentryInternalScopeApi {
 
     /// Returns the current scope contexts in Sentry event wire format.
     public func serializedContexts() -> [String: [String: Any]] {
-        let serializedScope = hub.scope.serialize()
-        var contexts = serializedScope["context"] as? [String: [String: Any]] ?? [:]
-        contexts[Contexts.Name.trace.rawValue] = serializedScope["traceContext"] as? [String: Any]
-        return contexts
+        let scope = hub.scope
+        var contexts = scope.context
+        contexts.trace = scope.buildTraceContext(scope.span)
+        return contexts.dictionary.compactMapValues { $0 as? [String: Any] }
     }
 
     /// Sets the given scope as the current scope for the duration of the callback.
