@@ -48,7 +48,7 @@ final class TestHubWrapperTests: XCTestCase {
 
         // -- Act --
         XCTExpectFailure("Invalid envelope items must fail the test") {
-            eventId = hub.wrapper_capture(event: event, scope: Scope(), additionalEnvelopeItems: [NSObject()])
+            eventId = sentryId(from: hub.wrapper_capture(event: event, scope: Scope(), additionalEnvelopeItems: [NSObject()]))
         }
 
         // -- Assert --

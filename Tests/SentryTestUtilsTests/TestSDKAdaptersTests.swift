@@ -195,7 +195,7 @@ final class TestSDKAdaptersTests: XCTestCase {
         let scope = Scope()
 
         // -- Act --
-        let eventId = client.captureFatalEvent(event, with: session, with: scope)
+        let eventId = sentryId(from: client.captureFatalEvent(event, with: session, with: scope))
 
         // -- Assert --
         XCTAssertEqual(eventId, event.eventId)
@@ -324,7 +324,7 @@ final class TestSDKAdaptersTests: XCTestCase {
     }
 
     private final class SessionCaptureClient: TestClient {
-        override func wrapper_captureFatalEvent(_ event: Any, session: Any, scope: Any) -> SentryId {
+        override func wrapper_captureFatalEvent(_ event: Any, session: Any, scope: Any) -> Any {
             _ = super.wrapper_captureFatalEvent(event, session: session, scope: scope)
             return (event as? Event)?.eventId ?? SentryId.empty
         }

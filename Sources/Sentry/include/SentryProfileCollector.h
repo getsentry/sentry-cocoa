@@ -1,7 +1,6 @@
+#import "SentryDefines.h"
 #import "SentryProfilingConditionals.h"
 #import <Foundation/Foundation.h>
-
-@class SentryId;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -11,7 +10,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (nullable NSMutableDictionary<NSString *, id> *)collectProfileBetween:(uint64_t)startSystemTime
                                                                     and:(uint64_t)endSystemTime
-                                                               forTrace:(SentryId *)traceId;
+                                                               forTrace:(SENTRY_SWIFT_MIGRATION_ID(
+                                                                            SentryId))traceId;
 
 @end
 

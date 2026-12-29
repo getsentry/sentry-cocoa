@@ -497,7 +497,7 @@ class SentryPerformanceTrackerTests: XCTestCase {
         let child = try XCTUnwrap(sut.getSpan(childId))
         XCTAssertEqual(child.traceId, parent.traceId)
         XCTAssertEqual(child.parentSpanId, parentId)
-        XCTAssertEqual(SentryAppStartMeasurementProvider.appStartTraceId(), traceId)
+        XCTAssertEqual(optionalSentryId(from: SentryAppStartMeasurementProvider.appStartTraceId()), traceId)
     }
 #endif
 

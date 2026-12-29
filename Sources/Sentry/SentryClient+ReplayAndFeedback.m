@@ -1,5 +1,4 @@
 #import "SentryClient+ReplayAndFeedback.h"
-#import "SentryId+Private.h"
 #import "SentryLogC.h"
 #import "SentrySwift.h"
 
