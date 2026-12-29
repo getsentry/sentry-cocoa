@@ -2,7 +2,6 @@
 #import <Foundation/Foundation.h>
 
 @class SentryCrashStackEntryMapper;
-@class SentryFrame;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -35,11 +34,6 @@ SENTRY_NO_INIT
 /** Maps youngest-to-oldest instruction addresses after all target threads have resumed. */
 - (SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))buildStackTraceFromAddresses:
     (NSArray<NSNumber *> *)addresses NS_SWIFT_NAME(buildStackTraceFromAddressesObject(_:));
-/**
- * Builds a stacktrace with the provided frames
- */
-+ (SENTRY_SWIFT_MIGRATION_ID(SentryStacktrace))buildStacktraceFromFrames:
-    (NSArray<SentryFrame *> *)frames NS_SWIFT_NAME(buildStacktraceFromFramesObject(_:));
 @end
 
 NS_ASSUME_NONNULL_END

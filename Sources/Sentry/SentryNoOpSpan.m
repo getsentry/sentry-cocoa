@@ -115,12 +115,12 @@ NS_ASSUME_NONNULL_BEGIN
 {
 }
 
-- (nullable NSArray<SentryFrame *> *)frames
+- (nullable NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryFrame)> *)frames
 {
     return nil;
 }
 
-- (void)setFrames:(nullable NSArray<SentryFrame *> *)frames
+- (void)setFrames:(nullable NSArray<SENTRY_SWIFT_MIGRATION_ID(SentryFrame)> *)frames
 {
 }
 
