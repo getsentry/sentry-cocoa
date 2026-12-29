@@ -58,14 +58,12 @@ extension SentryKSCrash.Scope {
                 observer.setUser(outerScope.userObject)
                 observer.setTags(outerScope.tags)
                 observer.setExtras(outerScope.extras())
-                observer.setContext(outerScope.context())
+                observer.setContext(outerScope.contexts())
                 observer.setEnvironment(outerScope.environmentString)
                 observer.setDist(outerScope.distString)
                 observer.setFingerprint(outerScope.fingerprints())
                 observer.setLevel(outerScope.levelEnum)
-                if let traceContext = userInfo["traceContext"] as? [String: Any] {
-                    observer.setTraceContext(traceContext)
-                }
+                observer.setTraceContext(outerScope.buildTraceContext(outerScope.span))
 
                 // Hold the breadcrumb lock across replay + subscribe so a concurrent
                 // addBreadcrumb cannot land ahead of history or be dropped.

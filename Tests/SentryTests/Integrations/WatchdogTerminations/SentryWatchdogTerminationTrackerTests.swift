@@ -366,7 +366,7 @@ class SentryWatchdogTerminationTrackerTests: NotificationCenterTestCase {
         let env = "development"
         let tags = ["tag1": "value1", "tag2": "value2"]
         sentryWatchdogTerminationScopeObserver.setUser(testUser)
-        sentryWatchdogTerminationScopeObserver.setContext(testContext)
+        sentryWatchdogTerminationScopeObserver.setContext(Contexts(testContext))
         sentryWatchdogTerminationScopeObserver.setDist(dist)
         sentryWatchdogTerminationScopeObserver.setEnvironment(env)
         sentryWatchdogTerminationScopeObserver.setTags(tags)

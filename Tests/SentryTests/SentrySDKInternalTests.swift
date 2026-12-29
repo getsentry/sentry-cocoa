@@ -1060,7 +1060,7 @@ class SentrySDKInternalTests: XCTestCase {
 
         // -- Assert --
         let result = try XCTUnwrap(fixture.scopePersistentStore.readPreviousContextFromDisk())
-        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result.dictionary.count, 1)
         let value = try XCTUnwrap(result["a"] as? [String: String])
         XCTAssertEqual(value["b"], "c")
     }

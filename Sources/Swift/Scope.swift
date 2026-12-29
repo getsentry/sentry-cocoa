@@ -21,7 +21,7 @@ open class Scope: NSObject {
     private let metadata = SentryMutex(Metadata())
 
     /// Append or copy only. Observer callbacks run after this lock is released.
-    let observerStorage = SentryMutex<[AnyObject]>([])
+    let observerStorage = SentryMutex<[SentryScopeObserver]>([])
 
     /// Add, copy, or empty only. No callbacks, so these locks are not re-entered.
     let attachmentStorage = SentryMutex(NSMutableArray())
@@ -135,7 +135,7 @@ open class Scope: NSObject {
     /// Screen name most recently reported to scope observers.
     @_spi(Private) @objc public var currentScreen: String? {
         get { currentScreenStorage }
-        set { replaceCurrentScreen(newValue) }
+        set { currentScreenStorage = newValue }
     }
 
     /// Creates a scope that keeps at most `maxBreadcrumbs` breadcrumbs.
@@ -369,7 +369,7 @@ private extension Scope {
             guard !observers.isEmpty else { return }
             let traceContext = buildTraceContext(span)
             for observer in observers {
-                (observer as? SentryScopeObserver)?.setTraceContext(traceContext.dictionary)
+                observer.setTraceContext(traceContext)
             }
         }
     }
@@ -381,15 +381,8 @@ private extension Scope {
             guard !observers.isEmpty else { return }
             let traceContext = propagationContext.traceContextForEvent()
             for observer in observers {
-                (observer as? SentryScopeObserver)?.setTraceContext(traceContext.dictionary)
+                observer.setTraceContext(traceContext)
             }
-        }
-    }
-
-    func replaceCurrentScreen(_ currentScreen: String?) {
-        currentScreenStorage = currentScreen
-        for observer in observerSnapshot() {
-            observer.setCurrentScreen?(currentScreen)
         }
     }
 }

@@ -126,7 +126,7 @@ class SentryKSCrashScopeObserverTests: XCTestCase {
         let sut = fixture.sut
 
         // -- Act --
-        sut.setContext(TestData.context)
+        sut.setContext(Contexts(TestData.context))
 
         let expected = try serialize(object: TestData.context)
 
@@ -167,7 +167,7 @@ class SentryKSCrashScopeObserverTests: XCTestCase {
         let sut = fixture.sut
 
         // -- Act --
-        sut.setTraceContext(TestData.traceContext)
+        sut.setTraceContext(Contexts.Trace(TestData.traceContext))
 
         let expected = try serialize(object: TestData.traceContext)
 
@@ -178,7 +178,7 @@ class SentryKSCrashScopeObserverTests: XCTestCase {
     func testSetTraceContext_whenTraceContextIsNil_shouldClearTraceContext() {
         // -- Arrange --
         let sut = fixture.sut
-        sut.setTraceContext(TestData.traceContext)
+        sut.setTraceContext(Contexts.Trace(TestData.traceContext))
 
         // -- Act --
         sut.setTraceContext(nil)
@@ -190,10 +190,10 @@ class SentryKSCrashScopeObserverTests: XCTestCase {
     func testSetTraceContext_whenTraceContextIsEmpty_shouldClearTraceContext() {
         // -- Arrange --
         let sut = fixture.sut
-        sut.setTraceContext(TestData.traceContext)
+        sut.setTraceContext(Contexts.Trace(TestData.traceContext))
 
         // -- Act --
-        sut.setTraceContext([:])
+        sut.setTraceContext(Contexts.Trace())
 
         // -- Assert --
         XCTAssertNil(getScopeJson { $0.traceContext })
@@ -389,7 +389,7 @@ class SentryKSCrashScopeObserverTests: XCTestCase {
         let user = TestData.user
         sut.setUser(user)
         sut.setDist(fixture.dist)
-        sut.setContext(TestData.context)
+        sut.setContext(Contexts(TestData.context))
         sut.setEnvironment(fixture.environment)
         sut.setTags(fixture.tags)
         sut.setExtras(fixture.extras)

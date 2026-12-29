@@ -117,14 +117,14 @@ enum SentryScopeField: UInt, CaseIterable {
     
     // MARK: - Context
     
-    func readPreviousContextFromDisk() -> [String: [String: Any]]? {
+    func readPreviousContextFromDisk() -> Contexts? {
         readFieldFromDisk(field: .context) { data in
             decodeContext(from: data)
         }
     }
     
-    func writeContextToDisk(context: [String: [String: Any]]) {
-        writeFieldToDisk(field: .context, data: encode(context: context))
+    func writeContextToDisk(contexts: Contexts) {
+        writeFieldToDisk(field: .context, data: encode(contexts: contexts))
     }
     
     // MARK: - User

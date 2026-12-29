@@ -1303,7 +1303,7 @@ class SentryScopeSwiftTests: XCTestCase {
         let value = ["extra": 1]
         sut.setContext(value: ["extra": 1], key: "context")
         
-        XCTAssertEqual(["context": value], observer.context as? [String: [String: Int]])
+        XCTAssertEqual(["context": value], observer.context?.dictionary as? [String: [String: Int]])
     }
 
     func testScopeObserver_addFeatureFlag_shouldSetFlagsContext() throws {
@@ -1615,8 +1615,8 @@ class SentryScopeSwiftTests: XCTestCase {
 
         // -- Assert --
         let expected: NSDictionary = ["A": ["AA": 1], "B": ["BB": "2"]]
-        XCTAssertEqual(observer1.context as? NSDictionary, expected)
-        XCTAssertEqual(observer2.context as? NSDictionary, expected)
+        XCTAssertEqual(observer1.context?.dictionary as? NSDictionary, expected)
+        XCTAssertEqual(observer2.context?.dictionary as? NSDictionary, expected)
     }
 
     func testRemoveContextForKey_keyFound_shouldUpdateAllObserverContexts() {
@@ -1635,8 +1635,8 @@ class SentryScopeSwiftTests: XCTestCase {
 
         // -- Assert --
         let expected: NSDictionary = ["A": ["AA": 1]]
-        XCTAssertEqual(observer1.context as? NSDictionary, expected)
-        XCTAssertEqual(observer2.context as? NSDictionary, expected)
+        XCTAssertEqual(observer1.context?.dictionary as? NSDictionary, expected)
+        XCTAssertEqual(observer2.context?.dictionary as? NSDictionary, expected)
     }
 
     func testScopeObserver_setPropagationContext_UpdatesTraceContext() throws {
@@ -1840,14 +1840,14 @@ class SentryScopeSwiftTests: XCTestCase {
             self.extras = extras
         }
         
-        var context: [String: [String: Any]]?
-        func setContext(_ context: [String: [String: Any]]?) {
-            self.context = context
+        var context: Contexts?
+        func setContext(_ contexts: Contexts?) {
+            self.context = contexts
         }
         
         var traceContext: [String: Any]?
-        func setTraceContext(_ traceContext: [String: Any]?) {
-            self.traceContext = traceContext
+        func setTraceContext(_ trace: Contexts.Trace?) {
+            self.traceContext = trace?.dictionary
         }
         
         var dist: String?
@@ -1916,9 +1916,9 @@ class SentryScopeSwiftTests: XCTestCase {
             queue.async { _ = extras.map { "\($0.key)=\($0.value)" } }
         }
 
-        func setContext(_ context: [String: [String: Any]]?) {
-            guard let context = context else { return }
-            queue.async { _ = context.map { "\($0.key)=\($0.value)" } }
+        func setContext(_ contexts: Contexts?) {
+            guard let contexts = contexts else { return }
+            queue.async { _ = contexts.dictionary.map { "\($0.key)=\($0.value)" } }
         }
 
         func setFingerprint(_ fingerprint: [String]?) {
@@ -1935,7 +1935,7 @@ class SentryScopeSwiftTests: XCTestCase {
         func setDist(_ dist: String?) {}
         func setEnvironment(_ environment: String?) {}
         func setLevel(_ level: SentryLevel) {}
-        func setTraceContext(_ traceContext: [String: Any]?) {}
+        func setTraceContext(_ trace: Contexts.Trace?) {}
         func addSerializedBreadcrumb(_ crumb: [String: Any]) {}
         func clearBreadcrumbs() {}
         func clear() {}
@@ -1945,8 +1945,8 @@ class SentryScopeSwiftTests: XCTestCase {
     /// so tests can verify identity (pointer) differs from the internal mutable collection.
     private class IdentityCapturingObserver: NSObject, SentryScopeObserver {
         var lastContext: NSDictionary?
-        func setContext(_ context: [String: [String: Any]]?) {
-            lastContext = context as NSDictionary?
+        func setContext(_ contexts: Contexts?) {
+            lastContext = contexts?.dictionary as NSDictionary?
         }
 
         var lastTags: NSDictionary?
@@ -1968,7 +1968,7 @@ class SentryScopeSwiftTests: XCTestCase {
         func setDist(_ dist: String?) {}
         func setEnvironment(_ environment: String?) {}
         func setLevel(_ level: SentryLevel) {}
-        func setTraceContext(_ traceContext: [String: Any]?) {}
+        func setTraceContext(_ trace: Contexts.Trace?) {}
         func setAttributes(_ attributes: [String: Any]?) {}
         func addSerializedBreadcrumb(_ crumb: [String: Any]) {}
         func clearBreadcrumbs() {}
