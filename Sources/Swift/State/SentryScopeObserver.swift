@@ -1,10 +1,11 @@
 // swiftlint:disable missing_docs
-@_spi(Private) @objc public protocol SentryScopeObserver: NSObjectProtocol {
+/// Gets notified of changes to a ``Scope``.
+protocol SentryScopeObserver: AnyObject {
     func setUser(_ user: User?)
     func setTags(_ tags: [String: String]?)
     func setExtras(_ extras: [String: Any]?)
-    func setContext(_ context: [String: [String: Any]]?)
-    func setTraceContext(_ traceContext: [String: Any]?)
+    func setContext(_ contexts: Contexts?)
+    func setTraceContext(_ trace: Contexts.Trace?)
     func setDist(_ dist: String?)
     func setEnvironment(_ environment: String?)
     func setFingerprint(_ fingerprint: [String]?)
@@ -13,6 +14,5 @@
     func addSerializedBreadcrumb(_ serializedBreadcrumb: [String: Any])
     func clearBreadcrumbs()
     func clear()
-    @objc optional func setCurrentScreen(_ currentScreen: String?)
 }
 // swiftlint:enable missing_docs

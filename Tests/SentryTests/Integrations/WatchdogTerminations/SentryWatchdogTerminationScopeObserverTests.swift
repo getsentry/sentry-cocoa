@@ -16,7 +16,7 @@ class SentryWatchdogTerminationScopeObserverTests: XCTestCase {
             "type": "default",
             "category": "default"
         ]
-        let context: [String: [String: Any]] = [
+        let context: Contexts = [
             "device": [
                 "device.class": "iPhone",
                 "os": "iOS"
@@ -149,7 +149,7 @@ class SentryWatchdogTerminationScopeObserverTests: XCTestCase {
         let invocation = try XCTUnwrap(fixture.attributesProcessor.setContextInvocations.first)
         let invocationContext = try XCTUnwrap(invocation)
         // Use NSDictionary to erase the type information and compare the dictionaries
-        XCTAssertEqual(NSDictionary(dictionary: invocationContext), NSDictionary(dictionary: context))
+        XCTAssertEqual(NSDictionary(dictionary: invocationContext.dictionary), NSDictionary(dictionary: context.dictionary))
     }
     
     func testSetUser_whenUserIsNil_shouldCallAttributesProcessorSetUser() throws {

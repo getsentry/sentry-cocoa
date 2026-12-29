@@ -198,7 +198,7 @@ class SentryScopePersistentStoreTests: XCTestCase {
         let result = try XCTUnwrap(sut.readPreviousContextFromDisk())
 
         // -- Assert --
-        XCTAssertEqual(result.count, 2)
+        XCTAssertEqual(result.dictionary.count, 2)
         XCTAssertEqual(result["key"] as? [String: String], ["nestedKey": "value"])
         XCTAssertEqual(result["anotherKey"] as? [String: String], ["anotherNestedKey": "nestedValue"])
     }
@@ -260,7 +260,7 @@ class SentryScopePersistentStoreTests: XCTestCase {
     func testWriteContextToDisk_whenNestedDictionaryJSONData_shouldWriteToContextFile() throws {
         // -- Arrange --
         let fm = FileManager.default
-        let context: [String: [String: Any]] = [
+        let context: Contexts = [
             "key": ["nestedKey": 123],
             "anotherKey": ["anotherNestedKey": "nestedValue"]
         ]
@@ -270,7 +270,7 @@ class SentryScopePersistentStoreTests: XCTestCase {
         XCTAssertFalse(fm.fileExists(atPath: contextFileURL.path))
 
         // -- Act --
-        sut.writeContextToDisk(context: context)
+        sut.writeContextToDisk(contexts: context)
 
         // -- Assert --
         XCTAssertTrue(fm.fileExists(atPath: contextFileURL.path))
@@ -287,7 +287,7 @@ class SentryScopePersistentStoreTests: XCTestCase {
     func testWriteContextToDisk_whenInvalidJSONDictionary_shouldNotWriteToContextFile() throws {
         // -- Arrange --
         let fm = FileManager.default
-        let context: [String: [String: Any]] = [
+        let context: Contexts = [
             "key": ["nestedKey": Double.infinity],
             "anotherKey": ["anotherNestedKey": "nestedValue"]
         ]
@@ -300,7 +300,7 @@ class SentryScopePersistentStoreTests: XCTestCase {
         XCTAssertFalse(fm.fileExists(atPath: contextFileURL.path))
 
         // -- Act --
-        sut.writeContextToDisk(context: context)
+        sut.writeContextToDisk(contexts: context)
 
         // -- Assert --
         XCTAssertFalse(fm.fileExists(atPath: contextFileURL.path))
@@ -309,7 +309,7 @@ class SentryScopePersistentStoreTests: XCTestCase {
     func testWriteContextToDisk_whenNonLiteralsInJSONDictionary_shouldSanitizeAndWriteToContextFile() throws {
         // -- Arrange --
         let fm = FileManager.default
-        let context: [String: [String: Any]] = [
+        let context: Contexts = [
             "key": ["nestedKey": Date(timeIntervalSince1970: 0xF00D)]
         ]
         let contextFileURL = sut.currentFileURLFor(field: .context)
@@ -321,7 +321,7 @@ class SentryScopePersistentStoreTests: XCTestCase {
         XCTAssertFalse(fm.fileExists(atPath: contextFileURL.path))
 
         // -- Act --
-        sut.writeContextToDisk(context: context)
+        sut.writeContextToDisk(contexts: context)
 
         // -- Assert --
         // Use the SentrySerialization to compare the written data

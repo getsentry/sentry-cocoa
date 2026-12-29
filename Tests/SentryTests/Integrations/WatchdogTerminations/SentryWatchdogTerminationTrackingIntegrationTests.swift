@@ -307,7 +307,7 @@ class SentryWatchdogTerminationIntegrationTests: XCTestCase {
         // context processor and assert that it was called.
         XCTAssertEqual(fixture.watchdogTerminationAttributesProcessor.setContextInvocations.count, 1)
         let contextInvocation = try XCTUnwrap(fixture.watchdogTerminationAttributesProcessor.setContextInvocations.first)
-        XCTAssertEqual(contextInvocation as? [String: [String: String]]?, ["foo": ["key": "value"]])
+        XCTAssertEqual(contextInvocation?.dictionary as? [String: [String: String]], ["foo": ["key": "value"]])
         XCTAssertEqual(fixture.watchdogTerminationAttributesProcessor.setUserInvocations.count, 1)
         let userInvocation = try XCTUnwrap(fixture.watchdogTerminationAttributesProcessor.setUserInvocations.last)
         XCTAssertEqual(userInvocation?.userId, "user1234")

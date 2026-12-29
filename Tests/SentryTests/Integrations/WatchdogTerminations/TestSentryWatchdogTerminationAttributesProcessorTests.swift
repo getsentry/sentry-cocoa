@@ -64,10 +64,10 @@ class TestSentryWatchdogTerminationAttributesProcessorTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(sut.setContextInvocations.count, 3)
         XCTAssertEqual(
-            sut.setContextInvocations.invocations.element(at: 0) as? [String: [String: String]]?,
+            sut.setContextInvocations.invocations.element(at: 0)??.dictionary as? [String: [String: String]],
             ["key": ["value": "test"]]
         )
-        XCTAssertEqual(sut.setContextInvocations.invocations.element(at: 1) as? [String: [String: String]]?, ["key2": ["value2": "test2"]])
+        XCTAssertEqual(sut.setContextInvocations.invocations.element(at: 1)??.dictionary as? [String: [String: String]], ["key2": ["value2": "test2"]])
         // Use unwrap because the return type of element(at:) is double-wrapped optional [String: [String: String]]??
         let thirdInvocation = try XCTUnwrap(sut.setContextInvocations.invocations.element(at: 2))
         XCTAssertNil(thirdInvocation)

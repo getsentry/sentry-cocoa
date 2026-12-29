@@ -61,7 +61,7 @@ final class SentryWatchdogTerminationTrackingIntegration<Dependencies: WatchdogT
 
         // Sync the current context to the observer to capture context modifications that happened
         // before installation.
-        scopeObserver.setContext(outerScope.contextDictionary as? [String: [String: Any]])
+        scopeObserver.setContext(outerScope.contexts())
         scopeObserver.setUser(outerScope.userObject)
         scopeObserver.setEnvironment(outerScope.environmentString)
         scopeObserver.setDist(outerScope.distString)

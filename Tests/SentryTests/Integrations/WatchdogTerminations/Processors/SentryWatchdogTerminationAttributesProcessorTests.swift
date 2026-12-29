@@ -11,7 +11,7 @@ class SentryWatchdogTerminationAttributesProcessorTests: XCTestCase {
         let scopePersistentStore: TestSentryScopePersistentStore!
         let fileManager: TestFileManager!
 
-        let context: [String: [String: Any]] = [
+        let context: Contexts = [
             "app": [
                 "id": 123,
                 "name": "TestApp"
@@ -21,7 +21,7 @@ class SentryWatchdogTerminationAttributesProcessorTests: XCTestCase {
                 "os": "iOS"
             ]
         ]
-        let invalidContext: [String: [String: Any]] = [
+        let invalidContext: Contexts = [
             "other": [
                 "key": Double.infinity
             ]

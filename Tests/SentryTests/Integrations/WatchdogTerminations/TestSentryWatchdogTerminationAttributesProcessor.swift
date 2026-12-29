@@ -5,7 +5,7 @@
 // When refactoring the project structure, consider moving this to SentryTestUtils.
 
 class TestSentryWatchdogTerminationAttributesProcessor: SentryWatchdogTerminationAttributesProcessor {
-    var setContextInvocations = Invocations<[String: [String: Any]]?>()
+    var setContextInvocations = Invocations<Contexts?>()
     var setUserInvocations = Invocations<User?>()
     var setDistInvocations = Invocations<String?>()
     var setEnvironmentInvocations = Invocations<String?>()
@@ -14,8 +14,8 @@ class TestSentryWatchdogTerminationAttributesProcessor: SentryWatchdogTerminatio
     var setFingerprintInvocations = Invocations<[String]?>()
     var clearInvocations = Invocations<Void>()
 
-    override func setContext(_ context: [String: [String: Any]]?) {
-        setContextInvocations.record(context)
+    override func setContext(_ contexts: Contexts?) {
+        setContextInvocations.record(contexts)
     }
     
     override func setUser(_ user: User?) {

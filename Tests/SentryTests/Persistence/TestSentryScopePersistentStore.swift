@@ -3,7 +3,7 @@ import SentryTestUtils
 
 class TestSentryScopePersistentStore: SentryScopePersistentStore {
     let moveAllCurrentStateToPreviousStateInvocations = Invocations<Void>()
-    let writeContextToDiskInvocations = Invocations<[String: [String: Any]]>()
+    let writeContextToDiskInvocations = Invocations<Contexts>()
     let writeUserToDiskInvocations = Invocations<User>()
 
     override func moveAllCurrentStateToPreviousState() {
@@ -11,9 +11,9 @@ class TestSentryScopePersistentStore: SentryScopePersistentStore {
         super.moveAllCurrentStateToPreviousState()
     }
     
-    override func writeContextToDisk(context: [String: [String: Any]]) {
-        writeContextToDiskInvocations.record(context)
-        super.writeContextToDisk(context: context)
+    override func writeContextToDisk(contexts: Contexts) {
+        writeContextToDiskInvocations.record(contexts)
+        super.writeContextToDisk(contexts: contexts)
     }
     
     override func writeUserToDisk(user: User) {

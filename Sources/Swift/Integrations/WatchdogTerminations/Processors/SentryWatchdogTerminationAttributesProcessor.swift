@@ -25,9 +25,9 @@ import Foundation
         scopePersistentStore?.deleteAllCurrentState()
     }
 
-    public func setContext(_ context: [String: [String: Any]]?) {
-        setData(data: context, field: .context) { [weak self] data in
-            self?.scopePersistentStore?.writeContextToDisk(context: data)
+    public func setContext(_ contexts: Contexts?) {
+        setData(data: contexts, field: .context) { [weak self] data in
+            self?.scopePersistentStore?.writeContextToDisk(contexts: data)
         }
     }
     

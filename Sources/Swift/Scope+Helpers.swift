@@ -52,17 +52,16 @@ extension Scope {
         } else {
             contextDictionary.removeObject(forKey: Contexts.Name.flags.rawValue)
         }
-        let contextCopy = contextDictionaryCopy()
+        let contextCopy = Contexts(contextDictionaryCopy())
         notifyObservers { $0.setContext(contextCopy) }
     }
 
-    func observerSnapshot() -> [AnyObject] {
+    func observerSnapshot() -> [SentryScopeObserver] {
         observerStorage.withLock { $0 }
     }
 
     func notifyObservers(_ body: (SentryScopeObserver) -> Void) {
         for observer in observerSnapshot() {
-            guard let observer = observer as? SentryScopeObserver else { continue }
             body(observer)
         }
     }

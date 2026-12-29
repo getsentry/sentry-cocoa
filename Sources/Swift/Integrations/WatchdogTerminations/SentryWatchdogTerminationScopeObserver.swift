@@ -28,11 +28,11 @@ class SentryWatchdogTerminationScopeObserver: NSObject, SentryScopeObserver {
         attributesProcessor.setExtras(extras)
     }
     
-    func setContext(_ context: [String: [String: Any]]?) {
-        attributesProcessor.setContext(context)
+    func setContext(_ contexts: Contexts?) {
+        attributesProcessor.setContext(contexts)
     }
     
-    func setTraceContext(_ traceContext: [String: Any]?) {
+    func setTraceContext(_ trace: Contexts.Trace?) {
         // Nothing to do here, Trace Context is not persisted for watchdog termination events
         // On regular events, we have the current trace in memory, but there isn't time to persist one
         // in watchdog termination events

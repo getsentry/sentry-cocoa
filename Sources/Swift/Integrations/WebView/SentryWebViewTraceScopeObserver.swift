@@ -15,7 +15,7 @@ final class SentryWebViewTraceScopeObserver: NSObject, SentryScopeObserver {
         self.dispatchQueue = dispatchQueue
     }
 
-    func setTraceContext(_ traceContext: [String: Any]?) {
+    func setTraceContext(_ trace: Contexts.Trace?) {
         scheduleRefresh()
     }
 
@@ -26,7 +26,7 @@ final class SentryWebViewTraceScopeObserver: NSObject, SentryScopeObserver {
     func setUser(_ user: User?) {}
     func setTags(_ tags: [String: String]?) {}
     func setExtras(_ extras: [String: Any]?) {}
-    func setContext(_ context: [String: [String: Any]]?) {}
+    func setContext(_ contexts: Contexts?) {}
     func setDist(_ dist: String?) {}
     func setEnvironment(_ environment: String?) {}
     func setFingerprint(_ fingerprint: [String]?) {}

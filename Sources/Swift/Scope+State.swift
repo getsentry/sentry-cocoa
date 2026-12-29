@@ -145,7 +145,7 @@ extension Scope {
     func storeContext(value: [String: Any], key: String) {
         synchronized(contextDictionary) {
             contextDictionary.setValue(value, forKey: key)
-            let contextCopy = contextDictionaryCopy()
+            let contextCopy = Contexts(contextDictionaryCopy())
             notifyObservers { $0.setContext(contextCopy) }
         }
     }
@@ -153,7 +153,7 @@ extension Scope {
     func deleteContext(key: String) {
         synchronized(contextDictionary) {
             contextDictionary.removeObject(forKey: key)
-            let contextCopy = contextDictionaryCopy()
+            let contextCopy = Contexts(contextDictionaryCopy())
             notifyObservers { $0.setContext(contextCopy) }
         }
     }

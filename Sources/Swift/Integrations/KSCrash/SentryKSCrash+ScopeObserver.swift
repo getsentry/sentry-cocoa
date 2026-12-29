@@ -69,14 +69,14 @@ extension SentryKSCrash.Scope {
             }
         }
         
-        func setContext(_ context: [String: [String: Any]]?) {
-            sync(dictionary: context) {
+        func setContext(_ contexts: Contexts?) {
+            sync(dictionary: contexts?.dictionary) {
                 sentrycrash_scopesync_setContext($0)
             }
         }
         
-        func setTraceContext(_ traceContext: [String: Any]?) {
-            sync(dictionary: traceContext) {
+        func setTraceContext(_ trace: Contexts.Trace?) {
+            sync(dictionary: trace?.dictionary) {
                 sentrycrash_scopesync_setTraceContext($0)
             }
         }
