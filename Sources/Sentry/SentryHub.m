@@ -295,7 +295,8 @@ NS_ASSUME_NONNULL_BEGIN
     [self captureFatalEventWithResult:event withScope:scope preserveCrashedSessionOnFailure:NO];
 }
 
-- (SentryId *)captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
           preserveCrashedSessionOnFailure:(BOOL)preserveCrashedSessionOnFailure
 {
@@ -327,10 +328,10 @@ NS_ASSUME_NONNULL_BEGIN
     return [client captureFatalEvent:event withScope:scope];
 }
 
-- (SentryId *)captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                                withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                           crashedSession:
-                               (SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))
+    captureFatalEventWithResult:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+                      withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                 crashedSession:(SENTRY_SWIFT_MIGRATION_ID(SentrySession)_Nullable)crashedSession
 {
     SentryEvent *event = untypedEvent;
     event.isFatalEvent = YES;
@@ -348,7 +349,8 @@ NS_ASSUME_NONNULL_BEGIN
     return [client captureFatalEvent:event withScope:scope];
 }
 
-- (BOOL)isFatalEventCaptureResultTerminal:(SentryId *)eventId client:(SentryClientInternal *)client
+- (BOOL)isFatalEventCaptureResultTerminal:(SENTRY_SWIFT_MIGRATION_ID(SentryId))eventId
+                                   client:(SentryClientInternal *)client
 {
     if (![eventId isEqual:SentryId.empty]) {
         return YES;
@@ -456,21 +458,24 @@ NS_ASSUME_NONNULL_BEGIN
     }
 }
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                        SentryEvent))untypedEvent
 {
     SentryEvent *event = untypedEvent;
     return [self captureEvent:event
                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
 }
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                        SentryEvent))untypedEvent
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     SentryEvent *event = untypedEvent;
     return [self captureEvent:event withScope:scope additionalEnvelopeItems:@[]];
 }
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(
+    SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
     additionalEnvelopeItems:(NSArray<SentryEnvelopeItem *> *)additionalEnvelopeItems
 {
@@ -602,14 +607,14 @@ NS_ASSUME_NONNULL_BEGIN
     return tracer;
 }
 
-- (SentryId *)captureMessage:(NSString *)message
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
 {
     return [self captureMessage:message
                       withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
 }
 
-- (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
+                                            withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     SentryClientInternal *client = self.client;
     if (client != nil) {
@@ -618,9 +623,9 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-            attachAllThreads:(NSNumber *_Nullable)attachAllThreads
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
+                                            withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                     attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
     SentryClientInternal *client = self.client;
     if (client != nil) {
@@ -629,13 +634,14 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureError:(NSError *)error
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
 {
     return [self captureError:error
                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
 }
 
-- (SentryId *)captureError:(NSError *)error withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     SentryClientInternal *client = self.client;
 
@@ -645,9 +651,9 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureError:(NSError *)error
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-          attachAllThreads:(NSNumber *_Nullable)attachAllThreads
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                   attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
     SentryClientInternal *client = self.client;
     if (client != nil) {
@@ -656,14 +662,15 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureException:(NSException *)exception
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureException:(NSException *)exception
 {
     return [self captureException:exception
                         withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope) _Nonnull)self.scope];
 }
 
-- (SentryId *)captureException:(NSException *)exception
-                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureException:(NSException *)exception
+                                              withScope:
+                                                  (SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
 {
     SentryClientInternal *client = self.client;
 
@@ -673,9 +680,10 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureException:(NSException *)exception
-                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-              attachAllThreads:(NSNumber *_Nullable)attachAllThreads
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureException:(NSException *)exception
+                                              withScope:(SENTRY_SWIFT_MIGRATION_ID(
+                                                            SentryScope))scope
+                                       attachAllThreads:(NSNumber *_Nullable)attachAllThreads
 {
     SentryClientInternal *client = self.client;
     if (client != nil) {
@@ -686,9 +694,10 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                      hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                        SentryEvent))untypedEvent
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                               hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
     SentryEvent *event = untypedEvent;
     SentryClientInternal *client = self.client;
@@ -698,9 +707,9 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureError:(NSError *)error
-                 withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                      hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureError:(NSError *)error
+                                          withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                               hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
     SentryClientInternal *client = self.client;
     if (client != nil) {
@@ -709,9 +718,10 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureException:(NSException *)exception
-                     withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                          hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureException:(NSException *)exception
+                                              withScope:(SENTRY_SWIFT_MIGRATION_ID(
+                                                            SentryScope))scope
+                                                   hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
     SentryClientInternal *client = self.client;
     if (client != nil) {
@@ -720,9 +730,9 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureMessage:(NSString *)message
-                   withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
-                        hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureMessage:(NSString *)message
+                                            withScope:(SENTRY_SWIFT_MIGRATION_ID(SentryScope))scope
+                                                 hint:(SENTRY_SWIFT_MIGRATION_ID(SentryHint))hint
 {
     SentryClientInternal *client = self.client;
     if (client != nil) {
@@ -731,7 +741,8 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureErrorEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureErrorEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                             SentryEvent))untypedEvent
 {
     SentryEvent *event = untypedEvent;
     SentryScope *scope = self.scope;
@@ -743,8 +754,9 @@ NS_ASSUME_NONNULL_BEGIN
     return SentryId.empty;
 }
 
-- (SentryId *)captureErrorEvent:(SENTRY_SWIFT_MIGRATION_ID(SentryEvent))untypedEvent
-                       withHint:(id _Nullable)hint
+- (SENTRY_SWIFT_MIGRATION_ID(SentryId))captureErrorEvent:(SENTRY_SWIFT_MIGRATION_ID(
+                                                             SentryEvent))untypedEvent
+                                                withHint:(id _Nullable)hint
 {
     SentryEvent *event = untypedEvent;
     SentryScope *scope = self.scope;

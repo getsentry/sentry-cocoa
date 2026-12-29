@@ -11,7 +11,8 @@
 
 + (nullable NSMutableDictionary<NSString *, id> *)collectProfileBetween:(uint64_t)startSystemTime
                                                                     and:(uint64_t)endSystemTime
-                                                               forTrace:(SentryId *)traceId
+                                                               forTrace:(SENTRY_SWIFT_MIGRATION_ID(
+                                                                            SentryId))traceId
 {
     NSMutableDictionary<NSString *, id> *payload = sentry_collectProfileDataHybridSDK(
         startSystemTime, endSystemTime, traceId, [SentrySDKInternal currentHub]);

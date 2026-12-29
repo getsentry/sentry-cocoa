@@ -55,7 +55,7 @@ public class TestHub: SentryTestHubWrapper {
     }
     
     @_spi(Private) public var capturedEventsWithScopes = Invocations<(event: Event, scope: Scope, additionalEnvelopeItems: [SentryEnvelopeItem])>()
-    public override func wrapper_capture(event: Any, scope: Any, additionalEnvelopeItems: [Any]) -> SentryId {
+    public override func wrapper_capture(event: Any, scope: Any, additionalEnvelopeItems: [Any]) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestHub.wrapper_capture: Expected Event, got \(type(of: event))")
             return SentryId.empty
@@ -74,7 +74,7 @@ public class TestHub: SentryTestHubWrapper {
 
     @_spi(Private) public var capturedErrorEvents = Invocations<Event>()
     @_spi(Private) public var capturedErrorHints = Invocations<Hint>()
-    public override func captureErrorEvent(event: Any) -> SentryId {
+    public override func captureErrorEvent(event: Any) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestHub.captureErrorEvent: Expected Event, got \(type(of: event))")
             return SentryId.empty
@@ -84,7 +84,7 @@ public class TestHub: SentryTestHubWrapper {
         return event.eventId
     }
 
-    public override func captureErrorEvent(_ event: Any, withHint hint: Any?) -> SentryId {
+    public override func captureErrorEvent(_ event: Any, withHint hint: Any?) -> Any {
         guard let event = event as? Event else {
             XCTFail("TestHub.captureErrorEvent: Expected Event, got \(type(of: event))")
             return SentryId.empty

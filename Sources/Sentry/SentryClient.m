@@ -21,6 +21,7 @@
 #import "SentrySDK+Private.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySerialization.h"
+#import "SentrySpanInternal+Private.h"
 #import "SentryStacktraceBuilder.h"
 #import "SentrySwift.h"
 #import "SentryTracer.h"
