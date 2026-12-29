@@ -13,6 +13,8 @@ public final class HttpDateParser: NSObject {
 
     public override init() {
         self.dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.calendar = Calendar(identifier: .gregorian)
         dateFormatter.dateFormat = "EEE',' dd' 'MMM' 'yyyy HH':'mm':'ss zzz"
         // Http dates are always expressed in GMT, never in local time.
         dateFormatter.timeZone = TimeZone(abbreviation: "GMT")

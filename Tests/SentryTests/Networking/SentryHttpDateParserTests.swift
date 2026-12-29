@@ -21,6 +21,15 @@ class SentryHttpDateParserTests: XCTestCase {
         XCTAssertEqual(expected, actual)
     }
 
+    func testParseRFC7231DateString() {
+        let actual = sut.date(from: "Wed, 21 Oct 2015 07:28:00 GMT")
+        XCTAssertEqual(actual, Date(timeIntervalSince1970: 1_445_412_480))
+    }
+
+    func testRejectsLocalizedNonEnglishDateString() {
+        XCTAssertNil(sut.date(from: "Mi., 21 Okt. 2015 07:28:00 GMT"))
+    }
+
     func testWithMultipleWorkItemsInParallel() {
         let queue1 = DispatchQueue(label: "SentryHttpDateParserTests1", attributes: [.concurrent, .initiallyInactive])
         let queue2 = DispatchQueue(label: "SentryHttpDateParserTests2", attributes: [.concurrent, .initiallyInactive])
