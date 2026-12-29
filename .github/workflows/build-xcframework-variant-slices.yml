@@ -105,6 +105,10 @@ jobs:
           ./scripts/build-xcframework-sentry.sh --sdks "$MATRIX_SDK" --variant "$PACKAGE_VARIANT" --slices-only
         shell: bash
 
+      - name: Test static category retention
+        if: inputs.macho-type == 'staticlib' && matrix.sdk == 'macosx'
+        run: ./scripts/test-static-sdk-categories.py --sdk macosx
+
       # The upload action does not preserve framework symlinks.
       - name: Zip framework slice
         env:

@@ -16,6 +16,11 @@
 - Wrap headers with `NS_ASSUME_NONNULL_BEGIN` and `NS_ASSUME_NONNULL_END`
 - Mark nullable parameters and properties explicitly
 
+## Static category retention
+
+- When adding, renaming, or removing Objective-C category methods or Swift extensions exposed to Objective-C, update the explicit expectations in [test-static-sdk-categories.swift](../scripts/test-static-sdk-categories.swift) in the same change. Include property accessors, class methods, and protocol-only conformances
+- Use runtime names and selector strings, not direct references to SDK types or linker helpers. Match the implementation's platform guards. See [running the retention test](../scripts/AGENTS.md#static-category-retention)
+
 ## Swift
 
 - Prefer protocol-oriented design when it improves testability or composition

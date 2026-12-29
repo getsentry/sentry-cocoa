@@ -49,6 +49,12 @@ if [ -z "$PARAM_ONE" ]; then
 fi
 ```
 
+## Static category retention
+
+- [test-static-sdk-categories.swift](test-static-sdk-categories.swift) is a hand-maintained contract. Use `methods` for instance selectors, `classMethods` for class selectors, and `protocols` for conformances. Use module-qualified Swift names (e.g. `Sentry.SentryProcessInfoSource`) unless the type has an explicit Objective-C name
+- Keep the consumers independent and dead-stripped. Do not add `-ObjC`, `-all_load`, or `-force_load`, or derive expectations from the binary under test
+- Build and run with `./scripts/build-xcframework-sentry.sh --variant Sentry --sdks macosx --slices-only` then `./scripts/test-static-sdk-categories.py --sdk macosx`. For platform-specific changes, substitute `iphonesimulator` or `watchsimulator` in both commands and pass `--device <booted-UDID>` to the test
+
 ## Legacy Scripts
 
 - Do not migrate unrelated positional arguments while making a focused change
