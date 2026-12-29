@@ -41,9 +41,8 @@ final class TelemetryScopeApplierTests: XCTestCase {
         var contextStore: [String: [String: Any]] = [:]
         var attributes: [String: Any] = [:]
 
-        func getContextForKey(_ key: String) -> [String: Any]? {
-            return contextStore[key]
-        }
+        var osContext: Contexts.OS? { contextStore["os"].map(Contexts.OS.init) }
+        var deviceContext: Contexts.Device? { contextStore["device"].map(Contexts.Device.init) }
 
         mutating func setContext(value: [String: Any], key: String) {
             contextStore[key] = value

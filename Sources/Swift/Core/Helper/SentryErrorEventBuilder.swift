@@ -88,7 +88,7 @@ import Foundation
         }
 
         var context = event.context ?? [:]
-        context["user info"] = sentry_sanitize_dictionary(userInfo as NSDictionary)
+        context.userInfo = sentry_sanitize_dictionary(userInfo as NSDictionary) as? [String: Any]
         event.context = context
     }
 }

@@ -5,7 +5,8 @@ protocol TelemetryScopeApplier {
     var propagationContextTraceId: SentryId { get }
     var span: Span? { get }
     var userObject: User? { get }
-    func getContextForKey(_ key: String) -> [String: Any]?
+    var osContext: Contexts.OS? { get }
+    var deviceContext: Contexts.Device? { get }
 
     /// List of attributes with erased value type for compatibility with public ``Scope``.
     var attributes: [String: Any] { get }
@@ -80,7 +81,7 @@ extension TelemetryScopeApplier {
         var stableAttributes: [String: SentryAttributeContent] = [:]
         addDefaultAttributes(to: &stableAttributes, metadata: metadata)
         // The OS name and the device don't change between app runs on the same device.
-        if let osName = getContextForKey(SENTRY_CONTEXT_OS_KEY)?["name"] as? String {
+        if let osName = osContext?.name {
             stableAttributes["os.name"] = .string(osName)
         }
         addDeviceAttributes(to: &stableAttributes)
@@ -98,28 +99,28 @@ extension TelemetryScopeApplier {
     }
 
     private func addOSAttributes(to attributes: inout [String: SentryAttributeContent]) {
-        guard let osContext = self.getContextForKey(SENTRY_CONTEXT_OS_KEY) else {
+        guard let osContext else {
             return
         }
-        if let osName = osContext["name"] as? String {
+        if let osName = osContext.name {
             attributes["os.name"] = .string(osName)
         }
-        if let osVersion = osContext["version"] as? String {
+        if let osVersion = osContext.version {
             attributes["os.version"] = .string(osVersion)
         }
     }
 
     private func addDeviceAttributes(to attributes: inout [String: SentryAttributeContent]) {
-        guard let deviceContext = self.getContextForKey(SENTRY_CONTEXT_DEVICE_KEY) else {
+        guard let deviceContext else {
             return
         }
         // For Apple devices, brand is always "Apple"
         attributes["device.brand"] = .string("Apple")
 
-        if let deviceModel = deviceContext["model"] as? String {
+        if let deviceModel = deviceContext.model {
             attributes["device.model"] = .string(deviceModel)
         }
-        if let deviceFamily = deviceContext["family"] as? String {
+        if let deviceFamily = deviceContext.family {
             attributes["device.family"] = .string(deviceFamily)
         }
     }
@@ -173,4 +174,12 @@ extension TelemetryScopeApplier {
     }
 }
 
-extension Scope: TelemetryScopeApplier {}
+extension Scope: TelemetryScopeApplier {
+    var osContext: Contexts.OS? {
+        getContextForKey(Contexts.Name.os.rawValue).map(Contexts.OS.init)
+    }
+
+    var deviceContext: Contexts.Device? {
+        getContextForKey(Contexts.Name.device.rawValue).map(Contexts.Device.init)
+    }
+}

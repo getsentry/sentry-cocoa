@@ -92,16 +92,16 @@ public class Transaction: Event {
             ($0 as? SentryInternalSerializable)?.serialize()
         }
 
-        var mutableContext = serializedData["contexts"] as? [String: Any] ?? [:]
+        var contexts = Contexts(serializedData["contexts"] as? [String: Any] ?? [:])
 
 #if !(os(watchOS) || os(tvOS) || os(visionOS))
-        var profileContextData: [String: Any] = [:]
-        profileContextData["profiler_id"] = trace.value(forKey: "profileSessionID") as? String
-        mutableContext["profile"] = profileContextData
+        var profile = Contexts.Profile()
+        profile.profilerId = (trace.value(forKey: "profileSessionID") as? String).map { SentryId(uuidString: $0) }
+        contexts.profile = profile
 #endif
 
-        mutableContext["trace"] = trace.serialize()
-        serializedData["contexts"] = mutableContext
+        contexts.trace = Contexts.Trace(trace.serialize())
+        serializedData["contexts"] = contexts.dictionary
 
         let traceTags = SentrySanitizerUtils.sanitizedDictionary(trace.tags as NSDictionary)
         if var tags = serializedData["tags"] as? [String: Any] {

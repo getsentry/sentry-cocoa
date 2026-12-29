@@ -9,11 +9,11 @@ struct SentryFeatureFlagEvaluation: Equatable {
         return "\(Self.spanDataKeyPrefix)\(flag)"
     }
 
-    func serializeForContext() -> [String: Any] {
-        return [
-            "flag": flag,
-            "result": result.serializedValue
-        ]
+    var contextEvaluation: Contexts.Flags.Evaluation {
+        var evaluation = Contexts.Flags.Evaluation()
+        evaluation.flag = flag
+        evaluation.result = result.serializedValue
+        return evaluation
     }
 
     func serializeForSpanData() -> [String: Any] {

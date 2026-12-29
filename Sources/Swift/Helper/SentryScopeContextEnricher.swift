@@ -237,71 +237,69 @@ final class SentryDefaultScopeContextEnricher: NSObject, SentryScopeContextEnric
     }
 
     private func enrichScopeWithOSData(_ scope: Scope, systemInfo: SentrySystemInfo) {
-        scope.setContext(value: [
-            "name": systemInfo.systemName,
-            "version": osVersionProvider(),
-            "build": systemInfo.osBuild,
-            "kernel_version": systemInfo.kernelVersion,
-            "rooted": systemInfo.isJailbroken
-        ], key: "os")
+        var os = Contexts.OS()
+        os.name = systemInfo.systemName
+        os.version = osVersionProvider()
+        os.build = systemInfo.osBuild
+        os.kernelVersion = systemInfo.kernelVersion
+        os.isRooted = systemInfo.isJailbroken
+        scope.setContext(os, name: .os)
     }
 
     private func enrichScopeWithDeviceData(_ scope: Scope, systemInfo: SentrySystemInfo) {
-        var deviceData: [String: Any] = [
-            "simulator": Self.isSimulator,
-            "family": Self.deviceFamily(from: systemInfo.systemName),
-            "arch": systemInfo.cpuArchitecture,
-            "free_memory": systemInfo.freeMemorySize,
-            "usable_memory": systemInfo.usableMemorySize,
-            "memory_size": systemInfo.memorySize
-        ]
-        deviceData["model"] = systemInfo.machine
-        deviceData["model_id"] = systemInfo.model
+        var device = Contexts.Device()
+        device.isSimulator = Self.isSimulator
+        device.family = Self.deviceFamily(from: systemInfo.systemName)
+        device.architecture = systemInfo.cpuArchitecture
+        device.freeMemory = systemInfo.freeMemorySize
+        device.usableMemory = systemInfo.usableMemorySize
+        device.memorySize = systemInfo.memorySize
+        device.model = systemInfo.machine
+        device.modelId = systemInfo.model
 
         if processInfoWrapper.isiOSAppOnMac {
-            deviceData["ios_app_on_macos"] = true
+            device.isiOSAppOnMac = true
         }
         if processInfoWrapper.isMacCatalystApp {
-            deviceData["mac_catalyst_app"] = true
+            device.isMacCatalystApp = true
         }
         if processInfoWrapper.isiOSAppOnVisionOS {
-            deviceData["ios_app_on_visionos"] = true
+            device.isiOSAppOnVisionOS = true
         }
 
         let screenSize = screenSizeProvider()
         if screenSize != .zero {
-            deviceData["screen_height_pixels"] = screenSize.height
-            deviceData["screen_width_pixels"] = screenSize.width
+            device.screenHeightPixels = Int(screenSize.height)
+            device.screenWidthPixels = Int(screenSize.width)
         }
 
-        scope.setContext(value: deviceData, key: "device")
+        scope.setContext(device, name: .device)
     }
 
     private func enrichScopeWithAppData(_ scope: Scope, systemInfo: SentrySystemInfo) {
-        var appData: [String: Any] = [
-            "app_start_time": systemInfo.appStartTime,
-            "build_type": systemInfo.buildType
-        ]
-        appData["app_identifier"] = bundleInfo["CFBundleIdentifier"]
-        appData["app_name"] = bundleInfo["CFBundleName"]
-        appData["app_build"] = bundleInfo["CFBundleVersion"]
-        appData["app_version"] = bundleInfo["CFBundleShortVersionString"]
-        appData["app_id"] = systemInfo.appID
-        scope.setContext(value: appData, key: "app")
+        var app = Contexts.App()
+        app.startTime = systemInfo.appStartTime
+        app.buildType = systemInfo.buildType
+        app.identifier = bundleInfo["CFBundleIdentifier"] as? String
+        app.name = bundleInfo["CFBundleName"] as? String
+        app.build = bundleInfo["CFBundleVersion"] as? String
+        app.version = bundleInfo["CFBundleShortVersionString"] as? String
+        app.id = systemInfo.appID
+        scope.setContext(app, name: .app)
     }
 
     private func enrichScopeWithRuntimeData(_ scope: Scope) {
-        var runtimeContext: [String: Any] = [:]
+        var runtime = Contexts.Runtime()
         if processInfoWrapper.isiOSAppOnMac {
-            runtimeContext["name"] = "iOS App on Mac"
-            runtimeContext["raw_description"] = "ios-app-on-mac"
+            runtime.name = "iOS App on Mac"
+            runtime.rawDescription = "ios-app-on-mac"
         }
         if processInfoWrapper.isMacCatalystApp {
-            runtimeContext["name"] = "Mac Catalyst App"
-            runtimeContext["raw_description"] = "mac-catalyst-app"
+            runtime.name = "Mac Catalyst App"
+            runtime.rawDescription = "mac-catalyst-app"
         }
-        if !runtimeContext.isEmpty {
-            scope.setContext(value: runtimeContext, key: "runtime")
+        if !runtime.isEmpty {
+            scope.setContext(runtime, name: .runtime)
         }
     }
 

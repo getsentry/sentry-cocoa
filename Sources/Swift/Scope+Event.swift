@@ -107,18 +107,15 @@ extension Scope {
     }
 
     private func applyContext(to event: Event) {
-        var newContext = context()
+        var merged = contexts()
         let isRegularEvent = event.type == nil || event.type == SentryEnvelopeItemTypes.event
         if !isRegularEvent {
-            newContext.removeValue(forKey: "flags")
+            merged.flags = nil
         }
-        guard let eventContext = event.context?.dictionary else {
-            event.context = Contexts(newContext)
-            return
+        if let eventContext = event.context {
+            merged = merged.merging(eventContext)
         }
-        let merged = NSMutableDictionary(dictionary: newContext)
-        mergeEntries(from: eventContext as NSDictionary, into: merged)
-        event.context = Contexts(anyDictionary(merged))
+        event.context = merged
     }
 
     /// Overlays this scope onto an event that already has data from another scope.
@@ -199,18 +196,16 @@ extension Scope {
     }
 
     private func overlayContext(on event: Event) {
-        let overlayContext = context()
+        let overlayContext = contexts()
         guard !overlayContext.isEmpty else {
             return
         }
-        let mergedDictionary = NSMutableDictionary(dictionary: event.context?.dictionary ?? [:])
-        mergeEntries(from: overlayContext as NSDictionary, into: mergedDictionary)
-        var merged = anyDictionary(mergedDictionary)
+        var merged = (event.context ?? Contexts()).merging(overlayContext)
         let isRegularEvent = event.type == nil || event.type == SentryEnvelopeItemTypes.event
         if !isRegularEvent {
-            merged.removeValue(forKey: "flags")
+            merged.flags = nil
         }
-        event.context = Contexts(merged)
+        event.context = merged
     }
 
     private func overlaySpan(on event: Event) {
@@ -241,7 +236,7 @@ extension Scope {
         if span != nil {
             spanForTrace = synchronized(spanLock) { span }
         }
-        serializedData["traceContext"] = buildTraceContext(spanForTrace)
+        serializedData["traceContext"] = buildTraceContext(spanForTrace).dictionary
 
         let scopeContext = context()
         if !scopeContext.isEmpty {

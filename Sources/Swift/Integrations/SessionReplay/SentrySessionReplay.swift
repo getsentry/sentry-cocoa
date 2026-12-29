@@ -439,7 +439,9 @@ private struct SessionSegmentState {
         }
 
         var context = event.context ?? [:]
-        context["replay"] = ["replay_id": sessionReplayId.sentryIdString]
+        var replay = Contexts.Replay()
+        replay.replayId = sessionReplayId
+        context.replay = replay
         event.context = context
 
         var tags = ["replayId": sessionReplayId.sentryIdString]

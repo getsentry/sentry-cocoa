@@ -45,67 +45,61 @@ import Foundation
     }
 
     @objc public static func applyCultureContext(to event: Event, locale: Locale, timezone: TimeZone) {
-        let locale = locale as NSLocale
-        modifyContext(of: event, key: "culture") { culture in
-            culture["calendar"] = locale.localizedString(forCalendarIdentifier: locale.calendarIdentifier)
-            culture["display_name"] = locale.localizedString(forLocaleIdentifier: locale.localeIdentifier)
-            culture["locale"] = locale.localeIdentifier
-            culture["is_24_hour_format"] = SentryLocale.timeIs24HourFormat()
-            culture["timezone"] = timezone.identifier
+        guard var context = event.context, !context.isEmpty else {
+            return
         }
+
+        let locale = locale as NSLocale
+        var culture = context.culture ?? Contexts.Culture()
+        culture.calendar = locale.localizedString(forCalendarIdentifier: locale.calendarIdentifier)
+        culture.displayName = locale.localizedString(forLocaleIdentifier: locale.localeIdentifier)
+        culture.locale = locale.localeIdentifier
+        culture.is24HourFormat = SentryLocale.timeIs24HourFormat()
+        culture.timezone = timezone.identifier
+        context.culture = culture
+        event.context = context
     }
 
     @objc public static func applyExtraDeviceContext(to event: Event) {
-        let extraContext = SentryDependencyContainer.sharedInstance().extraContextProvider.getExtraContext()
-
-        for key in [SENTRY_CONTEXT_DEVICE_KEY, SENTRY_CONTEXT_APP_KEY] {
-            modifyContext(of: event, key: key) { context in
-                if let extra = extraContext[key] as? [String: Any] {
-                    context.merge(extra) { _, new in new }
-                }
-            }
+        guard var context = event.context, !context.isEmpty else {
+            return
         }
+
+        SentryDependencyContainer.sharedInstance().extraContextProvider.applyExtraContext(to: &context)
+        event.context = context
     }
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     @objc public static func applyCurrentViewNames(to event: Event, scope: Scope) {
-        modifyContext(of: event, key: SENTRY_CONTEXT_APP_KEY) { app in
-            if let transaction = event as? Transaction {
-                if let viewNames = transaction.viewNames, !viewNames.isEmpty {
-                    app["view_names"] = viewNames
-                }
-            } else if let currentScreen = scope.currentScreen {
-                app["view_names"] = [currentScreen]
-            } else {
-                app["view_names"] = SentryDependencyContainer.sharedInstance().application()?.relevantViewControllersNames()
-            }
+        guard var context = event.context, !context.isEmpty else {
+            return
         }
+
+        var app = context.app ?? Contexts.App()
+        if let transaction = event as? Transaction {
+            if let viewNames = transaction.viewNames, !viewNames.isEmpty {
+                app.viewNames = viewNames
+            }
+        } else if let currentScreen = scope.currentScreen {
+            app.viewNames = [currentScreen]
+        } else {
+            app.viewNames = SentryDependencyContainer.sharedInstance().application()?.relevantViewControllersNames()
+        }
+        context.app = app
+        event.context = context
     }
 #endif
 
     /// Removes the mutable device and app properties, which don't describe the state at the time of
     /// an event from a process that has already ended.
     @objc public static func removeExtraDeviceContext(from event: Event) {
-        modifyContext(of: event, key: SENTRY_CONTEXT_DEVICE_KEY) { device in
-            for key in [SentryDeviceContextFreeMemoryKey, "orientation", "charging", "battery_level", "thermal_state", "hinge_status"] {
-                device.removeValue(forKey: key)
-            }
-        }
-
-        modifyContext(of: event, key: SENTRY_CONTEXT_APP_KEY) { app in
-            app.removeValue(forKey: SentryDeviceContextAppMemoryKey)
-        }
-    }
-
-    private static func modifyContext(of event: Event, key: String, _ modify: (inout [String: Any]) -> Void) {
-        guard var context = event.context, !context.isEmpty else {
-            return
-        }
-
-        var dict = context[key] as? [String: Any] ?? [:]
-        modify(&dict)
-        context[key] = dict
-        event.context = context
+        event.context?.device?.freeMemory = nil
+        event.context?.device?.orientation = nil
+        event.context?.device?.isCharging = nil
+        event.context?.device?.batteryLevel = nil
+        event.context?.device?.thermalState = nil
+        event.context?.device?.hingeStatus = nil
+        event.context?.app?.memory = nil
     }
 }
 // swiftlint:enable missing_docs

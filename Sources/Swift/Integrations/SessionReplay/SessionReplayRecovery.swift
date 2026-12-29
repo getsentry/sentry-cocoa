@@ -74,7 +74,9 @@ struct SessionReplayRecovery {
         }
 
         var eventContext = event.context ?? [:]
-        eventContext["replay"] = ["replay_id": replayId.sentryIdString]
+        var replay = Contexts.Replay()
+        replay.replayId = replayId
+        eventContext.replay = replay
         event.context = eventContext
 
         let breadcrumbs = event.breadcrumbs ?? []

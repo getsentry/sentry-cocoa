@@ -488,12 +488,12 @@ final class SentryMXManagerMetadataTests: SentrySDKIntegrationTestsBase {
         let runningDevice = try XCTUnwrap(scope.getContextForKey("device"))
 
         // -- Act --
-        let deviceContext = try XCTUnwrap(SentryMXDiagnosticCapturer.diagnosticDeviceContext(runningDevice: runningDevice))
+        let deviceContext = try XCTUnwrap(SentryMXDiagnosticCapturer.diagnosticDeviceContext(runningDevice: Contexts.Device(runningDevice)))
 
         // -- Assert --
         let mutableKeys: Set<String> = ["free_memory", "usable_memory"]
         XCTAssertEqual(
-            Set(runningDevice.keys).subtracting(deviceContext.keys),
+            Set(runningDevice.keys).subtracting(deviceContext.dictionary.keys),
             mutableKeys,
             "The enricher sets a device key that is neither in SentryMXDiagnosticCapturer.stableDeviceContextKeys nor in the mutable keys of this test. Decide whether it can change between app runs on the same device, then add it to one of them."
         )

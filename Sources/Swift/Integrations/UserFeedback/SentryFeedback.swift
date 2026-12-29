@@ -53,24 +53,14 @@ extension SentryFeedback {
     }
 
     private func internalSerialize() -> [String: Any] {
-        let numberOfOptionalItems = (name == nil ? 0 : 1) + (email == nil ? 0 : 1) + (associatedEventId == nil ? 0 : 1)
-        var dict = [String: Any](minimumCapacity: 2 + numberOfOptionalItems)
-        dict["message"] = message
-        if let name = name {
-            dict["name"] = name
-        }
-        if let email = email {
-            dict["contact_email"] = email
-        }
-        if let associatedEventId = associatedEventId {
-            dict["associated_event_id"] = associatedEventId.sentryIdString
-        }
-        dict["source"] = source.serialize
-        if let replayId = replayId {
-            dict["replay_id"] = replayId.sentryIdString
-        }
-        
-        return dict
+        var feedback = Contexts.Feedback()
+        feedback.message = message
+        feedback.name = name
+        feedback.contactEmail = email
+        feedback.associatedEventId = associatedEventId
+        feedback.source = source.serialize
+        feedback.replayId = replayId
+        return feedback.dictionary
     }
 }
  

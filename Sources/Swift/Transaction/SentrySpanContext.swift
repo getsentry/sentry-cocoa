@@ -176,25 +176,17 @@ public class SpanContext: NSObject {
     /// This stays a method. Conforming to `SentrySerializable` or `SentryInternalSerializable`
     /// would require `init()`.
     @objc func serialize() -> [String: Any] {
+        var trace = Contexts.Trace()
         // `SentrySpanTypeTrace` is a static constant in a private header, so Swift cannot see it.
-        var dictionary: [String: Any] = [
-            "type": "trace",
-            "span_id": spanId.sentrySpanIdString,
-            "trace_id": traceId.sentryIdString,
-            "op": operation,
-            "origin": origin
-        ]
-
-        if let sampled = serializedSampleDecision(sampled) {
-            dictionary["sampled"] = sampled
-        }
-        if let spanDescription {
-            dictionary["description"] = spanDescription
-        }
-        if let parentSpanId {
-            dictionary["parent_span_id"] = parentSpanId.sentrySpanIdString
-        }
-        return dictionary
+        trace.type = "trace"
+        trace.spanId = spanId
+        trace.traceId = traceId
+        trace.operation = operation
+        trace.origin = origin
+        trace.sampled = sampled.isSampled
+        trace.spanDescription = spanDescription
+        trace.parentSpanId = parentSpanId
+        return trace.dictionary
     }
 
     private func logCreated() {
@@ -210,15 +202,14 @@ public class SpanContext: NSObject {
     }
 }
 
-private func serializedSampleDecision(_ decision: SentrySampleDecision) -> NSNumber? {
-    switch decision {
-    case .undecided:
-        return nil
-    case .yes:
-        return NSNumber(value: true)
-    case .no:
-        return NSNumber(value: false)
-    @unknown default:
-        return nil
+private extension SentrySampleDecision {
+    /// `nil` when there is no decision yet.
+    var isSampled: Bool? {
+        switch self {
+        case .undecided: return nil
+        case .yes: return true
+        case .no: return false
+        @unknown default: return nil
+        }
     }
 }

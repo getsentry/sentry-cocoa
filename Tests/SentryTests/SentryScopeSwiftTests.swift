@@ -797,7 +797,7 @@ class SentryScopeSwiftTests: XCTestCase {
     
     func testApplyToEvent_EventWithContext() {
         let context = NSMutableDictionary(dictionary: ["my": ["extra": "context"],
-                                                       "trace": fixture.scope.propagationContext.traceContextForEvent() ])
+                                                       "trace": fixture.scope.propagationContext.traceContextForEvent().dictionary ])
         let event = fixture.event
         event.context = (context as? [String: Any]).map { Contexts($0) }
         
@@ -905,7 +905,7 @@ class SentryScopeSwiftTests: XCTestCase {
 
     func testApplyToEvent_EventWithContext_MergesContext() {
         let context = NSMutableDictionary(dictionary: [
-            "first": ["a": "b", "c": "d"], "trace": fixture.scope.propagationContext.traceContextForEvent()])
+            "first": ["a": "b", "c": "d"], "trace": fixture.scope.propagationContext.traceContextForEvent().dictionary])
         let event = fixture.event
         event.context = (context as? [String: Any]).map { Contexts($0) }
         
@@ -1714,7 +1714,7 @@ class SentryScopeSwiftTests: XCTestCase {
 
         // -- Assert --
         let trace = try XCTUnwrap(serialized["traceContext"] as? [String: String])
-        XCTAssertEqual(trace, scope.propagationContext.traceContextForEvent())
+        XCTAssertEqual(trace, scope.propagationContext.traceContextForEvent().dictionary as? [String: String])
     }
 
     func testApplyToEvent_whenSpanIsCustom_shouldUsePropagationContext() throws {
@@ -1728,7 +1728,7 @@ class SentryScopeSwiftTests: XCTestCase {
 
         // -- Assert --
         let trace = try XCTUnwrap(event.context?["trace"] as? [String: String])
-        XCTAssertEqual(trace, scope.propagationContext.traceContextForEvent())
+        XCTAssertEqual(trace, scope.propagationContext.traceContextForEvent().dictionary as? [String: String])
     }
 
     func testSerializeTransaction_whenChildIsCustom_shouldKeepOnlySDKSpans() throws {

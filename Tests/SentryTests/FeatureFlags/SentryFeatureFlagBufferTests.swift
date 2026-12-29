@@ -12,7 +12,7 @@ final class SentryFeatureFlagBufferTests: XCTestCase {
         sut.add(name: "checkout", value: TestFeatureFlagValue(value: true))
 
         // -- Assert --
-        let context = try XCTUnwrap(sut.serializeForContext())
+        let context = try XCTUnwrap(sut.contextFlags()).dictionary
         let values = try XCTUnwrap(context["values"] as? [[String: Any]])
         XCTAssertEqual(values.count, 1)
         XCTAssertEqual(values.element(at: 0)?["flag"] as? String, "checkout")
@@ -35,7 +35,7 @@ final class SentryFeatureFlagBufferTests: XCTestCase {
         let evaluation = SentryFeatureFlagEvaluation(flag: "checkout", result: .boolean(true))
 
         // -- Act --
-        let actual = evaluation.serializeForContext()
+        let actual = evaluation.contextEvaluation.dictionary
 
         // -- Assert --
         XCTAssertEqual(actual["flag"] as? String, "checkout")
@@ -60,7 +60,7 @@ final class SentryFeatureFlagBufferTests: XCTestCase {
         sut.add(name: "second", value: true)
 
         // -- Act --
-        let actual = try XCTUnwrap(sut.serializeForContext())
+        let actual = try XCTUnwrap(sut.contextFlags()).dictionary
         let values = try XCTUnwrap(actual["values"] as? [[String: Any]])
 
         // -- Assert --
@@ -107,7 +107,7 @@ final class SentryFeatureFlagBufferTests: XCTestCase {
 
         // -- Assert --
         XCTAssertTrue(sut.allEvaluations.isEmpty)
-        XCTAssertNil(sut.serializeForContext())
+        XCTAssertNil(sut.contextFlags())
     }
 
     func testBuffer_whenRejectNewOverflow_shouldKeepExistingFlags() {
@@ -179,7 +179,7 @@ final class SentryFeatureFlagBufferTests: XCTestCase {
 
         // -- Assert --
         XCTAssertEqual(sut.allEvaluations.count, 0)
-        XCTAssertNil(sut.serializeForContext())
+        XCTAssertNil(sut.contextFlags())
     }
 
     func testScopeBuffer_whenMaxSizeIsLarge_shouldRetainAllEvaluations() throws {
@@ -192,7 +192,7 @@ final class SentryFeatureFlagBufferTests: XCTestCase {
         }
 
         // -- Assert --
-        let context = try XCTUnwrap(sut.serializeForContext())
+        let context = try XCTUnwrap(sut.contextFlags()).dictionary
         let values = try XCTUnwrap(context["values"] as? [[String: Any]])
         XCTAssertEqual(values.count, 2_000)
     }

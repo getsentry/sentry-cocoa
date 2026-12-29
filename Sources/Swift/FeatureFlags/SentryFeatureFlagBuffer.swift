@@ -94,12 +94,14 @@ final class SentryFeatureFlagBuffer {
         }
     }
 
-    func serializeForContext() -> [String: Any]? {
-        let values = allEvaluations.map { $0.serializeForContext() }
+    func contextFlags() -> Contexts.Flags? {
+        let values = allEvaluations.map(\.contextEvaluation)
         guard !values.isEmpty else {
             return nil
         }
-        return ["values": values]
+        var flags = Contexts.Flags()
+        flags.values = values
+        return flags
     }
 
     func serializeForSpanData() -> [String: Any] {

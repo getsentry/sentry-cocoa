@@ -49,7 +49,11 @@ public final class SentryFeatureFlagBufferWrapper: NSObject {
 
     @objc
     public func serializeForContext() -> [String: Any]? {
-        buffer.serializeForContext()
+        contextFlags()?.dictionary
+    }
+
+    func contextFlags() -> Contexts.Flags? {
+        buffer.contextFlags()
     }
 
     @objc
