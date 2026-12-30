@@ -308,16 +308,6 @@
         "declKind": "Import",
         "kind": "Import",
         "moduleName": "Sentry",
-        "name": "Sentry.SentryNSError",
-        "printedName": "Sentry.SentryNSError"
-      },
-      {
-        "declAttributes": [
-          "Exported"
-        ],
-        "declKind": "Import",
-        "kind": "Import",
-        "moduleName": "Sentry",
         "name": "Sentry.SentrySerializable",
         "printedName": "Sentry.SentrySerializable"
       },
@@ -19089,7 +19079,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryNSError",
                         "printedName": "Sentry.SentryNSError",
-                        "usr": "c:objc(cs)SentryNSError"
+                        "usr": "c:@M@Sentry@objc(cs)SentryNSError"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -19104,7 +19094,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry16MechanismContextC5errorSo0A7NSErrorCSgvg",
+                "mangledName": "$s6Sentry16MechanismContextC5errorAA0A7NSErrorCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
@@ -19119,7 +19109,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryNSError",
                         "printedName": "Sentry.SentryNSError",
-                        "usr": "c:objc(cs)SentryNSError"
+                        "usr": "c:@M@Sentry@objc(cs)SentryNSError"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -19139,7 +19129,7 @@
                 "declKind": "Accessor",
                 "implicit": true,
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry16MechanismContextC5errorSo0A7NSErrorCSgvs",
+                "mangledName": "$s6Sentry16MechanismContextC5errorAA0A7NSErrorCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
@@ -19153,7 +19143,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryNSError",
                     "printedName": "Sentry.SentryNSError",
-                    "usr": "c:objc(cs)SentryNSError"
+                    "usr": "c:@M@Sentry@objc(cs)SentryNSError"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -19170,7 +19160,7 @@
             "declKind": "Var",
             "hasStorage": true,
             "kind": "Var",
-            "mangledName": "$s6Sentry16MechanismContextC5errorSo0A7NSErrorCSgvp",
+            "mangledName": "$s6Sentry16MechanismContextC5errorAA0A7NSErrorCSgvp",
             "moduleName": "Sentry",
             "name": "error",
             "printedName": "error",
@@ -53786,7 +53776,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryNSError",
                 "printedName": "Sentry.SentryNSError",
-                "usr": "c:objc(cs)SentryNSError"
+                "usr": "c:@M@Sentry@objc(cs)SentryNSError"
               },
               {
                 "kind": "TypeNominal",
@@ -53796,17 +53786,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
               "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
+            "mangledName": "$s6Sentry0A7NSErrorC6domain4codeACSS_Sitcfc",
             "moduleName": "Sentry",
             "name": "init",
             "objc_name": "initWithDomain:code:",
             "printedName": "init(domain:code:)",
-            "usr": "c:objc(cs)SentryNSError(im)initWithDomain:code:"
+            "usr": "c:@M@Sentry@objc(cs)SentryNSError(im)initWithDomain:code:"
           },
           {
             "accessors": [
@@ -53821,53 +53811,43 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7NSErrorC4codeSivg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "code",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryNSError(im)code"
+                "usr": "c:@M@Sentry@objc(cs)SentryNSError(im)code"
               },
               {
                 "accessorKind": "set",
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
-                  {
                     "kind": "TypeNominal",
                     "name": "Int",
                     "printedName": "Swift.Int",
                     "usr": "s:Si"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7NSErrorC4codeSivs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setCode:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryNSError(im)setCode:"
+                "usr": "c:@M@Sentry@objc(cs)SentryNSError(im)setCode:"
               }
             ],
             "children": [
@@ -53879,17 +53859,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A7NSErrorC4codeSivp",
             "moduleName": "Sentry",
             "name": "code",
-            "objc_name": "code",
             "printedName": "code",
-            "usr": "c:objc(cs)SentryNSError(py)code"
+            "usr": "c:@M@Sentry@objc(cs)SentryNSError(py)code"
           },
           {
             "accessors": [
@@ -53904,53 +53884,43 @@
                   }
                 ],
                 "declAttributes": [
-                  "DiscardableResult",
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7NSErrorC6domainSSvg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "domain",
                 "printedName": "Get()",
-                "usr": "c:objc(cs)SentryNSError(im)domain"
+                "usr": "c:@M@Sentry@objc(cs)SentryNSError(im)domain"
               },
               {
                 "accessorKind": "set",
                 "children": [
                   {
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Void",
-                        "printedName": "()"
-                      }
-                    ],
-                    "kind": "TypeNameAlias",
-                    "name": "Void",
-                    "printedName": "Swift.Void"
-                  },
-                  {
                     "kind": "TypeNominal",
                     "name": "String",
                     "printedName": "Swift.String",
                     "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
                   }
                 ],
                 "declAttributes": [
-                  "Dynamic",
                   "ObjC"
                 ],
                 "declKind": "Accessor",
-                "isOpen": true,
+                "implicit": true,
                 "kind": "Accessor",
+                "mangledName": "$s6Sentry0A7NSErrorC6domainSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setDomain:",
                 "printedName": "Set()",
-                "usr": "c:objc(cs)SentryNSError(im)setDomain:"
+                "usr": "c:@M@Sentry@objc(cs)SentryNSError(im)setDomain:"
               }
             ],
             "children": [
@@ -53962,17 +53932,17 @@
               }
             ],
             "declAttributes": [
-              "Dynamic",
+              "HasStorage",
               "ObjC"
             ],
             "declKind": "Var",
-            "isOpen": true,
+            "hasStorage": true,
             "kind": "Var",
+            "mangledName": "$s6Sentry0A7NSErrorC6domainSSvp",
             "moduleName": "Sentry",
             "name": "domain",
-            "objc_name": "domain",
             "printedName": "domain",
-            "usr": "c:objc(cs)SentryNSError(py)domain"
+            "usr": "c:@M@Sentry@objc(cs)SentryNSError(py)domain"
           }
         ],
         "conformances": [
@@ -54033,13 +54003,14 @@
           }
         ],
         "declAttributes": [
-          "Dynamic",
-          "ObjC"
+          "ObjC",
+          "ObjCMembers"
         ],
         "declKind": "Class",
+        "hasMissingDesignatedInitializers": true,
         "inheritsConvenienceInitializers": true,
-        "isOpen": true,
         "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A7NSErrorC",
         "moduleName": "Sentry",
         "name": "SentryNSError",
         "objc_name": "SentryNSError",
@@ -54048,7 +54019,7 @@
           "ObjectiveC.NSObject"
         ],
         "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:objc(cs)SentryNSError"
+        "usr": "c:@M@Sentry@objc(cs)SentryNSError"
       },
       {
         "children": [

@@ -1,4 +1,3 @@
-#import "SentryNSError.h"
 #if __has_include(<Sentry/SentryDefines.h>)
 #    import <Sentry/SentryDefines.h>
 #else
@@ -15,9 +14,6 @@ SENTRY_NO_INIT
 
 - (NSDictionary<NSString *, id> *)serialize;
 
-@end
-
-@interface SentryNSError () <SentryInternalSerializable>
 @end
 
 NS_ASSUME_NONNULL_END
