@@ -21,7 +21,7 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
 @property (nonatomic, strong) NSDictionary *report;
 @property (nonatomic, assign) NSInteger crashedThreadIndex;
 @property (nonatomic, strong) NSDictionary *exceptionContext;
-@property (nonatomic, copy) NSArray<NSDictionary *> *cppThrowFrames;
+@property (nonatomic, copy) NSArray<NSDictionary *> *exceptionFrames;
 @property (nonatomic, strong) NSArray *binaryImages;
 @property (nonatomic, strong) NSArray *threads;
 @property (nonatomic, strong) NSDictionary *systemContext;
@@ -77,15 +77,11 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
 
         self.diagnosis = crashContext[@"diagnosis"];
         self.exceptionContext = crashContext[@"error"];
-        // Trust the writing process, not the options or recorder in use during readback. Older
-        // reports can have last_exception_backtrace from an unrelated, already-caught C++ throw.
-        if ([userContextUnMerged[@"sentry_cpp_throw_stack"] isEqual:@YES] &&
-            [self.exceptionContext isKindOfClass:NSDictionary.class] &&
-            [self.exceptionContext[@"type"] isEqual:@"cpp_exception"]) {
+        if ([self isLastExceptionBacktraceReliableForUserContext:userContextUnMerged]) {
             id saved = crashContext[@"last_exception_backtrace"];
             if ([saved isKindOfClass:NSDictionary.class] &&
                 [saved[@"contents"] isKindOfClass:NSArray.class]) {
-                self.cppThrowFrames = saved[@"contents"];
+                self.exceptionFrames = saved[@"contents"];
             }
         }
         [self initThreads:crashContext[@"threads"]];
@@ -96,6 +92,22 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
         }
     }
     return self;
+}
+
+- (BOOL)isLastExceptionBacktraceReliableForUserContext:(NSDictionary *)userContext
+{
+    if (![self.exceptionContext isKindOfClass:NSDictionary.class]) {
+        return NO;
+    }
+    id type = self.exceptionContext[@"type"];
+    // KSCrash fills this from the callStackReturnAddresses of the exception it reports. The crashed
+    // thread only has the stack of the exception handler.
+    if ([type isEqual:@"nsexception"]) {
+        return YES;
+    }
+    // Trust the writing process, not the options or recorder in use during readback. Older
+    // reports can have last_exception_backtrace from an unrelated, already-caught C++ throw.
+    return [type isEqual:@"cpp_exception"] && [userContext[@"sentry_cpp_throw_stack"] isEqual:@YES];
 }
 
 - (void)initThreads:(NSArray<NSDictionary *> *)threads
@@ -366,20 +378,20 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
     return stacktrace;
 }
 
-- (SentryStacktrace *_Nullable)cppThrowStacktrace
+- (SentryStacktrace *_Nullable)lastExceptionStacktrace
 {
-    if (self.cppThrowFrames.count == 0) {
+    if (self.exceptionFrames.count == 0) {
         return nil;
     }
-    for (id frame in self.cppThrowFrames) {
+    for (id frame in self.exceptionFrames) {
         if (![frame isKindOfClass:NSDictionary.class]
             || ![frame[@"instruction_addr"] isKindOfClass:NSNumber.class] ||
             [frame[@"instruction_addr"] unsignedLongLongValue] == 0) {
             return nil;
         }
     }
-    NSArray<SentryFrame *> *frames = [self convertFrames:self.cppThrowFrames];
-    // The registers in the report describe the termination thread, not this throw site.
+    NSArray<SentryFrame *> *frames = [self convertFrames:self.exceptionFrames];
+    // The registers in the report describe the crashed thread, not where the exception was thrown.
     return frames.count > 0 ? [[SentryStacktrace alloc] initWithFrames:frames registers:@{ }] : nil;
 }
 
@@ -535,7 +547,7 @@ const NSUInteger SentryMaxCrashExceptionValueLength = 512;
 
     SentryThread *crashedThread = [self crashedThread];
     exception.threadId = crashedThread.threadId;
-    exception.stacktrace = [self cppThrowStacktrace] ?: crashedThread.stacktrace;
+    exception.stacktrace = [self lastExceptionStacktrace] ?: crashedThread.stacktrace;
 
     NSString *exceptionValue = exception.value;
     if (nil != self.diagnosis && self.diagnosis.length > 0 && exceptionValue != nil

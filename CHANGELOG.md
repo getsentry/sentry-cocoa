@@ -155,6 +155,7 @@
 - Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
 - Fix `HttpDateParser` failing to parse RFC 7231 HTTP dates on non-English locales or non-Gregorian calendars (#10189)
 - Provide the app start measurement to hybrid SDKs such as React Native and Flutter again, instead of sending a native app start transaction with a duration of zero (#10163)
+- Use the stack trace of an uncaught `NSException` for its crash event instead of the stack trace of the crash handler (#10274)
 
 ## 9.36.0
 

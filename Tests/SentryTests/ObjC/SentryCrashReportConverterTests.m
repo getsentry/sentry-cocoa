@@ -96,6 +96,53 @@
     }
 }
 
+- (void)testNSException_whenLastExceptionBacktracePresent_shouldUseItForException
+{
+    // -- Arrange --
+    NSDictionary *backtrace = @{
+        @"contents" : @[
+            @{ @"instruction_addr" : @0x2018 },
+            @{ @"instruction_addr" : @0x2020 },
+        ]
+    };
+
+    // -- Act --
+    SentryEvent *event = [self convertReportWithSavedBacktrace:backtrace
+                                                   markedCppV2:NO
+                                                          type:@"nsexception"];
+
+    // -- Assert --
+    SentryException *exception = event.exceptions.firstObject;
+    SentryThread *thread = event.threads.firstObject;
+    XCTAssertEqualObjects(exception.threadId, thread.threadId);
+    XCTAssertEqualObjects([exception.stacktrace.frames valueForKey:@"instructionAddress"],
+        (@[ @"0x0000000000002020", @"0x0000000000002018" ]));
+    XCTAssertEqual(exception.stacktrace.registers.count, 0U);
+    XCTAssertEqualObjects(
+        thread.stacktrace.frames.lastObject.instructionAddress, @"0x0000000000001010");
+    XCTAssertEqualObjects([event.debugMeta valueForKey:@"codeFile"], (@[ @"/thread", @"/origin" ]));
+}
+
+- (void)testNSException_whenLastExceptionBacktraceUnusable_shouldUseCrashedThread
+{
+    for (id saved in @[
+             NSNull.null, @{ }, @{ @"contents" : @[] }, @{ @"contents" : @"invalid" },
+             @{ @"contents" : @[ @{ } ] }, @{ @"contents" : @[ @"invalid frame" ] }
+         ]) {
+        // -- Act --
+        SentryEvent *event =
+            [self convertReportWithSavedBacktrace:saved == NSNull.null ? nil : saved
+                                      markedCppV2:NO
+                                             type:@"nsexception"];
+
+        // -- Assert --
+        SentryException *exception = event.exceptions.firstObject;
+        XCTAssertEqualObjects(exception.stacktrace.frames.lastObject.instructionAddress,
+            @"0x0000000000001010", @"saved backtrace: %@", saved);
+        XCTAssertEqualObjects(exception.threadId, @7);
+    }
+}
+
 - (void)testUnmarkedOrNonCppReportsIgnoreSavedThrowStack
 {
     NSDictionary *saved = @{ @"contents" : @[ @{ @"instruction_addr" : @0x2018 } ] };
