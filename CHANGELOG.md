@@ -29,6 +29,7 @@
 - Add `Hint.isUnhandledException` and `Hint.isMetricKitEvent` to check in `beforeSend` whether an event contains an unhandled exception or comes from a MetricKit diagnostic (#10041)
 - Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and an optional value on `SentryFeedback.SentryFeedbackSource.custom` (`SentryObjCFeedback.customSource` in SentryObjC) to send a free-form feedback `source` (#10034)
 - Add `SentrySDK.internal.crash.enableUnhandledCPPExceptionReporting` and `SentryObjCSDK.internal.crash.enableUnhandledCPPExceptionReporting`, so hybrid SDKs can stop the SDK from reporting unhandled C++ exceptions for runtimes that use them for their own control flow, such as Kotlin/Native (#10264)
+- Add `SentrySDK.internal.crash.reportFatalException(_:)` and `[SentryObjCSDK.internal.crash reportFatalException:]`, so hybrid SDKs can report a fatal exception of their runtime through the native crash handler (#10265)
 
 ### Breaking Changes
 

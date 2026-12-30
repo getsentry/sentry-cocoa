@@ -6206,6 +6206,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "reportFatalException:",
+    "parent": "SentryObjCInternalCrashApi",
+    "returnType": "BOOL",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "reportFullyDisplayed",
     "parent": "SentryObjCHub",
     "returnType": "void",

@@ -25,4 +25,15 @@
     XCTAssertFalse(SentryObjCSDK.internal.crash.enableUnhandledCPPExceptionReporting);
 }
 
+- (void)testReportFatalException_whenSDKNotStarted_shouldReturnNo
+{
+    // -- Arrange --
+    NSException *exception = [NSException exceptionWithName:NSGenericException
+                                                     reason:@"fatal"
+                                                   userInfo:nil];
+
+    // -- Act & Assert --
+    XCTAssertFalse([SentryObjCSDK.internal.crash reportFatalException:exception]);
+}
+
 @end

@@ -18,6 +18,7 @@ public struct SentryInternalApi {
         & SentryInternalUserApi.Dependencies
         & SentryInternalEnvelopeApi.Dependencies
         & SentryInternalScopeApi.Dependencies
+        & SentryInternalCrashApi.Dependencies
         & OptionsDeserializerProvider
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     typealias PlatformDependencies = BaseDependencies
@@ -127,7 +128,7 @@ public struct SentryInternalApi {
         self.serializer = SentryInternalSerializerApi()
         self.swizzle = SentryInternalSwizzleApi()
         self.appStart = SentryInternalAppStartApi()
-        self.crash = SentryInternalCrashApi()
+        self.crash = SentryInternalCrashApi(dependencies: dependencies)
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         self.performance = SentryInternalPerformanceApi(dependencies: dependencies)
         self.screen = SentryInternalScreenApi(dependencies: dependencies)

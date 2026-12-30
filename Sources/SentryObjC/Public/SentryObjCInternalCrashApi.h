@@ -24,6 +24,19 @@ SENTRY_NO_INIT
 /// reset the value.
 @property (nonatomic) BOOL enableUnhandledCPPExceptionReporting;
 
+/// Writes a crash report for @c exception as a fatal, uncaught exception.
+///
+/// Use this when a managed runtime is about to end the process because of an unhandled exception.
+/// The app counts as crashed afterwards and the crash handler stops reporting further crashes, so
+/// the caller must terminate the process after this returns. The SDK sends the report on the next
+/// launch. Any uncaught exception handler that was set before the SDK started is called too.
+///
+/// @param exception The exception to report.
+/// @return @c YES if the crash handler received the exception. @c NO if the crash handler isn't
+///   running, for example because the SDK is closed or @c enableCrashHandler is @c NO. Nothing is
+///   reported then, so the caller should store the error in another way.
+- (BOOL)reportFatalException:(NSException *)exception;
+
 @end
 
 NS_ASSUME_NONNULL_END

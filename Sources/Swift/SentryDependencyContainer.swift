@@ -612,6 +612,12 @@ extension SentryFileManager: SentryFileManagerProtocol { }
         return installer
     }
 
+    var fatalExceptionHandler: (@convention(c) (NSException) -> Void)? {
+        // KSCrash keeps its handler after the SDK closes, but we no longer persist its reports.
+        guard let installer = kscrashInstaller.withLock({ $0 }), installer.installed else { return nil }
+        return installer.uncaughtExceptionHandler
+    }
+
     private var _kscrashQuery: SentryKSCrash.Query?
     @objc public lazy var kscrashQuery: SentryKSCrash.Query = getLazyVar(\._kscrashQuery) {
         SentryKSCrash.Query(installed: { [weak self] in
@@ -760,6 +766,7 @@ extension SentryDependencyContainer: AutoSessionTrackingProvider { }
 
 extension SentryDependencyContainer: SentryKSCrash.InstallerProvider {}
 extension SentryDependencyContainer: SentryKSCrash.QueryProvider {}
+extension SentryDependencyContainer: SentryKSCrash.FatalExceptionHandlerProvider {}
 
 protocol FileIOTrackerProvider {
     var fileIOTracker: SentryFileIOTracker { get }
