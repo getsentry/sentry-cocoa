@@ -42245,6 +42245,49 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
+                    "name": "SentryInternalStacktraceApi",
+                    "printedName": "Sentry.SentryInternalStacktraceApi",
+                    "usr": "s:6Sentry0A21InternalStacktraceApiV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "implicit": true,
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11InternalApiV10stacktraceAA0ab10StacktraceC0Vvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A11InternalApiV10stacktraceAA0ab10StacktraceC0Vvg"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryInternalStacktraceApi",
+                "printedName": "Sentry.SentryInternalStacktraceApi",
+                "usr": "s:6Sentry0A21InternalStacktraceApiV"
+              }
+            ],
+            "declAttributes": [
+              "HasStorage"
+            ],
+            "declKind": "Var",
+            "hasStorage": true,
+            "isLet": true,
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A11InternalApiV10stacktraceAA0ab10StacktraceC0Vvp",
+            "moduleName": "Sentry",
+            "name": "stacktrace",
+            "printedName": "stacktrace",
+            "usr": "s:6Sentry0A11InternalApiV10stacktraceAA0ab10StacktraceC0Vvp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
                     "name": "SentryInternalSwizzleApi",
                     "printedName": "Sentry.SentryInternalSwizzleApi",
                     "usr": "s:6Sentry0A18InternalSwizzleApiV"
@@ -44641,6 +44684,73 @@
         "name": "SentryInternalSerializerApi",
         "printedName": "SentryInternalSerializerApi",
         "usr": "s:6Sentry0A21InternalSerializerApiV"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "UInt64",
+                    "printedName": "Swift.UInt64",
+                    "usr": "s:s6UInt64V"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[Swift.UInt64]",
+                "usr": "s:Sa"
+              },
+              {
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SentryStacktrace",
+                    "printedName": "Sentry.SentryStacktrace",
+                    "usr": "c:@M@Sentry@objc(cs)SentryStacktrace"
+                  }
+                ],
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Sentry.SentryStacktrace?",
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry0A21InternalStacktraceApiV19fromReturnAddressesyAA0aC0CSgSays6UInt64VGF",
+            "moduleName": "Sentry",
+            "name": "fromReturnAddresses",
+            "printedName": "fromReturnAddresses(_:)",
+            "usr": "s:6Sentry0A21InternalStacktraceApiV19fromReturnAddressesyAA0aC0CSgSays6UInt64VGF"
+          }
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss8CopyableP",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss9EscapableP",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP"
+          }
+        ],
+        "declKind": "Struct",
+        "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A21InternalStacktraceApiV",
+        "moduleName": "Sentry",
+        "name": "SentryInternalStacktraceApi",
+        "printedName": "SentryInternalStacktraceApi",
+        "usr": "s:6Sentry0A21InternalStacktraceApiV"
       },
       {
         "children": [

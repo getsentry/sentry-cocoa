@@ -226,6 +226,7 @@
 #    import "SentryObjCInternalScreenshotApi.h"
 #    import "SentryObjCInternalSdkApi.h"
 #    import "SentryObjCInternalSerializerApi.h"
+#    import "SentryObjCInternalStacktraceApi.h"
 #    import "SentryObjCInternalSwizzleApi.h"
 #    import "SentryObjCInternalUserApi.h"
 #    import "SentryObjCInternalViewHierarchyApi.h"
@@ -244,6 +245,7 @@
 #    import <SentryObjC/SentryObjCInternalScreenshotApi.h>
 #    import <SentryObjC/SentryObjCInternalSdkApi.h>
 #    import <SentryObjC/SentryObjCInternalSerializerApi.h>
+#    import <SentryObjC/SentryObjCInternalStacktraceApi.h>
 #    import <SentryObjC/SentryObjCInternalSwizzleApi.h>
 #    import <SentryObjC/SentryObjCInternalUserApi.h>
 #    import <SentryObjC/SentryObjCInternalViewHierarchyApi.h>

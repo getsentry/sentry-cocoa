@@ -373,7 +373,8 @@ NSString *const DropSessionLogMessage = @"Session has no release name. Won't sen
             && event.threads != nil) {
             event.debugMeta = [self.debugImageProvider
                 getDebugImagesFromCacheForThreads:SENTRY_UNWRAP_NULLABLE(
-                                                      NSArray<SentryThread *>, event.threads)];
+                                                      NSArray<SentryThread *>, event.threads)
+                                       exceptions:event.exceptions ?: @[]];
         }
     }
 
