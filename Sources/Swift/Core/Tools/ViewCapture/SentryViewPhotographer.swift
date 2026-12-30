@@ -72,9 +72,15 @@ import UIKit
         let redactRegions = redactBuilder.redactRegionsFor(view: view)
         let redactEnd = dateProvider.getAbsoluteTime()
 
-        // The render method is synchronous and must be called on the main thread.
-        // This is because the render method accesses the view hierarchy which is managed from the main thread.
-        let renderedScreenshot = renderer.render(view: view)
+        // The view must be captured on the main thread, because it accesses the view hierarchy which is managed
+        // from the main thread. Deferred renderers create the pixels of the capture in the async block.
+        let makeScreenshot: () -> UIImage
+        if let deferredRenderer = renderer as? SentryDeferredViewRenderer {
+            makeScreenshot = deferredRenderer.renderDeferred(view: view)
+        } else {
+            let renderedScreenshot = renderer.render(view: view)
+            makeScreenshot = { renderedScreenshot }
+        }
         let renderEnd = dateProvider.getAbsoluteTime()
 
         dispatchQueue.dispatchAsync { [dateProvider, maskRenderer] in
@@ -83,7 +89,7 @@ import UIKit
             // impact/lag of the user interface.
             let maskStart = dateProvider.getAbsoluteTime()
             // Keep Replay and its masking preview at 1× without increasing per-frame memory or encoding work.
-            let maskedScreenshot = maskRenderer.maskScreenshot(screenshot: renderedScreenshot, size: viewSize, masking: redactRegions, scale: 1)
+            let maskedScreenshot = maskRenderer.maskScreenshot(screenshot: makeScreenshot(), size: viewSize, masking: redactRegions, scale: 1)
             let maskEnd = dateProvider.getAbsoluteTime()
 
             let metadata = SentryViewPhotographerScreenshotMetadata(
