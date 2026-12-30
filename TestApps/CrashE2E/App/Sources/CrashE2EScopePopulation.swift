@@ -1,6 +1,11 @@
 import Sentry
 
 enum CrashE2EScopePopulation {
+    static var isNeeded: Bool {
+        let scenario = CrashE2ERuntime.configuration.scenario
+        return scenario == .crashTimeScope || scenario == .hybridFatalException
+    }
+
     /// Fields that must already exist on the hub scope when KSCrash installs.
     /// `SentrySDK.configureScope` before `start` writes a throwaway hub, so these go through
     /// `options.initialScope` and are seeded into `SentryScopeSyncC`.
@@ -23,7 +28,7 @@ enum CrashE2EScopePopulation {
 
     /// Observer-path field written after start, once KSCrash is already watching the scope.
     static func populateLiveIfNeeded() {
-        guard CrashE2ERuntime.configuration.scenario == .crashTimeScope else { return }
+        guard isNeeded else { return }
 
         SentrySDK.configureScope { scope in
             scope.setExtra(value: "crash-e2e-live-extra-value", key: "crash_e2e_live_extra")

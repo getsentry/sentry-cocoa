@@ -64,6 +64,7 @@ enum EventAssertions {
         case .cAssertion, .swiftFatalError, .signal, .reinitSignal, .binaryImages, .managedRuntimeSignalChain,
              .managedRuntimePreSDKSignal, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass,
+             .hybridFatalException, .hybridCPPReportingDisabled,
              .ksCrashPerReportRetry, .mallocZoneLockedSignal, .crashTimeScope,
              .crashTimeAttachments, .crashTimeReplay,
              .memoryIntrospectionEnabled, .memoryIntrospectionDisabled, .memoryIntrospectionDefault:
@@ -160,8 +161,9 @@ enum EventAssertions {
 
         case .ignoredSignal, .closedSignal, .closedNSException, .managedRuntimeHandledSignal,
              .managedRuntimeIgnoreNextSignalSwift, .managedRuntimeIgnoreNextSignalObjC,
-             .ksCrashPerReportRetry, .sigterm, .crashTimeReplayAttachmentCrash:
-            // The multi-launch KSCrash retry scenario has aggregate assertions in its own asserter,
+             .ksCrashPerReportRetry, .sigterm, .crashTimeReplayAttachmentCrash,
+             .hybridFatalException, .hybridCPPReportingDisabled:
+            // HybridSDKAsserter checks the hybrid SDK scenarios. The multi-launch KSCrash retry scenario has aggregate assertions in its own asserter,
             // and the no-event scenarios never reach this point. Attachment-crash proves the
             // pre-drain checkpoint, not a happy-path drain event.
             return
@@ -368,7 +370,7 @@ enum EventAssertions {
         ], platform: platform, scenario: scenario)
     }
 
-    private static func symbolicatedFrameNames(_ frames: [[String: Any]]) throws -> [String] {
+    static func symbolicatedFrameNames(_ frames: [[String: Any]]) throws -> [String] {
         let processRunner = ProcessRunner()
         return try frames.map { frame in
             try processRunner.runOutput(
@@ -380,8 +382,8 @@ enum EventAssertions {
         }
     }
 
-    private static func assertFrameSymbolsContain(_ symbols: [String], inOrder expectedSymbols: [String],
-                                                  platform: String, scenario: Scenario) throws {
+    static func assertFrameSymbolsContain(_ symbols: [String], inOrder expectedSymbols: [String],
+                                          platform: String, scenario: Scenario) throws {
         var searchStartIndex = symbols.startIndex
         for expectedSymbol in expectedSymbols {
             guard let matchIndex = symbols[searchStartIndex...]
@@ -503,7 +505,7 @@ enum EventAssertions {
         value as? [String: Any] ?? [:]
     }
 
-    private static func valuesArray(_ parent: Any?, key: String) -> [[String: Any]] {
+    static func valuesArray(_ parent: Any?, key: String) -> [[String: Any]] {
         guard let dict = parent as? [String: Any], let values = dict[key] as? [Any] else {
             return []
         }
