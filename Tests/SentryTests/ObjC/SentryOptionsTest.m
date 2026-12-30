@@ -534,18 +534,6 @@ typedef SentryLog *_Nullable (^SentryBeforeSendLogCallback)(SentryLog *_Nonnull 
     [self testBooleanField:@"enableTimeToFullDisplayTracing" defaultValue:NO];
 }
 
-- (void)testFailedRequestStatusCodes
-{
-    SentryHttpStatusCodeRange *httpStatusCodeRange =
-        [[SentryHttpStatusCodeRange alloc] initWithMin:400 max:599];
-    SentryOptions *options =
-        [self getValidOptions:@{ @"failedRequestStatusCodes" : @[ httpStatusCodeRange ] }];
-
-    XCTAssertEqual(options.failedRequestStatusCodes.count, 1);
-    XCTAssertEqual(options.failedRequestStatusCodes[0].min, 400);
-    XCTAssertEqual(options.failedRequestStatusCodes[0].max, 599);
-}
-
 - (void)testGarbageBeforeBreadcrumb_ReturnsNil
 {
     SentryOptions *options = [self getValidOptions:@{ @"beforeBreadcrumb" : @"fault" }];
@@ -792,10 +780,6 @@ typedef SentryLog *_Nullable (^SentryBeforeSendLogCallback)(SentryLog *_Nonnull 
     XCTAssertTrue([regexRequests.pattern isEqualToString:@".*"]);
 
     XCTAssertEqual(YES, options.enableCaptureFailedRequests);
-
-    SentryHttpStatusCodeRange *range = options.failedRequestStatusCodes[0];
-    XCTAssertEqual(500, range.min);
-    XCTAssertEqual(599, range.max);
 
     XCTAssertFalse(options.enableTimeToFullDisplayTracing);
 

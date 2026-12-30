@@ -15395,7 +15395,7 @@
                 "kind": "TypeNominal",
                 "name": "HttpStatusCodeRange",
                 "printedName": "Sentry.HttpStatusCodeRange",
-                "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange"
+                "usr": "s:6Sentry19HttpStatusCodeRangeC"
               },
               {
                 "kind": "TypeNominal",
@@ -15409,9 +15409,6 @@
                 "printedName": "Swift.Int",
                 "usr": "s:Si"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
@@ -15419,9 +15416,8 @@
             "mangledName": "$s6Sentry19HttpStatusCodeRangeC3min3maxACSi_Sitcfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "initWithMin:max:",
             "printedName": "init(min:max:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange(im)initWithMin:max:"
+            "usr": "s:6Sentry19HttpStatusCodeRangeC3min3maxACSi_Sitcfc"
           },
           {
             "children": [
@@ -15429,7 +15425,7 @@
                 "kind": "TypeNominal",
                 "name": "HttpStatusCodeRange",
                 "printedName": "Sentry.HttpStatusCodeRange",
-                "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange"
+                "usr": "s:6Sentry19HttpStatusCodeRangeC"
               },
               {
                 "kind": "TypeNominal",
@@ -15438,18 +15434,14 @@
                 "usr": "s:Si"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Constructor",
             "init_kind": "Designated",
             "kind": "Constructor",
             "mangledName": "$s6Sentry19HttpStatusCodeRangeC06statusD0ACSi_tcfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "initWithStatusCode:",
             "printedName": "init(statusCode:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange(im)initWithStatusCode:"
+            "usr": "s:6Sentry19HttpStatusCodeRangeC06statusD0ACSi_tcfc"
           },
           {
             "accessors": [
@@ -15462,9 +15454,6 @@
                     "printedName": "Swift.Int",
                     "usr": "s:Si"
                   }
-                ],
-                "declAttributes": [
-                  "ObjC"
                 ],
                 "declKind": "Accessor",
                 "isOpen": true,
@@ -15473,7 +15462,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange(im)max"
+                "usr": "s:6Sentry19HttpStatusCodeRangeC3maxSivg"
               }
             ],
             "children": [
@@ -15484,9 +15473,6 @@
                 "usr": "s:Si"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Var",
             "isOpen": true,
             "kind": "Var",
@@ -15494,7 +15480,7 @@
             "moduleName": "Sentry",
             "name": "max",
             "printedName": "max",
-            "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange(py)max"
+            "usr": "s:6Sentry19HttpStatusCodeRangeC3maxSivp"
           },
           {
             "accessors": [
@@ -15508,9 +15494,6 @@
                     "usr": "s:Si"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "isOpen": true,
                 "kind": "Accessor",
@@ -15518,7 +15501,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange(im)min"
+                "usr": "s:6Sentry19HttpStatusCodeRangeC3minSivg"
               }
             ],
             "children": [
@@ -15529,9 +15512,6 @@
                 "usr": "s:Si"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Var",
             "isOpen": true,
             "kind": "Var",
@@ -15539,17 +15519,10 @@
             "moduleName": "Sentry",
             "name": "min",
             "printedName": "min",
-            "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange(py)min"
+            "usr": "s:6Sentry19HttpStatusCodeRangeC3minSivp"
           }
         ],
         "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss7CVarArgP",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP"
-          },
           {
             "kind": "Conformance",
             "mangledName": "$ss8CopyableP",
@@ -15559,48 +15532,11 @@
           },
           {
             "kind": "Conformance",
-            "mangledName": "$ss28CustomDebugStringConvertibleP",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss23CustomStringConvertibleP",
-            "name": "CustomStringConvertible",
-            "printedName": "CustomStringConvertible",
-            "usr": "s:s23CustomStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
             "mangledName": "$ss9EscapableP",
             "name": "Escapable",
             "printedName": "Escapable",
             "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSObjectProtocol",
-            "printedName": "NSObjectProtocol",
-            "usr": "c:objc(pl)NSObject"
           }
-        ],
-        "declAttributes": [
-          "ObjC"
         ],
         "declKind": "Class",
         "isOpen": true,
@@ -15608,13 +15544,8 @@
         "mangledName": "$s6Sentry19HttpStatusCodeRangeC",
         "moduleName": "Sentry",
         "name": "HttpStatusCodeRange",
-        "objc_name": "SentryHttpStatusCodeRange",
         "printedName": "HttpStatusCodeRange",
-        "superclassNames": [
-          "ObjectiveC.NSObject"
-        ],
-        "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange"
+        "usr": "s:6Sentry19HttpStatusCodeRangeC"
       },
       {
         "children": [
@@ -24704,12 +24635,11 @@
                     "kind": "TypeNominal",
                     "name": "SentryExperimentalOptions",
                     "printedName": "Sentry.SentryExperimentalOptions",
-                    "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions"
+                    "usr": "s:6Sentry0A19ExperimentalOptionsC"
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -24718,7 +24648,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)experimental"
+                "usr": "s:6Sentry7OptionsC12experimentalAA0a12ExperimentalB0Cvg"
               },
               {
                 "accessorKind": "set",
@@ -24727,7 +24657,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryExperimentalOptions",
                     "printedName": "Sentry.SentryExperimentalOptions",
-                    "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions"
+                    "usr": "s:6Sentry0A19ExperimentalOptionsC"
                   },
                   {
                     "kind": "TypeNominal",
@@ -24736,8 +24666,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -24746,7 +24675,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)setExperimental:"
+                "usr": "s:6Sentry7OptionsC12experimentalAA0a12ExperimentalB0Cvs"
               }
             ],
             "children": [
@@ -24754,13 +24683,12 @@
                 "kind": "TypeNominal",
                 "name": "SentryExperimentalOptions",
                 "printedName": "Sentry.SentryExperimentalOptions",
-                "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions"
+                "usr": "s:6Sentry0A19ExperimentalOptionsC"
               }
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -24769,7 +24697,7 @@
             "moduleName": "Sentry",
             "name": "experimental",
             "printedName": "experimental",
-            "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)experimental"
+            "usr": "s:6Sentry7OptionsC12experimentalAA0a12ExperimentalB0Cvp"
           },
           {
             "accessors": [
@@ -24782,7 +24710,7 @@
                         "kind": "TypeNominal",
                         "name": "HttpStatusCodeRange",
                         "printedName": "Sentry.HttpStatusCodeRange",
-                        "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange"
+                        "usr": "s:6Sentry19HttpStatusCodeRangeC"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -24792,8 +24720,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -24802,7 +24729,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)failedRequestStatusCodes"
+                "usr": "s:6Sentry7OptionsC24failedRequestStatusCodesSayAA04HttpE9CodeRangeCGvg"
               },
               {
                 "accessorKind": "set",
@@ -24813,7 +24740,7 @@
                         "kind": "TypeNominal",
                         "name": "HttpStatusCodeRange",
                         "printedName": "Sentry.HttpStatusCodeRange",
-                        "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange"
+                        "usr": "s:6Sentry19HttpStatusCodeRangeC"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -24828,8 +24755,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -24838,7 +24764,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)setFailedRequestStatusCodes:"
+                "usr": "s:6Sentry7OptionsC24failedRequestStatusCodesSayAA04HttpE9CodeRangeCGvs"
               }
             ],
             "children": [
@@ -24848,7 +24774,7 @@
                     "kind": "TypeNominal",
                     "name": "HttpStatusCodeRange",
                     "printedName": "Sentry.HttpStatusCodeRange",
-                    "usr": "c:@M@Sentry@objc(cs)SentryHttpStatusCodeRange"
+                    "usr": "s:6Sentry19HttpStatusCodeRangeC"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -24859,8 +24785,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -24869,7 +24794,7 @@
             "moduleName": "Sentry",
             "name": "failedRequestStatusCodes",
             "printedName": "failedRequestStatusCodes",
-            "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)failedRequestStatusCodes"
+            "usr": "s:6Sentry7OptionsC24failedRequestStatusCodesSayAA04HttpE9CodeRangeCGvp"
           },
           {
             "accessors": [
@@ -26392,12 +26317,11 @@
                     "kind": "TypeNominal",
                     "name": "SentryViewScreenshotOptions",
                     "printedName": "Sentry.SentryViewScreenshotOptions",
-                    "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions"
+                    "usr": "s:6Sentry0A21ViewScreenshotOptionsC"
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -26406,7 +26330,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)screenshot"
+                "usr": "s:6Sentry7OptionsC10screenshotAA0a14ViewScreenshotB0Cvg"
               },
               {
                 "accessorKind": "set",
@@ -26415,7 +26339,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryViewScreenshotOptions",
                     "printedName": "Sentry.SentryViewScreenshotOptions",
-                    "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions"
+                    "usr": "s:6Sentry0A21ViewScreenshotOptionsC"
                   },
                   {
                     "kind": "TypeNominal",
@@ -26424,8 +26348,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -26434,7 +26357,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)setScreenshot:"
+                "usr": "s:6Sentry7OptionsC10screenshotAA0a14ViewScreenshotB0Cvs"
               }
             ],
             "children": [
@@ -26442,13 +26365,12 @@
                 "kind": "TypeNominal",
                 "name": "SentryViewScreenshotOptions",
                 "printedName": "Sentry.SentryViewScreenshotOptions",
-                "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions"
+                "usr": "s:6Sentry0A21ViewScreenshotOptionsC"
               }
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -26457,7 +26379,7 @@
             "moduleName": "Sentry",
             "name": "screenshot",
             "printedName": "screenshot",
-            "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)screenshot"
+            "usr": "s:6Sentry7OptionsC10screenshotAA0a14ViewScreenshotB0Cvp"
           },
           {
             "accessors": [
@@ -37832,13 +37754,8 @@
                 "kind": "TypeNominal",
                 "name": "SentryExperimentalOptions",
                 "printedName": "Sentry.SentryExperimentalOptions",
-                "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions"
+                "usr": "s:6Sentry0A19ExperimentalOptionsC"
               }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
@@ -37846,10 +37763,8 @@
             "mangledName": "$s6Sentry0A19ExperimentalOptionsCACycfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "init",
-            "overriding": true,
             "printedName": "init()",
-            "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions(im)init"
+            "usr": "s:6Sentry0A19ExperimentalOptionsCACycfc"
           },
           {
             "accessors": [
@@ -37864,8 +37779,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -37874,7 +37788,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions(im)enableNewURLLoaderSwizzling"
+                "usr": "s:6Sentry0A19ExperimentalOptionsC27enableNewURLLoaderSwizzlingSbvg"
               },
               {
                 "accessorKind": "set",
@@ -37892,8 +37806,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -37902,7 +37815,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions(im)setEnableNewURLLoaderSwizzling:"
+                "usr": "s:6Sentry0A19ExperimentalOptionsC27enableNewURLLoaderSwizzlingSbvs"
               }
             ],
             "children": [
@@ -37915,8 +37828,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -37925,17 +37837,10 @@
             "moduleName": "Sentry",
             "name": "enableNewURLLoaderSwizzling",
             "printedName": "enableNewURLLoaderSwizzling",
-            "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions(py)enableNewURLLoaderSwizzling"
+            "usr": "s:6Sentry0A19ExperimentalOptionsC27enableNewURLLoaderSwizzlingSbvp"
           }
         ],
         "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss7CVarArgP",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP"
-          },
           {
             "kind": "Conformance",
             "mangledName": "$ss8CopyableP",
@@ -37945,63 +37850,22 @@
           },
           {
             "kind": "Conformance",
-            "mangledName": "$ss28CustomDebugStringConvertibleP",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss23CustomStringConvertibleP",
-            "name": "CustomStringConvertible",
-            "printedName": "CustomStringConvertible",
-            "usr": "s:s23CustomStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
             "mangledName": "$ss9EscapableP",
             "name": "Escapable",
             "printedName": "Escapable",
             "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSObjectProtocol",
-            "printedName": "NSObjectProtocol",
-            "usr": "c:objc(pl)NSObject"
           }
         ],
         "declAttributes": [
-          "Final",
-          "ObjC",
-          "ObjCMembers"
+          "Final"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry0A19ExperimentalOptionsC",
         "moduleName": "Sentry",
         "name": "SentryExperimentalOptions",
         "printedName": "SentryExperimentalOptions",
-        "superclassNames": [
-          "ObjectiveC.NSObject"
-        ],
-        "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryExperimentalOptions"
+        "usr": "s:6Sentry0A19ExperimentalOptionsC"
       },
       {
         "children": [
@@ -74394,13 +74258,8 @@
                 "kind": "TypeNominal",
                 "name": "SentryViewScreenshotOptions",
                 "printedName": "Sentry.SentryViewScreenshotOptions",
-                "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions"
+                "usr": "s:6Sentry0A21ViewScreenshotOptionsC"
               }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
             ],
             "declKind": "Constructor",
             "init_kind": "Convenience",
@@ -74408,10 +74267,8 @@
             "mangledName": "$s6Sentry0A21ViewScreenshotOptionsCACycfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "init",
-            "overriding": true,
             "printedName": "init()",
-            "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions(im)init"
+            "usr": "s:6Sentry0A21ViewScreenshotOptionsCACycfc"
           },
           {
             "children": [
@@ -74433,11 +74290,8 @@
                 "kind": "TypeNominal",
                 "name": "SentryViewScreenshotOptions",
                 "printedName": "Sentry.SentryViewScreenshotOptions",
-                "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions"
+                "usr": "s:6Sentry0A21ViewScreenshotOptionsC"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
@@ -74445,9 +74299,8 @@
             "mangledName": "$s6Sentry0A21ViewScreenshotOptionsC06enableB10RendererV20e4FastB9RenderingACSb_Sbtcfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "initWithEnableViewRendererV2:enableFastViewRendering:",
             "printedName": "init(enableViewRendererV2:enableFastViewRendering:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions(im)initWithEnableViewRendererV2:enableFastViewRendering:"
+            "usr": "s:6Sentry0A21ViewScreenshotOptionsC06enableB10RendererV20e4FastB9RenderingACSb_Sbtcfc"
           },
           {
             "children": [
@@ -74591,8 +74444,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74601,7 +74453,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions(im)enableFastViewRendering"
+                "usr": "s:6Sentry0A21ViewScreenshotOptionsC010enableFastB9RenderingSbvg"
               },
               {
                 "accessorKind": "set",
@@ -74619,8 +74471,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74629,7 +74480,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions(im)setEnableFastViewRendering:"
+                "usr": "s:6Sentry0A21ViewScreenshotOptionsC010enableFastB9RenderingSbvs"
               }
             ],
             "children": [
@@ -74642,8 +74493,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -74652,7 +74502,7 @@
             "moduleName": "Sentry",
             "name": "enableFastViewRendering",
             "printedName": "enableFastViewRendering",
-            "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions(py)enableFastViewRendering"
+            "usr": "s:6Sentry0A21ViewScreenshotOptionsC010enableFastB9RenderingSbvp"
           },
           {
             "accessors": [
@@ -74667,8 +74517,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74677,7 +74526,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions(im)enableViewRendererV2"
+                "usr": "s:6Sentry0A21ViewScreenshotOptionsC06enableB10RendererV2Sbvg"
               },
               {
                 "accessorKind": "set",
@@ -74695,8 +74544,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74705,7 +74553,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions(im)setEnableViewRendererV2:"
+                "usr": "s:6Sentry0A21ViewScreenshotOptionsC06enableB10RendererV2Sbvs"
               }
             ],
             "children": [
@@ -74718,8 +74566,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -74728,17 +74575,10 @@
             "moduleName": "Sentry",
             "name": "enableViewRendererV2",
             "printedName": "enableViewRendererV2",
-            "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions(py)enableViewRendererV2"
+            "usr": "s:6Sentry0A21ViewScreenshotOptionsC06enableB10RendererV2Sbvp"
           }
         ],
         "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss7CVarArgP",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP"
-          },
           {
             "kind": "Conformance",
             "mangledName": "$ss8CopyableP",
@@ -74748,63 +74588,22 @@
           },
           {
             "kind": "Conformance",
-            "mangledName": "$ss28CustomDebugStringConvertibleP",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss23CustomStringConvertibleP",
-            "name": "CustomStringConvertible",
-            "printedName": "CustomStringConvertible",
-            "usr": "s:s23CustomStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
             "mangledName": "$ss9EscapableP",
             "name": "Escapable",
             "printedName": "Escapable",
             "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSObjectProtocol",
-            "printedName": "NSObjectProtocol",
-            "usr": "c:objc(pl)NSObject"
           }
         ],
         "declAttributes": [
-          "Final",
-          "ObjC",
-          "ObjCMembers"
+          "Final"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry0A21ViewScreenshotOptionsC",
         "moduleName": "Sentry",
         "name": "SentryViewScreenshotOptions",
         "printedName": "SentryViewScreenshotOptions",
-        "superclassNames": [
-          "ObjectiveC.NSObject"
-        ],
-        "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryViewScreenshotOptions"
+        "usr": "s:6Sentry0A21ViewScreenshotOptionsC"
       },
       {
         "children": [
