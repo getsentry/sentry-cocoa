@@ -95,6 +95,51 @@ final class SentryGraphicsImageRenderer {
 
         return rendererContext.currentImage
     }
+
+    /// Records the drawing actions and creates the pixels when the returned closure is called, which can happen on any thread.
+    ///
+    /// The pixels are created right away on OS versions without adaptive bitmap contexts.
+    func deferredImage(actions: (Context) -> Void) -> () -> UIImage {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, tvOS 26.0, visionOS 26.0, *), let context = makeRecordingContext() {
+            context.translateBy(x: 0, y: size.height * scale)
+            context.scaleBy(x: scale, y: -1 * scale)
+
+            let rendererContext = Context(cgContext: context, scale: scale)
+            UIGraphicsPushContext(context)
+            actions(rendererContext)
+            UIGraphicsPopContext()
+
+            return { rendererContext.currentImage }
+        }
+        #endif // compiler(>=6.2)
+
+        let image = image(actions: actions)
+        return { image }
+    }
+
+    #if compiler(>=6.2)
+    /// An adaptive context chooses its bitmap format based on the content, so it keeps the drawing commands
+    /// until an image is requested. By default it chooses 16-bit floats for view snapshots, which use twice the
+    /// memory and take longer to convert than 8-bit BGRA.
+    @available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)
+    private func makeRecordingContext() -> CGContext? {
+        let width = Int(size.width * scale)
+        let height = Int(size.height * scale)
+        guard width > 0, height > 0 else { return nil }
+
+        return CGContext(width: width, height: height, onResolve: { [colorSpace] _, parameters in
+            parameters.component = .integer8Bit
+            parameters.layout = .bgra
+            parameters.format = .packed
+            parameters.hasPremultipliedAlpha = true
+            parameters.bytesPerPixel = 4
+            parameters.alignedBytesPerRow = width * 4
+            parameters.colorSpace = colorSpace
+            return false // The parameters were modified.
+        })
+    }
+    #endif // compiler(>=6.2)
 }
 
 #endif // os(iOS) || os(tvOS)
