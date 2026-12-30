@@ -38,8 +38,15 @@ namespace profiling {
         isAligned(std::uintptr_t framePtr, bool allow8ByteAlignedFrames = false) noexcept
         {
 #if CPU(ARM64)
-            // Dart AOT can push a single word on its managed stack. Its saved frame
-            // pointer can be 8-byte aligned even though the hardware SP is 16-byte aligned.
+            // ARM64 requires a 16-byte-aligned stack pointer at call boundaries and
+            // when addressing memory through SP. We normally require the same alignment for FP.
+            // https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/using-the-stack-in-aarch64-implementing-push-and-pop
+            //
+            // Dart AOT uses a separate register for its stack pointer. A single 8-byte push
+            // can leave the next frame pointer only word-aligned when EnterFrame sets FP.
+            // https://github.com/dart-lang/sdk/blob/3.12.0/runtime/vm/compiler/assembler/assembler_arm64.cc#L1502-L1509
+            // https://github.com/dart-lang/sdk/blob/3.12.0/runtime/vm/compiler/assembler/assembler_arm64.h#L1545-L1548
+            // https://github.com/dart-lang/sdk/blob/3.12.0/runtime/vm/compiler/assembler/assembler_arm64.cc#L1561-L1563
             return (framePtr & (allow8ByteAlignedFrames ? 0x7 : 0xf)) == 0;
 #elif CPU(X86_64) || CPU(X86)
             (void)allow8ByteAlignedFrames;
