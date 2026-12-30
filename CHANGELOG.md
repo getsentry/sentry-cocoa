@@ -104,6 +104,7 @@
 - Remove the `SentryId.h` public header. `SentryId` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Swift and Objective-C code outside the SDK can no longer subclass it. (#10195)
 - Remove the `SentryMechanismContext.h` public header. `MechanismContext` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. (#10193)
 - Remove the `SentryNSError.h` public header. `SentryNSError` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. (#10250)
+- `SentryUserFeedbackConfiguration`, `SentryUserFeedbackFormConfiguration`, `SentryUserFeedbackThemeConfiguration` and `SentryFormElementOutlineStyle` no longer inherit from `NSObject`, and `Options.configureUserFeedback` is no longer visible to Objective-C. Objective-C code should use `SentryObjC` instead. Remove the unused `SentryUserFeedbackConfigurationBlock` typedef (#10271)
 
 ### Improvements
 
