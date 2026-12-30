@@ -215,6 +215,7 @@
 #    import "SentryObjCInternalApi.h"
 #    import "SentryObjCInternalAppStartApi.h"
 #    import "SentryObjCInternalBreadcrumbApi.h"
+#    import "SentryObjCInternalCrashApi.h"
 #    import "SentryObjCInternalDebugApi.h"
 #    import "SentryObjCInternalEnvelopeApi.h"
 #    import "SentryObjCInternalPerformanceApi.h"
@@ -232,6 +233,7 @@
 #    import <SentryObjC/SentryObjCInternalApi.h>
 #    import <SentryObjC/SentryObjCInternalAppStartApi.h>
 #    import <SentryObjC/SentryObjCInternalBreadcrumbApi.h>
+#    import <SentryObjC/SentryObjCInternalCrashApi.h>
 #    import <SentryObjC/SentryObjCInternalDebugApi.h>
 #    import <SentryObjC/SentryObjCInternalEnvelopeApi.h>
 #    import <SentryObjC/SentryObjCInternalPerformanceApi.h>

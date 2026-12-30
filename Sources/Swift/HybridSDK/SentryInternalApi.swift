@@ -65,6 +65,9 @@ public struct SentryInternalApi {
     /// App start measurement for hybrid SDKs.
     public let appStart: SentryInternalAppStartApi
 
+    /// Crash reporting for hybrid SDKs.
+    public let crash: SentryInternalCrashApi
+
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     /// Frame tracking metrics for hybrid SDKs.
     public let performance: SentryInternalPerformanceApi
@@ -102,20 +105,6 @@ public struct SentryInternalApi {
         sentrykscrash_ignoreNextSignal(signum)
     }
 
-    /// Whether the SDK reports unhandled C++ exceptions as C++ exceptions. Enabled by default.
-    ///
-    /// Disable this for runtimes that use C++ exceptions for their own control flow, such as
-    /// Kotlin/Native, so the runtime can handle them first. If the process still aborts, the SDK
-    /// reports the resulting `SIGABRT` instead. When disabled, `enableUnhandledCPPExceptionsV2` has
-    /// no effect.
-    ///
-    /// Set this before starting the SDK. Changes apply on the next start, and closing the SDK
-    /// doesn't reset the value.
-    public var enableUnhandledCPPExceptionReporting: Bool {
-        get { SentrySDKInternal.enableUnhandledCPPExceptionReporting }
-        nonmutating set { SentrySDKInternal.enableUnhandledCPPExceptionReporting = newValue }
-    }
-
     /// Returns the current SDK options, or a default instance if the SDK has not been started.
     public var options: Options {
         hub.options
@@ -138,6 +127,7 @@ public struct SentryInternalApi {
         self.serializer = SentryInternalSerializerApi()
         self.swizzle = SentryInternalSwizzleApi()
         self.appStart = SentryInternalAppStartApi()
+        self.crash = SentryInternalCrashApi()
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         self.performance = SentryInternalPerformanceApi(dependencies: dependencies)
         self.screen = SentryInternalScreenApi(dependencies: dependencies)

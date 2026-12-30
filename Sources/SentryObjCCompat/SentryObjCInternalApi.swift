@@ -45,6 +45,10 @@ import Foundation
         SentryObjCInternalAppStartApi(wrapped.value.appStart)
     }
 
+    @objc public var crash: SentryObjCInternalCrashApi {
+        SentryObjCInternalCrashApi(wrapped.value.crash)
+    }
+
 #if canImport(UIKit) && !SENTRY_NO_UI_FRAMEWORK && (os(iOS) || os(tvOS) || os(visionOS))
     @objc public var performance: SentryObjCInternalPerformanceApi {
         SentryObjCInternalPerformanceApi(wrapped.value.performance)
@@ -83,11 +87,6 @@ import Foundation
 
     @objc public func ignoreNextSignal(_ signum: Int32) {
         wrapped.value.ignoreNextSignal(signum)
-    }
-
-    @objc public var enableUnhandledCPPExceptionReporting: Bool {
-        get { wrapped.value.enableUnhandledCPPExceptionReporting }
-        set { wrapped.value.enableUnhandledCPPExceptionReporting = newValue }
     }
 
     @objc public var options: SentryObjCOptions {

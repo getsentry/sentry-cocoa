@@ -5,7 +5,7 @@ import XCTest
 
 final class SentryKSCrashCPPExceptionMonitorTests: XCTestCase {
     override func tearDown() {
-        SentrySDK.internal.enableUnhandledCPPExceptionReporting = true
+        SentrySDK.internal.crash.enableUnhandledCPPExceptionReporting = true
         super.tearDown()
     }
 
@@ -25,7 +25,7 @@ final class SentryKSCrashCPPExceptionMonitorTests: XCTestCase {
         // -- Arrange --
         let deps = MockKSCrashDependencies(installer: MockKSCrashInstaller())
         let options = makeOptions()
-        SentrySDK.internal.enableUnhandledCPPExceptionReporting = false
+        SentrySDK.internal.crash.enableUnhandledCPPExceptionReporting = false
         options.enableUnhandledCPPExceptionsV2 = true
 
         // -- Act --
@@ -43,12 +43,12 @@ final class SentryKSCrashCPPExceptionMonitorTests: XCTestCase {
     func testInstall_whenReinstalledAfterEnablingCPPExceptionReporting_shouldEnableCPPMonitor() {
         // -- Arrange --
         let deps = MockKSCrashDependencies(installer: MockKSCrashInstaller())
-        SentrySDK.internal.enableUnhandledCPPExceptionReporting = false
+        SentrySDK.internal.crash.enableUnhandledCPPExceptionReporting = false
         let first = SentryKSCrash.Integration(with: makeOptions(), dependencies: deps)
         first?.uninstall()
 
         // -- Act --
-        SentrySDK.internal.enableUnhandledCPPExceptionReporting = true
+        SentrySDK.internal.crash.enableUnhandledCPPExceptionReporting = true
         let second = SentryKSCrash.Integration(with: makeOptions(), dependencies: deps)
 
         // -- Assert --

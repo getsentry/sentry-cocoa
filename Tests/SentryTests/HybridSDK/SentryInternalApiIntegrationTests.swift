@@ -167,21 +167,6 @@ class SentryInternalApiIntegrationTests: XCTestCase {
         SentrySDK.internal.ignoreNextSignal(SIGABRT)
     }
 
-    // MARK: - enableUnhandledCPPExceptionReporting
-
-    func testEnableUnhandledCPPExceptionReporting_whenDisabled_shouldKeepValueAfterClose() {
-        // -- Arrange --
-        XCTAssertTrue(SentrySDK.internal.enableUnhandledCPPExceptionReporting)
-        defer { SentrySDK.internal.enableUnhandledCPPExceptionReporting = true }
-
-        // -- Act --
-        SentrySDK.internal.enableUnhandledCPPExceptionReporting = false
-        SentrySDK.close()
-
-        // -- Assert --
-        XCTAssertFalse(SentrySDK.internal.enableUnhandledCPPExceptionReporting)
-    }
-
     // MARK: - options
 
     func testOptions_shouldReturnOptions() {
