@@ -198,8 +198,10 @@ namespace profiling {
             // ############################################
             // END DEADLOCK WARNING
             // ############################################
-            // Consider the backtraces only if we're able to collect the full stack
-            if (reachedEndOfStack) {
+            // Flutter widget trees can exceed the depth limit. The walker fills the
+            // buffer leaf first, so a full buffer still contains the hottest callers.
+            // A shorter, incomplete walk (e.g. unreadable memory) is still discarded.
+            if (reachedEndOfStack || (flutterMode && depth == kMaxBacktraceDepth)) {
                 for (std::remove_const<decltype(depth)>::type i = 0; i < depth; i++) {
                     bt.addresses.push_back(addresses[i]);
                 }

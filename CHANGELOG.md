@@ -9,6 +9,7 @@
 ### Internal
 
 - Support unwinding Flutter stack frames on ARM64 (#10198)
+- Retain partial Flutter stack traces that exceed the profiler's depth limit (#10199)
 
 ## 9.37.1
 

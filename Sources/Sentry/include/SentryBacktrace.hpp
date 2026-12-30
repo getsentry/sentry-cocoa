@@ -34,8 +34,8 @@ namespace profiling {
      * @param addresses A pointer to a buffer to store addresses in to.
      * @param bounds The bounds of the stack for the current thread.
      * @param reachedEndOfStackPtr Pointer to a bool to be set indicating whether the stack
-     * traversal reached the end of the stack. If this is `false`, then that means there were
-     * additional frames that were not recorded because the `maxDepth` was too small.
+     * traversal reached the end of the stack. A false value can indicate either
+     * a full address buffer or an interrupted walk.
      * @param maxDepth The maximum number of addresses to collect, this should
      * be less than or equal to the size of the buffer.
      * @param skip An optional number of stack frames to skip at the beginning.
