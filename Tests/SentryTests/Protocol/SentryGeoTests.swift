@@ -61,8 +61,8 @@ class SentryGeoTests: XCTestCase {
         XCTAssertEqual(serialized.count, 3)
     }
 
-    func testSerializationWithAllProperties() throws {
-        let geo = try XCTUnwrap(TestData.geo.copy() as? Geo)
+    func testSerializationWithAllProperties() {
+        let geo = TestData.geo.copy()
         let actual = geo.serialize()
 
         // Changing the original doesn't modify the serialized
@@ -117,11 +117,11 @@ class SentryGeoTests: XCTestCase {
     }
     
     func testHash() {
-        XCTAssertEqual(TestData.geo.hash, TestData.geo.hash)
+        XCTAssertEqual(TestData.geo.hashValue, TestData.geo.hashValue)
 
         let geo2 = TestData.geo
         geo2.city = "Berlin"
-        XCTAssertNotEqual(TestData.geo.hash, geo2.hash)
+        XCTAssertNotEqual(TestData.geo.hashValue, geo2.hashValue)
     }
     
     func testIsEqualToSelf() {
@@ -129,29 +129,25 @@ class SentryGeoTests: XCTestCase {
         XCTAssertTrue(TestData.geo.isEqual(to: TestData.geo))
     }
     
-    func testIsNotEqualToOtherClass() {
-        XCTAssertFalse(TestData.geo.isEqual(1))
-    }
-    
     func testIsEqualToCopy() {
-        XCTAssertEqual(TestData.geo, try XCTUnwrap(TestData.geo.copy() as? Geo))
+        XCTAssertEqual(TestData.geo, TestData.geo.copy())
     }
     
-    func testNotIsEqual() throws {
-        try testIsNotEqual { geo in geo.city = "" }
-        try testIsNotEqual { geo in geo.countryCode = "" }
-        try testIsNotEqual { geo in geo.region = "" }
+    func testNotIsEqual() {
+        testIsNotEqual { geo in geo.city = "" }
+        testIsNotEqual { geo in geo.countryCode = "" }
+        testIsNotEqual { geo in geo.region = "" }
     }
     
-    private func testIsNotEqual(block: (Geo) -> Void) throws {
-        let geo = try XCTUnwrap(TestData.geo.copy() as? Geo)
+    private func testIsNotEqual(block: (Geo) -> Void) {
+        let geo = TestData.geo.copy()
         block(geo)
         XCTAssertNotEqual(TestData.geo, geo)
     }
     
-    func testCopyWithZone_CopiesDeepCopy() throws {
+    func testCopy_CopiesDeepCopy() {
         let geo = TestData.geo
-        let copiedGeo = try XCTUnwrap(geo.copy() as? Geo)
+        let copiedGeo = geo.copy()
         
         // Modifying the original does not change the copy
         geo.city = ""

@@ -8,16 +8,12 @@ import UIKit
 ///
 /// Replay lifecycle methods may be called from any thread. They return before the requested
 /// operation completes and execute serially in call order.
-@objc(SentryReplayApi)
-@objcMembers
-open class SentryReplayApi: NSObject {
+open class SentryReplayApi {
 
     /// Creates a session replay API.
     ///
     /// The SDK exposes one shared instance through ``SentrySDK/replay``.
-    override public init() {
-        super.init()
-    }
+    public init() {}
 
     /// Marks this view to be masked during replays.
     open func maskView(_ view: UIView) {
