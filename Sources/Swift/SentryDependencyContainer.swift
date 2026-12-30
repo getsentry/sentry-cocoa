@@ -540,10 +540,14 @@ extension SentryFileManager: SentryFileManagerProtocol { }
             isSimulatorBuild: Self.isSimulatorBuild,
             appStateManager: appStateManager
         )
+        // Matches whether SentryHangTrackingIntegration installs, except for its debugger check.
+        let appHangTrackingEnabled = !options.isAppHangTrackingDisabled()
+            && !(extensionDetector.getExtensionPointIdentifier()?.isDisabledExtensionPointIdentifier ?? false)
         return PreviousRunSessionFinalizer(
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
             watchdogTerminationLogic: watchdogLogic,
+            appHangTrackingEnabled: appHangTrackingEnabled,
             fileManager: fileManager,
             dateProvider: dateProvider
         )

@@ -5,6 +5,7 @@
 ### Fixes
 
 - Isolate transport rate limits by DSN so backoff from one Sentry project no longer drops events bound for another (#10214)
+- Fix sessions never being sent as ended when a fatal app hang is stored on disk but app hang tracking is off, either because `enableAppHangTracking` is `false` or because the app runs in an extension where the SDK disables app hang tracking. The SDK ended every later session as abnormal and kept it for that app hang event, which it never sent. The SDK now deletes the stored app hang event and leaves the session to be ended and sent like any other (#10262)
 
 ## 9.38.0
 

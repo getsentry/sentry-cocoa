@@ -529,6 +529,104 @@ class SentryCrashIntegrationTests: NotificationCenterTestCase {
         XCTAssertNil(fileManager.readCrashedSession())
     }
 
+    func testProductionInstaller_whenAppHangTrackingDisabled_shouldKeepSessionAndDeleteAppHangEventAndAbnormalSession() throws {
+        // -- Arrange --
+        let container = SentryDependencyContainer.sharedInstance()
+        fixture.sentryCrash.internalCrashedLastLaunch = false
+        container.crashWrapper = fixture.sentryCrash
+        let fileManager = fixture.client.fileManager
+        container.fileManager = fileManager
+        SentrySDKInternal.setCurrentHub(fixture.hub)
+
+        let session = givenCurrentSession()
+        let staleAbnormalSession = SentrySession(releaseName: "1.0.0", distinctId: "some-id")
+        staleAbnormalSession.endAbnormal(withTimestamp: Date())
+        fileManager.storeAbnormalSession(staleAbnormalSession)
+        fileManager.storeAppHang(Event())
+        fixture.options.enableAppHangTracking = false
+
+        // -- Act --
+        // Exercise the registered production provider, not MockCrashDependencies.
+        let integration = try XCTUnwrap(SentryCrashV9Backend.installIntegration(
+            options: fixture.options,
+            dependencies: container
+        ))
+        defer { integration.uninstall() }
+
+        // -- Assert --
+        try XCTAssertTrue(session.isEqual(to: XCTUnwrap(fileManager.readCurrentSession())))
+        XCTAssertNil(fileManager.readCrashedSession())
+        XCTAssertNil(fileManager.readAbnormalSession())
+        XCTAssertFalse(fileManager.appHangEventExists())
+    }
+
+    func testProductionInstaller_whenInAppHangDisabledExtension_shouldKeepSessionAndDeleteAppHangEventAndAbnormalSession() throws {
+        // -- Arrange --
+        let container = SentryDependencyContainer.sharedInstance()
+        fixture.sentryCrash.internalCrashedLastLaunch = false
+        container.crashWrapper = fixture.sentryCrash
+        let fileManager = fixture.client.fileManager
+        container.fileManager = fileManager
+        SentrySDKInternal.setCurrentHub(fixture.hub)
+
+        let infoPlistWrapper = TestInfoPlistWrapper()
+        infoPlistWrapper.mockGetAppValueDictionaryReturnValue(
+            forKey: SentryInfoPlistKey.extension.rawValue,
+            value: ["NSExtensionPointIdentifier": "com.apple.usernotifications.service"]
+        )
+        container.extensionDetector = SentryExtensionDetector(infoPlistWrapper: infoPlistWrapper)
+
+        let session = givenCurrentSession()
+        let staleAbnormalSession = SentrySession(releaseName: "1.0.0", distinctId: "some-id")
+        staleAbnormalSession.endAbnormal(withTimestamp: Date())
+        fileManager.storeAbnormalSession(staleAbnormalSession)
+        fileManager.storeAppHang(Event())
+        fixture.options.enableAppHangTracking = true
+
+        // -- Act --
+        // Exercise the registered production provider, not MockCrashDependencies.
+        let integration = try XCTUnwrap(SentryCrashV9Backend.installIntegration(
+            options: fixture.options,
+            dependencies: container
+        ))
+        defer { integration.uninstall() }
+
+        // -- Assert --
+        try XCTAssertTrue(session.isEqual(to: XCTUnwrap(fileManager.readCurrentSession())))
+        XCTAssertNil(fileManager.readCrashedSession())
+        XCTAssertNil(fileManager.readAbnormalSession())
+        XCTAssertFalse(fileManager.appHangEventExists())
+    }
+
+    func testProductionInstaller_whenAppHangTrackingEnabled_shouldEndSessionAsAbnormalAndKeepAppHangEvent() throws {
+        // -- Arrange --
+        let container = SentryDependencyContainer.sharedInstance()
+        fixture.sentryCrash.internalCrashedLastLaunch = false
+        container.crashWrapper = fixture.sentryCrash
+        let fileManager = fixture.client.fileManager
+        container.fileManager = fileManager
+        SentrySDKInternal.setCurrentHub(fixture.hub)
+
+        _ = givenCurrentSession()
+        fileManager.storeAppHang(Event())
+        fixture.options.enableAppHangTracking = true
+
+        // -- Act --
+        // Exercise the registered production provider, not MockCrashDependencies.
+        let integration = try XCTUnwrap(SentryCrashV9Backend.installIntegration(
+            options: fixture.options,
+            dependencies: container
+        ))
+        defer { integration.uninstall() }
+
+        // -- Assert --
+        XCTAssertNil(fileManager.readCurrentSession())
+        XCTAssertNil(fileManager.readCrashedSession())
+        let abnormalSession = try XCTUnwrap(fileManager.readAbnormalSession())
+        XCTAssertEqual(SentrySessionStatus.abnormal, abnormalSession.status)
+        XCTAssertTrue(fileManager.appHangEventExists())
+    }
+
     func testEndSessionAsAbnormal_AppHangEventAndCrash_EndsSessionAsCrashed() throws {
 
         // Arrange
@@ -1144,6 +1242,7 @@ class MockCrashDependencies: CrashIntegrationProvider {
             crashedLastLaunch: crashedLastLaunch,
             activeDurationSinceLastCrash: activeDurationSinceLastCrash,
             watchdogTerminationLogic: watchdogLogic,
+            appHangTrackingEnabled: !options.isAppHangTrackingDisabled(),
             fileManager: fileManager,
             dateProvider: dateProvider
         )
