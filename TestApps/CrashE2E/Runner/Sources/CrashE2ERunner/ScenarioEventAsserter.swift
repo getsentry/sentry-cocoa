@@ -36,6 +36,8 @@ enum ScenarioEventAsserter {
                     platform: platform
                 )
             }
+            try HybridSDKAsserter.assertIfNeeded(scenario, event: event, platform: platform,
+                                                 cacheRoot: cacheRoot)
         } catch {
             log("Event JSON:")
             print(prettyJSON(event))

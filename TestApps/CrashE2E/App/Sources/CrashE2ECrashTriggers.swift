@@ -39,7 +39,7 @@ enum CrashE2ECrashTriggers {
             CrashE2ETriggerMemoryIntrospectionMarkerCrash()
             abortBecauseScenarioReturned(scenario)
         case .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .closedNSException,
-             .cppExceptionV1, .cppExceptionV2, .cppExceptionV2Rethrow, .cppCaughtThenMissed,
+             .hybridFatalException, .hybridCPPReportingDisabled, .cppExceptionV1, .cppExceptionV2, .cppExceptionV2Rethrow, .cppCaughtThenMissed,
              .cppEmptyCapture, .swiftAsyncCPPExceptionV2Off,
              .swiftAsyncCPPExceptionV2On, .unityCxaThrow,
              .unityCxaThrowV2, .objcObject, .objcObjectAfterCaughtCPP, .ksCrashRetryReportA,
@@ -70,7 +70,8 @@ enum CrashE2ECrashTriggers {
 
     private static func triggerExceptionScenario(_ scenario: CrashE2EScenario) -> Never {
         switch scenario {
-        case .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .closedNSException:
+        case .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .closedNSException,
+             .hybridFatalException:
             triggerNSExceptionScenario(scenario)
         case .ksCrashRetryReportA, .ksCrashRetryReportB:
             let marker = scenario == .ksCrashRetryReportA
@@ -84,7 +85,7 @@ enum CrashE2ECrashTriggers {
             abortBecauseScenarioReturned(scenario)
         case .cppExceptionV2Rethrow, .cppCaughtThenMissed, .cppEmptyCapture:
             triggerCPPStackScenario(scenario)
-        case .cppExceptionV1, .cppExceptionV2:
+        case .cppExceptionV1, .cppExceptionV2, .hybridCPPReportingDisabled:
             CrashE2ETriggerCPPException()
             abortBecauseScenarioReturned(scenario)
         case .swiftAsyncCPPExceptionV2Off, .swiftAsyncCPPExceptionV2On:
@@ -139,6 +140,8 @@ enum CrashE2ECrashTriggers {
             CrashE2ETriggerRethrownNSException()
         case .nsExceptionSubclass:
             CrashE2ETriggerNSExceptionSubclass()
+        case .hybridFatalException:
+            CrashE2EHybridSDK.reportFatalExceptionAndAbort()
         default:
             break
         }

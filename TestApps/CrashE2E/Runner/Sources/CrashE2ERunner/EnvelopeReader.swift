@@ -36,6 +36,14 @@ enum EnvelopeReader {
         return events
     }
 
+    static func sessions(in cacheRoot: URL) throws -> [[String: Any]] {
+        let sentryRoot = cacheRoot.appendingPathComponent("io.sentry", isDirectory: true)
+        return try envelopeFileURLs(in: sentryRoot)
+            .flatMap { envelopeItems(in: try Data(contentsOf: $0)) }
+            .filter { $0.header["type"] as? String == "session" }
+            .compactMap { try JSONSerialization.jsonObject(with: $0.payload) as? [String: Any] }
+    }
+
     private static func envelopeFileURLs(in sentryRoot: URL) throws -> [URL] {
         guard let enumerator = FileManager.default.enumerator(
             at: sentryRoot,

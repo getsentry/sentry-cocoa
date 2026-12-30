@@ -30,6 +30,8 @@ enum CrashE2EScenario: String {
     case closedSignal = "closed-signal"
     case reinitSignal = "reinit-signal"
     case closedNSException = "closed-ns-exception"
+    case hybridFatalException = "hybrid-fatal-exception"
+    case hybridCPPReportingDisabled = "hybrid-cpp-reporting-disabled"
     case managedRuntimeSignalChain = "managed-runtime-signal-chain"
     case managedRuntimeHandledSignal = "managed-runtime-handled-signal"
     case managedRuntimeIgnoreNextSignalSwift = "managed-runtime-ignore-next-signal-swift"
@@ -142,7 +144,8 @@ enum CrashE2ERuntime {
         case .cAssertion, .swiftFatalError, .cppExceptionV2Rethrow, .cppCaughtThenMissed, .cppEmptyCapture, .signal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .cppExceptionV1,
              .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrow, .unityCxaThrowV2,
              .objcObject, .objcObjectAfterCaughtCPP, .binaryImages, .ignoredSignal,
-             .closedSignal, .reinitSignal, .closedNSException, .managedRuntimeSignalChain,
+             .closedSignal, .reinitSignal, .closedNSException, .hybridFatalException,
+             .hybridCPPReportingDisabled, .managedRuntimeSignalChain,
              .managedRuntimeHandledSignal, .managedRuntimeIgnoreNextSignalSwift,
              .managedRuntimeIgnoreNextSignalObjC, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .swiftAsyncCPPExceptionV2Off,
@@ -176,7 +179,8 @@ enum CrashE2ERuntime {
         case .cAssertion, .swiftFatalError, .cppExceptionV2Rethrow, .cppCaughtThenMissed, .cppEmptyCapture, .signal, .nsException, .nsExceptionRethrow, .nsExceptionSubclass, .cppExceptionV1,
              .cppExceptionV2, .cppExceptionV2DynamicImage, .unityCxaThrow, .unityCxaThrowV2,
              .objcObject, .objcObjectAfterCaughtCPP, .binaryImages, .ignoredSignal,
-             .closedSignal, .reinitSignal, .closedNSException, .managedRuntimeSignalChain,
+             .closedSignal, .reinitSignal, .closedNSException, .hybridFatalException,
+             .hybridCPPReportingDisabled, .managedRuntimeSignalChain,
              .managedRuntimeHandledSignal, .managedRuntimeIgnoreNextSignalSwift,
              .managedRuntimeIgnoreNextSignalObjC, .managedRuntimeClosedSignal,
              .managedRuntimeReinitSignal, .swiftAsyncCPPExceptionV2Off,
@@ -201,6 +205,7 @@ enum CrashE2ERuntime {
     }
 
     private static func startConfiguredSDK() {
+        CrashE2EHybridSDK.configureBeforeStartIfNeeded()
         SentrySDK.start { options in
             options.dsn = "https://public@example.com/1"
             options.debug = true
@@ -211,7 +216,7 @@ enum CrashE2ERuntime {
             #endif
             options.maxCacheItems = 100
 
-            if configuration.scenario == .crashTimeScope {
+            if CrashE2EScopePopulation.isNeeded {
                 options.environment = "crash-e2e-environment"
                 options.dist = "crash-e2e-dist"
                 options.initialScope = { scope in

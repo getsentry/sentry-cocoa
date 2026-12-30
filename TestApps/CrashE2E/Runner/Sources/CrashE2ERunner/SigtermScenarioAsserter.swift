@@ -43,16 +43,21 @@ enum SigtermScenarioAsserter {
         log("✅ \(platform)/sigterm no stored crash report.")
     }
 
-    static func assertLastRunNotCrashed(cacheRoot: URL, platform: String) throws {
+    static func lastRunStatus(cacheRoot: URL, platform: String, scenario: Scenario) throws -> String {
         let markerURL = cacheRoot.appendingPathComponent(SigtermScenarioConstants.lastRunMarkerFileName)
         guard FileManager.default.fileExists(atPath: markerURL.path) else {
-            try fail("Expected last-run marker for \(platform)/sigterm at \(markerURL.path)")
+            try fail("Expected last-run marker for \(platform)/\(scenario.rawValue) at \(markerURL.path)")
         }
         let data = try Data(contentsOf: markerURL)
         guard let marker = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let lastRunStatus = marker["last_run_status"] as? String else {
-            try fail("Malformed last-run marker for \(platform)/sigterm at \(markerURL.path)")
+            try fail("Malformed last-run marker for \(platform)/\(scenario.rawValue) at \(markerURL.path)")
         }
+        return lastRunStatus
+    }
+
+    static func assertLastRunNotCrashed(cacheRoot: URL, platform: String) throws {
+        let lastRunStatus = try lastRunStatus(cacheRoot: cacheRoot, platform: platform, scenario: .sigterm)
         // Require a positive "did not crash" classification: "unknown" would mean the crash
         // reporter never finished initializing and would hide a regression.
         guard lastRunStatus == "didNotCrash" else {

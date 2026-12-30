@@ -65,6 +65,8 @@ enum Scenario: String, CaseIterable {
     case closedSignal = "closed-signal"
     case reinitSignal = "reinit-signal"
     case closedNSException = "closed-ns-exception"
+    case hybridFatalException = "hybrid-fatal-exception"
+    case hybridCPPReportingDisabled = "hybrid-cpp-reporting-disabled"
     case managedRuntimeSignalChain = "managed-runtime-signal-chain"
     case managedRuntimeHandledSignal = "managed-runtime-handled-signal"
     case managedRuntimeIgnoreNextSignalSwift = "managed-runtime-ignore-next-signal-swift"
@@ -112,6 +114,11 @@ enum Scenario: String, CaseIterable {
         .closedSignal,
         .reinitSignal,
         .closedNSException,
+        // A hybrid SDK reports a fatal exception of its runtime and aborts. The abort must not add
+        // a second event.
+        .hybridFatalException,
+        // Without the C++ monitor, an uncaught C++ exception must still arrive as one SIGABRT.
+        .hybridCPPReportingDisabled,
         .managedRuntimeSignalChain,
         .managedRuntimeHandledSignal,
         .managedRuntimeIgnoreNextSignalSwift,
@@ -190,7 +197,8 @@ enum Scenario: String, CaseIterable {
              .cppExceptionV1, .cppExceptionV2, .cppExceptionV2Rethrow, .cppCaughtThenMissed,
              .cppEmptyCapture, .cppExceptionV2DynamicImage, .unityCxaThrow,
              .unityCxaThrowV2, .objcObject, .objcObjectAfterCaughtCPP, .ignoredSignal, .sigterm,
-             .closedSignal, .closedNSException, .swiftAsyncCPPExceptionV2Off,
+             .closedSignal, .closedNSException, .hybridFatalException, .hybridCPPReportingDisabled,
+             .swiftAsyncCPPExceptionV2Off,
              .swiftAsyncCPPExceptionV2On, .ksCrashPerReportRetry, .crashTimeReplayAttachmentCrash:
             // Not a bad-access crash, or no event is asserted.
             return false
