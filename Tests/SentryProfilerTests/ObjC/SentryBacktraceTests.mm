@@ -144,6 +144,34 @@ countof(Array &)
 
 @implementation SentryBacktraceTests
 
+- (void)testCanFollow_whenCallerOverlapsCurrentFrame_shouldRejectIt
+{
+    // -- Arrange --
+    constexpr std::uintptr_t current = 0x100;
+
+    // -- Act & Assert --
+    XCTAssertFalse(StackFrame::canFollow(current, current - 16));
+    XCTAssertFalse(StackFrame::canFollow(current, current));
+    XCTAssertFalse(StackFrame::canFollow(current, current + sizeof(std::uintptr_t)));
+    XCTAssertTrue(StackFrame::canFollow(current, current + 16));
+    XCTAssertTrue(StackFrame::canFollow(current, current + 24));
+}
+
+- (void)testIsAligned_whenFlutterModeEnabled_shouldAllowWordAlignmentOnlyOnArm64
+{
+    // -- Act & Assert --
+    XCTAssertFalse(StackFrame::isAligned(std::uintptr_t { 0x104 }, true));
+#    if CPU(ARM64)
+    XCTAssertTrue(StackFrame::isAligned(std::uintptr_t { 0x100 }, true));
+    XCTAssertTrue(StackFrame::isAligned(std::uintptr_t { 0x108 }, true));
+#    else
+    constexpr std::uintptr_t addresses[] = { 0x100, 0x108 };
+    for (const auto address : addresses) {
+        XCTAssertEqual(StackFrame::isAligned(address, true), StackFrame::isAligned(address));
+    }
+#    endif
+}
+
 - (void)testBacktrace
 {
     std::uintptr_t addresses[128];

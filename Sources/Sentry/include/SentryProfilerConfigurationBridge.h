@@ -20,7 +20,8 @@ SENTRY_EXTERN_C_BEGIN
  * launch's profiling, stop tracer profiling if no automatic performance transaction is running,
  * start the continuous profiler if enabled and not profiling from launch.
  */
-SENTRY_EXTERN void sentry_sdkInitProfilerTasks(SentryOptions *options, SentryHubInternal *hub);
+SENTRY_EXTERN void sentry_sdkInitProfilerTasks(
+    SentryOptions *options, SentryHubInternal *hub, BOOL flutterMode);
 SENTRY_EXTERN void sentry_configureContinuousProfiling(SentryOptions *options);
 
 SENTRY_EXTERN SentryProfilingConfiguration sentry_profilerConfigurationSnapshot(void);

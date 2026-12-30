@@ -29,11 +29,18 @@ namespace profiling {
          * backtrace for a particular thread. The timestamp of the entry will be set to the
          * timestamp that the sample was collected at.
          * @param samplingRateHz The sampling rate, in Hz, to sample at.
+         * @param flutterMode Use Flutter stack walking rules for this profiler.
          */
-        SamplingProfiler(
-            std::function<void(const Backtrace &)> callback, std::uint32_t samplingRateHz);
+        SamplingProfiler(std::function<void(const Backtrace &)> callback,
+            std::uint32_t samplingRateHz, bool flutterMode = false);
 
         ~SamplingProfiler();
+
+        bool
+        usesFlutterMode() const noexcept
+        {
+            return flutterMode_;
+        }
 
         /**
          * Starts the sampling profiler.
@@ -57,6 +64,7 @@ namespace profiling {
         mach_timespec_t delaySpec_;
         std::function<void(const Backtrace &)> callback_;
         std::unique_ptr<ThreadMetadataCache> cache_;
+        const bool flutterMode_;
         bool isInitialized_;
         std::mutex isSamplingLock_;
         bool isSampling_;

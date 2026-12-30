@@ -10,6 +10,7 @@ enum SentryLaunchProfileConfigKey {
     static let profilesSampleRate = "profiles"
     static let profilesSampleRand = "profiles.sample_rand"
     static let continuousProfilingV2Lifecycle = "continuous-profiling-v2-lifecycle"
+    static let flutterMode = "launch-profile.flutter-mode"
     static let waitForFullDisplay = "launch-profile.wait-for-full-display"
 }
 
@@ -97,6 +98,12 @@ enum SentryLaunchProfileConfigKey {
     /// transaction for the profile to be attached to.
     @objc(configureLaunchProfilingForNextLaunchWithOptions:)
     public static func configureLaunchProfilingForNextLaunch(_ options: Options) {
+        configureLaunchProfilingForNextLaunch(options, flutterMode: false)
+    }
+
+    /// Captures the SDK's mode before launch configuration is dispatched asynchronously.
+    @objc(configureLaunchProfilingForNextLaunchWithOptions:flutterMode:)
+    public static func configureLaunchProfilingForNextLaunch(_ options: Options, flutterMode: Bool) {
         SentryDependencyContainer.sharedInstance().dispatchQueueWrapper.dispatchAsync {
             guard let profiling = options.profiling, let decision = launchProfileDecision(for: options) else {
                 SentrySDKLog.debug("Removing launch profile config file.")
@@ -105,6 +112,9 @@ enum SentryLaunchProfileConfigKey {
             }
 
             let configDict = NSMutableDictionary()
+            if flutterMode {
+                configDict[SentryLaunchProfileConfigKey.flutterMode] = NSNumber(value: true)
+            }
             configDict[SentryLaunchProfileConfigKey.waitForFullDisplay] = NSNumber(value: options.enableTimeToFullDisplayTracing)
             SentrySDKLog.debug("Configuring continuous launch profile v2.")
             configDict[SentryLaunchProfileConfigKey.continuousProfilingV2Lifecycle] = NSNumber(value: profiling.lifecycle.rawValue)
@@ -163,6 +173,12 @@ enum SentryLaunchProfileConfigKey {
             SentrySDKLog.error("Missing expected launch profile config parameter for lifecycle. Will not proceed with launch profile.")
             return
         }
+
+        // Both launch paths create their sampler synchronously before main. Only that
+        // sampler should inherit the previous launch's mode.
+        let previousMode = SentryProfiler.flutterMode
+        SentryProfiler.flutterMode = launchConfig[SentryLaunchProfileConfigKey.flutterMode]?.boolValue ?? false
+        defer { SentryProfiler.flutterMode = previousMode }
 
         if lifecycleValue.intValue == SentryProfileOptions.SentryProfileLifecycle.manual.rawValue {
             // Start a manual lifecycle continuous profile (v2).

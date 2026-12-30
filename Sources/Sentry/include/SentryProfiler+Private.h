@@ -28,6 +28,15 @@ SENTRY_EXTERN BOOL sentry_isLaunchProfileCorrelatedToTraces(void);
  */
 @interface SentryProfiler : NSObject
 
+/**
+ * The Flutter SDK opts in to accepting 8-byte-aligned frame pointers on ARM64.
+ * This applies to all sampled threads because alignment alone cannot identify Dart frames.
+ */
+@property (class, atomic) BOOL flutterMode;
+
+/** Value of flutterMode when this sampling profiler started. */
+@property (nonatomic, readonly) BOOL usesFlutterMode;
+
 @property (strong, nonatomic) SentryProfilingId *profilerId;
 @property (strong, nonatomic) SentryProfilerState *state;
 @property (assign, nonatomic) SentryProfilerTruncationReason truncationReason;

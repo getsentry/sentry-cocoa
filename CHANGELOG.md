@@ -19,6 +19,10 @@
 - Raise the default of `options.maxCacheItems` from 30 to 100 envelopes, so devices that are offline for a while drop fewer envelopes (#9617)
 - Send crashes, watchdog terminations, fatal app hangs, and MetricKit crash and memory exception diagnostics before ordinary cached envelopes, even after a restart. After a startup crash, the SDK waits for priority sends within the existing timeout while the rest of the cache drains in the background. Eviction remains oldest first (#9617)
 
+### Internal
+
+- Support unwinding Flutter stack frames on ARM64 (#10198)
+
 ## 9.37.1
 
 ### Fixes
