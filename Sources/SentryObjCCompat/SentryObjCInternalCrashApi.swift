@@ -13,5 +13,9 @@ import Foundation
         get { wrapped.value.enableUnhandledCPPExceptionReporting }
         set { wrapped.value.enableUnhandledCPPExceptionReporting = newValue }
     }
+
+    @objc public func reportFatalException(_ exception: NSException) -> Bool {
+        wrapped.value.reportFatalException(exception)
+    }
 }
 // swiftlint:enable missing_docs
