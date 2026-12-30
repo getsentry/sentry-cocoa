@@ -21,6 +21,7 @@
 - (void)tearDown
 {
     SentryObjCSDK.internal.appStart.hybridSDKMode = NO;
+    SentryObjCSDK.internal.enableUnhandledCPPExceptionReporting = YES;
     [SentryObjCSDK close];
     [super tearDown];
 }
@@ -185,6 +186,18 @@
 {
     // -- Act & Assert (no crash) --
     [SentryObjCSDK.internal ignoreNextSignal:0];
+}
+
+- (void)testEnableUnhandledCPPExceptionReporting_whenDisabled_shouldRetainValue
+{
+    // -- Arrange --
+    XCTAssertTrue(SentryObjCSDK.internal.enableUnhandledCPPExceptionReporting);
+
+    // -- Act --
+    SentryObjCSDK.internal.enableUnhandledCPPExceptionReporting = NO;
+
+    // -- Assert --
+    XCTAssertFalse(SentryObjCSDK.internal.enableUnhandledCPPExceptionReporting);
 }
 
 #pragma mark - Envelope

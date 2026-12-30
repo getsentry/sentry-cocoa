@@ -1,5 +1,6 @@
 internal import _SentryPrivate
 internal import KSCrashRecording
+internal import KSCrashRecordingCore
 import Foundation
 
 extension SentryKSCrash {
@@ -49,6 +50,7 @@ extension SentryKSCrash {
             let enableSwapCxaThrow: Bool
             let enableSwiftAsyncStackTraces: Bool
             let managedRuntimeBuild: Bool
+            var enableCPPExceptionMonitor = true
 
             // Match KSCrash's default layout so the metadata reader can prioritize reports
             // without decoding the full JSON. KSCrash 3.x embeds timestamps in filenames.
@@ -118,6 +120,16 @@ extension SentryKSCrash {
             return monitors.subtracting([.machException, .signal])
         }
 
+        /// KSCrash reads its monitor set only on the first process-lifetime install. Toggling a
+        /// registered monitor lets every SDK start apply the current setting.
+        static func setMonitor(_ monitor: UnsafePointer<KSCrashMonitorAPI>?, enabled: Bool) {
+            guard let api = monitor?.pointee, let setEnabled = api.setEnabled else {
+                SentrySDKLog.warning("KSCrash monitor is not registered; can't change whether it's enabled.")
+                return
+            }
+            setEnabled(enabled, api.context)
+        }
+
         static func installCrashHandler(_ operation: () throws -> Void) throws {
             // KSCrash activates monitors before install returns. Enable persistence first so a
             // crash _during_ installation is not suppressed by the SDK lifecycle callback.
@@ -172,6 +184,7 @@ extension SentryKSCrash {
             }, onInstalled: {
                 // Distinguish reports written with lifetime-aware C++ V2 capture from older reports.
                 KSCrash.shared.setUserInfo(configuration.enableSwapCxaThrow, forKey: "sentry_cpp_throw_stack")
+                Self.setMonitor(kscm_getMonitor("CPPException"), enabled: configuration.enableCPPExceptionMonitor)
                 inspectionInstallationSucceeded = true
             })
             #if SENTRY_CRASH_E2E

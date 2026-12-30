@@ -102,6 +102,17 @@ SENTRY_NO_INIT
 /// Tells the crash reporter to ignore the next signal on the calling thread.
 - (void)ignoreNextSignal:(int)signum;
 
+/// Whether the SDK reports unhandled C++ exceptions as C++ exceptions. Enabled by default.
+///
+/// Disable this for runtimes that use C++ exceptions for their own control flow, such as
+/// Kotlin/Native, so the runtime can handle them first. If the process still aborts, the SDK
+/// reports the resulting @c SIGABRT instead. When disabled, @c enableUnhandledCPPExceptionsV2 has
+/// no effect.
+///
+/// Set this before starting the SDK. Changes apply on the next start, and closing the SDK doesn't
+/// reset the value.
+@property (nonatomic) BOOL enableUnhandledCPPExceptionReporting;
+
 /// Returns the current SDK options, or a default instance if the SDK has not been started.
 @property (nonatomic, readonly) SentryObjCOptions *options;
 

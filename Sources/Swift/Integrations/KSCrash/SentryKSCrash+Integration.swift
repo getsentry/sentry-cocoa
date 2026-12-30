@@ -44,17 +44,7 @@ extension SentryKSCrash {
                 return nil
             }
 
-            // To match KSCrash & SentryCrash, we need to add 'KSCrash/<bundlename>' to the cacheDirectoryPath
-            let bundleInfo = Bundle.main.infoDictionary
-            let installer = dependencies.makeKSCrashInstaller(configuration: .init(
-                installPath: Self.installPath(for: options.cacheDirectoryPath, bundleInfo: bundleInfo),
-                appName: bundleInfo?["CFBundleName"] as? String ?? "Unknown",
-                monitors: productionSafeMonitors,
-                enableMemoryIntrospection: options.enableMemoryIntrospection,
-                enableSwapCxaThrow: options.enableUnhandledCPPExceptionsV2,
-                enableSwiftAsyncStackTraces: options.swiftAsyncStacktraces,
-                managedRuntimeBuild: sentrykscrash_isManagedRuntimeBuild()
-            ))
+            let installer = dependencies.makeKSCrashInstaller(configuration: Self.installerConfiguration(for: options))
             self.options = options
             self.installer = installer
             super.init()
@@ -100,6 +90,22 @@ extension SentryKSCrash {
             finalizer?.finalizeIfNeeded()
 
             processStoredReports(options: options, dependencies: dependencies)
+        }
+
+        private static func installerConfiguration(for options: Options) -> SentryKSCrash.Installer.Configuration {
+            // To match KSCrash & SentryCrash, we need to add 'KSCrash/<bundlename>' to the cacheDirectoryPath
+            let bundleInfo = Bundle.main.infoDictionary
+            let enableCPPExceptionMonitor = SentrySDKInternal.enableUnhandledCPPExceptionReporting
+            return .init(
+                installPath: installPath(for: options.cacheDirectoryPath, bundleInfo: bundleInfo),
+                appName: bundleInfo?["CFBundleName"] as? String ?? "Unknown",
+                monitors: productionSafeMonitors,
+                enableMemoryIntrospection: options.enableMemoryIntrospection,
+                enableSwapCxaThrow: options.enableUnhandledCPPExceptionsV2 && enableCPPExceptionMonitor,
+                enableSwiftAsyncStackTraces: options.swiftAsyncStacktraces,
+                managedRuntimeBuild: sentrykscrash_isManagedRuntimeBuild(),
+                enableCPPExceptionMonitor: enableCPPExceptionMonitor
+            )
         }
 
         private func configureTracingWhenCrashing(_ options: Options) {

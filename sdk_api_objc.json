@@ -2896,6 +2896,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "enableUnhandledCPPExceptionReporting",
+    "parent": "SentryObjCInternalApi",
+    "returnType": "BOOL",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "enableUnhandledCPPExceptionsV2",
     "parent": "SentryObjCOptions",
     "returnType": "BOOL",
@@ -7159,6 +7166,13 @@
   },
   {
     "kind": "ObjCMethodDecl",
+    "name": "setEnableUnhandledCPPExceptionReporting:",
+    "parent": "SentryObjCInternalApi",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
     "name": "setEnableUnhandledCPPExceptionsV2:",
     "parent": "SentryObjCOptions",
     "returnType": "void",
@@ -10622,6 +10636,12 @@
     "kind": "ObjCPropertyDecl",
     "name": "enableUIViewControllerTracing",
     "parent": "SentryObjCOptions",
+    "type": "BOOL"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "enableUnhandledCPPExceptionReporting",
+    "parent": "SentryObjCInternalApi",
     "type": "BOOL"
   },
   {

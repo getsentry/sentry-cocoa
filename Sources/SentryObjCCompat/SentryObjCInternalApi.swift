@@ -85,6 +85,11 @@ import Foundation
         wrapped.value.ignoreNextSignal(signum)
     }
 
+    @objc public var enableUnhandledCPPExceptionReporting: Bool {
+        get { wrapped.value.enableUnhandledCPPExceptionReporting }
+        set { wrapped.value.enableUnhandledCPPExceptionReporting = newValue }
+    }
+
     @objc public var options: SentryObjCOptions {
         SentryObjCOptions(wrapped.value.options)
     }
