@@ -1108,42 +1108,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryUserFeedbackConfiguration",
                 "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
-              }
-            ],
-            "kind": "TypeFunc",
-            "name": "Function",
-            "printedName": "(Sentry.SentryUserFeedbackConfiguration) -> Swift.Void"
-          }
-        ],
-        "declKind": "TypeAlias",
-        "kind": "TypeAlias",
-        "moduleName": "Sentry",
-        "name": "SentryUserFeedbackConfigurationBlock",
-        "printedName": "SentryUserFeedbackConfigurationBlock",
-        "usr": "c:@T@SentryUserFeedbackConfigurationBlock"
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  }
-                ],
-                "kind": "TypeNameAlias",
-                "name": "Void",
-                "printedName": "Swift.Void"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "SentryUserFeedbackConfiguration",
-                "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
               }
             ],
             "kind": "TypeFunc",
@@ -21998,7 +21963,7 @@
                                 "kind": "TypeNominal",
                                 "name": "SentryUserFeedbackConfiguration",
                                 "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                                "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
                               }
                             ],
                             "kind": "TypeFunc",
@@ -22018,8 +21983,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -22027,7 +21991,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)configureUserFeedback"
+                "usr": "s:6Sentry7OptionsC21configureUserFeedbackyAA0adE13ConfigurationCcSgvg"
               },
               {
                 "accessorKind": "set",
@@ -22054,7 +22018,7 @@
                                 "kind": "TypeNominal",
                                 "name": "SentryUserFeedbackConfiguration",
                                 "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                                "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
                               }
                             ],
                             "kind": "TypeFunc",
@@ -22079,17 +22043,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry7OptionsC21configureUserFeedbackyAA0adE13ConfigurationCcSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setConfigureUserFeedback:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryOptions(im)setConfigureUserFeedback:"
+                "usr": "s:6Sentry7OptionsC21configureUserFeedbackyAA0adE13ConfigurationCcSgvs"
               }
             ],
             "children": [
@@ -22115,7 +22077,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                            "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",
@@ -22136,8 +22098,7 @@
             ],
             "declAttributes": [
               "Available",
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -22145,7 +22106,7 @@
             "moduleName": "Sentry",
             "name": "configureUserFeedback",
             "printedName": "configureUserFeedback",
-            "usr": "c:@M@Sentry@objc(cs)SentryOptions(py)configureUserFeedback"
+            "usr": "s:6Sentry7OptionsC21configureUserFeedbackyAA0adE13ConfigurationCcSgvp"
           },
           {
             "accessors": [
@@ -38839,7 +38800,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                            "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",
@@ -68300,13 +68261,8 @@
                 "kind": "TypeNominal",
                 "name": "SentryUserFeedbackConfiguration",
                 "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
               }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
@@ -68314,10 +68270,8 @@
             "mangledName": "$s6Sentry0A25UserFeedbackConfigurationCACycfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "init",
-            "overriding": true,
             "printedName": "init()",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)init"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationCACycfc"
           },
           {
             "accessors": [
@@ -68332,8 +68286,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68342,7 +68295,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)animations"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC10animationsSbvg"
               },
               {
                 "accessorKind": "set",
@@ -68360,8 +68313,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68370,7 +68322,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setAnimations:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC10animationsSbvs"
               }
             ],
             "children": [
@@ -68383,8 +68335,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -68393,7 +68344,7 @@
             "moduleName": "Sentry",
             "name": "animations",
             "printedName": "animations",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)animations"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC10animationsSbvp"
           },
           {
             "accessors": [
@@ -68420,7 +68371,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackFormConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackFormConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration"
+                            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",
@@ -68435,8 +68386,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68445,7 +68395,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)configureForm"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC13configureFormyAA0abcfD0CcSgvg"
               },
               {
                 "accessorKind": "set",
@@ -68470,7 +68420,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackFormConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackFormConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration"
+                            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",
@@ -68490,8 +68440,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68500,7 +68449,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setConfigureForm:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC13configureFormyAA0abcfD0CcSgvs"
               }
             ],
             "children": [
@@ -68524,7 +68473,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryUserFeedbackFormConfiguration",
                         "printedName": "Sentry.SentryUserFeedbackFormConfiguration",
-                        "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration"
+                        "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC"
                       }
                     ],
                     "kind": "TypeFunc",
@@ -68541,8 +68490,7 @@
             "declAttributes": [
               "Final",
               "HasInitialValue",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -68551,7 +68499,7 @@
             "moduleName": "Sentry",
             "name": "configureForm",
             "printedName": "configureForm",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)configureForm"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC13configureFormyAA0abcfD0CcSgvp"
           },
           {
             "accessors": [
@@ -68578,7 +68526,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackThemeConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackThemeConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration"
+                            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",
@@ -68593,8 +68541,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68603,7 +68550,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)configureTheme"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC14configureThemeyAA0abcfD0CcSgvg"
               },
               {
                 "accessorKind": "set",
@@ -68628,7 +68575,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackThemeConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackThemeConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration"
+                            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",
@@ -68648,8 +68595,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68658,7 +68604,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setConfigureTheme:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC14configureThemeyAA0abcfD0CcSgvs"
               }
             ],
             "children": [
@@ -68682,7 +68628,7 @@
                         "kind": "TypeNominal",
                         "name": "SentryUserFeedbackThemeConfiguration",
                         "printedName": "Sentry.SentryUserFeedbackThemeConfiguration",
-                        "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration"
+                        "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC"
                       }
                     ],
                     "kind": "TypeFunc",
@@ -68699,8 +68645,7 @@
             "declAttributes": [
               "Final",
               "HasInitialValue",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -68709,7 +68654,7 @@
             "moduleName": "Sentry",
             "name": "configureTheme",
             "printedName": "configureTheme",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)configureTheme"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC14configureThemeyAA0abcfD0CcSgvp"
           },
           {
             "accessors": [
@@ -68750,8 +68695,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68760,7 +68704,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)onFormClose"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC11onFormCloseyycSgvg"
               },
               {
                 "accessorKind": "set",
@@ -68804,8 +68748,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68814,7 +68757,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setOnFormClose:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC11onFormCloseyycSgvs"
               }
             ],
             "children": [
@@ -68854,8 +68797,7 @@
             "declAttributes": [
               "Final",
               "HasInitialValue",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -68864,7 +68806,7 @@
             "moduleName": "Sentry",
             "name": "onFormClose",
             "printedName": "onFormClose",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)onFormClose"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC11onFormCloseyycSgvp"
           },
           {
             "accessors": [
@@ -68905,8 +68847,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68915,7 +68856,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)onFormOpen"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC10onFormOpenyycSgvg"
               },
               {
                 "accessorKind": "set",
@@ -68959,8 +68900,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -68969,7 +68909,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setOnFormOpen:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC10onFormOpenyycSgvs"
               }
             ],
             "children": [
@@ -69009,8 +68949,7 @@
             "declAttributes": [
               "Final",
               "HasInitialValue",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -69019,7 +68958,7 @@
             "moduleName": "Sentry",
             "name": "onFormOpen",
             "printedName": "onFormOpen",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)onFormOpen"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC10onFormOpenyycSgvp"
           },
           {
             "accessors": [
@@ -69061,8 +69000,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69071,7 +69009,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)onSubmitError"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC13onSubmitErrorys0G0_pcSgvg"
               },
               {
                 "accessorKind": "set",
@@ -69116,8 +69054,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69126,7 +69063,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setOnSubmitError:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC13onSubmitErrorys0G0_pcSgvs"
               }
             ],
             "children": [
@@ -69167,8 +69104,7 @@
             "declAttributes": [
               "Final",
               "HasInitialValue",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -69177,7 +69113,7 @@
             "moduleName": "Sentry",
             "name": "onSubmitError",
             "printedName": "onSubmitError",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)onSubmitError"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC13onSubmitErrorys0G0_pcSgvp"
           },
           {
             "accessors": [
@@ -69232,8 +69168,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69242,7 +69177,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)onSubmitSuccess"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC15onSubmitSuccessySDySSypGcSgvg"
               },
               {
                 "accessorKind": "set",
@@ -69300,8 +69235,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69310,7 +69244,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setOnSubmitSuccess:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC15onSubmitSuccessySDySSypGcSgvs"
               }
             ],
             "children": [
@@ -69364,8 +69298,7 @@
             "declAttributes": [
               "Final",
               "HasInitialValue",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -69374,7 +69307,7 @@
             "moduleName": "Sentry",
             "name": "onSubmitSuccess",
             "printedName": "onSubmitSuccess",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)onSubmitSuccess"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC15onSubmitSuccessySDySSypGcSgvp"
           },
           {
             "accessors": [
@@ -69389,8 +69322,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69399,7 +69331,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)showFormForScreenshots"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC22showFormForScreenshotsSbvg"
               },
               {
                 "accessorKind": "set",
@@ -69417,8 +69349,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69427,7 +69358,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setShowFormForScreenshots:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC22showFormForScreenshotsSbvs"
               }
             ],
             "children": [
@@ -69440,8 +69371,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -69450,7 +69380,7 @@
             "moduleName": "Sentry",
             "name": "showFormForScreenshots",
             "printedName": "showFormForScreenshots",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)showFormForScreenshots"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC22showFormForScreenshotsSbvp"
           },
           {
             "accessors": [
@@ -69486,8 +69416,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69496,7 +69425,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)tags"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC4tagsSDySSypGSgvg"
               },
               {
                 "accessorKind": "set",
@@ -69535,8 +69464,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69545,7 +69473,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setTags:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC4tagsSDySSypGSgvs"
               }
             ],
             "children": [
@@ -69580,8 +69508,7 @@
             "declAttributes": [
               "Final",
               "HasInitialValue",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -69590,7 +69517,7 @@
             "moduleName": "Sentry",
             "name": "tags",
             "printedName": "tags",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)tags"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC4tagsSDySSypGSgvp"
           },
           {
             "accessors": [
@@ -69605,8 +69532,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69615,7 +69541,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)useShakeGesture"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC15useShakeGestureSbvg"
               },
               {
                 "accessorKind": "set",
@@ -69633,8 +69559,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69643,7 +69568,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(im)setUseShakeGesture:"
+                "usr": "s:6Sentry0A25UserFeedbackConfigurationC15useShakeGestureSbvs"
               }
             ],
             "children": [
@@ -69656,8 +69581,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -69666,17 +69590,10 @@
             "moduleName": "Sentry",
             "name": "useShakeGesture",
             "printedName": "useShakeGesture",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration(py)useShakeGesture"
+            "usr": "s:6Sentry0A25UserFeedbackConfigurationC15useShakeGestureSbvp"
           }
         ],
         "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss7CVarArgP",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP"
-          },
           {
             "kind": "Conformance",
             "mangledName": "$ss8CopyableP",
@@ -69686,63 +69603,22 @@
           },
           {
             "kind": "Conformance",
-            "mangledName": "$ss28CustomDebugStringConvertibleP",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss23CustomStringConvertibleP",
-            "name": "CustomStringConvertible",
-            "printedName": "CustomStringConvertible",
-            "usr": "s:s23CustomStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
             "mangledName": "$ss9EscapableP",
             "name": "Escapable",
             "printedName": "Escapable",
             "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSObjectProtocol",
-            "printedName": "NSObjectProtocol",
-            "usr": "c:objc(pl)NSObject"
           }
         ],
         "declAttributes": [
-          "Final",
-          "ObjC",
-          "ObjCMembers"
+          "Final"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry0A25UserFeedbackConfigurationC",
         "moduleName": "Sentry",
         "name": "SentryUserFeedbackConfiguration",
         "printedName": "SentryUserFeedbackConfiguration",
-        "superclassNames": [
-          "ObjectiveC.NSObject"
-        ],
-        "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+        "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
       },
       {
         "children": [
@@ -69752,13 +69628,8 @@
                 "kind": "TypeNominal",
                 "name": "SentryUserFeedbackFormConfiguration",
                 "printedName": "Sentry.SentryUserFeedbackFormConfiguration",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC"
               }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
@@ -69766,10 +69637,8 @@
             "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationCACycfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "init",
-            "overriding": true,
             "printedName": "init()",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)init"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationCACycfc"
           },
           {
             "accessors": [
@@ -69784,8 +69653,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -69793,7 +69661,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)addScreenshotButtonAccessibilityLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC37addScreenshotButtonAccessibilityLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -69811,17 +69679,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationC37addScreenshotButtonAccessibilityLabelSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setAddScreenshotButtonAccessibilityLabel:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setAddScreenshotButtonAccessibilityLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC37addScreenshotButtonAccessibilityLabelSSvs"
               }
             ],
             "children": [
@@ -69833,8 +69699,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -69842,7 +69707,7 @@
             "moduleName": "Sentry",
             "name": "addScreenshotButtonAccessibilityLabel",
             "printedName": "addScreenshotButtonAccessibilityLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)addScreenshotButtonAccessibilityLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC37addScreenshotButtonAccessibilityLabelSSvp"
           },
           {
             "accessors": [
@@ -69857,8 +69722,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69867,7 +69731,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)addScreenshotButtonLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC24addScreenshotButtonLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -69885,8 +69749,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -69895,7 +69758,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setAddScreenshotButtonLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC24addScreenshotButtonLabelSSvs"
               }
             ],
             "children": [
@@ -69908,8 +69771,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -69918,7 +69780,7 @@
             "moduleName": "Sentry",
             "name": "addScreenshotButtonLabel",
             "printedName": "addScreenshotButtonLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)addScreenshotButtonLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC24addScreenshotButtonLabelSSvp"
           },
           {
             "accessors": [
@@ -69933,8 +69795,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -69942,7 +69803,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)cancelButtonAccessibilityLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC30cancelButtonAccessibilityLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -69960,17 +69821,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationC30cancelButtonAccessibilityLabelSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setCancelButtonAccessibilityLabel:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setCancelButtonAccessibilityLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC30cancelButtonAccessibilityLabelSSvs"
               }
             ],
             "children": [
@@ -69982,8 +69841,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -69991,7 +69849,7 @@
             "moduleName": "Sentry",
             "name": "cancelButtonAccessibilityLabel",
             "printedName": "cancelButtonAccessibilityLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)cancelButtonAccessibilityLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC30cancelButtonAccessibilityLabelSSvp"
           },
           {
             "accessors": [
@@ -70006,8 +69864,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70016,7 +69873,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)cancelButtonLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC17cancelButtonLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70034,8 +69891,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70044,7 +69900,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setCancelButtonLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC17cancelButtonLabelSSvs"
               }
             ],
             "children": [
@@ -70057,8 +69913,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70067,7 +69922,7 @@
             "moduleName": "Sentry",
             "name": "cancelButtonLabel",
             "printedName": "cancelButtonLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)cancelButtonLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC17cancelButtonLabelSSvp"
           },
           {
             "accessors": [
@@ -70082,8 +69937,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70092,7 +69946,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)emailLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC10emailLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70110,8 +69964,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70120,7 +69973,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setEmailLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC10emailLabelSSvs"
               }
             ],
             "children": [
@@ -70133,8 +69986,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70143,7 +69995,7 @@
             "moduleName": "Sentry",
             "name": "emailLabel",
             "printedName": "emailLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)emailLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC10emailLabelSSvp"
           },
           {
             "accessors": [
@@ -70158,8 +70010,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70168,7 +70019,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)emailPlaceholder"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC16emailPlaceholderSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70186,8 +70037,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70196,7 +70046,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setEmailPlaceholder:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC16emailPlaceholderSSvs"
               }
             ],
             "children": [
@@ -70209,8 +70059,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70219,7 +70068,7 @@
             "moduleName": "Sentry",
             "name": "emailPlaceholder",
             "printedName": "emailPlaceholder",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)emailPlaceholder"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC16emailPlaceholderSSvp"
           },
           {
             "accessors": [
@@ -70234,8 +70083,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -70243,7 +70091,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)emailTextFieldAccessibilityLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC32emailTextFieldAccessibilityLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70261,17 +70109,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationC32emailTextFieldAccessibilityLabelSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setEmailTextFieldAccessibilityLabel:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setEmailTextFieldAccessibilityLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC32emailTextFieldAccessibilityLabelSSvs"
               }
             ],
             "children": [
@@ -70283,8 +70129,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -70292,7 +70137,7 @@
             "moduleName": "Sentry",
             "name": "emailTextFieldAccessibilityLabel",
             "printedName": "emailTextFieldAccessibilityLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)emailTextFieldAccessibilityLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC32emailTextFieldAccessibilityLabelSSvp"
           },
           {
             "accessors": [
@@ -70307,8 +70152,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70317,7 +70161,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)enableScreenshot"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC16enableScreenshotSbvg"
               },
               {
                 "accessorKind": "set",
@@ -70335,8 +70179,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70345,7 +70188,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setEnableScreenshot:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC16enableScreenshotSbvs"
               }
             ],
             "children": [
@@ -70358,8 +70201,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70368,7 +70210,7 @@
             "moduleName": "Sentry",
             "name": "enableScreenshot",
             "printedName": "enableScreenshot",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)enableScreenshot"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC16enableScreenshotSbvp"
           },
           {
             "accessors": [
@@ -70383,8 +70225,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70393,7 +70234,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)formTitle"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9formTitleSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70411,8 +70252,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70421,7 +70261,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setFormTitle:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9formTitleSSvs"
               }
             ],
             "children": [
@@ -70434,8 +70274,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70444,7 +70283,7 @@
             "moduleName": "Sentry",
             "name": "formTitle",
             "printedName": "formTitle",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)formTitle"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9formTitleSSvp"
           },
           {
             "accessors": [
@@ -70459,8 +70298,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70469,7 +70307,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)isEmailRequired"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15isEmailRequiredSbvg"
               },
               {
                 "accessorKind": "set",
@@ -70487,8 +70325,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70497,7 +70334,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setIsEmailRequired:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15isEmailRequiredSbvs"
               }
             ],
             "children": [
@@ -70510,8 +70347,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70520,7 +70356,7 @@
             "moduleName": "Sentry",
             "name": "isEmailRequired",
             "printedName": "isEmailRequired",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)isEmailRequired"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15isEmailRequiredSbvp"
           },
           {
             "accessors": [
@@ -70535,8 +70371,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70545,7 +70380,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)isNameRequired"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC14isNameRequiredSbvg"
               },
               {
                 "accessorKind": "set",
@@ -70563,8 +70398,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70573,7 +70407,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setIsNameRequired:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC14isNameRequiredSbvs"
               }
             ],
             "children": [
@@ -70586,8 +70420,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70596,7 +70429,7 @@
             "moduleName": "Sentry",
             "name": "isNameRequired",
             "printedName": "isNameRequired",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)isNameRequired"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC14isNameRequiredSbvp"
           },
           {
             "accessors": [
@@ -70611,8 +70444,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70621,7 +70453,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)isRequiredLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15isRequiredLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70639,8 +70471,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70649,7 +70480,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setIsRequiredLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15isRequiredLabelSSvs"
               }
             ],
             "children": [
@@ -70662,8 +70493,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70672,7 +70502,7 @@
             "moduleName": "Sentry",
             "name": "isRequiredLabel",
             "printedName": "isRequiredLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)isRequiredLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15isRequiredLabelSSvp"
           },
           {
             "accessors": [
@@ -70687,8 +70517,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70697,7 +70526,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)messageLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC12messageLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70715,8 +70544,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70725,7 +70553,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setMessageLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC12messageLabelSSvs"
               }
             ],
             "children": [
@@ -70738,8 +70566,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70748,7 +70575,7 @@
             "moduleName": "Sentry",
             "name": "messageLabel",
             "printedName": "messageLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)messageLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC12messageLabelSSvp"
           },
           {
             "accessors": [
@@ -70763,8 +70590,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70773,7 +70599,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)messagePlaceholder"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC18messagePlaceholderSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70791,8 +70617,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70801,7 +70626,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setMessagePlaceholder:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC18messagePlaceholderSSvs"
               }
             ],
             "children": [
@@ -70814,8 +70639,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70824,7 +70648,7 @@
             "moduleName": "Sentry",
             "name": "messagePlaceholder",
             "printedName": "messagePlaceholder",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)messagePlaceholder"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC18messagePlaceholderSSvp"
           },
           {
             "accessors": [
@@ -70839,8 +70663,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -70848,7 +70671,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)messageTextViewAccessibilityLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC33messageTextViewAccessibilityLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70866,17 +70689,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationC33messageTextViewAccessibilityLabelSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setMessageTextViewAccessibilityLabel:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setMessageTextViewAccessibilityLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC33messageTextViewAccessibilityLabelSSvs"
               }
             ],
             "children": [
@@ -70888,8 +70709,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -70897,7 +70717,7 @@
             "moduleName": "Sentry",
             "name": "messageTextViewAccessibilityLabel",
             "printedName": "messageTextViewAccessibilityLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)messageTextViewAccessibilityLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC33messageTextViewAccessibilityLabelSSvp"
           },
           {
             "accessors": [
@@ -70912,8 +70732,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70922,7 +70741,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)nameLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9nameLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -70940,8 +70759,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70950,7 +70768,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setNameLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9nameLabelSSvs"
               }
             ],
             "children": [
@@ -70963,8 +70781,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -70973,7 +70790,7 @@
             "moduleName": "Sentry",
             "name": "nameLabel",
             "printedName": "nameLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)nameLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9nameLabelSSvp"
           },
           {
             "accessors": [
@@ -70988,8 +70805,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -70998,7 +70814,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)namePlaceholder"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15namePlaceholderSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71016,8 +70832,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71026,7 +70841,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setNamePlaceholder:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15namePlaceholderSSvs"
               }
             ],
             "children": [
@@ -71039,8 +70854,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71049,7 +70863,7 @@
             "moduleName": "Sentry",
             "name": "namePlaceholder",
             "printedName": "namePlaceholder",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)namePlaceholder"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC15namePlaceholderSSvp"
           },
           {
             "accessors": [
@@ -71064,8 +70878,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -71073,7 +70886,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)nameTextFieldAccessibilityLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC31nameTextFieldAccessibilityLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71091,17 +70904,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationC31nameTextFieldAccessibilityLabelSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setNameTextFieldAccessibilityLabel:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setNameTextFieldAccessibilityLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC31nameTextFieldAccessibilityLabelSSvs"
               }
             ],
             "children": [
@@ -71113,8 +70924,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -71122,7 +70932,7 @@
             "moduleName": "Sentry",
             "name": "nameTextFieldAccessibilityLabel",
             "printedName": "nameTextFieldAccessibilityLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)nameTextFieldAccessibilityLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC31nameTextFieldAccessibilityLabelSSvp"
           },
           {
             "accessors": [
@@ -71137,8 +70947,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -71146,7 +70955,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)removeScreenshotButtonAccessibilityLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC40removeScreenshotButtonAccessibilityLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71164,17 +70973,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationC40removeScreenshotButtonAccessibilityLabelSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setRemoveScreenshotButtonAccessibilityLabel:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setRemoveScreenshotButtonAccessibilityLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC40removeScreenshotButtonAccessibilityLabelSSvs"
               }
             ],
             "children": [
@@ -71186,8 +70993,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -71195,7 +71001,7 @@
             "moduleName": "Sentry",
             "name": "removeScreenshotButtonAccessibilityLabel",
             "printedName": "removeScreenshotButtonAccessibilityLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)removeScreenshotButtonAccessibilityLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC40removeScreenshotButtonAccessibilityLabelSSvp"
           },
           {
             "accessors": [
@@ -71210,8 +71016,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71220,7 +71025,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)removeScreenshotButtonLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC27removeScreenshotButtonLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71238,8 +71043,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71248,7 +71052,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setRemoveScreenshotButtonLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC27removeScreenshotButtonLabelSSvs"
               }
             ],
             "children": [
@@ -71261,8 +71065,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71271,7 +71074,7 @@
             "moduleName": "Sentry",
             "name": "removeScreenshotButtonLabel",
             "printedName": "removeScreenshotButtonLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)removeScreenshotButtonLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC27removeScreenshotButtonLabelSSvp"
           },
           {
             "accessors": [
@@ -71286,8 +71089,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71296,7 +71098,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)screenshotAccessibilityLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC28screenshotAccessibilityLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71314,8 +71116,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71324,7 +71125,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setScreenshotAccessibilityLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC28screenshotAccessibilityLabelSSvs"
               }
             ],
             "children": [
@@ -71337,8 +71138,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71347,7 +71147,7 @@
             "moduleName": "Sentry",
             "name": "screenshotAccessibilityLabel",
             "printedName": "screenshotAccessibilityLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)screenshotAccessibilityLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC28screenshotAccessibilityLabelSSvp"
           },
           {
             "accessors": [
@@ -71362,8 +71162,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71372,7 +71171,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)screenshotErrorText"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC19screenshotErrorTextSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71390,8 +71189,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71400,7 +71198,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setScreenshotErrorText:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC19screenshotErrorTextSSvs"
               }
             ],
             "children": [
@@ -71413,8 +71211,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71423,7 +71220,7 @@
             "moduleName": "Sentry",
             "name": "screenshotErrorText",
             "printedName": "screenshotErrorText",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)screenshotErrorText"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC19screenshotErrorTextSSvp"
           },
           {
             "accessors": [
@@ -71438,8 +71235,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71448,7 +71244,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)showBranding"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC12showBrandingSbvg"
               },
               {
                 "accessorKind": "set",
@@ -71466,8 +71262,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71476,7 +71271,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setShowBranding:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC12showBrandingSbvs"
               }
             ],
             "children": [
@@ -71489,8 +71284,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71499,7 +71293,7 @@
             "moduleName": "Sentry",
             "name": "showBranding",
             "printedName": "showBranding",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)showBranding"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC12showBrandingSbvp"
           },
           {
             "accessors": [
@@ -71514,8 +71308,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71524,7 +71317,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)showEmail"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9showEmailSbvg"
               },
               {
                 "accessorKind": "set",
@@ -71542,8 +71335,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71552,7 +71344,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setShowEmail:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9showEmailSbvs"
               }
             ],
             "children": [
@@ -71565,8 +71357,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71575,7 +71366,7 @@
             "moduleName": "Sentry",
             "name": "showEmail",
             "printedName": "showEmail",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)showEmail"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC9showEmailSbvp"
           },
           {
             "accessors": [
@@ -71590,8 +71381,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71600,7 +71390,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)showName"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC8showNameSbvg"
               },
               {
                 "accessorKind": "set",
@@ -71618,8 +71408,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71628,7 +71417,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setShowName:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC8showNameSbvs"
               }
             ],
             "children": [
@@ -71641,8 +71430,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71651,7 +71439,7 @@
             "moduleName": "Sentry",
             "name": "showName",
             "printedName": "showName",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)showName"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC8showNameSbvp"
           },
           {
             "accessors": [
@@ -71666,8 +71454,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -71675,7 +71462,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)submitButtonAccessibilityLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC30submitButtonAccessibilityLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71693,17 +71480,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationC30submitButtonAccessibilityLabelSSvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setSubmitButtonAccessibilityLabel:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setSubmitButtonAccessibilityLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC30submitButtonAccessibilityLabelSSvs"
               }
             ],
             "children": [
@@ -71715,8 +71500,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -71724,7 +71508,7 @@
             "moduleName": "Sentry",
             "name": "submitButtonAccessibilityLabel",
             "printedName": "submitButtonAccessibilityLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)submitButtonAccessibilityLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC30submitButtonAccessibilityLabelSSvp"
           },
           {
             "accessors": [
@@ -71739,8 +71523,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71749,7 +71532,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)submitButtonLabel"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC17submitButtonLabelSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71767,8 +71550,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71777,7 +71559,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setSubmitButtonLabel:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC17submitButtonLabelSSvs"
               }
             ],
             "children": [
@@ -71790,8 +71572,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71800,7 +71581,7 @@
             "moduleName": "Sentry",
             "name": "submitButtonLabel",
             "printedName": "submitButtonLabel",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)submitButtonLabel"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC17submitButtonLabelSSvp"
           },
           {
             "accessors": [
@@ -71815,8 +71596,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71825,7 +71605,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)unexpectedErrorText"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC19unexpectedErrorTextSSvg"
               },
               {
                 "accessorKind": "set",
@@ -71843,8 +71623,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71853,7 +71632,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setUnexpectedErrorText:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC19unexpectedErrorTextSSvs"
               }
             ],
             "children": [
@@ -71866,8 +71645,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71876,7 +71654,7 @@
             "moduleName": "Sentry",
             "name": "unexpectedErrorText",
             "printedName": "unexpectedErrorText",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)unexpectedErrorText"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC19unexpectedErrorTextSSvp"
           },
           {
             "accessors": [
@@ -71891,8 +71669,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71901,7 +71678,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)useSentryUser"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC03useaB0Sbvg"
               },
               {
                 "accessorKind": "set",
@@ -71919,8 +71696,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71929,7 +71705,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setUseSentryUser:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC03useaB0Sbvs"
               }
             ],
             "children": [
@@ -71942,8 +71718,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -71952,7 +71727,7 @@
             "moduleName": "Sentry",
             "name": "useSentryUser",
             "printedName": "useSentryUser",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)useSentryUser"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC03useaB0Sbvp"
           },
           {
             "accessors": [
@@ -71980,8 +71755,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -71990,7 +71764,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)validationErrorMessage"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC22validationErrorMessageySSSbcvg"
               },
               {
                 "accessorKind": "set",
@@ -72021,8 +71795,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -72031,7 +71804,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(im)setValidationErrorMessage:"
+                "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC22validationErrorMessageySSSbcvs"
               }
             ],
             "children": [
@@ -72057,8 +71830,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -72067,17 +71839,10 @@
             "moduleName": "Sentry",
             "name": "validationErrorMessage",
             "printedName": "validationErrorMessage",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration(py)validationErrorMessage"
+            "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC22validationErrorMessageySSSbcvp"
           }
         ],
         "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss7CVarArgP",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP"
-          },
           {
             "kind": "Conformance",
             "mangledName": "$ss8CopyableP",
@@ -72087,63 +71852,22 @@
           },
           {
             "kind": "Conformance",
-            "mangledName": "$ss28CustomDebugStringConvertibleP",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss23CustomStringConvertibleP",
-            "name": "CustomStringConvertible",
-            "printedName": "CustomStringConvertible",
-            "usr": "s:s23CustomStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
             "mangledName": "$ss9EscapableP",
             "name": "Escapable",
             "printedName": "Escapable",
             "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSObjectProtocol",
-            "printedName": "NSObjectProtocol",
-            "usr": "c:objc(pl)NSObject"
           }
         ],
         "declAttributes": [
-          "Final",
-          "ObjC",
-          "ObjCMembers"
+          "Final"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry0A29UserFeedbackFormConfigurationC",
         "moduleName": "Sentry",
         "name": "SentryUserFeedbackFormConfiguration",
         "printedName": "SentryUserFeedbackFormConfiguration",
-        "superclassNames": [
-          "ObjectiveC.NSObject"
-        ],
-        "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackFormConfiguration"
+        "usr": "s:6Sentry0A29UserFeedbackFormConfigurationC"
       },
       {
         "children": [
@@ -72195,7 +71919,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                            "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",
@@ -72762,7 +72486,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                            "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",
@@ -73102,13 +72826,8 @@
                 "kind": "TypeNominal",
                 "name": "SentryUserFeedbackThemeConfiguration",
                 "printedName": "Sentry.SentryUserFeedbackThemeConfiguration",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC"
               }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
@@ -73116,10 +72835,8 @@
             "mangledName": "$s6Sentry0A30UserFeedbackThemeConfigurationCACycfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "init",
-            "overriding": true,
             "printedName": "init()",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)init"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationCACycfc"
           },
           {
             "children": [
@@ -73153,16 +72870,12 @@
                     "usr": "c:objc(cs)UIColor"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Constructor",
                 "init_kind": "Designated",
                 "kind": "Constructor",
                 "mangledName": "$s6Sentry0A30UserFeedbackThemeConfigurationC0A23FormElementOutlineStyleC5color12cornerRadius12outlineWidthAESo7UIColorC_12CoreGraphics7CGFloatVAMtcfc",
                 "moduleName": "Sentry",
                 "name": "init",
-                "objc_name": "initWithColor:cornerRadius:outlineWidth:",
                 "printedName": "init(color:cornerRadius:outlineWidth:)",
                 "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC0A23FormElementOutlineStyleC5color12cornerRadius12outlineWidthAESo7UIColorC_14CoreFoundation7CGFloatVAMtcfc"
               },
@@ -73389,13 +73102,6 @@
             "conformances": [
               {
                 "kind": "Conformance",
-                "mangledName": "$ss7CVarArgP",
-                "name": "CVarArg",
-                "printedName": "CVarArg",
-                "usr": "s:s7CVarArgP"
-              },
-              {
-                "kind": "Conformance",
                 "mangledName": "$ss8CopyableP",
                 "name": "Copyable",
                 "printedName": "Copyable",
@@ -73403,49 +73109,14 @@
               },
               {
                 "kind": "Conformance",
-                "mangledName": "$ss28CustomDebugStringConvertibleP",
-                "name": "CustomDebugStringConvertible",
-                "printedName": "CustomDebugStringConvertible",
-                "usr": "s:s28CustomDebugStringConvertibleP"
-              },
-              {
-                "kind": "Conformance",
-                "mangledName": "$ss23CustomStringConvertibleP",
-                "name": "CustomStringConvertible",
-                "printedName": "CustomStringConvertible",
-                "usr": "s:s23CustomStringConvertibleP"
-              },
-              {
-                "kind": "Conformance",
-                "mangledName": "$sSQ",
-                "name": "Equatable",
-                "printedName": "Equatable",
-                "usr": "s:SQ"
-              },
-              {
-                "kind": "Conformance",
                 "mangledName": "$ss9EscapableP",
                 "name": "Escapable",
                 "printedName": "Escapable",
                 "usr": "s:s9EscapableP"
-              },
-              {
-                "kind": "Conformance",
-                "mangledName": "$sSH",
-                "name": "Hashable",
-                "printedName": "Hashable",
-                "usr": "s:SH"
-              },
-              {
-                "kind": "Conformance",
-                "name": "NSObjectProtocol",
-                "printedName": "NSObjectProtocol",
-                "usr": "c:objc(pl)NSObject"
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Class",
             "kind": "TypeDecl",
@@ -73453,10 +73124,6 @@
             "moduleName": "Sentry",
             "name": "SentryFormElementOutlineStyle",
             "printedName": "SentryFormElementOutlineStyle",
-            "superclassNames": [
-              "ObjectiveC.NSObject"
-            ],
-            "superclassUsr": "c:objc(cs)NSObject",
             "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC0A23FormElementOutlineStyleC"
           },
           {
@@ -73472,8 +73139,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73482,7 +73148,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)background"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10backgroundSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -73500,8 +73166,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73510,7 +73175,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setBackground:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10backgroundSo7UIColorCvs"
               }
             ],
             "children": [
@@ -73523,8 +73188,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -73533,7 +73197,7 @@
             "moduleName": "Sentry",
             "name": "background",
             "printedName": "background",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)background"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10backgroundSo7UIColorCvp"
           },
           {
             "accessors": [
@@ -73548,8 +73212,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73558,7 +73221,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)buttonBackground"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16buttonBackgroundSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -73576,8 +73239,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73586,7 +73248,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setButtonBackground:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16buttonBackgroundSo7UIColorCvs"
               }
             ],
             "children": [
@@ -73599,8 +73261,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -73609,7 +73270,7 @@
             "moduleName": "Sentry",
             "name": "buttonBackground",
             "printedName": "buttonBackground",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)buttonBackground"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16buttonBackgroundSo7UIColorCvp"
           },
           {
             "accessors": [
@@ -73624,8 +73285,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -73633,7 +73293,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)buttonForeground"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16buttonForegroundSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -73651,17 +73311,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A30UserFeedbackThemeConfigurationC16buttonForegroundSo7UIColorCvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setButtonForeground:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setButtonForeground:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16buttonForegroundSo7UIColorCvs"
               }
             ],
             "children": [
@@ -73673,8 +73331,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -73682,7 +73339,7 @@
             "moduleName": "Sentry",
             "name": "buttonForeground",
             "printedName": "buttonForeground",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)buttonForeground"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16buttonForegroundSo7UIColorCvp"
           },
           {
             "accessors": [
@@ -73697,8 +73354,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73707,7 +73363,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)errorColor"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10errorColorSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -73725,8 +73381,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73735,7 +73390,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setErrorColor:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10errorColorSo7UIColorCvs"
               }
             ],
             "children": [
@@ -73748,8 +73403,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -73758,7 +73412,7 @@
             "moduleName": "Sentry",
             "name": "errorColor",
             "printedName": "errorColor",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)errorColor"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10errorColorSo7UIColorCvp"
           },
           {
             "accessors": [
@@ -73781,8 +73435,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -73790,7 +73443,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)fontFamily"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10fontFamilySSSgvg"
               },
               {
                 "accessorKind": "set",
@@ -73816,17 +73469,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A30UserFeedbackThemeConfigurationC10fontFamilySSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setFontFamily:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setFontFamily:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10fontFamilySSSgvs"
               }
             ],
             "children": [
@@ -73846,8 +73497,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -73855,7 +73505,7 @@
             "moduleName": "Sentry",
             "name": "fontFamily",
             "printedName": "fontFamily",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)fontFamily"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10fontFamilySSSgvp"
           },
           {
             "accessors": [
@@ -73870,8 +73520,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73880,7 +73529,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)foreground"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10foregroundSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -73898,8 +73547,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73908,7 +73556,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setForeground:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10foregroundSo7UIColorCvs"
               }
             ],
             "children": [
@@ -73921,8 +73569,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -73931,7 +73578,7 @@
             "moduleName": "Sentry",
             "name": "foreground",
             "printedName": "foreground",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)foreground"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC10foregroundSo7UIColorCvp"
           },
           {
             "accessors": [
@@ -73946,8 +73593,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73956,7 +73602,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)inputBackground"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC15inputBackgroundSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -73974,8 +73620,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -73984,7 +73629,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setInputBackground:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC15inputBackgroundSo7UIColorCvs"
               }
             ],
             "children": [
@@ -73997,8 +73642,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -74007,7 +73651,7 @@
             "moduleName": "Sentry",
             "name": "inputBackground",
             "printedName": "inputBackground",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)inputBackground"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC15inputBackgroundSo7UIColorCvp"
           },
           {
             "accessors": [
@@ -74022,8 +73666,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74032,7 +73675,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)inputForeground"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC15inputForegroundSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -74050,8 +73693,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74060,7 +73702,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setInputForeground:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC15inputForegroundSo7UIColorCvs"
               }
             ],
             "children": [
@@ -74073,8 +73715,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -74083,7 +73724,7 @@
             "moduleName": "Sentry",
             "name": "inputForeground",
             "printedName": "inputForeground",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)inputForeground"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC15inputForegroundSo7UIColorCvp"
           },
           {
             "accessors": [
@@ -74098,8 +73739,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -74107,7 +73747,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)outlineStyle"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC12outlineStyleAC0a18FormElementOutlineG0Cvg"
               },
               {
                 "accessorKind": "set",
@@ -74125,17 +73765,15 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry0A30UserFeedbackThemeConfigurationC12outlineStyleAC0a18FormElementOutlineG0Cvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setOutlineStyle:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setOutlineStyle:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC12outlineStyleAC0a18FormElementOutlineG0Cvs"
               }
             ],
             "children": [
@@ -74147,8 +73785,7 @@
               }
             ],
             "declAttributes": [
-              "Final",
-              "ObjC"
+              "Final"
             ],
             "declKind": "Var",
             "kind": "Var",
@@ -74156,7 +73793,7 @@
             "moduleName": "Sentry",
             "name": "outlineStyle",
             "printedName": "outlineStyle",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)outlineStyle"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC12outlineStyleAC0a18FormElementOutlineG0Cvp"
           },
           {
             "accessors": [
@@ -74171,8 +73808,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74181,7 +73817,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)submitBackground"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16submitBackgroundSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -74199,8 +73835,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74209,7 +73844,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setSubmitBackground:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16submitBackgroundSo7UIColorCvs"
               }
             ],
             "children": [
@@ -74222,8 +73857,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -74232,7 +73866,7 @@
             "moduleName": "Sentry",
             "name": "submitBackground",
             "printedName": "submitBackground",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)submitBackground"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16submitBackgroundSo7UIColorCvp"
           },
           {
             "accessors": [
@@ -74247,8 +73881,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74257,7 +73890,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)submitForeground"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16submitForegroundSo7UIColorCvg"
               },
               {
                 "accessorKind": "set",
@@ -74275,8 +73908,7 @@
                   }
                 ],
                 "declAttributes": [
-                  "Final",
-                  "ObjC"
+                  "Final"
                 ],
                 "declKind": "Accessor",
                 "implicit": true,
@@ -74285,7 +73917,7 @@
                 "moduleName": "Sentry",
                 "name": "Set",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(im)setSubmitForeground:"
+                "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16submitForegroundSo7UIColorCvs"
               }
             ],
             "children": [
@@ -74298,8 +73930,7 @@
             ],
             "declAttributes": [
               "Final",
-              "HasStorage",
-              "ObjC"
+              "HasStorage"
             ],
             "declKind": "Var",
             "hasStorage": true,
@@ -74308,17 +73939,10 @@
             "moduleName": "Sentry",
             "name": "submitForeground",
             "printedName": "submitForeground",
-            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration(py)submitForeground"
+            "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC16submitForegroundSo7UIColorCvp"
           }
         ],
         "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss7CVarArgP",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP"
-          },
           {
             "kind": "Conformance",
             "mangledName": "$ss8CopyableP",
@@ -74328,63 +73952,22 @@
           },
           {
             "kind": "Conformance",
-            "mangledName": "$ss28CustomDebugStringConvertibleP",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss23CustomStringConvertibleP",
-            "name": "CustomStringConvertible",
-            "printedName": "CustomStringConvertible",
-            "usr": "s:s23CustomStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
             "mangledName": "$ss9EscapableP",
             "name": "Escapable",
             "printedName": "Escapable",
             "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSObjectProtocol",
-            "printedName": "NSObjectProtocol",
-            "usr": "c:objc(pl)NSObject"
           }
         ],
         "declAttributes": [
-          "Final",
-          "ObjC",
-          "ObjCMembers"
+          "Final"
         ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry0A30UserFeedbackThemeConfigurationC",
         "moduleName": "Sentry",
         "name": "SentryUserFeedbackThemeConfiguration",
         "printedName": "SentryUserFeedbackThemeConfiguration",
-        "superclassNames": [
-          "ObjectiveC.NSObject"
-        ],
-        "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackThemeConfiguration"
+        "usr": "s:6Sentry0A30UserFeedbackThemeConfigurationC"
       },
       {
         "children": [
@@ -82587,7 +82170,7 @@
                             "kind": "TypeNominal",
                             "name": "SentryUserFeedbackConfiguration",
                             "printedName": "Sentry.SentryUserFeedbackConfiguration",
-                            "usr": "c:@M@Sentry@objc(cs)SentryUserFeedbackConfiguration"
+                            "usr": "s:6Sentry0A25UserFeedbackConfigurationC"
                           }
                         ],
                         "kind": "TypeFunc",

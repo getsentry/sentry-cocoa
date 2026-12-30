@@ -112,7 +112,6 @@
 @class SentryHint;
 @class SentryTransaction;
 @class SentrySamplingContext;
-@class SentryUserFeedbackConfiguration;
 @class SentryLog;
 @protocol SentrySpan;
 
@@ -194,13 +193,3 @@ typedef NSNumber *_Nullable (^SentryTracesSamplerCallback)(
  */
 typedef NS_ENUM(NSInteger, SentryTransactionNameSource); // This is a forward declaration, the
                                                          // actual enum is implemented in Swift.
-
-#if TARGET_OS_IOS && SENTRY_HAS_UIKIT
-
-/**
- * Block used to configure the user feedback form, presentation behaviors and submission data.
- */
-typedef void (^SentryUserFeedbackConfigurationBlock)(
-    SentryUserFeedbackConfiguration *_Nonnull configuration);
-
-#endif // TARGET_OS_IOS && SENTRY_HAS_UIKIT

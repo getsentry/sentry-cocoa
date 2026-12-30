@@ -6,8 +6,10 @@ import UIKit
 /**
  * Settings for overriding theming components for the User Feedback form.
  */
-@objcMembers
-public final class SentryUserFeedbackThemeConfiguration: NSObject {
+public final class SentryUserFeedbackThemeConfiguration {
+    /// Creates a configuration with the default values.
+    public init() {}
+
     /**
      * The font family to use for form text elements.
      * - note: Defaults to the system default, if this property is `nil`.
@@ -79,7 +81,7 @@ public final class SentryUserFeedbackThemeConfiguration: NSObject {
      * Foreground color for the cancel and screenshot buttons.
      * - note: Default: Same as `foreground` for both dark and light modes
      */
-    @nonobjc var buttonForegroundOverride: UIColor?
+    var buttonForegroundOverride: UIColor?
     public var buttonForeground: UIColor {
         get { buttonForegroundOverride ?? foreground }
         set { buttonForegroundOverride = newValue }
@@ -97,7 +99,7 @@ public final class SentryUserFeedbackThemeConfiguration: NSObject {
      */
     public var errorColor = UIScreen.main.traitCollection.userInterfaceStyle == .dark ? UIColor(red: 245 / 255, green: 84 / 255, blue: 89 / 255, alpha: 1) : UIColor(red: 223 / 255, green: 51 / 255, blue: 56 / 255, alpha: 1)
     
-    @objc public final class SentryFormElementOutlineStyle: NSObject {
+    public final class SentryFormElementOutlineStyle {
         /**
          * Outline color for form inputs.
          * - note: Default: The system default of a UITextField outline with borderStyle of .roundedRect.
@@ -116,7 +118,7 @@ public final class SentryUserFeedbackThemeConfiguration: NSObject {
          */
         public var outlineWidth: CGFloat = 0.5
         
-        @objc public init(color: UIColor = UIColor(white: 204 / 255, alpha: 1), cornerRadius: CGFloat = 5, outlineWidth: CGFloat = 0.5) {
+        public init(color: UIColor = UIColor(white: 204 / 255, alpha: 1), cornerRadius: CGFloat = 5, outlineWidth: CGFloat = 0.5) {
             self.color = color
             self.cornerRadius = cornerRadius
             self.outlineWidth = outlineWidth
@@ -124,7 +126,7 @@ public final class SentryUserFeedbackThemeConfiguration: NSObject {
     }
     
     /**
-     * - note: We need to keep a reference to a default instance of this for comparison purposes later. We don't use the default to give UITextFields a default style, instead, we use `UITextField.BorderStyle.roundedRect` if `SentryUserFeedbackThemeConfiguration.outlineStyle == defaultOutlineStyle`.
+     * - note: We need to keep a reference to a default instance of this for comparison purposes later. We don't use the default to give UITextFields a default style, instead, we use `UITextField.BorderStyle.roundedRect` if `SentryUserFeedbackThemeConfiguration.outlineStyle === defaultOutlineStyle`.
      */
     let defaultOutlineStyle = SentryFormElementOutlineStyle()
     
@@ -133,8 +135,8 @@ public final class SentryUserFeedbackThemeConfiguration: NSObject {
      */
     public lazy var outlineStyle: SentryFormElementOutlineStyle = defaultOutlineStyle
     
-    @nonobjc var usesDefaultOutlineStyle: Bool {
-        outlineStyle == defaultOutlineStyle
+    var usesDefaultOutlineStyle: Bool {
+        outlineStyle === defaultOutlineStyle
     }
 
     /**
