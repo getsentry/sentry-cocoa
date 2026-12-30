@@ -36,6 +36,24 @@ class SentryViewPhotographerTests: XCTestCase {
         }
     }
     
+    private final class DeferredTestViewRenderer: SentryDeferredViewRenderer {
+        private(set) var capturedOnMainThread: Bool?
+        private(set) var createdOnMainThread: Bool?
+
+        func render(view: UIView) -> UIImage {
+            XCTFail("Expected a deferred capture")
+            return UIImage()
+        }
+
+        func renderDeferred(view: UIView) -> () -> UIImage {
+            capturedOnMainThread = Thread.isMainThread
+            return {
+                self.createdOnMainThread = Thread.isMainThread
+                return UIImage()
+            }
+        }
+    }
+
     private func sut(dateProvider: SentryCurrentDateProvider = SentryDefaultCurrentDateProvider()) -> SentryViewPhotographer {
         return SentryViewPhotographer(
             renderer: TestViewRenderer(),
@@ -64,6 +82,22 @@ class SentryViewPhotographerTests: XCTestCase {
         wait(for: [expectation], timeout: 1)
     }
     
+    func testImage_whenRendererIsDeferred_shouldCreateImageOffMainThread() {
+        // -- Arrange --
+        let renderer = DeferredTestViewRenderer()
+        let photographer = SentryViewPhotographer(renderer: renderer, redactOptions: TestRedactOptions(), enableMaskRendererV2: true)
+        let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 50, height: 50))
+        let expectation = expectation(description: "Image rendered")
+
+        // -- Act --
+        photographer.image(view: rootView) { _ in expectation.fulfill() }
+
+        // -- Assert --
+        wait(for: [expectation], timeout: 1)
+        XCTAssertEqual(renderer.capturedOnMainThread, true)
+        XCTAssertEqual(renderer.createdOnMainThread, false)
+    }
+
     private func prepare(views: [UIView]) -> UIImage? {
         let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 50, height: 50))
         rootView.backgroundColor = .white

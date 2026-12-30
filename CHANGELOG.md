@@ -6,6 +6,10 @@
 
 - Isolate transport rate limits by DSN so backoff from one Sentry project no longer drops events bound for another (#10214)
 
+### Improvements
+
+- Reduce main-thread time of Session Replay captures by creating the screenshot pixels on a background queue on iOS, tvOS, and visionOS 26 and newer, and by capturing into a Display P3 bitmap on older versions (#10277)
+
 ## 9.38.0
 
 ### Fixes
