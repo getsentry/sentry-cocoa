@@ -19,6 +19,7 @@ public struct SentryInternalApi {
         & SentryInternalEnvelopeApi.Dependencies
         & SentryInternalScopeApi.Dependencies
         & SentryInternalCrashApi.Dependencies
+        & SentryInternalStacktraceApi.Dependencies
         & OptionsDeserializerProvider
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     typealias PlatformDependencies = BaseDependencies
@@ -68,6 +69,9 @@ public struct SentryInternalApi {
 
     /// Crash reporting for hybrid SDKs.
     public let crash: SentryInternalCrashApi
+
+    /// Stack trace creation for hybrid SDKs.
+    public let stacktrace: SentryInternalStacktraceApi
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     /// Frame tracking metrics for hybrid SDKs.
@@ -129,6 +133,7 @@ public struct SentryInternalApi {
         self.swizzle = SentryInternalSwizzleApi()
         self.appStart = SentryInternalAppStartApi()
         self.crash = SentryInternalCrashApi(dependencies: dependencies)
+        self.stacktrace = SentryInternalStacktraceApi(dependencies: dependencies)
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         self.performance = SentryInternalPerformanceApi(dependencies: dependencies)
         self.screen = SentryInternalScreenApi(dependencies: dependencies)

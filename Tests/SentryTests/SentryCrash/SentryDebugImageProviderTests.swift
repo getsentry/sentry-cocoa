@@ -164,6 +164,25 @@ class SentryDebugImageProviderTests: XCTestCase {
         XCTAssertEqual(actual.count, 0)
     }
     
+    func testGetDebugImagesFromCache_whenImageOnlyInException_shouldIncludeIt() {
+        // -- Arrange --
+        let sut = fixture.getSut(images: fixture.getTestImages())
+        let threadFrame = Frame()
+        threadFrame.imageAddress = "0x0000000105705000"
+        let thread = SentryThread(threadId: 1)
+        thread.stacktrace = SentryStacktrace(frames: [threadFrame], registers: [:])
+        let exceptionFrame = Frame()
+        exceptionFrame.imageAddress = "0x00000001410b1a00"
+        let exception = Exception(value: "value", type: "type")
+        exception.stacktrace = SentryStacktrace(frames: [exceptionFrame], registers: [:])
+
+        // -- Act --
+        let actual = sut.getDebugImagesFromCache(threads: [thread], exceptions: [exception])
+
+        // -- Assert --
+        XCTAssertEqual(actual.map(\.codeFile), ["UIKit", "dyld_sim"])
+    }
+
     func testGetDebugImagesForImageAddressesFromCache() throws {
         let sut = fixture.getSut(images: fixture.getTestImages())
         

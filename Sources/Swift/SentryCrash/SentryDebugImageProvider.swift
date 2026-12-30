@@ -35,6 +35,17 @@ internal import _SentryPrivate
         return getDebugImagesForImageAddressesFromCache(imageAddresses: imageAddresses)
     }
 
+    /// Returns the debug images referenced by the frames of the given threads and exceptions.
+    ///
+    /// The stack trace of an exception can contain images that no current thread references.
+    @objc(getDebugImagesFromCacheForThreads:exceptions:) public func getDebugImagesFromCache(threads: [SentryThread], exceptions: [Exception]) -> [DebugImage] {
+        let exceptionFrames = exceptions.flatMap { $0.stacktrace?.frames ?? [] }
+        guard !exceptionFrames.isEmpty else {
+            return getDebugImagesFromCacheForThreads(threads: threads)
+        }
+        return getDebugImagesFromCacheForFrames(frames: threads.flatMap { $0.stacktrace?.frames ?? [] } + exceptionFrames)
+    }
+
     /**
      * Returns a list of debug images that are being referenced in the given image addresses.
      * This function uses the @c SentryBinaryImageCache which is significantly faster than @c

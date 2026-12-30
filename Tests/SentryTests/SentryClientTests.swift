@@ -1177,6 +1177,28 @@ final class SentryClientTests: XCTestCase {
         XCTAssertEqual(1, fixture.debugImageProvider.getDebugImagesFromCacheForThreadsInvocations.count, "Client must retrieve debug images from cache.")
     }
 
+    func testCaptureEvent_whenExceptionHasStacktrace_shouldIncludeItsDebugImages() throws {
+        // -- Arrange --
+        Dependencies.binaryImageCache.start(false)
+        defer { Dependencies.binaryImageCache.stop() }
+        let imageAddress = try XCTUnwrap(Dependencies.binaryImageCache.getAllBinaryImages().first).address
+        let frame = Frame()
+        frame.imageAddress = String(format: "0x%016llx", imageAddress)
+        let exception = Exception(value: "value", type: "type")
+        exception.stacktrace = SentryStacktrace(frames: [frame], registers: [:])
+        let event = Event(level: .error)
+        event.exceptions = [exception]
+        let sut = fixture.getSut()
+        fixture.debugImageProvider.debugImages = nil
+
+        // -- Act --
+        sut.capture(event: event)
+
+        // -- Assert --
+        let actual = try lastSentEvent()
+        XCTAssertTrue(actual.debugMeta?.contains { $0.imageAddress == frame.imageAddress } ?? false)
+    }
+
     func testCaptureErrorWithEnum() throws {
         let eventId = fixture.getSut().capture(error: TestError.invalidTest)
 

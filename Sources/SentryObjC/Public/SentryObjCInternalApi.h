@@ -18,6 +18,7 @@
 @class SentryObjCInternalSwizzleApi;
 @class SentryObjCInternalAppStartApi;
 @class SentryObjCInternalCrashApi;
+@class SentryObjCInternalStacktraceApi;
 #if SENTRY_OBJC_HAS_UIKIT
 @class SentryObjCInternalPerformanceApi;
 @class SentryObjCInternalScreenApi;
@@ -72,6 +73,9 @@ SENTRY_NO_INIT
 
 /// Crash reporting.
 @property (nonatomic, readonly) SentryObjCInternalCrashApi *crash;
+
+/// Stack trace creation.
+@property (nonatomic, readonly) SentryObjCInternalStacktraceApi *stacktrace;
 
 #if SENTRY_OBJC_HAS_UIKIT
 /// Frame tracking performance metrics.

@@ -30,6 +30,7 @@
 - Add `SentrySDK.capture(feedback:scope:)`, `SentrySDK.capture(feedback:block:)`, and `SentryHub.capture(feedback:scope:)` to set tags and other scope data for one manually captured feedback, and an optional value on `SentryFeedback.SentryFeedbackSource.custom` (`SentryObjCFeedback.customSource` in SentryObjC) to send a free-form feedback `source` (#10034)
 - Add `SentrySDK.internal.crash.enableUnhandledCPPExceptionReporting` and `SentryObjCSDK.internal.crash.enableUnhandledCPPExceptionReporting`, so hybrid SDKs can stop the SDK from reporting unhandled C++ exceptions for runtimes that use them for their own control flow, such as Kotlin/Native (#10264)
 - Add `SentrySDK.internal.crash.reportFatalException(_:)` and `[SentryObjCSDK.internal.crash reportFatalException:]`, so hybrid SDKs can report a fatal exception of their runtime through the native crash handler (#10265)
+- Add `SentrySDK.internal.stacktrace.fromReturnAddresses(_:)` and `[SentryObjCSDK.internal.stacktrace stacktraceFromReturnAddresses:]`, so hybrid SDKs can create stack traces for exceptions of their runtime (#10275)
 
 ### Breaking Changes
 
@@ -157,6 +158,7 @@
 - Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
 - Fix `HttpDateParser` failing to parse RFC 7231 HTTP dates on non-English locales or non-Gregorian calendars (#10189)
 - Provide the app start measurement to hybrid SDKs such as React Native and Flutter again, instead of sending a native app start transaction with a duration of zero (#10163)
+- Include the debug images of exception stack traces when the SDK attaches debug images to a captured event, so Sentry can symbolicate frames that no thread references (#10275)
 
 ## 9.36.0
 
