@@ -44,6 +44,7 @@ static SentryAppStartMeasurement *_Nullable sentrySDKappStartMeasurement;
 static NSObject *sentrySDKappStartMeasurementLock;
 static void (^_Nullable sentryOnAppStartMeasurementAvailable)(SentryAppStartMeasurement *_Nullable);
 static BOOL sentryAppStartMeasurementHybridSDKMode;
+static BOOL sentryEnableUnhandledCPPExceptionReporting = YES;
 #if SENTRY_HAS_UIKIT
 static BOOL sentryFramesTrackingMeasurementHybridSDKMode;
 #endif // SENTRY_HAS_UIKIT
@@ -232,6 +233,20 @@ static BOOL sdkStarted;
 {
     @synchronized(self) {
         sentryAppStartMeasurementHybridSDKMode = value;
+    }
+}
+
++ (BOOL)enableUnhandledCPPExceptionReporting
+{
+    @synchronized(self) {
+        return sentryEnableUnhandledCPPExceptionReporting;
+    }
+}
+
++ (void)setEnableUnhandledCPPExceptionReporting:(BOOL)value
+{
+    @synchronized(self) {
+        sentryEnableUnhandledCPPExceptionReporting = value;
     }
 }
 

@@ -41725,6 +41725,49 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
+                    "name": "SentryInternalCrashApi",
+                    "printedName": "Sentry.SentryInternalCrashApi",
+                    "usr": "s:6Sentry0A16InternalCrashApiV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "implicit": true,
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A11InternalApiV5crashAA0ab5CrashC0Vvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A11InternalApiV5crashAA0ab5CrashC0Vvg"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SentryInternalCrashApi",
+                "printedName": "Sentry.SentryInternalCrashApi",
+                "usr": "s:6Sentry0A16InternalCrashApiV"
+              }
+            ],
+            "declAttributes": [
+              "HasStorage"
+            ],
+            "declKind": "Var",
+            "hasStorage": true,
+            "isLet": true,
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A11InternalApiV5crashAA0ab5CrashC0Vvp",
+            "moduleName": "Sentry",
+            "name": "crash",
+            "printedName": "crash",
+            "usr": "s:6Sentry0A11InternalApiV5crashAA0ab5CrashC0Vvp"
+          },
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
                     "name": "SentryInternalDebugApi",
                     "printedName": "Sentry.SentryInternalDebugApi",
                     "usr": "s:6Sentry0A16InternalDebugApiV"
@@ -42786,6 +42829,93 @@
         "name": "SentryInternalBreadcrumbApi",
         "printedName": "SentryInternalBreadcrumbApi",
         "usr": "s:6Sentry0A21InternalBreadcrumbApiV"
+      },
+      {
+        "children": [
+          {
+            "accessors": [
+              {
+                "accessorKind": "get",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A16InternalCrashApiV36enableUnhandledCPPExceptionReportingSbvg",
+                "moduleName": "Sentry",
+                "name": "Get",
+                "printedName": "Get()",
+                "usr": "s:6Sentry0A16InternalCrashApiV36enableUnhandledCPPExceptionReportingSbvg"
+              },
+              {
+                "accessorKind": "set",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declKind": "Accessor",
+                "kind": "Accessor",
+                "mangledName": "$s6Sentry0A16InternalCrashApiV36enableUnhandledCPPExceptionReportingSbvs",
+                "moduleName": "Sentry",
+                "name": "Set",
+                "printedName": "Set()",
+                "usr": "s:6Sentry0A16InternalCrashApiV36enableUnhandledCPPExceptionReportingSbvs"
+              }
+            ],
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "kind": "Var",
+            "mangledName": "$s6Sentry0A16InternalCrashApiV36enableUnhandledCPPExceptionReportingSbvp",
+            "moduleName": "Sentry",
+            "name": "enableUnhandledCPPExceptionReporting",
+            "printedName": "enableUnhandledCPPExceptionReporting",
+            "usr": "s:6Sentry0A16InternalCrashApiV36enableUnhandledCPPExceptionReportingSbvp"
+          }
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss8CopyableP",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "mangledName": "$ss9EscapableP",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP"
+          }
+        ],
+        "declKind": "Struct",
+        "kind": "TypeDecl",
+        "mangledName": "$s6Sentry0A16InternalCrashApiV",
+        "moduleName": "Sentry",
+        "name": "SentryInternalCrashApi",
+        "printedName": "SentryInternalCrashApi",
+        "usr": "s:6Sentry0A16InternalCrashApiV"
       },
       {
         "children": [

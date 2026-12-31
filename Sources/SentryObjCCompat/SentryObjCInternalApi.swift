@@ -45,6 +45,10 @@ import Foundation
         SentryObjCInternalAppStartApi(wrapped.value.appStart)
     }
 
+    @objc public var crash: SentryObjCInternalCrashApi {
+        SentryObjCInternalCrashApi(wrapped.value.crash)
+    }
+
 #if canImport(UIKit) && !SENTRY_NO_UI_FRAMEWORK && (os(iOS) || os(tvOS) || os(visionOS))
     @objc public var performance: SentryObjCInternalPerformanceApi {
         SentryObjCInternalPerformanceApi(wrapped.value.performance)

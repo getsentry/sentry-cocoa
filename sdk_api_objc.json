@@ -968,6 +968,12 @@
   },
   {
     "kind": "ObjCInterfaceDecl",
+    "name": "SentryObjCInternalCrashApi",
+    "super": "NSObject",
+    "has_inner": true
+  },
+  {
+    "kind": "ObjCInterfaceDecl",
     "name": "SentryObjCInternalDebugApi",
     "super": "NSObject",
     "has_inner": true
@@ -2372,6 +2378,13 @@
   {
     "kind": "ObjCMethodDecl",
     "name": "crash",
+    "parent": "SentryObjCInternalApi",
+    "returnType": "SentryObjCInternalCrashApi * _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "crash",
     "parent": "SentryObjCSDK",
     "returnType": "void",
     "instance": false
@@ -2891,6 +2904,13 @@
     "kind": "ObjCMethodDecl",
     "name": "enableUIViewControllerTracing",
     "parent": "SentryObjCOptions",
+    "returnType": "BOOL",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "enableUnhandledCPPExceptionReporting",
+    "parent": "SentryObjCInternalCrashApi",
     "returnType": "BOOL",
     "instance": true
   },
@@ -3801,6 +3821,13 @@
     "kind": "ObjCMethodDecl",
     "name": "init",
     "parent": "SentryObjCInternalAppStartApi",
+    "returnType": "instancetype _Nonnull",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "init",
+    "parent": "SentryObjCInternalCrashApi",
     "returnType": "instancetype _Nonnull",
     "instance": true
   },
@@ -5383,6 +5410,13 @@
     "kind": "ObjCMethodDecl",
     "name": "new",
     "parent": "SentryObjCInternalAppStartApi",
+    "returnType": "instancetype _Nonnull",
+    "instance": false
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "new",
+    "parent": "SentryObjCInternalCrashApi",
     "returnType": "instancetype _Nonnull",
     "instance": false
   },
@@ -7154,6 +7188,13 @@
     "kind": "ObjCMethodDecl",
     "name": "setEnableUIViewControllerTracing:",
     "parent": "SentryObjCOptions",
+    "returnType": "void",
+    "instance": true
+  },
+  {
+    "kind": "ObjCMethodDecl",
+    "name": "setEnableUnhandledCPPExceptionReporting:",
+    "parent": "SentryObjCInternalCrashApi",
     "returnType": "void",
     "instance": true
   },
@@ -10272,6 +10313,12 @@
   },
   {
     "kind": "ObjCPropertyDecl",
+    "name": "crash",
+    "parent": "SentryObjCInternalApi",
+    "type": "SentryObjCInternalCrashApi * _Nonnull"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
     "name": "crashed",
     "parent": "SentryObjCThread",
     "type": "NSNumber * _Nullable"
@@ -10622,6 +10669,12 @@
     "kind": "ObjCPropertyDecl",
     "name": "enableUIViewControllerTracing",
     "parent": "SentryObjCOptions",
+    "type": "BOOL"
+  },
+  {
+    "kind": "ObjCPropertyDecl",
+    "name": "enableUnhandledCPPExceptionReporting",
+    "parent": "SentryObjCInternalCrashApi",
     "type": "BOOL"
   },
   {

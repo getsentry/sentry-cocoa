@@ -55,6 +55,9 @@ NS_ASSUME_NONNULL_BEGIN
     (SentryAppStartMeasurement *_Nullable);
 @property (nonatomic, class) BOOL appStartMeasurementHybridSDKMode;
 
+/// Read when the crash handler installs. Default is @c YES.
+@property (nonatomic, class) BOOL enableUnhandledCPPExceptionReporting;
+
 #if SENTRY_HAS_UIKIT
 @property (nonatomic, class) BOOL framesTrackingMeasurementHybridSDKMode;
 #endif // SENTRY_HAS_UIKIT

@@ -65,6 +65,9 @@ public struct SentryInternalApi {
     /// App start measurement for hybrid SDKs.
     public let appStart: SentryInternalAppStartApi
 
+    /// Crash reporting for hybrid SDKs.
+    public let crash: SentryInternalCrashApi
+
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
     /// Frame tracking metrics for hybrid SDKs.
     public let performance: SentryInternalPerformanceApi
@@ -124,6 +127,7 @@ public struct SentryInternalApi {
         self.serializer = SentryInternalSerializerApi()
         self.swizzle = SentryInternalSwizzleApi()
         self.appStart = SentryInternalAppStartApi()
+        self.crash = SentryInternalCrashApi()
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
         self.performance = SentryInternalPerformanceApi(dependencies: dependencies)
         self.screen = SentryInternalScreenApi(dependencies: dependencies)
