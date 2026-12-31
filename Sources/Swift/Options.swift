@@ -196,6 +196,9 @@
     /// Indicates the percentage of events being sent to Sentry.
     /// @discussion Specifying 0 discards all events, 1.0 or nil sends all events, 0.01 collects 1% of
     /// all events.
+    /// @discussion Sampling runs after ``beforeSend`` and the session update, so ``beforeSend`` also
+    /// receives events that are discarded afterwards, and those events still count toward release
+    /// health.
     /// @note The value needs to be >= 0.0 and <= 1.0. When setting a value out of range the SDK sets
     /// it to the default of 1.0.
     /// @note The default is 1.

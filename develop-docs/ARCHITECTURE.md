@@ -33,13 +33,18 @@ Each library compiles its own sources once. Xcode expresses the profiling-to-uti
 flowchart TD
     SDK["SentrySDK: public API"] --> CurrentHub["SentrySDKInternal.currentHub"]
     CurrentHub --> Hub["SentryHub: binds the current SentryClient and Scope"]
-    Hub --> Prepare["SentryClient.prepareEvent: sampling and enrichment"]
+    Hub --> Prepare["SentryClient.captureThroughPipeline: enrichment"]
     Prepare --> Scope["SentryScope.applyToEvent: tags, breadcrumbs, user, and context"]
-    Prepare --> Callbacks["beforeSend callbacks and event processors"]
-    Hub --> Adapter["SentryTransportAdapter: builds envelopes and fans out to transports"]
+    Scope --> Processors["Event processors"]
+    Processors --> Callbacks["beforeSend callbacks"]
+    Callbacks --> Session["Session update"]
+    Session --> Sampling["Sampling, then accepted event handlers"]
+    Sampling --> Adapter["SentryTransportAdapter: builds envelopes and fans out to transports"]
     Adapter --> HTTP["SentryHttpTransport: rate limiting, persistence, and upload"]
     HTTP --> Files["SentryFileManager: on-disk envelope storage"]
 ```
+
+The order follows the [event pipeline](https://develop.sentry.dev/sdk/foundations/client/#event-pipeline) of the Client specification. An event dropped by an event processor or `beforeSend` doesn't update the session, while a sampled-out event does. Side effects that must not happen for dropped events, such as capturing a replay, belong in an accepted event handler of `SentryGlobalEventProcessor` instead of an event processor.
 
 ## Feature Areas
 

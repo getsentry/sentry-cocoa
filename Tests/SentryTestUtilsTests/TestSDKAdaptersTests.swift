@@ -232,10 +232,14 @@ final class TestSDKAdaptersTests: XCTestCase {
         let options = Options.noIntegrations()
         options.dsn = TestConstants.dsnForTestCase(type: Self.self, testName: #function)
         var preparedEvent: Event?
-        options.beforeSend = { event, _ in
+        let globalEventProcessor = SentryGlobalEventProcessor()
+        globalEventProcessor.add { event in
             preparedEvent = event
             return nil
         }
+        let previousEventProcessor = SentryDependencyContainer.sharedInstance().globalEventProcessor
+        SentryDependencyContainer.sharedInstance().globalEventProcessor = globalEventProcessor
+        defer { SentryDependencyContainer.sharedInstance().globalEventProcessor = previousEventProcessor }
         let client = try XCTUnwrap(TestClient(options: options))
         let event = SentryReplayEvent(eventId: SentryId(), replayStartTimestamp: Date(), replayType: .session, segmentId: 1)
         let recording = SentryReplayRecording(segmentId: 1, size: 200, start: Date(), duration: 1_000, frameCount: 1, frameRate: 1, height: 100, width: 100, extraEvents: [])

@@ -106,12 +106,12 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
 
         let sut = try getSut()
         XCTAssertEqual(SentrySDKInternal.currentHub().trimmedInstalledIntegrationNames().count, 2) // Metrics and SessionReplay
-        XCTAssertEqual(globalEventProcessor.processors.count, 1)
+        XCTAssertEqual(globalEventProcessor.acceptedEventHandlers.count, 1)
         XCTAssertNil(sut.sessionReplay)
         XCTAssertFalse(try XCTUnwrap(sut.getTouchTracker()).isEnabled)
     }
 
-    func testGlobalEventProcessor_whenEventHasTraceContext_shouldRegisterTraceIdOnRecordingReplay() throws {
+    func testAcceptedEventHandler_whenEventHasTraceContext_shouldRegisterTraceIdOnRecordingReplay() throws {
         // -- Arrange --
         startSDK(sessionSampleRate: 0, errorSampleRate: 1)
         let replay = try XCTUnwrap(getSut().sessionReplay)
@@ -121,15 +121,15 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         event.context = ["trace": ["trace_id": traceId]]
 
         // -- Act --
-        // Run the event through the real global event processor chain, which includes the
-        // Session Replay integration's processor that extracts the trace id (#7964).
-        globalEventProcessor.reportAll(event)
+        // Run the event through the real accepted event handlers, which include the Session Replay
+        // integration's handler that extracts the trace id (#7964).
+        globalEventProcessor.reportAccepted(event)
 
         // -- Assert --
         XCTAssertEqual(replay.getCollectedTraceIdsTestOnly(), [traceId])
     }
 
-    func testGlobalEventProcessor_whenReplayVideoEvent_shouldNotRegisterTraceId() throws {
+    func testAcceptedEventHandler_whenReplayVideoEvent_shouldNotRegisterTraceId() throws {
         // -- Arrange --
         startSDK(sessionSampleRate: 0, errorSampleRate: 1)
         let replay = try XCTUnwrap(getSut().sessionReplay)
@@ -139,14 +139,14 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         event.context = ["trace": ["trace_id": SentryId().sentryIdString]]
 
         // -- Act --
-        globalEventProcessor.reportAll(event)
+        globalEventProcessor.reportAccepted(event)
 
         // -- Assert --
         // A replay_video event carries no trace of its own, so it must not associate a trace id.
         XCTAssertTrue(replay.getCollectedTraceIdsTestOnly().isEmpty)
     }
 
-    func testGlobalEventProcessor_whenEventHasNoTraceContext_shouldNotRegisterTraceId() throws {
+    func testAcceptedEventHandler_whenEventHasNoTraceContext_shouldNotRegisterTraceId() throws {
         // -- Arrange --
         startSDK(sessionSampleRate: 0, errorSampleRate: 1)
         let replay = try XCTUnwrap(getSut().sessionReplay)
@@ -154,13 +154,13 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         let event = Event()
 
         // -- Act --
-        globalEventProcessor.reportAll(event)
+        globalEventProcessor.reportAccepted(event)
 
         // -- Assert --
         XCTAssertTrue(replay.getCollectedTraceIdsTestOnly().isEmpty)
     }
 
-    func testGlobalEventProcessor_whenTransaction_shouldRegisterTransactionsOwnTraceId() throws {
+    func testAcceptedEventHandler_whenTransaction_shouldRegisterTransactionsOwnTraceId() throws {
         // -- Arrange --
         startSDK(sessionSampleRate: 0, errorSampleRate: 1)
         let replay = try XCTUnwrap(getSut().sessionReplay)
@@ -173,13 +173,13 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         transaction.context = ["trace": ["trace_id": SentryId().sentryIdString]]
 
         // -- Act --
-        globalEventProcessor.reportAll(transaction)
+        globalEventProcessor.reportAccepted(transaction)
 
         // -- Assert --
         XCTAssertEqual(replay.getCollectedTraceIdsTestOnly(), [tracer.traceId.sentryIdString])
     }
 
-    func testGlobalEventProcessor_whenFatalEvent_shouldNotRegisterTraceIdOnCurrentReplay() throws {
+    func testAcceptedEventHandler_whenFatalEvent_shouldNotRegisterTraceIdOnCurrentReplay() throws {
         // -- Arrange --
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
         let replay = try XCTUnwrap(getSut().sessionReplay)
@@ -189,7 +189,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         crash.isFatalEvent = true
 
         // -- Act --
-        globalEventProcessor.reportAll(crash)
+        globalEventProcessor.reportAccepted(crash)
 
         // -- Assert --
         // A crash belongs to the previous session, recovered and sent separately, so its trace
@@ -197,7 +197,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         XCTAssertTrue(replay.getCollectedTraceIdsTestOnly().isEmpty)
     }
 
-    func testGlobalEventProcessor_whenEventFromPreviousProcess_shouldNotAssociateCurrentReplay() throws {
+    func testAcceptedEventHandler_whenEventFromPreviousProcess_shouldNotAssociateCurrentReplay() throws {
         // -- Arrange --
         startSDK(sessionSampleRate: 1, errorSampleRate: 1)
         let replay = try XCTUnwrap(getSut().sessionReplay)
@@ -207,13 +207,53 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         event.isFromPreviousProcess = true
 
         // -- Act --
-        globalEventProcessor.reportAll(event)
+        globalEventProcessor.reportAccepted(event)
 
         // -- Assert --
         // The event describes a previous process, such as a MetricKit diagnostic delivered on a later
         // launch, which the current replay didn't record.
         XCTAssertTrue(replay.getCollectedTraceIdsTestOnly().isEmpty)
         XCTAssertNil(event.context?["replay"])
+    }
+
+    func testCaptureError_whenBufferingAndDroppedByBeforeSend_shouldNotCaptureReplay() throws {
+        // -- Arrange --
+        startSDK(sessionSampleRate: 0, errorSampleRate: 1) { options in
+            options.beforeSend = { _, _ in nil }
+        }
+        let replay = try XCTUnwrap(getSut().sessionReplay)
+
+        // -- Act --
+        SentrySDK.capture(error: NSError(domain: "Error", code: 1))
+
+        // -- Assert --
+        XCTAssertFalse(replay.isFullSession)
+    }
+
+    func testCaptureError_whenBufferingAndNotSampled_shouldNotCaptureReplay() throws {
+        // -- Arrange --
+        startSDK(sessionSampleRate: 0, errorSampleRate: 1) { options in
+            options.sampleRate = 0
+        }
+        let replay = try XCTUnwrap(getSut().sessionReplay)
+
+        // -- Act --
+        SentrySDK.capture(error: NSError(domain: "Error", code: 1))
+
+        // -- Assert --
+        XCTAssertFalse(replay.isFullSession)
+    }
+
+    func testCaptureError_whenBuffering_shouldCaptureReplay() throws {
+        // -- Arrange --
+        startSDK(sessionSampleRate: 0, errorSampleRate: 1)
+        let replay = try XCTUnwrap(getSut().sessionReplay)
+
+        // -- Act --
+        SentrySDK.capture(error: NSError(domain: "Error", code: 1))
+
+        // -- Assert --
+        XCTAssertTrue(replay.isFullSession)
     }
 
     func testCaptureFeedback_whenBuffering_shouldCaptureReplayAndAssociateFeedback() throws {
@@ -432,7 +472,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         startSDK(sessionSampleRate: 1, errorSampleRate: 0)
 
         XCTAssertNotNil(sessionReplayIntegration())
-        XCTAssertEqual(globalEventProcessor.processors.count, 1)
+        XCTAssertEqual(globalEventProcessor.acceptedEventHandlers.count, 1)
     }
 
     func testCurrentReplayInfo_whenSessionMode_shouldPersistMode() throws {
@@ -544,7 +584,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         SentryDependencyContainer.sharedInstance().random = TestRandom(value: 0.3)
         startSDK(sessionSampleRate: 0.2, errorSampleRate: 0)
         XCTAssertNotNil(sessionReplayIntegration())
-        XCTAssertEqual(globalEventProcessor.processors.count, 1)
+        XCTAssertEqual(globalEventProcessor.acceptedEventHandlers.count, 1)
         let sut = try getSut()
         XCTAssertNil(sut.sessionReplay)
     }
@@ -570,7 +610,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         startSDK(sessionSampleRate: 0.3, errorSampleRate: 0)
 
         XCTAssertNotNil(sessionReplayIntegration())
-        XCTAssertEqual(globalEventProcessor.processors.count, 1)
+        XCTAssertEqual(globalEventProcessor.acceptedEventHandlers.count, 1)
         let sut = try getSut()
         XCTAssertNotNil(sut.sessionReplay)
     }
@@ -578,7 +618,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
     func testInstallErrorReplay() {
         startSDK(sessionSampleRate: 0, errorSampleRate: 0.1)
         XCTAssertNotNil(sessionReplayIntegration())
-        XCTAssertEqual(globalEventProcessor.processors.count, 1)
+        XCTAssertEqual(globalEventProcessor.acceptedEventHandlers.count, 1)
     }
     
     func testWaitForNotificationWithNoWindow() throws {
@@ -1037,7 +1077,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
             .custom(date: Date(timeIntervalSinceReferenceDate: 4)),
             .custom(date: Date(timeIntervalSinceReferenceDate: 6))
         ]
-        globalEventProcessor.reportAll(crash)
+        globalEventProcessor.reportAccepted(crash)
         
         wait(for: [expectation], timeout: 10)
         XCTAssertEqual(hub.capturedReplayRecordingVideo.count, 1)
@@ -1083,7 +1123,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         crash.breadcrumbs = [
             .custom(date: Date(timeIntervalSinceReferenceDate: 6))
         ]
-        globalEventProcessor.reportAll(crash)
+        globalEventProcessor.reportAccepted(crash)
 
         wait(for: [expectation], timeout: 10)
         let replayInfo = try XCTUnwrap(hub.capturedReplayRecordingVideo.first)
@@ -1109,7 +1149,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         let crash = Event(error: NSError(domain: "Error", code: 1))
         crash.context = [:]
         crash.isFatalEvent = true
-        globalEventProcessor.reportAll(crash)
+        globalEventProcessor.reportAccepted(crash)
 
         wait(for: [expectation], timeout: 10)
 
@@ -1806,7 +1846,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
     }
 
     /// This test ensures to not have memory leaks in the SentrySessionReplayIntegration, such as a strong reference cycle.
-    /// For example, removing the weak reference for accessing self when adding the globalEventProcessor would leak memory and
+    /// For example, removing the weak reference for accessing self when adding the accepted event handler would leak memory and
     /// this test would start to fail when doing so.
     func testSessionReplayIntegration_DoesNotLeakMemory() throws {
 
@@ -1998,7 +2038,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         let crash = Event(error: NSError(domain: "Error", code: 1))
         crash.context = [:]
         crash.isFatalEvent = true
-        globalEventProcessor.reportAll(crash)
+        globalEventProcessor.reportAccepted(crash)
 
         wait(for: [replayCapture], timeout: expectCapture ? 10 : 1)
         return (crash, hub.capturedReplayRecordingVideo.first)

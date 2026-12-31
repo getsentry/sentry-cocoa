@@ -1198,6 +1198,65 @@ class SentryHubTests: XCTestCase {
         XCTAssertEqual(1, fixture.client.captureSessionInvocations.count)
     }
 
+    func testCaptureError_whenNotSampled_shouldCountErrorsInSession() throws {
+        // -- Arrange --
+        let options = fixture.options
+        options.releaseName = "1.0.0"
+        options.sampleRate = 0
+        let transport = TestTransport()
+        let client = SentryClient(options: options, fileManager: fixture.fileManager)
+        client.transportAdapter = SentryTransportAdapter(transports: [transport], options: options)
+        let hub = SentryHubInternal(client: client, andScope: fixture.scope)
+        hub.startSession()
+
+        // -- Act --
+        let firstEventId = hub.capture(error: fixture.error)
+        let secondEventId = hub.capture(error: fixture.error)
+        let storedSession = fixture.fileManager.readCurrentSession()
+        hub.endSession()
+
+        // -- Assert --
+        XCTAssertEqual(firstEventId, SentryId.empty)
+        XCTAssertEqual(secondEventId, SentryId.empty)
+        XCTAssertEqual(storedSession?.errors, 2)
+
+        let items = transport.sentEnvelopes.invocations.flatMap { $0.items }
+        XCTAssertTrue(items.allSatisfy { $0.header.type == SentryEnvelopeItemTypes.session })
+        let sessions = try items.map { try XCTUnwrap(SentrySerializationSwift.session(with: XCTUnwrap($0.data))) }
+        // The session start, the change from healthy to errored, and the session end. The second error
+        // doesn't send the session on its own, but the session end includes it.
+        XCTAssertEqual(sessions.map { $0.errors }, [0, 1, 2])
+        XCTAssertEqual(sessions.last?.status, .exited)
+        XCTAssertEqual(Set(sessions.map { $0.sessionId }).count, 1)
+    }
+
+    func testCaptureFatalEvent_whenNotSampled_shouldSendAndDeleteCrashedSession() throws {
+        // -- Arrange --
+        let options = fixture.options
+        options.sampleRate = 0
+        let transport = TestTransport()
+        let client = SentryClient(options: options, fileManager: fixture.fileManager)
+        client.transportAdapter = SentryTransportAdapter(transports: [transport], options: options)
+        let hub = SentryHubInternal(client: client, andScope: fixture.scope)
+        fixture.fileManager.storeCrashedSession(fixture.crashedSession)
+
+        // -- Act --
+        let eventId = hub.captureFatalEvent(
+            fixture.event,
+            scope: fixture.scope,
+            preserveCrashedSessionOnFailure: true
+        )
+
+        // -- Assert --
+        XCTAssertEqual(eventId, SentryId.empty)
+        XCTAssertNil(fixture.fileManager.readCrashedSession())
+        let items = transport.sentEnvelopes.invocations.flatMap { $0.items }
+        XCTAssertEqual(items.map { $0.header.type }, [SentryEnvelopeItemTypes.session])
+        let session = try XCTUnwrap(SentrySerializationSwift.session(with: XCTUnwrap(items.first?.data)))
+        XCTAssertEqual(session.sessionId, fixture.crashedSession.sessionId)
+        XCTAssertEqual(session.status, .crashed)
+    }
+
     func testCaptureClientIsNil_ReturnsEmptySentryId() {
         sut.bindClient(nil)
         
