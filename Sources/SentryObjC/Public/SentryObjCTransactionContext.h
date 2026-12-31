@@ -42,8 +42,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, nullable) NSNumber *parentSampleRand;
 
 /**
- * If app launch profiling is enabled via profile options and trace/profile samplers are defined,
- * SDK start will call the sampler function with this property set to @c YES, and the returned
+ * If app launch profiling is enabled via profile options and a traces sampler is defined, SDK
+ * start will call the sampler function with this property set to @c YES, and the returned
  * value will be stored to disk for the next launch to calculate a sampling decision on whether
  * or not to run the profiler.
  */

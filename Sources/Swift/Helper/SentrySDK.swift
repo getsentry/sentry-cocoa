@@ -697,18 +697,12 @@ extension SentrySDK {
 #if !(os(watchOS) || os(tvOS) || os(visionOS))
     /// Start a new continuous profiling session if one is not already running.
     /// - warning: Continuous profiling mode is experimental and may still contain bugs.
-    /// - note: Unlike transaction-based profiling, continuous profiling does not take into account
-    /// `SentryOptions.profilesSampleRate` or `SentryOptions.profilesSampler`. If either of those
-    /// options are set, this method does nothing.
-    /// - note: Taking into account the above note, if `SentryOptions.configureProfiling` is not set,
-    /// calls to this method will always start a profile if one is not already running.
-    /// - note: If neither `SentryOptions.profilesSampleRate` nor `SentryOptions.profilesSampler` are
-    /// set, and `SentryOptions.configureProfiling` is set, this method does nothing if the profiling
-    /// session is not sampled with respect to `SentryOptions.profileSessionSampleRate`, or if it is
-    /// sampled but the profiler is already running.
-    /// - note: If neither `SentryOptions.profilesSampleRate` nor `SentryOptions.profilesSampler` are
-    /// set, and `SentryOptions.configureProfiling` is set, this method does nothing if
-    /// `SentryOptions.profileLifecycle` is set to `trace`. In this scenario, the profiler is
+    /// - note: If `SentryOptions.configureProfiling` is not set, calls to this method will always
+    /// start a profile if one is not already running.
+    /// - note: If `SentryOptions.configureProfiling` is set, this method does nothing if the profiling
+    /// session is not sampled with respect to `SentryProfileOptions.sessionSampleRate`.
+    /// - note: If `SentryOptions.configureProfiling` is set, this method does nothing if
+    /// `SentryProfileOptions.lifecycle` is set to `trace`. In this scenario, the profiler is
     /// automatically started and stopped depending on whether there is an active sampled span, so it is
     /// not permitted to manually start profiling.
     /// - note: Profiling is automatically disabled if a thread sanitizer is attached.
@@ -719,7 +713,7 @@ extension SentrySDK {
 
     /// Stop a continuous profiling session if there is one ongoing.
     /// - warning: Continuous profiling mode is experimental and may still contain bugs.
-    /// - note: Does nothing if `SentryOptions.profileLifecycle` is set to `trace`.
+    /// - note: Does nothing if `SentryProfileOptions.lifecycle` is set to `trace`.
     /// - note: Does not immediately stop the profiler. Profiling data is uploaded at regular timed
     /// intervals; when the current interval completes, then the profiler stops and the data gathered
     /// during that last interval is uploaded.

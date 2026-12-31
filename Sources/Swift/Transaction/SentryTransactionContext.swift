@@ -28,7 +28,7 @@ public class TransactionContext: SpanContext {
     public var parentSampleRand: NSNumber?
 
     /// If app launch profiling is enabled via `SentryProfileOptions.profileAppStarts` and
-    /// `SentryOptions.tracesSampler` and/or `SentryOptions.profilesSampler` are defined,
+    /// `SentryOptions.tracesSampler` is defined,
     /// `SentrySDK.startWithOptions` will call the sampler function with this property set to `true`,
     /// and the returned value will be stored to disk for the next launch to calculate a sampling
     /// decision on whether or not to run the profiler.

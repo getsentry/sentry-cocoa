@@ -15,8 +15,6 @@ NS_ASSUME_NONNULL_BEGIN
  * A data structure to hold in memory the options that were persisted when configuring launch
  * profiling on the previous launch's call to @c SentrySDK.startWith(options:) , and then is updated
  * from SDK start.
- * @note @c profilerSessionSampleDecision and @c profileOptions will be @c nil for continuous
- * profiling v1 (continuous profiling beta).
  */
 @interface SentryProfileConfiguration : NSObject
 

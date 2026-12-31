@@ -4,9 +4,6 @@ import Foundation
 
 /// An object containing configuration for the Sentry profiler.
 /// - warning: Continuous profiling is an experimental feature and may still contain bugs.
-/// - note: If either `SentryOptions.profilesSampleRate` or `SentryOptions.profilesSampler` are
-/// set to a non-nil value such that transaction-based profiling is being used, these settings
-/// will have no effect, nor will `SentrySDK.startProfiler()` or `SentrySDK.stopProfiler()`.
 /// - note: Profiling is automatically disabled if a thread sanitizer is attached.
 @objcMembers
 public final class SentryProfileOptions: NSObject {
@@ -24,7 +21,7 @@ public final class SentryProfileOptions: NSObject {
         /// automatically stopped when there are 0 root spans.
         /// - warning: Continuous profiling is an experimental feature and may still contain bugs.
         /// - note: This mode only works if tracing is enabled.
-        /// - note: Profiling respects both `SentryProfileOptions.profileSessionSampleRate` and
+        /// - note: Profiling respects both `SentryProfileOptions.sessionSampleRate` and
         /// the existing sampling configuration for tracing
         /// (`SentryOptions.tracesSampleRate`/`SentryOptions.tracesSampler`). Sampling will be
         /// re-evaluated on a per root span basis.
@@ -42,9 +39,6 @@ public final class SentryProfileOptions: NSObject {
     /// The mode to use for starting and stopping the profiler, either manually or automatically.
     /// - warning: Continuous profiling is an experimental feature and may still contain bugs.
     /// - note: Default: `SentryProfileLifecycleManual`.
-    /// - note: If either `SentryOptions.profilesSampleRate` or `SentryOptions.profilesSampler` are
-    /// set to a non-nil value such that transaction-based profiling is being used, then setting
-    /// this property has no effect.
     /// - note: Profiling is automatically disabled if a thread sanitizer is attached.
     public var lifecycle: SentryProfileLifecycle = .manual
     
