@@ -46,7 +46,7 @@ final class SentryDefaultSystemInfoProvider: SentrySystemInfoProvider {
     }
 
     func systemInfo() -> SentrySystemInfo {
-        let images = binaryImageCache.getAllBinaryImages()
+        let images = binaryImageCache.allImageRecords()
         return SentrySystemInfo(
             systemName: Self.systemName,
             osBuild: Self.sysctlString("kern.osversion"),
@@ -64,7 +64,7 @@ final class SentryDefaultSystemInfoProvider: SentrySystemInfoProvider {
         )
     }
 
-    private func appID(from images: [SentryBinaryImageInfo]) -> String? {
+    private func appID(from images: [SentryBinaryImageRecord]) -> String? {
         guard let executablePath = bundle.executablePath else {
             return nil
         }

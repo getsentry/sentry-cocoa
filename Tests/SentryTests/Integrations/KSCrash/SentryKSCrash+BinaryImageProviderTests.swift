@@ -7,17 +7,65 @@ import MachO
 import XCTest
 
 final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
+    private typealias ImageList = SentryKSCrash.BinaryImageSource.ImageList
     private var sut: SentryBinaryImageCache!
 
     override func setUp() {
         super.setUp()
-        sut = SentryBinaryImageCache(provider: SentryKSCrash.BinaryImageProvider(), processInfoWrapper: ProcessInfo.processInfo)
+        sut = SentryBinaryImageCache(source: SentryKSCrash.BinaryImageSource(), processInfoWrapper: ProcessInfo.processInfo)
     }
 
     override func tearDown() {
         sut.stop()
         sut = nil
         super.tearDown()
+    }
+
+    func testImageList_whenAddressAndPathPointerAreReusedWithDifferentUUID_shouldRequireFullScan() {
+        // -- Arrange --
+        var image = dyld_image_info()
+        image.imageLoadAddress = _dyld_get_image_header(0)
+        image.imageFilePath = _dyld_get_image_name(0)
+
+        var original = dyld_uuid_info()
+        original.imageLoadAddress = image.imageLoadAddress
+        original.imageUUID.0 = 1
+
+        var replacement = original
+        replacement.imageUUID.0 = 2
+
+        let previous = ImageList(images: [image], uuids: [original])
+
+        // -- Act --
+        let replaced = ImageList(images: [image], uuids: [replacement])
+        let replacedAndAppended = ImageList(images: [image, dyld_image_info()], uuids: [replacement, dyld_uuid_info()])
+
+        // -- Assert --
+        XCTAssertFalse(replaced.extends(previous))
+        XCTAssertFalse(replacedAndAppended.extends(previous))
+    }
+
+    func testImageList_whenImagesAreAppended_shouldRequireBothPrefixes() {
+        // -- Arrange --
+        let image = dyld_image_info()
+        var other = image
+        other.imageFileModDate = 1
+        let uuid = dyld_uuid_info()
+        let previous = ImageList(images: [image], uuids: [uuid])
+
+        // -- Act --
+        let appended = ImageList(images: [image, other], uuids: [uuid, dyld_uuid_info()])
+        let sharedCacheLoad = ImageList(images: [image, other], uuids: [uuid])
+        let reordered = ImageList(images: [other, image], uuids: [uuid])
+        let unreadable = ImageList(images: [image], uuids: nil)
+
+        // -- Assert --
+        XCTAssertTrue(appended.extends(previous))
+        XCTAssertTrue(sharedCacheLoad.extends(previous))
+        XCTAssertFalse(previous.extends(appended))
+        XCTAssertFalse(reordered.extends(previous))
+        XCTAssertFalse(unreadable.extends(previous))
+        XCTAssertFalse(appended.extends(unreadable))
     }
 
     func testStart_shouldPublishKSCrashBinaryImages() throws {
@@ -46,7 +94,7 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
         let initialImages = try XCTUnwrap(sut.cache)
 
         // -- Act --
-        let refreshedImages = sut.getAllBinaryImages()
+        let refreshedImages = sut.allImageRecords()
 
         // -- Assert --
         XCTAssertEqual(refreshedImages.count, initialImages.count)
@@ -68,8 +116,7 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
 #if !SWIFT_PACKAGE || SENTRY_PACKAGE_TEST_FIXTURES
     // Both test routes embed this pure-C framework without linking it at launch.
     // A real dyld unload between header acquisition and metadata extraction must not crash.
-    // publish() consults the registry after taking the header pointer and before extracting, so the
-    // registry closes the last reference there: the unload is real, only its timing is controlled.
+    // The pre-extraction hook closes the last reference: the unload is real, only its timing is controlled.
     func testRefresh_whenImageUnloadsBeforeExtraction_shouldNotCrash() throws {
         // -- Arrange --
         let frameworks = try XCTUnwrap(Bundle(for: Self.self).privateFrameworksURL)
@@ -98,56 +145,83 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
         XCTAssertNotEqual(dladdr(symbol, &info), 0)
         let header = UInt64(UInt(bitPattern: try XCTUnwrap(info.dli_fbase)))
         let imagePath = String(cString: try XCTUnwrap(info.dli_fname))
-        let registry = UnloadingRegistry(target: header, handle: handle)
-
-        let provider = SentryKSCrash.BinaryImageProvider()
-        provider.start(registry: registry)
-        defer { provider.stop() }
+        var closeResult: Int32?
+        var wasUnreadable: Bool?
+        var activeHandle: UnsafeMutableRawPointer? = handle
+        let source = SentryKSCrash.BinaryImageSource { address in
+            if address == header, let handleToClose = activeHandle {
+                activeHandle = nil
+                closeResult = dlclose(handleToClose)
+                wasUnreadable = !Self.isReadable(address)
+            }
+        }
+        source.start()
+        defer { source.stop() }
 
         // -- Act --
-        provider.refresh()
-        didClose = registry.closeResult != nil
+        let acquisition = source.acquireImages()
+        didClose = closeResult != nil
 
         // -- Assert --
-        XCTAssertEqual(registry.closeResult, 0, loaderError())
-        XCTAssertEqual(registry.wasUnmapped, true, "The fixture must be unmapped before extraction")
+        XCTAssertEqual(closeResult, 0, loaderError())
+        XCTAssertEqual(wasUnreadable, true, "The header must be unreadable before extraction")
 
-        // Skipping the unloaded image is fine. However, publishing it is only okay with owned metadata.
-        if let image = registry.addedImages.first(where: { $0.address == header }) {
+        // A record for the unloaded image must contain metadata copied before the unload.
+        if let image = acquisition.records.first(where: { $0.address == header }) {
             XCTAssertEqual(image.name, imagePath)
             XCTAssertNotNil(image.uuid)
         }
     }
 
-    private final class UnloadingRegistry: SentryBinaryImageRegistry {
-        private let target: UInt64
-        private var handle: UnsafeMutableRawPointer?
-        private(set) var closeResult: Int32?
-        private(set) var wasUnmapped: Bool?
-        private(set) var addedImages: [SentryBinaryImageInfo] = []
-
-        init(target: UInt64, handle: UnsafeMutableRawPointer) {
-            self.target = target
-            self.handle = handle
-        }
-
-        func containsBinaryImage(at address: UInt64) -> Bool {
-            if address == target, let handle {
-                self.handle = nil
-                closeResult = dlclose(handle)
-                wasUnmapped = !isReadable(address)
+    func testDynamicLoadAndUnload_shouldDiscoverAndEvictImage() throws {
+        // -- Arrange --
+        let frameworks = try XCTUnwrap(Bundle(for: Self.self).privateFrameworksURL)
+        let library = frameworks.appendingPathComponent("SentryUnloadingImage.framework/SentryUnloadingImage")
+        for index in 0..<_dyld_image_count() {
+            guard let name = _dyld_get_image_name(index) else { continue }
+            guard !String(cString: name).hasSuffix("/SentryUnloadingImage.framework/SentryUnloadingImage") else {
+                XCTFail("Invalid test setup: SentryUnloadingImage must not be loaded before dlopen")
+                return
             }
-
-            return false
         }
 
-        func binaryImageAdded(_ image: SentryBinaryImageInfo) {
-            addedImages.append(image)
+        sut.start(false)
+        XCTAssertFalse(sut.allImageRecords().contains { $0.name.hasSuffix("/SentryUnloadingImage") })
+
+        let handle = try XCTUnwrap(dlopen(library.path, RTLD_NOW | RTLD_LOCAL), loaderError())
+        var isClosed = false
+        defer {
+            if !isClosed { dlclose(handle) }
+            ksdl_resetCache()
+            ksdl_init()
         }
 
-        func binaryImageRemoved(at address: UInt64) {}
+        let symbol = try XCTUnwrap(dlsym(handle, "sentry_unloadable_image"), loaderError())
+        let symbolAddress = UInt64(UInt(bitPattern: symbol))
+        var info = Dl_info()
+        XCTAssertNotEqual(dladdr(symbol, &info), 0)
+        let header = UInt64(UInt(bitPattern: try XCTUnwrap(info.dli_fbase)))
+        let imagePath = String(cString: try XCTUnwrap(info.dli_fname))
+
+        // -- Act & Assert (live load via delta path) --
+        let loaded = try XCTUnwrap(sut.imageByAddress(symbolAddress))
+        XCTAssertEqual(loaded.address, header)
+        XCTAssertEqual(loaded.name, imagePath)
+        XCTAssertNotNil(loaded.uuid)
+
+        // -- Act & Assert (live unload eviction) --
+        XCTAssertEqual(dlclose(handle), 0, loaderError())
+        isClosed = true
+        XCTAssertFalse(Self.isReadable(header), "The header must be unreadable after dlclose")
+
+        let afterUnload = sut.allImageRecords()
+        XCTAssertFalse(afterUnload.contains { $0.address == header || $0.name == imagePath })
+        XCTAssertNil(sut.imageByAddress(symbolAddress))
     }
 
+    // On physical iOS the executable range can stay reserved with VM_PROT_NONE after dlclose.
+    // Test readability rather than assuming the address is free for reuse.
+    // https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.1.9/osfmk/vm/vm_map.c#L9041-L9071
     private static func isReadable(_ address: UInt64) -> Bool {
         var word: UInt32 = 0
         var copied: vm_size_t = 0
@@ -170,7 +244,7 @@ final class SentryKSCrashBinaryImageProviderTests: XCTestCase {
     func testImageByAddress_shouldRefreshAfterDynamicImageLoad() throws {
         // -- Arrange --
         sut.start(false)
-        let initialImages = sut.getAllBinaryImages()
+        let initialImages = sut.allImageRecords()
         let candidates = [
             (path: "/System/Library/Frameworks/EventKit.framework/EventKit", marker: "EventKit.framework/EventKit"),
             (path: "/System/Library/Frameworks/MapKit.framework/MapKit", marker: "MapKit.framework/MapKit"),

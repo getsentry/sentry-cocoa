@@ -11,6 +11,7 @@
 #import "SentryHub+Private.h"
 #import "SentryHub+SwiftPrivate.h"
 #import "SentryInternalSerializable.h"
+#import "SentryKSCrashBinaryImageRevision.h"
 #import "SentryKSCrashManagedSignal.h"
 #import "SentryKSCrashReportMetadata.h"
 #import "SentryKSCrashReportWriterCallbacks.h"
