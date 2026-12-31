@@ -6,27 +6,27 @@ internal import _SentryPrivate
 import UIKit
 
 @available(iOSApplicationExtension, unavailable)
-protocol SentryUserFeedbackFormDelegate: NSObjectProtocol {
-    func userFeedbackFormWillOpen(_ form: SentryUserFeedbackFormController)
-    func userFeedbackFormDidClose(_ form: SentryUserFeedbackFormController)
+protocol SentryFeedbackFormDelegate: NSObjectProtocol {
+    func feedbackFormWillOpen(_ form: SentryFeedbackFormController)
+    func feedbackFormDidClose(_ form: SentryFeedbackFormController)
 }
 
-extension SentryUserFeedbackFormDelegate {
-    func userFeedbackFormWillOpen(_ form: SentryUserFeedbackFormController) { }
+extension SentryFeedbackFormDelegate {
+    func feedbackFormWillOpen(_ form: SentryFeedbackFormController) { }
 }
 
-/// A view controller that displays the Sentry user feedback form.
+/// A view controller that displays the Sentry feedback form.
 ///
 /// When the form opens, an active Session Replay is sampled and flushed using `onErrorSampleRate`
 /// in buffer mode, even if the user later cancels the form.
 ///
 /// - warning: This is an experimental feature and may still have bugs.
 @available(iOSApplicationExtension, unavailable)
-public final class SentryUserFeedbackFormController: UIViewController {
-    let config: SentryUserFeedbackConfiguration
+public final class SentryFeedbackFormController: UIViewController {
+    let config: SentryFeedbackConfiguration
     let screenshot: UIImage?
-    weak var delegate: SentryUserFeedbackFormDelegate?
-    var didMoveToParent: ((SentryUserFeedbackFormController) -> Void)?
+    weak var delegate: SentryFeedbackFormDelegate?
+    var didMoveToParent: ((SentryFeedbackFormController) -> Void)?
     private enum FormLifecycleState {
         case idle
         case willOpen
@@ -35,9 +35,9 @@ public final class SentryUserFeedbackFormController: UIViewController {
     }
     private var formLifecycleState: FormLifecycleState = .idle
     private var openingReplayId: SentryId?
-    lazy var viewModel = SentryUserFeedbackFormViewModel(config: config, controller: self, screenshot: screenshot)
+    lazy var viewModel = SentryFeedbackFormViewModel(config: config, controller: self, screenshot: screenshot)
 
-    /// Creates a feedback form controller using the global configuration from `SentryOptions.configureUserFeedback`.
+    /// Creates a feedback form controller using the global configuration from `SentryOptions.configureFeedback`.
     /// - warning: This is an experimental feature and may still have bugs.
     @nonobjc public convenience init() {
         self.init(screenshot: nil, configure: nil)
@@ -53,7 +53,7 @@ public final class SentryUserFeedbackFormController: UIViewController {
     /// - warning: This is an experimental feature and may still have bugs.
     @nonobjc public convenience init(
         screenshot: UIImage? = nil,
-        configure: SentryUserFeedbackConfigurationCallback? = nil
+        configure: SentryFeedbackConfigurationCallback? = nil
     ) {
         let config = Self.globalConfigurationOrDefault().configurationForPresentation(configure: configure)
         self.init(preparedConfig: config, screenshot: screenshot)
@@ -61,10 +61,10 @@ public final class SentryUserFeedbackFormController: UIViewController {
     }
 
     static func globalConfigurationOrDefault(
-        defaultConfiguration: @autoclosure () -> SentryUserFeedbackConfiguration = SentryUserFeedbackConfiguration()
-    ) -> SentryUserFeedbackConfiguration {
+        defaultConfiguration: @autoclosure () -> SentryFeedbackConfiguration = SentryFeedbackConfiguration()
+    ) -> SentryFeedbackConfiguration {
         guard let integration = installedFeedbackIntegration() else {
-            SentrySDKLog.debug("Using default feedback configuration because user feedback is not configured in SentryOptions")
+            SentrySDKLog.debug("Using default feedback configuration because feedback is not configured in SentryOptions")
             let config = defaultConfiguration()
             config.applyConfigurationBuilders()
             return config
@@ -72,9 +72,9 @@ public final class SentryUserFeedbackFormController: UIViewController {
         return integration.driver.configuration
     }
 
-    private static func installedFeedbackIntegration() -> UserFeedbackIntegration<SentryDependencyContainer>? {
-        return SentrySDKInternal.currentHub().getInstalledIntegration(UserFeedbackIntegration<SentryDependencyContainer>.self)
-            as? UserFeedbackIntegration<SentryDependencyContainer>
+    private static func installedFeedbackIntegration() -> FeedbackIntegration<SentryDependencyContainer>? {
+        return SentrySDKInternal.currentHub().getInstalledIntegration(FeedbackIntegration<SentryDependencyContainer>.self)
+            as? FeedbackIntegration<SentryDependencyContainer>
     }
 
     override public func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -125,7 +125,7 @@ public final class SentryUserFeedbackFormController: UIViewController {
         return false
     }
 
-    init(preparedConfig config: SentryUserFeedbackConfiguration, screenshot: UIImage?) {
+    init(preparedConfig config: SentryFeedbackConfiguration, screenshot: UIImage?) {
         self.config = config
         self.screenshot = screenshot
         super.init(nibName: nil, bundle: nil)
@@ -160,7 +160,7 @@ public final class SentryUserFeedbackFormController: UIViewController {
 }
 
 // MARK: Layout
-extension SentryUserFeedbackFormController {
+extension SentryFeedbackFormController {
     func initLayout() {
         viewModel.setScrollViewBottomInset(0)
         view.addSubview(viewModel.scrollView)
@@ -184,7 +184,7 @@ extension SentryUserFeedbackFormController {
 }
 
 // MARK: Error presentation
-extension SentryUserFeedbackFormController {
+extension SentryFeedbackFormController {
     func makeErrorAlert(message: String) -> UIAlertController {
         let alert = UIAlertController(title: "Error", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
@@ -205,8 +205,8 @@ extension SentryUserFeedbackFormController {
     }
 }
 
-// MARK: SentryUserFeedbackFormViewModelDelegate
-extension SentryUserFeedbackFormController: SentryUserFeedbackFormViewModelDelegate {
+// MARK: SentryFeedbackFormViewModelDelegate
+extension SentryFeedbackFormController: SentryFeedbackFormViewModelDelegate {
     func selectScreenshot() {
         view.endEditing(true)
         present(makeScreenshotPicker(), animated: config.animations)
@@ -217,7 +217,7 @@ extension SentryUserFeedbackFormController: SentryUserFeedbackFormViewModelDeleg
         case .success:
             let feedback = viewModel.feedbackObject()
             feedback.replayId = openingReplayId
-            SentrySDKLog.debug("Sending user feedback")
+            SentrySDKLog.debug("Sending feedback")
             if let block = config.onSubmitSuccess {
                 block(feedback.dataDictionary())
             }
@@ -253,7 +253,7 @@ extension SentryUserFeedbackFormController: SentryUserFeedbackFormViewModelDeleg
 }
 
 // MARK: Form lifecycle
-extension SentryUserFeedbackFormController {
+extension SentryFeedbackFormController {
     private func resetFormLifecycleIfNeeded() {
         guard case .didClose = formLifecycleState else { return }
         formLifecycleState = .idle
@@ -262,7 +262,7 @@ extension SentryUserFeedbackFormController {
     private func notifyFormWillOpen() {
         guard case .idle = formLifecycleState else { return }
         formLifecycleState = .willOpen
-        delegate?.userFeedbackFormWillOpen(self)
+        delegate?.feedbackFormWillOpen(self)
     }
 
     private func notifyFormDidOpen() {
@@ -284,11 +284,11 @@ extension SentryUserFeedbackFormController {
         switch formLifecycleState {
         case .willOpen:
             formLifecycleState = .didClose
-            delegate?.userFeedbackFormDidClose(self)
+            delegate?.feedbackFormDidClose(self)
         case .didOpen:
             formLifecycleState = .didClose
             config.onFormClose?()
-            delegate?.userFeedbackFormDidClose(self)
+            delegate?.feedbackFormDidClose(self)
         case .idle, .didClose:
             return
         }
@@ -297,7 +297,7 @@ extension SentryUserFeedbackFormController {
 
 // MARK: UIAdaptivePresentationControllerDelegate
 @available(iOSApplicationExtension, unavailable)
-extension SentryUserFeedbackFormController: UIAdaptivePresentationControllerDelegate {
+extension SentryFeedbackFormController: UIAdaptivePresentationControllerDelegate {
     /// Notifies feedback lifecycle callbacks when the user dismisses the form interactively.
     public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         notifyFormDidClose()
@@ -306,7 +306,7 @@ extension SentryUserFeedbackFormController: UIAdaptivePresentationControllerDele
 
 // MARK: UITextFieldDelegate
 @available(iOSApplicationExtension, unavailable)
-extension SentryUserFeedbackFormController: UITextFieldDelegate {
+extension SentryFeedbackFormController: UITextFieldDelegate {
     /// Handles the return key for feedback form text fields.
     public func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         textField.resignFirstResponder()
@@ -321,7 +321,7 @@ extension SentryUserFeedbackFormController: UITextFieldDelegate {
 
 // MARK: UITextViewDelegate
 @available(iOSApplicationExtension, unavailable)
-extension SentryUserFeedbackFormController: UITextViewDelegate {
+extension SentryFeedbackFormController: UITextViewDelegate {
     /// Updates validation state when the feedback message changes.
     public func textViewDidChange(_ textView: UITextView) {
         viewModel.messageTextViewPlaceholder.isHidden = textView.text != ""
@@ -346,20 +346,20 @@ struct ViewControllerWrapper: UIViewControllerRepresentable {
 
 @available(iOS 17.0, *)
 #Preview {
-    SentryUserFeedbackFormController()
+    SentryFeedbackFormController()
 }
 
 @available(iOS 17.0, *)
 #Preview {
     ViewControllerWrapper(
-        viewController: SentryUserFeedbackFormController())
+        viewController: SentryFeedbackFormController())
     .preferredColorScheme(.dark).colorScheme(.dark)
 }
 
 @available(iOS 17.0, *)
 #Preview {
     ViewControllerWrapper(
-        viewController: SentryUserFeedbackFormController())
+        viewController: SentryFeedbackFormController())
     .dynamicTypeSize(.accessibility5)
 }
 #endif // DEBUG && swift(>=5.10)

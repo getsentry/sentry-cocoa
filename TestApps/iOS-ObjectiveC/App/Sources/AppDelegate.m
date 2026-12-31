@@ -69,22 +69,22 @@
             return scope;
         };
 
-        options.configureUserFeedback = ^(SentryObjCUserFeedbackConfiguration *_Nonnull config) {
+        options.configureFeedback = ^(SentryObjCFeedbackConfiguration *_Nonnull config) {
             if ([args containsObject:@"--io.sentry.feedback.all-defaults"]) {
                 return;
             }
             config.useShakeGesture = YES;
             config.showFormForScreenshots = YES;
-            config.configureForm = ^(SentryObjCUserFeedbackFormConfiguration *_Nonnull uiForm) {
+            config.configureForm = ^(SentryObjCFeedbackFormConfiguration *_Nonnull uiForm) {
                 uiForm.formTitle = @"Jank Report";
                 uiForm.submitButtonLabel = @"Report that jank";
                 uiForm.messagePlaceholder
                     = @"Describe the nature of the jank. Its essence, if you will.";
                 uiForm.useSentryUser = YES;
             };
-            config.configureTheme = ^(SentryObjCUserFeedbackThemeConfiguration *_Nonnull theme) {
+            config.configureTheme = ^(SentryObjCFeedbackThemeConfiguration *_Nonnull theme) {
                 theme.fontFamily = @"ChalkboardSE-Regular";
-                theme.outlineStyle = [[SentryObjCUserFeedbackFormElementOutlineStyle alloc]
+                theme.outlineStyle = [[SentryObjCFeedbackFormElementOutlineStyle alloc]
                     initWithColor:UIColor.purpleColor
                      cornerRadius:10
                      outlineWidth:4];

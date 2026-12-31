@@ -7,7 +7,7 @@ import XCTest
 #if os(iOS)
 import UIKit
 
-final class UserFeedbackIntegrationTests: XCTestCase {
+final class FeedbackIntegrationTests: XCTestCase {
 
     private static let mockWindowScene: UIWindowScene = MockUIWindowScene()
 
@@ -25,11 +25,11 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     static private var optionsWithFeedback: Options {
         let options = Options()
-        options.configureUserFeedback = { _ in }
+        options.configureFeedback = { _ in }
         return options
     }
 
-    private struct TestDependencies: UserFeedbackIntegrationProvider {
+    private struct TestDependencies: FeedbackIntegrationProvider {
         let screenshotSource: SentryScreenshotSource?
     }
 
@@ -43,45 +43,45 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     }
 
     func testUsesCorrectName() {
-        XCTAssertEqual(UserFeedbackIntegration<TestDependencies>.name, "SentryUserFeedbackIntegration")
+        XCTAssertEqual(FeedbackIntegration<TestDependencies>.name, "SentryFeedbackIntegration")
     }
 
     func testInitializerFailsWhenNoScreenshotSource() {
-        let integration = UserFeedbackIntegration(with: Self.optionsWithFeedback, dependencies: TestDependencies(screenshotSource: nil))
+        let integration = FeedbackIntegration(with: Self.optionsWithFeedback, dependencies: TestDependencies(screenshotSource: nil))
         XCTAssertNil(integration)
     }
 
     func testInitializerSucceedsWhenScreenshotSourceIsPresent() {
-        let integration = UserFeedbackIntegration(
+        let integration = FeedbackIntegration(
             with: Self.optionsWithFeedback,
             dependencies: TestDependencies(screenshotSource: makeScreenshotSource()))
         XCTAssertNotNil(integration)
     }
 
     func testInitializerFailsWhenFeedbackNotConfigured() {
-        let integration = UserFeedbackIntegration(with: Options(), dependencies: TestDependencies(screenshotSource: nil))
+        let integration = FeedbackIntegration(with: Options(), dependencies: TestDependencies(screenshotSource: nil))
         XCTAssertNil(integration)
     }
 
     func testGlobalConfigurationOrDefault_whenGlobalFeedbackConfigured_shouldUsePreparedDriverConfiguration() throws {
         let options = Options()
         var configureFormCalls = 0
-        options.configureUserFeedback = { config in
+        options.configureFeedback = { config in
             config.configureForm = {
                 configureFormCalls += 1
                 $0.formTitle = "Global title"
             }
         }
         SentrySDK.setStart(with: options)
-        let integration = try XCTUnwrap(UserFeedbackIntegration<SentryDependencyContainer>(
+        let integration = try XCTUnwrap(FeedbackIntegration<SentryDependencyContainer>(
             with: options,
             dependencies: SentryDependencyContainer.sharedInstance()))
         SentrySDKInternal.currentHub().addInstalledIntegration(
             integration,
-            name: UserFeedbackIntegration<SentryDependencyContainer>.name)
+            name: FeedbackIntegration<SentryDependencyContainer>.name)
 
         XCTAssertEqual(configureFormCalls, 1)
-        let sut = SentryUserFeedbackFormController.globalConfigurationOrDefault()
+        let sut = SentryFeedbackFormController.globalConfigurationOrDefault()
 
         XCTAssertIdentical(sut, integration.driver.configuration)
         XCTAssertEqual(configureFormCalls, 1)
@@ -91,7 +91,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testGlobalConfigurationOrDefault_whenGlobalFeedbackNotConfigured_shouldPrepareDefaultConfiguration() {
         // swiftlint:disable:next avoid_clear_test_state - just disabled to allow adding the SwiftLint rule. Please double check if you can remove this when touching this.
         clearTestState()
-        let defaultConfig = SentryUserFeedbackConfiguration()
+        let defaultConfig = SentryFeedbackConfiguration()
         var configureFormCalls = 0
         var configureThemeCalls = 0
         defaultConfig.configureForm = {
@@ -103,7 +103,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
             $0.background = .red
         }
 
-        let sut = SentryUserFeedbackFormController.globalConfigurationOrDefault(
+        let sut = SentryFeedbackFormController.globalConfigurationOrDefault(
             defaultConfiguration: defaultConfig)
 
         XCTAssertIdentical(sut, defaultConfig)
@@ -118,7 +118,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
             config.configureForm = { $0.formTitle = "Global title" }
         }
 
-        let sut = SentryUserFeedbackFormController()
+        let sut = SentryFeedbackFormController()
 
         XCTAssertIdentical(sut.config, integration.driver.configuration)
         XCTAssertEqual(sut.config.formConfig.formTitle, "Global title")
@@ -132,7 +132,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
             config.configureTheme = { $0.background = .red }
         }
 
-        let sut = SentryUserFeedbackFormController { config in
+        let sut = SentryFeedbackFormController { config in
             config.animations = false
             config.tags = ["source": "local"]
             config.configureForm = { $0.formTitle = "Local title" }
@@ -153,7 +153,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testFeedbackForm_whenScreenshotAndLocalConfigurationAreSet_shouldPreserveBoth() {
         let screenshot = UIImage()
 
-        let sut = SentryUserFeedbackFormController(screenshot: screenshot) { config in
+        let sut = SentryFeedbackFormController(screenshot: screenshot) { config in
             config.configureForm = { $0.formTitle = "Screenshot title" }
         }
 
@@ -165,7 +165,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         // swiftlint:disable:next avoid_clear_test_state - just disabled to allow adding the SwiftLint rule. Please double check if you can remove this when touching this.
         clearTestState()
 
-        let sut = SentryUserFeedbackFormController { config in
+        let sut = SentryFeedbackFormController { config in
             config.configureForm = { $0.formTitle = "Default local title" }
         }
 
@@ -175,11 +175,11 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testShowForm_whenLocalConfigurationIsSet_shouldApplyToCurrentFormOnly() throws {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
         config.configureForm = { $0.formTitle = "Global title" }
         addCustomButton(to: viewController, configuration: config)
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
 
@@ -190,7 +190,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
             config.configureForm = { $0.formTitle = "Local title" }
             config.tags = ["source": "driver"]
         }
-        let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+        let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
         XCTAssertEqual(form.config.formConfig.formTitle, "Local title")
         XCTAssertEqual(try XCTUnwrap(form.config.tags?["source"] as? String), "driver")
         XCTAssertEqual(config.formConfig.formTitle, "Global title")
@@ -260,17 +260,17 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testShakeGesture_whenNoWidgetOrCustomButton_shouldUseFallbackPresenter() throws {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
         config.useShakeGesture = true
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
         useFallbackPresenter(viewController, in: window)
 
         NotificationCenter.default.post(name: .SentryShakeDetected, object: nil)
 
-        _ = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+        _ = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
         XCTAssertTrue(sut.displayingForm)
 
         withExtendedLifetime(window) { }
@@ -279,10 +279,10 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testSetShakeGestureEnabled_whenEnabledAtRuntime_shouldPresentFormOnShake() throws {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
         config.useShakeGesture = false
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
         useFallbackPresenter(viewController, in: window)
@@ -294,7 +294,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         sut.setShakeGestureEnabled(true)
         NotificationCenter.default.post(name: .SentryShakeDetected, object: nil)
 
-        _ = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+        _ = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
         XCTAssertTrue(sut.displayingForm)
         XCTAssertTrue(config.useShakeGesture)
 
@@ -304,10 +304,10 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testSetShakeGestureEnabled_whenDisabledAtRuntime_shouldNotPresentFormOnShake() {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
         config.useShakeGesture = true
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
         useFallbackPresenter(viewController, in: window)
@@ -324,9 +324,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     func testSetShakeGestureEnabled_whenEnabledTwice_shouldRegisterObserverOnce() {
         let notificationCenter = TestNSNotificationCenterWrapper()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.useShakeGesture = false
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource(),
             notificationCenter: notificationCenter)
@@ -341,9 +341,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     func testSetShakeGestureEnabled_whenDisabledAfterInit_shouldRemoveObserver() throws {
         let notificationCenter = TestNSNotificationCenterWrapper()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.useShakeGesture = true
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource(),
             notificationCenter: notificationCenter)
@@ -358,10 +358,10 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testSetShakeGestureEnabled_whenReEnabledAfterDisable_shouldPresentFormOnShake() throws {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
         config.useShakeGesture = true
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
         useFallbackPresenter(viewController, in: window)
@@ -370,7 +370,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         sut.setShakeGestureEnabled(true)
         NotificationCenter.default.post(name: .SentryShakeDetected, object: nil)
 
-        _ = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+        _ = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
         XCTAssertTrue(sut.displayingForm)
         XCTAssertTrue(config.useShakeGesture)
 
@@ -379,10 +379,10 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     func testSetShakeGestureEnabled_whenDisabled_shouldKeepScreenshotObserver() throws {
         let notificationCenter = TestNSNotificationCenterWrapper()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.showFormForScreenshots = true
         config.useShakeGesture = true
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource(),
             notificationCenter: notificationCenter)
@@ -401,9 +401,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     func testSetShakeGestureEnabled_whenDisabledWhileNotObserving_shouldBeNoOp() {
         let notificationCenter = TestNSNotificationCenterWrapper()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.useShakeGesture = false
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource(),
             notificationCenter: notificationCenter)
@@ -429,7 +429,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         SentrySDK.feedback.enableOnShake()
         NotificationCenter.default.post(name: .SentryShakeDetected, object: nil)
 
-        _ = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+        _ = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
         XCTAssertTrue(integration.driver.displayingForm)
 
         withExtendedLifetime(window) { }
@@ -481,16 +481,16 @@ final class UserFeedbackIntegrationTests: XCTestCase {
                     renderer: renderer,
                     redactOptions: SentryRedactDefaultOptions(),
                     enableMaskRendererV2: enableMaskRendererV2))
-                let config = SentryUserFeedbackConfiguration()
+                let config = SentryFeedbackConfiguration()
                 config.animations = false
                 config.showFormForScreenshots = true
-                let sut = SentryUserFeedbackIntegrationDriver(configuration: config, screenshotSource: source)
+                let sut = SentryFeedbackIntegrationDriver(configuration: config, screenshotSource: source)
 
                 // -- Act --
                 NotificationCenter.default.post(name: UIApplication.userDidTakeScreenshotNotification, object: nil)
 
                 // -- Assert --
-                let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+                let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
                 let screenshot = try XCTUnwrap(form.screenshot)
                 XCTAssertEqual(screenshot.scale, scale)
                 XCTAssertEqual(try XCTUnwrap(screenshot.cgImage).width, Int(size.width * scale))
@@ -503,7 +503,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testShowForm_whenConfigurationBuildersAreSet_shouldNotApplyBuildersAgain() throws {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
         var configureFormCalls = 0
         var configureThemeCalls = 0
@@ -516,7 +516,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
             $0.background = .red
         }
         addCustomButton(to: viewController, configuration: config)
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
 
@@ -526,7 +526,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         XCTAssertEqual(configureFormCalls, 1)
         XCTAssertEqual(configureThemeCalls, 1)
         sut.showForm(from: viewController, screenshot: nil)
-        let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+        let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
         XCTAssertEqual(configureFormCalls, 1)
         XCTAssertEqual(configureThemeCalls, 1)
         XCTAssertEqual(form.config.formConfig.formTitle, "Custom title")
@@ -538,9 +538,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testShowForm_whenFormAlreadyPresented_shouldNotPresentAgain() {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         addCustomButton(to: viewController, configuration: config)
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
 
@@ -558,9 +558,9 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testPresentationControllerDidDismiss_whenFormWasPresented_shouldClearActiveForm() throws {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         addCustomButton(to: viewController, configuration: config)
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
 
@@ -568,7 +568,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
         window.makeKeyAndVisible()
 
         sut.showForm(from: viewController, screenshot: nil)
-        let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+        let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
         let presentationController = UIPresentationController(
             presentedViewController: form,
             presenting: viewController
@@ -588,10 +588,10 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     func testScreenshotTrigger_presentsExactlyOncePerScreenshotAcrossDismissal() throws {
         let window = makeWindow()
         let viewController = TestPresentingViewController()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.animations = false
         config.showFormForScreenshots = true
-        let sut = SentryUserFeedbackIntegrationDriver(
+        let sut = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource())
         useFallbackPresenter(viewController, in: window)
@@ -601,7 +601,7 @@ final class UserFeedbackIntegrationTests: XCTestCase {
             object: nil
         )
         XCTAssertEqual(viewController.presentCallCount, 1)
-        let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryUserFeedbackFormController)
+        let form = try XCTUnwrap(viewController.lastPresentedViewController as? SentryFeedbackFormController)
 
         NotificationCenter.default.post(
             name: UIApplication.userDidTakeScreenshotNotification,
@@ -629,10 +629,10 @@ final class UserFeedbackIntegrationTests: XCTestCase {
 
     func testDeinit_removesNotificationObservers() throws {
         let notificationCenter = TestNSNotificationCenterWrapper()
-        let config = SentryUserFeedbackConfiguration()
+        let config = SentryFeedbackConfiguration()
         config.showFormForScreenshots = true
         config.useShakeGesture = true
-        var sut: SentryUserFeedbackIntegrationDriver? = SentryUserFeedbackIntegrationDriver(
+        var sut: SentryFeedbackIntegrationDriver? = SentryFeedbackIntegrationDriver(
             configuration: config,
             screenshotSource: makeScreenshotSource(),
             notificationCenter: notificationCenter)
@@ -654,21 +654,21 @@ final class UserFeedbackIntegrationTests: XCTestCase {
     // MARK: - Helpers
 
     private func installFeedbackIntegration(
-        configure: @escaping (SentryUserFeedbackConfiguration) -> Void = { _ in }
-    ) throws -> UserFeedbackIntegration<SentryDependencyContainer> {
+        configure: @escaping (SentryFeedbackConfiguration) -> Void = { _ in }
+    ) throws -> FeedbackIntegration<SentryDependencyContainer> {
         let options = Options()
-        options.configureUserFeedback = configure
+        options.configureFeedback = configure
         SentrySDK.setStart(with: options)
-        let integration = try XCTUnwrap(UserFeedbackIntegration<SentryDependencyContainer>(
+        let integration = try XCTUnwrap(FeedbackIntegration<SentryDependencyContainer>(
             with: options,
             dependencies: SentryDependencyContainer.sharedInstance()))
         SentrySDKInternal.currentHub().addInstalledIntegration(
             integration,
-            name: UserFeedbackIntegration<SentryDependencyContainer>.name)
+            name: FeedbackIntegration<SentryDependencyContainer>.name)
         return integration
     }
 
-    private func addCustomButton(to viewController: UIViewController, configuration: SentryUserFeedbackConfiguration) {
+    private func addCustomButton(to viewController: UIViewController, configuration: SentryFeedbackConfiguration) {
     }
 
     private func useFallbackPresenter(_ viewController: UIViewController, in window: UIWindow) {

@@ -7,7 +7,7 @@ import UIKit
  * Settings to control the behavior and appearance of the UI form.
  */
 @objcMembers
-public final class SentryUserFeedbackFormConfiguration: NSObject {
+public final class SentryFeedbackFormConfiguration: NSObject {
     // MARK: General settings
     
     /**
@@ -97,7 +97,7 @@ public final class SentryUserFeedbackFormConfiguration: NSObject {
     /**
      * The label of the button to remove the screenshot from the form.
      * - note: Default: `"Remove screenshot"`
-     * - note: ignored if `SentryUserFeedbackConfiguration.showFormForScreenshots` is `false`.
+     * - note: ignored if `SentryFeedbackConfiguration.showFormForScreenshots` is `false`.
      */
     public var removeScreenshotButtonLabel: String = "Remove screenshot"
     

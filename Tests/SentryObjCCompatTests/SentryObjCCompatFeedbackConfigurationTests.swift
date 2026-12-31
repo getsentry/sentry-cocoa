@@ -7,11 +7,11 @@ import Foundation
 import UIKit
 import XCTest
 
-final class SentryObjCCompatUserFeedbackConfigurationTests: XCTestCase {
+final class SentryObjCCompatFeedbackConfigurationTests: XCTestCase {
 
     func testCallbacks_whenSet_shouldForwardToWrappedConfiguration() throws {
         // -- Arrange --
-        let configuration = SentryObjCUserFeedbackConfiguration()
+        let configuration = SentryObjCFeedbackConfiguration()
         var callbackCount = 0
         configuration.onFormOpen = { callbackCount += 1 }
         configuration.onFormClose = { callbackCount += 1 }
@@ -42,7 +42,7 @@ final class SentryObjCCompatUserFeedbackConfigurationTests: XCTestCase {
 
     func testCallbacks_whenWrappingExistingConfiguration_shouldExposeWrappedCallbacks() throws {
         // -- Arrange --
-        let wrappedConfiguration = SentryUserFeedbackConfiguration()
+        let wrappedConfiguration = SentryFeedbackConfiguration()
         var callbackCount = 0
         wrappedConfiguration.onFormOpen = { callbackCount += 1 }
         wrappedConfiguration.onFormClose = { callbackCount += 1 }
@@ -57,7 +57,7 @@ final class SentryObjCCompatUserFeedbackConfigurationTests: XCTestCase {
                 callbackCount += 1
             }
         }
-        let configuration = SentryObjCUserFeedbackConfiguration(wrappedConfiguration)
+        let configuration = SentryObjCFeedbackConfiguration(wrappedConfiguration)
 
         // -- Act --
         let onFormOpen = try XCTUnwrap(configuration.onFormOpen)
@@ -75,16 +75,16 @@ final class SentryObjCCompatUserFeedbackConfigurationTests: XCTestCase {
 
     func testConfigurationBuilders_whenWrappingExistingConfiguration_shouldExposeWrappedBuilders() throws {
         // -- Arrange --
-        let wrappedConfiguration = SentryUserFeedbackConfiguration()
+        let wrappedConfiguration = SentryFeedbackConfiguration()
         wrappedConfiguration.configureForm = { form in
             form.formTitle = "Existing Form"
         }
         wrappedConfiguration.configureTheme = { theme in
             theme.fontFamily = "Helvetica"
         }
-        let configuration = SentryObjCUserFeedbackConfiguration(wrappedConfiguration)
-        let formConfiguration = SentryObjCUserFeedbackFormConfiguration()
-        let themeConfiguration = SentryObjCUserFeedbackThemeConfiguration()
+        let configuration = SentryObjCFeedbackConfiguration(wrappedConfiguration)
+        let formConfiguration = SentryObjCFeedbackFormConfiguration()
+        let themeConfiguration = SentryObjCFeedbackThemeConfiguration()
 
         // -- Act --
         let configureForm = try XCTUnwrap(configuration.configureForm)
@@ -97,18 +97,18 @@ final class SentryObjCCompatUserFeedbackConfigurationTests: XCTestCase {
         XCTAssertEqual(themeConfiguration.fontFamily, "Helvetica")
     }
 
-    func testConfigureUserFeedback_whenWrappingExistingOptions_shouldExposeWrappedCallback() throws {
+    func testConfigureFeedback_whenWrappingExistingOptions_shouldExposeWrappedCallback() throws {
         // -- Arrange --
         let wrappedOptions = Options()
-        wrappedOptions.configureUserFeedback = { configuration in
+        wrappedOptions.configureFeedback = { configuration in
             configuration.animations = false
         }
         let options = SentryObjCOptions(wrappedOptions)
-        let configuration = SentryObjCUserFeedbackConfiguration()
+        let configuration = SentryObjCFeedbackConfiguration()
 
         // -- Act --
-        let configureUserFeedback = try XCTUnwrap(options.configureUserFeedback)
-        configureUserFeedback(configuration)
+        let configureFeedback = try XCTUnwrap(options.configureFeedback)
+        configureFeedback(configuration)
 
         // -- Assert --
         XCTAssertFalse(configuration.animations)
@@ -116,7 +116,7 @@ final class SentryObjCCompatUserFeedbackConfigurationTests: XCTestCase {
 
     func testThemeOutlineStyle_whenMutated_shouldMutateWrappedStyle() {
         // -- Arrange --
-        let theme = SentryObjCUserFeedbackThemeConfiguration()
+        let theme = SentryObjCFeedbackThemeConfiguration()
         let outlineStyle = theme.outlineStyle
 
         // -- Act --

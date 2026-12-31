@@ -25,13 +25,13 @@ import UIKit
 
     @available(iOSApplicationExtension, unavailable)
     @objc(showWithConfigure:)
-    public func show(configure: ((SentryObjCUserFeedbackConfiguration) -> Void)?) {
+    public func show(configure: ((SentryObjCFeedbackConfiguration) -> Void)?) {
         wrapped.show(configure: wrappedConfigure(configure))
     }
 
     @available(iOSApplicationExtension, unavailable)
     @objc(showWithScreenshot:configure:)
-    public func show(screenshot: UIImage?, configure: ((SentryObjCUserFeedbackConfiguration) -> Void)?) {
+    public func show(screenshot: UIImage?, configure: ((SentryObjCFeedbackConfiguration) -> Void)?) {
         wrapped.show(screenshot: screenshot, configure: wrappedConfigure(configure))
     }
 
@@ -46,11 +46,11 @@ import UIKit
     }
 
     private func wrappedConfigure(
-        _ configure: ((SentryObjCUserFeedbackConfiguration) -> Void)?
-    ) -> SentryUserFeedbackConfigurationCallback? {
+        _ configure: ((SentryObjCFeedbackConfiguration) -> Void)?
+    ) -> SentryFeedbackConfigurationCallback? {
         guard let configure = configure else { return nil }
         return { configuration in
-            configure(SentryObjCUserFeedbackConfiguration(configuration))
+            configure(SentryObjCFeedbackConfiguration(configuration))
         }
     }
 }

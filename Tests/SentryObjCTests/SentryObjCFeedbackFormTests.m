@@ -42,7 +42,7 @@
 
     // -- Act --
     UIViewController *viewController = [SentryObjCFeedbackForm
-        viewControllerWithConfigure:^(SentryObjCUserFeedbackConfiguration *configuration) {
+        viewControllerWithConfigure:^(SentryObjCFeedbackConfiguration *configuration) {
             configureCalled = YES;
             configuration.animations = NO;
         }];
@@ -62,7 +62,7 @@
     // -- Act --
     UIViewController *viewController = [SentryObjCFeedbackForm
         viewControllerWithScreenshot:screenshot
-                           configure:^(SentryObjCUserFeedbackConfiguration *configuration) {
+                           configure:^(SentryObjCFeedbackConfiguration *configuration) {
                                configureCalled = YES;
                                configuration.animations = NO;
                            }];

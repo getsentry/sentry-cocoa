@@ -7,7 +7,7 @@
 import SwiftUI
 import XCTest
 
-final class SentryUserFeedbackFormViewTests: XCTestCase {
+final class SentryFeedbackFormViewTests: XCTestCase {
     func testSentryFeedback_whenCalled_shouldReturnFeedbackModifier() {
         // -- Arrange --
         let text = Text("Hello, World!")
@@ -35,10 +35,10 @@ final class SentryUserFeedbackFormViewTests: XCTestCase {
         var configureCalls = 0
 
         // -- Act --
-        let sut = SentryUserFeedbackFormView { _ in
+        let sut = SentryFeedbackFormView { _ in
             configureCalls += 1
         }
-        sut.configure?(SentryUserFeedbackConfiguration())
+        sut.configure?(SentryFeedbackConfiguration())
 
         // -- Assert --
         XCTAssertEqual(configureCalls, 1)
@@ -49,11 +49,11 @@ final class SentryUserFeedbackFormViewTests: XCTestCase {
         var configureCalls = 0
 
         // -- Act --
-        let sut = SentryUserFeedbackFormModifier(
+        let sut = SentryFeedbackFormModifier(
             isPresented: .constant(false),
             screenshot: nil,
             configure: { _ in configureCalls += 1 })
-        sut.configure?(SentryUserFeedbackConfiguration())
+        sut.configure?(SentryFeedbackConfiguration())
 
         // -- Assert --
         XCTAssertEqual(configureCalls, 1)
@@ -74,8 +74,8 @@ final class SentryUserFeedbackFormViewTests: XCTestCase {
         let typeDescription = String(describing: view)
         let sdkModule = "Sentry"
         let candidates = [
-            "ModifiedContent<Text, SentryUserFeedbackFormModifier>",
-            "SwiftUI.ModifiedContent<SwiftUI.Text, \(sdkModule).SentryUserFeedbackFormModifier>"
+            "ModifiedContent<Text, SentryFeedbackFormModifier>",
+            "SwiftUI.ModifiedContent<SwiftUI.Text, \(sdkModule).SentryFeedbackFormModifier>"
         ]
         XCTAssertTrue(
             candidates.contains(where: { typeDescription.contains($0) }),

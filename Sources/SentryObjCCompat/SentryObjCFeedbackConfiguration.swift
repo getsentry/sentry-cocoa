@@ -5,15 +5,15 @@ import Foundation
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 import UIKit
 
-@objc(SentryObjCUserFeedbackConfiguration) public final class SentryObjCUserFeedbackConfiguration: NSObject {
-    internal let wrapped: SentryUserFeedbackConfiguration
+@objc(SentryObjCFeedbackConfiguration) public final class SentryObjCFeedbackConfiguration: NSObject {
+    internal let wrapped: SentryFeedbackConfiguration
 
-    internal init(_ wrapped: SentryUserFeedbackConfiguration) {
+    internal init(_ wrapped: SentryFeedbackConfiguration) {
         self.wrapped = wrapped
     }
 
     @objc public override init() {
-        self.wrapped = SentryUserFeedbackConfiguration()
+        self.wrapped = SentryFeedbackConfiguration()
     }
 
     @objc public var animations: Bool {
@@ -31,7 +31,7 @@ import UIKit
         set { wrapped.showFormForScreenshots = newValue }
     }
 
-    @objc public var configureForm: ((SentryObjCUserFeedbackFormConfiguration) -> Void)? {
+    @objc public var configureForm: ((SentryObjCFeedbackFormConfiguration) -> Void)? {
         get {
             guard let configureForm = wrapped.configureForm else { return nil }
             return { configuration in
@@ -41,7 +41,7 @@ import UIKit
         set {
             if let configureForm = newValue {
                 wrapped.configureForm = { configuration in
-                    configureForm(SentryObjCUserFeedbackFormConfiguration(configuration))
+                    configureForm(SentryObjCFeedbackFormConfiguration(configuration))
                 }
             } else {
                 wrapped.configureForm = nil
@@ -87,7 +87,7 @@ import UIKit
         }
     }
 
-    @objc public var configureTheme: ((SentryObjCUserFeedbackThemeConfiguration) -> Void)? {
+    @objc public var configureTheme: ((SentryObjCFeedbackThemeConfiguration) -> Void)? {
         get {
             guard let configureTheme = wrapped.configureTheme else { return nil }
             return { configuration in
@@ -97,7 +97,7 @@ import UIKit
         set {
             if let configureTheme = newValue {
                 wrapped.configureTheme = { configuration in
-                    configureTheme(SentryObjCUserFeedbackThemeConfiguration(configuration))
+                    configureTheme(SentryObjCFeedbackThemeConfiguration(configuration))
                 }
             } else {
                 wrapped.configureTheme = nil

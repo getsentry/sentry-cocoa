@@ -112,7 +112,7 @@
 @class SentryHint;
 @class SentryTransaction;
 @class SentrySamplingContext;
-@class SentryUserFeedbackConfiguration;
+@class SentryFeedbackConfiguration;
 @class SentryLog;
 @protocol SentrySpan;
 
@@ -198,9 +198,9 @@ typedef NS_ENUM(NSInteger, SentryTransactionNameSource); // This is a forward de
 #if TARGET_OS_IOS && SENTRY_HAS_UIKIT
 
 /**
- * Block used to configure the user feedback form, presentation behaviors and submission data.
+ * Block used to configure the feedback form, presentation behaviors and submission data.
  */
-typedef void (^SentryUserFeedbackConfigurationBlock)(
-    SentryUserFeedbackConfiguration *_Nonnull configuration);
+typedef void (^SentryFeedbackConfigurationBlock)(
+    SentryFeedbackConfiguration *_Nonnull configuration);
 
 #endif // TARGET_OS_IOS && SENTRY_HAS_UIKIT

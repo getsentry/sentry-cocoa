@@ -2,15 +2,15 @@
 import SwiftUI
 import UIKit
 
-/// A SwiftUI wrapper that displays the Sentry user feedback form.
+/// A SwiftUI wrapper that displays the Sentry feedback form.
 ///
 /// Use this view from a SwiftUI presentation container, such as `.sheet`.
 ///
 /// - warning: This is an experimental feature and may still have bugs.
 @available(iOSApplicationExtension, unavailable)
-public struct SentryUserFeedbackFormView: UIViewControllerRepresentable {
+public struct SentryFeedbackFormView: UIViewControllerRepresentable {
     let screenshot: UIImage?
-    let configure: SentryUserFeedbackConfigurationCallback?
+    let configure: SentryFeedbackConfigurationCallback?
 
     /// Creates a feedback form using the global configuration and an optional form-specific configuration.
     ///
@@ -22,15 +22,15 @@ public struct SentryUserFeedbackFormView: UIViewControllerRepresentable {
     /// - warning: This is an experimental feature and may still have bugs.
     public init(
         screenshot: UIImage? = nil,
-        configure: SentryUserFeedbackConfigurationCallback? = nil
+        configure: SentryFeedbackConfigurationCallback? = nil
     ) {
         self.screenshot = screenshot
         self.configure = configure
     }
 
     // swiftlint:disable:next missing_docs
-    public func makeUIViewController(context: Context) -> SentryUserFeedbackFormController {
-        let controller = SentryUserFeedbackFormController(screenshot: screenshot, configure: configure)
+    public func makeUIViewController(context: Context) -> SentryFeedbackFormController {
+        let controller = SentryFeedbackFormController(screenshot: screenshot, configure: configure)
         // SwiftUI sheets keep the hosting controller's view visible behind the wrapped view controller's
         // bottom safe area. Match that parent background to the form after SwiftUI attaches the controller.
         controller.didMoveToParent = { controller in
@@ -40,9 +40,9 @@ public struct SentryUserFeedbackFormView: UIViewControllerRepresentable {
     }
 
     // swiftlint:disable:next missing_docs
-    public func updateUIViewController(_ uiViewController: SentryUserFeedbackFormController, context: Context) { }
+    public func updateUIViewController(_ uiViewController: SentryFeedbackFormController, context: Context) { }
 
-    private func updateParentBackgroundColor(for controller: SentryUserFeedbackFormController) {
+    private func updateParentBackgroundColor(for controller: SentryFeedbackFormController) {
         guard let parent = controller.parent else { return }
         parent.view.backgroundColor = controller.view.backgroundColor
     }
@@ -50,9 +50,9 @@ public struct SentryUserFeedbackFormView: UIViewControllerRepresentable {
 
 /// SwiftUI aliases for Sentry SDK feedback APIs.
 public extension SentrySDK {
-    /// A SwiftUI view that displays the Sentry user feedback form.
+    /// A SwiftUI view that displays the Sentry feedback form.
     /// - warning: This is an experimental feature and may still have bugs.
     @available(iOSApplicationExtension, unavailable)
-    typealias FeedbackFormView = SentryUserFeedbackFormView
+    typealias FeedbackFormView = SentryFeedbackFormView
 }
 #endif

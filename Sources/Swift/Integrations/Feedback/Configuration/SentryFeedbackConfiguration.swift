@@ -2,18 +2,18 @@ import Foundation
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 import UIKit
 
-/// Callback used to configure a user feedback presentation.
-public typealias SentryUserFeedbackConfigurationCallback = (SentryUserFeedbackConfiguration) -> Void
+/// Callback used to configure a feedback presentation.
+public typealias SentryFeedbackConfigurationCallback = (SentryFeedbackConfiguration) -> Void
 
 /**
- * The settings to use for how the user feedback form is presented, what data is required and how
+ * The settings to use for how the feedback form is presented, what data is required and how
  * it's submitted, and some auxiliary hooks to customize the workflow.
  *
  * Use this to customize the form shown by `SentrySDK.feedback.show()`,
  * `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`.
  */
 @objcMembers
-public final class SentryUserFeedbackConfiguration: NSObject {
+public final class SentryFeedbackConfiguration: NSObject {
     /**
      * Whether or not to show animations, like for presenting and dismissing the form.
      * - note: Default: `true`.
@@ -37,9 +37,9 @@ public final class SentryUserFeedbackConfiguration: NSObject {
      * - note: Used when the form is shown with `SentrySDK.feedback.show()`, `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`.
      * - note: Default: `nil`
      */
-    public var configureForm: ((SentryUserFeedbackFormConfiguration) -> Void)?
+    public var configureForm: ((SentryFeedbackFormConfiguration) -> Void)?
 
-    lazy var formConfig = SentryUserFeedbackFormConfiguration()
+    lazy var formConfig = SentryFeedbackFormConfiguration()
 
     /**
      * Tags to set on the feedback event. This is a dictionary where keys are strings
@@ -80,11 +80,11 @@ public final class SentryUserFeedbackConfiguration: NSObject {
      * Builder for default/light theme overrides.
      * - note: Default: `nil`
      */
-    public var configureTheme: ((SentryUserFeedbackThemeConfiguration) -> Void)?
+    public var configureTheme: ((SentryFeedbackThemeConfiguration) -> Void)?
 
-    lazy var theme = SentryUserFeedbackThemeConfiguration()
+    lazy var theme = SentryFeedbackThemeConfiguration()
 
-    lazy var darkTheme = SentryUserFeedbackThemeConfiguration()
+    lazy var darkTheme = SentryFeedbackThemeConfiguration()
 
     // MARK: Derived properties
 
@@ -119,15 +119,15 @@ public final class SentryUserFeedbackConfiguration: NSObject {
     let margin: CGFloat = 32
 }
 
-extension SentryUserFeedbackConfiguration {
+extension SentryFeedbackConfiguration {
     func applyConfigurationBuilders() {
         configureForm?(formConfig)
         configureTheme?(theme)
     }
 
     func configurationForPresentation(
-        configure: SentryUserFeedbackConfigurationCallback?
-    ) -> SentryUserFeedbackConfiguration {
+        configure: SentryFeedbackConfigurationCallback?
+    ) -> SentryFeedbackConfiguration {
         guard let configure = configure else {
             return self
         }
@@ -139,8 +139,8 @@ extension SentryUserFeedbackConfiguration {
         return copy
     }
 
-    func copyForPresentation() -> SentryUserFeedbackConfiguration {
-        let copy = SentryUserFeedbackConfiguration()
+    func copyForPresentation() -> SentryFeedbackConfiguration {
+        let copy = SentryFeedbackConfiguration()
         copy.animations = animations
         copy.formConfig = formConfig.copyForPresentation()
         copy.tags = tags
@@ -159,9 +159,9 @@ extension SentryUserFeedbackConfiguration {
     }
 }
 
-extension SentryUserFeedbackFormConfiguration {
-    func copyForPresentation() -> SentryUserFeedbackFormConfiguration {
-        let copy = SentryUserFeedbackFormConfiguration()
+extension SentryFeedbackFormConfiguration {
+    func copyForPresentation() -> SentryFeedbackFormConfiguration {
+        let copy = SentryFeedbackFormConfiguration()
         copy.useSentryUser = useSentryUser
         copy.showBranding = showBranding
         copy.formTitle = formTitle
@@ -196,9 +196,9 @@ extension SentryUserFeedbackFormConfiguration {
     }
 }
 
-extension SentryUserFeedbackThemeConfiguration {
-    func copyForPresentation() -> SentryUserFeedbackThemeConfiguration {
-        let copy = SentryUserFeedbackThemeConfiguration()
+extension SentryFeedbackThemeConfiguration {
+    func copyForPresentation() -> SentryFeedbackThemeConfiguration {
+        let copy = SentryFeedbackThemeConfiguration()
         copy.fontFamily = fontFamily
         copy.foreground = foreground
         copy.background = background

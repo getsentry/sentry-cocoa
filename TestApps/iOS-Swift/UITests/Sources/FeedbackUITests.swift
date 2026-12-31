@@ -3,7 +3,7 @@
 import SentrySampleShared
 import XCTest
 
-class UserFeedbackUITests: BaseUITest {
+class FeedbackUITests: BaseUITest {
     override var automaticallyLaunchAndTerminateApp: Bool { false }
     
     let fm = FileManager.default
@@ -29,7 +29,7 @@ class UserFeedbackUITests: BaseUITest {
     }
 }
 
-extension UserFeedbackUITests {
+extension FeedbackUITests {
     func testSimulateScreenshot_whenTapped_shouldPresentFeedbackWithScreenshot() {
         // -- Arrange --
         launchApp(env: [
@@ -85,7 +85,7 @@ extension UserFeedbackUITests {
 }
 
 // MARK: UI Element access
-extension UserFeedbackUITests {
+extension FeedbackUITests {
     var cancelButton: XCUIElement {
         app.buttons["io.sentry.feedback.form.cancel"]
     }
@@ -132,7 +132,7 @@ extension UserFeedbackUITests {
 }
 
 // MARK: Form hook test helpers
-extension UserFeedbackUITests {
+extension FeedbackUITests {
     func submit(expectingError: Bool = false, usingCustomButton: Bool = false, waitingForWidget: Bool = true) {
         sendButton.tap()
         if !expectingError {
@@ -170,7 +170,7 @@ extension UserFeedbackUITests {
     
     func assertOnlyHookMarkersExist(names: [HookMarkerFile]) throws {
         try names.forEach { try assertFormHookFile(type: $0, exists: true) }
-        try Set(names).symmetricDifference(UserFeedbackUITests.allHookMarkers).forEach { try assertFormHookFile(type: $0, exists: false) }
+        try Set(names).symmetricDifference(FeedbackUITests.allHookMarkers).forEach { try assertFormHookFile(type: $0, exists: false) }
     }
     
     func getMarkerFileContents(type: HookMarkerFile) throws -> String {

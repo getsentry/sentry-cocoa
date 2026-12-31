@@ -8,12 +8,12 @@
 #if TARGET_OS_IOS && SENTRY_OBJC_HAS_UIKIT
 
 @class UIButton;
-@class SentryObjCUserFeedbackFormConfiguration;
-@class SentryObjCUserFeedbackThemeConfiguration;
+@class SentryObjCFeedbackFormConfiguration;
+@class SentryObjCFeedbackThemeConfiguration;
 NS_ASSUME_NONNULL_BEGIN
 
-/// Settings for how the User Feedback form is presented, customized, and submitted.
-@interface SentryObjCUserFeedbackConfiguration : NSObject
+/// Settings for how the feedback form is presented, customized, and submitted.
+@interface SentryObjCFeedbackConfiguration : NSObject
 
 /**
  * Whether or not to show animations, like for presenting and dismissing the form.
@@ -38,7 +38,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @note Default value is @c nil.
  */
 @property (nonatomic, copy, nullable) void (^configureForm)
-    (SentryObjCUserFeedbackFormConfiguration *configuration);
+    (SentryObjCFeedbackFormConfiguration *configuration);
 
 /**
  * Tags to set on the feedback event.
@@ -75,9 +75,9 @@ NS_ASSUME_NONNULL_BEGIN
  * @note Default value is @c nil.
  */
 @property (nonatomic, copy, nullable) void (^configureTheme)
-    (SentryObjCUserFeedbackThemeConfiguration *configuration);
+    (SentryObjCFeedbackThemeConfiguration *configuration);
 
-/// Initializes user feedback configuration with default values.
+/// Initializes feedback configuration with default values.
 - (instancetype)init;
 
 @end

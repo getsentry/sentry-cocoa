@@ -9,8 +9,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Settings to control the behavior and appearance of the User Feedback form.
-@interface SentryObjCUserFeedbackFormConfiguration : NSObject
+/// Settings to control the behavior and appearance of the feedback form.
+@interface SentryObjCFeedbackFormConfiguration : NSObject
 
 /**
  * Sets the email and name field text content to the values contained in the current scope's

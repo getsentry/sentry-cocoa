@@ -344,7 +344,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         // -- Arrange --
         startSDK(sessionSampleRate: 0, errorSampleRate: 1)
         let replay = try XCTUnwrap(getSut().sessionReplay)
-        let form = SentryUserFeedbackFormController()
+        let form = SentryFeedbackFormController()
 
         // -- Act --
         form.beginAppearanceTransition(true, animated: false)
@@ -364,7 +364,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
             return nil
         }
         let replayId = try XCTUnwrap(getSut().sessionReplay?.sessionReplayId).sentryIdString
-        let form = SentryUserFeedbackFormController()
+        let form = SentryFeedbackFormController()
         form.beginAppearanceTransition(true, animated: false)
         form.endAppearanceTransition()
         form.viewModel.messageTextView.text = "Something went wrong"
@@ -390,7 +390,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
             capturedEvent = event
             return nil
         }
-        let form = SentryUserFeedbackFormController()
+        let form = SentryFeedbackFormController()
         form.beginAppearanceTransition(true, animated: false)
         form.endAppearanceTransition()
         form.viewModel.messageTextView.text = "Feedback"
@@ -413,7 +413,7 @@ class SentrySessionReplayIntegrationTests: XCTestCase {
         let random = TestRandom(value: 0.9)
         SentryDependencyContainer.sharedInstance().random = random
         startSDK(sessionSampleRate: 0, errorSampleRate: 0.5)
-        let form = SentryUserFeedbackFormController()
+        let form = SentryFeedbackFormController()
         form.beginAppearanceTransition(true, animated: false)
         form.endAppearanceTransition()
         form.presentationControllerDidDismiss(UIPresentationController(presentedViewController: form, presenting: nil))
