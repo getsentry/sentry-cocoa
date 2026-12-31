@@ -112,6 +112,7 @@
 - Show the failed C assertion in the crash event's exception value instead of generic `SIGABRT` details when Darwin records the assertion message (#10049)
 - Reduce CPU usage by skipping redundant context updates when consecutive evaluations of the same feature flag return the same value (#9887)
 - Allow using Spotlight without a DSN. When `enableSpotlight` is `true` and no DSN is set, the SDK now sends events and transactions to Spotlight only (#10170)
+- Reduce the time Session Replay blocks the main thread when capturing a view. On iOS, tvOS, and visionOS 26 and later, the pixels of the capture are created on a background queue; older versions use a bitmap format that is faster to draw into (#10251)
 
 ### Fixes
 
