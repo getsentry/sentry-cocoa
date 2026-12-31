@@ -1,0 +1,28 @@
+name: "Set up simslim"
+description: >-
+  Installs a pinned release of simslim (https://github.com/MobAI-App/simslim) on
+  an Apple silicon macOS runner and adds it to PATH. simslim turns off background
+  services of a simulator that tests don't need. Use it with
+  `scripts/ci-boot-simulator.sh --slim`.
+runs:
+  using: "composite"
+  steps:
+    - name: Install simslim
+      shell: bash
+      env:
+        VERSION: "0.18.1"
+        # simslim is a third-party binary. Update the checksum together with the version.
+        SHA256: "7b6df93cc0884624988b20da588db696439a8ed549ec03b601f563654332ac74"
+      run: |
+        set -euo pipefail
+
+        install_dir="$RUNNER_TEMP/simslim"
+        archive="$RUNNER_TEMP/simslim.tar.gz"
+        curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+          "https://github.com/MobAI-App/simslim/releases/download/v${VERSION}/simslim-v${VERSION}-macos-arm64.tar.gz"
+        echo "$SHA256  $archive" | shasum -a 256 --check
+        mkdir -p "$install_dir"
+        tar -xzf "$archive" -C "$install_dir" simslim
+        rm "$archive"
+
+        echo "$install_dir" >> "$GITHUB_PATH"

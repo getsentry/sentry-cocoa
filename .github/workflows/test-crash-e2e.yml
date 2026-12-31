@@ -111,9 +111,17 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: ./scripts/ci-ensure-runtime-loaded.sh --os-version "$OS_VERSION" --platform "$PLATFORM"
 
+      # The boot step falls back to a regular simulator when simslim is missing.
+      - name: Setup simslim
+        if: ${{ matrix.platform == 'iOS' }}
+        continue-on-error: true
+        uses: ./.github/actions/setup-simslim
+
       # === Start simulator boot ===
       # Boot alongside project generation and the app builds, then join before the first scenario.
       # Stay headless like the runner's own boot, so scenarios run without the Simulator UI.
+      # A regular simulator uses about 4 GB of this runner's 7 GB of memory, which slows down the
+      # builds and scenarios, so turn off the background services that the scenarios don't need.
       - name: Boot simulator
         id: boot-simulator
         background: true
@@ -121,7 +129,7 @@ jobs:
         env:
           DEVICE_NAME: ${{ steps.resolve-test-destination.outputs.TEST_DEVICE }}
           OS_VERSION: ${{ steps.resolve-test-destination.outputs.TEST_OS }}
-        run: ./scripts/ci-boot-simulator.sh --headless --device "$DEVICE_NAME" --os-version "$OS_VERSION" --platform iOS
+        run: ./scripts/ci-boot-simulator.sh --headless --slim --device "$DEVICE_NAME" --os-version "$OS_VERSION" --platform iOS
 
       # === Build ===
       - run: make init-ci-build

@@ -70,6 +70,8 @@ OPTIONS:
     -o, --os-version <version>   Simulator OS version, e.g. '18.2'
     -p, --platform <platform>    Target platform (default: iOS)
     -H, --headless               Boot without opening the Simulator or Device Hub UI
+    -s, --slim                   Turn off background services with simslim before booting. Warns
+                                 and continues with the regular boot if that fails.
 
 EXAMPLES:
     $(basename "$0") -d "iPhone 16 Pro" -o 18.2 -p iOS
@@ -85,6 +87,7 @@ DEVICE_NAME=""
 OS_VERSION=""
 PLATFORM="iOS"
 HEADLESS=false
+SLIM=false
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -106,6 +109,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         -H|--headless)
             HEADLESS=true
+            shift
+            ;;
+        -s|--slim)
+            SLIM=true
             shift
             ;;
         *)
@@ -198,6 +205,16 @@ if [ "$PLATFORM_NAME" = "visionOS" ]; then
     # Detach from the step's output so the step doesn't wait for the watcher to finish.
     answer_microphone_prompt >> "${RUNNER_TEMP:-/tmp}/microphone-prompt.log" 2>&1 &
     disown
+fi
+
+# simslim turns the services off while the simulator is shut down and then boots it, so the first
+# attempt below finds it booted. Slimming only saves time, so a failure must not fail the job.
+if [ "$SLIM" = true ]; then
+    log_info "Slimming the simulator"
+    if ! simslim on "$UDID" --boot-timeout 5m; then
+        log_warning "Failed to slim the simulator, continuing with the regular boot"
+        xcrun simctl shutdown "$UDID" 2>/dev/null || true
+    fi
 fi
 
 for attempt in $(seq 1 $MAX_BOOT_ATTEMPTS); do

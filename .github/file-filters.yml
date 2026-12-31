@@ -410,6 +410,7 @@ run_crash_e2e_for_prs:
   - "scripts/ci-select-xcode.sh"
   - ".github/actions/setup-xcode/**"
   - ".github/actions/setup-git-access/**"
+  - ".github/actions/setup-simslim/**"
   - ".github/actions/resolve-test-destination/**"
   - ".github/actions/ci-diagnostics/**"
   - "scripts/resolve-test-destination.sh"
