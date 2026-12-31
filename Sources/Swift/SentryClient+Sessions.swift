@@ -6,14 +6,35 @@ import Foundation
 extension SentryClient {
 
     @discardableResult func captureEventIncrementingSessionErrorCount(_ event: Event, with scope: Scope, alwaysAttachStacktrace: Bool, hint: Hint) -> SentryId {
-        populateHintAttachments(hint, scope: scope, isFromPreviousProcess: event.isFromPreviousProcess)
-        hint.attachments = processAttachments(forEvent: event, attachments: hint.attachments)
-        guard let preparedEvent = prepareEvent(event, scope: scope, alwaysAttachStacktrace: alwaysAttachStacktrace, isFatalEvent: false, hint: hint) else {
-            return SentryId.empty
+        captureThroughPipeline(event, scope: scope, alwaysAttachStacktrace: alwaysAttachStacktrace, sessionUpdate: .incrementErrors, hint: hint)
+    }
+
+    /// Applies the update and returns the session to send, if there is one.
+    func updateSession(_ sessionUpdate: SessionUpdate) -> SentrySession? {
+        switch sessionUpdate {
+        case .none:
+            return nil
+        case .incrementErrors:
+            return sessionDelegate?.incrementSessionErrors()
+        case let .crashed(session):
+            return session
+        }
+    }
+
+    /// Sends the session on its own when its event got sampled out, so the event still counts toward
+    /// release health.
+    func sendSessionOfSampledOutEvent(_ session: SentrySession?, sessionUpdate: SessionUpdate) {
+        guard let session else {
+            return
         }
 
-        let session = sessionDelegate?.incrementSessionErrors()
-        return sendEvent(preparedEvent, session: session, scope: scope, hint: hint)
+        // To save envelopes, only send an errored session when it was healthy before. Later updates
+        // and the end of the session include the total error count.
+        if case .incrementErrors = sessionUpdate, session.errors > 1 {
+            return
+        }
+
+        capture(session: session)
     }
 
     /// Whether a captured event counts as an error of the current session, like errors captured

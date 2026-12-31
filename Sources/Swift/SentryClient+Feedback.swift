@@ -42,6 +42,8 @@ extension SentryClient {
             return
         }
 
+        notifyEventAccepted(preparedEvent)
+
         let traceContext = getTraceState(event: preparedEvent, scope: scope, currentScope: currentScope)
 
         var allAttachments = scope.attachments

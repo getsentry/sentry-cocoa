@@ -2920,6 +2920,208 @@ final class SentryClientTests: XCTestCase {
         assertLostEventRecorded(category: .error, reason: .sampleRate)
     }
 
+    // MARK: - Event pipeline order
+
+    func testCaptureError_whenNotSampled_shouldRunCallbacksInSpecOrder() {
+        // -- Arrange --
+        var steps = [String]()
+        SentryDependencyContainer.sharedInstance().globalEventProcessor.add { event in
+            steps.append("eventProcessor")
+            return event
+        }
+        let sut = fixture.getSut(configureOptions: { options in
+            options.sampleRate = 0.00
+            options.beforeSend = { event, _ in
+                steps.append("beforeSend")
+                return event
+            }
+        })
+        let sessionDelegate = SentryTestSessionDelegate {
+            steps.append("session")
+            return nil
+        }
+        sut.sessionDelegate = sessionDelegate
+
+        // -- Act --
+        let eventId = sut.capture(error: error, scope: Scope())
+
+        // -- Assert --
+        eventId.assertIsEmpty()
+        XCTAssertEqual(steps, ["eventProcessor", "beforeSend", "session"])
+        assertLostEventRecorded(category: .error, reason: .sampleRate)
+    }
+
+    func testCaptureError_whenDroppedByEventProcessor_shouldNotCallBeforeSendOrUpdateSession() {
+        // -- Arrange --
+        SentryDependencyContainer.sharedInstance().globalEventProcessor.add { _ in nil }
+        var beforeSendCount = 0
+        var incrementCount = 0
+        let sut = fixture.getSut(configureOptions: { options in
+            options.beforeSend = { event, _ in
+                beforeSendCount += 1
+                return event
+            }
+        })
+        let sessionDelegate = SentryTestSessionDelegate {
+            incrementCount += 1
+            return self.fixture.session
+        }
+        sut.sessionDelegate = sessionDelegate
+
+        // -- Act --
+        sut.capture(error: error, scope: Scope())
+
+        // -- Assert --
+        XCTAssertEqual(beforeSendCount, 0)
+        XCTAssertEqual(incrementCount, 0)
+        assertLostEventRecorded(category: .error, reason: .eventProcessor)
+    }
+
+    func testCaptureError_whenDroppedByBeforeSend_shouldNotRecordSampleRate() {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.sampleRate = 0.00
+            options.beforeSend = { _, _ in nil }
+        })
+
+        // -- Act --
+        sut.capture(error: error, scope: Scope())
+
+        // -- Assert --
+        XCTAssertEqual(fixture.transport.recordLostEvents.count, 1)
+        assertLostEventRecorded(category: .error, reason: .beforeSend)
+    }
+
+    func testCaptureError_whenNotSampledAndFirstSessionError_shouldSendOnlySession() throws {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.sampleRate = 0.00
+        })
+        let session = SentrySession(releaseName: "1.0.0", distinctId: "some-id")
+        session.incrementErrors()
+        let sessionDelegate = SentryTestSessionDelegate { session }
+        sut.sessionDelegate = sessionDelegate
+
+        // -- Act --
+        sut.capture(error: error, scope: Scope())
+
+        // -- Assert --
+        XCTAssertEqual(fixture.transport.sentEnvelopes.count, 1)
+        let items = try XCTUnwrap(fixture.transport.sentEnvelopes.first?.items)
+        XCTAssertEqual(items.map { $0.header.type }, [SentryEnvelopeItemTypes.session])
+    }
+
+    func testCaptureError_whenNotSampledAndSessionAlreadyErrored_shouldNotSendSession() {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.sampleRate = 0.00
+        })
+        let session = SentrySession(releaseName: "1.0.0", distinctId: "some-id")
+        session.incrementErrors()
+        session.incrementErrors()
+        let sessionDelegate = SentryTestSessionDelegate { session }
+        sut.sessionDelegate = sessionDelegate
+
+        // -- Act --
+        sut.capture(error: error, scope: Scope())
+
+        // -- Assert --
+        XCTAssertEqual(fixture.transport.sentEnvelopes.count, 0)
+    }
+
+    func testCaptureFatalEvent_whenNotSampled_shouldSendOnlyCrashedSession() throws {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.sampleRate = 0.00
+        })
+        let session = SentrySession(releaseName: "1.0.0", distinctId: "some-id")
+        session.endCrashed(withTimestamp: fixture.dateProvider.date())
+
+        // -- Act --
+        let eventId = sut.captureFatalEvent(TestData.event, with: session, with: fixture.scope)
+
+        // -- Assert --
+        eventId.assertIsEmpty()
+        XCTAssertEqual(fixture.transport.sentEnvelopes.count, 1)
+        let items = try XCTUnwrap(fixture.transport.sentEnvelopes.first?.items)
+        XCTAssertEqual(items.map { $0.header.type }, [SentryEnvelopeItemTypes.session])
+        assertLostEventRecorded(category: .error, reason: .sampleRate)
+    }
+
+    func testCaptureFatalEvent_whenDroppedByBeforeSend_shouldNotSendCrashedSession() {
+        // -- Arrange --
+        let sut = fixture.getSut(configureOptions: { options in
+            options.beforeSend = { _, _ in nil }
+        })
+        let session = SentrySession(releaseName: "1.0.0", distinctId: "some-id")
+        session.endCrashed(withTimestamp: fixture.dateProvider.date())
+
+        // -- Act --
+        sut.captureFatalEvent(TestData.event, with: session, with: fixture.scope)
+
+        // -- Assert --
+        XCTAssertEqual(fixture.transport.sentEnvelopes.count, 0)
+    }
+
+    func testAcceptedEventHandler_whenEventIsSent_shouldRunAfterBeforeSendAndSession() {
+        // -- Arrange --
+        var steps = [String]()
+        SentryDependencyContainer.sharedInstance().globalEventProcessor.addAcceptedEventHandler { _ in
+            steps.append("accepted")
+        }
+        let sut = fixture.getSut(configureOptions: { options in
+            options.beforeSend = { event, _ in
+                steps.append("beforeSend")
+                return event
+            }
+        })
+        let sessionDelegate = SentryTestSessionDelegate {
+            steps.append("session")
+            return nil
+        }
+        sut.sessionDelegate = sessionDelegate
+
+        // -- Act --
+        sut.capture(error: error, scope: Scope())
+
+        // -- Assert --
+        XCTAssertEqual(steps, ["beforeSend", "session", "accepted"])
+    }
+
+    func testAcceptedEventHandler_whenDroppedByBeforeSend_shouldNotRun() {
+        // -- Arrange --
+        var acceptedCount = 0
+        SentryDependencyContainer.sharedInstance().globalEventProcessor.addAcceptedEventHandler { _ in
+            acceptedCount += 1
+        }
+        let sut = fixture.getSut(configureOptions: { options in
+            options.beforeSend = { _, _ in nil }
+        })
+
+        // -- Act --
+        sut.capture(error: error, scope: Scope())
+
+        // -- Assert --
+        XCTAssertEqual(acceptedCount, 0)
+    }
+
+    func testAcceptedEventHandler_whenNotSampled_shouldNotRun() {
+        // -- Arrange --
+        var acceptedCount = 0
+        SentryDependencyContainer.sharedInstance().globalEventProcessor.addAcceptedEventHandler { _ in
+            acceptedCount += 1
+        }
+        let sut = fixture.getSut(configureOptions: { options in
+            options.sampleRate = 0.00
+        })
+
+        // -- Act --
+        sut.capture(error: error, scope: Scope())
+
+        // -- Assert --
+        XCTAssertEqual(acceptedCount, 0)
+    }
+
     func testEventDroppedByEventProcessor_RecordsLostEvent() {
         SentryDependencyContainer.sharedInstance().globalEventProcessor.add { _ in return nil }
 
@@ -3084,19 +3286,19 @@ final class SentryClientTests: XCTestCase {
 
         XCTAssertEqual(3, fixture.transport.recordLostEventsWithCount.count)
 
-        // span dropped by beforeSendSpan
+        // span dropped by event processor
         XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(0)?.category, SentryDataCategory.span)
-        XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(0)?.reason, SentryDiscardReason.beforeSend)
+        XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(0)?.reason, SentryDiscardReason.eventProcessor)
         XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(0)?.quantity, 1)
 
-        // span dropped by beforeSend
+        // span dropped by beforeSendSpan
         XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(1)?.category, SentryDataCategory.span)
         XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(1)?.reason, SentryDiscardReason.beforeSend)
         XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(1)?.quantity, 1)
 
-        // span dropped by event processor
+        // span dropped by beforeSendTransaction
         XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(2)?.category, SentryDataCategory.span)
-        XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(2)?.reason, SentryDiscardReason.eventProcessor)
+        XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(2)?.reason, SentryDiscardReason.beforeSend)
         XCTAssertEqual(fixture.transport.recordLostEventsWithCount.get(2)?.quantity, 1)
     }
 
@@ -3594,6 +3796,27 @@ final class SentryClientTests: XCTestCase {
         XCTAssertFalse(callbackCalled)
     }
 
+    func testOnLastRunStatus_whenCrashNotSampled_shouldCallWithDidCrash() {
+        // -- Arrange --
+        let event = TestData.event
+        var receivedStatus: SentryLastRunStatus?
+        var receivedEvent: Event?
+        let client = fixture.getSut(configureOptions: { options in
+            options.sampleRate = 0.00
+            options.onLastRunStatusDetermined = { status, crashEvent in
+                receivedStatus = status
+                receivedEvent = crashEvent
+            }
+        })
+
+        // -- Act --
+        client.captureFatalEvent(event, with: fixture.scope)
+
+        // -- Assert --
+        XCTAssertEqual(receivedStatus, .didCrash)
+        XCTAssertEqual(receivedEvent?.eventId, event.eventId)
+    }
+
     func testOnLastRunStatus_whenTwoCrashes_shouldOnlyInvokeCallbackOnce() {
         // -- Arrange --
         let event = TestData.event
@@ -3773,9 +3996,7 @@ final class SentryClientTests: XCTestCase {
 
     func testCaptureReplayEvent_WrongEventFromEventProcessor() throws {
         let sut = fixture.getSut()
-        sut.options.beforeSend = { _, _ in
-            return Event()
-        }
+        SentryDependencyContainer.sharedInstance().globalEventProcessor.add { _ in Event() }
 
         let replayEvent = SentryReplayEvent(eventId: SentryId(), replayStartTimestamp: Date(), replayType: .session, segmentId: 2)
         let replayRecording = SentryReplayRecording(segmentId: 3, size: 200, start: Date(timeIntervalSince1970: 2), duration: 5_000, frameCount: 5, frameRate: 1, height: 930, width: 390, extraEvents: [])
@@ -3783,15 +4004,13 @@ final class SentryClientTests: XCTestCase {
         let movieUrl = try XCTUnwrap(sentryTestResourceBundle(for: self.classForCoder).url(forResource: "Fixtures/raw", withExtension: "json"))
         sut.capture(replayEvent, replayRecording: replayRecording, video: movieUrl, with: Scope())
 
-        //Nothing should be captured because beforeSend returned a non ReplayEvent
+        //Nothing should be captured because the event processor returned a non ReplayEvent
         XCTAssertEqual(self.fixture.transport.sentEnvelopes.count, 0)
     }
 
     func testCaptureReplayEvent_DontCaptureNilEvent() throws {
         let sut = fixture.getSut()
-        sut.options.beforeSend = { _, _ in
-            return nil
-        }
+        SentryDependencyContainer.sharedInstance().globalEventProcessor.add { _ in nil }
 
         let replayEvent = SentryReplayEvent(eventId: SentryId(), replayStartTimestamp: Date(), replayType: .session, segmentId: 2)
         let replayRecording = SentryReplayRecording(segmentId: 3, size: 200, start: Date(timeIntervalSince1970: 2), duration: 5_000, frameCount: 5, frameRate: 1, height: 930, width: 390, extraEvents: [])
@@ -3799,23 +4018,40 @@ final class SentryClientTests: XCTestCase {
         let movieUrl = try XCTUnwrap(sentryTestResourceBundle(for: self.classForCoder).url(forResource: "Fixtures/raw", withExtension: "json"))
         sut.capture(replayEvent, replayRecording: replayRecording, video: movieUrl, with: Scope())
 
-        //Nothing should be captured because beforeSend returned nil
+        //Nothing should be captured because the event processor returned nil
         XCTAssertEqual(self.fixture.transport.sentEnvelopes.count, 0)
+    }
+
+    func testCaptureReplayEvent_whenBeforeSendReturnsNil_shouldSendReplay() throws {
+        // -- Arrange --
+        var beforeSendCount = 0
+        let sut = fixture.getSut(configureOptions: { options in
+            options.beforeSend = { _, _ in
+                beforeSendCount += 1
+                return nil
+            }
+        })
+        let replayEvent = SentryReplayEvent(eventId: SentryId(), replayStartTimestamp: Date(), replayType: .session, segmentId: 2)
+        let replayRecording = SentryReplayRecording(segmentId: 2, size: 200, start: Date(timeIntervalSince1970: 2), duration: 5_000, frameCount: 5, frameRate: 1, height: 930, width: 390, extraEvents: [])
+        let movieUrl = try XCTUnwrap(sentryTestResourceBundle(for: self.classForCoder).url(forResource: "Fixtures/raw", withExtension: "json"))
+
+        // -- Act --
+        sut.capture(replayEvent, replayRecording: replayRecording, video: movieUrl, with: Scope())
+
+        // -- Assert --
+        XCTAssertEqual(beforeSendCount, 0)
+        XCTAssertEqual(fixture.transport.sentEnvelopes.count, 1)
     }
 
     func testCaptureReplayEvent_InvalidFile() throws {
         let sut = fixture.getSut()
-        sut.options.beforeSend = { _, _ in
-            return nil
-        }
-
         let replayEvent = SentryReplayEvent(eventId: SentryId(), replayStartTimestamp: Date(), replayType: .session, segmentId: 2)
         let replayRecording = SentryReplayRecording(segmentId: 3, size: 200, start: Date(timeIntervalSince1970: 2), duration: 5_000, frameCount: 5, frameRate: 1, height: 930, width: 390, extraEvents: [])
 
         let movieUrl = try XCTUnwrap(URL(string: "NoFile"))
         sut.capture(replayEvent, replayRecording: replayRecording, video: movieUrl, with: Scope())
 
-        //Nothing should be captured because beforeSend returned nil
+        //Nothing should be captured because the video file does not exist
         XCTAssertEqual(self.fixture.transport.sentEnvelopes.count, 0)
     }
 

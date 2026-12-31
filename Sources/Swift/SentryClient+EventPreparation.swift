@@ -20,6 +20,10 @@ extension SentryClient {
         )
     }
 
+    /// Steps 1 to 3 of the event pipeline, see `captureThroughPipeline`: the disabled check, the scope
+    /// and event processors, and the `beforeSend` callbacks.
+    ///
+    /// Returns `nil` when the event is dropped.
     // swiftlint:disable:next function_body_length cyclomatic_complexity
     func prepareEvent(
         _ event: Event?,
@@ -38,16 +42,7 @@ extension SentryClient {
             return nil
         }
 
-        let eventIsNotATransaction = event.type != SentryEnvelopeItemTypes.transaction
-        let eventIsNotReplay = event.type != SentryEnvelopeItemTypes.replayVideo
-        let eventIsNotUserFeedback = event.type != SentryEnvelopeItemTypes.feedback
-
-        // Transactions and replays have their own sampleRate
-        if eventIsNotATransaction && eventIsNotReplay && eventIsNotUserFeedback && isSampled(options.sampleRate) {
-            SentrySDKLog.debug("Event got sampled, will not send the event")
-            recordLostEvent(.error, reason: .sampleRate)
-            return nil
-        }
+        let isReplay = event.type == SentryEnvelopeItemTypes.replayVideo
 
         if event.dist == nil, let infoDict = Bundle.main.infoDictionary {
             event.dist = infoDict["CFBundleVersion"] as? String
@@ -74,12 +69,12 @@ extension SentryClient {
 
         // We don't want to attach debug meta and stacktraces for transactions, replays or user
         // feedback.
-        if eventIsNotATransaction && eventIsNotReplay && eventIsNotUserFeedback {
+        if Self.isErrorEvent(event) {
             attachThreadsAndDebugMeta(to: event, alwaysAttachStacktrace: alwaysAttachStacktrace, isFromPreviousProcess: isFromPreviousProcess)
         }
 
 #if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
-        if !isFromPreviousProcess && eventIsNotReplay {
+        if !isFromPreviousProcess && !isReplay {
             event.context = eventContextEnricher.enrichWithAppState(event.context ?? [:])
         }
 #endif
@@ -91,7 +86,7 @@ extension SentryClient {
             currentScope?.overlay(on: event, maxBreadcrumb: options.maxBreadcrumbs)
         }
 
-        if !eventIsNotReplay {
+        if isReplay {
             event.breadcrumbs = nil
         }
 
@@ -119,17 +114,15 @@ extension SentryClient {
         // Need to do this after the scope is applied cause this sets the user if there is any
         SentryClientEventEnricher.setUserIdIfNoUserSet(on: event, options: options)
 
-        let processedEvent = runCallbacks(on: event, eventIsNotATransaction: eventIsNotATransaction, eventIsNotUserFeedback: eventIsNotUserFeedback, hint: hint)
+        return runCallbacks(on: event, hint: hint)
+    }
 
-        if let processedEvent, isFatalEvent, !SentrySDKInternal.lastRunStatusCalled {
-            // We only want to call the callbacks once. It can occur that multiple crash events are
-            // about to be sent.
-            SentrySDKInternal.lastRunStatusCalled = true
-
-            options.onLastRunStatusDetermined?(.didCrash, processedEvent)
-        }
-
-        return processedEvent
+    /// Transactions, replays and user feedback have their own sampling and callbacks, so
+    /// `sampleRate` and `beforeSend` don't apply to them.
+    static func isErrorEvent(_ event: Event) -> Bool {
+        event.type != SentryEnvelopeItemTypes.transaction
+            && event.type != SentryEnvelopeItemTypes.replayVideo
+            && event.type != SentryEnvelopeItemTypes.feedback
     }
 
     private func attachThreadsAndDebugMeta(to event: Event, alwaysAttachStacktrace: Bool, isFromPreviousProcess: Bool) {
@@ -159,61 +152,64 @@ extension SentryClient {
         }
     }
 
-    /// Runs `beforeSendSpan`, `beforeSendTransaction` or `beforeSend`, and the event processors,
+    /// Runs the event processors, followed by the `beforeSend` callbacks for the type of the event,
     /// and records client reports for what they drop.
-    // swiftlint:disable:next cyclomatic_complexity
-    private func runCallbacks(on event: Event, eventIsNotATransaction: Bool, eventIsNotUserFeedback: Bool, hint: Hint) -> Event? {
-        let eventIsATransaction = !eventIsNotATransaction
-        let transaction = eventIsATransaction ? event as? Transaction : nil
-
-        var currentSpanCount = transaction?.spans.count ?? 0
-
-        if let transaction, let beforeSendSpan = options.beforeSendSpan {
-            transaction.spans = transaction.spans.compactMap { beforeSendSpan($0) }
-            recordPartiallyDroppedSpans(transaction, reason: .beforeSend, currentSpanCount: &currentSpanCount)
+    private func runCallbacks(on event: Event, hint: Hint) -> Event? {
+        if let transaction = event as? Transaction {
+            return runTransactionCallbacks(on: transaction, hint: hint)
         }
 
-        var processedEvent: Event? = event
-        if let transaction {
-            if let beforeSendTransaction = options.beforeSendTransaction {
-                processedEvent = beforeSendTransaction(transaction, hint)
-            }
-            if let processedTransaction = processedEvent as? Transaction {
-                recordPartiallyDroppedSpans(processedTransaction, reason: .beforeSend, currentSpanCount: &currentSpanCount)
-            } else if processedEvent == nil {
-                recordLost(eventIsNotATransaction: false, reason: .beforeSend)
-                // We dropped the whole transaction, the dropped count includes all child spans + 1
-                // root span
-                recordLostSpan(reason: .beforeSend, quantity: currentSpanCount + 1)
-            }
-        } else if eventIsNotUserFeedback && !eventIsATransaction {
-            if let beforeSend = options.beforeSend {
-                processedEvent = beforeSend(event, hint)
-            }
-            if processedEvent == nil {
-                recordLost(eventIsNotATransaction: true, reason: .beforeSend)
-            }
-        }
-
-        guard let eventToProcess = processedEvent else {
-            // If the event is dropped by beforeSend we should not execute event processors as they
-            // might trigger e.g. unnecessary replay capture
+        guard let processedEvent = callEventProcessors(event) else {
+            recordLostEvent(.error, reason: .eventProcessor)
             return nil
         }
 
-        processedEvent = callEventProcessors(eventToProcess)
-        if let processedTransaction = processedEvent as? Transaction {
-            recordPartiallyDroppedSpans(processedTransaction, reason: .eventProcessor, currentSpanCount: &currentSpanCount)
-        } else if processedEvent == nil {
-            recordLost(eventIsNotATransaction: eventIsNotATransaction, reason: .eventProcessor)
-            if eventIsATransaction {
-                // We dropped the whole transaction, the dropped count includes all child spans + 1
-                // root span
-                recordLostSpan(reason: .eventProcessor, quantity: currentSpanCount + 1)
-            }
+        guard Self.isErrorEvent(processedEvent), let beforeSend = options.beforeSend else {
+            return processedEvent
         }
 
-        return processedEvent
+        guard let eventToSend = beforeSend(processedEvent, hint) else {
+            recordLostEvent(.error, reason: .beforeSend)
+            return nil
+        }
+
+        return eventToSend
+    }
+
+    private func runTransactionCallbacks(on transaction: Transaction, hint: Hint) -> Event? {
+        var currentSpanCount = transaction.spans.count
+
+        guard let processedEvent = callEventProcessors(transaction) else {
+            recordLostTransaction(reason: .eventProcessor, spanCount: currentSpanCount)
+            return nil
+        }
+        guard let processedTransaction = processedEvent as? Transaction else {
+            return processedEvent
+        }
+        recordPartiallyDroppedSpans(processedTransaction, reason: .eventProcessor, currentSpanCount: &currentSpanCount)
+
+        if let beforeSendSpan = options.beforeSendSpan {
+            processedTransaction.spans = processedTransaction.spans.compactMap { beforeSendSpan($0) }
+            recordPartiallyDroppedSpans(processedTransaction, reason: .beforeSend, currentSpanCount: &currentSpanCount)
+        }
+
+        guard let beforeSendTransaction = options.beforeSendTransaction else {
+            return processedTransaction
+        }
+
+        guard let transactionToSend = beforeSendTransaction(processedTransaction, hint) else {
+            recordLostTransaction(reason: .beforeSend, spanCount: currentSpanCount)
+            return nil
+        }
+        recordPartiallyDroppedSpans(transactionToSend, reason: .beforeSend, currentSpanCount: &currentSpanCount)
+
+        return transactionToSend
+    }
+
+    private func recordLostTransaction(reason: SentryDiscardReason, spanCount: Int) {
+        recordLostEvent(.transaction, reason: reason)
+        // The dropped count includes all child spans + 1 root span
+        recordLostSpan(reason: reason, quantity: spanCount + 1)
     }
 
     private func recordPartiallyDroppedSpans(_ transaction: Transaction, reason: SentryDiscardReason, currentSpanCount: inout Int) {
@@ -240,10 +236,6 @@ extension SentryClient {
             SentrySDKLog.debug("SentryScope callEventProcessors: An event processor decided to remove this event.")
         }
         return newEvent
-    }
-
-    private func recordLost(eventIsNotATransaction: Bool, reason: SentryDiscardReason) {
-        recordLostEvent(eventIsNotATransaction ? .error : .transaction, reason: reason)
     }
 
     private func recordLostSpan(reason: SentryDiscardReason, quantity: Int) {

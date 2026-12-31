@@ -178,14 +178,14 @@ import Foundation
         let event = Event(level: .info)
         event.message = SentryMessage(formatted: message)
         event.attachAllThreadsOverride = attachAllThreads
-        return sendEvent(event, scope: scope, alwaysAttachStacktrace: false, hint: Hint())
+        return captureThroughPipeline(event, scope: scope, alwaysAttachStacktrace: false, hint: Hint())
     }
 
     @_spi(Private) @objc(captureMessage:withScope:hint:)
     @discardableResult public func capture(message: String, scope: Scope, hint: Hint?) -> SentryId {
         let event = Event(level: .info)
         event.message = SentryMessage(formatted: message)
-        return sendEvent(event, scope: scope, alwaysAttachStacktrace: false, hint: hint ?? Hint())
+        return captureThroughPipeline(event, scope: scope, alwaysAttachStacktrace: false, hint: hint ?? Hint())
     }
 
     /// Captures an exception event and sends it to Sentry.
@@ -286,7 +286,7 @@ import Foundation
             return captureEventIncrementingSessionErrorCount(event, with: scope, alwaysAttachStacktrace: false, hint: hint)
         }
 
-        return sendEvent(event, scope: scope, alwaysAttachStacktrace: false, additionalEnvelopeItems: additionalEnvelopeItems, hint: hint)
+        return captureThroughPipeline(event, scope: scope, alwaysAttachStacktrace: false, additionalEnvelopeItems: additionalEnvelopeItems, hint: hint)
     }
 
     @_spi(Private) @objc(captureEvent:withScope:hint:)
@@ -296,23 +296,19 @@ import Foundation
             return captureEventIncrementingSessionErrorCount(event, with: scope, alwaysAttachStacktrace: false, hint: resolvedHint)
         }
 
-        return sendEvent(event, scope: scope, alwaysAttachStacktrace: false, hint: resolvedHint)
+        return captureThroughPipeline(event, scope: scope, alwaysAttachStacktrace: false, hint: resolvedHint)
     }
 
     // MARK: - Sessions and crashes
 
     @_spi(Private) @objc(captureFatalEvent:withScope:)
     @discardableResult public func captureFatalEvent(_ event: Event, with scope: Scope) -> SentryId {
-        sendEvent(event, scope: scope, alwaysAttachStacktrace: false, isFatalEvent: true, hint: Hint())
+        captureThroughPipeline(event, scope: scope, alwaysAttachStacktrace: false, isFatalEvent: true, hint: Hint())
     }
 
     @_spi(Private) @objc(captureFatalEvent:withSession:withScope:)
     @discardableResult public func captureFatalEvent(_ event: Event, with session: SentrySession, with scope: Scope) -> SentryId {
-        let hint = Hint()
-        populateHintAttachments(hint, scope: scope, isFromPreviousProcess: true)
-        hint.attachments = processAttachments(forEvent: event, attachments: hint.attachments)
-        let preparedEvent = prepareEvent(event, scope: scope, alwaysAttachStacktrace: false, isFatalEvent: true, hint: hint)
-        return sendEvent(preparedEvent, session: session, scope: scope, hint: hint)
+        captureThroughPipeline(event, scope: scope, alwaysAttachStacktrace: false, isFatalEvent: true, sessionUpdate: .crashed(session), hint: Hint())
     }
 
     @_spi(Private) @objc(saveCrashTransaction:withScope:)
@@ -324,6 +320,7 @@ import Foundation
         guard let preparedEvent = prepareEvent(transaction, scope: scope, alwaysAttachStacktrace: false, isFatalEvent: false, hint: hint) else {
             return
         }
+        notifyEventAccepted(preparedEvent)
 
         let traceContext = getTraceState(event: transaction, scope: scope, currentScope: nil)
         transportAdapter.store(preparedEvent, traceContext: traceContext)
@@ -408,9 +405,10 @@ import Foundation
             SentrySDKLog.debug("The replay event was filtered out in prepare event. The replay was discarded.")
             return
         }
+        notifyEventAccepted(preparedEvent)
 
         // Only check the type of the returned event, as the instance could be changed in the event
-        // preprocessor and before-send handlers.
+        // processors.
         guard let replayEvent = preparedEvent as? SentryReplayEvent else {
             SentrySDKLog.error("The event preprocessor didn't update the replay event in place. The replay was discarded.")
             return

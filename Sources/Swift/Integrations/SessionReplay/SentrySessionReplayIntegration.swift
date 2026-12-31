@@ -114,7 +114,7 @@ public class SentrySessionReplayIntegration: NSObject, SwiftIntegration, SentryS
         setupTouchTrackerIfNeeded(options: options)
         replayFileManager.moveCurrentReplay()
         replayFileManager.cleanUp()
-        registerEventProcessor(dependencies: dependencies)
+        registerAcceptedEventHandler(dependencies: dependencies)
         
         SentrySDKInternal.currentHub().registerSessionListener(self)
         dependencies.reachability.add(self)
@@ -180,13 +180,15 @@ public class SentrySessionReplayIntegration: NSObject, SwiftIntegration, SentryS
         }
     }
     
-    private func registerEventProcessor(dependencies: SessionReplayIntegrationScope) {
-        dependencies.globalEventProcessor.add { [weak self] event in
-            guard let self = self else { return event }
+    private func registerAcceptedEventHandler(dependencies: SessionReplayIntegrationScope) {
+        // Runs after `beforeSend` and sampling, because an event dropped by either must not trigger a
+        // replay capture.
+        dependencies.globalEventProcessor.addAcceptedEventHandler { [weak self] event in
+            guard let self else { return }
             // Feedback capture resolves its replay before processing, including the form's
             // opening-time association. Do not replace it with the current session's ID.
             if event.type == SentryEnvelopeItemTypes.feedback {
-                return event
+                return
             }
             if event.isFatalEvent {
                 // A crash belongs to the previous session, which is recovered and sent separately.
@@ -208,7 +210,6 @@ public class SentrySessionReplayIntegration: NSObject, SwiftIntegration, SentryS
                 }
                 self.sessionReplay?.captureReplayFor(event: event)
             }
-            return event
         }
     }
 

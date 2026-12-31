@@ -1,7 +1,7 @@
 {
   "$schema": "https://develop.sentry.dev/schemas/spec-compliance.json",
   "sdk": "sentry-cocoa",
-  "last_updated": "2026-11-27",
+  "last_updated": "2026-12-31",
   "specs": {
     "sdk/telemetry/attachments": {
       "version": "0.0.0",
@@ -16,6 +16,12 @@
         "session-replay-flush": "1.4.0",
         "replay-widget-sampling-timing": "1.4.0",
         "replay-manual-api-sampling-timing": "1.4.0"
+      }
+    },
+    "sdk/foundations/client": {
+      "version": "0.0.0",
+      "sections": {
+        "event-pipeline": "3.0.0"
       }
     },
     "sdk/foundations/client/data-collection": {
