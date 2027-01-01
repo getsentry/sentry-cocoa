@@ -52,13 +52,34 @@ NS_ASSUME_NONNULL_BEGIN
     for (SentryEnvelopeItem *item in items) {
         SentryDataCategory rateLimitCategory =
             [SentryDataCategoryMapper categoryForEnvelopeItemType:item.type];
-        if ([self.rateLimits isRateLimitActive:rateLimitCategory]) {
+        if ([self isRateLimitActiveForCategory:rateLimitCategory]) {
             [itemsToDrop addObject:item];
             [self.delegate envelopeItemDropped:item withCategory:rateLimitCategory];
         }
     }
 
     return itemsToDrop;
+}
+
+- (BOOL)isRateLimitActiveForCategory:(SentryDataCategory)category
+{
+    if ([self.rateLimits isRateLimitActive:category]) {
+        return YES;
+    }
+
+    // Logs and metrics have a count and a size category. While the size category is rate limited,
+    // Relay rejects all logs or metrics, and its response can name only the size category. So a
+    // size limit must drop the items as well, see
+    // https://develop.sentry.dev/sdk/telemetry/logs/#data-category-and-rate-limiting and
+    // https://develop.sentry.dev/sdk/telemetry/metrics/#data-category-and-rate-limiting
+    switch (category) {
+    case SentryDataCategoryLogItem:
+        return [self.rateLimits isRateLimitActive:SentryDataCategoryLogByte];
+    case SentryDataCategoryTraceMetric:
+        return [self.rateLimits isRateLimitActive:SentryDataCategoryTraceMetricByte];
+    default:
+        return NO;
+    }
 }
 
 - (NSArray<SentryEnvelopeItem *> *)getItemsToSend:(NSArray<SentryEnvelopeItem *> *)allItems

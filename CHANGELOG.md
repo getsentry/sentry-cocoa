@@ -157,6 +157,7 @@
 - Mark MetricKit flame graph frames without a binary name as in-app, matching hang stack traces (#10076)
 - Fix `HttpDateParser` failing to parse RFC 7231 HTTP dates on non-English locales or non-Gregorian calendars (#10189)
 - Provide the app start measurement to hybrid SDKs such as React Native and Flutter again, instead of sending a native app start transaction with a duration of zero (#10163)
+- Stop sending logs while a `log_byte` rate limit is active and metrics while a `trace_metric_byte` rate limit is active (#10240)
 
 ## 9.36.0
 

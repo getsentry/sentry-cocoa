@@ -694,6 +694,48 @@ class SentryHttpTransportTests: XCTestCase {
         XCTAssertEqual(UInt(fixture.metricsData.count), traceMetricByte.quantity)
     }
 
+    func testSendEnvelope_whenLogByteRateLimited_shouldDropLogs() throws {
+        // -- Arrange --
+        try givenRateLimitResponse(forCategory: "log_byte")
+        sut.send(envelope: fixture.getLogsEnvelope())
+        waitForAllRequests()
+        let requestCountBefore = fixture.requestManager.requests.count
+
+        // -- Act --
+        sut.send(envelope: fixture.getLogsEnvelope())
+        waitForAllRequests()
+
+        // -- Assert --
+        XCTAssertEqual(requestCountBefore, fixture.requestManager.requests.count)
+
+        let dict = try XCTUnwrap(Dynamic(sut).discardedEvents.asDictionary as? [String: SentryDiscardedEvent])
+        let logItem = try XCTUnwrap(dict["log_item:ratelimit_backoff"])
+        XCTAssertEqual(2, logItem.quantity)
+        let logByte = try XCTUnwrap(dict["log_byte:ratelimit_backoff"])
+        XCTAssertEqual(UInt(fixture.logsData.count), logByte.quantity)
+    }
+
+    func testSendEnvelope_whenTraceMetricByteRateLimited_shouldDropMetrics() throws {
+        // -- Arrange --
+        try givenRateLimitResponse(forCategory: "trace_metric_byte")
+        sut.send(envelope: fixture.getMetricsEnvelope())
+        waitForAllRequests()
+        let requestCountBefore = fixture.requestManager.requests.count
+
+        // -- Act --
+        sut.send(envelope: fixture.getMetricsEnvelope())
+        waitForAllRequests()
+
+        // -- Assert --
+        XCTAssertEqual(requestCountBefore, fixture.requestManager.requests.count)
+
+        let dict = try XCTUnwrap(Dynamic(sut).discardedEvents.asDictionary as? [String: SentryDiscardedEvent])
+        let traceMetric = try XCTUnwrap(dict["trace_metric:ratelimit_backoff"])
+        XCTAssertEqual(2, traceMetric.quantity)
+        let traceMetricByte = try XCTUnwrap(dict["trace_metric_byte:ratelimit_backoff"])
+        XCTAssertEqual(UInt(fixture.metricsData.count), traceMetricByte.quantity)
+    }
+
     func testCacheFull_RecordsLostEvent() {
         givenNoInternetConnection()
         for _ in 0...fixture.options.maxCacheItems {
