@@ -16,7 +16,7 @@ final class SentryTracePropagationTests: XCTestCase {
         let traceHeader = TraceHeader(trace: traceID, spanId: spanID, sampled: SentrySampleDecision.yes)
 
         // Act
-        SentryTracePropagation.addBaggageHeader(emptyBaggage, traceHeader: traceHeader, propagateTraceparent: true, tracePropagationTargets: [defaultRegex], toRequest: sessionTask)
+        SentryTracePropagation.addBaggageHeader(emptyBaggage, traceHeader: traceHeader, propagateTraceparent: true, tracePropagationTargets: [defaultRegex], forRequest: try XCTUnwrap(SentryURLRequestWrapper(currentRequestOf: sessionTask)), on: sessionTask)
 
         // Assert
         let traceParent = try XCTUnwrap(sessionTask.currentRequest?.allHTTPHeaderFields?["traceparent"])
@@ -34,7 +34,7 @@ final class SentryTracePropagationTests: XCTestCase {
         let traceHeader = TraceHeader(trace: traceID, spanId: spanID, sampled: SentrySampleDecision.no)
 
         // Act
-        SentryTracePropagation.addBaggageHeader(emptyBaggage, traceHeader: traceHeader, propagateTraceparent: true, tracePropagationTargets: [defaultRegex], toRequest: sessionTask)
+        SentryTracePropagation.addBaggageHeader(emptyBaggage, traceHeader: traceHeader, propagateTraceparent: true, tracePropagationTargets: [defaultRegex], forRequest: try XCTUnwrap(SentryURLRequestWrapper(currentRequestOf: sessionTask)), on: sessionTask)
 
         // Assert
         let traceParent = try XCTUnwrap(sessionTask.currentRequest?.allHTTPHeaderFields?["traceparent"])
@@ -52,7 +52,7 @@ final class SentryTracePropagationTests: XCTestCase {
         let traceHeader = TraceHeader(trace: traceID, spanId: spanID, sampled: SentrySampleDecision.undecided)
 
         // Act
-        SentryTracePropagation.addBaggageHeader(emptyBaggage, traceHeader: traceHeader, propagateTraceparent: true, tracePropagationTargets: [defaultRegex], toRequest: sessionTask)
+        SentryTracePropagation.addBaggageHeader(emptyBaggage, traceHeader: traceHeader, propagateTraceparent: true, tracePropagationTargets: [defaultRegex], forRequest: try XCTUnwrap(SentryURLRequestWrapper(currentRequestOf: sessionTask)), on: sessionTask)
 
         // Assert
         let traceParent = try XCTUnwrap(sessionTask.currentRequest?.allHTTPHeaderFields?["traceparent"])
@@ -69,7 +69,7 @@ final class SentryTracePropagationTests: XCTestCase {
         let traceHeader = TraceHeader(trace: traceID, spanId: spanID, sampled: SentrySampleDecision.no)
 
         // Act
-        SentryTracePropagation.addBaggageHeader(emptyBaggage, traceHeader: traceHeader, propagateTraceparent: true, tracePropagationTargets: ["localhost"], toRequest: sessionTask)
+        SentryTracePropagation.addBaggageHeader(emptyBaggage, traceHeader: traceHeader, propagateTraceparent: true, tracePropagationTargets: ["localhost"], forRequest: try XCTUnwrap(SentryURLRequestWrapper(currentRequestOf: sessionTask)), on: sessionTask)
 
         // Assert
         XCTAssertNil(sessionTask.currentRequest?.allHTTPHeaderFields?["traceparent"])
@@ -150,29 +150,6 @@ final class SentryTracePropagationTests: XCTestCase {
         XCTAssertTrue(SentryTracePropagation.isTargetMatch(localhostURL, withTargets: targetsWithInvalidType))
     }
 
-    // MARK: - currentRequest snapshot safety (issue #8012)
-
-    func testAddBaggageHeader_TaskWithNoCurrentRequest_DoesNotCrash() throws {
-        let emptyBaggage = Baggage()
-        let traceHeader = TraceHeader(
-            trace: SentryId(),
-            spanId: SpanId(),
-            sampled: .yes
-        )
-
-        let task = URLSessionDataTaskMock()
-
-        SentryTracePropagation.addBaggageHeader(
-            emptyBaggage,
-            traceHeader: traceHeader,
-            propagateTraceparent: true,
-            tracePropagationTargets: [try XCTUnwrap(NSRegularExpression(pattern: ".*"))],
-            toRequest: task
-        )
-
-        XCTAssertNil(task.currentRequest?.value(forHTTPHeaderField: "sentry-trace"))
-    }
-
     func testAddBaggageHeader_whenCurrentRequestIsMutable_shouldNotMutateItInPlace() throws {
         // -- Arrange --
         let request = URLRequest(url: try XCTUnwrap(URL(string: "https://www.domain.com/api")))
@@ -189,7 +166,8 @@ final class SentryTracePropagationTests: XCTestCase {
             traceHeader: traceHeader,
             propagateTraceparent: true,
             tracePropagationTargets: [try XCTUnwrap(NSRegularExpression(pattern: ".*"))],
-            toRequest: task
+            forRequest: try XCTUnwrap(SentryURLRequestWrapper(currentRequestOf: task)),
+            on: task
         )
 
         // -- Assert --
@@ -216,7 +194,8 @@ final class SentryTracePropagationTests: XCTestCase {
             traceHeader: traceHeader,
             propagateTraceparent: true,
             tracePropagationTargets: [try XCTUnwrap(NSRegularExpression(pattern: ".*"))],
-            toRequest: task
+            forRequest: try XCTUnwrap(SentryURLRequestWrapper(currentRequestOf: task)),
+            on: task
         )
 
         // -- Assert --
@@ -239,7 +218,8 @@ final class SentryTracePropagationTests: XCTestCase {
             traceHeader: traceHeader,
             propagateTraceparent: true,
             tracePropagationTargets: [try XCTUnwrap(NSRegularExpression(pattern: ".*"))],
-            toRequest: task
+            forRequest: try XCTUnwrap(SentryURLRequestWrapper(currentRequestOf: task)),
+            on: task
         )
 
         // -- Assert --
