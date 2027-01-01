@@ -212,4 +212,38 @@ final class SentryOptionsDictionaryTests: XCTestCase {
         // -- Assert --
         XCTAssertFalse(options.enableMemoryIntrospection)
     }
+
+    func testInitWithDictionary_whenFailedRequestStatusCodesIsPresent_shouldSetRanges() throws {
+        // -- Arrange --
+        let dictionary: [String: Any] = [
+            "dsn": "https://username:password@sentry.io/1",
+            "failedRequestStatusCodes": [HttpStatusCodeRange(min: 400, max: 599)]
+        ]
+
+        // -- Act --
+        let options = try Options(dictionary: dictionary)
+
+        // -- Assert --
+        XCTAssertEqual(options.failedRequestStatusCodes.count, 1)
+        let range = try XCTUnwrap(options.failedRequestStatusCodes.first)
+        XCTAssertEqual(range.min, 400)
+        XCTAssertEqual(range.max, 599)
+    }
+
+    func testInitWithDictionary_whenFailedRequestStatusCodesIsNull_shouldUseDefault() throws {
+        // -- Arrange --
+        let dictionary: [String: Any] = [
+            "dsn": "https://username:password@sentry.io/1",
+            "failedRequestStatusCodes": NSNull()
+        ]
+
+        // -- Act --
+        let options = try Options(dictionary: dictionary)
+
+        // -- Assert --
+        XCTAssertEqual(options.failedRequestStatusCodes.count, 1)
+        let range = try XCTUnwrap(options.failedRequestStatusCodes.first)
+        XCTAssertEqual(range.min, 500)
+        XCTAssertEqual(range.max, 599)
+    }
 }

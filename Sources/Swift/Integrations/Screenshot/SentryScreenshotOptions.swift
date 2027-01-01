@@ -1,8 +1,7 @@
 // swiftlint:disable missing_docs
 import Foundation
 
-@objcMembers
-public final class SentryViewScreenshotOptions: NSObject {
+public final class SentryViewScreenshotOptions {
     /**
      * Default values for the screenshot options.
      *
@@ -54,7 +53,7 @@ public final class SentryViewScreenshotOptions: NSObject {
     public var enableFastViewRendering: Bool
     
     /// Initializes screenshot rendering options.
-    public convenience override init() {
+    public convenience init() {
         self.init(enableViewRendererV2: DefaultValues.enableViewRendererV2,
                   enableFastViewRendering: DefaultValues.enableFastViewRendering)
     }
@@ -76,7 +75,6 @@ public final class SentryViewScreenshotOptions: NSObject {
     ) {
         self.enableViewRendererV2 = enableViewRendererV2
         self.enableFastViewRendering = enableFastViewRendering
-        super.init()
     }
 
 }

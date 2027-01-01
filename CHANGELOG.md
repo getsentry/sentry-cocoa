@@ -65,7 +65,7 @@
 - Enable `options.enableScopePersistence` by default to retain explicitly supplied user information across app launches. Clear the user on logout with `SentrySDK.setUser(nil)`, or set `options.enableScopePersistence = false` to disable retention. Restoration is asynchronous, so events captured before it completes may lack the retained identity (#9470)
 - Remove the deprecated standalone `SentrySwiftUI` module and package product. Remove the standalone dependency and use `import Sentry` for SwiftUI tracing, replay, and feedback (#9761).
 - Sentry-Dynamic.xcframework is no longer a mergeable-library (#8658)
-- Remove the `SentryHttpStatusCodeRange.h` public header. `HttpStatusCodeRange` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9802)
+- Remove the `SentryHttpStatusCodeRange.h` public header. `HttpStatusCodeRange` is implemented in Swift. Objective-C code should use `SentryObjC` instead. (#9802)
 - Remove the `SentryReplayApi.h` public header. `SentryReplayApi` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9803)
 - Remove the `SentrySamplingContext.h` public header. `SamplingContext` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9804)
 - Remove the `SentryTransaction.h` public header. `Transaction` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9805)
@@ -104,6 +104,7 @@
 - Remove the `SentryId.h` public header. `SentryId` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Swift and Objective-C code outside the SDK can no longer subclass it. (#10195)
 - Remove the `SentryMechanismContext.h` public header. `MechanismContext` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. (#10193)
 - Remove the `SentryNSError.h` public header. `SentryNSError` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. (#10250)
+- `SentryExperimentalOptions`, `SentryViewScreenshotOptions` and `HttpStatusCodeRange` no longer inherit from `NSObject`, and `Options.experimental`, `Options.screenshot` and `Options.failedRequestStatusCodes` are no longer visible to Objective-C. The three classes are also no longer `Hashable`. Objective-C code should use `SentryObjC` instead (#10272)
 
 ### Improvements
 

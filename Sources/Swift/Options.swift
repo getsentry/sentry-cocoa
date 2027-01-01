@@ -326,7 +326,7 @@
     public var privacy: SentryPrivacyOptions = SentryPrivacyOptions()
 
     /// Settings to configure screenshot attachments.
-    @objc public var screenshot: SentryViewScreenshotOptions = SentryViewScreenshotOptions()
+    public var screenshot: SentryViewScreenshotOptions = SentryViewScreenshotOptions()
 
     /// @brief Automatically attaches a textual representation of the view hierarchy when capturing an
     /// error event.
@@ -596,8 +596,7 @@
     /// The SDK will only capture HTTP Client errors if the HTTP Response status code is within the
     /// defined range.
     /// @note Defaults to 500 - 599.
-    ///         SentryHttpStatusCodeRange *defaultHttpStatusCodeRange =
-    @objc public var failedRequestStatusCodes: [HttpStatusCodeRange] = [HttpStatusCodeRange(min: 500, max: 599)]
+    public var failedRequestStatusCodes: [HttpStatusCodeRange] = [HttpStatusCodeRange(min: 500, max: 599)]
 
     /// An array of hosts or regexes that determines if HTTP Client errors will be automatically
     /// captured.
@@ -698,7 +697,7 @@
     }
 
     /// Options for experimental features that are subject to change.
-    @objc public var experimental = SentryExperimentalOptions()
+    public var experimental = SentryExperimentalOptions()
 
 #if os(iOS) && !SENTRY_NO_UI_FRAMEWORK
 

@@ -1,8 +1,10 @@
 import Foundation
 
 /// Options for experimental features that are subject to change or may be removed in future versions.
-@objcMembers
-public final class SentryExperimentalOptions: NSObject {
+public final class SentryExperimentalOptions {
+    /// Creates experimental options with the default values.
+    public init() {}
+
     /// Enables swizzling for automatic network instrumentation of the new URLSession HTTP loader.
     /// Requires `Options.enableSwizzling` and an enabled network tracking feature.
     /// Classic-loader instrumentation is unaffected by this option.
