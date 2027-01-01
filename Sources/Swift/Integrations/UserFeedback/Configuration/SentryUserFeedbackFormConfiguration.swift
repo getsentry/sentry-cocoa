@@ -6,8 +6,10 @@ import UIKit
 /**
  * Settings to control the behavior and appearance of the UI form.
  */
-@objcMembers
-public final class SentryUserFeedbackFormConfiguration: NSObject {
+public final class SentryUserFeedbackFormConfiguration {
+    /// Creates a configuration with the default values.
+    public init() {}
+
     // MARK: General settings
     
     /**
@@ -46,7 +48,7 @@ public final class SentryUserFeedbackFormConfiguration: NSObject {
      */
     public var messagePlaceholder: String = "What's the bug? What did you expect?"
     
-    @nonobjc var messageTextViewAccessibilityLabelOverride: String?
+    var messageTextViewAccessibilityLabelOverride: String?
     public var messageTextViewAccessibilityLabel: String {
         get { messageTextViewAccessibilityLabelOverride ?? messagePlaceholder }
         set { messageTextViewAccessibilityLabelOverride = newValue }
@@ -76,7 +78,7 @@ public final class SentryUserFeedbackFormConfiguration: NSObject {
      * The accessibility label of the form's add screenshot button.
      * - note: Default: `addScreenshotButtonLabel` value
      */
-    @nonobjc var addScreenshotButtonAccessibilityLabelOverride: String?
+    var addScreenshotButtonAccessibilityLabelOverride: String?
     public var addScreenshotButtonAccessibilityLabel: String {
         get { addScreenshotButtonAccessibilityLabelOverride ?? addScreenshotButtonLabel }
         set { addScreenshotButtonAccessibilityLabelOverride = newValue }
@@ -101,7 +103,7 @@ public final class SentryUserFeedbackFormConfiguration: NSObject {
      */
     public var removeScreenshotButtonLabel: String = "Remove screenshot"
     
-    @nonobjc var removeScreenshotButtonAccessibilityLabelOverride: String?
+    var removeScreenshotButtonAccessibilityLabelOverride: String?
     public var removeScreenshotButtonAccessibilityLabel: String {
         get { removeScreenshotButtonAccessibilityLabelOverride ?? removeScreenshotButtonLabel }
         set { removeScreenshotButtonAccessibilityLabelOverride = newValue }
@@ -140,7 +142,7 @@ public final class SentryUserFeedbackFormConfiguration: NSObject {
      */
     public var namePlaceholder: String = "Your Name"
     
-    @nonobjc var nameTextFieldAccessibilityLabelOverride: String?
+    var nameTextFieldAccessibilityLabelOverride: String?
     public var nameTextFieldAccessibilityLabel: String {
         get { nameTextFieldAccessibilityLabelOverride ?? namePlaceholder }
         set { nameTextFieldAccessibilityLabelOverride = newValue }
@@ -177,7 +179,7 @@ public final class SentryUserFeedbackFormConfiguration: NSObject {
      */
     public var emailPlaceholder: String = "your.email@example.org"
     
-    @nonobjc var emailTextFieldAccessibilityLabelOverride: String?
+    var emailTextFieldAccessibilityLabelOverride: String?
     public var emailTextFieldAccessibilityLabel: String {
         get { emailTextFieldAccessibilityLabelOverride ?? "Your email address" }
         set { emailTextFieldAccessibilityLabelOverride = newValue }
@@ -195,7 +197,7 @@ public final class SentryUserFeedbackFormConfiguration: NSObject {
      * The accessibility label of the form's "Submit" button.
      * - note: Default: `submitButtonLabel` value
      */
-    @nonobjc var submitButtonAccessibilityLabelOverride: String?
+    var submitButtonAccessibilityLabelOverride: String?
     public var submitButtonAccessibilityLabel: String {
         get { submitButtonAccessibilityLabelOverride ?? submitButtonLabel }
         set { submitButtonAccessibilityLabelOverride = newValue }
@@ -211,7 +213,7 @@ public final class SentryUserFeedbackFormConfiguration: NSObject {
      * The accessibility label of the form's "Cancel" button.
      * - note: Default: `cancelButtonLabel` value
      */
-    @nonobjc var cancelButtonAccessibilityLabelOverride: String?
+    var cancelButtonAccessibilityLabelOverride: String?
     public var cancelButtonAccessibilityLabel: String {
         get { cancelButtonAccessibilityLabelOverride ?? cancelButtonLabel }
         set { cancelButtonAccessibilityLabelOverride = newValue }

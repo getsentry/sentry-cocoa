@@ -12,8 +12,10 @@ public typealias SentryUserFeedbackConfigurationCallback = (SentryUserFeedbackCo
  * Use this to customize the form shown by `SentrySDK.feedback.show()`,
  * `SentrySDK.FeedbackForm`, or `sentryFeedback(isPresented:)`.
  */
-@objcMembers
-public final class SentryUserFeedbackConfiguration: NSObject {
+public final class SentryUserFeedbackConfiguration {
+    /// Creates a configuration with the default values.
+    public init() {}
+
     /**
      * Whether or not to show animations, like for presenting and dismissing the form.
      * - note: Default: `true`.
