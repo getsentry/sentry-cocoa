@@ -1,5 +1,6 @@
 @_spi(Private) import SentryTestUtils
 @_spi(Private) @testable import Sentry
+import _SentryPrivate
 import XCTest
 
 final class SentryDependencyContainerTests: XCTestCase {
@@ -55,6 +56,128 @@ final class SentryDependencyContainerTests: XCTestCase {
         SentryDependencyContainer.reset()
     }
 #endif
+
+#if (os(iOS) || os(tvOS) || os(visionOS)) && !SENTRY_NO_UI_FRAMEWORK
+    func testUIViewControllerPerformanceTracker_whenStartOptionsSet_shouldUseSwizzleClassNameExcludes() {
+        // -- Arrange --
+        let options = Options()
+        options.swizzleClassNameExcludes = ["Excluded"]
+        let sut = SentryDependencyContainer()
+        sut.startOptions = options
+
+        // -- Act --
+        let tracker = sut.uiViewControllerPerformanceTracker
+
+        // -- Assert --
+        XCTAssertEqual(tracker.swizzleClassNameExcludes, ["Excluded"])
+    }
+#endif
+
+    /// `SentrySDK.start` needs the file manager before it binds the client to the hub.
+    func testFileManager_whenNoClientBound_shouldUseStartOptions() throws {
+        // -- Arrange --
+        SentrySDKInternal.setCurrentHub(nil)
+        let options = Options()
+        options.dsn = SentryDependencyContainerTests.dsn
+        let sut = SentryDependencyContainer()
+        sut.startOptions = options
+
+        // -- Act --
+        let fileManager = try XCTUnwrap(sut.fileManager)
+
+        // -- Assert --
+        let dsnHash = try XCTUnwrap(options.parsedDsn).getHash()
+        XCTAssertTrue(fileManager.sentryPath.hasSuffix(dsnHash))
+    }
+
+    func testHubCurrentOptions_whenNoClientBound_shouldIgnoreStartOptions() {
+        // -- Arrange --
+        SentrySDKInternal.setCurrentHub(nil)
+        SentrySDK.setStart(with: Options())
+        defer { SentrySDK.setStart(with: nil) }
+
+        // -- Act --
+        let options = SentryDependencyContainer.sharedInstance().hub.currentOptions
+
+        // -- Assert --
+        XCTAssertNil(options)
+    }
+
+    /// The network tracker reads the options for every task, also after the SDK is closed.
+    func testHubCurrentOptions_whenNoHubExists_shouldNotCreateHub() {
+        // -- Arrange --
+        SentrySDKInternal.setCurrentHub(nil)
+
+        // -- Act --
+        let options = SentryDependencyContainer.sharedInstance().hub.currentOptions
+
+        // -- Assert --
+        XCTAssertNil(options)
+        XCTAssertNil(SentrySDKInternal.existingCurrentHub())
+    }
+
+    func testReset_whenStartOptionsSet_shouldKeepStartOptions() {
+        // -- Arrange --
+        let options = Options()
+        SentryDependencyContainer.sharedInstance().startOptions = options
+        defer { SentryDependencyContainer.sharedInstance().startOptions = nil }
+
+        // -- Act --
+        SentryDependencyContainer.reset()
+
+        // -- Assert --
+        XCTAssertIdentical(SentryDependencyContainer.sharedInstance().startOptions, options)
+    }
+
+    /// A lazy dependency builder holds the container's lock for as long as it runs. Readers of the
+    /// start options, such as SwiftUI views on the main thread, must not wait for it.
+    func testStartOptions_whenLazyDependencyIsBeingBuilt_shouldNotBlock() {
+        // -- Arrange --
+        let options = Options()
+        let sut = SentryDependencyContainer()
+        sut.startOptions = options
+        let builderStarted = expectation(description: "builder started")
+        let optionsRead = expectation(description: "options read")
+        let builderMayFinish = DispatchSemaphore(value: 0)
+        let readOptions = SentryMutex<Options?>(nil)
+
+        // -- Act --
+        DispatchQueue.global().async {
+            sut.withDependencyLockForTesting {
+                builderStarted.fulfill()
+                builderMayFinish.wait()
+            }
+        }
+        wait(for: [builderStarted], timeout: 5)
+        DispatchQueue.global().async {
+            let read = sut.startOptions
+            readOptions.withLock { $0 = read }
+            optionsRead.fulfill()
+        }
+        let result = XCTWaiter().wait(for: [optionsRead], timeout: 2)
+        builderMayFinish.signal()
+
+        // -- Assert --
+        XCTAssertEqual(result, .completed)
+        XCTAssertIdentical(readOptions.withLock { $0 }, options)
+    }
+
+    func testHubCurrentOptions_whenClientBound_shouldReturnClientOptions() {
+        // -- Arrange --
+        let clientOptions = Options()
+        SentrySDKInternal.setCurrentHub(TestHub(client: TestClient(options: clientOptions), andScope: nil))
+        SentrySDK.setStart(with: Options())
+        defer {
+            SentrySDK.setStart(with: nil)
+            SentrySDKInternal.setCurrentHub(nil)
+        }
+
+        // -- Act --
+        let options = SentryDependencyContainer.sharedInstance().hub.currentOptions
+
+        // -- Assert --
+        XCTAssertIdentical(options, clientOptions)
+    }
 
     func testDebuggerStatusProvider_whenUsingDefaultDependencies_shouldUseSysctlWrapper() {
         let container = SentryDependencyContainer.sharedInstance()

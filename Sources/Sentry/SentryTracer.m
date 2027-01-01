@@ -6,7 +6,6 @@
 #import "SentryLogC.h"
 #import "SentryNoOpSpan.h"
 #import "SentryProfilingConditionals.h"
-#import "SentrySDK+Private.h"
 #import "SentrySanitizerUtils.h"
 #import "SentrySpanDataKey.h"
 #import "SentrySpanInternal+Private.h"
@@ -412,11 +411,16 @@ static const NSTimeInterval SENTRY_AUTO_TRANSACTION_DEADLINE = 30.0;
     if (_traceContext == nil) {
         @synchronized(self) {
             if (_traceContext == nil) {
-                _traceContext = [[SentryTraceContext alloc] initWithTracer:self
-                                                                     scope:_hub.scope
-                                                                   options:_hub.client.options
-                        ?: SentrySDKInternal.options]; // We should remove static classes and
-                                                       // always inject dependencies.
+                // The hub has no client before the SDK binds one and after the SDK is closed.
+                // Without its options there is no public key to build a trace context from.
+                SentryOptions *_Nullable options = _hub.client.options;
+                if (options == nil) {
+                    return nil;
+                }
+                _traceContext = [[SentryTraceContext alloc]
+                    initWithTracer:self
+                             scope:_hub.scope
+                           options:SENTRY_UNWRAP_NULLABLE(SentryOptions, options)];
             }
         }
     }

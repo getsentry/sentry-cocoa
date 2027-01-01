@@ -451,6 +451,33 @@ class SentryTracerTests: XCTestCase {
         XCTAssertEqual(0, fixture.hub.capturedEventsWithScopes.count)
     }
     
+    func testTraceContext_whenClientBound_shouldUseClientOptions() throws {
+        // -- Arrange --
+        let startOptions = Options()
+        startOptions.dsn = TestConstants.dsnAsString(username: "start-options")
+        SentrySDK.setStart(with: startOptions)
+        let sut = fixture.getSut()
+
+        // -- Act --
+        let traceContext = try XCTUnwrap(sut.traceContext)
+
+        // -- Assert --
+        XCTAssertEqual(traceContext.publicKey, "SentryTracerTests")
+    }
+
+    func testTraceContext_whenNoClientBound_shouldReturnNil() {
+        // -- Arrange --
+        SentrySDK.setStart(with: fixture.client.options)
+        let sut = fixture.getSut()
+        fixture.hub.bindClient(nil)
+
+        // -- Act --
+        let traceContext = sut.traceContext
+
+        // -- Assert --
+        XCTAssertNil(traceContext)
+    }
+
     func testFinish_WaitForAllChildren_ExceedsMaxDuration_NoTransactionCaptured() {
         let sut = fixture.getSut()
         

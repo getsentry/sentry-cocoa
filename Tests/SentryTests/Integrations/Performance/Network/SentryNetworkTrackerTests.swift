@@ -195,12 +195,20 @@ class SentryNetworkTrackerTests: XCTestCase {
         XCTAssertNil(span)
     }
 
-    func testSetState_whenSDKOptionsAreNil_shouldNotCaptureBreadcrumb() throws {
+    func testSetState_whenNoClientBound_shouldNotCaptureBreadcrumb() throws {
         // -- Arrange --
-        let sut = fixture.getSut()
+        // The current hub still has a client, so a breadcrumb would end up in the scope.
+        let sut = SentryDefaultNetworkTracker<NetworkTrackerTestDependencies>(
+            options: fixture.options,
+            dependencies: NetworkTrackerTestDependencies(
+                dateProvider: fixture.dateProvider,
+                hub: NetworkTrackerTestHub(options: nil, scope: fixture.scope),
+                threadInspector: SentryDependencyContainer.sharedInstance().threadInspector
+            )
+        )
+        sut.enableNetworkBreadcrumbs()
         let task = createDataTask()
         task.setResponse(try createResponse(code: 200))
-        SentrySDKInternal.setStart(with: nil)
 
         // -- Act --
         sut.urlSessionTask(task, setState: .completed)
@@ -2858,7 +2866,7 @@ private final class NetworkTrackerTestHub: Hub {
     private(set) var scopeAccessCount = 0
     let currentOptions: Options?
 
-    init(options: Options, scope: Scope) {
+    init(options: Options?, scope: Scope) {
         currentOptions = options
         self.storedScope = scope
     }

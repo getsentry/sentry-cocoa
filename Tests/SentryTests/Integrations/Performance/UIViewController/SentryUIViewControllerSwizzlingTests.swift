@@ -78,7 +78,7 @@ final class SentryUIViewControllerSwizzlingTests: XCTestCase {
     func testViewControllerInitialized_whenSuperclassLoadViewSwizzled_shouldCallCustomLoadViewOnce() throws {
         // -- Arrange --
         let sut = try makeSut()
-        let tracker = SentryUIViewControllerPerformanceTracker()
+        let tracker = SentryUIViewControllerPerformanceTracker(options: nil)
         // The test-only unswizzle keeps one original implementation per key, and the base class and
         // a subclass with a custom loadView share the loadView key. Without restoring the base
         // implementation here, stop would install the subclass' loadView on UIViewController.
@@ -121,7 +121,7 @@ final class SentryUIViewControllerSwizzlingTests: XCTestCase {
                 swizzleClassNameExcludes: options.swizzleClassNameExcludes
             ),
             processInfoWrapper: container.processInfoWrapper,
-            performanceTracker: SentryUIViewControllerPerformanceTracker()
+            performanceTracker: SentryUIViewControllerPerformanceTracker(options: nil)
         )
     }
 

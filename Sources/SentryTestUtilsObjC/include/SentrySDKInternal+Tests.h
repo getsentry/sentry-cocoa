@@ -17,8 +17,4 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-@interface SentrySDKInternal (TestAccess)
-+ (nullable SENTRY_SWIFT_MIGRATION_ID(SentryOptions))options NS_SWIFT_NAME(test_options());
-@end
-
 NS_ASSUME_NONNULL_END

@@ -481,7 +481,7 @@ class SentryTransactionTests: XCTestCase {
 #if os(iOS) || os(macOS)
     func testTransactionWithContinuousProfile() throws {
         let options = Options()
-        SentrySDK.setStart(with: options)
+        SentrySDKInternal.setCurrentHub(TestHub(client: TestClient(options: options), andScope: nil))
         let transaction = fixture.getTransaction()
         SentryContinuousProfiler.start()
         let profileId = try XCTUnwrap(SentryContinuousProfiler.profiler()?.profilerId.stringValue)

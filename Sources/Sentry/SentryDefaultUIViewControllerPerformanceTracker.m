@@ -7,7 +7,6 @@
 #    import "SentryDefaultUIViewControllerPerformanceTracker+SwiftPrivate.h"
 #    import "SentryHub.h"
 #    import "SentryLogC.h"
-#    import "SentrySDK+Private.h"
 #    import "SentrySpanOperation.h"
 #    import "SentrySwift.h"
 #    import "SentryTraceOrigin.h"
@@ -94,6 +93,7 @@
         self.tracker = tracker;
 
         _alwaysWaitForFullDisplay = NO;
+        _swizzleClassNameExcludes = [NSSet set];
         _dispatchQueueWrapper = SentryDependencyContainer.sharedInstance.dispatchQueueWrapper;
 
         _ttdTrackers = [[SentryWeakMap alloc] init];
@@ -115,11 +115,9 @@
         return;
     }
 
-    SentryOptions *options = SentrySDKInternal.options;
-
     if ([SentrySwizzleClassNameExclude
             shouldExcludeClassWithClassName:NSStringFromClass([controller class])
-                   swizzleClassNameExcludes:options.swizzleClassNameExcludes]) {
+                   swizzleClassNameExcludes:self.swizzleClassNameExcludes]) {
         SENTRY_LOG_DEBUG(@"Won't track view controller because it's excluded with the option "
                          @"swizzleClassNameExcludes: %@",
             controller);

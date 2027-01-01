@@ -25,11 +25,6 @@ internal import _SentryPrivate
         helper.previousBreadcrumbsFilePathTwo
     }
     
-    convenience init(dateProvider: SentryCurrentDateProvider, dispatchQueueWrapper: SentryDispatchQueueWrapper) throws {
-        let helper = try SentryFileManagerHelper(placeholder: "" as NSObject)
-        self.init(helper: helper, dateProvider: dateProvider, dispatchQueueWrapper: dispatchQueueWrapper)
-    }
-
     @objc public convenience init(options: Options?, dateProvider: SentryCurrentDateProvider, dispatchQueueWrapper: SentryDispatchQueueWrapper) throws {
         let helper = try SentryFileManagerHelper(options: options)
         self.init(helper: helper, dateProvider: dateProvider, dispatchQueueWrapper: dispatchQueueWrapper)

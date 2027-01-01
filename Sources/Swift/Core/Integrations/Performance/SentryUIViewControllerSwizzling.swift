@@ -114,6 +114,7 @@ class SentryUIViewControllerSwizzling: NSObject, SentryUIViewControllerInitSwizz
 
         SentryUIViewControllerSwizzlingHelper.swizzleUIViewController(withTracker: performanceTracker)
         performanceTracker.inAppLogic = inAppLogic
+        performanceTracker.swizzleClassNameExcludes = options.swizzleClassNameExcludes
     }
     
     func stop() {

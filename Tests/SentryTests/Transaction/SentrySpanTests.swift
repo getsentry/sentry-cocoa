@@ -84,7 +84,7 @@ class SentrySpanTests: XCTestCase {
     func testInit_whenProfilerIsRunning_shouldNotObserveProfilerStart() {
         // -- Arrange --
         SentryContinuousProfiler.start()
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
 
         // -- Act --
         let _ = fixture.getSut()
@@ -103,7 +103,7 @@ class SentrySpanTests: XCTestCase {
      */
     func testInit_whenProfilerIsNotRunning_shouldObserveProfilerStart() {
         // -- Arrange --
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
 
         // -- Act --
         let _ = fixture.getSut()
@@ -127,7 +127,7 @@ class SentrySpanTests: XCTestCase {
      */
     func testSerialize_whenProfilingStartsDuringSpan_shouldIncludeProfilerID() throws {
         // -- Arrange --
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
         let span = fixture.getSut()
 
         // -- Act --
@@ -153,7 +153,7 @@ class SentrySpanTests: XCTestCase {
      */
     func testSerialize_whenProfileIsContainedWithinSpan_shouldIncludeProfilerID() throws {
         // -- Arrange --
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
         let span = fixture.getSut()
 
         // -- Act --
@@ -179,7 +179,7 @@ class SentrySpanTests: XCTestCase {
      */
     func testSerialize_whenProfilingStopsDuringSpan_shouldIncludeProfilerID() throws {
         // -- Arrange --
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
         SentryContinuousProfiler.start()
         let profileId = try XCTUnwrap(SentryContinuousProfiler.profiler()?.profilerId.stringValue)
         let span = fixture.getSut()
@@ -205,7 +205,7 @@ class SentrySpanTests: XCTestCase {
      */
     func testSerialize_whenSpanIsContainedWithinProfile_shouldIncludeProfilerID() throws {
         // -- Arrange --
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
         SentryContinuousProfiler.start()
         let profileId = try XCTUnwrap(SentryContinuousProfiler.profiler()?.profilerId.stringValue)
 
@@ -232,7 +232,7 @@ class SentrySpanTests: XCTestCase {
      */
     func testSerialize_whenSpanOverlapsSeparateProfiles_shouldIncludeSameProfilerID() throws {
         // -- Arrange --
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
         let span = fixture.getSut()
 
         // -- Act --
@@ -266,7 +266,7 @@ class SentrySpanTests: XCTestCase {
      */
     func testSerialize_whenSpanFinishesBeforeProfilingStarts_shouldOmitProfilerID() throws {
         // -- Arrange --
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
         let span = fixture.getSut()
         span.finish()
 
@@ -298,7 +298,7 @@ class SentrySpanTests: XCTestCase {
      */
     func testSerialize_whenSpanStartsAfterProfilingStops_shouldOmitProfilerID() throws {
         // -- Arrange --
-        SentrySDK.setStart(with: fixture.options)
+        givenSdkIsEnabled()
         SentryContinuousProfiler.start()
         try stopContinuousProfiler()
 
@@ -309,6 +309,27 @@ class SentrySpanTests: XCTestCase {
 
         // -- Assert --
         XCTAssertNil(serialized["profiler_id"])
+    }
+
+    /// Options set by `SentrySDK.start` without a client bound to the hub, as in Xcode previews or
+    /// while a start from a background thread is pending, don't count as an enabled SDK.
+    func testInit_whenOnlyStartOptionsAreSet_shouldNotObserveProfilerStart() {
+        // -- Arrange --
+        SentrySDK.setStart(with: fixture.options)
+
+        // -- Act --
+        let span = fixture.getSut()
+        let continuousProfileObservations = fixture.notificationCenter.addObserverWithObjectInvocations.invocations.filter {
+            $0.name?.rawValue == kSentryNotificationContinuousProfileStarted
+        }
+
+        // -- Assert --
+        XCTAssertNotNil(span)
+        XCTAssertEqual(continuousProfileObservations.count, 0)
+    }
+
+    private func givenSdkIsEnabled() {
+        SentrySDKInternal.setCurrentHub(TestHub(client: TestClient(options: fixture.options), andScope: nil))
     }
 
     private func stopContinuousProfiler() throws {

@@ -11,7 +11,7 @@ class SentryUIViewControllerSwizzlingHelperTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        tracker = SentryUIViewControllerPerformanceTracker()
+        tracker = SentryUIViewControllerPerformanceTracker(options: nil)
     }
 
     override func tearDown() {
@@ -60,6 +60,42 @@ class SentryUIViewControllerSwizzlingHelperTests: XCTestCase {
     }
 
 #endif
+
+    func testViewControllerLoadView_whenClassExcluded_shouldNotStartSpan() throws {
+        // -- Arrange --
+        let sut = tracker!
+        sut.inAppLogic = try inAppLogic(including: LoadViewTestViewController.self)
+        sut.swizzleClassNameExcludes = ["LoadViewTestViewController"]
+        var activeSpanId: SpanId?
+        var callbackCount = 0
+
+        // -- Act --
+        sut.viewControllerLoadView(LoadViewTestViewController()) {
+            callbackCount += 1
+            activeSpanId = SentryPerformanceTracker.shared.activeSpanId()
+        }
+
+        // -- Assert --
+        XCTAssertEqual(callbackCount, 1)
+        XCTAssertNil(activeSpanId)
+    }
+
+    func testViewControllerLoadView_whenClassNotExcluded_shouldStartSpan() throws {
+        defer { wrapper_clearPerformanceTracker() }
+
+        // -- Arrange --
+        let sut = tracker!
+        sut.inAppLogic = try inAppLogic(including: LoadViewTestViewController.self)
+        var activeSpanId: SpanId?
+
+        // -- Act --
+        sut.viewControllerLoadView(LoadViewTestViewController()) {
+            activeSpanId = SentryPerformanceTracker.shared.activeSpanId()
+        }
+
+        // -- Assert --
+        XCTAssertNotNil(activeSpanId)
+    }
 
     func testStop_whenCalled_shouldDeactivateSwizzling() {
         // -- Arrange --
@@ -318,7 +354,14 @@ class SentryUIViewControllerSwizzlingHelperTests: XCTestCase {
         // 3. The base UIViewController.loadView should be unswizzled
         XCTAssertFalse(SentryUIViewControllerSwizzlingHelper.swizzlingActive())
     }
+
+    private func inAppLogic(including viewControllerClass: AnyClass) throws -> SentryInAppLogic {
+        let imageName = try XCTUnwrap(class_getImageName(viewControllerClass))
+        return SentryInAppLogic(inAppIncludes: [(String(cString: imageName) as NSString).lastPathComponent])
+    }
 }
+
+private final class LoadViewTestViewController: UIViewController {}
 
 #if DEBUG
 private final class ConsumerViewController: UIViewController {
