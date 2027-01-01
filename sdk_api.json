@@ -14020,13 +14020,8 @@
                 "kind": "TypeNominal",
                 "name": "Geo",
                 "printedName": "Sentry.Geo",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo"
+                "usr": "s:6Sentry3GeoC"
               }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
@@ -14034,84 +14029,8 @@
             "mangledName": "$s6Sentry3GeoCACycfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "init",
-            "overriding": true,
             "printedName": "init()",
-            "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)init"
-          },
-          {
-            "children": [
-              {
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "NSZone",
-                    "printedName": "ObjectiveC.NSZone",
-                    "usr": "s:10ObjectiveC6NSZoneV"
-                  }
-                ],
-                "hasDefaultArg": true,
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "ObjectiveC.NSZone?",
-                "usr": "s:Sq"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "ProtocolComposition",
-                "printedName": "Any"
-              }
-            ],
-            "declAttributes": [
-              "ObjC"
-            ],
-            "declKind": "Func",
-            "funcSelfKind": "NonMutating",
-            "kind": "Function",
-            "mangledName": "$s6Sentry3GeoC4copy4withyp10ObjectiveC6NSZoneVSg_tF",
-            "moduleName": "Sentry",
-            "name": "copy",
-            "objc_name": "copyWithZone:",
-            "printedName": "copy(with:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)copyWithZone:"
-          },
-          {
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
-              },
-              {
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "ProtocolComposition",
-                    "printedName": "Any"
-                  }
-                ],
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "Any?",
-                "usr": "s:Sq"
-              }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
-            ],
-            "declKind": "Func",
-            "funcSelfKind": "NonMutating",
-            "kind": "Function",
-            "mangledName": "$s6Sentry3GeoC7isEqualySbypSgF",
-            "moduleName": "Sentry",
-            "name": "isEqual",
-            "objc_name": "isEqual:",
-            "overriding": true,
-            "printedName": "isEqual(_:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)isEqual:"
+            "usr": "s:6Sentry3GeoCACycfc"
           },
           {
             "children": [
@@ -14125,12 +14044,69 @@
                 "kind": "TypeNominal",
                 "name": "Geo",
                 "printedName": "Sentry.Geo",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo"
+                "usr": "s:6Sentry3GeoC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Geo",
+                "printedName": "Sentry.Geo",
+                "usr": "s:6Sentry3GeoC"
               }
             ],
             "declAttributes": [
-              "DiscardableResult",
-              "ObjC"
+              "Final"
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry3GeoC2eeoiySbAC_ACtFZ",
+            "moduleName": "Sentry",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "static": true,
+            "usr": "s:6Sentry3GeoC2eeoiySbAC_ACtFZ"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Hasher",
+                "paramValueOwnership": "InOut",
+                "printedName": "Swift.Hasher",
+                "usr": "s:s6HasherV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              }
+            ],
+            "declKind": "Func",
+            "funcSelfKind": "NonMutating",
+            "kind": "Function",
+            "mangledName": "$s6Sentry3GeoC4hash4intoys6HasherVz_tF",
+            "moduleName": "Sentry",
+            "name": "hash",
+            "printedName": "hash(into:)",
+            "usr": "s:6Sentry3GeoC4hash4intoys6HasherVz_tF"
+          },
+          {
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Geo",
+                "printedName": "Sentry.Geo",
+                "usr": "s:6Sentry3GeoC"
+              }
+            ],
+            "declAttributes": [
+              "DiscardableResult"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
@@ -14138,9 +14114,8 @@
             "mangledName": "$s6Sentry3GeoC7isEqual2toSbAC_tF",
             "moduleName": "Sentry",
             "name": "isEqual",
-            "objc_name": "isEqualToGeo:",
             "printedName": "isEqual(to:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)isEqualToGeo:"
+            "usr": "s:6Sentry3GeoC7isEqual2toSbAC_tF"
           },
           {
             "accessors": [
@@ -14161,9 +14136,6 @@
                     "printedName": "Swift.String?",
                     "usr": "s:Sq"
                   }
-                ],
-                "declAttributes": [
-                  "ObjC"
                 ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
@@ -14171,7 +14143,7 @@
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)city"
+                "usr": "s:6Sentry3GeoC4citySSSgvg"
               },
               {
                 "accessorKind": "set",
@@ -14196,17 +14168,13 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry3GeoC4citySSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setCity:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)setCity:"
+                "usr": "s:6Sentry3GeoC4citySSSgvs"
               }
             ],
             "children": [
@@ -14225,16 +14193,13 @@
                 "usr": "s:Sq"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Var",
             "kind": "Var",
             "mangledName": "$s6Sentry3GeoC4citySSSgvp",
             "moduleName": "Sentry",
             "name": "city",
             "printedName": "city",
-            "usr": "c:@M@Sentry@objc(cs)SentryGeo(py)city"
+            "usr": "s:6Sentry3GeoC4citySSSgvp"
           },
           {
             "accessors": [
@@ -14256,16 +14221,13 @@
                     "usr": "s:Sq"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry3GeoC11countryCodeSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)countryCode"
+                "usr": "s:6Sentry3GeoC11countryCodeSSSgvg"
               },
               {
                 "accessorKind": "set",
@@ -14290,17 +14252,13 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry3GeoC11countryCodeSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setCountryCode:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)setCountryCode:"
+                "usr": "s:6Sentry3GeoC11countryCodeSSSgvs"
               }
             ],
             "children": [
@@ -14319,16 +14277,13 @@
                 "usr": "s:Sq"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Var",
             "kind": "Var",
             "mangledName": "$s6Sentry3GeoC11countryCodeSSSgvp",
             "moduleName": "Sentry",
             "name": "countryCode",
             "printedName": "countryCode",
-            "usr": "c:@M@Sentry@objc(cs)SentryGeo(py)countryCode"
+            "usr": "s:6Sentry3GeoC11countryCodeSSSgvp"
           },
           {
             "accessors": [
@@ -14342,20 +14297,13 @@
                     "usr": "s:Si"
                   }
                 ],
-                "declAttributes": [
-                  "Dynamic",
-                  "ObjC",
-                  "Override"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
-                "mangledName": "$s6Sentry3GeoC4hashSivg",
+                "mangledName": "$s6Sentry3GeoC9hashValueSivg",
                 "moduleName": "Sentry",
                 "name": "Get",
-                "objc_name": "hash",
-                "overriding": true,
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)hash"
+                "usr": "s:6Sentry3GeoC9hashValueSivg"
               }
             ],
             "children": [
@@ -14366,20 +14314,13 @@
                 "usr": "s:Si"
               }
             ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
-            ],
             "declKind": "Var",
             "kind": "Var",
-            "mangledName": "$s6Sentry3GeoC4hashSivp",
+            "mangledName": "$s6Sentry3GeoC9hashValueSivp",
             "moduleName": "Sentry",
-            "name": "hash",
-            "objc_name": "hash",
-            "overriding": true,
-            "printedName": "hash",
-            "usr": "c:@M@Sentry@objc(cs)SentryGeo(py)hash"
+            "name": "hashValue",
+            "printedName": "hashValue",
+            "usr": "s:6Sentry3GeoC9hashValueSivp"
           },
           {
             "accessors": [
@@ -14401,16 +14342,13 @@
                     "usr": "s:Sq"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry3GeoC6regionSSSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)region"
+                "usr": "s:6Sentry3GeoC6regionSSSgvg"
               },
               {
                 "accessorKind": "set",
@@ -14435,17 +14373,13 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry3GeoC6regionSSSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setRegion:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryGeo(im)setRegion:"
+                "usr": "s:6Sentry3GeoC6regionSSSgvs"
               }
             ],
             "children": [
@@ -14464,46 +14398,22 @@
                 "usr": "s:Sq"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Var",
             "kind": "Var",
             "mangledName": "$s6Sentry3GeoC6regionSSSgvp",
             "moduleName": "Sentry",
             "name": "region",
             "printedName": "region",
-            "usr": "c:@M@Sentry@objc(cs)SentryGeo(py)region"
+            "usr": "s:6Sentry3GeoC6regionSSSgvp"
           }
         ],
         "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss7CVarArgP",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP"
-          },
           {
             "kind": "Conformance",
             "mangledName": "$ss8CopyableP",
             "name": "Copyable",
             "printedName": "Copyable",
             "usr": "s:s8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss28CustomDebugStringConvertibleP",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss23CustomStringConvertibleP",
-            "name": "CustomStringConvertible",
-            "printedName": "CustomStringConvertible",
-            "usr": "s:s23CustomStringConvertibleP"
           },
           {
             "kind": "Conformance",
@@ -14525,36 +14435,15 @@
             "name": "Hashable",
             "printedName": "Hashable",
             "usr": "s:SH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSCopying",
-            "printedName": "NSCopying",
-            "usr": "c:objc(pl)NSCopying"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSObjectProtocol",
-            "printedName": "NSObjectProtocol",
-            "usr": "c:objc(pl)NSObject"
           }
         ],
-        "declAttributes": [
-          "ObjC"
-        ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry3GeoC",
         "moduleName": "Sentry",
         "name": "Geo",
-        "objc_name": "SentryGeo",
         "printedName": "Geo",
-        "superclassNames": [
-          "ObjectiveC.NSObject"
-        ],
-        "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryGeo"
+        "usr": "s:6Sentry3GeoC"
       },
       {
         "children": [
@@ -56508,13 +56397,8 @@
                 "kind": "TypeNominal",
                 "name": "SentryReplayApi",
                 "printedName": "Sentry.SentryReplayApi",
-                "usr": "c:@M@Sentry@objc(cs)SentryReplayApi"
+                "usr": "s:6Sentry0A9ReplayApiC"
               }
-            ],
-            "declAttributes": [
-              "Dynamic",
-              "ObjC",
-              "Override"
             ],
             "declKind": "Constructor",
             "init_kind": "Designated",
@@ -56522,10 +56406,8 @@
             "mangledName": "$s6Sentry0A9ReplayApiCACycfc",
             "moduleName": "Sentry",
             "name": "init",
-            "objc_name": "init",
-            "overriding": true,
             "printedName": "init()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)init"
+            "usr": "s:6Sentry0A9ReplayApiCACycfc"
           },
           {
             "children": [
@@ -56534,9 +56416,6 @@
                 "name": "Void",
                 "printedName": "()"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
@@ -56546,7 +56425,7 @@
             "moduleName": "Sentry",
             "name": "flush",
             "printedName": "flush()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)flush"
+            "usr": "s:6Sentry0A9ReplayApiC5flushyyF"
           },
           {
             "children": [
@@ -56556,9 +56435,6 @@
                 "printedName": "()"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "isOpen": true,
@@ -56567,7 +56443,7 @@
             "moduleName": "Sentry",
             "name": "hideMaskPreview",
             "printedName": "hideMaskPreview()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)hideMaskPreview"
+            "usr": "s:6Sentry0A9ReplayApiC15hideMaskPreviewyyF"
           },
           {
             "children": [
@@ -56583,9 +56459,6 @@
                 "printedName": "()"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "isOpen": true,
@@ -56594,7 +56467,7 @@
             "moduleName": "Sentry",
             "name": "maskView",
             "printedName": "maskView(_:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)maskView:"
+            "usr": "s:6Sentry0A9ReplayApiC8maskViewyySo6UIViewCF"
           },
           {
             "children": [
@@ -56603,9 +56476,6 @@
                 "name": "Void",
                 "printedName": "()"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
@@ -56615,7 +56485,7 @@
             "moduleName": "Sentry",
             "name": "pause",
             "printedName": "pause()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)pause"
+            "usr": "s:6Sentry0A9ReplayApiC5pauseyyF"
           },
           {
             "children": [
@@ -56624,9 +56494,6 @@
                 "name": "Void",
                 "printedName": "()"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
@@ -56636,7 +56503,7 @@
             "moduleName": "Sentry",
             "name": "pauseTouchTracking",
             "printedName": "pauseTouchTracking()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)pauseTouchTracking"
+            "usr": "s:6Sentry0A9ReplayApiC18pauseTouchTrackingyyF"
           },
           {
             "children": [
@@ -56645,9 +56512,6 @@
                 "name": "Void",
                 "printedName": "()"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
@@ -56657,7 +56521,7 @@
             "moduleName": "Sentry",
             "name": "resume",
             "printedName": "resume()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)resume"
+            "usr": "s:6Sentry0A9ReplayApiC6resumeyyF"
           },
           {
             "children": [
@@ -56666,9 +56530,6 @@
                 "name": "Void",
                 "printedName": "()"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
@@ -56678,7 +56539,7 @@
             "moduleName": "Sentry",
             "name": "resumeTouchTracking",
             "printedName": "resumeTouchTracking()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)resumeTouchTracking"
+            "usr": "s:6Sentry0A9ReplayApiC19resumeTouchTrackingyyF"
           },
           {
             "children": [
@@ -56688,9 +56549,6 @@
                 "printedName": "()"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "isOpen": true,
@@ -56699,7 +56557,7 @@
             "moduleName": "Sentry",
             "name": "showMaskPreview",
             "printedName": "showMaskPreview()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)showMaskPreview"
+            "usr": "s:6Sentry0A9ReplayApiC15showMaskPreviewyyF"
           },
           {
             "children": [
@@ -56715,9 +56573,6 @@
                 "printedName": "()"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "isOpen": true,
@@ -56726,7 +56581,7 @@
             "moduleName": "Sentry",
             "name": "showMaskPreview",
             "printedName": "showMaskPreview(_:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)showMaskPreview:"
+            "usr": "s:6Sentry0A9ReplayApiC15showMaskPreviewyy14CoreFoundation7CGFloatVF"
           },
           {
             "children": [
@@ -56735,9 +56590,6 @@
                 "name": "Void",
                 "printedName": "()"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
@@ -56747,7 +56599,7 @@
             "moduleName": "Sentry",
             "name": "start",
             "printedName": "start()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)start"
+            "usr": "s:6Sentry0A9ReplayApiC5startyyF"
           },
           {
             "children": [
@@ -56756,9 +56608,6 @@
                 "name": "Void",
                 "printedName": "()"
               }
-            ],
-            "declAttributes": [
-              "ObjC"
             ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
@@ -56768,7 +56617,7 @@
             "moduleName": "Sentry",
             "name": "startBuffering",
             "printedName": "startBuffering()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)startBuffering"
+            "usr": "s:6Sentry0A9ReplayApiC14startBufferingyyF"
           },
           {
             "children": [
@@ -56778,9 +56627,6 @@
                 "printedName": "()"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "isOpen": true,
@@ -56789,7 +56635,7 @@
             "moduleName": "Sentry",
             "name": "stop",
             "printedName": "stop()",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)stop"
+            "usr": "s:6Sentry0A9ReplayApiC4stopyyF"
           },
           {
             "children": [
@@ -56805,9 +56651,6 @@
                 "printedName": "()"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Func",
             "funcSelfKind": "NonMutating",
             "isOpen": true,
@@ -56816,17 +56659,10 @@
             "moduleName": "Sentry",
             "name": "unmaskView",
             "printedName": "unmaskView(_:)",
-            "usr": "c:@M@Sentry@objc(cs)SentryReplayApi(im)unmaskView:"
+            "usr": "s:6Sentry0A9ReplayApiC10unmaskViewyySo6UIViewCF"
           }
         ],
         "conformances": [
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss7CVarArgP",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP"
-          },
           {
             "kind": "Conformance",
             "mangledName": "$ss8CopyableP",
@@ -56836,64 +56672,20 @@
           },
           {
             "kind": "Conformance",
-            "mangledName": "$ss28CustomDebugStringConvertibleP",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$ss23CustomStringConvertibleP",
-            "name": "CustomStringConvertible",
-            "printedName": "CustomStringConvertible",
-            "usr": "s:s23CustomStringConvertibleP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSQ",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ"
-          },
-          {
-            "kind": "Conformance",
             "mangledName": "$ss9EscapableP",
             "name": "Escapable",
             "printedName": "Escapable",
             "usr": "s:s9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "mangledName": "$sSH",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "NSObjectProtocol",
-            "printedName": "NSObjectProtocol",
-            "usr": "c:objc(pl)NSObject"
           }
         ],
-        "declAttributes": [
-          "ObjC",
-          "ObjCMembers"
-        ],
         "declKind": "Class",
-        "inheritsConvenienceInitializers": true,
         "isOpen": true,
         "kind": "TypeDecl",
         "mangledName": "$s6Sentry0A9ReplayApiC",
         "moduleName": "Sentry",
         "name": "SentryReplayApi",
-        "objc_name": "SentryReplayApi",
         "printedName": "SentryReplayApi",
-        "superclassNames": [
-          "ObjectiveC.NSObject"
-        ],
-        "superclassUsr": "c:objc(cs)NSObject",
-        "usr": "c:@M@Sentry@objc(cs)SentryReplayApi"
+        "usr": "s:6Sentry0A9ReplayApiC"
       },
       {
         "children": [
@@ -62721,7 +62513,7 @@
                     "kind": "TypeNominal",
                     "name": "SentryReplayApi",
                     "printedName": "Sentry.SentryReplayApi",
-                    "usr": "c:@M@Sentry@objc(cs)SentryReplayApi"
+                    "usr": "s:6Sentry0A9ReplayApiC"
                   }
                 ],
                 "declKind": "Accessor",
@@ -62740,7 +62532,7 @@
                 "kind": "TypeNominal",
                 "name": "SentryReplayApi",
                 "printedName": "Sentry.SentryReplayApi",
-                "usr": "c:@M@Sentry@objc(cs)SentryReplayApi"
+                "usr": "s:6Sentry0A9ReplayApiC"
               }
             ],
             "declKind": "Var",
@@ -81943,7 +81735,7 @@
                         "kind": "TypeNominal",
                         "name": "Geo",
                         "printedName": "Sentry.Geo",
-                        "usr": "c:@M@Sentry@objc(cs)SentryGeo"
+                        "usr": "s:6Sentry3GeoC"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -81952,16 +81744,13 @@
                     "usr": "s:Sq"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry4UserC3geoAA3GeoCSgvg",
                 "moduleName": "Sentry",
                 "name": "Get",
                 "printedName": "Get()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUser(im)geo"
+                "usr": "s:6Sentry4UserC3geoAA3GeoCSgvg"
               },
               {
                 "accessorKind": "set",
@@ -81972,7 +81761,7 @@
                         "kind": "TypeNominal",
                         "name": "Geo",
                         "printedName": "Sentry.Geo",
-                        "usr": "c:@M@Sentry@objc(cs)SentryGeo"
+                        "usr": "s:6Sentry3GeoC"
                       }
                     ],
                     "kind": "TypeNominal",
@@ -81986,17 +81775,13 @@
                     "printedName": "()"
                   }
                 ],
-                "declAttributes": [
-                  "ObjC"
-                ],
                 "declKind": "Accessor",
                 "kind": "Accessor",
                 "mangledName": "$s6Sentry4UserC3geoAA3GeoCSgvs",
                 "moduleName": "Sentry",
                 "name": "Set",
-                "objc_name": "setGeo:",
                 "printedName": "Set()",
-                "usr": "c:@M@Sentry@objc(cs)SentryUser(im)setGeo:"
+                "usr": "s:6Sentry4UserC3geoAA3GeoCSgvs"
               }
             ],
             "children": [
@@ -82006,7 +81791,7 @@
                     "kind": "TypeNominal",
                     "name": "Geo",
                     "printedName": "Sentry.Geo",
-                    "usr": "c:@M@Sentry@objc(cs)SentryGeo"
+                    "usr": "s:6Sentry3GeoC"
                   }
                 ],
                 "kind": "TypeNominal",
@@ -82015,16 +81800,13 @@
                 "usr": "s:Sq"
               }
             ],
-            "declAttributes": [
-              "ObjC"
-            ],
             "declKind": "Var",
             "kind": "Var",
             "mangledName": "$s6Sentry4UserC3geoAA3GeoCSgvp",
             "moduleName": "Sentry",
             "name": "geo",
             "printedName": "geo",
-            "usr": "c:@M@Sentry@objc(cs)SentryUser(py)geo"
+            "usr": "s:6Sentry4UserC3geoAA3GeoCSgvp"
           },
           {
             "accessors": [

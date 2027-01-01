@@ -11,34 +11,31 @@ import Foundation
 ///   }
 /// }
 ///
-@objc(SentryGeo)
-public class Geo: NSObject, NSCopying {
+public class Geo: Hashable {
 
     /// State is modelled as a single struct that's guarded by this lock.
     private let state = SentryMutex(SentryGeoState())
 
     /// Human readable city name.
-    @objc public var city: String? {
+    public var city: String? {
         get { state.withLock { $0.city } }
         set { state.withLock { $0.city = newValue } }
     }
 
     /// Two-letter country code (ISO 3166-1 alpha-2).
-    @objc public var countryCode: String? {
+    public var countryCode: String? {
         get { state.withLock { $0.countryCode } }
         set { state.withLock { $0.countryCode = newValue } }
     }
 
     /// Human readable region name or code.
-    @objc public var region: String? {
+    public var region: String? {
         get { state.withLock { $0.region } }
         set { state.withLock { $0.region = newValue } }
     }
 
     /// Creates an empty geographical location.
-    public override init() {
-        super.init()
-    }
+    public init() {}
 
     /// Creates a geographical location from a dictionary payload.
     convenience init?(dictionary: [String: Any]) {
@@ -47,14 +44,13 @@ public class Geo: NSObject, NSCopying {
         state.withLock { $0 = parsed }
     }
 
-    public override func isEqual(_ object: Any?) -> Bool {
-        guard let geo = object as? Geo else { return false }
-        return isEqual(to: geo)
+    /// Compares city, country code, and region.
+    public static func == (lhs: Geo, rhs: Geo) -> Bool {
+        lhs.isEqual(to: rhs)
     }
 
     /// Compares city, country code, and region.
     @discardableResult
-    @objc(isEqualToGeo:)
     public func isEqual(to geo: Geo) -> Bool {
         if geo === self {
             return true
@@ -62,18 +58,14 @@ public class Geo: NSObject, NSCopying {
         return snapshot().isEqual(to: geo.snapshot())
     }
 
-    public override var hash: Int {
-        snapshot().hashValue
+    /// Hashes city, country code, and region.
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(snapshot())
     }
 
     /// Returns a geographical location whose fields are independent of later changes to this one.
-    ///
-    /// The copy uses the receiver's class, so a `GeoDecodable` copy stays a `GeoDecodable`.
-    public func copy(with zone: NSZone? = nil) -> Any {
-        _ = zone
-        guard let clone = (type(of: self) as NSObject.Type).init() as? Geo else {
-            return Geo()
-        }
+    func copy() -> Geo {
+        let clone = Geo()
         let copied = snapshot()
         clone.state.withLock { $0 = copied }
         return clone
@@ -82,7 +74,6 @@ public class Geo: NSObject, NSCopying {
     /// Serializes the geographical location into the Sentry payload dictionary.
     @_spi(Private)
     @discardableResult
-    @objc
     public func serialize() -> [String: Any] {
         snapshot().serialized()
     }

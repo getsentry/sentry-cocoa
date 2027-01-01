@@ -43,7 +43,7 @@ public class User: NSObject, NSCopying {
     }
 
     /// Optional geographical location of the user.
-    @objc public var geo: Geo? {
+    public var geo: Geo? {
         get { state.withLock { $0.geo } }
         set { state.withLock { $0.geo = newValue } }
     }
@@ -191,7 +191,7 @@ private struct SentryUserState: Equatable, Hashable {
         hasher.combine(username)
         hasher.combine(ipAddress)
         hasher.combine(name)
-        hasher.combine(geo?.hash)
+        hasher.combine(geo)
         hasher.combine((data as NSDictionary?)?.hash)
         hasher.combine((unknown as NSDictionary?)?.hash)
     }
@@ -209,7 +209,7 @@ private struct SentryUserState: Equatable, Hashable {
 
     func copied(with zone: NSZone?) -> Self {
         var copy = self
-        copy.geo = geo?.copy(with: zone) as? Geo
+        copy.geo = geo?.copy()
         copy.data = data?.copiedUserDictionary()
         copy.unknown = unknown?.copiedUserDictionary()
         return copy

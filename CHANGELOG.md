@@ -66,7 +66,7 @@
 - Remove the deprecated standalone `SentrySwiftUI` module and package product. Remove the standalone dependency and use `import Sentry` for SwiftUI tracing, replay, and feedback (#9761).
 - Sentry-Dynamic.xcframework is no longer a mergeable-library (#8658)
 - Remove the `SentryHttpStatusCodeRange.h` public header. `HttpStatusCodeRange` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9802)
-- Remove the `SentryReplayApi.h` public header. `SentryReplayApi` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9803)
+- Remove the `SentryReplayApi.h` public header. `SentryReplayApi` is implemented in Swift. Objective-C code should use `SentryObjC` instead. (#9803)
 - Remove the `SentrySamplingContext.h` public header. `SamplingContext` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9804)
 - Remove the `SentryTransaction.h` public header. `Transaction` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#9805)
 - Remove the `SentryTransactionContext.h` public header. `TransactionContext` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Objective-C code can no longer subclass it (#9806)
@@ -96,7 +96,7 @@
 - Stop shipping the `PrivateHeaders` directory in `Sentry.framework`. Hybrid SDKs should use `SentrySDK.internal` or `SentryObjCSDK.internal` instead of importing private headers (#10137)
 - Remove the `SentryMechanism.h` public header. `Mechanism` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. Swift `handled` and `synthetic` are `Bool?`. Objective-C still uses `NSNumber` (#10151)
 - Remove the `SentryBreadcrumb.h` public header. `Breadcrumb` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it (#10131)
-- Remove the `SentryGeo.h` public header and stop shipping `SentryGeo+Private.h`. `Geo` is implemented in Swift, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass `Geo` or override its members. Swift callers use the `hash` property instead of `hash()`. (#10159)
+- Remove the `SentryGeo.h` public header and stop shipping `SentryGeo+Private.h`. `Geo` is implemented in Swift. Objective-C code should use `SentryObjC` instead. Code outside the SDK can no longer subclass `Geo` or override its members. (#10159)
 - Rename `DebugMeta` to `DebugImage` (Objective-C: `SentryDebugMeta` to `SentryDebugImage`, SentryObjC: `SentryObjCDebugMeta` to `SentryObjCDebugImage`), and rename the hybrid SDK serializer methods `serialize(debugMeta:)` and `serializeDebugMeta:` to `serialize(debugImage:)` and `serializeDebugImage:`. Swift code can keep using `DebugMeta` and SentryObjC code can keep using `SentryObjCDebugMeta`, which are now deprecated aliases (#10071)
 - Stop populating `device_app_hash` in the app context, which Sentry shows as the `app.device` tag. The SDK no longer derives an identifier from the vendor identifier or MAC address. Searches, alerts and dashboards that use `app.device` don't match events from v10; use `user.id` instead, which defaults to the installation ID (#10168)
 - Make `SentryFeedback.SentryFeedbackSource` a Swift-only enum whose `custom` case takes an optional `String`, so Swift code writes `.custom()` instead of `.custom`, and make the `SentryFeedback` initializer Swift-only. Objective-C code uses `SentryObjCFeedback` instead (#10034)
@@ -104,6 +104,7 @@
 - Remove the `SentryId.h` public header. `SentryId` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Swift and Objective-C code outside the SDK can no longer subclass it. (#10195)
 - Remove the `SentryMechanismContext.h` public header. `MechanismContext` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. (#10193)
 - Remove the `SentryNSError.h` public header. `SentryNSError` is implemented as a non-open Swift class, so import `<Sentry/Sentry.h>` or use `@import Sentry;` instead. Code outside the SDK can no longer subclass it. (#10250)
+- `Geo` and `SentryReplayApi` no longer inherit from `NSObject`, and `User.geo` is no longer visible to Objective-C. `Geo` conforms to `Hashable` instead of `NSCopying`, so it no longer has `copy()`. Objective-C code should use `SentryObjC` instead (#10273)
 
 ### Improvements
 
