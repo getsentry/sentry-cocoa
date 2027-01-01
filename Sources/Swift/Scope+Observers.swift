@@ -6,12 +6,9 @@ import Foundation
 
 extension Scope {
     /// Adds a scope observer. The observer is notified of later scope changes.
-    ///
-    /// The parameter is `AnyObject` so Objective-C observers that implement the callbacks can be
-    /// registered without a Swift conformance in a header the Swift compiler imports.
     @_spi(Private)
     @objc(addScopeObserver:)
-    public func add(_ observer: AnyObject) {
+    public func add(_ observer: SentryScopeObserver) {
         observerStorage.withLock { $0.append(observer) }
         featureFlagBuffer.invalidateContextCache()
     }

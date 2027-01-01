@@ -21,7 +21,7 @@ open class Scope: NSObject {
     private let metadata = SentryMutex(Metadata())
 
     /// Append or copy only. Observer callbacks run after this lock is released.
-    let observerStorage = SentryMutex<[AnyObject]>([])
+    let observerStorage = SentryMutex<[SentryScopeObserver]>([])
 
     /// Add, copy, or empty only. No callbacks, so these locks are not re-entered.
     let attachmentStorage = SentryMutex(NSMutableArray())
@@ -369,7 +369,7 @@ private extension Scope {
             guard !observers.isEmpty else { return }
             let traceContext = buildTraceContext(span)
             for observer in observers {
-                (observer as? SentryScopeObserver)?.setTraceContext(traceContext)
+                observer.setTraceContext(traceContext)
             }
         }
     }
@@ -381,7 +381,7 @@ private extension Scope {
             guard !observers.isEmpty else { return }
             let traceContext = propagationContext.traceContextForEvent()
             for observer in observers {
-                (observer as? SentryScopeObserver)?.setTraceContext(traceContext)
+                observer.setTraceContext(traceContext)
             }
         }
     }

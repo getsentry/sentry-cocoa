@@ -52,13 +52,12 @@ extension Scope {
         }
     }
 
-    func observerSnapshot() -> [AnyObject] {
+    func observerSnapshot() -> [SentryScopeObserver] {
         observerStorage.withLock { $0 }
     }
 
     func notifyObservers(_ body: (SentryScopeObserver) -> Void) {
         for observer in observerSnapshot() {
-            guard let observer = observer as? SentryScopeObserver else { continue }
             body(observer)
         }
     }
