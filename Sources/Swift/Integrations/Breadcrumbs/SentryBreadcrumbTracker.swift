@@ -87,7 +87,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            let crumb = Breadcrumb(level: .warning, category: "device.event")
+            let crumb = Breadcrumb(level: .warning, category: Breadcrumb.Category.deviceEvent)
             crumb.type = "system"
             crumb.setData(value: "LOW_MEMORY", key: "action")
             crumb.message = "Low memory"
@@ -101,7 +101,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: "app.lifecycle", level: .info, dataKey: "state", dataValue: "foreground")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "foreground")
         }
         notificationObservers.append(willEnterForegroundObserver)
         
@@ -111,7 +111,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: "app.lifecycle", level: .info, dataKey: "state", dataValue: "active")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "active")
         }
         notificationObservers.append(didBecomeActiveObserver)
         
@@ -121,7 +121,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: "app.lifecycle", level: .info, dataKey: "state", dataValue: "inactive")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "inactive")
         }
         notificationObservers.append(willResignActiveObserver)
         
@@ -131,7 +131,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: "app.lifecycle", level: .info, dataKey: "state", dataValue: "background")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "background")
         }
         notificationObservers.append(didEnterBackgroundObserver)
     }
@@ -147,7 +147,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: "app.lifecycle", level: .info, dataKey: "state", dataValue: "active")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "active")
         }
         notificationObservers.append(didBecomeActiveObserver)
         
@@ -157,7 +157,7 @@ import Cocoa
             queue: nil
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.addBreadcrumb(type: "navigation", category: "app.lifecycle", level: .info, dataKey: "state", dataValue: "inactive")
+            self.addBreadcrumb(type: "navigation", category: Breadcrumb.Category.appLifecycle, level: .info, dataKey: "state", dataValue: "inactive")
         }
         notificationObservers.append(willResignActiveObserver)
     }
@@ -223,7 +223,7 @@ import Cocoa
                     }
                 }
                 
-                let crumb = Breadcrumb(level: .info, category: "touch", data: data ?? [:])
+                let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.touch, data: data ?? [:])
                 crumb.type = "user"
                 crumb.message = action
                 self.delegate?.add(crumb)
@@ -237,7 +237,7 @@ import Cocoa
             { [weak self] viewController in
                 guard let self = self else { return }
                 
-                let crumb = Breadcrumb(level: .info, category: "ui.lifecycle", data: Self.fetchInfo(about: viewController))
+                let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.uiLifecycle, data: Self.fetchInfo(about: viewController))
                 crumb.type = "navigation"
                 self.delegate?.add(crumb)
             },
@@ -303,7 +303,7 @@ import Cocoa
 
 extension SentryBreadcrumbTracker: SentryReachabilityObserver {
     public func connectivityChanged(_ connected: Bool, typeDescription: String) {
-        let crumb = Breadcrumb(level: .info, category: "device.connectivity")
+        let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceConnectivity)
         crumb.type = "connectivity"
         crumb.setData(value: typeDescription, key: "connectivity")
         delegate?.add(crumb)

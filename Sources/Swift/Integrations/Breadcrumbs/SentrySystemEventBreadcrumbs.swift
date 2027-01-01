@@ -159,7 +159,7 @@ final class SentrySystemEventBreadcrumbs: NSObject {
 
         let batteryData = getBatteryStatus(currentDevice)
 
-        let crumb = Breadcrumb(level: .info, category: "device.event", data: batteryData)
+        let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent, data: batteryData)
         crumb.type = "system"
         delegate?.add(crumb)
     }
@@ -212,7 +212,7 @@ final class SentrySystemEventBreadcrumbs: NSObject {
             return
         }
 
-        let crumb = Breadcrumb(level: .info, category: "device.orientation")
+        let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceOrientation)
         let currentOrientation = currentDevice.orientation
 
         // Ignore changes in device orientation if unknown, face up, or face down.
@@ -252,7 +252,7 @@ final class SentrySystemEventBreadcrumbs: NSObject {
     #endif
 
     @objc private func systemEventTriggered(_ notification: Notification) {
-        let crumb = Breadcrumb(level: .info, category: "device.event")
+        let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent)
         crumb.type = "system"
         crumb.setData(value: notification.name.rawValue, key: "action")
         delegate?.add(crumb)
@@ -311,7 +311,7 @@ final class SentrySystemEventBreadcrumbs: NSObject {
             dataDict["previous_seconds_from_gmt"] = storedOffset
         }
 
-        let crumb = Breadcrumb(level: .info, category: "device.event", data: dataDict)
+        let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent, data: dataDict)
         crumb.type = "system"
         delegate?.add(crumb)
 
@@ -342,7 +342,7 @@ final class SentrySystemEventBreadcrumbs: NSObject {
      * https://developer.apple.com/documentation/uikit/uiapplication/significanttimechangenotification#Discussion
      */
     @objc private func significantTimeChangeTriggered(_ notification: Notification) {
-        let crumb = Breadcrumb(level: .info, category: "device.event")
+        let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent)
         crumb.type = "system"
 
         // We don't add the timezone here, because we already add it in timezoneEventTriggered.
@@ -377,7 +377,7 @@ private extension SentrySystemEventBreadcrumbs {
      * https://developer.apple.com/documentation/foundation/nsnotification/name-swift.struct/nssystemclockdidchange
      */
     @objc func systemClockDidChangeTriggered(_ notification: Notification) {
-        let crumb = Breadcrumb(level: .info, category: "device.event")
+        let crumb = Breadcrumb(level: .info, category: Breadcrumb.Category.deviceEvent)
         crumb.type = "system"
         crumb.setData(value: "SYSTEM_CLOCK_CHANGE", key: "action")
 

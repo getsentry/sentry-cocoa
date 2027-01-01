@@ -48,13 +48,13 @@ extension SentryReplayBreadcrumbConverter {
      */
     public func convert(from breadcrumb: Breadcrumb) -> SentryRRWebEventProtocol? {
         guard let timestamp = breadcrumb.timestamp else { return nil }
-        if breadcrumb.category == "http" {
+        if breadcrumb.category == Breadcrumb.Category.http {
             return networkSpan(breadcrumb)
         } else if breadcrumb.type == "navigation" {
             return navigationBreadcrumb(breadcrumb)
-        } else if breadcrumb.category == "touch" {
+        } else if breadcrumb.category == Breadcrumb.Category.touch {
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "ui.tap", message: breadcrumb.message)
-        } else if breadcrumb.type == "connectivity" && breadcrumb.category == "device.connectivity" {
+        } else if breadcrumb.type == "connectivity" && breadcrumb.category == Breadcrumb.Category.deviceConnectivity {
             guard let networkType = breadcrumb.data?["connectivity"] as? String, !networkType.isEmpty  else { return nil }
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "device.connectivity", data: ["state": networkType])
         } else if let action = breadcrumb.data?["action"] as? String, action == "BATTERY_STATE_CHANGE" {
@@ -75,10 +75,10 @@ extension SentryReplayBreadcrumbConverter {
     private func navigationBreadcrumb(_ breadcrumb: Breadcrumb) -> SentryRRWebBreadcrumbEvent? {
         guard let timestamp = breadcrumb.timestamp else { return nil }
         
-        if breadcrumb.category == "app.lifecycle" {
+        if breadcrumb.category == Breadcrumb.Category.appLifecycle {
             guard let state = breadcrumb.data?["state"] else { return nil }
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "app.\(state)")
-        } else if let position = breadcrumb.data?["position"] as? String, breadcrumb.category == "device.orientation" {
+        } else if let position = breadcrumb.data?["position"] as? String, breadcrumb.category == Breadcrumb.Category.deviceOrientation {
             return SentryRRWebBreadcrumbEvent(timestamp: timestamp, category: "device.orientation", data: ["position": position])
         } else {
             if let to = breadcrumb.data?["screen"] as? String {
