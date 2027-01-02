@@ -1,12 +1,10 @@
 # Periphery configuration used by .github/workflows/periphery.yml.
-# Builds the iOS SDK, the platform with the most code, and keeps public API
-# except `@_spi(Private)`, which the cleanup checks against the hybrid SDKs.
-project: Sentry.xcodeproj
-schemes:
-  - Sentry
-build_arguments:
-  - -destination
-  - generic/platform=iOS Simulator
+# Keeps public API except `@_spi(Private)`, which the cleanup checks against the
+# hybrid SDKs.
+#
+# For Swift packages, Periphery runs `swift build`, which can't target iOS. The
+# workflow builds the SDK with xcodebuild and passes the index store instead.
+skip_build: true
 # Code that only tests use is reported as unused.
 exclude_tests: true
 retain_public: true

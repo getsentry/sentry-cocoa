@@ -16,6 +16,7 @@ on:
     paths:
       - ".github/workflows/periphery.yml"
       - ".periphery.yml"
+      - "scripts/sentry-xcodebuild.sh"
 
 permissions:
   contents: read
@@ -33,6 +34,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 120
     env:
+      DERIVED_DATA_PATH: DerivedData
       PERIPHERY_RESULTS: periphery-results.json
     steps:
       # === Checkout and toolchain preparation ===
@@ -52,9 +54,21 @@ jobs:
       - name: Install Periphery
         run: brew install periphery
 
-      # === Scan ===
+      # === Build and scan ===
+      # iOS is the platform with the most code. The index store tells Periphery what is used.
+      - name: Build SDK
+        run: >-
+          ./scripts/sentry-xcodebuild.sh
+          --command build
+          --scheme Sentry
+          --destination "generic/platform=iOS Simulator"
+          --derived-data "$DERIVED_DATA_PATH"
+          -- CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=YES
       - name: Scan
-        run: periphery scan --write-results "$PERIPHERY_RESULTS"
+        run: >-
+          periphery scan
+          --index-store-path "$DERIVED_DATA_PATH/Index.noindex/DataStore"
+          --write-results "$PERIPHERY_RESULTS"
 
       # === Artifact collection ===
       - name: Upload results
