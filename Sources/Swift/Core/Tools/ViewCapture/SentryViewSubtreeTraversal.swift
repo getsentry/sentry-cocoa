@@ -22,14 +22,6 @@ enum SentryViewSubtreeTraversal {
     /// causes a crash due to unimplemented init(layer:) initializer.
     private static let cameraChromeSwiftUIViewClassPattern = "CameraUI.ChromeSwiftUIView"
 
-    static func isExcluded(_ view: UIView, options: SentryRedactOptions) -> Bool {
-        isExcluded(
-            view,
-            excludedViewClassPatterns: defaultExcludedViewClassPatterns.union(options.excludedViewClasses),
-            includedViewClassPatterns: options.includedViewClasses
-        )
-    }
-
     @discardableResult
     static func traverse(_ view: UIView, options: SentryRedactOptions, _ visit: (UIView) -> Bool) -> Bool {
         traverse(

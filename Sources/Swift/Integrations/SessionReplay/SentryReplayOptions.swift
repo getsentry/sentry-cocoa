@@ -63,18 +63,6 @@ public class SentryReplayOptions: NSObject {
         }
 
         /**
-         * Used by Hybrid SDKs.
-         */
-        static func fromName(_ name: String) -> SentryReplayOptions.SentryReplayQuality {
-            switch name {
-            case "low": return .low
-            case "medium": return .medium
-            case "high": return .high
-            default: return DefaultValues.quality
-            }
-        }
-
-        /**
          * Converts a nullable Int to a SentryReplayQuality.
          *
          * This method extends the ``SentryReplayQuality.init(rawValue:)`` by supporting nil values.

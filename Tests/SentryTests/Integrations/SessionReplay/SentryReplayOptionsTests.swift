@@ -138,18 +138,6 @@ class SentryReplayOptionsTests: XCTestCase {
 
     // MARK: - Quality Options
 
-    func testQuality_fromName_shouldParseKnownValues() {
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("low"), .low)
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("medium"), .medium)
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("high"), .high)
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("invalid_value"), .medium)
-    }
-
-    func testQuality_fromName_shouldReturnMediumForUnknownValues() {
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("unknown_value"), .medium)
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName(""), .medium)
-    }
-
     func testQualityLow() {
         // -- Act --
         let options = SentryReplayOptions()
@@ -178,16 +166,6 @@ class SentryReplayOptionsTests: XCTestCase {
         // -- Assert --
         XCTAssertEqual(options.replayBitRate, 60_000)
         XCTAssertEqual(options.sizeScale, 1.0)
-    }
-
-    func testQualityFromName() {
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("low"), .low)
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("medium"), .medium)
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("high"), .high)
-    }
-
-    func testQualityFromName_invalidValue_shouldReturnDefaultQuality() {
-        XCTAssertEqual(SentryReplayOptions.SentryReplayQuality.fromName("unknown_value"), .medium)
     }
 
     // MARK: - Dictionary Initialization
